@@ -683,6 +683,17 @@
       "allowed_final_domains": [
         "xaydungchinhsach.chinhphu.vn"
       ]
+    },
+    "https://vqa.moet.gov.vn/vi/news/": {
+      "mode": "auto",
+      "max_pages": 5,
+      "max_items": 120,
+      "timeout_connect": 8,
+      "timeout_read": 18,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "vqa.moet.gov.vn"
+      ]
     }
   }
 }
