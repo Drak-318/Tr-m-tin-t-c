@@ -322,7 +322,11 @@ function saveReviewDocs_(ss, docs, now) {
 }
 
 function parseReviewTimestamp_(value) {
-  const match = String(value || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}):(\d{2}))?$/);
+  if (value instanceof Date && !isNaN(value.getTime())) return value.getTime();
+  if (typeof value === "number" && isFinite(value) && value > 0) return value;
+  const raw = String(value || "").trim();
+  if (!raw) return 0;
+  const match = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}):(\d{2}))?$/);
   if (!match) return 0;
   return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]),
     Number(match[4] || 0), Number(match[5] || 0), Number(match[6] || 0)).getTime();
@@ -339,7 +343,14 @@ function formatAndSortReviewSheet_(sheet) {
   const body = sheet.getRange(2, 1, lastRow - 1, 7);
   body.breakApart();
   const values = body.getValues();
-  values.sort((a, b) => parseReviewTimestamp_(b[0]) - parseReviewTimestamp_(a[0]));
+  values.sort((a, b) => {
+    const timeA = parseReviewTimestamp_(a[0]);
+    const timeB = parseReviewTimestamp_(b[0]);
+    if (!timeA && !timeB) return 0;
+    if (!timeA) return 1;
+    if (!timeB) return -1;
+    return timeB - timeA;
+  });
   body.setValues(values);
 
   body.setFontFamily("Times New Roman").setFontSize(11).setFontWeight("normal")
