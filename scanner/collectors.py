@@ -478,7 +478,7 @@ def scan_source(source,config):
             # Use headless Chromium only for explicitly enabled sources after
             # the standard HTTP collector fails. Never bypass access controls.
             # Do not launch a browser for explicit access denials or rate limits.
-            if (config.get("browser_fallback", False) or config.get("browser_fallback_auto", True)) and exc.http_status not in {401, 403, 407, 429, 503}:
+            if (config.get("browser_fallback", False) or config.get("browser_fallback_auto", True)) and (exc.http_status is None or exc.http_status in {408, 500, 502, 504}):
                 try:
                     from .browser_collector import fetch_rendered_html
                     rendered_html, rendered_url = fetch_rendered_html(base_url, config)
