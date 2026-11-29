@@ -17,12 +17,14 @@ class PersistentMemoryTests(unittest.TestCase):
         self.review = self.root / "review_queue.json"
         self.export = self.root / "sheets_export_queue.json"
         self.source_retry = self.root / "source_retry_queue.json"
+        self.sequence_audit = self.root / "sequence_audit_state.json"
         self.patches = [
             patch.object(memory, "STATE_PATH", self.state),
             patch.object(memory, "HISTORY_PATH", self.history),
             patch.object(memory, "REVIEW_QUEUE_PATH", self.review),
             patch.object(memory, "EXPORT_QUEUE_PATH", self.export),
             patch.object(memory, "SOURCE_RETRY_QUEUE_PATH", self.source_retry),
+            patch.object(memory, "SEQUENCE_AUDIT_PATH", self.sequence_audit),
         ]
         for item in self.patches:
             item.start()
@@ -31,6 +33,20 @@ class PersistentMemoryTests(unittest.TestCase):
         for item in reversed(self.patches):
             item.stop()
         self.temp.cleanup()
+
+    def test_sequence_audit_persists_no_result_and_retry_after(self):
+        row=memory.record_sequence_audit_result("414/2026/NĐ-CP","no_result",retry_days=7,
+                                                detail="Chưa thấy nguồn chính thức")
+        loaded=memory.load_sequence_audit_state()
+        self.assertEqual(loaded["references"]["414/2026/NĐ-CP"]["status"],"no_result")
+        self.assertEqual(loaded["references"]["414/2026/NĐ-CP"]["attempts"],1)
+        self.assertTrue(row["retry_after"])
+
+    def test_sequence_audit_increments_attempts_without_losing_status(self):
+        memory.record_sequence_audit_result("414/2026/NĐ-CP","error",retry_days=1)
+        row=memory.record_sequence_audit_result("414/2026/NĐ-CP","found",retry_days=30)
+        self.assertEqual(row["status"],"found")
+        self.assertEqual(row["attempts"],2)
 
     def test_state_is_valid_json_after_write(self):
         state = memory.load_state()
