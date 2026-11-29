@@ -208,7 +208,14 @@ def record_source_scan_result(source,result):
     queue=_read_json(SOURCE_RETRY_QUEUE_PATH,{"version":1,"items":{}})
     items=queue.setdefault("items",{})
     now=datetime.now(timezone.utc).isoformat(timespec="seconds")
-    failed=bool(result.get("error")) and not result.get("fallback_used")
+    # A fallback feed can provide useful documents while the registered
+    # primary URL remains inaccessible. Do not mark that primary source as
+    # recovered merely because fallback items were found.
+    if "primary_access_ok" in result:
+        failed=not bool(result.get("primary_access_ok"))
+    else:
+        # Backward compatibility for older callers/tests without the new field.
+        failed=bool(result.get("error")) and not result.get("fallback_used")
     if failed:
         previous=items.get(url,{})
         same_failure_streak=previous.get("status")=="retry_pending"
