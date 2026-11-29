@@ -414,6 +414,24 @@ def scan_source(source,config):
             primary_errors.append(f"{exc.kind}: {exc}")
             errors.append(f"{exc.kind}: {exc}")
             http_status=exc.http_status
+            # Use headless Chromium only for explicitly enabled sources after
+            # the standard HTTP collector fails. Never bypass access controls.
+            if config.get("browser_fallback", False):
+                try:
+                    from .browser_collector import fetch_rendered_html
+                    rendered_html, rendered_url = fetch_rendered_html(base_url, config)
+                    browser_items, browser_soup = parse_html_items(rendered_html, rendered_url, config)
+                    if browser_items:
+                        items = browser_items[:max_items]
+                        page_count = max(1, page_count)
+                        primary_access_ok = True
+                        errors = [e for e in errors if not e.startswith(f"{exc.kind}:")]
+                        primary_errors = []
+                        config["_retrieval_method"] = "chromium"
+                    else:
+                        errors.append("CHROMIUM: Trình duyệt tải được trang nhưng không tìm thấy mục theo cấu hình")
+                except Exception as browser_exc:
+                    errors.append(f"CHROMIUM: {type(browser_exc).__name__}: {browser_exc}"[:350])
         # A dedicated Google News RSS discovery source is accepted only after
         # redirects resolve to explicitly allowed official domains. Its feed
         # timestamp is provenance, never an issuance date.
@@ -466,7 +484,7 @@ def scan_source(source,config):
                     "primary_error":"; ".join(primary_errors)[:350],
                     "primary_item_count":primary_item_count,"discovered_candidates":discovered_candidates,
                     "retrieval_method":(
-                        "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else "direct")
+                        "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else config.get("_retrieval_method", "direct"))
                     )}
         if errors:
             primary_kind=errors[0].split(":",1)[0]
