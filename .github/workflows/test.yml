@@ -26,5 +26,6 @@ jobs:
         run: |
           node --check < apps_script/Code.gs
           node --check scripts/github_scheduler.js
+          node scripts/test_github_scheduler.js
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
