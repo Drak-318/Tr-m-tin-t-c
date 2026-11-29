@@ -266,6 +266,40 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(result[0]["link"], "https://chinhphu.vn/van-ban/1")
 
 
+    def test_direct_rss_links_are_also_checked_against_allowlist(self):
+        items = [
+            {"title":"Nghị định 1/2026/NĐ-CP","link":"https://chinhphu.vn/van-ban/1"},
+            {"title":"Nghị định 2/2026/NĐ-CP","link":"https://example.com/van-ban/2"},
+        ]
+        result = _resolve_aggregator_links(
+            object(), items, {"allowed_final_domains":["chinhphu.vn"]}
+        )
+        self.assertEqual([row["link"] for row in result], ["https://chinhphu.vn/van-ban/1"])
+
+    def test_configured_fallback_uses_registered_source_host_as_default_allowlist(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from scanner.collectors import scan_source
+
+        xml=b"""<rss><channel>
+          <item><title>Thong tu 25/2026/TT-BTC quy dinh ve phi</title>
+            <link>https://news.google.com/rss/articles/example</link>
+            <pubDate>Mon, 23 Nov 2026 10:00:00 GMT</pubDate></item>
+        </channel></rss>"""
+        response=SimpleNamespace(content=xml,url="https://news.google.com/rss",status_code=200)
+        fake_session=SimpleNamespace(close=lambda:None)
+        with patch("scanner.collectors.make_session",return_value=fake_session), \\
+             patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("HTTP","HTTP 403",http_status=403)), \\
+             patch("scanner.collectors.fetch_response",return_value=response), \\
+             patch("scanner.collectors._resolve_aggregator_links",return_value=[]) as resolve:
+            scan_source(
+                {"name":"Agency","url":"https://www.agency.gov.vn/van-ban"},
+                {"mode":"html","max_items":20,"max_pages":1,
+                 "fallback_feed_urls":["https://news.google.com/rss/search?q=site%3Aagency.gov.vn"]}
+            )
+        self.assertEqual(resolve.call_args.args[2]["allowed_final_domains"],["agency.gov.vn"])
+
+
     def test_configured_listing_url_is_used_for_homepage_source(self):
         from types import SimpleNamespace
         from unittest.mock import patch
