@@ -126,9 +126,18 @@ def main():
         if not numbers:
             continue
         max_number=max(numbers)
+        # Interior gaps: catch missing instruments between already-seen numbers.
         for gap_number in range(max(1,max_number-10),max_number):
             if gap_number not in numbers:
                 gap_candidates.append((max_number-gap_number,gap_number,suffix))
+        # Frontier gaps: catch newly issued instruments beyond the highest number
+        # currently stored. This is essential when the scanner has not yet seen
+        # the latest decree/circular (there is no higher stored number to expose
+        # it as an interior gap).
+        for offset in range(1,11):
+            frontier_number=max_number+offset
+            if frontier_number not in numbers:
+                gap_candidates.append((1000-offset,frontier_number,suffix))
     reviewed_references={str(row.get("doc_number") or "").strip().upper() for row in load_review_queue().values()}
     gap_candidates=[candidate for candidate in gap_candidates
                      if f"{candidate[1]}/{current_year}/{candidate[2]}" not in reviewed_references]
