@@ -159,6 +159,40 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertEqual([row["name"] for row in deferred], ["Recent"])
         self.assertEqual(deferred[0]["retry_delay_minutes"], 30)
 
+    def test_http_403_uses_24_hour_cooldown(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        url = "https://blocked.gov.vn/list"
+        memory._write_json(memory.SOURCE_RETRY_QUEUE_PATH, {
+            "version": 1,
+            "items": {url: {
+                "status": "retry_pending", "attempts": 1100, "http_status": 403,
+                "last_error": "HTTP: Website trả HTTP 403",
+                "last_failed_at": (now - timedelta(hours=12)).isoformat()
+            }}
+        })
+        due, deferred = memory.filter_sources_due_for_retry(
+            [{"name": "Blocked", "url": url}], now=now
+        )
+        self.assertEqual(due, [])
+        self.assertEqual(deferred[0]["retry_delay_minutes"], 1440)
+
+    def test_ssl_failure_uses_12_hour_cooldown(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        url = "https://ssl.gov.vn/list"
+        memory._write_json(memory.SOURCE_RETRY_QUEUE_PATH, {
+            "version": 1,
+            "items": {url: {
+                "status": "retry_pending", "attempts": 20,
+                "last_error": "SSL: certificate verify failed",
+                "last_failed_at": (now - timedelta(hours=6)).isoformat()
+            }}
+        })
+        due, deferred = memory.filter_sources_due_for_retry(
+            [{"name": "SSL", "url": url}], now=now
+        )
+        self.assertEqual(due, [])
+        self.assertEqual(deferred[0]["retry_delay_minutes"], 720)
+
     def test_invalid_retry_timestamp_does_not_block_source_forever(self):
         url = "https://legacy.gov.vn/list"
         memory._write_json(memory.SOURCE_RETRY_QUEUE_PATH, {
