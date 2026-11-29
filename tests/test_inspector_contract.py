@@ -56,7 +56,7 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertNotIn("ScriptApp.newTrigger", code)
         self.assertIn("xoaTriggerDieuPhoiCu_", code)
         self.assertIn("function quetNhanhTrungUongTuSheet()", code)
-        self.assertIn('version: "15.0"', code)
+        self.assertIn('version: "15.1"', code)
 
     def test_python_source_registry_and_memory_are_github_owned(self):
         code = Path("quet_vb.py").read_text(encoding="utf-8")
