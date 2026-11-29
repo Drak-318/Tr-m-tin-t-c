@@ -21,12 +21,16 @@
     "https://www.toaan.gov.vn/webcenter/portal/tatc/home": {
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Atoaan.gov.vn%20(v%C4%83n%20b%E1%BA%A3n%20OR%20quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%20OR%20th%C3%B4ng%20b%C3%A1o)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000
     },
     "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/home": {
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Avbpq.toaan.gov.vn%20(v%C4%83n%20b%E1%BA%A3n%20OR%20quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%20OR%20th%C3%B4ng%20b%C3%A1o)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000
     },
     "https://vibonline.com.vn/du-thao-dang-lay-y-kien": {
       "fallback_feed_urls": [
@@ -77,14 +81,18 @@
       "max_items": 250,
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Avnpa.moh.gov.vn%2Fhe-thong-van-ban%20(v%C4%83n%20b%E1%BA%A3n%20OR%20quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%20OR%20th%C3%B4ng%20t%C6%B0)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000
     },
     "https://vimda.moh.gov.vn/van-ban-phap-quy": {
       "max_pages": 5,
       "max_items": 250,
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Avimda.moh.gov.vn%2Fvan-ban-phap-quy%20(th%C3%B4ng%20t%C6%B0%20OR%20quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%20OR%20ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000
     },
     "https://news.google.com/rss/search?q=site%3Aquochoi.vn%20(%22Lu%E1%BA%ADt%22%20OR%20%22Ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22Ph%C3%A1p%20l%E1%BB%87nh%22%20OR%20%22V%C4%83n%20b%E1%BA%A3n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
@@ -172,7 +180,9 @@
       "max_items": 180,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000
     },
     "https://www.nso.gov.vn/van-ban-phap-ly_gso": {
       "mode": "auto",
@@ -509,7 +519,9 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000
     },
     "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat": {
       "mode": "auto",
