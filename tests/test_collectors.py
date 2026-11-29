@@ -31,7 +31,7 @@ class CollectorTests(unittest.TestCase):
              patch("scanner.collectors._collect_primary", side_effect=SourceFetchError("HTTP","HTTP 403",http_status=403)), \
              patch("scanner.browser_collector.fetch_rendered_html") as browser:
             result = scan_source(
-                {"name":"Blocked portal","url":"https://example.gov.vn/list"},
+                {"name":"Blocked portal","url":"https://example.com/list"},
                 {"browser_fallback":True,"mode":"html","max_items":20,"max_pages":1}
             )
         browser.assert_not_called()
