@@ -268,7 +268,22 @@ def filter_sources_due_for_retry(sources, now=None):
             continue
         try:
             attempts=max(1,int(record.get("attempts",1)))
-            delay=delays[min(attempts-1,len(delays)-1)]
+            error_text=str(record.get("last_error","")).upper()
+            http_status=record.get("http_status")
+            # Long-lived hard blocks should not be retried every six hours.
+            # Chromium is intentionally not used to bypass these responses.
+            if http_status in {401,403,407} or "HTTP 403" in error_text or "HTTP 401" in error_text:
+                delay=1440  # 24 hours for explicit access denial
+            elif http_status == 429 or "HTTP 429" in error_text:
+                delay=360   # 6 hours for rate limiting
+            elif "SSL:" in error_text:
+                delay=720   # 12 hours; retry after certificate/network maintenance
+            elif "TIMEOUT:" in error_text:
+                delay=180   # 3 hours
+            elif "CONNECTION:" in error_text:
+                delay=360   # 6 hours for unreachable/reset hosts
+            else:
+                delay=delays[min(attempts-1,len(delays)-1)]
             failed_at=datetime.fromisoformat(str(record.get("last_failed_at","")).replace("Z","+00:00"))
             if failed_at.tzinfo is None:
                 failed_at=failed_at.replace(tzinfo=timezone.utc)
