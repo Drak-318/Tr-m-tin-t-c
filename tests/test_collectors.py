@@ -38,6 +38,50 @@ class CollectorTests(unittest.TestCase):
         self.assertFalse(result["primary_access_ok"])
         self.assertIn("HTTP", result["status"])
 
+    def test_automatic_discovery_feed_is_limited_to_official_domains(self):
+        from scanner.collectors import _automatic_official_feed_url
+        feed = _automatic_official_feed_url("https://www.agency.gov.vn/van-ban")
+        self.assertIsNotNone(feed)
+        self.assertIn("site%3Aagency.gov.vn", feed)
+        self.assertIn("when%3A60d", feed)
+        self.assertIsNone(_automatic_official_feed_url("https://example.com/van-ban"))
+
+    def test_failed_official_source_uses_host_restricted_discovery_feed(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from scanner.collectors import scan_source
+
+        feed = b"""<rss><channel>
+          <item><title>Thong tu 22/2026/TT-BTC quy dinh ve phi</title>
+            <link>https://news.google.com/rss/articles/example</link>
+            <pubDate>Mon, 23 Nov 2026 10:00:00 GMT</pubDate></item>
+        </channel></rss>"""
+        response = SimpleNamespace(content=feed, url="https://news.google.com/rss", status_code=200)
+        official_item = [{
+            "title":"Thong tu 22/2026/TT-BTC quy dinh ve phi",
+            "link":"https://agency.gov.vn/van-ban/22",
+            "source_published_date":"Mon, 23 Nov 2026 10:00:00 GMT",
+            "published_date":None,
+            "date_source":"fallback_aggregator",
+        }]
+        fake_session = SimpleNamespace(close=lambda: None)
+        with patch("scanner.collectors.make_session", return_value=fake_session), \\
+             patch("scanner.collectors._collect_primary", side_effect=SourceFetchError("HTTP","HTTP 403",http_status=403)), \\
+             patch("scanner.collectors.fetch_response", return_value=response) as fetch, \\
+             patch("scanner.collectors._resolve_aggregator_links", return_value=official_item) as resolve:
+            result = scan_source(
+                {"name":"Agency","url":"https://agency.gov.vn/van-ban"},
+                {"mode":"html","max_items":20,"max_pages":1}
+            )
+        self.assertEqual(len(result["items"]), 1)
+        self.assertTrue(result["fallback_used"])
+        self.assertFalse(result["primary_access_ok"])
+        self.assertEqual(result["items"][0]["link"], "https://agency.gov.vn/van-ban/22")
+        self.assertIsNone(result["items"][0]["published_date"])
+        self.assertEqual(result["items"][0]["date_source"], "fallback_aggregator")
+        self.assertIn("news.google.com/rss/search", fetch.call_args.args[1])
+        self.assertEqual(resolve.call_args.args[2]["allowed_final_domains"], ["agency.gov.vn"])
+
     def test_rss_feed_supplements_partial_primary_listing(self):
         from unittest.mock import patch
         from types import SimpleNamespace
