@@ -280,6 +280,9 @@ def _collect_primary(session,base_url,config,max_items,max_pages,initial_respons
             visible_text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True) if html else ""
             if len(visible_text) < 180 and re.search(r"(__NEXT_DATA__|__NUXT__|ng-version|webpack|chunk-vendors)", html or "", re.I):
                 config["_browser_render_suspected"] = True
+            visible_text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True) if html else ""
+            if len(visible_text) < 180 and re.search(r"(__NEXT_DATA__|__NUXT__|ng-version|webpack|chunk-vendors)", html or "", re.I):
+                config["_browser_render_suspected"] = True
             page_items,soup=parse_html_items(html,page_url,config); items.extend(page_items)
             if discovery_sink is not None:
                 from .source_discovery import extract_source_candidates
