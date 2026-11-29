@@ -129,6 +129,9 @@ def main():
         for gap_number in range(max(1,max_number-10),max_number):
             if gap_number not in numbers:
                 gap_candidates.append((max_number-gap_number,gap_number,suffix))
+    reviewed_references={str(row.get("doc_number") or "").strip().upper() for row in load_review_queue().values()}
+    gap_candidates=[candidate for candidate in gap_candidates
+                     if f"{candidate[1]}/{current_year}/{candidate[2]}" not in reviewed_references]
     gap_candidates.sort(reverse=True)
     gap_candidates=gap_candidates[:3]
     gap_audit_stats["candidates"]=len(gap_candidates)
@@ -151,6 +154,12 @@ def main():
             matched=[item for item in lookup_result.get("items",[])
                      if is_original_central_document_result(item.get("title",""),item.get("link",""),reference)]
             if matched:
+                # Keep the RSS date as provenance only. Force the official detail page
+                # through the existing review queue so the issuance date is preferred.
+                for item in matched:
+                    item["source_published_date"]=item.get("published_date") or item.get("source_published_date","")
+                    item["published_date"]=None
+                    item["date_source"]="Google News publication date; fallback only after official detail-page verification"
                 gap_audit_stats["found"]+=1
                 gap_audit_stats["references"].append(reference)
                 lookup_result["items"]=matched
