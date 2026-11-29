@@ -4,10 +4,6 @@ name: Tram Tin Tuc - Auto Scanner
 # previous completion; full scan on a 30-minute cadence with safe catch-up.
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
-    # Staggered watchdog tick reduces dependence on one GitHub cron slot.
-    - cron: "2-59/5 * * * *"
   workflow_dispatch:
     inputs:
       profile:
@@ -196,25 +192,3 @@ jobs:
             exit 1
           fi
 
-  schedule-watchdog:
-    if: ${{ github.event_name == 'schedule' && (github.event.schedule == '*/5 * * * *' || github.event.schedule == '2-59/5 * * * *') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    concurrency:
-      group: tram-tin-tuc-scheduler-controller
-      cancel-in-progress: false
-    permissions:
-      actions: write
-      contents: read
-    steps:
-      - name: Checkout scheduler code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Check scan health and dispatch a catch-up run when needed
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const runScheduler = require("./scripts/github_scheduler.js");
-            await runScheduler({ github, context, core });
