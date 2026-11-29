@@ -43,7 +43,7 @@ class GitHubOnlyCollectionTests(unittest.TestCase):
         self.assertNotIn('data.action === "fetch_source"', code)
         self.assertNotIn('data.action === "get_sources"', code)
         self.assertNotIn("UrlFetchApp.fetch", code)
-        self.assertIn('version: "15.0"', code)
+        self.assertIn('version: "15.1"', code)
 
 
 if __name__ == "__main__":
