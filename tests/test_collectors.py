@@ -288,9 +288,9 @@ class CollectorTests(unittest.TestCase):
         </channel></rss>"""
         response=SimpleNamespace(content=xml,url="https://news.google.com/rss",status_code=200)
         fake_session=SimpleNamespace(close=lambda:None)
-        with patch("scanner.collectors.make_session",return_value=fake_session), \\
-             patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("HTTP","HTTP 403",http_status=403)), \\
-             patch("scanner.collectors.fetch_response",return_value=response), \\
+        with patch("scanner.collectors.make_session",return_value=fake_session), \
+             patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("HTTP","HTTP 403",http_status=403)), \
+             patch("scanner.collectors.fetch_response",return_value=response), \
              patch("scanner.collectors._resolve_aggregator_links",return_value=[]) as resolve:
             scan_source(
                 {"name":"Agency","url":"https://www.agency.gov.vn/van-ban"},
