@@ -28,8 +28,8 @@ class CollectorTests(unittest.TestCase):
         from scanner.collectors import scan_source
         fake_session = type("Session", (), {"close": lambda self: None})()
         html = '<html><body><a href="/vb/1">Nghị định 12/2026/NĐ-CP quy định chi tiết thủ tục hành chính</a></body></html>'
-        with patch("scanner.collectors.make_session", return_value=fake_session), \\
-             patch("scanner.collectors._collect_primary", side_effect=SourceFetchError("TIMEOUT", "timeout")), \\
+        with patch("scanner.collectors.make_session", return_value=fake_session), \
+             patch("scanner.collectors._collect_primary", side_effect=SourceFetchError("TIMEOUT", "timeout")), \
              patch("scanner.browser_collector.fetch_rendered_html", return_value=(html, "https://example.gov.vn/list")) as browser:
             result = scan_source(
                 {"name":"Auto fallback","url":"https://example.gov.vn/list"},
@@ -48,8 +48,8 @@ class CollectorTests(unittest.TestCase):
         rendered = '<html><body><a href="/vb/2">Thông tư 22/2026/TT-BTC hướng dẫn thực hiện quy định mới</a></body></html>'
         response = SimpleNamespace(url="https://example.gov.vn/list", status_code=200,
                                    headers={"Content-Type":"text/html"}, text=shell, content=shell.encode())
-        with patch("scanner.collectors.make_session", return_value=fake_session), \\
-             patch("scanner.collectors.fetch_response", return_value=response), \\
+        with patch("scanner.collectors.make_session", return_value=fake_session), \
+             patch("scanner.collectors.fetch_response", return_value=response), \
              patch("scanner.browser_collector.fetch_rendered_html", return_value=(rendered, "https://example.gov.vn/list")) as browser:
             result = scan_source(
                 {"name":"JS shell","url":"https://example.gov.vn/list"},
