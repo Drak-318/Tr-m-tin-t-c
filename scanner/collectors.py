@@ -446,6 +446,9 @@ def scan_source(source,config):
     max_items=max(1,int(config.get("max_items",200))); max_pages=max(1,min(int(config.get("max_pages",1)),10))
     items=[]; page_count=0; errors=[]; primary_errors=[]; fallback_used=False; http_status=None
     primary_access_ok=False
+    browser_attempted=False
+    browser_status="not_needed"
+    retrieval_method="direct"
     discovered_candidates=[]
     try:
         try:
@@ -460,16 +463,22 @@ def scan_source(source,config):
                     and str(config.get("mode", "auto")).lower() != "rss"):
                 try:
                     from .browser_collector import fetch_rendered_html
+                    browser_attempted=True
+                    browser_status="attempted"
                     rendered_html, rendered_url = fetch_rendered_html(base_url, config)
                     browser_items, _ = parse_html_items(rendered_html, rendered_url, config)
                     if browser_items:
                         items = browser_items[:max_items]
                         page_count = max(1, page_count)
                         config["_retrieval_method"] = "chromium"
+                        retrieval_method="chromium"
+                        browser_status="success"
                         print(f"[CHROMIUM] {source.get('name', base_url)}: tìm thấy {len(items)} mục sau khi render JavaScript.")
                     else:
+                        browser_status="no_items"
                         errors.append("CHROMIUM: Trang đã render nhưng không có mục phù hợp bộ chọn.")
                 except Exception as browser_exc:
+                    browser_status=f"error:{type(browser_exc).__name__}"
                     errors.append(f"CHROMIUM: {type(browser_exc).__name__}: {browser_exc}"[:350])
         except SourceFetchError as exc:
             primary_errors.append(f"{exc.kind}: {exc}")
@@ -481,6 +490,8 @@ def scan_source(source,config):
             if (config.get("browser_fallback", False) or config.get("browser_fallback_auto", True)) and (exc.http_status is None or exc.http_status in {408, 500, 502, 504}):
                 try:
                     from .browser_collector import fetch_rendered_html
+                    browser_attempted=True
+                    browser_status="attempted"
                     rendered_html, rendered_url = fetch_rendered_html(base_url, config)
                     browser_items, browser_soup = parse_html_items(rendered_html, rendered_url, config)
                     if browser_items:
@@ -490,9 +501,13 @@ def scan_source(source,config):
                         errors = [e for e in errors if not e.startswith(f"{exc.kind}:")]
                         primary_errors = []
                         config["_retrieval_method"] = "chromium"
+                        retrieval_method="chromium"
+                        browser_status="success"
                     else:
+                        browser_status="no_items"
                         errors.append("CHROMIUM: Trình duyệt tải được trang nhưng không tìm thấy mục theo cấu hình")
                 except Exception as browser_exc:
+                    browser_status=f"error:{type(browser_exc).__name__}"
                     errors.append(f"CHROMIUM: {type(browser_exc).__name__}: {browser_exc}"[:350])
         # A dedicated Google News RSS discovery source is accepted only after
         # redirects resolve to explicitly allowed official domains. Its feed
@@ -569,20 +584,23 @@ def scan_source(source,config):
                     "primary_error":"; ".join(primary_errors)[:350],
                     "primary_item_count":primary_item_count,"discovered_candidates":discovered_candidates,
                     "retrieval_method":(
-                        "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else config.get("_retrieval_method", "direct"))
-                    )}
+                        "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else retrieval_method)
+                    ),"browser_attempted":browser_attempted,"browser_status":browser_status}
         if errors:
             primary_kind=errors[0].split(":",1)[0]
             return {"items":[],"status":f"Lỗi: {primary_kind}"[:45],"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":False,"primary_error":"; ".join(primary_errors)[:350],
+                    "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
                     "discovered_candidates":discovered_candidates}
         return {"items":[],"status":"Đã truy cập, chưa tìm thấy mục","http_status":http_status,"pages":page_count,
                 "duration":round(time.monotonic()-started,2),"error":"","fallback_used":False,
                 "primary_access_ok":bool(primary_access_ok and not primary_errors),"primary_error":"; ".join(primary_errors)[:350],
+                "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,"browser_status":browser_status,
                 "discovered_candidates":discovered_candidates}
     except Exception as exc:
         return {"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":http_status,"pages":page_count,
                 "duration":round(time.monotonic()-started,2),"error":str(exc)[:500],"fallback_used":fallback_used,
+                "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
                 "discovered_candidates":discovered_candidates}
     finally: session.close()
