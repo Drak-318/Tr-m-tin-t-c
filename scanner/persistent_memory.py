@@ -256,11 +256,19 @@ def record_source_scan_result(source,result):
             "last_status":str(result.get("status",""))[:100],
             "http_status":result.get("http_status"),
             "last_items_collected":len(result.get("items",[])),
+            "retrieval_method":str(result.get("retrieval_method","unknown"))[:40],
+            "browser_attempted":bool(result.get("browser_attempted",False)),
+            "browser_status":str(result.get("browser_status","unknown"))[:80],
+            "primary_access_ok":bool(result.get("primary_access_ok",False)),
         }
     elif url in items:
         previous=items[url]
         items[url]={**previous,"status":"recovered","recovered_at":now,
-                    "last_status":str(result.get("status",""))[:100],"last_error":""}
+                    "last_status":str(result.get("status",""))[:100],"last_error":"",
+                    "retrieval_method":str(result.get("retrieval_method","unknown"))[:40],
+                    "browser_attempted":bool(result.get("browser_attempted",False)),
+                    "browser_status":str(result.get("browser_status","unknown"))[:80],
+                    "primary_access_ok":bool(result.get("primary_access_ok",True))}
     recovered=sorted(((k,v) for k,v in items.items() if v.get("status")=="recovered"),
                      key=lambda pair:str(pair[1].get("recovered_at","")),reverse=True)
     pending={k:v for k,v in items.items() if v.get("status")!="recovered"}
