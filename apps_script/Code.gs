@@ -283,7 +283,6 @@ function saveResults_(ss, data) {
 
 
 function saveReviewDocs_(ss, docs, now) {
-  if (!docs || !docs.length) return 0;
   const name = "Cần xác minh ngày";
   let sheet = ss.getSheetByName(name);
   if (!sheet) sheet = ss.insertSheet(name);
@@ -291,16 +290,18 @@ function saveReviewDocs_(ss, docs, now) {
     sheet.getRange(1, 1, 1, 7).setValues([[
       "Thời điểm phát hiện", "Nguồn", "Tiêu đề", "Số hiệu",
       "Liên kết", "Ngày đăng nguồn", "Lý do cần xác minh"
-    ]]).setFontWeight("bold").setBackground("#fce8b2").setWrap(true);
+    ]]);
   }
+
   const seen = new Set();
   if (sheet.getLastRow() >= 2) {
     sheet.getRange(2, 5, sheet.getLastRow() - 1, 1).getDisplayValues().forEach(r => {
       if (r[0]) seen.add(normalizeUrl_(r[0]));
     });
   }
+
   const rows = [];
-  docs.forEach(d => {
+  (Array.isArray(docs) ? docs : []).forEach(d => {
     const link = normalizeUrl_(d.link || "");
     if (!link || seen.has(link)) return;
     seen.add(link);
@@ -308,15 +309,79 @@ function saveReviewDocs_(ss, docs, now) {
       String(d.doc_number || ""), String(d.link || ""),
       String(d.published_date || ""), String(d.reason || "Không xác định được ngày.")]);
   });
+
   if (rows.length) {
-    const start = sheet.getLastRow() + 1;
-    sheet.getRange(start, 1, rows.length, 7).setValues(rows)
-      .setWrap(true).setVerticalAlignment("middle");
-    sheet.getRange(start, 5, rows.length, 1).setFontColor("#1155cc");
+    // New records are inserted directly below the header, never appended at the bottom.
+    sheet.insertRowsAfter(1, rows.length);
+    sheet.getRange(2, 1, rows.length, 7).setValues(rows);
   }
+
+  // Sort newest detection batches first and visually group identical timestamps.
+  formatAndSortReviewSheet_(sheet);
   return rows.length;
 }
 
+function parseReviewTimestamp_(value) {
+  const match = String(value || "").trim().match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})(?:\\s+(\\d{2}):(\\d{2}):(\\d{2}))?$/);
+  if (!match) return 0;
+  return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]),
+    Number(match[4] || 0), Number(match[5] || 0), Number(match[6] || 0)).getTime();
+}
+
+function formatAndSortReviewSheet_(sheet) {
+  const lastRow = sheet.getLastRow();
+  sheet.getRange(1, 1, 1, 7).setFontFamily("Times New Roman").setFontSize(11)
+    .setFontWeight("bold").setBackground("#d9ead3").setWrap(true)
+    .setHorizontalAlignment("center").setVerticalAlignment("middle");
+  sheet.setFrozenRows(1);
+  if (lastRow < 2) return;
+
+  const body = sheet.getRange(2, 1, lastRow - 1, 7);
+  body.breakApart();
+  const values = body.getValues();
+  values.sort((a, b) => parseReviewTimestamp_(b[0]) - parseReviewTimestamp_(a[0]));
+  body.setValues(values);
+
+  body.setFontFamily("Times New Roman").setFontSize(11).setFontWeight("normal")
+    .setFontColor("#000000").setBackground("#ffffff").setVerticalAlignment("middle")
+    .setWrap(true).setBorder(true, true, true, true, true, true, "#d9d9d9", SpreadsheetApp.BorderStyle.SOLID);
+
+  let groupStartIndex = 0;
+  let current = String(values[0][0] || "");
+  const groups = [];
+  for (let i = 1; i <= values.length; i++) {
+    const next = i < values.length ? String(values[i][0] || "") : null;
+    if (next !== current) {
+      groups.push({start: groupStartIndex + 2, count: i - groupStartIndex});
+      groupStartIndex = i;
+      current = next;
+    }
+  }
+
+  groups.forEach((group, index) => {
+    const time = sheet.getRange(group.start, 1, group.count, 1);
+    time.setBackground(index % 2 === 0 ? "#d9ead3" : "#cfe2f3")
+      .setHorizontalAlignment("center").setVerticalAlignment("middle");
+    if (group.count > 1) time.mergeVertically();
+    sheet.getRange(group.start, 2, group.count, 1)
+      .setBackground(index % 2 === 0 ? "#fce8e6" : "#ede7f6")
+      .setFontColor("#1155cc").setHorizontalAlignment("center");
+    sheet.getRange(group.start, 3, group.count, 1).setHorizontalAlignment("left");
+    sheet.getRange(group.start, 4, group.count, 1).setHorizontalAlignment("center");
+    sheet.getRange(group.start, 5, group.count, 1).setFontColor("#1155cc")
+      .setHorizontalAlignment("left").setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    sheet.getRange(group.start, 6, group.count, 1).setHorizontalAlignment("center");
+    sheet.getRange(group.start, 7, group.count, 1).setHorizontalAlignment("left");
+  });
+
+  sheet.setColumnWidth(1, 145);
+  sheet.setColumnWidth(2, 190);
+  sheet.setColumnWidth(3, 420);
+  sheet.setColumnWidth(4, 130);
+  sheet.setColumnWidth(5, 260);
+  sheet.setColumnWidth(6, 125);
+  sheet.setColumnWidth(7, 250);
+}
 function cleanAgency_(value) {
   return String(value || "").replace(/^Nguồn tự thêm\s*\((.*)\)$/i, "$1").trim();
 }
