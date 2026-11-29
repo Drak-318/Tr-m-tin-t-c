@@ -39,6 +39,11 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertIn("no duplicate dispatch", scheduler)
         self.assertIn("cancelWorkflowRun", scheduler)
 
+    def test_priority_and_full_scans_share_one_concurrency_lock(self):
+        workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
+        self.assertEqual(workflow.count("group: tram-tin-tuc-scan"), 2)
+        self.assertEqual(workflow.count("cancel-in-progress: false"), 2)
+
     def test_apps_script_has_no_scheduler_or_github_credentials(self):
         code = Path("apps_script/Code.gs").read_text(encoding="utf-8")
         self.assertNotIn("GITHUB_PAT", code)
