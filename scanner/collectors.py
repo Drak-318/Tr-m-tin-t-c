@@ -401,13 +401,17 @@ def scan_source(source,config):
     config["_source_name"]=source.get("name","")
     config["_source_group"]=source.get("group","Văn Bản TW")
     max_items=max(1,int(config.get("max_items",200))); max_pages=max(1,min(int(config.get("max_pages",1)),10))
-    items=[]; page_count=0; errors=[]; fallback_used=False; http_status=None
+    items=[]; page_count=0; errors=[]; primary_errors=[]; fallback_used=False; http_status=None
+    primary_access_ok=False
     discovered_candidates=[]
     try:
         try:
             items,page_count,http_status=_collect_primary(session,base_url,config,max_items,max_pages,discovery_sink=discovered_candidates)
-            errors.extend(config.get("_partial_errors",[]))
+            primary_access_ok=True
+            primary_errors.extend(config.get("_partial_errors",[]))
+            errors.extend(primary_errors)
         except SourceFetchError as exc:
+            primary_errors.append(f"{exc.kind}: {exc}")
             errors.append(f"{exc.kind}: {exc}")
             http_status=exc.http_status
         # A dedicated Google News RSS discovery source is accepted only after
@@ -452,11 +456,14 @@ def scan_source(source,config):
         if final_items:
             status=(
                 "Hoạt động + RSS bổ sung" if feed_supplement_used else
-                ("Hoạt động (dự phòng)" if fallback_used else "Hoạt động")
+                ("Dự phòng hoạt động; nguồn chính lỗi" if fallback_used and not primary_access_ok else
+                 ("Hoạt động (dự phòng)" if fallback_used else "Hoạt động"))
             )
             return {"items":final_items,"status":status,"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
+                    "primary_access_ok":bool(primary_access_ok and not primary_errors),
+                    "primary_error":"; ".join(primary_errors)[:350],
                     "primary_item_count":primary_item_count,"discovered_candidates":discovered_candidates,
                     "retrieval_method":(
                         "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else "direct")
@@ -465,9 +472,11 @@ def scan_source(source,config):
             primary_kind=errors[0].split(":",1)[0]
             return {"items":[],"status":f"Lỗi: {primary_kind}"[:45],"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],"fallback_used":False,
+                    "primary_access_ok":False,"primary_error":"; ".join(primary_errors)[:350],
                     "discovered_candidates":discovered_candidates}
         return {"items":[],"status":"Đã truy cập, chưa tìm thấy mục","http_status":http_status,"pages":page_count,
                 "duration":round(time.monotonic()-started,2),"error":"","fallback_used":False,
+                "primary_access_ok":bool(primary_access_ok and not primary_errors),"primary_error":"; ".join(primary_errors)[:350],
                 "discovered_candidates":discovered_candidates}
     except Exception as exc:
         return {"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":http_status,"pages":page_count,
