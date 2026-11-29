@@ -137,15 +137,6 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Cache Chromium browser
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-v1
-
-      - name: Install Chromium runtime
-        run: python -m playwright install --with-deps chromium
-
       - name: Validate Python, tests, configuration and Apps Script syntax
         run: |
           python -m compileall -q scanner quet_vb.py
