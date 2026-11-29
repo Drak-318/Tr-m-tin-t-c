@@ -108,56 +108,64 @@ def main():
             feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
             print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
 
-    # Audit gaps in the central-government decree sequence. A numeric gap is only
+    # Audit sequence gaps for central decrees and circulars. A numeric gap is only
     # a candidate: it may predate this scanner or have been missed by all feeds.
-    # Search exact references on official central domains before describing it
-    # as absent; never infer non-existence from a gap in persistent memory.
+    # Search exact references on official central domains; never infer that a
+    # document does not exist merely because it is absent from persistent memory.
     gap_audit_stats={"candidates":0,"queried":0,"found":0,"no_result":0,"errors":0,"references":[]}
-    known_decree_numbers=set()
+    known_sequences={}
     current_year=str(datetime.now(timezone.utc).year)
     for stored_document in (state.get("documents") or {}).values():
         raw_number=str(stored_document.get("doc_number") or "").strip().upper()
-        parts=raw_number.split("/")
-        if len(parts)==3 and parts[1]==current_year and parts[2]=="NĐ-CP" and parts[0].isdigit():
-            known_decree_numbers.add(int(parts[0]))
-    if known_decree_numbers:
-        max_decree_number=max(known_decree_numbers)
-        gap_numbers=[n for n in range(max(1,max_decree_number-10),max_decree_number)
-                     if n not in known_decree_numbers][:3]
-        gap_audit_stats["candidates"]=len(gap_numbers)
-        gap_domains=["vanban.chinhphu.vn","chinhphu.vn","baochinhphu.vn",
-                     "xaydungchinhsach.chinhphu.vn","vbpl.vn","phapluat.gov.vn"]
-        for gap_number in gap_numbers:
-            reference=f"{gap_number}/{current_year}/NĐ-CP"
-            gap_audit_stats["queried"]+=1
-            query=f'"{reference}"'
-            lookup_url="https://news.google.com/rss/search?q="+quote(query)+"&hl=vi&gl=VN&ceid=VN:vi"
-            lookup_source={"name":f"Truy tìm số hiệu còn thiếu {reference}",
-                           "url":lookup_url,"group":"Văn Bản TW","row":None}
-            lookup_config={"mode":"rss","max_items":12,"max_pages":1,
-                           "timeout_connect":6,"timeout_read":15,
-                           "allowed_final_domains":gap_domains,"apps_script_fallback":False}
-            try:
-                lookup_result=scan_source(lookup_source,lookup_config)
-                matched=[item for item in lookup_result.get("items",[])
-                         if is_original_central_document_result(item.get("title",""),item.get("link",""),reference)]
-                if matched:
-                    gap_audit_stats["found"]+=1
-                    gap_audit_stats["references"].append(reference)
-                    lookup_result["items"]=matched
-                    next_index=max(results_by_index.keys(),default=-1)+1
-                    sources.append(lookup_source)
-                    results_by_index[next_index]=(lookup_source,lookup_result)
-                    print(f"[GAP-AUDIT] Found official result for {reference}; sending it through date verification and deduplication.")
-                elif lookup_result.get("error"):
-                    gap_audit_stats["errors"]+=1
-                    print(f"[GAP-AUDIT] Could not verify {reference}: {lookup_result.get('error')}")
-                else:
-                    gap_audit_stats["no_result"]+=1
-                    print(f"[GAP-AUDIT] No official result found for {reference}; keep it pending verification, do not conclude it does not exist.")
-            except Exception as exc:
+        match=__import__("re").match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+)$",raw_number)
+        if match and match.group(2)==current_year:
+            known_sequences.setdefault(match.group(3),set()).add(int(match.group(1)))
+    gap_candidates=[]
+    for suffix,numbers in known_sequences.items():
+        if not numbers:
+            continue
+        max_number=max(numbers)
+        for gap_number in range(max(1,max_number-10),max_number):
+            if gap_number not in numbers:
+                gap_candidates.append((max_number-gap_number,gap_number,suffix))
+    gap_candidates.sort(reverse=True)
+    gap_candidates=gap_candidates[:3]
+    gap_audit_stats["candidates"]=len(gap_candidates)
+    gap_domains=["vanban.chinhphu.vn","chinhphu.vn","baochinhphu.vn",
+                 "xaydungchinhsach.chinhphu.vn","vbpl.vn","phapluat.gov.vn",
+                 "mof.gov.vn","moj.gov.vn","moet.gov.vn","moh.gov.vn",
+                 "mae.gov.vn","moit.gov.vn","sbv.gov.vn","moha.gov.vn","moc.gov.vn"]
+    for _distance,gap_number,suffix in gap_candidates:
+        reference=f"{gap_number}/{current_year}/{suffix}"
+        gap_audit_stats["queried"]+=1
+        query=f'"{reference}"'
+        lookup_url="https://news.google.com/rss/search?q="+quote(query)+"&hl=vi&gl=VN&ceid=VN:vi"
+        lookup_source={"name":f"Truy tìm số hiệu chưa thấy {reference}",
+                       "url":lookup_url,"group":"Văn Bản TW","row":None}
+        lookup_config={"mode":"rss","max_items":12,"max_pages":1,
+                       "timeout_connect":6,"timeout_read":15,
+                       "allowed_final_domains":gap_domains,"apps_script_fallback":False}
+        try:
+            lookup_result=scan_source(lookup_source,lookup_config)
+            matched=[item for item in lookup_result.get("items",[])
+                     if is_original_central_document_result(item.get("title",""),item.get("link",""),reference)]
+            if matched:
+                gap_audit_stats["found"]+=1
+                gap_audit_stats["references"].append(reference)
+                lookup_result["items"]=matched
+                next_index=max(results_by_index.keys(),default=-1)+1
+                sources.append(lookup_source)
+                results_by_index[next_index]=(lookup_source,lookup_result)
+                print(f"[GAP-AUDIT] Found official result for {reference}; sending it through date verification and deduplication.")
+            elif lookup_result.get("error"):
                 gap_audit_stats["errors"]+=1
-                print(f"[GAP-AUDIT] Lookup error for {reference}: {type(exc).__name__}: {exc}")
+                print(f"[GAP-AUDIT] Could not verify {reference}: {lookup_result.get('error')}")
+            else:
+                gap_audit_stats["no_result"]+=1
+                print(f"[GAP-AUDIT] No official result found for {reference}; keep it pending verification, do not conclude it does not exist.")
+        except Exception as exc:
+            gap_audit_stats["errors"]+=1
+            print(f"[GAP-AUDIT] Lookup error for {reference}: {type(exc).__name__}: {exc}")
 
     # Use local portals as reference-discovery channels: extract exact central
     # instrument numbers from local notices, then search only official central
