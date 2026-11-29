@@ -9,6 +9,7 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertNotIn("schedule:", workflow)
         self.assertIn('cron: "*/5 * * * *"', watchdog)
         self.assertIn('cron: "2-59/5 * * * *"', watchdog)
+        self.assertIn("workflow_dispatch:", watchdog)
         self.assertIn('workflow_dispatch:', workflow)
         scheduler = Path("scripts/github_scheduler.js").read_text(encoding="utf-8")
         self.assertIn("createWorkflowDispatch", scheduler)
