@@ -5,6 +5,39 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+    def test_configured_chromium_renders_empty_javascript_shell(self):
+        from unittest.mock import patch
+        from scanner.collectors import scan_source
+        fake_session = type("Session", (), {"close": lambda self: None})()
+        html = """<html><body>
+          <a href="/van-ban/1">Nghị định 12/2026/NĐ-CP quy định chi tiết một số điều</a>
+        </body></html>"""
+        with patch("scanner.collectors.make_session", return_value=fake_session), \
+             patch("scanner.collectors._collect_primary", return_value=([], 1, 200)), \
+             patch("scanner.browser_collector.fetch_rendered_html", return_value=(html, "https://example.gov.vn/list")):
+            result = scan_source(
+                {"name":"JS portal","url":"https://example.gov.vn/list"},
+                {"browser_fallback":True,"mode":"html","max_items":20,"max_pages":1}
+            )
+        self.assertEqual(len(result["items"]), 1)
+        self.assertEqual(result["retrieval_method"], "chromium")
+        self.assertTrue(result["primary_access_ok"])
+
+    def test_configured_chromium_is_not_used_to_bypass_http_403(self):
+        from unittest.mock import patch
+        from scanner.collectors import scan_source
+        fake_session = type("Session", (), {"close": lambda self: None})()
+        with patch("scanner.collectors.make_session", return_value=fake_session), \
+             patch("scanner.collectors._collect_primary", side_effect=SourceFetchError("HTTP","HTTP 403",http_status=403)), \
+             patch("scanner.browser_collector.fetch_rendered_html") as browser:
+            result = scan_source(
+                {"name":"Blocked portal","url":"https://example.gov.vn/list"},
+                {"browser_fallback":True,"mode":"html","max_items":20,"max_pages":1}
+            )
+        browser.assert_not_called()
+        self.assertFalse(result["primary_access_ok"])
+        self.assertIn("HTTP", result["status"])
+
     def test_rss_feed_supplements_partial_primary_listing(self):
         from unittest.mock import patch
         from types import SimpleNamespace
