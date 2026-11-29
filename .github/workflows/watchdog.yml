@@ -3,6 +3,7 @@ name: Tram Tin Tuc - Watchdog
 # Independent schedule controller. It dispatches auto_scan.yml only when
 # the last scan completion/cooldown rules say a scan is due.
 on:
+  workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
     - cron: "2-59/5 * * * *"
