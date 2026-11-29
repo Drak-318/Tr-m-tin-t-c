@@ -3,9 +3,13 @@ from pathlib import Path
 
 
 class GitHubControllerContractTests(unittest.TestCase):
-    def test_github_schedule_is_the_only_scheduler(self):
+    def test_independent_watchdog_is_the_only_schedule_controller(self):
         workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
-        self.assertIn('cron: "*/5 * * * *"', workflow)
+        watchdog = Path(".github/workflows/watchdog.yml").read_text(encoding="utf-8")
+        self.assertNotIn("schedule:", workflow)
+        self.assertIn('cron: "*/5 * * * *"', watchdog)
+        self.assertIn('cron: "2-59/5 * * * *"', watchdog)
+        self.assertIn('workflow_dispatch:', workflow)
         scheduler = Path("scripts/github_scheduler.js").read_text(encoding="utf-8")
         self.assertIn("createWorkflowDispatch", scheduler)
         self.assertIn('inputs: { profile: dispatchedProfile }', scheduler)
@@ -29,7 +33,7 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertLess(retry_branch, priority_branch)
 
     def test_controller_prevents_duplicate_and_recovers_stale_runs(self):
-        workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
+        workflow = Path(".github/workflows/watchdog.yml").read_text(encoding="utf-8")
         scheduler = Path("scripts/github_scheduler.js").read_text(encoding="utf-8")
         self.assertIn('["queued", "pending", "in_progress"]', scheduler)
         self.assertIn("no duplicate dispatch", scheduler)
