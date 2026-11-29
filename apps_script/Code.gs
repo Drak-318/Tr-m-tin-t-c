@@ -272,7 +272,7 @@ function saveResults_(ss, data) {
 
   const reviewDocs = Array.isArray(data.review_docs) ? data.review_docs : [];
   const reviewAdded = saveReviewDocs_(ss, reviewDocs, now);
-  if (data.refresh_radar === true && fresh.length) updateMissingDocumentRadar_(ss);
+  if (data.refresh_radar === true) updateMissingDocumentRadar_(ss);
   SpreadsheetApp.flush();
   return {status: "saved", added: fresh.filter(item => item.addResult).length,
     repaired_memory_only: fresh.filter(item => item.addMemory && !item.addResult).length,
@@ -450,9 +450,10 @@ function updateMissingDocumentRadar_(ss) {
   let warn = ss.getSheetByName(CONFIG.SHEET_RADAR);
   if (!warn) warn = ss.insertSheet(CONFIG.SHEET_RADAR);
   warn.clear();
-  warn.getRange(1, 1, 1, 5).setValues([["Cơ quan ban hành", "Số VB lớn nhất đã quét (" + yearNow + ")", "Các số đã có gần đây", "Các số đang bị khuyết (Trong 10 số mới nhất)", "Cập nhật lúc"]])
+  warn.getRange(1, 1, 1, 5).setValues([["Cơ quan ban hành", "Số VB lớn nhất đã quét (" + yearNow + ")", "Các số đã có gần đây", "Các số chưa thấy trong bộ nhớ (cần xác minh)", "Cập nhật lúc"]])
     .setFontWeight("bold").setBackground("#405f90").setFontColor("#ffffff")
     .setHorizontalAlignment("center").setVerticalAlignment("middle").setWrap(true);
+  warn.getRange(1, 4).setNote("Đây là số hiệu chưa xuất hiện trong bộ nhớ quét hiện tại, không phải kết luận văn bản không tồn tại. Có thể văn bản được ban hành trước khi hệ thống bắt đầu lưu dữ liệu hoặc nguồn chưa thu thập được. Hệ thống cần truy tìm và xác minh riêng.");
   if (output.length) {
     output.sort((a, b) => a[0].localeCompare(b[0]));
     warn.getRange(2, 3, output.length, 2).setNumberFormat("@");
