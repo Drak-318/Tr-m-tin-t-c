@@ -642,8 +642,24 @@ def main():
             )
     for i in range(len(sources)):
         s,r=results_by_index[i]; report.append(f"| {s.get('name','')[:50]} | {len(r['items'])} | {recognized_by_source[i]} | {r['status']} |")
+    quality_warnings=[]
+    if totals["unknown_date"]:
+        quality_warnings.append(f"Còn {totals['unknown_date']} mục chưa xác định ngày; không được xem là đã xác minh đủ điều kiện 60 ngày.")
+    if totals["failed"]:
+        quality_warnings.append(f"{totals['failed']}/{len(sources)} nguồn gặp lỗi trong lượt quét.")
+    if totals["failed"] and totals["fallback_sources"]==0:
+        quality_warnings.append("Có nguồn lỗi nhưng không thu được văn bản nào qua nguồn dự phòng.")
+    if discovered_added and discovery_activated < discovered_added:
+        quality_warnings.append(f"{discovered_added} liên kết danh mục mới phát hiện, chỉ {discovery_activated} nguồn được kích hoạt; phần còn lại cần kiểm định.")
+    if detail_stats["checked"] and detail_stats["dated"]==0:
+        quality_warnings.append(f"Đã kiểm tra {detail_stats['checked']} trang chi tiết nhưng chưa xác minh thêm được ngày ban hành/ngày đăng.")
+    if quality_warnings:
+        report.extend(["","### Cảnh báo chất lượng dữ liệu"])
+        report.extend([f"- {warning}" for warning in quality_warnings])
     append_step_summary(report)
     print(f"[DONE] Hoàn tất xử lý trong {duration} giây.")
+    for warning in quality_warnings:
+        print(f"[DATA-QUALITY-WARNING] {warning}")
 
     # A scan is not successful merely because Python reached the end:
     # require at least one source to respond and every queued Sheets export
@@ -659,7 +675,7 @@ def main():
         for message in health_errors:
             print(f"[RUN-HEALTH-ERROR] {message}", file=sys.stderr)
         raise RuntimeError("Lượt quét chưa đạt điều kiện thành công: " + "; ".join(health_errors))
-    print("[RUN-HEALTH] Đạt điều kiện: có nguồn phản hồi và hàng đợi Google Sheets đã được xác nhận.")
+    print("[RUN-EXECUTION-HEALTH] Quét đã hoàn tất và các gói đồng bộ được Google Sheets xác nhận; chất lượng dữ liệu được đánh giá riêng bằng các cảnh báo phía trên.")
 
 if __name__=="__main__":
     try: main()
