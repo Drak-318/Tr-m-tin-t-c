@@ -322,7 +322,7 @@ function saveReviewDocs_(ss, docs, now) {
 }
 
 function parseReviewTimestamp_(value) {
-  const match = String(value || "").trim().match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})(?:\\s+(\\d{2}):(\\d{2}):(\\d{2}))?$/);
+  const match = String(value || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}):(\d{2}))?$/);
   if (!match) return 0;
   return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]),
     Number(match[4] || 0), Number(match[5] || 0), Number(match[6] || 0)).getTime();
