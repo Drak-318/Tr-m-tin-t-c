@@ -1,7 +1,7 @@
 import time
 import re
 import xml.etree.ElementTree as ET
-from urllib.parse import urljoin
+from urllib.parse import urljoin, quote_plus
 from urllib.parse import urlsplit
 
 import requests
@@ -308,6 +308,25 @@ def _deduplicate_items(items,max_items):
                 unique[link]={**item,"title":title,"link":link}
     return list(unique.values())[:max_items]
 
+def _automatic_official_feed_url(source_url):
+    """Build a narrowly scoped discovery feed for an official source host.
+
+    This is a discovery route only: returned links must resolve to the same
+    official host, and feed timestamps are never treated as issuance dates.
+    """
+    host=(urlsplit(str(source_url or "")).hostname or "").lower().rstrip(".")
+    if host.startswith("www."):
+        host=host[4:]
+    official=(host.endswith(".gov.vn") or host in {
+        "chinhphu.vn","quochoi.vn","dangcongsan.vn","vbpl.vn",
+        "baohiemxahoi.vn","congbao.chinhphu.vn"
+    })
+    if not official:
+        return None
+    query=f'site:{host} ("văn bản" OR "nghị định" OR "thông tư" OR "quyết định" OR "công văn" OR "dự thảo") when:60d'
+    return "https://news.google.com/rss/search?q="+quote_plus(query)+"&hl=vi&gl=VN&ceid=VN:vi"
+
+
 def _resolve_aggregator_links(session,items,config=None):
     from concurrent.futures import ThreadPoolExecutor
     resolved=[item for item in items if urlsplit(item.get("link","")).hostname not in
@@ -463,7 +482,15 @@ def scan_source(source,config):
         # failed sources. Their publication dates remain provenance only.
         primary_item_count=len(items)
         feed_supplement_used=False
-        feed_urls=config.get("fallback_feed_urls",[])[:3]
+        feed_urls=list(config.get("fallback_feed_urls",[])[:3])
+        # If the registered official portal is inaccessible or yields an empty
+        # listing, try one host-restricted discovery feed automatically. This
+        # avoids repeatedly retrying the same dead URL without changing the
+        # source registry or treating Google News as the document publisher.
+        if (not items or not primary_access_ok) and str(config.get("mode","auto")).lower() != "rss":
+            automatic_feed=_automatic_official_feed_url(base_url)
+            if automatic_feed and automatic_feed not in feed_urls and len(feed_urls)<3:
+                feed_urls.append(automatic_feed)
         if feed_urls and len(items)<max_items:
             feed_budget=min(60,max_items-len(items))
             for feed_url in feed_urls:
@@ -475,7 +502,13 @@ def scan_source(source,config):
                             item["source_published_date"]=item.get("published_date")
                             item["published_date"]=None
                             item["date_source"]="fallback_aggregator"
-                        fallback_items=_resolve_aggregator_links(session,fallback_items,config)
+                        resolver_config=dict(config)
+                        if feed_url==_automatic_official_feed_url(base_url):
+                            host=(urlsplit(base_url).hostname or "").lower()
+                            if host.startswith("www."):
+                                host=host[4:]
+                            resolver_config["allowed_final_domains"]=[host]
+                        fallback_items=_resolve_aggregator_links(session,fallback_items,resolver_config)
                         if fallback_items:
                             items.extend(fallback_items)
                             if primary_item_count:
