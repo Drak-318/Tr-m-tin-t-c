@@ -156,10 +156,10 @@ def main():
                     continue
             except ValueError:
                 pass
-        # Decrees are checked before circulars; recent interior gaps precede
-        # frontier guesses, and each series gets at most one query per run.
+        # Check the newest frontier first. Older interior gaps remain in
+        # the audit queue but must not starve newly issued documents.
         suffix_rank=0 if suffix=="NĐ-CP" else 1
-        kind_rank=0 if gap_kind=="interior" else 1
+        kind_rank=0 if gap_kind=="frontier" else 1
         eligible.append((suffix_rank,kind_rank,distance,suffix,gap_number,gap_kind))
     eligible.sort()
     selected=[]
@@ -191,6 +191,17 @@ def main():
             lookup_result=scan_source(lookup_source,lookup_config)
             matched=[item for item in lookup_result.get("items",[])
                      if is_original_central_document_result(item.get("title",""),item.get("link",""),reference)]
+            # Google News RSS can miss a freshly published instrument. Use a
+            # second exact-reference search restricted to official central hosts
+            # before recording a negative result.
+            if not matched:
+                web_matches,web_error=search_central_reference_web(reference,gap_domains,max_results=10)
+                if web_matches:
+                    matched=web_matches
+                    lookup_result["items"]=web_matches
+                    print(f"[GAP-AUDIT] Exact-reference fallback found {reference} on an official central host.")
+                elif web_error:
+                    print(f"[GAP-AUDIT] Secondary search unavailable for {reference}: {web_error}")
             if matched:
                 # Keep the RSS date as provenance only. Force the official detail page
                 # through the existing review queue so the issuance date is preferred.
@@ -212,7 +223,7 @@ def main():
                 print(f"[GAP-AUDIT] Could not verify {reference}: {lookup_result.get('error')}")
             else:
                 gap_audit_stats["no_result"]+=1
-                record_sequence_audit_result(reference,"no_result",retry_days=7,detail="Chưa tìm thấy kết quả chính thức; sẽ kiểm tra lại sau 7 ngày.")
+                record_sequence_audit_result(reference,"no_result",retry_days=1,detail="Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.")
                 print(f"[GAP-AUDIT] No official result found for {reference}; keep it pending verification, do not conclude it does not exist.")
         except Exception as exc:
             gap_audit_stats["errors"]+=1
