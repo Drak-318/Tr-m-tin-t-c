@@ -6,95 +6,6 @@
     "discovered_sources_checked": 0,
     "discovered_sources_pending": 500,
     "duplicates": 159,
-    "duration_seconds": 73.98,
-    "failed_source_details": [
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/danh-sach-van-ban-qppl; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cơ sở dữ liệu quốc gia về pháp luật - Văn bản QPPL",
-        "status": "Lỗi: HTTP",
-        "url": "https://phapluat.gov.vn/danh-sach-van-ban-qppl"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Pháp luật vừa ban hành",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Hỏi đáp",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Mã số thuế",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Lao động",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cơ sở dữ liệu quốc gia về pháp luật - VBPL",
-        "status": "Lỗi: HTTP",
-        "url": "https://vbpl.vn/"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/he-thong-van-ban-phap-luat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cổng Pháp luật quốc gia - Hệ thống văn bản pháp luật",
-        "status": "Lỗi: HTTP",
-        "url": "https://phapluat.gov.vn/he-thong-van-ban-phap-luat"
-      },
-      {
-        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vbpq.mof.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vbpq.mof.gov.vn', port=443) at 0x71acd02a0110>, 'Connection to vbpq.mo",
-        "http_status": null,
-        "name": "Cơ sở dữ liệu VBQPPL ngành Tài chính",
-        "status": "Lỗi: TIMEOUT",
-        "url": "https://vbpq.mof.gov.vn/"
-      }
-    ],
-    "failed_sources": 8,
-    "fallback_sources": 0,
-    "feed_supplements": 0,
-    "finished_at": "2026-11-21 18:57:47 UTC",
-    "new_to_sheets": 0,
-    "older_than_60_days": 3,
-    "pending_sheets_exports": 0,
-    "recognized": 165,
-    "relationship_ambiguous": 13,
-    "relationship_candidates": 164,
-    "relationship_matched_in_scan_index": 55,
-    "review_queue_total": 1050,
-    "review_to_sheets": 0,
-    "run_attempt": "1",
-    "run_id": "44938220947",
-    "scan_profile": "priority",
-    "source_retry_queue_pending": 30,
-    "sources": 17,
-    "started_at": "2026-11-21 18:56:33 UTC",
-    "successful_sources": 9,
-    "trigger": "workflow_dispatch",
-    "unknown_date": 3
-  },
-  {
-    "collected": 474,
-    "discovered_source_candidates_added": 0,
-    "discovered_sources_activated": 0,
-    "discovered_sources_checked": 0,
-    "discovered_sources_pending": 500,
-    "duplicates": 159,
     "duration_seconds": 79.58,
     "failed_source_details": [
       {
@@ -102468,5 +102379,375 @@
     "successful_sources": 16,
     "trigger": "workflow_dispatch",
     "unknown_date": 8
+  },
+  {
+    "collected": 18891,
+    "discovered_source_candidates_added": 391,
+    "discovered_sources_activated": 0,
+    "discovered_sources_checked": 10,
+    "discovered_sources_pending": 45,
+    "duplicates": 1906,
+    "duration_seconds": 707.29,
+    "failed_source_details": [
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='congan.lamdong.gov.vn', port=443): Max retries exceeded with url: /canh-bao-toi-pham.aspx (Caused by NameResolutionError(\"HTTPSConnection(host='congan.lamdong.gov.vn', port=443): Failed to ",
+        "http_status": null,
+        "name": "Công an Lâm Đồng - Cảnh báo tội phạm",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://congan.lamdong.gov.vn/canh-bao-toi-pham.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /Default.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn', port=443): Failed ",
+        "http_status": null,
+        "name": "Medinet TP.HCM",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/Default.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sonoivu.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /web/snv/trang-chu (Caused by NewConnectionError(\"HTTPSConnection(host='sonoivu.hochiminhcity.gov.vn', port=443): Fa",
+        "http_status": null,
+        "name": "Sở Nội vụ TP.HCM",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://sonoivu.hochiminhcity.gov.vn/web/snv/trang-chu"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='hdnd.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban (Caused by ConnectTimeoutError(<HTTPSConnection(host='hdnd.hochiminhcity.gov.vn', port=443) at 0x71ef151b9b",
+        "http_status": null,
+        "name": "HĐND TP. Hồ Chí Minh",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://hdnd.hochiminhcity.gov.vn/van-ban"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='kiemtra-phapche.hcm.edu.vn', port=443): Max retries exceeded with url: /van-ban/vbplus/41014/0/0/0 (Caused by ConnectTimeoutError(<HTTPSConnection(host='kiemtra-phapche.hcm.edu.vn', port",
+        "http_status": null,
+        "name": "Phòng Kiểm tra - Pháp chế TP.HCM",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPConnectionPool(host='tochuccanbo.medinet.gov.vn', port=80): Max retries exceeded with url: /cong-bo-co-so-thuc-hanh-c14539.aspx (Caused by ConnectTimeoutError(<HTTPConnection(host='tochuccanbo.medinet.gov.vn'",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Công bố cơ sở thực hành",
+        "status": "Lỗi: TIMEOUT",
+        "url": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='kiemtra-phapche.hcm.edu.vn', port=443): Max retries exceeded with url: /van-ban/vbplus/41014/0/0/0?trang=2 (Caused by ConnectTimeoutError(<HTTPSConnection(host='kiemtra-phapche.hcm.edu.v",
+        "http_status": null,
+        "name": "Phòng Kiểm tra - Pháp chế TP.HCM - Trang sau",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0?trang=2"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='kiemtra-phapche.hcm.edu.vn', port=443): Max retries exceeded with url: /van-ban/ve-viec-huong-dan-to-chuc-ngay-van-hoa-viet-nam-gan-voi-trien-khai-xay-dung-van/vbct/41014/91038 (Caused b",
+        "http_status": null,
+        "name": "Phòng Kiểm tra - Pháp chế TP.HCM - Về việc hướng dẫn tổ chức Ngày Văn hóa Việt Nam gắn với triển khai xây dựng văn hóa h",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/ve-viec-huong-dan-to-chuc-ngay-van-hoa-viet-nam-gan-voi-trien-khai-xay-dung-van/vbct/41014/91038"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /he-thong-van-ban/cong-van-v-v-chu-dong-ung-pho-voi-dot-khong-khi-lanh-ret-dam-ret-hai-va-gio-manh-mua-lon.html (Caused by NewConn",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Công văn V/v chủ động ứng phó với đợt không khí lạnh, rét đậm, rét hại và gió mạnh, mưa lớn",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/he-thong-van-ban/cong-van-v-v-chu-dong-ung-pho-voi-dot-khong-khi-lanh-ret-dam-ret-hai-va-gio-manh-mua-lon.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /lay-y-kien-nhan-dan-ve-du-thao-van-ban/lay-y-kien-tham-van-danh-gia-tac-dong-moi-truong-du-an-duong-tt-hanh-chinh-moi-nam-coong-x",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Lấy ý kiến nhân dân về dự thảo văn bản - Lấy ý kiến tham vấn đánh giá tác động môi trường dự án: Đư",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban/lay-y-kien-tham-van-danh-gia-tac-dong-moi-truong-du-an-duong-tt-hanh-chinh-moi-nam-coong-xa-nam-cuoi.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /thong-bao/dang-tai-du-thao-nghi-quyet-quy-dinh-che-do-ho-tro-nguoi-co-nhom-mau-hiem-tham-c1013-76473.aspx (Caused b",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Đăng tải Dự thảo Nghị Quyết Quy định chế độ hỗ trợ người có nhóm máu hiếm tham gia hiến máu tình nguyện",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/thong-bao/dang-tai-du-thao-nghi-quyet-quy-dinh-che-do-ho-tro-nguoi-co-nhom-mau-hiem-tham-c1013-76473.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /thong-bao/dang-tai-du-thao-nghi-quyet-quy-dinh-chinh-sach-ho-tro-thuc-hien-cong-tac-dan-s-c1013-76556.aspx (Caused ",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Đăng tải Dự thảo Nghị quyết quy định chính sách hỗ trợ thực hiện công tác dân số trên địa bàn Thành phố",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/thong-bao/dang-tai-du-thao-nghi-quyet-quy-dinh-chinh-sach-ho-tro-thuc-hien-cong-tac-dan-s-c1013-76556.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /thong-bao/dang-tai-ho-so-du-thao-nghi-quyet-quy-dinh-mot-so-chinh-sach-thu-hut-ho-tro-va-c1013-76368.aspx (Caused b",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Đăng tải hồ sơ dự thảo Nghị quyết Quy định một số chính sách thu hút, hỗ trợ và phát triển nguồn nhân l",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/thong-bao/dang-tai-ho-so-du-thao-nghi-quyet-quy-dinh-mot-so-chinh-sach-thu-hut-ho-tro-va-c1013-76368.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /thong-bao/ve-viec-lay-y-kien-ket-qua-tong-ra-soat-he-thong-van-ban-quy-pham-phap-luat-cua-c1013-76172.aspx (Caused ",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Về việc lấy ý kiến kết quả tổng rà soát hệ thống văn bản quy phạm pháp luật của Sở Y tế",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/thong-bao/ve-viec-lay-y-kien-ket-qua-tong-ra-soat-he-thong-van-ban-quy-pham-phap-luat-cua-c1013-76172.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh-c4664.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medin",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh-c4664.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh/Contact.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='med",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh/Contact.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh/ve-viec-cong-bo-danh-muc-thu-tuc-hanh-chinh-thuoc-pham-vi-chuc-nang-q",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh/ve-viec-cong-bo-danh-muc-thu-tuc-hanh-chinh-thuoc-pham-vi-chuc-nang-quan-ly-cua-c4664-59482.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-cua-so-y-te-vb4639.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn',",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản của Sở Y tế",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-cua-so-y-te-vb4639.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-cua-so-y-te/Contact.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn'",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản của Sở Y tế - V/v hướng dẫn thu thập và nộp lưu hồ sơ, tài liệu về đại dịch COVID-19 - Liên hệ",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-cua-so-y-te/Contact.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-cua-so-y-te/vv-huong-dan-thu-thap-va-nop-luu-ho-so-tai-lieu-ve-dai-dich-covid-19-vbct4639-53317.aspx (Cause",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản của Sở Y tế - V/v hướng dẫn thu thập và nộp lưu hồ sơ, tài liệu về đại dịch COVID-19",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-cua-so-y-te/vv-huong-dan-thu-thap-va-nop-luu-ho-so-tai-lieu-ve-dai-dich-covid-19-vbct4639-53317.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-cua-so-y-te/vv-ra-soat-bao-cao-thuoc-thuc-pham-chuc-nang-thiet-bi-y-te-gia-vbct4639-73183.aspx (Caused by N",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản của Sở Y tế - V/v rà soát, báo cáo thuốc, thực phẩm chức năng, thiết bị y tế giả",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-cua-so-y-te/vv-ra-soat-bao-cao-thuoc-thuc-pham-chuc-nang-thiet-bi-y-te-gia-vbct4639-73183.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat-vb1291.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn', p",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản pháp luật",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat-vb1291.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat/Contact.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn', ",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản pháp luật - Về mức chi quà tặng chúc thọ, mừng thọ người cao tuổi trên địa bàn Thành phố Hồ Chí",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat/Contact.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat/ve-bai-bo-cac-nghi-quyet-cua-hoi-dong-nhan-dan-tinh-binh-duong-va-tinh-ba-ria-v-vbct1291-74977.as",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản pháp luật - Về Bãi bỏ các Nghị quyết của Hội đồng nhân dân tỉnh Bình Dương và tỉnh Bà Rịa - Vũn",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat/ve-bai-bo-cac-nghi-quyet-cua-hoi-dong-nhan-dan-tinh-binh-duong-va-tinh-ba-ria-v-vbct1291-74977.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat/ve-muc-chi-qua-tang-chuc-tho-mung-tho-nguoi-cao-tuoi-tren-dia-ban-thanh-pho-ho-vbct1291-74981.asp",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản pháp luật - Về mức chi quà tặng chúc thọ, mừng thọ người cao tuổi trên địa bàn Thành phố Hồ Chí",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat/ve-muc-chi-qua-tang-chuc-tho-mung-tho-nguoi-cao-tuoi-tren-dia-ban-thanh-pho-ho-vbct1291-74981.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat/ve-muc-ho-tro-dong-bao-hiem-y-te-cho-nguoi-cao-tuoi-hoc-sinh-tren-dia-ban-thanh-vbct1291-74980.as",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản pháp luật - Về mức hỗ trợ đóng bảo hiểm y tế cho người cao tuổi, học sinh trên địa bàn Thành ph",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat/ve-muc-ho-tro-dong-bao-hiem-y-te-cho-nguoi-cao-tuoi-hoc-sinh-tren-dia-ban-thanh-vbct1291-74980.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te-c4638.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn',",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te-c4638.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te-vb4638.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn'",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te-vb4638.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/Contact.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Liên hệ",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/Contact.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/ban-hanh-huong-dan-deo-khau-trang-phong-chong-dich-benh-covid-19-tai-noi-cong-c-c4638-39145.as",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ban-hanh-huong-dan-deo-khau-trang-phong-chong-dich-benh-covid-19-tai-noi-cong-c-c4638-39145.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/ban-hanh-huong-dan-deo-khau-trang-phong-chong-dich-benh-covid-19-tai-noi-cong-c-vbct4638-39145",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công c",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ban-hanh-huong-dan-deo-khau-trang-phong-chong-dich-benh-covid-19-tai-noi-cong-c-vbct4638-39145.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/loi-hieu-trieu-phong-chong-dich-covid-19-cua-bo-truong-bo-y-te-nguyen-thanh-long-c4638-44093.a",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Lời hiệu triệu phòng, chống dịch COVID-19 của Bộ trưởng Bộ Y tế Nguyễn Thanh Long",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/loi-hieu-trieu-phong-chong-dich-covid-19-cua-bo-truong-bo-y-te-nguyen-thanh-long-c4638-44093.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/loi-hieu-trieu-phong-chong-dich-covid-19-cua-bo-truong-bo-y-te-nguyen-thanh-long-vbct4638-4409",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - Lời hiệu triệu phòng, chống dịch COVID-19 của Bộ trưởng Bộ Y tế Nguyễn Thanh Lon",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/loi-hieu-trieu-phong-chong-dich-covid-19-cua-bo-truong-bo-y-te-nguyen-thanh-long-vbct4638-44093.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/thu-cua-bo-truong-bo-y-te-nhan-ngay-nha-giao-viet-nam-2021-c4638-52113.aspx (Caused by NewConn",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Thư của Bộ trưởng Bộ Y tế nhân ngày Nhà giáo Việt Nam 2021",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/thu-cua-bo-truong-bo-y-te-nhan-ngay-nha-giao-viet-nam-2021-c4638-52113.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/thu-cua-bo-truong-bo-y-te-nhan-ngay-nha-giao-viet-nam-2021-vbct4638-52113.aspx (Caused by NewC",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - Thư của Bộ trưởng Bộ Y tế nhân ngày Nhà giáo Việt Nam 2021",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/thu-cua-bo-truong-bo-y-te-nhan-ngay-nha-giao-viet-nam-2021-vbct4638-52113.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/ve-viec-ban-hanh-huong-dan-chan-doan-dieu-tri-viem-duong-ho-hap-cap-tinh-do-chu-c4638-24264.as",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ve-viec-ban-hanh-huong-dan-chan-doan-dieu-tri-viem-duong-ho-hap-cap-tinh-do-chu-c4638-24264.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/ve-viec-ban-hanh-huong-dan-chan-doan-dieu-tri-viem-duong-ho-hap-cap-tinh-do-chu-vbct4638-24264",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - về việc ban hành Hướng dẫn chẩn đoán, điều trị viêm đường hô hấp cấp tính do chủ",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ve-viec-ban-hanh-huong-dan-chan-doan-dieu-tri-viem-duong-ho-hap-cap-tinh-do-chu-vbct4638-24264.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/ve-viec-huong-dan-deo-khau-trang-phong-chong-benh-covid-19-cho-nguoi-dan-va-con-c4638-26141.as",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ve-viec-huong-dan-deo-khau-trang-phong-chong-benh-covid-19-cho-nguoi-dan-va-con-c4638-26141.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/ve-viec-huong-dan-deo-khau-trang-phong-chong-benh-covid-19-cho-nguoi-dan-va-con-vbct4638-26141",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - Về việc Hướng dẫn đeo khẩu trang phòng chống bệnh COVID-19 cho người dân và cộng",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ve-viec-huong-dan-deo-khau-trang-phong-chong-benh-covid-19-cho-nguoi-dan-va-con-vbct4638-26141.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/ve-viec-tang-cuong-phong-chong-dich-benh-viem-duong-ho-hap-cap-do-chung-moi-cua-c4638-24110.as",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ve-viec-tang-cuong-phong-chong-dich-benh-viem-duong-ho-hap-cap-do-chung-moi-cua-c4638-24110.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/ve-viec-tang-cuong-phong-chong-dich-benh-viem-duong-ho-hap-cap-do-chung-moi-cua-vbct4638-24110",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - Về việc tăng cường phòng, chống dịch bệnh viêm đường hô hấp cấp do chủng mới của",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ve-viec-tang-cuong-phong-chong-dich-benh-viem-duong-ho-hap-cap-do-chung-moi-cua-vbct4638-24110.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/vv-bao-dam-trang-bi-ttbthuocvtth-cho-don-vi-cach-ly-dieu-tri-benh-viem-duong-ho-c4638-23554.as",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/vv-bao-dam-trang-bi-ttbthuocvtth-cho-don-vi-cach-ly-dieu-tri-benh-viem-duong-ho-c4638-23554.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/vv-bao-dam-trang-bi-ttbthuocvtth-cho-don-vi-cach-ly-dieu-tri-benh-viem-duong-ho-vbct4638-23554",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - V/v bảo đảm trang bị TTB_Thuốc_VTTH cho đơn vị cách ly điều trị bệnh viêm đường ",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/vv-bao-dam-trang-bi-ttbthuocvtth-cho-don-vi-cach-ly-dieu-tri-benh-viem-duong-ho-vbct4638-23554.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/vv-dam-bao-cung-cap-du-vat-tu-trang-thiet-bi-cho-phong-chong-dich-benh-ncov-c4638-23904.aspx (",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/vv-dam-bao-cung-cap-du-vat-tu-trang-thiet-bi-cho-phong-chong-dich-benh-ncov-c4638-23904.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/vv-dam-bao-cung-cap-du-vat-tu-trang-thiet-bi-cho-phong-chong-dich-benh-ncov-vbct4638-23904.asp",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - V/v: Đảm bảo cung cấp đủ vật tư, trang thiết bị cho phòng, chống dịch bệnh nCoV",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/vv-dam-bao-cung-cap-du-vat-tu-trang-thiet-bi-cho-phong-chong-dich-benh-ncov-vbct4638-23904.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/vv-trien-khai-cai-dat-va-su-dung-ung-dung-bluezone-c4638-31679.aspx (Caused by NewConnectionEr",
+        "http_status": null,
+        "name": "Medinet TP.HCM - V/v triển khai cài đặt và sử dụng ứng dụng BlueZone",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/vv-trien-khai-cai-dat-va-su-dung-ung-dung-bluezone-c4638-31679.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-qlnn-ve-y-te/vv-trien-khai-cai-dat-va-su-dung-ung-dung-bluezone-vbct4638-31679.aspx (Caused by NewConnectio",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Văn bản QLNN về Y tế - V/v triển khai cài đặt và sử dụng ứng dụng BlueZone",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/vv-trien-khai-cai-dat-va-su-dung-ung-dung-bluezone-vbct4638-31679.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='medinet.hochiminhcity.gov.vn', port=443): Max retries exceeded with url: /van-ban-vb25.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='medinet.hochiminhcity.gov.vn', port=443): Fa",
+        "http_status": null,
+        "name": "Medinet TP.HCM - Về việc lấy ý kiến kết quả tổng rà soát hệ thống văn bản quy phạm pháp luật của Sở Y tế - Văn bản",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://medinet.hochiminhcity.gov.vn/van-ban-vb25.aspx"
+      }
+    ],
+    "failed_sources": 48,
+    "fallback_sources": 0,
+    "feed_supplements": 0,
+    "finished_at": "2026-11-29 10:31:03 UTC",
+    "new_to_sheets": 7,
+    "older_than_60_days": 2161,
+    "pending_sheets_exports": 0,
+    "recognized": 5245,
+    "relationship_ambiguous": 13,
+    "relationship_candidates": 164,
+    "relationship_matched_in_scan_index": 55,
+    "review_queue_total": 1339,
+    "review_to_sheets": 18,
+    "run_attempt": "1",
+    "run_id": "46251568562",
+    "scan_profile": "remaining",
+    "source_retries_deferred": 60,
+    "source_retry_queue_pending": 116,
+    "sources": 304,
+    "started_at": "2026-11-29 10:19:15 UTC",
+    "successful_sources": 256,
+    "trigger": "workflow_dispatch",
+    "unknown_date": 482
   }
 ]
