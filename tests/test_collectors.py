@@ -23,6 +23,42 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(result["retrieval_method"], "chromium")
         self.assertTrue(result["primary_access_ok"])
 
+    def test_automatic_chromium_fallback_runs_for_retryable_http_failure(self):
+        from unittest.mock import patch
+        from scanner.collectors import scan_source
+        fake_session = type("Session", (), {"close": lambda self: None})()
+        html = '<html><body><a href="/vb/1">Nghị định 12/2026/NĐ-CP quy định chi tiết thủ tục hành chính</a></body></html>'
+        with patch("scanner.collectors.make_session", return_value=fake_session), \\
+             patch("scanner.collectors._collect_primary", side_effect=SourceFetchError("TIMEOUT", "timeout")), \\
+             patch("scanner.browser_collector.fetch_rendered_html", return_value=(html, "https://example.gov.vn/list")) as browser:
+            result = scan_source(
+                {"name":"Auto fallback","url":"https://example.gov.vn/list"},
+                {"mode":"html","max_items":20,"max_pages":1}
+            )
+        browser.assert_called_once()
+        self.assertEqual(result["retrieval_method"], "chromium")
+        self.assertEqual(len(result["items"]), 1)
+
+    def test_automatic_chromium_detects_javascript_shell(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from scanner.collectors import scan_source
+        fake_session = type("Session", (), {"close": lambda self: None})()
+        shell = '<html><head><script>window.webpackChunk = [];</script></head><body><div id="root"></div></body></html>'
+        rendered = '<html><body><a href="/vb/2">Thông tư 22/2026/TT-BTC hướng dẫn thực hiện quy định mới</a></body></html>'
+        response = SimpleNamespace(url="https://example.gov.vn/list", status_code=200,
+                                   headers={"Content-Type":"text/html"}, text=shell, content=shell.encode())
+        with patch("scanner.collectors.make_session", return_value=fake_session), \\
+             patch("scanner.collectors.fetch_response", return_value=response), \\
+             patch("scanner.browser_collector.fetch_rendered_html", return_value=(rendered, "https://example.gov.vn/list")) as browser:
+            result = scan_source(
+                {"name":"JS shell","url":"https://example.gov.vn/list"},
+                {"mode":"html","max_items":20,"max_pages":1}
+            )
+        browser.assert_called_once()
+        self.assertEqual(result["retrieval_method"], "chromium")
+        self.assertEqual(len(result["items"]), 1)
+
     def test_configured_chromium_is_not_used_to_bypass_http_403(self):
         from unittest.mock import patch
         from scanner.collectors import scan_source
