@@ -14,6 +14,7 @@ STATE_FILES = (
     "data/sheets_export_queue.json",
     "data/discovered_sources.json",
     "data/source_retry_queue.json",
+    "data/sequence_audit_state.json",
 )
 
 
@@ -144,6 +145,19 @@ def merge_state_files(local_dir, repo_root="."):
     _write(retry_path, {"version": 1, "items": retry_items,
                         "updated_at": max(str(remote_retry.get("updated_at", "")),
                                           str(local_retry.get("updated_at", "")))} )
+
+    # Merge sequence-audit attempts by the newest check timestamp so overlapping
+    # runs do not erase retry cooldowns or repeat the same missing-number searches.
+    sequence_path = root / "data/sequence_audit_state.json"
+    local_sequence_path = local_root / "data/sequence_audit_state.json"
+    remote_sequence = _read(sequence_path, {"version": 1, "references": {}})
+    local_sequence = _read(local_sequence_path, {"version": 1, "references": {}})
+    sequence_items = dict(remote_sequence.get("references", {}))
+    for reference, row in local_sequence.get("references", {}).items():
+        current = sequence_items.get(reference)
+        if current is None or str(row.get("last_checked_at", "")) >= str(current.get("last_checked_at", "")):
+            sequence_items[reference] = row
+    _write(sequence_path, {"version": 1, "references": sequence_items})
 
     # Preserve the one-time migration marker across the workflow's reset-to-main merge.
     bootstrap_path = root / "data/sheets_bootstrap.json"
