@@ -277,6 +277,9 @@ def _collect_primary(session,base_url,config,max_items,max_pages,initial_respons
     if not feed_used:
         page_url,html=response.url,response.text; seen_pages={canonicalize_url(page_url)}
         while True:
+            visible_text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True) if html else ""
+            if len(visible_text) < 180 and re.search(r"(__NEXT_DATA__|__NUXT__|ng-version|webpack|chunk-vendors)", html or "", re.I):
+                config["_browser_render_suspected"] = True
             page_items,soup=parse_html_items(html,page_url,config); items.extend(page_items)
             if discovery_sink is not None:
                 from .source_discovery import extract_source_candidates
@@ -449,7 +452,9 @@ def scan_source(source,config):
             errors.extend(primary_errors)
             # HTTP 200 may still be an empty JavaScript shell. Render only
             # explicitly configured sources once before reporting no documents.
-            if not items and config.get("browser_fallback", False) and str(config.get("mode", "auto")).lower() != "rss":
+            if (not items and (config.get("browser_fallback", False) or
+                    (config.get("browser_fallback_auto", True) and config.get("_browser_render_suspected")))
+                    and str(config.get("mode", "auto")).lower() != "rss"):
                 try:
                     from .browser_collector import fetch_rendered_html
                     rendered_html, rendered_url = fetch_rendered_html(base_url, config)
@@ -470,7 +475,7 @@ def scan_source(source,config):
             # Use headless Chromium only for explicitly enabled sources after
             # the standard HTTP collector fails. Never bypass access controls.
             # Do not launch a browser for explicit access denials or rate limits.
-            if config.get("browser_fallback", False) and exc.http_status not in {401, 403, 407, 429, 503}:
+            if (config.get("browser_fallback", False) or config.get("browser_fallback_auto", True)) and exc.http_status not in {401, 403, 407, 429, 503}:
                 try:
                     from .browser_collector import fetch_rendered_html
                     rendered_html, rendered_url = fetch_rendered_html(base_url, config)
