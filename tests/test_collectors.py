@@ -14,7 +14,7 @@ class CollectorTests(unittest.TestCase):
         </body></html>"""
         with patch("scanner.collectors.make_session", return_value=fake_session), \
              patch("scanner.collectors._collect_primary", return_value=([], 1, 200)), \
-             patch("scanner.browser_collector.fetch_rendered_html", return_value=(html, "https://example.gov.vn/list")):
+             patch("scanner.browser_collector.fetch_rendered_html", return_value=(html, "https://example.com/list")):
             result = scan_source(
                 {"name":"JS portal","url":"https://example.gov.vn/list"},
                 {"browser_fallback":True,"mode":"html","max_items":20,"max_pages":1}
