@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
-      group: tram-tin-tuc-full-scan
+      group: tram-tin-tuc-scan
       cancel-in-progress: false
 
     steps:
@@ -117,7 +117,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
-      group: tram-tin-tuc-priority-scan
+      group: tram-tin-tuc-scan
       cancel-in-progress: false
 
     steps:
