@@ -7,12 +7,33 @@
       "retry_after": "2026-12-06T13:02:50+00:00",
       "status": "no_result"
     },
-    "414/2026/NĐ-CP": {
-      "status": "found",
+    "148/2026/TT-BCA": {
       "attempts": 1,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-11-29T23:24:15+00:00",
+      "retry_after": "2026-11-30T23:24:15+00:00",
+      "status": "no_result"
+    },
+    "414/2026/NĐ-CP": {
+      "attempts": 1,
+      "detail": "Đã xác nhận văn bản trên Cổng Chính sách Chính phủ; URL được đưa vào hàng đợi xác minh ngày ban hành.",
       "last_checked_at": "2026-11-29T13:15:00+00:00",
       "retry_after": "2026-12-29T13:15:00+00:00",
-      "detail": "Đã xác nhận văn bản trên Cổng Chính sách Chính phủ; URL được đưa vào hàng đợi xác minh ngày ban hành."
+      "status": "found"
+    },
+    "423/2026/NĐ-CP": {
+      "attempts": 1,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-11-29T23:24:13+00:00",
+      "retry_after": "2026-11-30T23:24:13+00:00",
+      "status": "no_result"
+    },
+    "75/2026/TT-BCT": {
+      "attempts": 1,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-11-29T23:24:17+00:00",
+      "retry_after": "2026-11-30T23:24:17+00:00",
+      "status": "no_result"
     },
     "91/2026/TT-BGDDT": {
       "attempts": 1,
