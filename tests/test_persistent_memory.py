@@ -90,6 +90,17 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertEqual(row["date_basis"],"issue_date_detail")
         self.assertEqual(row["date_evidence"],"Ngày ban hành: 13/11/2026")
 
+    def test_review_queue_prioritizes_flagged_official_documents(self):
+        normal="https://example.gov.vn/normal"
+        urgent="https://xaydungchinhsach.chinhphu.vn/urgent"
+        memory.enqueue_review_documents([
+            {"link":normal,"title":"Văn bản thông thường","doc_number":"1/2026/NĐ-CP"},
+            {"link":urgent,"title":"Văn bản chính thức cần xác minh","doc_number":"414/2026/NĐ-CP",
+             "verification_priority":100},
+        ])
+        selected=memory.pending_review_documents(limit=1)
+        self.assertEqual(selected[0]["link"],urgent)
+
     def test_pending_review_documents_limits_retries(self):
         memory.enqueue_review_documents([
             {"link":"https://example.gov.vn/a","title":"A"},
