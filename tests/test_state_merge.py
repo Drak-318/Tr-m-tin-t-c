@@ -6,6 +6,20 @@ from pathlib import Path
 from scanner.state_merge import merge_seen_documents, merge_scan_history, merge_state_files
 
 class StateMergeTests(unittest.TestCase):
+    def test_sequence_audit_retry_state_merges_latest_attempt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)/"repo"; local=Path(temp)/"local"
+            (root/"data").mkdir(parents=True); (local/"data").mkdir(parents=True)
+            (root/"data/sequence_audit_state.json").write_text(json.dumps({
+                "version":1,"references":{"414/2026/NĐ-CP":{"status":"no_result","last_checked_at":"2026-11-28T00:00:00+00:00"}}
+            }),encoding="utf-8")
+            (local/"data/sequence_audit_state.json").write_text(json.dumps({
+                "version":1,"references":{"414/2026/NĐ-CP":{"status":"found","last_checked_at":"2026-11-29T00:00:00+00:00"}}
+            }),encoding="utf-8")
+            merge_state_files(local,root)
+            merged=json.loads((root/"data/sequence_audit_state.json").read_text(encoding="utf-8"))
+            self.assertEqual(merged["references"]["414/2026/NĐ-CP"]["status"],"found")
+
     def test_seen_documents_union_preserves_distinct_local_authorities(self):
         remote = {"version":1,"documents":{"a":{"doc_number":"12/QĐ-UBND","agency":"UBND tỉnh A","last_seen":"2026-11-01"}},
                   "urls":{"https://a.gov.vn/12":"a"}}
