@@ -13,6 +13,7 @@ HISTORY_PATH=DATA_DIR/"scan_history.json"
 REVIEW_QUEUE_PATH=DATA_DIR/"review_queue.json"
 EXPORT_QUEUE_PATH=DATA_DIR/"sheets_export_queue.json"
 SOURCE_RETRY_QUEUE_PATH=DATA_DIR/"source_retry_queue.json"
+SEQUENCE_AUDIT_PATH=DATA_DIR/"sequence_audit_state.json"
 
 
 def _read_json(path, default):
@@ -30,6 +31,32 @@ def _write_json(path, value):
     temp=path.with_suffix(path.suffix+".tmp")
     temp.write_text(json.dumps(value,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     temp.replace(path)
+
+
+def load_sequence_audit_state():
+    """Persistent retry state for missing document-number sequence candidates."""
+    state=_read_json(SEQUENCE_AUDIT_PATH,{"version":1,"references":{}})
+    state.setdefault("version",1)
+    state.setdefault("references",{})
+    return state
+
+
+def record_sequence_audit_result(reference,status,retry_days=7,detail=""):
+    """Remember every lookup, including no-result, so the same gaps are not queried every scan."""
+    state=load_sequence_audit_state()
+    now=datetime.now(timezone.utc)
+    entry=state["references"].get(reference,{})
+    entry.update({
+        "status":str(status),
+        "last_checked_at":now.isoformat(timespec="seconds"),
+        "retry_after":(now+timedelta(days=max(1,int(retry_days)))).isoformat(timespec="seconds"),
+        "attempts":int(entry.get("attempts",0))+1,
+    })
+    if detail:
+        entry["detail"]=str(detail)[:300]
+    state["references"][reference]=entry
+    _write_json(SEQUENCE_AUDIT_PATH,state)
+    return entry
 
 
 def load_state():
