@@ -108,6 +108,57 @@ def main():
             feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
             print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
 
+    # Audit gaps in the central-government decree sequence. A numeric gap is only
+    # a candidate: it may predate this scanner or have been missed by all feeds.
+    # Search exact references on official central domains before describing it
+    # as absent; never infer non-existence from a gap in persistent memory.
+    gap_audit_stats={"candidates":0,"queried":0,"found":0,"no_result":0,"errors":0,"references":[]}
+    known_decree_numbers=set()
+    current_year=str(datetime.now(timezone.utc).year)
+    for stored_document in (state.get("documents") or {}).values():
+        raw_number=str(stored_document.get("doc_number") or "").strip().upper()
+        parts=raw_number.split("/")
+        if len(parts)==3 and parts[1]==current_year and parts[2]=="NĐ-CP" and parts[0].isdigit():
+            known_decree_numbers.add(int(parts[0]))
+    if known_decree_numbers:
+        max_decree_number=max(known_decree_numbers)
+        gap_numbers=[n for n in range(max(1,max_decree_number-10),max_decree_number)
+                     if n not in known_decree_numbers][:3]
+        gap_audit_stats["candidates"]=len(gap_numbers)
+        gap_domains=["vanban.chinhphu.vn","chinhphu.vn","baochinhphu.vn",
+                     "xaydungchinhsach.chinhphu.vn","vbpl.vn","phapluat.gov.vn"]
+        for gap_number in gap_numbers:
+            reference=f"{gap_number}/{current_year}/NĐ-CP"
+            gap_audit_stats["queried"]+=1
+            query=f'"{reference}"'
+            lookup_url="https://news.google.com/rss/search?q="+quote(query)+"&hl=vi&gl=VN&ceid=VN:vi"
+            lookup_source={"name":f"Truy tìm số hiệu còn thiếu {reference}",
+                           "url":lookup_url,"group":"Văn Bản TW","row":None}
+            lookup_config={"mode":"rss","max_items":12,"max_pages":1,
+                           "timeout_connect":6,"timeout_read":15,
+                           "allowed_final_domains":gap_domains,"apps_script_fallback":False}
+            try:
+                lookup_result=scan_source(lookup_source,lookup_config)
+                matched=[item for item in lookup_result.get("items",[])
+                         if is_original_central_document_result(item.get("title",""),item.get("link",""),reference)]
+                if matched:
+                    gap_audit_stats["found"]+=1
+                    gap_audit_stats["references"].append(reference)
+                    lookup_result["items"]=matched
+                    next_index=max(results_by_index.keys(),default=-1)+1
+                    sources.append(lookup_source)
+                    results_by_index[next_index]=(lookup_source,lookup_result)
+                    print(f"[GAP-AUDIT] Found official result for {reference}; sending it through date verification and deduplication.")
+                elif lookup_result.get("error"):
+                    gap_audit_stats["errors"]+=1
+                    print(f"[GAP-AUDIT] Could not verify {reference}: {lookup_result.get('error')}")
+                else:
+                    gap_audit_stats["no_result"]+=1
+                    print(f"[GAP-AUDIT] No official result found for {reference}; keep it pending verification, do not conclude it does not exist.")
+            except Exception as exc:
+                gap_audit_stats["errors"]+=1
+                print(f"[GAP-AUDIT] Lookup error for {reference}: {type(exc).__name__}: {exc}")
+
     # Use local portals as reference-discovery channels: extract exact central
     # instrument numbers from local notices, then search only official central
     # domains for the original instrument. Never export the local rollout letter
@@ -605,6 +656,9 @@ def main():
              "failed_sources":totals["failed"],"fallback_sources":totals["fallback_sources"],"feed_supplements":totals["feed_supplements"],
              "relationship_candidates":len(relation_rows),"relationship_matched_in_scan_index":relation_matched,
              "relationship_ambiguous":relation_ambiguous,
+             "gap_audit_candidates":gap_audit_stats["candidates"],"gap_audit_queried":gap_audit_stats["queried"],
+             "gap_audit_found":gap_audit_stats["found"],"gap_audit_no_result":gap_audit_stats["no_result"],
+             "gap_audit_errors":gap_audit_stats["errors"],"gap_audit_references":gap_audit_stats["references"],
              "discovered_source_candidates_added":discovered_added,
              "discovered_sources_checked":discovery_checked,
              "discovered_sources_activated":discovery_activated,
