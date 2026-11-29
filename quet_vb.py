@@ -23,7 +23,7 @@ from scanner.sheets import save_results_in_batches
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
 from scanner.source_discovery import record_candidates, pending_candidates, update_candidate
 from scanner.persistent_memory import (load_state, RunSeenIndex, record_documents, append_history,
-    enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry)
+    enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry,\n    load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome
 
@@ -121,34 +121,62 @@ def main():
         match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+)$",raw_number)
         if match and match.group(2)==current_year:
             known_sequences.setdefault(match.group(3),set()).add(int(match.group(1)))
+    audit_state=load_sequence_audit_state()
+    audit_attempts=audit_state.get("references",{})
+    now_utc=datetime.now(timezone.utc)
     gap_candidates=[]
     for suffix,numbers in known_sequences.items():
         if not numbers:
             continue
         max_number=max(numbers)
-        # Interior gaps: catch missing instruments between already-seen numbers.
+        # Interior gaps in the recent window.
         for gap_number in range(max(1,max_number-10),max_number):
             if gap_number not in numbers:
-                gap_candidates.append((max_number-gap_number,gap_number,suffix))
-        # Frontier gaps: catch newly issued instruments beyond the highest number
-        # currently stored. This is essential when the scanner has not yet seen
-        # the latest decree/circular (there is no higher stored number to expose
-        # it as an interior gap).
-        for offset in range(1,11):
+                gap_candidates.append((suffix,gap_number,"interior",max_number-gap_number))
+        # Only inspect the next three numbers beyond the frontier. This catches
+        # the latest newly issued instruments without flooding the queue.
+        for offset in range(1,4):
             frontier_number=max_number+offset
             if frontier_number not in numbers:
-                gap_candidates.append((1000-offset,frontier_number,suffix))
+                gap_candidates.append((suffix,frontier_number,"frontier",offset))
     reviewed_references={str(row.get("doc_number") or "").strip().upper() for row in load_review_queue().values()}
-    gap_candidates=[candidate for candidate in gap_candidates
-                     if f"{candidate[1]}/{current_year}/{candidate[2]}" not in reviewed_references]
-    gap_candidates.sort(reverse=True)
-    gap_candidates=gap_candidates[:3]
+    eligible=[]
+    for suffix,gap_number,gap_kind,distance in gap_candidates:
+        reference=f"{gap_number}/{current_year}/{suffix}"
+        if reference in reviewed_references:
+            continue
+        previous=audit_attempts.get(reference,{})
+        if previous.get("status")=="found":
+            continue
+        retry_after=previous.get("retry_after")
+        if retry_after:
+            try:
+                if datetime.fromisoformat(str(retry_after).replace("Z","+00:00"))>now_utc:
+                    continue
+            except ValueError:
+                pass
+        # Decrees are checked before circulars; recent interior gaps precede
+        # frontier guesses, and each series gets at most one query per run.
+        suffix_rank=0 if suffix=="NĐ-CP" else 1
+        kind_rank=0 if gap_kind=="interior" else 1
+        eligible.append((suffix_rank,kind_rank,distance,suffix,gap_number,gap_kind))
+    eligible.sort()
+    selected=[]
+    selected_series=set()
+    for _sr,_kr,distance,suffix,gap_number,gap_kind in eligible:
+        if suffix in selected_series:
+            continue
+        selected.append((distance,gap_number,suffix,gap_kind))
+        selected_series.add(suffix)
+        if len(selected)>=3:
+            break
+    gap_candidates=selected
     gap_audit_stats["candidates"]=len(gap_candidates)
     gap_domains=["vanban.chinhphu.vn","chinhphu.vn","baochinhphu.vn",
                  "xaydungchinhsach.chinhphu.vn","vbpl.vn","phapluat.gov.vn",
                  "mof.gov.vn","moj.gov.vn","moet.gov.vn","moh.gov.vn",
                  "mae.gov.vn","moit.gov.vn","sbv.gov.vn","moha.gov.vn","moc.gov.vn"]
-    for _distance,gap_number,suffix in gap_candidates:
+    for _distance,gap_number,suffix,_gap_kind in gap_candidates:
         reference=f"{gap_number}/{current_year}/{suffix}"
         gap_audit_stats["queried"]+=1
         query=f'"{reference}"'
@@ -171,6 +199,7 @@ def main():
                     item["date_source"]="Google News publication date; fallback only after official detail-page verification"
                 gap_audit_stats["found"]+=1
                 gap_audit_stats["references"].append(reference)
+                record_sequence_audit_result(reference,"found",retry_days=30,detail="Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.")
                 lookup_result["items"]=matched
                 next_index=max(results_by_index.keys(),default=-1)+1
                 sources.append(lookup_source)
@@ -178,12 +207,15 @@ def main():
                 print(f"[GAP-AUDIT] Found official result for {reference}; sending it through date verification and deduplication.")
             elif lookup_result.get("error"):
                 gap_audit_stats["errors"]+=1
+                record_sequence_audit_result(reference,"error",retry_days=1,detail=lookup_result.get("error",""))
                 print(f"[GAP-AUDIT] Could not verify {reference}: {lookup_result.get('error')}")
             else:
                 gap_audit_stats["no_result"]+=1
+                record_sequence_audit_result(reference,"no_result",retry_days=7,detail="Chưa tìm thấy kết quả chính thức; sẽ kiểm tra lại sau 7 ngày.")
                 print(f"[GAP-AUDIT] No official result found for {reference}; keep it pending verification, do not conclude it does not exist.")
         except Exception as exc:
             gap_audit_stats["errors"]+=1
+            record_sequence_audit_result(reference,"error",retry_days=1,detail=f"{type(exc).__name__}: {exc}")
             print(f"[GAP-AUDIT] Lookup error for {reference}: {type(exc).__name__}: {exc}")
 
     # Use local portals as reference-discovery channels: extract exact central
