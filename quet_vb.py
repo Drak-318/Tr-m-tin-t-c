@@ -4,6 +4,7 @@ import concurrent.futures
 import json
 from pathlib import Path
 import os
+import re
 import sys
 import time
 from urllib.parse import quote
@@ -117,7 +118,7 @@ def main():
     current_year=str(datetime.now(timezone.utc).year)
     for stored_document in (state.get("documents") or {}).values():
         raw_number=str(stored_document.get("doc_number") or "").strip().upper()
-        match=__import__("re").match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+)$",raw_number)
+        match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+)$",raw_number)
         if match and match.group(2)==current_year:
             known_sequences.setdefault(match.group(3),set()).add(int(match.group(1)))
     gap_candidates=[]
