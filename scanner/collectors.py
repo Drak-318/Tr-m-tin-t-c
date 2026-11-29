@@ -329,18 +329,36 @@ def _automatic_official_feed_url(source_url):
 
 def _resolve_aggregator_links(session,items,config=None):
     from concurrent.futures import ThreadPoolExecutor
-    resolved=[item for item in items if urlsplit(item.get("link","")).hostname not in
-              {"news.google.com","news.googleusercontent.com"}]
-    aggregator_items=[item for item in items if urlsplit(item.get("link","")).hostname in
-                      {"news.google.com","news.googleusercontent.com"}][:60]
     settings = dict(config or {})
-    allowed_domains = tuple(str(x).lower().lstrip(".") for x in settings.get("allowed_final_domains", []))
+    allowed_domains = tuple(
+        str(x).lower().lstrip(".").rstrip(".")
+        for x in settings.get("allowed_final_domains", [])
+        if str(x).strip()
+    )
+    def is_allowed_host(host):
+        host=(host or "").lower().rstrip(".")
+        return (
+            not allowed_domains
+            or any(host == domain or host.endswith("." + domain) for domain in allowed_domains)
+        )
+    # RSS feeds can contain direct links as well as Google News redirect links.
+    # Apply the same allowlist to both; never let a pre-resolved external URL
+    # bypass the official-domain restriction.
+    resolved=[]
+    aggregator_items=[]
+    for item in items:
+        host=(urlsplit(item.get("link","")).hostname or "").lower()
+        if host in {"news.google.com","news.googleusercontent.com"}:
+            aggregator_items.append(item)
+        elif is_allowed_host(host):
+            resolved.append(item)
+    aggregator_items=aggregator_items[:60]
     def resolve(item):
         try:
             response=session.get(item.get("link",""),timeout=(4,8),allow_redirects=True)
             final_url=canonicalize_url(response.url)
             host=(urlsplit(final_url).hostname or "").lower()
-            allowed = not allowed_domains or any(host == domain or host.endswith("." + domain) for domain in allowed_domains)
+            allowed = is_allowed_host(host)
             if response.ok and host not in {"news.google.com","news.googleusercontent.com"} and allowed:
                 return {**item,"link":final_url,"link_resolved_from_aggregator":True}
         except requests.exceptions.RequestException:
@@ -503,11 +521,20 @@ def scan_source(source,config):
                             item["published_date"]=None
                             item["date_source"]="fallback_aggregator"
                         resolver_config=dict(config)
-                        if feed_url==_automatic_official_feed_url(base_url):
-                            host=(urlsplit(base_url).hostname or "").lower()
+                        # Every per-source fallback feed is constrained to the
+                        # registered portal's official host unless an explicit
+                        # broader allowlist was reviewed and configured.
+                        if not resolver_config.get("allowed_final_domains"):
+                            host=(urlsplit(base_url).hostname or "").lower().rstrip(".")
                             if host.startswith("www."):
                                 host=host[4:]
-                            resolver_config["allowed_final_domains"]=[host]
+                            if host and host not in {"news.google.com","news.googleusercontent.com"}:
+                                resolver_config["allowed_final_domains"]=[host]
+                        if feed_url==_automatic_official_feed_url(base_url):
+                            host=(urlsplit(base_url).hostname or "").lower().rstrip(".")
+                            if host.startswith("www."):
+                                host=host[4:]
+                            resolver_config["allowed_final_domains"]=[host] if host else []
                         fallback_items=_resolve_aggregator_links(session,fallback_items,resolver_config)
                         if fallback_items:
                             items.extend(fallback_items)
