@@ -614,6 +614,25 @@
       "timeout_connect": 8,
       "timeout_read": 18,
       "follow_pagination": true
+    },
+    "https://bacninh.gov.vn/vi/van-ban-chi-dao-dieu-hanh": {
+      "mode": "auto",
+      "max_pages": 5,
+      "max_items": 220,
+      "timeout_connect": 10,
+      "timeout_read": 22,
+      "follow_pagination": true,
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Abacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ]
+    },
+    "https://congbao.lamdong.gov.vn/congbao/congbao.nsf/TrangChu": {
+      "mode": "auto",
+      "max_pages": 4,
+      "max_items": 300,
+      "timeout_connect": 10,
+      "timeout_read": 25,
+      "follow_pagination": true
     }
   }
 }
