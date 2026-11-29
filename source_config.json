@@ -645,6 +645,13 @@
       "timeout_connect": 10,
       "timeout_read": 25,
       "follow_pagination": true
+    },
+    "https://congbao.chinhphu.vn/cac-van-ban-moi-ban-hanh.rss": {
+      "mode": "rss",
+      "max_items": 250,
+      "max_pages": 1,
+      "timeout_connect": 8,
+      "timeout_read": 20
     }
   }
 }
