@@ -5,7 +5,11 @@ It is invoked only after the normal HTTP collector fails and only when enabled.
 """
 from __future__ import annotations
 
+from threading import BoundedSemaphore
 from urllib.parse import urlsplit
+
+# Shared runner-wide cap: at most three concurrent Chromium sessions.
+_BROWSER_SLOTS = BoundedSemaphore(3)
 
 
 def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]:
@@ -23,26 +27,27 @@ def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]
     except ImportError as exc:
         raise RuntimeError("Playwright chưa được cài đặt") from exc
 
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
-        try:
-            page = browser.new_page(
-                user_agent=("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                            "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"),
-                locale="vi-VN",
-            )
-            response = page.goto(str(url), wait_until=wait_until, timeout=timeout_ms)
-            status = response.status if response else 0
-            if status in {401, 403, 407, 429, 503}:
-                raise RuntimeError(f"Website từ chối truy cập qua Chromium (HTTP {status})")
-            if status >= 400:
-                raise RuntimeError(f"Chromium nhận HTTP {status}")
-            page.wait_for_timeout(min(int(settings.get("browser_settle_ms", 1200)), 4000))
-            html = page.content()
-            final_url = page.url
-            final_host = urlsplit(final_url).hostname
-            if final_host != parsed.hostname and not settings.get("allow_browser_cross_host", False):
-                raise RuntimeError("Trang chuyển sang tên miền khác; dừng để tránh lấy nhầm nguồn")
-            return html, final_url
-        finally:
-            browser.close()
+    with _BROWSER_SLOTS:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+            try:
+                page = browser.new_page(
+                    user_agent=("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                                "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"),
+                    locale="vi-VN",
+                )
+                response = page.goto(str(url), wait_until=wait_until, timeout=timeout_ms)
+                status = response.status if response else 0
+                if status in {401, 403, 407, 429, 503}:
+                    raise RuntimeError(f"Website từ chối truy cập qua Chromium (HTTP {status})")
+                if status >= 400:
+                    raise RuntimeError(f"Chromium nhận HTTP {status}")
+                page.wait_for_timeout(min(int(settings.get("browser_settle_ms", 1200)), 4000))
+                html = page.content()
+                final_url = page.url
+                final_host = urlsplit(final_url).hostname
+                if final_host != parsed.hostname and not settings.get("allow_browser_cross_host", False):
+                    raise RuntimeError("Trang chuyển sang tên miền khác; dừng để tránh lấy nhầm nguồn")
+                return html, final_url
+            finally:
+                browser.close()
