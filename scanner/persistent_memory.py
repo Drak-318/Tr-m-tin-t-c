@@ -191,7 +191,7 @@ def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7):
             # remains ambiguous; that record should stay for human review.
             if status!="manual_review" or row.get("verification_status")=="manual_review":
                 eligible.append({**row,"link":url,"retry_after_cooldown":True})
-    eligible.sort(key=lambda row:(int(row.get("attempts",0)),str(row.get("first_seen",""))))
+    eligible.sort(key=lambda row:(-int(row.get("verification_priority",0)),int(row.get("attempts",0)),str(row.get("first_seen",""))))
     return eligible[:max(0,int(limit))]
 
 
