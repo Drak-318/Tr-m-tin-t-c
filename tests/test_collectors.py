@@ -65,10 +65,7 @@ class CollectorTests(unittest.TestCase):
             "date_source":"fallback_aggregator",
         }]
         fake_session = SimpleNamespace(close=lambda: None)
-        with patch("scanner.collectors.make_session", return_value=fake_session), \\
-             patch("scanner.collectors._collect_primary", side_effect=SourceFetchError("HTTP","HTTP 403",http_status=403)), \\
-             patch("scanner.collectors.fetch_response", return_value=response) as fetch, \\
-             patch("scanner.collectors._resolve_aggregator_links", return_value=official_item) as resolve:
+        with patch("scanner.collectors.make_session", return_value=fake_session), \,             patch("scanner.collectors._collect_primary", side_effect=SourceFetchError("HTTP","HTTP 403",http_status=403)), \,             patch("scanner.collectors.fetch_response", return_value=response) as fetch, \,             patch("scanner.collectors._resolve_aggregator_links", return_value=official_item) as resolve:
             result = scan_source(
                 {"name":"Agency","url":"https://agency.gov.vn/van-ban"},
                 {"mode":"html","max_items":20,"max_pages":1}
