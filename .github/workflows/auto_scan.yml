@@ -64,6 +64,7 @@ jobs:
           cp apps_script/Code.gs /tmp/Code.js
           node --check /tmp/Code.js
           node --check scripts/github_scheduler.js
+          node scripts/test_github_scheduler.js
 
       - name: Run non-priority source scanner
         env:
