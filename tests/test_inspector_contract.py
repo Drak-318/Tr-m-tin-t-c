@@ -22,6 +22,12 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertIn("globalCooldownAge < 5", scheduler)
         self.assertIn("latestAnyCompleted", scheduler)
 
+    def test_failed_full_scan_retry_precedes_priority_dispatch(self):
+        scheduler = Path("scripts/github_scheduler.js").read_text(encoding="utf-8")
+        retry_branch = scheduler.index("} else if (fullRetryDue) {")
+        priority_branch = scheduler.index("} else if (priorityDue) {")
+        self.assertLess(retry_branch, priority_branch)
+
     def test_controller_prevents_duplicate_and_recovers_stale_runs(self):
         workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
         scheduler = Path("scripts/github_scheduler.js").read_text(encoding="utf-8")
