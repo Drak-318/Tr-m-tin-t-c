@@ -5,6 +5,13 @@
  * The workflow invokes this module every five minutes; this module never uses
  * Google Apps Script or Google Sheets to decide when a scan should run.
  */
+function isWithinVietnamScanWindow(value = Date.now()) {
+  const timestamp = value instanceof Date ? value.getTime() : Number(value);
+  if (!Number.isFinite(timestamp)) return false;
+  const vietnamHour = new Date(timestamp + 7 * 60 * 60 * 1000).getUTCHours();
+  return vietnamHour >= 6 && vietnamHour < 24;
+}
+
 module.exports = async function runScheduler({ github, context, core }) {
   const { owner, repo } = context.repo;
   const response = await github.rest.actions.listWorkflowRuns({
@@ -42,6 +49,9 @@ module.exports = async function runScheduler({ github, context, core }) {
   }
   
   const now = Date.now();
+  const vietnamNow = new Date(now + 7 * 60 * 60 * 1000);
+  const vietnamClock = `${String(vietnamNow.getUTCHours()).padStart(2, "0")}:${String(vietnamNow.getUTCMinutes()).padStart(2, "0")}`;
+  const inScanWindow = isWithinVietnamScanWindow(now);
   const activeJobs = scanJobs.filter(({ job }) =>
     ["queued", "pending", "in_progress"].includes(job.status)
   );
@@ -95,7 +105,10 @@ module.exports = async function runScheduler({ github, context, core }) {
       ? (now - Date.parse(latestAnyCompleted.job.completed_at)) / 60000
       : Number.POSITIVE_INFINITY;
   
-    if (globalCooldownAge < 5) {
+    if (!inScanWindow) {
+      action = "OUTSIDE_SCAN_WINDOW";
+      reason = `Giờ Việt Nam ${vietnamClock}; chỉ quét trong khung 06:00–24:00.`;
+    } else if (globalCooldownAge < 5) {
       action = "POST_COMPLETION_COOLDOWN";
       reason = `Last scan completed ${Math.round(globalCooldownAge)}m ago; wait until 5 minutes after completion`;
     } else if (fullDue) {
@@ -130,6 +143,8 @@ module.exports = async function runScheduler({ github, context, core }) {
       [{data: "Thông tin", header: true}, {data: "Giá trị", header: true}],
       ["Hành động", action],
       ["Lý do", reason],
+      ["Giờ Việt Nam", vietnamClock],
+      ["Trong khung giờ quét", inScanWindow ? "Có" : "Không"],
       ["Lượt được gửi", dispatchedProfile || "Không gửi lệnh"],
       ["Tuổi lượt ưu tiên (phút)", Number.isFinite(priorityAge) ? String(Math.round(priorityAge)) : "Chưa có"],
       ["Tuổi lượt toàn bộ (phút)", Number.isFinite(fullAge) ? String(Math.round(fullAge)) : "Chưa có"],
@@ -138,3 +153,5 @@ module.exports = async function runScheduler({ github, context, core }) {
     .write();
   core.info(`Scheduler decision: ${action}. ${reason}`);
 };
+
+module.exports.isWithinVietnamScanWindow = isWithinVietnamScanWindow;
