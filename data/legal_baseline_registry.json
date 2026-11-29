@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "registry_type": "legal_baseline_reference",
+  "purpose": "Lưu văn bản nền và quan hệ sửa đổi, hướng dẫn; không đưa các văn bản cũ vào luồng Văn Bản Mới 60 ngày.",
+  "scope": "seeded_official_records_not_exhaustive",
+  "last_verified_at": "2026-11-29",
+  "documents": [
+    {
+      "doc_number": "72/2020/QH14",
+      "doc_type": "Luật",
+      "issuer": "Quốc hội",
+      "title": "Luật Bảo vệ môi trường",
+      "issue_date": "2020-11-17",
+      "effective_date": "2022-01-01",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=202613&orggroupid=1&pageid=27160",
+      "role": "base_law",
+      "status": "officially_verified"
+    },
+    {
+      "doc_number": "08/2022/NĐ-CP",
+      "doc_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "title": "Quy định chi tiết một số điều của Luật Bảo vệ môi trường",
+      "issue_date": "2022-01-10",
+      "effective_date": "2022-01-10",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=205092&orggroupid=2&pageid=27160",
+      "role": "implementation",
+      "status": "officially_verified"
+    },
+    {
+      "doc_number": "05/2025/NĐ-CP",
+      "doc_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "title": "Sửa đổi, bổ sung một số điều của Nghị định 08/2022/NĐ-CP",
+      "issue_date": "2025-01-06",
+      "effective_date": "2025-01-06",
+      "official_url": "https://vanban.chinhphu.vn/?docid=212284&pageid=27160",
+      "role": "amending",
+      "status": "officially_verified"
+    },
+    {
+      "doc_number": "48/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "title": "Sửa đổi, bổ sung một số điều của Nghị định 08/2022/NĐ-CP",
+      "issue_date": "2026-01-29",
+      "effective_date": "2026-01-29",
+      "official_url": "https://vanban.chinhphu.vn/?docid=216867&orggroupid=2&pageid=27160",
+      "role": "amending",
+      "status": "officially_verified"
+    },
+    {
+      "doc_number": "09/2026/TT-BNNMT",
+      "doc_type": "Thông tư",
+      "issuer": "Bộ Nông nghiệp và Môi trường",
+      "title": "Sửa đổi, bổ sung một số điều của Thông tư 02/2022/TT-BTNMT về Luật Bảo vệ môi trường",
+      "issue_date": "2026-01-29",
+      "effective_date": "2026-01-29",
+      "official_url": "https://vanban.chinhphu.vn/?docid=216920&pageid=27160&typegroupid=6",
+      "role": "amending",
+      "status": "officially_verified"
+    },
+    {
+      "doc_number": "110/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "title": "Quy định chi tiết thi hành một số điều của Luật Bảo vệ môi trường về trách nhiệm tái chế sản phẩm, bao bì và trách nhiệm xử lý chất thải",
+      "issue_date": "2026-04-01",
+      "effective_date": "2026-05-25",
+      "official_url": "https://vanban.chinhphu.vn/?classid=0&docid=217544&pageid=27160",
+      "role": "implementation",
+      "status": "officially_verified"
+    },
+    {
+      "doc_number": "24/2026/TT-BNNMT",
+      "doc_type": "Thông tư",
+      "issuer": "Bộ Nông nghiệp và Môi trường",
+      "title": "Hướng dẫn thi hành một số điều của Nghị định 110/2026/NĐ-CP",
+      "issue_date": "2026-05-25",
+      "effective_date": "2026-05-25",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=218478&orggroupid=4&pageid=27160",
+      "role": "implementation",
+      "status": "officially_verified"
+    },
+    {
+      "doc_number": "49/VBHN-BNNMT",
+      "doc_type": "Văn bản hợp nhất",
+      "issuer": "Bộ Nông nghiệp và Môi trường",
+      "title": "Quy định chi tiết một số điều của Luật Bảo vệ môi trường",
+      "issue_date": "2026-04-17",
+      "official_url": "https://vanban.chinhphu.vn/?classid=2629&docid=217892&pageid=27160",
+      "role": "consolidated_text",
+      "status": "officially_verified"
+    },
+    {
+      "doc_number": "55/VBHN-BNNMT",
+      "doc_type": "Văn bản hợp nhất",
+      "issuer": "Bộ Nông nghiệp và Môi trường",
+      "title": "Quy định chi tiết thi hành một số điều của Luật Bảo vệ môi trường",
+      "issue_date": "2026-06-01",
+      "official_url": "https://vanban.chinhphu.vn/?classid=0&docid=218358&pageid=27160",
+      "role": "consolidated_text",
+      "status": "officially_verified"
+    }
+  ],
+  "relations": [
+    {
+      "from": "72/2020/QH14",
+      "to": "08/2022/NĐ-CP",
+      "type": "implemented_by"
+    },
+    {
+      "from": "08/2022/NĐ-CP",
+      "to": "05/2025/NĐ-CP",
+      "type": "amended_by"
+    },
+    {
+      "from": "08/2022/NĐ-CP",
+      "to": "48/2026/NĐ-CP",
+      "type": "amended_by"
+    },
+    {
+      "from": "72/2020/QH14",
+      "to": "09/2026/TT-BNNMT",
+      "type": "implementation_detail"
+    },
+    {
+      "from": "72/2020/QH14",
+      "to": "110/2026/NĐ-CP",
+      "type": "implementation_detail"
+    },
+    {
+      "from": "110/2026/NĐ-CP",
+      "to": "24/2026/TT-BNNMT",
+      "type": "implemented_by"
+    },
+    {
+      "from": "72/2020/QH14",
+      "to": "49/VBHN-BNNMT",
+      "type": "consolidated_by"
+    },
+    {
+      "from": "72/2020/QH14",
+      "to": "55/VBHN-BNNMT",
+      "type": "consolidated_by"
+    }
+  ],
+  "notes": [
+    "Danh mục này là dữ liệu nền khởi tạo, chưa phải kết quả rà soát đầy đủ toàn bộ văn bản liên quan.",
+    "Không suy ra văn bản còn hiệu lực chỉ từ việc có mặt trong danh mục; cần kiểm tra tình trạng hiệu lực riêng.",
+    "Không đưa dữ liệu nền vào bộ lọc Văn Bản Mới 60 ngày."
+  ]
+}
