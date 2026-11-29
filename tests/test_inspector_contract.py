@@ -38,6 +38,8 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertIn('["queued", "pending", "in_progress"]', scheduler)
         self.assertIn("no duplicate dispatch", scheduler)
         self.assertIn("cancelWorkflowRun", scheduler)
+        self.assertIn("OUTSIDE_SCAN_WINDOW", scheduler)
+        self.assertIn("06:00–24:00", scheduler)
 
     def test_priority_and_full_scans_share_one_concurrency_lock(self):
         workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
