@@ -1,0 +1,33 @@
+name: Tram Tin Tuc - Watchdog
+
+# Independent schedule controller. It dispatches auto_scan.yml only when
+# the last scan completion/cooldown rules say a scan is due.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+    - cron: "2-59/5 * * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: tram-tin-tuc-scheduler-controller
+  cancel-in-progress: false
+
+jobs:
+  schedule-watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout scheduler code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Check scan health and dispatch a catch-up run when needed
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runScheduler = require("./scripts/github_scheduler.js");
+            await runScheduler({ github, context, core });
