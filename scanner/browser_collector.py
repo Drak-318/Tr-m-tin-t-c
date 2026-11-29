@@ -1,7 +1,8 @@
 """Optional Chromium fallback for public pages requiring JavaScript.
 
 This module never bypasses CAPTCHA, authentication, paywalls, or access controls.
-It is invoked only after the normal HTTP collector fails and only when enabled.
+It is invoked after retryable HTTP failures or when an HTTP 200 page is detected
+as a likely JavaScript shell; explicit access denials and rate limits are excluded.
 """
 from __future__ import annotations
 
