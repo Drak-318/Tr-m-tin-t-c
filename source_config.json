@@ -127,16 +127,23 @@
       ]
     },
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=2": {
-      "max_pages": 3,
-      "max_items": 180,
-      "timeout_connect": 6,
-      "timeout_read": 12,
+      "max_pages": 6,
+      "max_items": 300,
+      "timeout_connect": 8,
+      "timeout_read": 20,
       "allowed_final_domains": [
         "vanban.chinhphu.vn"
       ],
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Avanban.chinhphu.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "mode": "auto",
+      "item_selector": "table tr",
+      "title_selector": "td:nth-child(3) a[href]",
+      "link_selector": "td:nth-child(3) a[href]",
+      "document_number_selector": "td:nth-child(1)",
+      "issue_date_selector": "td:nth-child(2)",
+      "follow_pagination": true
     },
     "https://mst.gov.vn/van-ban-phap-luat.htm": {
       "max_pages": 3,
@@ -655,8 +662,8 @@
     },
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=4": {
       "mode": "auto",
-      "max_pages": 2,
-      "max_items": 100,
+      "max_pages": 10,
+      "max_items": 500,
       "timeout_connect": 8,
       "timeout_read": 20,
       "follow_pagination": true,
