@@ -410,13 +410,30 @@ def scan_source(source,config):
             primary_access_ok=True
             primary_errors.extend(config.get("_partial_errors",[]))
             errors.extend(primary_errors)
+            # HTTP 200 may still be an empty JavaScript shell. Render only
+            # explicitly configured sources once before reporting no documents.
+            if not items and config.get("browser_fallback", False) and str(config.get("mode", "auto")).lower() != "rss":
+                try:
+                    from .browser_collector import fetch_rendered_html
+                    rendered_html, rendered_url = fetch_rendered_html(base_url, config)
+                    browser_items, _ = parse_html_items(rendered_html, rendered_url, config)
+                    if browser_items:
+                        items = browser_items[:max_items]
+                        page_count = max(1, page_count)
+                        config["_retrieval_method"] = "chromium"
+                        print(f"[CHROMIUM] {source.get('name', base_url)}: tìm thấy {len(items)} mục sau khi render JavaScript.")
+                    else:
+                        errors.append("CHROMIUM: Trang đã render nhưng không có mục phù hợp bộ chọn.")
+                except Exception as browser_exc:
+                    errors.append(f"CHROMIUM: {type(browser_exc).__name__}: {browser_exc}"[:350])
         except SourceFetchError as exc:
             primary_errors.append(f"{exc.kind}: {exc}")
             errors.append(f"{exc.kind}: {exc}")
             http_status=exc.http_status
             # Use headless Chromium only for explicitly enabled sources after
             # the standard HTTP collector fails. Never bypass access controls.
-            if config.get("browser_fallback", False):
+            # Do not launch a browser for explicit access denials or rate limits.
+            if config.get("browser_fallback", False) and exc.http_status not in {401, 403, 407, 429, 503}:
                 try:
                     from .browser_collector import fetch_rendered_html
                     rendered_html, rendered_url = fetch_rendered_html(base_url, config)
