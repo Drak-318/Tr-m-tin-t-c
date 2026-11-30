@@ -10,7 +10,7 @@ Mỗi bộ phận có một nhiệm vụ chính, một đầu ra có cấu trúc
 |---|---|---|---|
 | 1. Đăng ký nguồn | `source_registry.py`, CSV | Danh sách URL, nhóm nguồn, trạng thái bật/tắt | Tự thu thập hoặc xóa nguồn |
 | 2. Thu thập | `collectors.py`, `browser_collector.py` | HTTP, RSS, Chromium, trích xuất mục thô | Kết luận ngày hợp lệ, ghi Sheets |
-| 3. Xác minh ngày | `collectors.py`, `normalizer.py`, hàng chờ review | Ngày ban hành, ngày đăng, bằng chứng, hồ sơ chưa rõ ngày | Dùng thời điểm quét thay ngày ban hành |
+| 3. Xác minh ngày | `date_verifier.py`, `collectors.py` (đọc trang chi tiết), hàng chờ review | Ngày ban hành, ngày đăng, bằng chứng, hồ sơ chưa rõ ngày | Dùng thời điểm quét thay ngày ban hành |
 | 4. Phân loại | `normalizer.py` | Loại văn bản, nhóm văn bản, mức ưu tiên | Thay đổi nguồn hoặc ghi Sheets |
 | 5. Định danh và chống trùng | `normalizer.py`, `persistent_memory.py` | URL chuẩn hóa, số hiệu + cơ quan + địa phương | Xóa hồ sơ còn mơ hồ |
 | 6. Đồng bộ | `sheets.py`, Apps Script | Gửi theo lô, retry, xác nhận đã nhận | Sửa nội dung pháp lý |
@@ -33,7 +33,8 @@ Mỗi bộ phận có một nhiệm vụ chính, một đầu ra có cấu trúc
 ## Lộ trình tách module
 
 - Đợt 1: xác lập ranh giới trách nhiệm, ghi nhật ký từng khâu và kiểm thử hợp đồng bàn giao.
-- Đợt 2: tách logic xác minh ngày và phân loại khỏi bộ điều phối.
+- Đợt 2a: đã tách bộ phân tích ngày sang `date_verifier.py`; `normalizer.py` giữ import tương thích cho các module cũ.
+- Đợt 2b: tách bộ phân loại thành dịch vụ riêng và kiểm thử hợp đồng đầu ra.
 - Đợt 3: tách quy trình deduplication thành dịch vụ chuyên trách, bổ sung kiểm thử xung đột định danh địa phương.
 - Đợt 4: tách kiểm tra độ đầy đủ theo từng nguồn và cảnh báo khi nguồn có văn bản mới nhưng bộ thu thập không lấy được.
 - Đợt 5: tích hợp các phương thức HTTP, Chromium và Google Fetch dưới một bộ quản lý truy cập nguồn; không để từng module tự retry không kiểm soát.
