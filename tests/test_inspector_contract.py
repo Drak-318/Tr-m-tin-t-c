@@ -82,7 +82,8 @@ class GitHubControllerContractTests(unittest.TestCase):
     def test_controller_checks_thirty_recent_runs_for_long_running_jobs(self):
         workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
         scheduler = Path("scripts/github_scheduler.js").read_text(encoding="utf-8")
-        self.assertIn(".slice(0, 30)", scheduler)
+        self.assertIn('.slice(0, 45)', scheduler)
+        self.assertIn('["auto_scan.yml", "priority_backup.yml", "recovery_scan_once.yml"]', scheduler)
         self.assertIn("timeout-minutes: 40", workflow)
 
     def test_apps_script_is_only_a_result_receiver(self):
