@@ -109,13 +109,6 @@ class StageLedger:
             if record.stage in seen:
                 errors.append(f"Bộ phận {record.stage} ghi nhận nhiều lần trong cùng lượt.")
             seen.add(record.stage)
-            if record.output_count > record.input_count and record.stage not in {
-                "source_collection", "delivery"
-            }:
-                errors.append(
-                    f"Bộ phận {record.stage} bàn giao {record.output_count} mục "
-                    f"nhiều hơn đầu vào {record.input_count}."
-                )
             if record.status == "error":
                 errors.append(f"Bộ phận {record.stage} ghi nhận lỗi.")
         return errors
