@@ -77,6 +77,18 @@ PIPELINE_ROLES = {
 }
 
 
+def assert_role_can_write(role: str, resource: str) -> None:
+    """Enforce specialist write boundaries at runtime, not only in documentation."""
+    if role not in PIPELINE_ROLES:
+        raise PermissionError(f"Vai trò không được đăng ký: {role}")
+    allowed = PIPELINE_ROLES[role]["writes"]
+    if resource not in allowed:
+        raise PermissionError(
+            f"Vai trò {role} không có quyền ghi {resource}; "
+            f"chỉ được ghi: {', '.join(allowed)}"
+        )
+
+
 @dataclass
 class StageRecord:
     stage: str
@@ -130,13 +142,23 @@ class StageLedger:
     def as_dict(self) -> list[dict[str, Any]]:
         return [asdict(record) for record in self._records]
 
-    def validate(self) -> list[str]:
+    def validate(self, required_stages: list[str] | None = None) -> list[str]:
         errors = []
         seen = set()
         for record in self._records:
             if record.stage in seen:
                 errors.append(f"Bộ phận {record.stage} ghi nhận nhiều lần trong cùng lượt.")
             seen.add(record.stage)
+            if record.status not in {"completed", "completed_with_warnings", "completed_with_errors", "error"}:
+                errors.append(f"Bộ phận {record.stage} có trạng thái không hợp lệ: {record.status}.")
             if record.status == "error":
                 errors.append(f"Bộ phận {record.stage} ghi nhận lỗi.")
+        if required_stages:
+            actual = [record.stage for record in self._records]
+            missing = [stage for stage in required_stages if stage not in seen]
+            if missing:
+                errors.append("Thiếu nhật ký bộ phận bắt buộc: " + ", ".join(missing) + ".")
+            positions = [actual.index(stage) for stage in required_stages if stage in actual]
+            if positions != sorted(positions):
+                errors.append("Thứ tự bàn giao giữa các bộ phận không đúng quy trình.")
         return errors
