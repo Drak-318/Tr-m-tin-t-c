@@ -16,6 +16,11 @@ PIPELINE_ROLES = {
         "responsibility": "Load and validate registered source URLs and groups.",
         "must_not": ["fetch pages", "classify documents", "write Google Sheets"],
     },
+    "source_fallback": {
+        "owner": "scanner.fallback_policy + scanner.browser_collector",
+        "responsibility": "Choose a permitted secondary retrieval method based on the failure class and source policy.",
+        "must_not": ["bypass HTTP access denials", "treat aggregator timestamps as issuance dates"],
+    },
     "source_collection": {
         "owner": "scanner.collectors + scanner.browser_collector",
         "responsibility": "Fetch source pages and extract raw listing items.",
