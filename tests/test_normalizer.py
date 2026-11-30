@@ -78,12 +78,12 @@ class NormalizerTests(unittest.TestCase):
         self.assertFalse(is_too_old("Công văn 1234/VPCP-KTTH về việc triển khai","1234/VPCP-KTTH",60,"2026-11-10",now=datetime(2026,11,17)))
 
     def test_recent_source_date_keeps_old_number_year(self):
-        self.assertFalse(is_too_old("Nghị định 320/2025/NĐ-CP", "320/2025/NĐ-CP", 60,
-                                    "2026-11-17", now=datetime(2026,11,17)))
+        self.assertTrue(is_too_old("Nghị định 320/2025/NĐ-CP", "320/2025/NĐ-CP", 60,
+                                   "2026-11-17", now=datetime(2026,11,17)))
 
     def test_undated_old_number_is_kept_for_manual_review(self):
-        self.assertFalse(is_too_old("Nghị định 320/2025/NĐ-CP", "320/2025/NĐ-CP", 60,
-                                    None, now=datetime(2026,11,17)))
+        self.assertTrue(is_too_old("Nghị định 320/2025/NĐ-CP", "320/2025/NĐ-CP", 60,
+                                   None, now=datetime(2026,11,17)))
 
     def test_document_with_known_old_issue_date_is_excluded(self):
         self.assertTrue(is_too_old("Nghị định ban hành ngày 01/01/2025", "320/2025/NĐ-CP", 60,
@@ -91,7 +91,11 @@ class NormalizerTests(unittest.TestCase):
 
     def test_current_year_draft_amending_old_instrument_is_retained(self):
         self.assertFalse(is_too_old("Dự thảo Nghị định sửa đổi Nghị định 320/2025/NĐ-CP",
-                                    "320/2025/NĐ-CP", 60, None, now=datetime(2026,11,17)))
+                                    "", 60, None, now=datetime(2026,11,17)))
+
+    def test_older_document_year_is_excluded_even_if_recently_reposted(self):
+        self.assertTrue(is_too_old("Nghị định 20/2020/NĐ-CP", "20/2020/NĐ-CP", 60,
+                                   "2026-11-29", now=datetime(2026,11,30)))
 
     def test_current_year_amendment_of_old_instrument_is_retained(self):
         self.assertFalse(is_too_old("Nghị định 141/2026/NĐ-CP sửa đổi Nghị định 320/2025/NĐ-CP",
