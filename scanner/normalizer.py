@@ -3,7 +3,7 @@ from datetime import datetime
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from .date_verifier import parse_date, extract_issue_date, resolve_document_date, has_document_date
 from .classification import classify_document
-from .deduplication import document_identity
+from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity
 
 DOC_REGEX = re.compile(r"\b(Luật|Nghị định|Thông tư|Văn bản hợp nhất|Quyết định|Nghị quyết|Chỉ thị|Công văn|Kết luận|Hướng dẫn|Kế hoạch|Thông báo|Quy chế|Quy định|Chương trình|Giấy mời|Điện|Công điện|Nghị quyết liên tịch)\s+(?:số\s*)?([0-9]+(?:/[0-9]{4})?[/-][A-ZĐƯƠĂÂÊÔ0-9\-/]+)", re.I)
 FALLBACK_TYPES = ["Nghị quyết liên tịch","Văn bản hợp nhất","Công điện","Nghị định","Thông tư","Quyết định","Nghị quyết","Chỉ thị","Công văn","Kết luận","Hướng dẫn","Kế hoạch","Thông báo","Quy chế","Quy định","Chương trình","Giấy mời","Dự thảo","Luật"]
