@@ -3,10 +3,12 @@ from pathlib import Path
 
 
 class GitHubControllerContractTests(unittest.TestCase):
-    def test_independent_watchdog_is_the_only_schedule_controller(self):
+    def test_watchdog_and_full_scan_have_schedule_safety_net(self):
         workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
         watchdog = Path(".github/workflows/watchdog.yml").read_text(encoding="utf-8")
-        self.assertNotIn("schedule:", workflow)
+        self.assertIn('cron: "7,37 0-16,23 * * *"', workflow)
+        self.assertIn("github.event_name == 'schedule'", workflow)
+        self.assertIn("inputs.profile == 'full_only'", workflow)
         self.assertEqual(watchdog.count("cron:"), 1)
         self.assertIn('cron: "*/5 * * * *"', watchdog)
         self.assertNotIn('cron: "2-59/5 * * * *"', watchdog)
@@ -15,6 +17,7 @@ class GitHubControllerContractTests(unittest.TestCase):
         scheduler = Path("scripts/github_scheduler.js").read_text(encoding="utf-8")
         self.assertIn("createWorkflowDispatch", scheduler)
         self.assertIn('inputs: { profile: dispatchedProfile }', scheduler)
+        self.assertIn('dispatchedProfile = "full";', scheduler)
         self.assertIn('priority_only', workflow)
         self.assertIn('full_only', workflow)
 
