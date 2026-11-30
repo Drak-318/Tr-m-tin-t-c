@@ -41,7 +41,7 @@ def audit_source_outcomes(source_results, deferred_sources=None):
             "status": "deferred_retry",
             "http_status": source.get("http_status"),
             "item_count": int(source.get("last_items_collected", 0) or 0),
-            "fallback_used": False,
+            "fallback_used": bool(source.get("fallback_used", False)),
             "primary_access_ok": source.get("primary_access_ok", False),
             "retrieval_method": str(source.get("retrieval_method") or "unknown"),
             "error": str(source.get("last_error") or source.get("last_status") or "")[:300],
