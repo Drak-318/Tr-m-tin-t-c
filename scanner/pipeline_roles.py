@@ -27,7 +27,7 @@ PIPELINE_ROLES = {
         "must_not": ["invent issue dates", "silently substitute scan time"],
     },
     "classification": {
-        "owner": "scanner.normalizer",
+        "owner": "scanner.classification",
         "responsibility": "Classify document type and business category using explicit rules.",
         "must_not": ["change source URLs", "write source retry state"],
     },
