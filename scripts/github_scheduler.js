@@ -5,6 +5,14 @@
  * The workflow invokes this module every five minutes; this module never uses
  * Google Apps Script or Google Sheets to decide when a scan should run.
  */
+function latestCompletedJob(scanJobs, profile) {
+  return scanJobs
+    .filter(row => row.profile === profile &&
+      row.job.completed_at &&
+      row.job.conclusion !== "skipped")
+    .sort((a, b) => Date.parse(b.job.completed_at) - Date.parse(a.job.completed_at))[0] || null;
+}
+
 function isWithinVietnamScanWindow(value = Date.now()) {
   const timestamp = value instanceof Date ? value.getTime() : Number(value);
   if (!Number.isFinite(timestamp)) return false;
@@ -84,9 +92,7 @@ module.exports = async function runScheduler({ github, context, core }) {
     reason = `${active.profile} run #${active.run.run_number} is ${active.job.status}; no duplicate dispatch`;
     core.info(reason);
   } else {
-    const latestCompleted = profile => scanJobs
-      .filter(row => row.profile === profile && row.job.completed_at)
-      .sort((a, b) => Date.parse(b.job.completed_at) - Date.parse(a.job.completed_at))[0] || null;
+    const latestCompleted = profile => latestCompletedJob(scanJobs, profile);
   
     const priorityLast = latestCompleted("priority");
     const fullLast = latestCompleted("full");
@@ -155,3 +161,4 @@ module.exports = async function runScheduler({ github, context, core }) {
 };
 
 module.exports.isWithinVietnamScanWindow = isWithinVietnamScanWindow;
+module.exports.latestCompletedJob = latestCompletedJob;
