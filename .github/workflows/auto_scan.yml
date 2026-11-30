@@ -7,6 +7,9 @@ on:
   # Safety-net full cycle: every 30 minutes during the Vietnam operating window.
   # The watchdog remains responsible for the faster 5-minute priority cadence.
   schedule:
+    # Direct priority scan every 5 minutes during Vietnam operating hours.
+    - cron: "*/5 0-16,23 * * *"
+    # Full cycle twice per hour; these minutes do not overlap the 5-minute cron.
     - cron: "7,37 0-16,23 * * *"
   workflow_dispatch:
     inputs:
@@ -25,10 +28,16 @@ permissions:
   actions: write
   contents: write
 
+# Keep only one active auto-scan workflow and at most one pending run.
+# Newer scheduled ticks replace an obsolete pending tick rather than stacking runs.
+concurrency:
+  group: tram-tin-tuc-auto-scan
+  cancel-in-progress: false
+
 jobs:
   scan:
     needs: priority-scan
-    if: ${{ always() && ((needs.priority-scan.result == 'success' && github.event_name == 'workflow_dispatch' && (inputs.profile == 'full' || inputs.profile == 'full_only')) || (needs.priority-scan.result == 'success' && github.event_name == 'schedule')) }}
+    if: ${{ always() && ((needs.priority-scan.result == 'success' && github.event_name == 'workflow_dispatch' && (inputs.profile == 'full' || inputs.profile == 'full_only')) || (needs.priority-scan.result == 'success' && github.event_name == 'schedule' && github.event.schedule == '7,37 0-16,23 * * *')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
@@ -120,7 +129,7 @@ jobs:
   priority-scan:
     if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.profile == 'priority' || inputs.profile == 'full' || inputs.profile == 'full_only' || inputs.profile == 'priority_only')) || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     concurrency:
       group: tram-tin-tuc-scan
       cancel-in-progress: false
