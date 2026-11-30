@@ -28,6 +28,7 @@ from scanner.persistent_memory import (load_state, RunSeenIndex, record_document
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome, build_quality_warnings
 from scanner.quality_audit import audit_source_outcomes
+from scanner.document_trace import record_document_trace, document_trace_counts
 from scanner.pipeline_roles import StageLedger
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
@@ -570,7 +571,13 @@ def main():
             # separate table columns instead of embedding them in the link text.
             doc_type=item.get("doc_type") or doc_type
             number=item.get("doc_number") or number
-            if not doc_type: continue
+            trace_doc={"title":title,"doc_number":number,"link":link}
+            record_document_trace(trace_doc,"collection","collected",
+                                  metadata={"source_name":name})
+            if not doc_type:
+                record_document_trace(trace_doc,"classification","unrecognized",
+                                      "Không trích xuất được loại văn bản từ tiêu đề.")
+                continue
             agency=item.get("agency") or issuer_from_document_number(number) or name
             recognized+=1; totals["recognized"]+=1
             category=classify_document(title,agency,doc_type,number,link)
@@ -579,11 +586,15 @@ def main():
             # year, even when the listing page omits a publication/issue date.
             if is_too_old(title,number,MAX_AGE_DAYS,pub):
                 totals["old"]+=1
+                record_document_trace({**trace_doc,"category":category},"date_verification",
+                                      "excluded_old",f"Quá thời hạn lọc {MAX_AGE_DAYS} ngày.")
                 continue
             if not has_document_date(title,pub):
                 # Keep undated documents for review, but deduplicate by identity
                 # across all sources in this run and across prior review-queue URLs.
                 totals["unknown_date"]+=1
+                record_document_trace({**trace_doc,"category":category},"date_verification",
+                                      "pending_date_verification","Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
                 identity=document_identity(number,title,agency,link)
                 if link not in existing_review_urls and identity not in review_identity_seen:
                     review_docs.append({"agency":agency,"title":title,"doc_number":number,"link":link,
@@ -597,11 +608,18 @@ def main():
                 existing_review_urls.add(link)
                 continue
             keep,priority=classify_and_score(title,agency,doc_type,number,group,pub)
-            if not keep: continue
+            if not keep:
+                record_document_trace({**trace_doc,"category":category},"classification",
+                                      "excluded_by_filter","Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
+                continue
             totals["kept"]+=1
             identity=document_identity(number,title,agency,link)
             if seen_index.contains(identity,link) or output_index.contains(identity,link):
-                totals["duplicate"]+=1; continue
+                totals["duplicate"]+=1
+                record_document_trace({**trace_doc,"category":category},"deduplication",
+                                      "duplicate","Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
+                                      {"matched_identity":identity})
+                continue
             resolved_date,date_basis=resolve_document_date(title,pub)
             doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,"doc_number":number,
                  "link":link,"fingerprint":make_fingerprint(number,title),"category":category,
@@ -609,6 +627,8 @@ def main():
                  "document_date":resolved_date.strftime("%Y-%m-%d") if resolved_date else "",
                  "date_basis":date_basis,"source_published_date":item.get("source_published_date","")}
             new_docs.append(doc); accepted_for_memory.append({**doc,"identity":identity})
+            record_document_trace(doc,"deduplication","ready_for_delivery",
+                                  "Vượt qua xác minh ngày, phân loại và chống trùng.")
             output_index.add(identity,link)
         recognized_by_source[i]=recognized
         if result["error"] and not result.get("fallback_used"): totals["failed"]+=1
@@ -649,7 +669,11 @@ def main():
                                "verification_status":"date_found"})
                 if is_too_old(title,number,MAX_AGE_DAYS,date_value):
                     detail_stats["old"]+=1
+                    record_document_trace(row,"date_verification","excluded_old",
+                                          f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
                     update.update({"status":"excluded_old","verification_status":"excluded_old"})
+                record_document_trace(row,"date_verification","excluded_old",
+                                      f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
                 elif not doc_type:
                     update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                 else:
@@ -660,6 +684,10 @@ def main():
                         detail_stats["old"]+=1
                         update.update({"status":"excluded_old","verification_status":"excluded_old"})
                     elif seen_index.contains(identity,row.get("link","")) or output_index.contains(identity,row.get("link","")):
+                        record_document_trace({**row,"doc_number":number,"category":category},
+                                              "deduplication","duplicate",
+                                              "Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
+                                              {"matched_identity":identity})
                         update.update({"status":"already_seen","verification_status":"already_seen"})
                     else:
                         doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
@@ -669,6 +697,8 @@ def main():
                              "document_date":date_value,"date_basis":basis,
                              "date_evidence":result.get("evidence","")}
                         new_docs.append(doc)
+                        record_document_trace(doc,"deduplication","ready_for_delivery",
+                                              "Trang chi tiết đã xác minh ngày; vượt qua phân loại và chống trùng.")
                         accepted_for_memory.append(doc)
                         output_index.add(identity,row.get("link",""))
                         detail_stats["new"]+=1
@@ -677,6 +707,8 @@ def main():
                 detail_stats["errors"]+=1 if result.get("error") else 0
                 state_name="fetch_error" if result.get("error") else "not_found"
                 final_status="manual_review" if attempts>=3 else state_name
+                record_document_trace(row,"date_verification","pending_date_verification",
+                                      result.get("error") or "Trang chi tiết chưa cung cấp ngày xác minh.")
                 update.update({"status":final_status,"verification_status":"manual_review" if attempts>=3 else state_name})
             update_review_document(row.get("link",""),update)
     if detail_stats["checked"]:
@@ -713,6 +745,11 @@ def main():
                 saved+=export_result["added"]
                 review_saved+=export_result["review_added"]
             clear_sheets_export_queue()
+            # Only mark delivery after Apps Script explicitly acknowledges every queued package.
+            for payload in pending_exports:
+                for doc in payload.get("new_docs",[]):
+                    record_document_trace(doc,"delivery","sheets_acknowledged",
+                                          "Apps Script xác nhận lưu gói dữ liệu.")
             # GitHub tracks exports; Sheets only receives final output.
             for payload in pending_exports:
                 for doc in payload.get("new_docs",[]):
@@ -724,6 +761,10 @@ def main():
             print(f"[SHEETS] Đã xác nhận xuất {len(pending_exports)} gói dữ liệu: "
                   f"{saved} văn bản mới, {review_saved} hồ sơ xác minh ngày mới.")
         except Exception as exc:
+            for payload in pending_exports:
+                for doc in payload.get("new_docs",[]):
+                    record_document_trace(doc,"delivery","delivery_retry",
+                                          f"Chưa nhận được xác nhận lưu; giữ hàng đợi để thử lại: {type(exc).__name__}.")
             print(f"[SHEETS] Chưa xuất được dữ liệu; đã giữ hàng đợi trên GitHub để thử lại: {type(exc).__name__}: {exc}")
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
@@ -740,9 +781,11 @@ def main():
         discovery_activated=discovery_activated,
         detail_stats=detail_stats,
     )
+    trace_summary=document_trace_counts()
     stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
                         output_count=len(stage_ledger.as_dict()),
-                        details={"quality_warnings":quality_warnings},
+                        details={"quality_warnings":quality_warnings,
+                                 "document_trace":trace_summary},
                         status="completed_with_warnings" if quality_warnings else "completed")
     duration=round(time.monotonic()-started,2)
     failed_source_details=[]
@@ -776,7 +819,7 @@ def main():
              "gap_audit_candidates":gap_audit_stats["candidates"],"gap_audit_queried":gap_audit_stats["queried"],
              "gap_audit_found":gap_audit_stats["found"],"gap_audit_no_result":gap_audit_stats["no_result"],
              "gap_audit_errors":gap_audit_stats["errors"],"gap_audit_references":gap_audit_stats["references"],
-             "quality_warnings":quality_warnings,
+             "quality_warnings":quality_warnings,"document_trace":trace_summary,
              "discovered_source_candidates_added":discovered_added,
              "discovered_sources_checked":discovery_checked,
              "discovered_sources_activated":discovery_activated,
