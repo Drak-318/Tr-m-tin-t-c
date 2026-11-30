@@ -22,9 +22,14 @@ def extract_issue_date(title):
     m=re.search(r"\b(?:ngày|ngay)\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b",title,re.I)
     return parse_date("/".join(m.groups())) if m else None
 
+def _clean_title(value):
+    """Normalize whitespace locally to keep this specialist independent."""
+    return re.sub(r"\\s+", " ", str(value or "")).strip()
+
+
 def resolve_document_date(title, source_date=None):
     """Return the best available date and its evidence basis; never invent a scan date."""
-    issue_date = extract_issue_date(clean_title(title))
+    issue_date = extract_issue_date(_clean_title(title))
     if issue_date:
         return issue_date, "issue_date"
     posted_date = parse_date(source_date)
@@ -34,4 +39,4 @@ def resolve_document_date(title, source_date=None):
 
 def has_document_date(title,published_date=None):
     """True only when an issue date or a source publication date is available."""
-    return bool(extract_issue_date(clean_title(title)) or parse_date(published_date))
+    return bool(extract_issue_date(_clean_title(title)) or parse_date(published_date))
