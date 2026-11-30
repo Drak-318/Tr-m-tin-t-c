@@ -105,7 +105,9 @@ def parse_html_items(html,page_url,config):
                         code=tail.split("-")[0]
                     type_by_code={"KL":"Kết luận","NQ":"Nghị quyết","KH":"Kế hoạch","HD":"Hướng dẫn",
                                   "CT":"Chỉ thị","QD":"Quyết định","QĐ":"Quyết định","CV":"Công văn",
-                                  "TB":"Thông báo","QC":"Quy chế","BC":"Báo cáo"}
+                                  "TB":"Thông báo","QC":"Quy chế","BC":"Báo cáo",
+                                  "NĐ":"Nghị định","ND":"Nghị định","TT":"Thông tư",
+                                  "VBHN":"Văn bản hợp nhất"}
                     if code in type_by_code:
                         item["doc_type"]=type_by_code[code]
                     elif len(number.split("/"))>1 and code in {
