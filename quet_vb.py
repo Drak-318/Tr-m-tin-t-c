@@ -45,6 +45,9 @@ def main():
     started=time.monotonic()
     started_at=utc_now()
     stage_ledger=StageLedger()
+    # Always initialize the quality-audit payload before the pipeline reaches its final ledger stage.
+    # A missing variable here previously crashed the workflow after Sheets had already acknowledged delivery.
+    quality_warnings=[]
     profile=os.getenv("SCAN_PROFILE","full").strip().lower() or "full"
     if profile not in {"full","priority","remaining"}:
         raise RuntimeError(f"SCAN_PROFILE không hợp lệ: {profile}")
