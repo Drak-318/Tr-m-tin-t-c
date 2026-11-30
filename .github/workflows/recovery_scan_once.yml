@@ -1,0 +1,107 @@
+name: Tram Tin Tuc - One-time Recovery Scan
+
+# One-time operational recovery run. It is triggered only when this workflow
+# file is added/changed on main; it is not a recurring schedule.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/recovery_scan_once.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  recovery-scan:
+    if: ${{ !contains(github.event.head_commit.removed, '.github/workflows/recovery_scan_once.yml') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: tram-tin-tuc-scan
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install scanner dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Chromium runtime
+        run: python -m playwright install --with-deps chromium
+
+      - name: Validate scanner before live recovery
+        run: |
+          python -m compileall -q scanner quet_vb.py
+          python -m json.tool source_config.json > /dev/null
+          python -m json.tool priority_sources.json > /dev/null
+          python -m unittest discover -s tests -v
+          cp apps_script/Code.gs /tmp/Code.js
+          node --check /tmp/Code.js
+          node --check scripts/github_scheduler.js
+          node scripts/test_github_scheduler.js
+
+      - name: Run full live scan and send results to Google Sheets
+        env:
+          SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
+          SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
+          SCAN_PROFILE: full
+          SCAN_TRIGGER: one_time_recovery
+        run: |
+          set -o pipefail
+          python -u quet_vb.py 2>&1 | tee recovery_scan.log
+
+      - name: Upload live scan evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tram-tin-tuc-recovery-scan-${{ github.run_id }}
+          path: recovery_scan.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Save persistent scanner memory
+        if: always()
+        run: |
+          MEMORY_FILES="data/seen_documents.json data/scan_history.json data/document_relationships.json data/relationship_scan_state.json data/review_queue.json data/sheets_export_queue.json data/discovered_sources.json data/source_retry_queue.json data/sequence_audit_state.json data/sheets_bootstrap.json"
+          if [[ -n "$(git status --porcelain $MEMORY_FILES)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            mkdir -p /tmp/scanner-memory-local
+            for file in $MEMORY_FILES; do
+              if [[ -f "$file" ]]; then
+                mkdir -p "/tmp/scanner-memory-local/$(dirname "$file")"
+                cp "$file" "/tmp/scanner-memory-local/$file"
+              fi
+            done
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git reset --hard origin/main
+              python -m scanner.state_merge --local-dir /tmp/scanner-memory-local --repo-root .
+              for file in $MEMORY_FILES; do
+                if [[ -f "$file" ]]; then git add "$file"; fi
+              done
+              if git diff --cached --quiet; then
+                echo "Không có thay đổi bộ nhớ cần lưu."
+                exit 0
+              fi
+              git commit -m "Persist one-time recovery scan memory [skip ci]"
+              if git push origin HEAD:main; then
+                echo "Đã lưu bộ nhớ lượt quét phục hồi."
+                exit 0
+              fi
+              echo "Push bộ nhớ thất bại lần ${attempt}/3; thử lại."
+              sleep $((attempt * 3))
+            done
+            echo "Không thể lưu bộ nhớ sau 3 lần thử."
+            exit 1
+          fi
