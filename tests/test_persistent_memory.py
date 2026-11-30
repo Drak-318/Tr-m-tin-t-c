@@ -220,6 +220,29 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertEqual(due, [])
         self.assertEqual(deferred[0]["retry_delay_minutes"], 720)
 
+    def test_legacy_wrapped_read_timeout_uses_timeout_backoff(self):
+        now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+        url = "https://timeout.gov.vn/list"
+        memory._write_json(memory.SOURCE_RETRY_QUEUE_PATH, {
+            "version": 1,
+            "items": {url: {
+                "status": "retry_pending", "attempts": 20,
+                "last_error": "CONNECTION: ReadTimeoutError from urllib3",
+                "last_failed_at": (now - timedelta(hours=2)).isoformat(),
+                "browser_attempted": True,
+                "browser_status": "error:TimeoutError",
+                "primary_access_ok": False,
+            }}
+        })
+        due, deferred = memory.filter_sources_due_for_retry(
+            [{"name": "Timeout", "url": url}], now=now
+        )
+        self.assertEqual(due, [])
+        self.assertEqual(deferred[0]["retry_delay_minutes"], 180)
+        self.assertIn("ReadTimeoutError", deferred[0]["last_error"])
+        self.assertTrue(deferred[0]["browser_attempted"])
+        self.assertFalse(deferred[0]["primary_access_ok"])
+
     def test_invalid_retry_timestamp_does_not_block_source_forever(self):
         url = "https://legacy.gov.vn/list"
         memory._write_json(memory.SOURCE_RETRY_QUEUE_PATH, {
