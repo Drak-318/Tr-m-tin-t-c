@@ -22,16 +22,19 @@ function isWithinVietnamScanWindow(value = Date.now()) {
 
 module.exports = async function runScheduler({ github, context, core }) {
   const { owner, repo } = context.repo;
-  const response = await github.rest.actions.listWorkflowRuns({
-    owner,
-    repo,
-    workflow_id: "auto_scan.yml",
-    branch: "main",
-    per_page: 30
-  });
-  const runs = response.data.workflow_runs
+  // All scan workflows share the same scanner concurrency lock. Inspect
+  // every one so a recovery/backup run cannot be invisible to this controller.
+  const workflowIds = ["auto_scan.yml", "priority_backup.yml", "recovery_scan_once.yml"];
+  const workflowResponses = await Promise.all(workflowIds.map(async workflowId => {
+    const response = await github.rest.actions.listWorkflowRuns({
+      owner, repo, workflow_id: workflowId, branch: "main", per_page: 15
+    });
+    return response.data.workflow_runs.map(run => ({...run, sourceWorkflow: workflowId}));
+  }));
+  const runs = workflowResponses.flat()
     .filter(run => run.id !== context.runId)
-    .slice(0, 30);
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .slice(0, 45);
   
   // One GitHub controller owns both schedules. It never dispatches
   // while any scan job is queued/running, and measures cooldown from
@@ -52,6 +55,12 @@ module.exports = async function runScheduler({ github, context, core }) {
           job,
           profile: job.name === "priority-scan" ? "priority" : "full"
         });
+      } else if (entry.run.sourceWorkflow === "priority_backup.yml" &&
+                 /priority[- ]backup/i.test(job.name)) {
+        scanJobs.push({run: entry.run, job, profile: "priority-backup"});
+      } else if (entry.run.sourceWorkflow === "recovery_scan_once.yml" &&
+                 /recovery[- ]scan/i.test(job.name)) {
+        scanJobs.push({run: entry.run, job, profile: "recovery"});
       }
     }
   }
@@ -64,6 +73,9 @@ module.exports = async function runScheduler({ github, context, core }) {
     ["queued", "pending", "in_progress"].includes(job.status)
   );
   const stale = activeJobs.find(({ run, job, profile }) => {
+    // External recovery/backup workflows have their own hard timeout and are
+    // not cancelled by the cadence controller while legitimately in progress.
+    if (profile !== "priority" && profile !== "full") return false;
     const reference = job.status === "in_progress"
       ? (job.started_at || run.run_started_at || run.created_at)
       : run.created_at;
