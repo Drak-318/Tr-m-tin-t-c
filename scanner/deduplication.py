@@ -43,11 +43,11 @@ def document_identity(doc_number,title,agency="",link=""):
             # Preserve the actual issuing body as a separate identity dimension.
             # A province may contain several agencies using the same number series.
             authority_match=re.match(
-                r"^(?:ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\\s+[^,;()]+|công an\\s+[^,;()]+)",
+                r"^(?:ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\s+[^,;()]+|công an\s+[^,;()]+)",
                 agency_clean,re.I
             )
             if authority_match:
-                authority=re.sub(r"\\s+"," ",authority_match.group(0)).strip()
+                authority=re.sub(r"\s+"," ",authority_match.group(0)).strip()
             if not locality:
                 host=urlsplit(link).hostname or agency_clean[:90] or "unknown"
                 locality="unresolved-source:"+host.casefold()
