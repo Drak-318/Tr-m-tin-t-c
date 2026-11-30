@@ -9,6 +9,12 @@ on:
       - ".github/workflows/watchdog.yml"
       - "scripts/github_scheduler.js"
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - "Tram Tin Tuc - Auto Scanner"
+      - "Tram Tin Tuc - Priority Backup Scanner"
+      - "Tram Tin Tuc - One-time Recovery Scan"
+    types: [completed]
   schedule:
     - cron: "*/5 * * * *"
 
@@ -23,12 +29,16 @@ concurrency:
 jobs:
   schedule-watchdog:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout scheduler code
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+
+      - name: Wait five minutes after a scan completes
+        if: ${{ github.event_name == 'workflow_run' }}
+        run: sleep 300
 
       - name: Check scan health and dispatch a catch-up run when needed
         uses: actions/github-script@v7
