@@ -2,6 +2,7 @@ import re
 from datetime import datetime
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from .date_verifier import parse_date, extract_issue_date, resolve_document_date, has_document_date
+from .classification import classify_document
 
 DOC_REGEX = re.compile(r"\b(Luật|Nghị định|Thông tư|Văn bản hợp nhất|Quyết định|Nghị quyết|Chỉ thị|Công văn|Kết luận|Hướng dẫn|Kế hoạch|Thông báo|Quy chế|Quy định|Chương trình|Giấy mời|Điện|Công điện|Nghị quyết liên tịch)\s+(?:số\s*)?([0-9]+(?:/[0-9]{4})?[/-][A-ZĐƯƠĂÂÊÔ0-9\-/]+)", re.I)
 FALLBACK_TYPES = ["Nghị quyết liên tịch","Văn bản hợp nhất","Công điện","Nghị định","Thông tư","Quyết định","Nghị quyết","Chỉ thị","Công văn","Kết luận","Hướng dẫn","Kế hoạch","Thông báo","Quy chế","Quy định","Chương trình","Giấy mời","Dự thảo","Luật"]
@@ -272,20 +273,6 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None):
             pass
     return False
 
-def classify_document(title,agency="",doc_type="",doc_number="",source_url=""):
-    s=f"{title} {agency} {doc_number} {source_url}".casefold()
-    if is_draft_title(title): return "Dự thảo"
-    if any(x in s for x in ("dangcongsan.vn","dcs.vn","văn kiện đảng","ban chấp hành trung ương","ban bí thư","bộ chính trị","đảng cộng sản")) or re.search(r"(?:NQ|CT|KL|QD|HD)(?:-|/)TW",str(doc_number),re.I): return "Văn bản Đảng"
-    if doc_type=="Công văn" or re.search(r"(?:^|/)CV-|/VPCP-|/BTC-|/BTP-|/BXD-",str(doc_number),re.I): return "Công văn"
-    if doc_type in {"Luật","Nghị định","Thông tư","Văn bản hợp nhất","Nghị quyết liên tịch"}:
-        return "Văn bản quy phạm pháp luật"
-    if doc_type=="Nghị quyết" and (
-        re.search(r"(?:^|/)(?:NQ-(?:CP|QH|UBTVQH|HĐND|HDND|LT)|QH\d+)(?:$|/)",str(doc_number),re.I)
-        or any(x in s for x in ("quốc hội","chính phủ","ủy ban thường vụ quốc hội","hội đồng nhân dân","hđnd"))
-    ):
-        return "Văn bản quy phạm pháp luật"
-    if any(x in s for x in LOCAL_KEYWORDS): return "Văn bản địa phương"
-    return "Văn bản khác"
 
 def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None):
     if is_too_old(title,doc_number,60,published_date): return False,99
