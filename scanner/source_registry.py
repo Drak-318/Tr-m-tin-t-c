@@ -7,6 +7,18 @@ from urllib.parse import urlparse
 REGISTRY_PATH = Path(__file__).resolve().parent.parent / "danh_sach_nguon.csv"
 
 
+def _source_key(value):
+    """Normalize only scheme/host and a trailing path slash; path case and query stay distinct."""
+    parsed = urlparse(str(value or "").strip())
+    if not parsed.scheme or not parsed.netloc:
+        return str(value or "").strip()
+    path = parsed.path.rstrip("/") or "/"
+    return (
+        parsed.scheme.lower(), parsed.netloc.lower(), path,
+        parsed.params, parsed.query, parsed.fragment,
+    )
+
+
 def load_sources_from_csv(path=REGISTRY_PATH):
     if not path.exists():
         return []
@@ -29,7 +41,7 @@ def load_sources_from_csv(path=REGISTRY_PATH):
             parsed = urlparse(url)
             if parsed.scheme not in {"http", "https"} or not parsed.netloc:
                 raise ValueError(f"URL không hợp lệ tại dòng {line_no}: {url}")
-            canonical = url.rstrip("/").lower()
+            canonical = _source_key(url)
             if canonical in seen:
                 continue
             seen.add(canonical)
@@ -44,11 +56,11 @@ def load_sources_from_csv(path=REGISTRY_PATH):
             })
     # Sources discovered in earlier scans are activated only after live validation.
     from .source_discovery import active_sources
-    known = {url.rstrip("/").lower() for url in (row["url"] for row in sources)}
+    known = {_source_key(row["url"]) for row in sources}
     for discovered in active_sources():
         url = (discovered.get("url") or "").strip()
         parsed = urlparse(url)
-        canonical = url.rstrip("/").lower()
+        canonical = _source_key(url)
         if parsed.scheme in {"http", "https"} and parsed.netloc and canonical not in known:
             sources.append({
                 "name": discovered.get("name") or f"Nguồn tự phát hiện: {parsed.netloc}",
@@ -64,23 +76,21 @@ def load_sources_from_csv(path=REGISTRY_PATH):
 
 def filter_priority_sources(sources, priority_urls):
     """Return only explicitly configured priority sources and report missing URLs."""
-    def normalize(value):
-        return str(value or "").strip().rstrip("/").lower()
-
-    allowed = {normalize(url) for url in priority_urls if normalize(url)}
+    allowed = {_source_key(url) for url in priority_urls if str(url or "").strip()}
     selected = [
         source for source in sources
-        if normalize(source.get("url")) in allowed
+        if _source_key(source.get("url")) in allowed
     ]
-    present = {normalize(source.get("url")) for source in selected}
-    missing = sorted(allowed - present)
+    present = {_source_key(source.get("url")) for source in selected}
+    missing_keys = allowed - present
+    missing = sorted(
+        str(url).strip() for url in priority_urls
+        if str(url or "").strip() and _source_key(url) in missing_keys
+    )
     return selected, missing
 
 
 def filter_non_priority_sources(sources, priority_urls):
     """Return every enabled source except explicitly configured priority URLs."""
-    def normalize(value):
-        return str(value or "").strip().rstrip("/").lower()
-
-    excluded = {normalize(url) for url in priority_urls if normalize(url)}
-    return [source for source in sources if normalize(source.get("url")) not in excluded]
+    excluded = {_source_key(url) for url in priority_urls if str(url or "").strip()}
+    return [source for source in sources if _source_key(source.get("url")) not in excluded]

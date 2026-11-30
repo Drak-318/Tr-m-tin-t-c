@@ -43,6 +43,14 @@ class PrioritySourceTests(unittest.TestCase):
         )
         self.assertEqual([row["name"] for row in remaining], ["Other"])
 
+    def test_priority_filter_does_not_casefold_case_sensitive_paths(self):
+        sources = [{"name":"Upper","url":"https://example.gov.vn/VanBan"}]
+        selected, missing = filter_priority_sources(
+            sources, ["https://example.gov.vn/vanban"]
+        )
+        self.assertEqual(selected, [])
+        self.assertEqual(missing, ["https://example.gov.vn/vanban"])
+
     def test_empty_priority_list_does_not_select_any_source(self):
         selected, missing = filter_priority_sources(
             [{"name": "A", "url": "https://a.gov.vn"}], []
@@ -51,6 +59,26 @@ class PrioritySourceTests(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+
+    def test_registry_preserves_case_sensitive_paths_and_query_variants(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+
+        content = (
+            "name,url,group,enabled\n"
+            "Upper,https://example.gov.vn/VanBan,Văn Bản TW,true\n"
+            "Lower,https://example.gov.vn/vanban,Văn Bản TW,true\n"
+            "QueryA,https://example.gov.vn/list?type=1,Văn Bản TW,true\n"
+            "QueryB,https://example.gov.vn/list?type=2,Văn Bản TW,true\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sources.csv"
+            path.write_text(content, encoding="utf-8")
+            with patch("scanner.source_discovery.active_sources", return_value=[]):
+                rows = load_sources_from_csv(path)
+        self.assertEqual([row["name"] for row in rows],
+                         ["Upper", "Lower", "QueryA", "QueryB"])
 
     def test_all_user_requested_sources_are_registered(self):
         from scanner.source_registry import load_sources_from_csv
