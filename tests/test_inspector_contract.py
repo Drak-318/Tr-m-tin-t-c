@@ -61,6 +61,24 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertEqual(workflow.count("group: tram-tin-tuc-scan"), 2)
         self.assertEqual(workflow.count("cancel-in-progress: false"), 3)
 
+    def test_all_scan_workflows_install_and_cache_chromium_for_browser_fallback(self):
+        for path in (
+            ".github/workflows/auto_scan.yml",
+            ".github/workflows/priority_backup.yml",
+            ".github/workflows/recovery_scan_once.yml",
+        ):
+            workflow = Path(path).read_text(encoding="utf-8")
+            self.assertIn("actions/cache@v4", workflow, path)
+            self.assertIn("python -m playwright install-deps chromium", workflow, path)
+            self.assertIn("python -m playwright install chromium", workflow, path)
+            self.assertIn("cache-hit != 'true'", workflow, path)
+
+    def test_quality_warnings_are_defined_before_pipeline_ledger_uses_them(self):
+        source = Path("quet_vb.py").read_text(encoding="utf-8")
+        definition = source.index("quality_warnings=build_quality_warnings")
+        first_use = source.index('details={"quality_warnings":quality_warnings')
+        self.assertLess(definition, first_use)
+
     def test_apps_script_has_no_scheduler_or_github_credentials(self):
         code = Path("apps_script/Code.gs").read_text(encoding="utf-8")
         self.assertNotIn("GITHUB_PAT", code)
