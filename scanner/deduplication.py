@@ -29,8 +29,12 @@ def document_identity(doc_number,title,agency="",link=""):
         issuer=parts[-1] if len(parts)>1 else ""
         issuer=re.sub(r"\d{4}","",issuer).strip("-")
         agency_clean=_clean_title(agency).casefold()
+        issuer_tokens = {token for token in re.split(r"[-/]", issuer) if token}
         local_authority=(
-            any(x in issuer for x in ("UBND","HĐND","SNV","STC","SXD","SGD","SYT","CAT","CA"))
+            bool(issuer_tokens.intersection({
+                "UBND","HĐND","HDND","SNV","STC","SXD","SGD","SGDĐT",
+                "SYT","CAT","CA","SNNMT","STP","VPUBND"
+            }))
             or bool(re.search(r"^(?:ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\s|công an )",agency_clean))
         )
         locality=""

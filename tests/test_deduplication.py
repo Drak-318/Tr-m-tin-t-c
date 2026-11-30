@@ -29,6 +29,26 @@ class DeduplicationIdentityTests(unittest.TestCase):
         second = document_identity("12/2026/QĐ-UBND", "Quyết định", "UBND", "https://b.gov.vn/doc")
         self.assertNotEqual(first, second)
 
+    def test_central_ministry_bca_is_not_misidentified_as_local_authority(self):
+        first = document_identity(
+            "12/2026/TT-BCA", "Thông tư quy định về quản lý",
+            "Bộ Công an", "https://mps.gov.vn/van-ban/12"
+        )
+        second = document_identity(
+            "12/2026/TT-BCA", "Thông tư quy định về quản lý",
+            "Bộ Công an", "https://vanban.chinhphu.vn/van-ban/12"
+        )
+        self.assertEqual(first, second)
+        self.assertIn("locality:|authority:", first)
+
+    def test_local_department_code_is_still_treated_as_local(self):
+        identity = document_identity(
+            "123/2026/SYT-TCCB", "Công văn về chế độ viên chức",
+            "Sở Y tế tỉnh Lâm Đồng", "https://syt.lamdong.gov.vn/van-ban/123"
+        )
+        self.assertIn("locality:lâm đồng", identity)
+        self.assertIn("authority:sở y tế tỉnh lâm đồng", identity)
+
     def test_unidentified_number_falls_back_to_canonical_url(self):
         first = document_identity("Đang cập nhật", "Thông báo", "Cơ quan", "https://example.gov.vn/a?utm_source=x")
         second = document_identity("Đang cập nhật", "Thông báo", "Cơ quan", "https://example.gov.vn/a")

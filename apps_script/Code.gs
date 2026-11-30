@@ -137,8 +137,11 @@ function legacyDocumentIdentity_(number, title, agency, link) {
     let issuer = parts[parts.length - 1] || "";
     issuer = issuer.replace(/\d{4}/g, "").replace(/^-+|-+$/g, "");
     const agencyClean = String(agency || "").replace(/\s+/g, " ").trim().toLowerCase();
-    const localAuthority = /(UBND|HĐND|SNV|STC|SXD|SGD|SYT|CAT|CA)/.test(issuer) ||
-      /^(ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\s|công an )/.test(agencyClean);
+    const issuerTokens = issuer.split(/[-/]/).filter(Boolean);
+    const localAuthority = issuerTokens.some(token =>
+      ["UBND", "HĐND", "HDND", "SNV", "STC", "SXD", "SGD", "SGDĐT",
+       "SYT", "CAT", "CA", "SNNMT", "STP", "VPUBND"].indexOf(token) !== -1
+    ) || /^(ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\s|công an )/.test(agencyClean);
     let locality = "";
     if (localAuthority) {
       const context = String(title || "") + " " + String(agency || "");
