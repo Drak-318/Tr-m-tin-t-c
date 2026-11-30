@@ -260,6 +260,7 @@ def record_source_scan_result(source,result):
             "browser_attempted":bool(result.get("browser_attempted",False)),
             "browser_status":str(result.get("browser_status","unknown"))[:80],
             "primary_access_ok":bool(result.get("primary_access_ok",False)),
+            "fallback_used":bool(result.get("fallback_used",False)),
         }
     elif url in items:
         previous=items[url]
@@ -313,8 +314,8 @@ def filter_sources_due_for_retry(sources, now=None):
                 delay=360   # 6 hours for rate limiting
             elif "SSL:" in error_text:
                 delay=720   # 12 hours; retry after certificate/network maintenance
-            elif "TIMEOUT:" in error_text:
-                delay=180   # 3 hours
+            elif "TIMEOUT" in error_text or "TIMED OUT" in error_text:
+                delay=180   # 3 hours, including legacy wrapped ReadTimeoutError records
             elif "CONNECTION:" in error_text:
                 delay=360   # 6 hours for unreachable/reset hosts
             else:
@@ -339,6 +340,7 @@ def filter_sources_due_for_retry(sources, now=None):
                     "browser_attempted":bool(record.get("browser_attempted",False)),
                     "browser_status":str(record.get("browser_status","unknown"))[:80],
                     "primary_access_ok":record.get("primary_access_ok",False),
+                    "fallback_used":bool(record.get("fallback_used",False)),
                 })
         except (TypeError,ValueError,OverflowError):
             # Corrupt or legacy retry metadata must never block a source forever.
