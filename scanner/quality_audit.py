@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 
-def audit_source_outcomes(source_results):
+def audit_source_outcomes(source_results, deferred_sources=None):
     """Separate unreachable sources from reachable sources returning no items.
 
     Input rows are normalized dictionaries with source identity and collector result.
@@ -34,16 +34,33 @@ def audit_source_outcomes(source_results):
             "error": error[:300],
         })
 
+    for source in deferred_sources or []:
+        rows.append({
+            "name": str(source.get("name") or "Nguồn đang hoãn thử lại"),
+            "url": str(source.get("url") or ""),
+            "status": "deferred_retry",
+            "http_status": source.get("http_status"),
+            "item_count": int(source.get("last_items_collected", 0) or 0),
+            "fallback_used": False,
+            "primary_access_ok": source.get("primary_access_ok", False),
+            "retrieval_method": str(source.get("retrieval_method") or "unknown"),
+            "error": str(source.get("last_error") or source.get("last_status") or "")[:300],
+            "retry_after": str(source.get("retry_after") or ""),
+            "retry_attempts": int(source.get("retry_attempts", 0) or 0),
+        })
+
     counts = {
         "total": len(rows),
         "failed": sum(row["status"] == "failed" for row in rows),
         "accessible_with_items": sum(row["status"] == "accessible_with_items" for row in rows),
         "accessible_no_items": sum(row["status"] == "accessible_no_items" for row in rows),
+        "deferred_retry": sum(row["status"] == "deferred_retry" for row in rows),
         "fallback_used": sum(row["fallback_used"] for row in rows),
         "items_collected": sum(row["item_count"] for row in rows),
     }
     counts["accounted_sources"] = (
-        counts["failed"] + counts["accessible_with_items"] + counts["accessible_no_items"]
+        counts["failed"] + counts["accessible_with_items"] +
+        counts["accessible_no_items"] + counts["deferred_retry"]
     )
     counts["reconciled"] = counts["accounted_sources"] == counts["total"]
     return {"counts": counts, "sources": rows}
