@@ -6,8 +6,12 @@ class GitHubControllerContractTests(unittest.TestCase):
     def test_watchdog_and_full_scan_have_schedule_safety_net(self):
         workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
         watchdog = Path(".github/workflows/watchdog.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "*/5 0-16,23 * * *"', workflow)
         self.assertIn('cron: "7,37 0-16,23 * * *"', workflow)
+        self.assertIn("github.event.schedule == '7,37 0-16,23 * * *'", workflow)
         self.assertIn("github.event_name == 'schedule'", workflow)
+        self.assertIn("group: tram-tin-tuc-auto-scan", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
         self.assertIn("inputs.profile == 'full_only'", workflow)
         self.assertEqual(watchdog.count("cron:"), 1)
         self.assertIn('cron: "*/5 * * * *"', watchdog)
