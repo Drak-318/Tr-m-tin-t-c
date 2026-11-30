@@ -1,0 +1,64 @@
+"""Issuer-aware document identity and safe URL canonicalization."""
+import re
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+
+
+def _clean_title(value):
+    return re.sub(r"\\s+", " ", str(value or "")).strip()
+
+
+def _canonicalize_url(url):
+    try:
+        parsed = urlsplit(str(url).strip())
+        query = [
+            (key, value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+            if not key.lower().startswith("utm_") and key.lower() not in {"fbclid", "gclid", "ref", "source"}
+        ]
+        return urlunsplit((parsed.scheme.lower(), parsed.netloc.lower(), parsed.path or "/", urlencode(query, doseq=True), ""))
+    except Exception:
+        return str(url).strip()
+
+
+def document_identity(doc_number,title,agency="",link=""):
+    n=str(doc_number or "").strip().upper()
+    # A date-like fragment such as "11/2026" is not a legal-document number.
+    # Without an issuing-code suffix, fall back to the canonical URL rather
+    # than risking a false duplicate across unrelated documents.
+    if n and n!="ĐANG CẬP NHẬT" and re.search(r"/[A-ZĐƯƠĂÂÊÔ]{1,}", n):
+        parts=n.split("/")
+        issuer=parts[-1] if len(parts)>1 else ""
+        issuer=re.sub(r"\d{4}","",issuer).strip("-")
+        agency_clean=clean_title(agency).casefold()
+        local_authority=(
+            any(x in issuer for x in ("UBND","HĐND","SNV","STC","SXD","SGD","SYT","CAT","CA"))
+            or bool(re.search(r"^(?:ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\s|công an )",agency_clean))
+        )
+        locality=""
+        if local_authority:
+            context=f"{title} {agency}"
+            match=re.search(r"(?:tỉnh|thành phố|TP[.]?|quận|huyện|thị xã)[ ]+([^,;()]+)",context,re.I)
+            if match:
+                locality=re.sub("[ ]+"," ",match.group(1)).strip().casefold()
+            if not locality:
+                host=urlsplit(link).hostname or agency_clean[:90] or "unknown"
+                locality="unresolved-source:"+host.casefold()
+        if not issuer:
+            issuer=agency_clean[:90] or clean_title(title).casefold()[:90]
+        return f"number:{n}|issuer:{issuer}|locality:{locality}"
+    return f"url:{canonicalize_url(link)}"
+
+
+CENTRAL_REFERENCE_REGEX = re.compile(
+    r"(?<![A-Z0-9])([0-9]{1,7}(?:/20[0-9]{2})?/"
+    r"(?:NĐ-CP|NQ-(?:CP|QH[0-9]+|UBTVQH[0-9]+)|"
+    r"TT-(?:BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|"
+    r"BKHCN|BNNMT|BNN|BTNMT|BTTTT|TCT|TCHQ|VPCP)|"
+    r"QĐ-(?:TTg|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|"
+    r"BKHCN|BNNMT|BNN|BTNMT|BTTTT|TCT|TCHQ)|"
+    r"QD-(?:TTg|BTC|BTP|BYT|BXD|BCT|BNV|BCA|BQP|BHXH|TTCP)|"
+    r"CT-(?:TTg|BTC|BTP|BYT|BXD|BCT|BNV|BCA|BQP|TTCP)|KH-(?:TTg|CP|VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|BKHCN|BNNMT|BNN|BTNMT|BTTTT|TCT|TCHQ)|"
+    r"VBHN-[A-Z0-9-]+|QH[0-9]+|"
+    r"(?:VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|"
+    r"BKHCN|BNNMT|BNN|BTNMT|BTTTT|TCT|TCHQ)-[A-ZĐ0-9-]+))",
+    re.I
+)
