@@ -88,4 +88,27 @@ const localB = context.legacyDocumentIdentity_(
 if (localA === localB) {
   throw new Error("Same-number local decisions from different provinces must remain distinct");
 }
-console.log("[APPS SCRIPT TEST] Receiver acknowledgement, retryable lock, central BCA identity and local province separation passed.");
+
+const memoryWrites = [];
+const fakeMemory = {
+  getLastRow: () => 1,
+  getRange: () => ({ setValues: rows => memoryWrites.push(rows) })
+};
+const duplicateRows = [
+  ["01/12/2026", "Nghị định", "Chính phủ", "Nghị định 413/2026/NĐ-CP", "413/2026/NĐ-CP",
+   "https://source-a.gov.vn/413", "fp", "Văn bản quy phạm pháp luật"],
+  ["01/12/2026", "Nghị định", "Chính phủ", "Nghị định 413/2026/NĐ-CP", "413/2026/NĐ-CP",
+   "https://source-b.gov.vn/413", "fp", "Văn bản quy phạm pháp luật"]
+];
+const fakeResultSheet = {
+  getLastRow: () => 3,
+  getRange: () => ({ getDisplayValues: () => duplicateRows })
+};
+const fakeSpreadsheet = {
+  getSheetByName: name => name === "Văn Bản Mới" ? fakeResultSheet : null
+};
+const migrated = context.backfillLegacyMemory_(fakeSpreadsheet, fakeMemory);
+if (migrated !== 1 || memoryWrites.length !== 1 || memoryWrites[0].length !== 1) {
+  throw new Error("Legacy memory backfill must not add duplicate issuer-aware identities");
+}
+console.log("[APPS SCRIPT TEST] Receiver acknowledgement, retryable lock, identity separation and legacy-memory dedup passed.");

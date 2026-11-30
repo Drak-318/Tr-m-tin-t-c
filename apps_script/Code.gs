@@ -118,6 +118,10 @@ function backfillLegacyMemory_(ss, memory) {
     const fingerprint = String(row[6] || "").trim();
     if (!link || knownLinks.has(link)) return;
     const identity = legacyDocumentIdentity_(number, title, agency, link);
+    if (knownIdentities.has(identity)) {
+      knownLinks.add(link);
+      return;
+    }
     additions.push([link, number, title.toLowerCase(), fingerprint, docType, now, identity]);
     knownLinks.add(link);
     knownIdentities.add(identity);
