@@ -14,6 +14,24 @@ class DateVerifierTests(unittest.TestCase):
         self.assertEqual(value, datetime(2026, 11, 1))
         self.assertEqual(basis, "issue_date")
 
+    def test_explicit_issue_date_field_precedes_recent_source_date(self):
+        value, basis = resolve_document_date(
+            "Thông tư 12/2026/TT-BTC quy định về phí",
+            "2026-11-29",
+            issue_date="2026-11-12",
+        )
+        self.assertEqual(value, datetime(2026, 11, 12))
+        self.assertEqual(basis, "issue_date")
+
+    def test_iso_issue_date_is_not_mislabelled_as_source_publication(self):
+        value, basis = resolve_document_date(
+            "Quyết định 12/2026/QĐ-UBND",
+            "2026-11-29",
+            issue_date="2026-11-10T08:00:00",
+        )
+        self.assertEqual(value, datetime(2026, 11, 10))
+        self.assertEqual(basis, "issue_date")
+
     def test_source_date_is_explicitly_marked_as_fallback(self):
         value, basis = resolve_document_date("Công văn số 123/VPCP", "2026-11-29")
         self.assertEqual(value, datetime(2026, 11, 29))

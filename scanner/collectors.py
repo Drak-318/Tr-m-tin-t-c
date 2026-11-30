@@ -41,17 +41,26 @@ def parse_feed(content,max_items=200):
     except ET.ParseError as exc:
         raise SourceFetchError("PARSER",f"RSS/Atom không đúng định dạng XML: {exc}") from exc
     results=[]
-    date_tags={"pubdate","published","updated","date","created","issued"}
+    publication_tags={"pubdate","published","date","created"}
+    issue_tags={"issued"}
+    update_tags={"updated"}
     for node in root.iter():
         if local_name(node.tag) not in {"item","entry"}: continue
-        title=link=published=""
+        title=link=published=issued=updated=""
         for child in list(node):
             tag=local_name(child.tag)
-            if tag=="title" and not title: title="".join(child.itertext()).strip()
+            value="".join(child.itertext()).strip()
+            if tag=="title" and not title: title=value
             elif tag=="link" and not link: link=(child.attrib.get("href") or child.text or "").strip()
-            elif tag in date_tags and not published: published="".join(child.itertext()).strip()
+            elif tag in issue_tags and not issued: issued=value
+            elif tag in publication_tags and not published: published=value
+            elif tag in update_tags and not updated: updated=value
         if title and link:
-            results.append({"title":clean_title(title),"link":canonicalize_url(link),"published_date":published or None})
+            item={"title":clean_title(title),"link":canonicalize_url(link),
+                  "published_date":published or None}
+            if issued: item["issue_date"]=issued
+            if updated: item["source_updated_date"]=updated
+            results.append(item)
         if len(results)>=max_items: break
     return results
 
@@ -123,9 +132,8 @@ def parse_html_items(html,page_url,config):
             if date_node:
                 issue_date=clean_title(date_node.get_text(" ",strip=True))
                 if issue_date:
+                    # Preserve issuance date separately from source publication metadata.
                     item["issue_date"]=issue_date
-                    item["title"]=f"{title} ngày {issue_date}"
-                    item["published_date"]=issue_date
             results.append(item)
         return results,soup
     for anchor in soup.find_all("a",href=True):
@@ -284,7 +292,6 @@ def enrich_items_from_detail(session, items, base_url, config):
             item["metadata_extracted_from"]="detail_page"
             issue_date=extract_issue_date(body[:7000])
             if issue_date:
-                item["published_date"]=issue_date.strftime("%Y-%m-%d")
                 item["issue_date"]=issue_date.strftime("%Y-%m-%d")
                 item["date_source"]="issue_date_detail"
         except Exception as exc:

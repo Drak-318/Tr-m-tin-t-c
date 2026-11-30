@@ -248,7 +248,7 @@ def is_amendment_title(title):
     ))
 
 
-def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None):
+def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issue_date=None):
     """Exclude proven-old instruments without mistaking a repost date for issue date.
 
     The year in the document's own identifier proves that a 2018/2019/2020
@@ -261,7 +261,7 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None):
     if is_draft_title(title):
         posted = parse_date(published_date)
         return bool(posted and (current-posted).days > max_days)
-    d, _basis = resolve_document_date(title, published_date)
+    d, _basis = resolve_document_date(title, published_date, issue_date=issue_date)
     if d and (current-d).days > max_days:
         return True
     number = str(doc_number or "").strip().upper()
@@ -275,8 +275,8 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None):
     return False
 
 
-def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None):
-    if is_too_old(title,doc_number,60,published_date): return False,99
+def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None):
+    if is_too_old(title,doc_number,60,published_date,issue_date=issue_date): return False,99
 
     # Individual/case-specific outcomes are not useful to this collection,
     # regardless of whether they come from a central or local portal.

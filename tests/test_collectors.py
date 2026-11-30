@@ -269,6 +269,20 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(items[0]["doc_type"], "Nghị định")
         self.assertEqual(items[1]["doc_number"], "74/2026/TT-BCT")
         self.assertEqual(items[1]["doc_type"], "Thông tư")
+        self.assertEqual(items[0]["issue_date"], "27/11/2026")
+        self.assertEqual(items[0]["title"], "Quy định về chế độ, chính sách mới")
+
+    def test_feed_issued_and_updated_dates_keep_distinct_provenance(self):
+        xml = b"""<feed><entry>
+          <title>Thong tu 12/2026/TT-BTC quy dinh ve phi</title>
+          <link href="https://example.gov.vn/vb/12"/>
+          <issued>2026-11-12</issued>
+          <updated>2026-11-29T10:00:00Z</updated>
+        </entry></feed>"""
+        items = parse_feed(xml)
+        self.assertEqual(items[0]["issue_date"], "2026-11-12")
+        self.assertEqual(items[0]["source_updated_date"], "2026-11-29T10:00:00Z")
+        self.assertIsNone(items[0]["published_date"])
 
     def test_parse_rss_feed(self):
         xml=b"""<rss><channel><item><title>Thong tu 12/2026/TT-BTC</title><link>https://example.gov.vn/vb/12</link><pubDate>Mon, 16 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>"""

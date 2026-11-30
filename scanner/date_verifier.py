@@ -27,16 +27,19 @@ def _clean_title(value):
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
-def resolve_document_date(title, source_date=None):
-    """Return the best available date and its evidence basis; never invent a scan date."""
-    issue_date = extract_issue_date(_clean_title(title))
-    if issue_date:
-        return issue_date, "issue_date"
+def resolve_document_date(title, source_date=None, issue_date=None):
+    """Prefer an explicit issuance-date field, then title evidence, then source publication."""
+    explicit_issue_date = parse_date(issue_date)
+    if explicit_issue_date:
+        return explicit_issue_date, "issue_date"
+    issue_date_from_title = extract_issue_date(_clean_title(title))
+    if issue_date_from_title:
+        return issue_date_from_title, "issue_date"
     posted_date = parse_date(source_date)
     if posted_date:
         return posted_date, "source_posted_date"
     return None, "unknown"
 
-def has_document_date(title,published_date=None):
-    """True only when an issue date or a source publication date is available."""
-    return bool(extract_issue_date(_clean_title(title)) or parse_date(published_date))
+def has_document_date(title,published_date=None,issue_date=None):
+    """True only when an issuance date or source publication date is available."""
+    return bool(parse_date(issue_date) or extract_issue_date(_clean_title(title)) or parse_date(published_date))

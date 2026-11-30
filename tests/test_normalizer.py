@@ -68,6 +68,12 @@ class NormalizerTests(unittest.TestCase):
     def test_old_issue_date_wins_over_recent_repost_date(self):
         self.assertTrue(is_too_old("Quyết định ban hành ngày 01/01/2024", "12/QĐ-UBND", 60, "2026-11-17", now=datetime(2026,11,17)))
 
+    def test_explicit_issue_date_overrides_old_source_publication_date(self):
+        self.assertFalse(is_too_old(
+            "Thông tư 12/2026/TT-BTC", "12/2026/TT-BTC", 60,
+            "2026-01-01", now=datetime(2026,11,30), issue_date="2026-11-20"
+        ))
+
     def test_missing_date_is_not_treated_as_verified_recent(self):
         self.assertFalse(has_document_date("Công văn 1234/VPCP-KTTH về việc triển khai",None))
 

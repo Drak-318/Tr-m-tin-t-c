@@ -268,7 +268,8 @@ def main():
             for _item in _result.get("items",[]):
                 if is_too_old(
                     _item.get("title",""),_item.get("doc_number",""),
-                    MAX_AGE_DAYS,_item.get("published_date")
+                    MAX_AGE_DAYS,_item.get("published_date"),
+                    issue_date=_item.get("issue_date")
                 ):
                     continue
                 material=f"{_item.get('title','')} {_item.get('doc_number','')}"
@@ -569,6 +570,7 @@ def main():
         recognized=0
         for item in result["items"]:
             title=item["title"]; link=canonicalize_url(item["link"]); pub=item.get("published_date")
+            issue_date=item.get("issue_date")
             doc_type,number=extract_doc_info(title)
             # Structured source rows may provide the official number/type in
             # separate table columns instead of embedding them in the link text.
@@ -589,12 +591,12 @@ def main():
             # Reject clearly historical instruments before the undated branch.
             # Their own identifier year is reliable for years before the current
             # year, even when the listing page omits a publication/issue date.
-            if is_too_old(title,number,MAX_AGE_DAYS,pub):
+            if is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date):
                 totals["old"]+=1
                 record_document_trace({**trace_doc,"category":category},"date_verification",
                                       "excluded_old",f"Quá thời hạn lọc {MAX_AGE_DAYS} ngày.")
                 continue
-            if not has_document_date(title,pub):
+            if not has_document_date(title,pub,issue_date=issue_date):
                 # Keep undated documents for review, but deduplicate by identity
                 # across all sources in this run and across prior review-queue URLs.
                 totals["unknown_date"]+=1
@@ -612,7 +614,7 @@ def main():
                 # It remains visible only in the dedicated date-verification queue.
                 existing_review_urls.add(link)
                 continue
-            keep,priority=classify_and_score(title,agency,doc_type,number,group,pub)
+            keep,priority=classify_and_score(title,agency,doc_type,number,group,pub,issue_date=issue_date)
             if not keep:
                 record_document_trace({**trace_doc,"category":category},"classification",
                                       "excluded_by_filter","Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
@@ -625,7 +627,7 @@ def main():
                                       "duplicate","Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
                                       {"matched_identity":identity})
                 continue
-            resolved_date,date_basis=resolve_document_date(title,pub)
+            resolved_date,date_basis=resolve_document_date(title,pub,issue_date=issue_date)
             doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,"doc_number":number,
                  "link":link,"fingerprint":make_fingerprint(number,title),"category":category,
                  "identity":identity,"published_date":pub or "",
