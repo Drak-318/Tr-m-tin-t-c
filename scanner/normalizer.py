@@ -280,6 +280,11 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None):
     year alone is insufficient; use an actual issue date or a source date.
     """
     current = now or datetime.utcnow()
+    # A draft may cite an old instrument while itself being newly published.
+    # Its citation number is not the draft's own issuance year.
+    if is_draft_title(title):
+        posted = parse_date(published_date)
+        return bool(posted and (current-posted).days > max_days)
     d, _basis = resolve_document_date(title, published_date)
     if d and (current-d).days > max_days:
         return True
