@@ -32,7 +32,7 @@ def _write(data):
     import json
     TRACE_PATH.parent.mkdir(parents=True, exist_ok=True)
     temp = TRACE_PATH.with_suffix(TRACE_PATH.suffix + ".tmp")
-    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     temp.replace(TRACE_PATH)
 
 
