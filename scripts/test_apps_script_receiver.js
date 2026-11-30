@@ -111,4 +111,26 @@ const migrated = context.backfillLegacyMemory_(fakeSpreadsheet, fakeMemory);
 if (migrated !== 1 || memoryWrites.length !== 1 || memoryWrites[0].length !== 1) {
   throw new Error("Legacy memory backfill must not add duplicate issuer-aware identities");
 }
-console.log("[APPS SCRIPT TEST] Receiver acknowledgement, retryable lock, identity separation and legacy-memory dedup passed.");
+
+const reviewWrites = [];
+const reviewUrl = "https://example.gov.vn/doc/1";
+const fakeReviewSheet = {
+  getLastRow: () => 2,
+  getRange: (row, column) => {
+    if (row === 2 && column === 5) return { getDisplayValues: () => [[reviewUrl]] };
+    if (row === 2 && column === 7) return { setValue: value => reviewWrites.push(value) };
+    throw new Error("Unexpected review-sheet range " + row + "," + column);
+  }
+};
+const fakeReviewSpreadsheet = {
+  getSheetByName: name => name === "Cần xác minh ngày" ? fakeReviewSheet : null
+};
+const updatedReviewRows = context.updateReviewDocs_(fakeReviewSpreadsheet, [{
+  link: reviewUrl, status: "verified_included", verified_date: "16/11/2026",
+  date_basis: "issue_date", attempts: 1
+}]);
+if (updatedReviewRows !== 1 || !reviewWrites[0].includes("ngày ban hành: 16/11/2026") ||
+    !reviewWrites[0].includes("Văn Bản Mới")) {
+  throw new Error("Resolved date-review records must be marked in the existing review-sheet reason column");
+}
+console.log("[APPS SCRIPT TEST] Receiver, deduplication, legacy-memory backfill and review-sheet status updates passed.");

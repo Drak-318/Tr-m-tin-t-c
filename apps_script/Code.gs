@@ -283,13 +283,15 @@ function saveResults_(ss, data) {
 
   const reviewDocs = Array.isArray(data.review_docs) ? data.review_docs : [];
   const reviewAdded = saveReviewDocs_(ss, reviewDocs, now);
+  const reviewUpdates = Array.isArray(data.review_updates) ? data.review_updates : [];
+  const reviewUpdated = updateReviewDocs_(ss, reviewUpdates);
   if (data.refresh_radar === true) updateMissingDocumentRadar_(ss);
   SpreadsheetApp.flush();
   return {status: "saved", added: fresh.filter(item => item.addResult).length,
     repaired_memory_only: fresh.filter(item => item.addMemory && !item.addResult).length,
     repaired_result_only: fresh.filter(item => item.addResult && !item.addMemory).length,
     skipped_duplicates: incoming.length - fresh.filter(item => item.addResult).length,
-    sent_to_date_review: reviewAdded};
+    sent_to_date_review: reviewAdded, review_updated: reviewUpdated};
 }
 
 
@@ -330,6 +332,55 @@ function saveReviewDocs_(ss, docs, now) {
   // Sort newest detection batches first and visually group identical timestamps.
   formatAndSortReviewSheet_(sheet);
   return rows.length;
+}
+
+function updateReviewDocs_(ss, updates) {
+  if (!Array.isArray(updates) || !updates.length) return 0;
+  const sheet = ss.getSheetByName("Cần xác minh ngày");
+  if (!sheet || sheet.getLastRow() < 2) return 0;
+
+  const values = sheet.getRange(2, 5, sheet.getLastRow() - 1, 1).getDisplayValues();
+  const rowByUrl = new Map();
+  values.forEach((row, index) => {
+    const key = normalizeUrl_(row[0]);
+    if (key && !rowByUrl.has(key)) rowByUrl.set(key, index + 2);
+  });
+
+  let updated = 0;
+  updates.forEach(item => {
+    const link = normalizeUrl_(item.link || "");
+    const row = rowByUrl.get(link);
+    if (!row) return;
+
+    const status = String(item.status || "pending").trim().toLowerCase();
+    const date = String(item.verified_date || "").trim();
+    const basis = String(item.date_basis || "").trim();
+    const attempts = Math.max(0, Number(item.attempts || 0));
+    const reason = String(item.reason || "").trim().slice(0, 240);
+    const dateLabel = basis === "issue_date" ? "ngày ban hành" :
+      (basis === "source_posted_date" ? "ngày đăng nguồn" : "ngày xác minh");
+    let message = "";
+
+    if (status === "verified_included") {
+      message = "Đã xác minh " + dateLabel + ": " + date + "; đã chuyển sang Văn Bản Mới.";
+    } else if (status === "excluded_old") {
+      message = "Đã xác minh " + dateLabel + ": " + date + "; loại do vượt bộ lọc 60 ngày.";
+    } else if (status === "already_seen") {
+      message = "Đã xác minh " + dateLabel + ": " + date + "; văn bản đã tồn tại, không ghi trùng.";
+    } else if (status === "manual_review" || status === "needs_manual_review") {
+      message = "Cần kiểm tra thủ công: " + (reason || "chưa xác định được loại văn bản.");
+    } else if (status === "fetch_error") {
+      message = "Chưa xác minh được ngày (lần thử " + attempts + "/3). Lỗi: " + reason;
+    } else if (status === "not_found") {
+      message = "Chưa tìm thấy ngày trên trang chi tiết (lần thử " + attempts + "/3).";
+    } else {
+      message = "Đang chờ xác minh ngày (lần thử " + attempts + "/3).";
+    }
+
+    sheet.getRange(row, 7).setValue(message);
+    updated += 1;
+  });
+  return updated;
 }
 
 function parseReviewTimestamp_(value) {
