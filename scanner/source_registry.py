@@ -83,10 +83,10 @@ def filter_priority_sources(sources, priority_urls):
     ]
     present = {_source_key(source.get("url")) for source in selected}
     missing_keys = allowed - present
-    missing = sorted(
-        str(url).strip() for url in priority_urls
+    missing = sorted({
+        str(url).strip().rstrip("/") for url in priority_urls
         if str(url or "").strip() and _source_key(url) in missing_keys
-    )
+    })
     return selected, missing
 
 
