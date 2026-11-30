@@ -9,6 +9,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TRACE_PATH = ROOT / "data" / "document_trace.json"
 MAX_RECORDS = 5000
 MAX_EVENTS_PER_DOCUMENT = 12
+_TRACE_CACHE = None
+_TRACE_CACHE_PATH = None
+_TRACE_DIRTY = 0
 
 
 def _now():
@@ -42,13 +45,40 @@ def document_trace_key(url, identity="", title=""):
     return hashlib.sha256(seed.encode("utf-8")).hexdigest() if seed else ""
 
 
+def _get_cache():
+    global _TRACE_CACHE, _TRACE_CACHE_PATH
+    current_path = Path(TRACE_PATH)
+    if _TRACE_CACHE is None or _TRACE_CACHE_PATH != current_path:
+        _TRACE_CACHE = _read()
+        _TRACE_CACHE_PATH = current_path
+    return _TRACE_CACHE
+
+
+def flush_document_trace():
+    """Atomically persist buffered trace events to GitHub's workflow workspace."""
+    global _TRACE_DIRTY
+    if _TRACE_CACHE is None:
+        return
+    _write(_TRACE_CACHE)
+    _TRACE_DIRTY = 0
+
+
+def reset_document_trace_cache():
+    """Reset the in-process cache; primarily useful for isolated tests."""
+    global _TRACE_CACHE, _TRACE_CACHE_PATH, _TRACE_DIRTY
+    _TRACE_CACHE = None
+    _TRACE_CACHE_PATH = None
+    _TRACE_DIRTY = 0
+
+
 def record_document_trace(doc, stage, status, reason="", metadata=None):
-    """Persist one lifecycle transition; never store full page content or credentials."""
+    """Buffer one lifecycle transition; flush in bounded chunks, not per document."""
+    global _TRACE_DIRTY
     url = canonicalize_url(doc.get("link") or doc.get("url") or "")
     key = document_trace_key(url, doc.get("identity", ""), doc.get("title", ""))
     if not key:
         return ""
-    data = _read()
+    data = _get_cache()
     documents = data.setdefault("documents", {})
     now = _now()
     row = documents.get(key, {})
@@ -84,12 +114,14 @@ def record_document_trace(doc, stage, status, reason="", metadata=None):
         for old_key, _ in ordered[:len(documents) - MAX_RECORDS]:
             documents.pop(old_key, None)
     data["updated_at"] = now
-    _write(data)
+    _TRACE_DIRTY += 1
+    if _TRACE_DIRTY >= 100:
+        flush_document_trace()
     return key
 
 
 def load_document_trace():
-    return _read().get("documents", {})
+    return _get_cache().get("documents", {})
 
 
 def document_trace_counts():
