@@ -3,6 +3,7 @@ import os
 import requests
 
 from .config import WEB_APP_URL
+from .pipeline_roles import assert_role_can_write
 
 API_TOKEN = os.getenv("SHEETS_API_TOKEN", "").strip()
 
@@ -44,6 +45,8 @@ def _post(payload,timeout=90,attempts=3):
     raise RuntimeError(f"Không thể kết nối Apps Script sau {attempts} lần thử: {last_error}")
 
 def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None):
+    # Only the delivery specialist may write to the spreadsheet.
+    assert_role_can_write("delivery", "GoogleSheets")
     review_docs=review_docs or []
     batches=[new_docs[i:i+batch_size] for i in range(0,len(new_docs),batch_size)]
     if not batches:
