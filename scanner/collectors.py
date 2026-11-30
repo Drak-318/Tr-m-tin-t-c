@@ -226,6 +226,66 @@ def verify_document_detail_date(url,config=None):
         session.close()
 
 
+def enrich_items_from_detail(session, items, base_url, config):
+    """Read official article bodies to identify instruments named only in the article text.
+
+    This is opt-in per source and bounded, so ordinary listing scans do not
+    turn into an unbounded crawl of every detail page.
+    """
+    if not config.get("detail_metadata_enrichment"):
+        return items
+    from .normalizer import extract_central_references, extract_issue_date
+    base_host=(urlsplit(base_url).hostname or "").lower().removeprefix("www.")
+    limit=max(1,min(int(config.get("max_detail_enrichment",40)),80))
+    checked=0
+    for item in items:
+        if checked>=limit:
+            break
+        if item.get("doc_number") and item.get("doc_type"):
+            continue
+        title=clean_title(item.get("title",""))
+        if not title or not item.get("link"):
+            continue
+        link=item["link"]
+        parsed=urlsplit(link)
+        item_host=(parsed.hostname or "").lower().removeprefix("www.")
+        if parsed.scheme not in {"http","https"} or item_host!=base_host:
+            continue
+        checked+=1
+        try:
+            response=fetch_response(session,link,config)
+            soup=BeautifulSoup(response.text,"html.parser")
+            for selector in config.get("detail_content_selectors",[]):
+                node=soup.select_one(selector)
+                if node:
+                    soup=node
+                    break
+            body=clean_title(soup.get_text(" ",strip=True))
+            # The first explicitly numbered central instrument in an official
+            # article's opening text is treated as the article's subject.
+            refs=extract_central_references(body[:7000],limit=12)
+            selected=""
+            for ref in refs:
+                kind=document_type_from_number(ref)
+                if kind in {"Nghị định","Thông tư","Luật","Nghị quyết","Quyết định","Văn bản hợp nhất"}:
+                    selected=ref
+                    break
+            if not selected:
+                continue
+            item["doc_number"]=selected
+            item["doc_type"]=document_type_from_number(selected)
+            item["agency"]=issuer_from_document_number(selected)
+            item["metadata_extracted_from"]="detail_page"
+            issue_date=extract_issue_date(body[:7000])
+            if issue_date:
+                item["published_date"]=issue_date.strftime("%Y-%m-%d")
+                item["issue_date"]=issue_date.strftime("%Y-%m-%d")
+                item["date_source"]="issue_date_detail"
+        except Exception as exc:
+            item["detail_metadata_error"]=f"{type(exc).__name__}: {exc}"[:220]
+    return items
+
+
 def find_next_page(soup,page_url,config):
     selector=config.get("pagination_selector"); candidates=soup.select(selector) if selector else soup.select('a[rel~="next"]')
     if not candidates and config.get("follow_pagination"): candidates=soup.find_all("a",href=True)
@@ -511,6 +571,13 @@ def scan_source(source,config):
                 except Exception as browser_exc:
                     browser_status=f"error:{type(browser_exc).__name__}"
                     errors.append(f"CHROMIUM: {type(browser_exc).__name__}: {browser_exc}"[:350])
+        if items and config.get("detail_metadata_enrichment"):
+            before=len(items)
+            items=enrich_items_from_detail(session,items,base_url,config)
+            enriched=sum(1 for item in items if item.get("metadata_extracted_from")=="detail_page")
+            if enriched:
+                print(f"[DETAIL-METADATA] {source.get('name',base_url)}: bổ sung số hiệu/loại/ngày từ {enriched}/{before} trang chi tiết.")
+
         # A dedicated Google News RSS discovery source is accepted only after
         # redirects resolve to explicitly allowed official domains. Its feed
         # timestamp is provenance, never an issuance date.
