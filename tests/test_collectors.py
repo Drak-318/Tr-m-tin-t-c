@@ -199,6 +199,26 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(config["_partial_errors"])
         self.assertIn("HTTP 503", config["_partial_errors"][0])
 
+    def test_official_document_number_columns_recognize_decrees_and_circulars(self):
+        html = """<html><body><table>
+          <tr><td>426/2026/NĐ-CP</td><td>27/11/2026</td>
+            <td><a href="/van-ban/426">Quy định về chế độ, chính sách mới</a></td></tr>
+          <tr><td>74/2026/TT-BCT</td><td>26/11/2026</td>
+            <td><a href="/van-ban/74">Sửa đổi quy chuẩn kỹ thuật quốc gia</a></td></tr>
+        </table></body></html>"""
+        items = parse_html_items(html, "https://vanban.chinhphu.vn/he-thong-van-ban", {
+            "item_selector":"table tr",
+            "title_selector":"td:nth-child(3) a[href]",
+            "link_selector":"td:nth-child(3) a[href]",
+            "document_number_selector":"td:nth-child(1)",
+            "issue_date_selector":"td:nth-child(2)",
+        })
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["doc_number"], "426/2026/NĐ-CP")
+        self.assertEqual(items[0]["doc_type"], "Nghị định")
+        self.assertEqual(items[1]["doc_number"], "74/2026/TT-BCT")
+        self.assertEqual(items[1]["doc_type"], "Thông tư")
+
     def test_parse_rss_feed(self):
         xml=b"""<rss><channel><item><title>Thong tu 12/2026/TT-BTC</title><link>https://example.gov.vn/vb/12</link><pubDate>Mon, 16 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>"""
         items=parse_feed(xml)
