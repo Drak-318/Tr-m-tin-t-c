@@ -671,6 +671,9 @@ def main():
                     number=extracted_number
                 update.update({"verified_date":date_value,"date_basis":basis,
                                "verification_status":"date_found"})
+                record_document_trace({**row,"doc_number":number},"date_verification","date_verified",
+                                      "Đã tìm thấy ngày trên trang chi tiết.",
+                                      {"date_basis":basis})
                 if is_too_old(title,number,MAX_AGE_DAYS,date_value):
                     detail_stats["old"]+=1
                     record_document_trace(row,"date_verification","excluded_old",
@@ -755,6 +758,9 @@ def main():
                 for doc in payload.get("new_docs",[]):
                     record_document_trace(doc,"delivery","sheets_acknowledged",
                                           "Apps Script xác nhận lưu gói dữ liệu.")
+                for doc in payload.get("review_docs",[]):
+                    record_document_trace(doc,"delivery","date_review_queue_acknowledged",
+                                          "Apps Script xác nhận tiếp nhận hồ sơ chờ xác minh ngày.")
             # GitHub tracks exports; Sheets only receives final output.
             for payload in pending_exports:
                 for doc in payload.get("new_docs",[]):
@@ -770,6 +776,9 @@ def main():
                 for doc in payload.get("new_docs",[]):
                     record_document_trace(doc,"delivery","delivery_retry",
                                           f"Chưa nhận được xác nhận lưu; giữ hàng đợi để thử lại: {type(exc).__name__}.")
+                for doc in payload.get("review_docs",[]):
+                    record_document_trace(doc,"delivery","delivery_retry",
+                                          f"Chưa nhận được xác nhận lưu hồ sơ chờ ngày; giữ hàng đợi để thử lại: {type(exc).__name__}.")
             print(f"[SHEETS] Chưa xuất được dữ liệu; đã giữ hàng đợi trên GitHub để thử lại: {type(exc).__name__}: {exc}")
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
