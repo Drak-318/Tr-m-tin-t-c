@@ -69,4 +69,23 @@ if (!openCall || openCall[1] !== expectedId) {
 if (calls.some(call => call[0] === "release") !== true) {
   throw new Error("Script lock was not released");
 }
-console.log("[APPS SCRIPT TEST] Receiver opens the configured spreadsheet by ID, acknowledges saves, and marks lock contention retryable.");
+
+const centralA = context.legacyDocumentIdentity_(
+  "12/2026/TT-BCA", "Thông tư của Bộ Công an", "Bộ Công an", "https://mps.gov.vn/a"
+);
+const centralB = context.legacyDocumentIdentity_(
+  "12/2026/TT-BCA", "Thông tư của Bộ Công an", "Bộ Công an", "https://vanban.chinhphu.vn/b"
+);
+if (centralA !== centralB) {
+  throw new Error("Central TT-BCA identity must not be split by source host as if it were local");
+}
+const localA = context.legacyDocumentIdentity_(
+  "12/2026/QĐ-UBND", "Quyết định về học phí tỉnh Đồng Nai", "UBND tỉnh Đồng Nai", "https://dongnai.gov.vn/a"
+);
+const localB = context.legacyDocumentIdentity_(
+  "12/2026/QĐ-UBND", "Quyết định về học phí tỉnh Bình Dương", "UBND tỉnh Bình Dương", "https://binhduong.gov.vn/a"
+);
+if (localA === localB) {
+  throw new Error("Same-number local decisions from different provinces must remain distinct");
+}
+console.log("[APPS SCRIPT TEST] Receiver acknowledgement, retryable lock, central BCA identity and local province separation passed.");
