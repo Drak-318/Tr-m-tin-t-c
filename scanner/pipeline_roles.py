@@ -22,7 +22,7 @@ PIPELINE_ROLES = {
         "must_not": ["decide the 60-day eligibility", "deduplicate globally", "write Google Sheets"],
     },
     "date_verification": {
-        "owner": "scanner.collectors + scanner.normalizer",
+        "owner": "scanner.date_verifier + review queue",
         "responsibility": "Resolve issue date first, preserve publication-date provenance, queue unknown dates.",
         "must_not": ["invent issue dates", "silently substitute scan time"],
     },
