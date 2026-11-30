@@ -23,6 +23,26 @@ class SheetsRetryTests(unittest.TestCase):
         self.assertEqual(post.call_count, 2)
         sleep.assert_called_once_with(5)
 
+
+    @patch("scanner.sheets.time.sleep")
+    @patch("scanner.sheets.requests.post")
+    def test_retries_retryable_apps_script_lock_response(self, post, sleep):
+        busy = Mock()
+        busy.raise_for_status.return_value = None
+        busy.json.return_value = {
+            "status": "error", "retryable": True,
+            "retry_after_seconds": 2, "message": "receiver busy"
+        }
+        success = Mock()
+        success.raise_for_status.return_value = None
+        success.json.return_value = {"status": "saved", "added": 1}
+        post.side_effect = [busy, success]
+        with patch("scanner.sheets.WEB_APP_URL", "https://script.example/exec"):
+            result = sheets._post({"action": "save_results"}, attempts=2)
+        self.assertEqual(result["status"], "saved")
+        self.assertEqual(post.call_count, 2)
+        sleep.assert_called_once_with(2)
+
     @patch("scanner.sheets.time.sleep")
     @patch("scanner.sheets.requests.post")
     def test_does_not_retry_permanent_client_error(self, post, sleep):
