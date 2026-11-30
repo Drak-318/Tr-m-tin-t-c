@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.2
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.3
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.2"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.3"});
 }
 
 function doPost(e) {
@@ -52,7 +52,8 @@ function doPost(e) {
     xoaTriggerDieuPhoiCu_();
 
     if (!lock.tryLock(25000)) {
-      return jsonOutput_({status: "error", message: "Hệ thống đang xử lý lượt đồng bộ khác. Hãy thử lại."});
+      return jsonOutput_({status: "error", retryable: true, retry_after_seconds: 5,
+        message: "Hệ thống đang xử lý lượt đồng bộ khác. Có thể thử lại sau."});
     }
 
     const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
