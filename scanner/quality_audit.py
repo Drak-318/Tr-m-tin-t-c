@@ -15,7 +15,13 @@ def audit_source_outcomes(source_results):
         error = str(result.get("error") or "").strip()
         items = result.get("items") or []
         fallback = bool(result.get("fallback_used"))
-        status = "failed" if error else ("accessible_with_items" if items else "accessible_no_items")
+        primary_access_ok = result.get("primary_access_ok")
+        # A successful fallback feed does not mean the registered primary
+        # source was reachable. Keep that outage visible in the source audit.
+        primary_failed = primary_access_ok is False
+        status = "failed" if error or primary_failed else ("accessible_with_items" if items else "accessible_no_items")
+        if primary_failed and not error:
+            error = "Nguồn chính không truy cập được; dữ liệu (nếu có) đến từ nguồn dự phòng."
         rows.append({
             "name": str(source.get("name") or "Nguồn không tên"),
             "url": str(source.get("url") or ""),
@@ -23,6 +29,7 @@ def audit_source_outcomes(source_results):
             "http_status": result.get("http_status"),
             "item_count": len(items),
             "fallback_used": fallback,
+            "primary_access_ok": primary_access_ok,
             "retrieval_method": str(result.get("retrieval_method") or "unknown"),
             "error": error[:300],
         })
