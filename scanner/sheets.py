@@ -9,7 +9,7 @@ from .pipeline_roles import assert_role_can_write
 API_TOKEN = os.getenv("SHEETS_API_TOKEN", "").strip()
 
 def _version_parts(value):
-    parts = re.findall(r"\\d+", str(value or ""))
+    parts = re.findall(r"\d+", str(value or ""))
     return tuple(int(part) for part in parts) if parts else ()
 
 def check_receiver_version(minimum_version="15.3", timeout=20):
