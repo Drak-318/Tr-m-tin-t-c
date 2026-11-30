@@ -284,7 +284,7 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None):
     if d and (current-d).days > max_days:
         return True
     number = str(doc_number or "").strip().upper()
-    match = re.match(r"^\\s*\\d{1,7}/(20\\d{2})/(?:NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-Z0-9-]+)\\s*$", number)
+        match = re.match(r"^\s*\d{1,7}/(20\d{2})/(?:NĐ-CP|TT-[A-ZĐƯĂÂÊÔ0-9-]+|VBHN-[A-Z0-9-]+)\s*$", number)
     if match:
         try:
             if int(match.group(1)) < current.year:
