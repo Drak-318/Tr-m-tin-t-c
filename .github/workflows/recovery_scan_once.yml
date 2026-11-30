@@ -1,6 +1,6 @@
 name: Tram Tin Tuc - One-time Recovery Scan
 
-# Post-refactor live verification run. It is triggered only when this workflow
+# Post-source-discovery live verification run. It is triggered only when this workflow
 # file is changed on main; it is not a recurring schedule.
 on:
   push:
@@ -55,7 +55,7 @@ jobs:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
           SCAN_PROFILE: full
-          SCAN_TRIGGER: role_fallback_quality_audit_verification
+          SCAN_TRIGGER: source_discovery_filter_verification
         run: |
           set -o pipefail
           python -u quet_vb.py 2>&1 | tee recovery_scan.log
