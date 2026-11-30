@@ -5,6 +5,9 @@ an issuance/publication date and keeps the date basis explicit.
 """
 import re
 from datetime import datetime
+from zoneinfo import ZoneInfo
+
+VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 def parse_date(value):
     if not value: return None
@@ -29,7 +32,7 @@ def _clean_title(value):
 
 def resolve_document_date(title, source_date=None, issue_date=None, today=None):
     """Prefer issuance evidence; reject future dates rather than treating an effective date as a published date."""
-    current_day = today or datetime.utcnow().date()
+    current_day = today or datetime.now(VIETNAM_TZ).date()
     explicit_issue_date = parse_date(issue_date)
     if explicit_issue_date and explicit_issue_date.date() <= current_day:
         return explicit_issue_date, "issue_date"

@@ -1,5 +1,6 @@
 import re
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from .date_verifier import parse_date, extract_issue_date, resolve_document_date, has_document_date
 from .classification import classify_document
@@ -255,7 +256,7 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
     instrument is outside a 60-day window. For a current-year instrument, the
     year alone is insufficient; use an actual issue date or a source date.
     """
-    current = now or datetime.utcnow()
+    current = now or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     # A draft may cite an old instrument while itself being newly published.
     # Its citation number is not the draft's own issuance year.
     if is_draft_title(title):
