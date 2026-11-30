@@ -3,17 +3,20 @@ name: Tram Tin Tuc - One-time Recovery Scan
 # Post-source-discovery live verification run. It is triggered only when this workflow
 # file is changed on main; it is not a recurring schedule.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/recovery_scan_once.yml"
+  workflow_dispatch:
+    inputs:
+      run_recovery:
+        description: "Xác nhận chạy một lượt quét phục hồi toàn bộ"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
   recovery-scan:
-    if: ${{ !contains(github.event.head_commit.removed, '.github/workflows/recovery_scan_once.yml') }}
+    if: ${{ inputs.run_recovery == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
