@@ -11,6 +11,7 @@ from urllib3.util.retry import Retry
 
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
     document_type_from_number, issuer_from_document_number)
+from .fallback_policy import should_try_browser_fallback
 
 HEADERS = {"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
            "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -549,7 +550,7 @@ def scan_source(source,config):
             # Use headless Chromium only for explicitly enabled sources after
             # the standard HTTP collector fails. Never bypass access controls.
             # Do not launch a browser for explicit access denials or rate limits.
-            if (config.get("browser_fallback", False) or config.get("browser_fallback_auto", True)) and (exc.http_status is None or exc.http_status in {408, 500, 502, 504}):
+            if should_try_browser_fallback(config, exc.kind, exc.http_status):
                 try:
                     from .browser_collector import fetch_rendered_html
                     browser_attempted=True
