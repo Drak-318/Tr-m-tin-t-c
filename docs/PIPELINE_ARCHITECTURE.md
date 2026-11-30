@@ -9,7 +9,8 @@ Mỗi bộ phận có một nhiệm vụ chính, một đầu ra có cấu trúc
 | Bộ phận | Thành phần hiện có | Chịu trách nhiệm | Không được tự làm |
 |---|---|---|---|
 | 1. Đăng ký nguồn | `source_registry.py`, CSV | Danh sách URL, nhóm nguồn, trạng thái bật/tắt | Tự thu thập hoặc xóa nguồn |
-| 2. Thu thập | `collectors.py`, `browser_collector.py` | HTTP, RSS, Chromium, trích xuất mục thô | Kết luận ngày hợp lệ, ghi Sheets |
+| 2. Thu thập | `collectors.py` | HTTP, RSS và trích xuất mục thô | Kết luận ngày hợp lệ, ghi Sheets |
+| 2a. Truy cập dự phòng | `fallback_policy.py`, `browser_collector.py` | Chọn Chromium khi lỗi có thể xử lý bằng trình duyệt; không vượt qua HTTP 403/429 | Coi lỗi mạng tổng thể là lỗi riêng của website |
 | 3. Xác minh ngày | `date_verifier.py`, `collectors.py` (đọc trang chi tiết), hàng chờ review | Ngày ban hành, ngày đăng, bằng chứng, hồ sơ chưa rõ ngày | Dùng thời điểm quét thay ngày ban hành |
 | 4. Phân loại | `classification.py` (nhãn), `normalizer.py` (chấm điểm tiếp nhận) | Gắn nhóm Văn bản Đảng, Dự thảo, Công văn, VBQPPL, địa phương hoặc khác | Không tự thay đổi ngày và định danh |
 | 5. Định danh và chống trùng | `normalizer.py`, `persistent_memory.py` | URL chuẩn hóa, số hiệu + cơ quan + địa phương | Xóa hồ sơ còn mơ hồ |
