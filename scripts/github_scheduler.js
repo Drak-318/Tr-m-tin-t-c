@@ -118,11 +118,11 @@ module.exports = async function runScheduler({ github, context, core }) {
       action = "POST_COMPLETION_COOLDOWN";
       reason = `Last scan completed ${Math.round(globalCooldownAge)}m ago; wait until 5 minutes after completion`;
     } else if (fullDue) {
-      dispatchedProfile = "full_only";
+      dispatchedProfile = "full";
       action = "DISPATCH_FULL";
       reason = `30-minute full-scan cadence reached; last full completion: ${Number.isFinite(fullAge) ? Math.round(fullAge) + "m ago" : "not found"}`;
     } else if (fullRetryDue) {
-      dispatchedProfile = "full_only";
+      dispatchedProfile = "full";
       action = "DISPATCH_FULL";
       reason = `Retrying failed full scan after cooldown; last full completion: ${Math.round(fullAge)}m ago`;
     } else if (priorityDue) {
