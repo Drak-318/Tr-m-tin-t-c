@@ -24,7 +24,7 @@ def extract_issue_date(title):
 
 def _clean_title(value):
     """Normalize whitespace locally to keep this specialist independent."""
-    return re.sub(r"\\s+", " ", str(value or "")).strip()
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
 def resolve_document_date(title, source_date=None):
