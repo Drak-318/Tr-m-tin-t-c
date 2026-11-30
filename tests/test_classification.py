@@ -18,6 +18,21 @@ class ClassificationServiceTests(unittest.TestCase):
     def test_local_decision_is_classified_as_local(self):
         self.assertEqual(classify_document("Quyết định 12/QĐ-UBND", agency="UBND tỉnh Đồng Nai", doc_type="Quyết định", doc_number="12/QĐ-UBND"), "Văn bản địa phương")
 
+    def test_local_hndn_resolution_is_classified_as_local_not_central_normative(self):
+        self.assertEqual(
+            classify_document("Nghị quyết 12/2026/NQ-HĐND về mức thu học phí",
+                              agency="HĐND tỉnh Đồng Nai", doc_type="Nghị quyết",
+                              doc_number="12/2026/NQ-HĐND"),
+            "Văn bản địa phương"
+        )
+
+    def test_central_government_resolution_remains_normative(self):
+        self.assertEqual(
+            classify_document("Nghị quyết 01/2026/NQ-CP", agency="Chính phủ",
+                              doc_type="Nghị quyết", doc_number="01/2026/NQ-CP"),
+            "Văn bản quy phạm pháp luật"
+        )
+
     def test_other_document_falls_back_to_other(self):
         self.assertEqual(classify_document("Thông báo nội bộ", doc_type="Thông báo"), "Văn bản khác")
 
