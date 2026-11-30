@@ -319,6 +319,12 @@ def fetch_response(session,url,config):
     except requests.exceptions.Timeout as exc:
         raise SourceFetchError("TIMEOUT",f"Hết thời gian chờ: {exc}",url=url) from exc
     except requests.exceptions.ConnectionError as exc:
+        # requests can wrap a socket read timeout in ConnectionError on some
+        # urllib3 versions. Preserve the distinction so safe Chromium fallback
+        # is considered for a stalled response, but not for unreachable hosts.
+        message=str(exc)
+        if "read timed out" in message.casefold() or "timed out" in message.casefold():
+            raise SourceFetchError("TIMEOUT",f"Hết thời gian chờ khi đọc phản hồi: {exc}",url=url) from exc
         raise SourceFetchError("CONNECTION",f"Lỗi kết nối: {exc}",url=url) from exc
     except requests.exceptions.RequestException as exc:
         raise SourceFetchError("REQUEST",str(exc),url=url) from exc
