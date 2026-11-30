@@ -37,6 +37,25 @@ class DateVerifierTests(unittest.TestCase):
         self.assertEqual(value, datetime(2026, 11, 29))
         self.assertEqual(basis, "source_posted_date")
 
+    def test_future_source_date_is_not_accepted_as_publication_date(self):
+        today = datetime(2026, 11, 30).date()
+        self.assertEqual(
+            resolve_document_date("Công văn 123/VPCP", "2027-01-01", today=today),
+            (None, "unknown"),
+        )
+        self.assertFalse(has_document_date(
+            "Công văn 123/VPCP", "2027-01-01", today=today
+        ))
+
+    def test_future_issue_date_falls_back_only_to_valid_source_publication(self):
+        today = datetime(2026, 11, 30).date()
+        value, basis = resolve_document_date(
+            "Thông tư 12/2026/TT-BTC", "2026-11-20",
+            issue_date="2027-01-01", today=today
+        )
+        self.assertEqual(value, datetime(2026, 11, 20))
+        self.assertEqual(basis, "source_posted_date")
+
     def test_unknown_date_is_not_filled_with_current_or_scan_time(self):
         self.assertEqual(resolve_document_date("Công văn số 123/VPCP"), (None, "unknown"))
         self.assertFalse(has_document_date("Công văn số 123/VPCP"))

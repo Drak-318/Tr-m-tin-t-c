@@ -27,19 +27,22 @@ def _clean_title(value):
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
-def resolve_document_date(title, source_date=None, issue_date=None):
-    """Prefer an explicit issuance-date field, then title evidence, then source publication."""
+def resolve_document_date(title, source_date=None, issue_date=None, today=None):
+    """Prefer issuance evidence; reject future dates rather than treating an effective date as a published date."""
+    current_day = today or datetime.utcnow().date()
     explicit_issue_date = parse_date(issue_date)
-    if explicit_issue_date:
+    if explicit_issue_date and explicit_issue_date.date() <= current_day:
         return explicit_issue_date, "issue_date"
     issue_date_from_title = extract_issue_date(_clean_title(title))
-    if issue_date_from_title:
+    if issue_date_from_title and issue_date_from_title.date() <= current_day:
         return issue_date_from_title, "issue_date"
     posted_date = parse_date(source_date)
-    if posted_date:
+    if posted_date and posted_date.date() <= current_day:
         return posted_date, "source_posted_date"
     return None, "unknown"
 
-def has_document_date(title,published_date=None,issue_date=None):
-    """True only when an issuance date or source publication date is available."""
-    return bool(parse_date(issue_date) or extract_issue_date(_clean_title(title)) or parse_date(published_date))
+def has_document_date(title,published_date=None,issue_date=None,today=None):
+    """True only when a non-future issuance or source-publication date is available."""
+    return resolve_document_date(
+        title, published_date, issue_date=issue_date, today=today
+    )[0] is not None

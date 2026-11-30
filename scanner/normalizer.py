@@ -261,7 +261,7 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
     if is_draft_title(title):
         posted = parse_date(published_date)
         return bool(posted and (current-posted).days > max_days)
-    d, _basis = resolve_document_date(title, published_date, issue_date=issue_date)
+    d, _basis = resolve_document_date(title, published_date, issue_date=issue_date, today=current.date())
     if d and (current-d).days > max_days:
         return True
     number = str(doc_number or "").strip().upper()
