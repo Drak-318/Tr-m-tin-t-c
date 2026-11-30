@@ -16,6 +16,8 @@ const CONFIG = {
   SHEET_SOURCES: "Nguồn Quét Văn Bản",
   SHEET_RADAR: "Cảnh Báo VB Thiếu",
   TIMEZONE: "Asia/Ho_Chi_Minh",
+  // Explicit target spreadsheet; web apps must not depend on an active UI.
+  SPREADSHEET_ID: "1hP8ODp5Y3QbRvN8Gt5M4OuvbWH7nkP3pOPk8TdJtfMI",
   MEMORY_HEADERS: ["URL", "Số hiệu", "Tiêu đề", "Fingerprint", "Loại văn bản", "Thời điểm lưu", "Định danh"],
   RESULT_HEADERS: ["Thời điểm nhận", "Loại văn bản", "Nguồn/Cơ quan", "Tiêu đề", "Số hiệu", "Liên kết", "Fingerprint", "Nhóm văn bản"]
 };
@@ -53,7 +55,8 @@ function doPost(e) {
       return jsonOutput_({status: "error", message: "Hệ thống đang xử lý lượt đồng bộ khác. Hãy thử lại."});
     }
 
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+    if (!ss) throw new Error("Không mở được Google Sheets đích đã cấu hình.");
     if (data.action === "save_results") {
       return jsonOutput_(saveResults_(ss, data));
     }
