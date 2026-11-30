@@ -26,7 +26,7 @@ from scanner.persistent_memory import (load_state, RunSeenIndex, record_document
     enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry,
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
-from scanner.run_health import validate_run_outcome, build_quality_warnings
+from scanner.run_health import validate_run_outcome, build_quality_warnings, summarize_source_counts
 from scanner.quality_audit import audit_source_outcomes
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
@@ -86,6 +86,8 @@ def main():
             "[RETRY-BACKOFF] Không có nguồn đến hạn trong lượt này. "
             "Không ghi nhận lượt quét rỗng là thành công; giữ nguyên danh sách và bộ nhớ."
         )
+    registry_scanned_count = len(sources)
+    registry_deferred_count = len(deferred_sources)
 
     state=load_state()
     # GitHub persistent memory is the sole source of truth for deduplication.
@@ -743,7 +745,7 @@ def main():
                         output_count=len(new_docs), rejected_count=totals["duplicate"],
                         details={"duplicates":totals["duplicate"],"unique_output":len(new_docs)})
     new_docs.sort(key=lambda d:(d["priority"],d["title"].casefold()))
-    print(f"[RESULT] Thu thập {totals['items']} | Nhận diện {totals['recognized']} | Quá 60 ngày {totals['old']} | Chưa rõ ngày {totals['unknown_date']} | Trùng {totals['duplicate']} | Gửi mới {len(new_docs)} | Nguồn lỗi {totals['failed']} | Có nguồn dự phòng {totals['fallback_sources']}")
+    print(f"[RESULT] Thu thập {totals['items']} | Nhận diện {totals['recognized']} | Quá 60 ngày {totals['old']} | Chưa rõ ngày {totals['unknown_date']} | Trùng {totals['duplicate']} | Gửi mới {len(new_docs)} | Nguồn danh mục lỗi {source_audit['counts']['failed']} | Nguồn danh mục dùng dự phòng {source_audit['counts']['fallback_used']}")
     # Queue export and review work before marking documents as seen. This prevents
     # a crash between memory-write and export-queue-write from losing new records.
     review_total=enqueue_review_documents(review_docs) if review_docs else len(load_review_queue())
@@ -798,8 +800,15 @@ def main():
                         details={"confirmed_new_documents":saved,"confirmed_review_records":review_saved,
                                  "pending_export_packages":len(load_sheets_export_queue()),
                                  "sheets_configured":bool(WEB_APP_URL)})
+    source_counts = summarize_source_counts(
+        registry_scanned_count, registry_deferred_count,
+        supplemental_lookup_sources=max(0, len(sources) - registry_scanned_count),
+    )
+    registry_quality_totals = dict(totals)
+    registry_quality_totals["failed"] = source_audit["counts"]["failed"]
+    registry_quality_totals["fallback_sources"] = source_audit["counts"]["fallback_used"]
     quality_warnings=build_quality_warnings(
-        totals=totals, source_count=len(sources),
+        totals=registry_quality_totals, source_count=registry_scanned_count,
         discovered_added=discovered_added,
         discovery_activated=discovery_activated,
         detail_stats=detail_stats,
@@ -812,7 +821,7 @@ def main():
                         status="completed_with_warnings" if quality_warnings else "completed")
     duration=round(time.monotonic()-started,2)
     failed_source_details=[]
-    for i in range(len(sources)):
+    for i in range(registry_scanned_count):
         source,result=results_by_index[i]
         if result.get("error") and not result.get("fallback_used"):
             failed_source_details.append({
@@ -830,14 +839,18 @@ def main():
     summary={"started_at":started_at,"finished_at":utc_now(),"scan_profile":profile,
              "trigger":os.getenv("SCAN_TRIGGER",os.getenv("GITHUB_EVENT_NAME","manual")),
              "run_id":os.getenv("GITHUB_RUN_ID",""),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT",""),
-             "sources":len(sources),"registered_sources":len(sources)+len(deferred_sources),
-              "successful_sources":len(sources)-totals["failed"],
+             "sources":source_counts["scanned_registry_sources"],
+             "registered_sources":source_counts["registered_sources"],
+             "supplemental_lookup_sources":source_counts["supplemental_lookup_sources"],
+             "retrieval_tasks":source_counts["retrieval_tasks"],
+             "successful_sources":source_audit["counts"]["accessible_with_items"]+source_audit["counts"]["accessible_no_items"],
              "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "new_to_sheets":saved,"review_to_sheets":review_saved,"pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
              "source_retries_deferred":len(deferred_sources),
-             "failed_sources":totals["failed"],"fallback_sources":totals["fallback_sources"],"feed_supplements":totals["feed_supplements"],
+             "failed_sources":source_audit["counts"]["failed"],
+             "fallback_sources":source_audit["counts"]["fallback_used"],"feed_supplements":totals["feed_supplements"],
              "relationship_candidates":len(relation_rows),"relationship_matched_in_scan_index":relation_matched,
              "relationship_ambiguous":relation_ambiguous,
              "gap_audit_candidates":gap_audit_stats["candidates"],"gap_audit_queried":gap_audit_stats["queried"],
@@ -854,9 +867,10 @@ def main():
              f"- Trigger: **{os.getenv('SCAN_TRIGGER',os.getenv('GITHUB_EVENT_NAME','manual'))}**",
              f"- Run ID: **{os.getenv('GITHUB_RUN_ID','local')}**",
              f"- Bắt đầu: **{started_at}**",f"- Hoàn tất: **{utc_now()}**",
-              f"- Nguồn trong danh mục: **{len(sources)+len(deferred_sources)}**",
-              f"- Nguồn được quét lượt này: **{len(sources)}**",
-              f"- Nguồn hoãn theo lịch thử lại: **{len(deferred_sources)}**",
+              f"- Nguồn trong danh mục: **{source_counts['registered_sources']}**",
+              f"- Nguồn danh mục được quét lượt này: **{source_counts['scanned_registry_sources']}**",
+              f"- Nguồn hoãn theo lịch thử lại: **{source_counts['deferred_sources']}**",
+              f"- Lượt tra cứu bổ sung theo số hiệu/dẫn chiếu: **{source_counts['supplemental_lookup_sources']}**",
             f"- Tổng mục thu thập: **{totals['items']}**",f"- Nhận diện văn bản: **{totals['recognized']}**",
             f"- Loại do quá 60 ngày: **{totals['old']}**",f"- Chuyển sang danh sách cần xác minh ngày: **{totals['unknown_date']}**",
             f"- Loại do trùng: **{totals['duplicate']}**",f"- Văn bản mới được Google Sheets xác nhận: **{saved}**",
@@ -865,8 +879,9 @@ def main():
              f"- Hồ sơ chờ xác minh ngày trên GitHub: **{review_total}**",
             f"- Nguồn đang chờ quét bù: **{len(pending_source_retries(limit=10000))}**",
             f"- Nguồn tạm hoãn theo lịch thử lại: **{len(deferred_sources)}**",
-            f"- Bộ nhớ GitHub: **{len(state['documents'])} văn bản**",f"- Nguồn lỗi: **{totals['failed']}/{len(sources)}**",
-            f"- Nguồn có dùng dự phòng: **{totals['fallback_sources']}**",
+            f"- Bộ nhớ GitHub: **{len(state['documents'])} văn bản**",
+            f"- Nguồn danh mục lỗi: **{source_audit['counts']['failed']}/{source_counts['scanned_registry_sources']}**",
+            f"- Nguồn danh mục có dùng dự phòng: **{source_audit['counts']['fallback_used']}**",
             f"- Nguồn mới phát hiện: **{discovered_added}**",
             f"- Nguồn mới đã kiểm tra: **{discovery_checked}**",
             f"- Nguồn mới được kích hoạt cho lượt sau: **{discovery_activated}**",
@@ -897,8 +912,8 @@ def main():
     # to be acknowledged before GitHub Actions can mark the job green.
     pending_export_count = len(load_sheets_export_queue())
     health_errors = validate_run_outcome(
-        total_sources=len(sources),
-        failed_sources=totals["failed"],
+        total_sources=registry_scanned_count,
+        failed_sources=source_audit["counts"]["failed"],
         pending_exports=pending_export_count,
         sheets_configured=bool(WEB_APP_URL),
     )

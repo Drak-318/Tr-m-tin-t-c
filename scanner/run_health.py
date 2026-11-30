@@ -1,6 +1,20 @@
 """Run-level health gates and data-quality audit rules."""
 
 
+def summarize_source_counts(scanned_registry_sources, deferred_sources, supplemental_lookup_sources=0):
+    """Keep configured source totals separate from temporary reference-search tasks."""
+    scanned = max(0, int(scanned_registry_sources or 0))
+    deferred = max(0, int(deferred_sources or 0))
+    supplemental = max(0, int(supplemental_lookup_sources or 0))
+    return {
+        "scanned_registry_sources": scanned,
+        "deferred_sources": deferred,
+        "registered_sources": scanned + deferred,
+        "supplemental_lookup_sources": supplemental,
+        "retrieval_tasks": scanned + supplemental,
+    }
+
+
 def build_quality_warnings(totals, source_count, discovered_added=0,
                            discovery_activated=0, detail_stats=None):
     """Build durable warnings before the quality-audit stage is recorded."""

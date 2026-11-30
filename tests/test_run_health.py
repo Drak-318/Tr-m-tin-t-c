@@ -1,9 +1,16 @@
 import unittest
 
-from scanner.run_health import validate_run_outcome
+from scanner.run_health import validate_run_outcome, summarize_source_counts
 
 
 class RunHealthTests(unittest.TestCase):
+    def test_supplemental_searches_do_not_inflate_registered_source_count(self):
+        counts = summarize_source_counts(149, 12, 18)
+        self.assertEqual(counts["registered_sources"], 161)
+        self.assertEqual(counts["scanned_registry_sources"], 149)
+        self.assertEqual(counts["supplemental_lookup_sources"], 18)
+        self.assertEqual(counts["retrieval_tasks"], 167)
+
     def test_all_sources_failed_is_not_success(self):
         errors = validate_run_outcome(5, 5, 0, True)
         self.assertTrue(any("Tất cả 5 nguồn" in item for item in errors))
