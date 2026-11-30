@@ -230,7 +230,7 @@ class CollectorTests(unittest.TestCase):
           <tr><td>74/2026/TT-BCT</td><td>26/11/2026</td>
             <td><a href="/van-ban/74">Sửa đổi quy chuẩn kỹ thuật quốc gia</a></td></tr>
         </table></body></html>"""
-        items = parse_html_items(html, "https://vanban.chinhphu.vn/he-thong-van-ban", {
+        items, _ = parse_html_items(html, "https://vanban.chinhphu.vn/he-thong-van-ban", {
             "item_selector":"table tr",
             "title_selector":"td:nth-child(3) a[href]",
             "link_selector":"td:nth-child(3) a[href]",
