@@ -34,17 +34,26 @@ def document_identity(doc_number,title,agency="",link=""):
             or bool(re.search(r"^(?:ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\s|công an )",agency_clean))
         )
         locality=""
+        authority=""
         if local_authority:
             context=f"{title} {agency}"
             match=re.search(r"(?:tỉnh|thành phố|TP[.]?|quận|huyện|thị xã)[ ]+([^,;()]+)",context,re.I)
             if match:
                 locality=re.sub("[ ]+"," ",match.group(1)).strip().casefold()
+            # Preserve the actual issuing body as a separate identity dimension.
+            # A province may contain several agencies using the same number series.
+            authority_match=re.match(
+                r"^(?:ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\\s+[^,;()]+|công an\\s+[^,;()]+)",
+                agency_clean,re.I
+            )
+            if authority_match:
+                authority=re.sub(r"\\s+"," ",authority_match.group(0)).strip()
             if not locality:
                 host=urlsplit(link).hostname or agency_clean[:90] or "unknown"
                 locality="unresolved-source:"+host.casefold()
         if not issuer:
             issuer=agency_clean[:90] or _clean_title(title).casefold()[:90]
-        return f"number:{n}|issuer:{issuer}|locality:{locality}"
+        return f"number:{n}|issuer:{issuer}|locality:{locality}|authority:{authority}"
     return f"url:{_canonicalize_url(link)}"
 
 
