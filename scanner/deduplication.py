@@ -3,11 +3,11 @@ import re
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 
-def _clean_title(value):
-    return re.sub(r"\\s+", " ", str(value or "")).strip()
+def __clean_title(value):
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
-def _canonicalize_url(url):
+def __canonicalize_url(url):
     try:
         parsed = urlsplit(str(url).strip())
         query = [
@@ -28,7 +28,7 @@ def document_identity(doc_number,title,agency="",link=""):
         parts=n.split("/")
         issuer=parts[-1] if len(parts)>1 else ""
         issuer=re.sub(r"\d{4}","",issuer).strip("-")
-        agency_clean=clean_title(agency).casefold()
+        agency_clean=_clean_title(agency).casefold()
         local_authority=(
             any(x in issuer for x in ("UBND","HĐND","SNV","STC","SXD","SGD","SYT","CAT","CA"))
             or bool(re.search(r"^(?:ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\s|công an )",agency_clean))
@@ -43,9 +43,9 @@ def document_identity(doc_number,title,agency="",link=""):
                 host=urlsplit(link).hostname or agency_clean[:90] or "unknown"
                 locality="unresolved-source:"+host.casefold()
         if not issuer:
-            issuer=agency_clean[:90] or clean_title(title).casefold()[:90]
+            issuer=agency_clean[:90] or _clean_title(title).casefold()[:90]
         return f"number:{n}|issuer:{issuer}|locality:{locality}"
-    return f"url:{canonicalize_url(link)}"
+    return f"url:{_canonicalize_url(link)}"
 
 
 CENTRAL_REFERENCE_REGEX = re.compile(
