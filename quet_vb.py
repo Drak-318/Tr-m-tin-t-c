@@ -121,10 +121,11 @@ def main():
     source_audit=audit_source_outcomes([
         {"source": source, "result": result}
         for source, result in results_by_index.values()
-    ])
-    stage_ledger.record("source_collection", input_count=len(sources), output_count=collected_items,
+    ], deferred_sources=deferred_sources)
+    stage_ledger.record("source_collection", input_count=len(sources)+len(deferred_sources), output_count=collected_items,
                         rejected_count=collection_errors, error_count=collection_errors,
                         details={"sources_processed":len(results_by_index),
+                                 "sources_deferred":len(deferred_sources),
                                  "sources_with_fallback":sum(1 for _s,r in results_by_index.values() if r.get("fallback_used")),
                                  "source_outcome_audit":source_audit["counts"]})
 
@@ -827,7 +828,8 @@ def main():
     summary={"started_at":started_at,"finished_at":utc_now(),"scan_profile":profile,
              "trigger":os.getenv("SCAN_TRIGGER",os.getenv("GITHUB_EVENT_NAME","manual")),
              "run_id":os.getenv("GITHUB_RUN_ID",""),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT",""),
-             "sources":len(sources),"successful_sources":len(sources)-totals["failed"],
+             "sources":len(sources),"registered_sources":len(sources)+len(deferred_sources),
+              "successful_sources":len(sources)-totals["failed"],
              "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
@@ -849,7 +851,10 @@ def main():
     report=["## Kết quả quét Trạm Tin Tức",f"- Profile: **{profile}**",
              f"- Trigger: **{os.getenv('SCAN_TRIGGER',os.getenv('GITHUB_EVENT_NAME','manual'))}**",
              f"- Run ID: **{os.getenv('GITHUB_RUN_ID','local')}**",
-             f"- Bắt đầu: **{started_at}**",f"- Hoàn tất: **{utc_now()}**",f"- Nguồn: **{len(sources)}**",
+             f"- Bắt đầu: **{started_at}**",f"- Hoàn tất: **{utc_now()}**",
+              f"- Nguồn trong danh mục: **{len(sources)+len(deferred_sources)}**",
+              f"- Nguồn được quét lượt này: **{len(sources)}**",
+              f"- Nguồn hoãn theo lịch thử lại: **{len(deferred_sources)}**",
             f"- Tổng mục thu thập: **{totals['items']}**",f"- Nhận diện văn bản: **{totals['recognized']}**",
             f"- Loại do quá 60 ngày: **{totals['old']}**",f"- Chuyển sang danh sách cần xác minh ngày: **{totals['unknown_date']}**",
             f"- Loại do trùng: **{totals['duplicate']}**",f"- Văn bản mới được Google Sheets xác nhận: **{saved}**",
