@@ -765,7 +765,7 @@ def main():
              "gap_audit_candidates":gap_audit_stats["candidates"],"gap_audit_queried":gap_audit_stats["queried"],
              "gap_audit_found":gap_audit_stats["found"],"gap_audit_no_result":gap_audit_stats["no_result"],
              "gap_audit_errors":gap_audit_stats["errors"],"gap_audit_references":gap_audit_stats["references"],
-             ""quality_warnings":quality_warnings,
+             "quality_warnings":quality_warnings,
              "discovered_source_candidates_added":discovered_added,
              "discovered_sources_checked":discovery_checked,
              "discovered_sources_activated":discovery_activated,
