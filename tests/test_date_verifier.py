@@ -1,0 +1,35 @@
+import unittest
+from datetime import datetime
+
+from scanner.date_verifier import (
+    parse_date, extract_issue_date, resolve_document_date, has_document_date,
+)
+
+
+class DateVerifierTests(unittest.TestCase):
+    def test_issue_date_has_priority_over_source_posted_date(self):
+        value, basis = resolve_document_date(
+            "Quyết định ban hành ngày 01/11/2026", "2026-11-29"
+        )
+        self.assertEqual(value, datetime(2026, 11, 1))
+        self.assertEqual(basis, "issue_date")
+
+    def test_source_date_is_explicitly_marked_as_fallback(self):
+        value, basis = resolve_document_date("Công văn số 123/VPCP", "2026-11-29")
+        self.assertEqual(value, datetime(2026, 11, 29))
+        self.assertEqual(basis, "source_posted_date")
+
+    def test_unknown_date_is_not_filled_with_current_or_scan_time(self):
+        self.assertEqual(resolve_document_date("Công văn số 123/VPCP"), (None, "unknown"))
+        self.assertFalse(has_document_date("Công văn số 123/VPCP"))
+
+    def test_parse_supported_vietnamese_date_formats(self):
+        self.assertEqual(parse_date("30/11/2026"), datetime(2026, 11, 30))
+        self.assertEqual(parse_date("2026-11-30"), datetime(2026, 11, 30))
+
+    def test_issue_date_can_be_extracted_from_title(self):
+        self.assertEqual(extract_issue_date("Ban hành ngày 15/11/2026"), datetime(2026, 11, 15))
+
+
+if __name__ == "__main__":
+    unittest.main()
