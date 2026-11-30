@@ -546,6 +546,8 @@ def main():
         keep,priority=classify_and_score(title,agency,doc_type,number,"",verified_date)
         if not keep:
             continue
+        record_document_trace({"title":title,"doc_number":number,"link":review_url,"category":classify_document(title,agency,doc_type,number,review_url)},
+                              "deduplication","ready_for_delivery","Hồ sơ đã xác minh ngày từ hàng chờ cũ.")
         new_docs.append({"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
                          "doc_number":number,"link":review_url,"fingerprint":make_fingerprint(number,title),
                          "category":classify_document(title,agency,doc_type,number,review_url),
@@ -581,6 +583,8 @@ def main():
             agency=item.get("agency") or issuer_from_document_number(number) or name
             recognized+=1; totals["recognized"]+=1
             category=classify_document(title,agency,doc_type,number,link)
+            record_document_trace({"title":title,"doc_number":number,"link":link,"category":category},
+                                  "classification","classified",f"Phân loại: {category}.")
             # Reject clearly historical instruments before the undated branch.
             # Their own identifier year is reliable for years before the current
             # year, even when the listing page omits a publication/issue date.
