@@ -22,7 +22,14 @@ def _post(payload,timeout=90,attempts=3):
             response.raise_for_status()
             try: data=response.json()
             except ValueError as exc: raise RuntimeError(f"Apps Script trả về dữ liệu không phải JSON: {response.text[:300]}") from exc
-            if data.get("status")=="error": raise RuntimeError(data.get("message","Apps Script error"))
+            if data.get("status")=="error":
+                if data.get("retryable") and attempt<max(1,int(attempts)):
+                    try: wait=max(1,min(30,int(data.get("retry_after_seconds") or attempt*5)))
+                    except (TypeError,ValueError): wait=attempt*5
+                    print(f"[SHEETS] Apps Script đang bận; thử lại sau {wait}s (lần {attempt}/{attempts}).")
+                    time.sleep(wait)
+                    continue
+                raise RuntimeError(data.get("message","Apps Script error"))
             return data
         except requests.HTTPError as exc:
             status = exc.response.status_code if exc.response is not None else None
