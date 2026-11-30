@@ -247,7 +247,8 @@ class CollectorTests(unittest.TestCase):
             )
         self.assertEqual(result[0]["doc_number"], "424/2026/NĐ-CP")
         self.assertEqual(result[0]["doc_type"], "Nghị định")
-        self.assertEqual(result[0]["published_date"], "2026-11-27")
+        self.assertEqual(result[0]["issue_date"], "2026-11-27")
+        self.assertNotIn("published_date", result[0])
         self.assertEqual(result[0]["metadata_extracted_from"], "detail_page")
 
     def test_official_document_number_columns_recognize_decrees_and_circulars(self):
@@ -332,7 +333,9 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(items[0]["doc_number"],"123-KL/TW")
         self.assertEqual(items[0]["doc_type"],"Kết luận")
         self.assertEqual(items[0]["issue_date"],"13/11/2026")
-        self.assertIn("ngày 13/11/2026",items[0]["title"])
+        self.assertEqual(items[0]["title"], "Kết luận của Bộ Chính trị về công tác")
+        self.assertEqual(items[0]["issue_date"], "13/11/2026")
+        self.assertIsNone(items[0]["published_date"])
 
     def test_detail_page_labelled_issue_date_has_priority(self):
         from scanner.collectors import extract_detail_date
@@ -467,7 +470,8 @@ class CollectorTests(unittest.TestCase):
         })
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["doc_number"], "9901/SYT-TCCB")
-        self.assertEqual(items[0]["published_date"], "25/11/2026")
+        self.assertEqual(items[0]["issue_date"], "25/11/2026")
+        self.assertIsNone(items[0]["published_date"])
         self.assertEqual(items[0]["doc_type"], "Công văn")
 
     def test_sxd_quang_ngai_table_selectors_extract_number_and_issue_date(self):
@@ -486,7 +490,8 @@ class CollectorTests(unittest.TestCase):
         })
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["doc_number"], "9731/SXD-VP")
-        self.assertEqual(items[0]["published_date"], "27/11/2026")
+        self.assertEqual(items[0]["issue_date"], "27/11/2026")
+        self.assertIsNone(items[0]["published_date"])
         self.assertEqual(items[0]["doc_type"], "Công văn")
 
 

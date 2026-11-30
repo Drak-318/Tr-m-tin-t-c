@@ -134,6 +134,7 @@ def parse_html_items(html,page_url,config):
                 if issue_date:
                     # Preserve issuance date separately from source publication metadata.
                     item["issue_date"]=issue_date
+                    item["published_date"]=None
             results.append(item)
         return results,soup
     for anchor in soup.find_all("a",href=True):

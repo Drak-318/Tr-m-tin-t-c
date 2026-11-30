@@ -29,7 +29,7 @@ class DateVerifierTests(unittest.TestCase):
             "2026-11-29",
             issue_date="2026-11-10T08:00:00",
         )
-        self.assertEqual(value, datetime(2026, 11, 10))
+        self.assertEqual(value, datetime(2026, 11, 10, 8, 0))
         self.assertEqual(basis, "issue_date")
 
     def test_source_date_is_explicitly_marked_as_fallback(self):
