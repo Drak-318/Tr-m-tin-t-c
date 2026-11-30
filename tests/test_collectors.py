@@ -199,6 +199,30 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(config["_partial_errors"])
         self.assertIn("HTTP 503", config["_partial_errors"][0])
 
+    def test_detail_article_body_enriches_missing_decree_number_and_issue_date(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+
+        article = """<html><article>
+          <h1>Quy định mới về mức đóng bảo hiểm</h1>
+          <p>Phó Thủ tướng ký Nghị định số 424/2026/NĐ-CP ngày 27/11/2026.</p>
+        </article></html>"""
+        items = [{
+            "title":"Quy định mới về mức đóng bảo hiểm",
+            "link":"https://ninhbinh.gov.vn/tin-tuc/424"
+        }]
+        with patch("scanner.collectors.fetch_response", return_value=SimpleNamespace(text=article)):
+            result = enrich_items_from_detail(
+                SimpleNamespace(), items, "https://ninhbinh.gov.vn/Default.aspx?pageid=27172",
+                {"detail_metadata_enrichment":True,"max_detail_enrichment":5,
+                 "detail_content_selectors":["article"]}
+            )
+        self.assertEqual(result[0]["doc_number"], "424/2026/NĐ-CP")
+        self.assertEqual(result[0]["doc_type"], "Nghị định")
+        self.assertEqual(result[0]["published_date"], "2026-11-27")
+        self.assertEqual(result[0]["metadata_extracted_from"], "detail_page")
+
     def test_official_document_number_columns_recognize_decrees_and_circulars(self):
         html = """<html><body><table>
           <tr><td>426/2026/NĐ-CP</td><td>27/11/2026</td>
