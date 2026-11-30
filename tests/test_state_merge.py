@@ -94,4 +94,27 @@ class StateMergeTests(unittest.TestCase):
             self.assertIn("https://b.gov.vn/van-ban",merged["items"])
 
 
+    def test_document_trace_merge_keeps_latest_state_and_is_bounded(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)/"repo"; local=Path(temp)/"local"
+            (root/"data").mkdir(parents=True); (local/"data").mkdir(parents=True)
+            (root/"data/document_trace.json").write_text(json.dumps({
+                "version":1,"documents":{
+                    "same":{"key":"same","latest_status":"collected","last_updated_at":"2026-11-28T00:00:00+00:00"},
+                    "remote":{"key":"remote","latest_status":"duplicate","last_updated_at":"2026-11-28T00:00:00+00:00"}
+                }
+            }),encoding="utf-8")
+            (local/"data/document_trace.json").write_text(json.dumps({
+                "version":1,"documents":{
+                    "same":{"key":"same","latest_status":"sheets_acknowledged","last_updated_at":"2026-11-29T00:00:00+00:00"},
+                    "local":{"key":"local","latest_status":"ready_for_delivery","last_updated_at":"2026-11-29T00:00:00+00:00"}
+                }
+            }),encoding="utf-8")
+            merge_state_files(local,root)
+            merged=json.loads((root/"data/document_trace.json").read_text(encoding="utf-8"))
+            self.assertEqual(set(merged["documents"]),{"same","remote","local"})
+            self.assertEqual(merged["documents"]["same"]["latest_status"],"sheets_acknowledged")
+
+
+
 if __name__ == "__main__": unittest.main()
