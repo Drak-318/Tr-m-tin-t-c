@@ -10,6 +10,8 @@ class PipelineRoleTests(unittest.TestCase):
             self.assertTrue(role["owner"], name)
             self.assertTrue(role["responsibility"], name)
             self.assertTrue(role["must_not"], name)
+            self.assertTrue(role["reads"], name)
+            self.assertTrue(role["writes"], name)
 
     def test_stage_ledger_records_handoffs(self):
         ledger = StageLedger()
@@ -36,6 +38,19 @@ class PipelineRoleTests(unittest.TestCase):
         ledger.record("classification", input_count=3, output_count=2)
         ledger.record("classification", input_count=2, output_count=2)
         self.assertTrue(any("nhiều lần" in error for error in ledger.validate()))
+
+    def test_permissions_keep_sheet_writes_inside_delivery_role(self):
+        self.assertIn("GoogleSheets", PIPELINE_ROLES["delivery"]["writes"])
+        self.assertNotIn("GoogleSheets", PIPELINE_ROLES["source_collection"]["writes"])
+        self.assertNotIn("GoogleSheets", PIPELINE_ROLES["classification"]["writes"])
+
+    def test_specialists_have_separate_input_and_output_contracts(self):
+        self.assertIn("detail_page_evidence", PIPELINE_ROLES["date_verification"]["reads"])
+        self.assertIn("date_decision", PIPELINE_ROLES["date_verification"]["writes"])
+        self.assertIn("document_metadata", PIPELINE_ROLES["classification"]["reads"])
+        self.assertIn("document_category", PIPELINE_ROLES["classification"]["writes"])
+        self.assertIn("persistent_seen_index", PIPELINE_ROLES["deduplication"]["reads"])
+        self.assertIn("identity_decision", PIPELINE_ROLES["deduplication"]["writes"])
 
 
 if __name__ == "__main__":
