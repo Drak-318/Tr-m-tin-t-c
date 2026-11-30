@@ -748,6 +748,11 @@ def main():
                 "url":source.get("url",""),
                 "status":result.get("status",""),
                 "http_status":result.get("http_status"),
+                "fallback_used":bool(result.get("fallback_used")),
+                "feed_supplement_used":bool(result.get("feed_supplement_used")),
+                "browser_attempted":bool(result.get("browser_attempted")),
+                "browser_status":result.get("browser_status","not_reported"),
+                "retrieval_method":result.get("retrieval_method","unknown"),
                 "error":str(result.get("error",""))[:240],
             })
     summary={"started_at":started_at,"finished_at":utc_now(),"scan_profile":profile,
