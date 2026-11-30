@@ -657,6 +657,7 @@ def main():
     # Recheck a small, bounded batch of previously undated documents on their detail pages.
     # This is deliberately limited per run so source collection remains the priority.
     review_candidates=pending_review_documents(limit=5 if profile == "priority" else 40,max_attempts=3,retry_manual_after_days=7)
+    review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
     def check_review_item(row):
         return row,verify_document_detail_date(row.get("link",""),{"timeout_connect":6,"timeout_read":12})
@@ -728,6 +729,14 @@ def main():
                                       result.get("error") or "Trang chi tiết chưa cung cấp ngày xác minh.")
                 update.update({"status":final_status,"verification_status":"manual_review" if attempts>=3 else state_name})
             update_review_document(row.get("link",""),update)
+            review_updates.append({
+                "link":row.get("link",""),
+                "status":update.get("status","pending"),
+                "verified_date":update.get("verified_date",""),
+                "date_basis":update.get("date_basis",""),
+                "attempts":attempts,
+                "reason":update.get("date_evidence") or update.get("last_error") or "",
+            })
     flush_document_trace()
     if detail_stats["checked"]:
         print(f"[DATE-RECHECK] Kiểm tra {detail_stats['checked']} trang chi tiết | "
@@ -749,19 +758,25 @@ def main():
     # Queue export and review work before marking documents as seen. This prevents
     # a crash between memory-write and export-queue-write from losing new records.
     review_total=enqueue_review_documents(review_docs) if review_docs else len(load_review_queue())
-    export_payload={"new_docs":new_docs,"source_status":source_status,"review_docs":review_docs}
-    if new_docs or source_status or review_docs:
+    export_payload={"new_docs":new_docs,"source_status":source_status,"review_docs":review_docs,
+                    "review_updates":review_updates}
+    if new_docs or source_status or review_docs or review_updates:
         enqueue_sheets_export(export_payload)
     record_documents(state,accepted_for_memory)
     saved=0
     review_saved=0
+    review_updated=0
     pending_exports=load_sheets_export_queue()
     if WEB_APP_URL and pending_exports:
         try:
             for payload in pending_exports:
-                export_result=save_results_in_batches(payload.get("new_docs",[]),payload.get("source_status",[]),SAVE_BATCH_SIZE,payload.get("review_docs",[]))
+                export_result=save_results_in_batches(
+                    payload.get("new_docs",[]),payload.get("source_status",[]),SAVE_BATCH_SIZE,
+                    payload.get("review_docs",[]),payload.get("review_updates",[])
+                )
                 saved+=export_result["added"]
                 review_saved+=export_result["review_added"]
+                review_updated+=export_result.get("review_updated",0)
             clear_sheets_export_queue()
             # Only mark delivery after Apps Script explicitly acknowledges every queued package.
             for payload in pending_exports:
@@ -780,7 +795,8 @@ def main():
                             "exported_at":datetime.now(timezone.utc).isoformat(timespec="seconds")
                         })
             print(f"[SHEETS] Đã xác nhận xuất {len(pending_exports)} gói dữ liệu: "
-                  f"{saved} văn bản mới, {review_saved} hồ sơ xác minh ngày mới.")
+                  f"{saved} văn bản mới, {review_saved} hồ sơ xác minh ngày mới, "
+                  f"{review_updated} hồ sơ cũ cập nhật trạng thái.")
         except Exception as exc:
             for payload in pending_exports:
                 for doc in payload.get("new_docs",[]):
@@ -794,10 +810,13 @@ def main():
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
     flush_document_trace()
     delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
-    stage_ledger.record("delivery", input_count=delivery_inputs, output_count=saved,
-                        rejected_count=max(0,delivery_inputs-saved),
+    review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in pending_exports)
+    stage_ledger.record("delivery", input_count=delivery_inputs+review_update_inputs,
+                        output_count=saved+review_updated,
+                        rejected_count=max(0,delivery_inputs+review_update_inputs-saved-review_updated),
                         error_count=len(load_sheets_export_queue()),
                         details={"confirmed_new_documents":saved,"confirmed_review_records":review_saved,
+                                 "confirmed_review_updates":review_updated,
                                  "pending_export_packages":len(load_sheets_export_queue()),
                                  "sheets_configured":bool(WEB_APP_URL)})
     source_counts = summarize_source_counts(
@@ -847,7 +866,8 @@ def main():
              "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
-             "new_to_sheets":saved,"review_to_sheets":review_saved,"pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
+             "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
+             "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
              "source_retries_deferred":len(deferred_sources),
              "failed_sources":source_audit["counts"]["failed"],
              "fallback_sources":source_audit["counts"]["fallback_used"],"feed_supplements":totals["feed_supplements"],
@@ -875,6 +895,7 @@ def main():
             f"- Loại do quá 60 ngày: **{totals['old']}**",f"- Chuyển sang danh sách cần xác minh ngày: **{totals['unknown_date']}**",
             f"- Loại do trùng: **{totals['duplicate']}**",f"- Văn bản mới được Google Sheets xác nhận: **{saved}**",
              f"- Hồ sơ xác minh ngày mới được Google Sheets xác nhận: **{review_saved}**",
+             f"- Hồ sơ chờ ngày cũ đã cập nhật trạng thái: **{review_updated}**",
              f"- Gói chờ xuất sang Sheets trên GitHub: **{len(load_sheets_export_queue())}**",
              f"- Hồ sơ chờ xác minh ngày trên GitHub: **{review_total}**",
             f"- Nguồn đang chờ quét bù: **{len(pending_source_retries(limit=10000))}**",

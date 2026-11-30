@@ -31,12 +31,14 @@ class SheetsReceiverPreflightTests(unittest.TestCase):
 
     @patch("scanner.sheets._post")
     @patch("scanner.sheets.check_receiver_version")
-    def test_batch_delivery_checks_receiver_before_posting(self, check, post):
-        post.return_value = {"status": "saved", "added": 0, "sent_to_date_review": 0}
-        result = sheets.save_results_in_batches([], [], batch_size=10)
+    def test_batch_delivery_checks_receiver_and_updates_review_rows(self, check, post):
+        post.return_value = {"status": "saved", "added": 0, "sent_to_date_review": 0, "review_updated": 1}
+        updates = [{"link":"https://example.gov.vn/doc/1","status":"verified_included","verified_date":"2026-11-16"}]
+        result = sheets.save_results_in_batches([], [], batch_size=10, review_updates=updates)
         check.assert_called_once()
         post.assert_called_once()
-        self.assertEqual(result["added"], 0)
+        self.assertEqual(post.call_args.args[0]["review_updates"], updates)
+        self.assertEqual(result["review_updated"], 1)
 
     @patch("scanner.sheets._post")
     @patch("scanner.sheets.check_receiver_version")
