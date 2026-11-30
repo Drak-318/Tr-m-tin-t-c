@@ -28,7 +28,7 @@ class PipelineRoleTests(unittest.TestCase):
 
     def test_quality_audit_reports_stage_errors(self):
         ledger = StageLedger()
-        ledger.record("source_collection", input_count=3, output_count=2, error_count=1)
+        ledger.record("source_collection", input_count=3, output_count=2, error_count=1, status="error")
         self.assertTrue(any("source_collection" in error for error in ledger.validate()))
 
     def test_stage_ledger_detects_duplicate_stage_ownership(self):
