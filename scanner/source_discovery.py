@@ -55,13 +55,13 @@ def looks_like_document_detail_url(url, label=""):
     slug = (parsed.path or "").rstrip("/").rsplit("/", 1)[-1].casefold()
     if not slug:
         return False
-    if re.search(r"\\.(?:pdf|docx?)$", slug):
+    if re.search(r"\.(?:pdf|docx?)$", slug):
         return True
-    if re.search(r"-\\d{1,4}-\\d{3,8}-article\\.html?$", slug):
+    if re.search(r"-\d{1,4}-\d{3,8}-article\.html?$", slug):
         return True
     if len(slug) >= 86 and slug.count("-") >= 6:
         return True
-    if re.search(r"(?:^|-)(?:so|nghi-quyet-so|quyet-dinh-so|thong-tu-so|cong-van-so|chi-thi-so)-?\\d", slug) and len(slug) >= 58:
+    if re.search(r"(?:^|-)(?:so|nghi-quyet-so|quyet-dinh-so|thong-tu-so|cong-van-so|chi-thi-so)-?\d", slug) and len(slug) >= 58:
         return True
     if re.search(r"(?:^|/)(?:detail|chi-tiet)/[^/]{70,}$", (parsed.path or "").casefold()):
         return True
