@@ -5,6 +5,18 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+    def test_wrapped_read_timeout_is_classified_for_browser_fallback(self):
+        from unittest.mock import patch
+        from scanner.collectors import fetch_response
+        import requests
+        class SlowSession:
+            def get(self, *args, **kwargs):
+                raise requests.exceptions.ConnectionError("HTTPSConnectionPool: Read timed out.")
+        with self.assertRaises(SourceFetchError) as caught:
+            fetch_response(SlowSession(), "https://example.gov.vn/list", {})
+        self.assertEqual(caught.exception.kind, "TIMEOUT")
+
+
     def test_configured_chromium_renders_empty_javascript_shell(self):
         from unittest.mock import patch
         from scanner.collectors import scan_source
