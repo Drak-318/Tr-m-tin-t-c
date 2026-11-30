@@ -67,7 +67,7 @@ class PipelineRoleTests(unittest.TestCase):
         ledger = StageLedger()
         ledger.record("source_collection", input_count=1, output_count=1)
         ledger.record("source_registry", input_count=1, output_count=1)
-        errors = ledger.validate(required_stages=["source_registry", "source_collection"])
+        errors = ledger.validate(required_stages=["source_registry", "source_collection", "date_verification"])
         self.assertTrue(any("Thứ tự" in error for error in errors))
         self.assertTrue(any("Thiếu nhật ký" in error for error in errors))
 
