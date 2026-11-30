@@ -676,8 +676,6 @@ def main():
                     record_document_trace(row,"date_verification","excluded_old",
                                           f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
                     update.update({"status":"excluded_old","verification_status":"excluded_old"})
-                record_document_trace(row,"date_verification","excluded_old",
-                                      f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
                 elif not doc_type:
                     update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                 else:
@@ -686,6 +684,9 @@ def main():
                     identity=document_identity(number,title,agency,row.get("link",""))
                     if not keep:
                         detail_stats["old"]+=1
+                        record_document_trace({**row,"doc_number":number,"category":category},
+                                              "classification","excluded_by_filter",
+                                              "Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
                         update.update({"status":"excluded_old","verification_status":"excluded_old"})
                     elif seen_index.contains(identity,row.get("link","")) or output_index.contains(identity,row.get("link","")):
                         record_document_trace({**row,"doc_number":number,"category":category},
