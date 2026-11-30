@@ -4,6 +4,10 @@ name: Tram Tin Tuc - Auto Scanner
 # previous completion; full scan on a 30-minute cadence with safe catch-up.
 
 on:
+  # Safety-net full cycle: every 30 minutes during the Vietnam operating window.
+  # The watchdog remains responsible for the faster 5-minute priority cadence.
+  schedule:
+    - cron: "7,37 0-16,23 * * *"
   workflow_dispatch:
     inputs:
       profile:
@@ -24,7 +28,7 @@ permissions:
 jobs:
   scan:
     needs: priority-scan
-    if: ${{ always() && ((needs.priority-scan.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.profile == 'full') || (github.event_name == 'workflow_dispatch' && inputs.profile == 'full_only')) }}
+    if: ${{ always() && ((needs.priority-scan.result == 'success' && github.event_name == 'workflow_dispatch' && (inputs.profile == 'full' || inputs.profile == 'full_only')) || (needs.priority-scan.result == 'success' && github.event_name == 'schedule')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
@@ -114,7 +118,7 @@ jobs:
           fi
 
   priority-scan:
-    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.profile == 'priority' || inputs.profile == 'full' || inputs.profile == 'priority_only') }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.profile == 'priority' || inputs.profile == 'full' || inputs.profile == 'full_only' || inputs.profile == 'priority_only')) || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
