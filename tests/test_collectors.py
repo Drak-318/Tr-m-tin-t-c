@@ -334,6 +334,17 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(result["date"],"2026-11-16")
         self.assertEqual(result["basis"],"source_posted_date_detail")
 
+    def test_detail_page_dc_issued_metadata_is_not_mislabelled_as_posted_date(self):
+        from scanner.collectors import extract_detail_date
+        html = '''<html><head>
+          <meta name="DC.date.issued" content="2026-11-10">
+          <meta property="article:published_time" content="2026-11-16T10:00:00+07:00">
+        </head></html>'''
+        result = extract_detail_date(html)
+        self.assertEqual(result["date"], "2026-11-10")
+        self.assertEqual(result["basis"], "issue_date_detail")
+        self.assertIn("dc.date.issued", result["evidence"])
+
     def test_arbitrary_old_citation_date_is_not_used_as_issue_date(self):
         from scanner.collectors import extract_detail_date
         html='<html><body>Nghị định 320/2025/NĐ-CP ngày 15/12/2025 được sửa đổi.</body></html>'
