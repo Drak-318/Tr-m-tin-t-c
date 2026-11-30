@@ -3,11 +3,11 @@ import re
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 
-def __clean_title(value):
+def _clean_title(value):
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
-def __canonicalize_url(url):
+def _canonicalize_url(url):
     try:
         parsed = urlsplit(str(url).strip())
         query = [
