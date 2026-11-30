@@ -67,6 +67,11 @@ class DateVerifierTests(unittest.TestCase):
     def test_issue_date_can_be_extracted_from_title(self):
         self.assertEqual(extract_issue_date("Ban hành ngày 15/11/2026"), datetime(2026, 11, 15))
 
+    def test_effective_date_in_title_is_not_misread_as_issue_date(self):
+        self.assertIsNone(extract_issue_date(
+            "Nghị định có hiệu lực từ ngày 01/01/2027"
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()

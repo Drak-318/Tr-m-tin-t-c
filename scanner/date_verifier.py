@@ -22,8 +22,16 @@ def parse_date(value):
     return None
 
 def extract_issue_date(title):
-    m=re.search(r"\b(?:ngày|ngay)\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b",title,re.I)
-    return parse_date("/".join(m.groups())) if m else None
+    """Extract a date stated as issuance, not an effective/application date."""
+    text = _clean_title(title)
+    pattern = re.compile(r"\b(?:ngày|ngay)\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", re.I)
+    for match in pattern.finditer(text):
+        prefix = text[max(0, match.start() - 40):match.start()].casefold()
+        # A future or past effective date is not the instrument's issuance date.
+        if re.search(r"(?:hiệu lực|áp dụng|thi hành)(?:\s+\w+){0,3}\s*$", prefix):
+            continue
+        return parse_date("/".join(match.groups()))
+    return None
 
 def _clean_title(value):
     """Normalize whitespace locally to keep this specialist independent."""
