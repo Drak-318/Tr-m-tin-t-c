@@ -167,21 +167,26 @@ def extract_detail_date(html):
                 return {"date":parsed.strftime("%Y-%m-%d"),"basis":"issue_date_detail",
                         "evidence":match.group(0)[:180]}
 
-    published_keys={
-        "article:published_time","datepublished","dc.date.issued","dcterms.issued",
-        "publishdate","pubdate","date",
-    }
+    issue_keys={"dc.date.issued","dcterms.issued","dateissued","date_issued","issued"}
+    published_keys={"article:published_time","datepublished","publishdate","pubdate","date"}
     updated_keys={"article:modified_time","datemodified","last-modified","og:updated_time"}
-    published=[]; updated=[]
+    issued=[]; published=[]; updated=[]
     for node in soup.find_all("meta"):
         key=(node.get("property") or node.get("name") or node.get("itemprop") or "").strip().lower()
         value=(node.get("content") or "").strip()
         if not key or not value:
             continue
-        if key in published_keys:
+        if key in issue_keys:
+            issued.append((key,value))
+        elif key in published_keys:
             published.append((key,value))
         elif key in updated_keys:
             updated.append((key,value))
+    for key,value in issued:
+        parsed=parse_date(value)
+        if parsed:
+            return {"date":parsed.strftime("%Y-%m-%d"),"basis":"issue_date_detail",
+                    "evidence":f"{key}={value}"[:180]}
     for node in soup.find_all("time"):
         value=(node.get("datetime") or node.get_text(" ",strip=True)).strip()
         if value:
