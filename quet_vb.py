@@ -26,7 +26,7 @@ from scanner.persistent_memory import (load_state, RunSeenIndex, record_document
     enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry,
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
-from scanner.run_health import validate_run_outcome
+from scanner.run_health import validate_run_outcome, build_quality_warnings
 from scanner.pipeline_roles import StageLedger
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
@@ -45,9 +45,6 @@ def main():
     started=time.monotonic()
     started_at=utc_now()
     stage_ledger=StageLedger()
-    # Always initialize the quality-audit payload before the pipeline reaches its final ledger stage.
-    # A missing variable here previously crashed the workflow after Sheets had already acknowledged delivery.
-    quality_warnings=[]
     profile=os.getenv("SCAN_PROFILE","full").strip().lower() or "full"
     if profile not in {"full","priority","remaining"}:
         raise RuntimeError(f"SCAN_PROFILE không hợp lệ: {profile}")
@@ -731,9 +728,16 @@ def main():
                         details={"confirmed_new_documents":saved,"confirmed_review_records":review_saved,
                                  "pending_export_packages":len(load_sheets_export_queue()),
                                  "sheets_configured":bool(WEB_APP_URL)})
+    quality_warnings=build_quality_warnings(
+        totals=totals, source_count=len(sources),
+        discovered_added=discovered_added,
+        discovery_activated=discovery_activated,
+        detail_stats=detail_stats,
+    )
     stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
                         output_count=len(stage_ledger.as_dict()),
-                        details={"quality_warnings":quality_warnings})
+                        details={"quality_warnings":quality_warnings},
+                        status="completed_with_warnings" if quality_warnings else "completed")
     duration=round(time.monotonic()-started,2)
     failed_source_details=[]
     for i in range(len(sources)):
@@ -761,6 +765,7 @@ def main():
              "gap_audit_candidates":gap_audit_stats["candidates"],"gap_audit_queried":gap_audit_stats["queried"],
              "gap_audit_found":gap_audit_stats["found"],"gap_audit_no_result":gap_audit_stats["no_result"],
              "gap_audit_errors":gap_audit_stats["errors"],"gap_audit_references":gap_audit_stats["references"],
+             ""quality_warnings":quality_warnings,
              "discovered_source_candidates_added":discovered_added,
              "discovered_sources_checked":discovery_checked,
              "discovered_sources_activated":discovery_activated,
@@ -798,17 +803,6 @@ def main():
             )
     for i in range(len(sources)):
         s,r=results_by_index[i]; report.append(f"| {s.get('name','')[:50]} | {len(r['items'])} | {recognized_by_source[i]} | {r['status']} |")
-    quality_warnings=[]
-    if totals["unknown_date"]:
-        quality_warnings.append(f"Còn {totals['unknown_date']} mục chưa xác định ngày; không được xem là đã xác minh đủ điều kiện 60 ngày.")
-    if totals["failed"]:
-        quality_warnings.append(f"{totals['failed']}/{len(sources)} nguồn gặp lỗi trong lượt quét.")
-    if totals["failed"] and totals["fallback_sources"]==0:
-        quality_warnings.append("Có nguồn lỗi nhưng không thu được văn bản nào qua nguồn dự phòng.")
-    if discovered_added and discovery_activated < discovered_added:
-        quality_warnings.append(f"{discovered_added} liên kết danh mục mới phát hiện, chỉ {discovery_activated} nguồn được kích hoạt; phần còn lại cần kiểm định.")
-    if detail_stats["checked"] and detail_stats["dated"]==0:
-        quality_warnings.append(f"Đã kiểm tra {detail_stats['checked']} trang chi tiết nhưng chưa xác minh thêm được ngày ban hành/ngày đăng.")
     if quality_warnings:
         report.extend(["","### Cảnh báo chất lượng dữ liệu"])
         report.extend([f"- {warning}" for warning in quality_warnings])
