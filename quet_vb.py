@@ -28,7 +28,7 @@ from scanner.persistent_memory import (load_state, RunSeenIndex, record_document
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome, build_quality_warnings
 from scanner.quality_audit import audit_source_outcomes
-from scanner.document_trace import record_document_trace, document_trace_counts
+from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
@@ -647,6 +647,8 @@ def main():
             "status": status[:45],
         })
 
+    flush_document_trace()
+
     # Recheck a small, bounded batch of previously undated documents on their detail pages.
     # This is deliberately limited per run so source collection remains the priority.
     review_candidates=pending_review_documents(limit=5 if profile == "priority" else 40,max_attempts=3,retry_manual_after_days=7)
@@ -719,6 +721,7 @@ def main():
                                       result.get("error") or "Trang chi tiết chưa cung cấp ngày xác minh.")
                 update.update({"status":final_status,"verification_status":"manual_review" if attempts>=3 else state_name})
             update_review_document(row.get("link",""),update)
+    flush_document_trace()
     if detail_stats["checked"]:
         print(f"[DATE-RECHECK] Kiểm tra {detail_stats['checked']} trang chi tiết | "
               f"Tìm thấy ngày {detail_stats['dated']} | Đưa vào danh sách mới {detail_stats['new']} | "
@@ -782,6 +785,7 @@ def main():
             print(f"[SHEETS] Chưa xuất được dữ liệu; đã giữ hàng đợi trên GitHub để thử lại: {type(exc).__name__}: {exc}")
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
+    flush_document_trace()
     delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
     stage_ledger.record("delivery", input_count=delivery_inputs, output_count=saved,
                         rejected_count=max(0,delivery_inputs-saved),
