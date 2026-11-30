@@ -27,6 +27,7 @@ from scanner.persistent_memory import (load_state, RunSeenIndex, record_document
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome, build_quality_warnings
+from scanner.quality_audit import audit_source_outcomes
 from scanner.pipeline_roles import StageLedger
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
@@ -116,10 +117,15 @@ def main():
 
     collected_items=sum(len(result.get("items",[])) for _source,result in results_by_index.values())
     collection_errors=sum(1 for _source,result in results_by_index.values() if result.get("error"))
+    source_audit=audit_source_outcomes([
+        {"source": source, "result": result}
+        for source, result in results_by_index.values()
+    ])
     stage_ledger.record("source_collection", input_count=len(sources), output_count=collected_items,
                         rejected_count=collection_errors, error_count=collection_errors,
                         details={"sources_processed":len(results_by_index),
-                                 "sources_with_fallback":sum(1 for _s,r in results_by_index.values() if r.get("fallback_used"))})
+                                 "sources_with_fallback":sum(1 for _s,r in results_by_index.values() if r.get("fallback_used")),
+                                 "source_outcome_audit":source_audit["counts"]})
 
     # Audit sequence gaps for central decrees and circulars. A numeric gap is only
     # a candidate: it may predate this scanner or have been missed by all feeds.
@@ -759,7 +765,7 @@ def main():
              "trigger":os.getenv("SCAN_TRIGGER",os.getenv("GITHUB_EVENT_NAME","manual")),
              "run_id":os.getenv("GITHUB_RUN_ID",""),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT",""),
              "sources":len(sources),"successful_sources":len(sources)-totals["failed"],
-             "failed_source_details":failed_source_details,
+             "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "new_to_sheets":saved,"review_to_sheets":review_saved,"pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
