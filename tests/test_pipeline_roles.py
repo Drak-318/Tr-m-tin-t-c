@@ -1,6 +1,6 @@
 import unittest
 
-from scanner.pipeline_roles import PIPELINE_ROLES, StageLedger
+from scanner.pipeline_roles import PIPELINE_ROLES, StageLedger, assert_role_can_write
 
 
 class PipelineRoleTests(unittest.TestCase):
@@ -43,6 +43,33 @@ class PipelineRoleTests(unittest.TestCase):
         self.assertIn("GoogleSheets", PIPELINE_ROLES["delivery"]["writes"])
         self.assertNotIn("GoogleSheets", PIPELINE_ROLES["source_collection"]["writes"])
         self.assertNotIn("GoogleSheets", PIPELINE_ROLES["classification"]["writes"])
+
+    def test_runtime_write_permission_blocks_non_delivery_roles_from_sheets(self):
+        assert_role_can_write("delivery", "GoogleSheets")
+        for role in ("source_registry", "source_collection", "date_verification",
+                     "classification", "deduplication", "quality_audit"):
+            with self.assertRaises(PermissionError, msg=role):
+                assert_role_can_write(role, "GoogleSheets")
+
+    def test_unknown_role_cannot_write_any_resource(self):
+        with self.assertRaises(PermissionError):
+            assert_role_can_write("unknown_role", "GoogleSheets")
+
+    def test_complete_ledger_requires_all_stages_in_order(self):
+        ledger = StageLedger()
+        required = ["source_registry", "source_collection", "date_verification",
+                    "classification", "deduplication", "delivery", "quality_audit"]
+        for stage in required:
+            ledger.record(stage, input_count=1, output_count=1)
+        self.assertEqual(ledger.validate(required_stages=required), [])
+
+    def test_complete_ledger_detects_missing_and_out_of_order_stages(self):
+        ledger = StageLedger()
+        ledger.record("source_collection", input_count=1, output_count=1)
+        ledger.record("source_registry", input_count=1, output_count=1)
+        errors = ledger.validate(required_stages=["source_registry", "source_collection"])
+        self.assertTrue(any("Thứ tự" in error for error in errors))
+        self.assertTrue(any("Thiếu nhật ký" in error for error in errors))
 
     def test_specialists_have_separate_input_and_output_contracts(self):
         self.assertIn("detail_page_evidence", PIPELINE_ROLES["date_verification"]["reads"])
