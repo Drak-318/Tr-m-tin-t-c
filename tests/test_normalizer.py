@@ -91,7 +91,7 @@ class NormalizerTests(unittest.TestCase):
 
     def test_current_year_draft_amending_old_instrument_is_retained(self):
         self.assertFalse(is_too_old("Dự thảo Nghị định sửa đổi Nghị định 320/2025/NĐ-CP",
-                                    "", 60, None, now=datetime(2026,11,17)))
+                                    "320/2025/NĐ-CP", 60, None, now=datetime(2026,11,17)))
 
     def test_older_document_year_is_excluded_even_if_recently_reposted(self):
         self.assertTrue(is_too_old("Nghị định 20/2020/NĐ-CP", "20/2020/NĐ-CP", 60,
