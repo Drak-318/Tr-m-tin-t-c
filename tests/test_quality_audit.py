@@ -1,5 +1,6 @@
 import unittest
 from scanner.run_health import build_quality_warnings, validate_run_outcome
+from scanner.quality_audit import audit_source_outcomes
 
 
 class QualityAuditTests(unittest.TestCase):
@@ -27,6 +28,35 @@ class QualityAuditTests(unittest.TestCase):
 
     def test_run_health_still_blocks_unacknowledged_exports(self):
         self.assertTrue(validate_run_outcome(10, 0, 2, True))
+
+    def test_distinguishes_failed_from_accessible_empty_source(self):
+        result = audit_source_outcomes([
+            {"source": {"name": "A", "url": "https://a.test"},
+             "result": {"items": [], "error": "timeout", "http_status": None}},
+            {"source": {"name": "B", "url": "https://b.test"},
+             "result": {"items": [], "error": "", "http_status": 200}},
+        ])
+        counts = result["counts"]
+        self.assertEqual(counts["failed"], 1)
+        self.assertEqual(counts["accessible_no_items"], 1)
+        self.assertEqual(counts["accounted_sources"], 2)
+        self.assertTrue(counts["reconciled"])
+
+    def test_counts_successful_sources_and_fallback_separately(self):
+        result = audit_source_outcomes([
+            {"source": {"name": "C", "url": "https://c.test"},
+             "result": {"items": [{"title": "Doc"}], "fallback_used": True}},
+        ])
+        counts = result["counts"]
+        self.assertEqual(counts["accessible_with_items"], 1)
+        self.assertEqual(counts["fallback_used"], 1)
+        self.assertEqual(counts["items_collected"], 1)
+        self.assertTrue(counts["reconciled"])
+
+    def test_empty_source_audit_does_not_claim_coverage(self):
+        result = audit_source_outcomes([])
+        self.assertEqual(result["counts"]["total"], 0)
+        self.assertTrue(result["counts"]["reconciled"])
 
 
 if __name__ == "__main__":
