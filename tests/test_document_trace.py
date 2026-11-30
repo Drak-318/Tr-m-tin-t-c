@@ -10,11 +10,14 @@ class DocumentTraceTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.path = Path(self.temp.name) / "document_trace.json"
+        document_trace.reset_document_trace_cache()
         self.patch = patch.object(document_trace, "TRACE_PATH", self.path)
         self.patch.start()
 
     def tearDown(self):
+        document_trace.flush_document_trace()
         self.patch.stop()
+        document_trace.reset_document_trace_cache()
         self.temp.cleanup()
 
     def test_tracks_lifecycle_by_canonical_url(self):
@@ -39,6 +42,16 @@ class DocumentTraceTests(unittest.TestCase):
         self.assertEqual(counts["by_status"]["sheets_acknowledged"], 1)
         row = next(iter(document_trace.load_document_trace().values()))
         self.assertEqual(len(row["events"]), 4)
+
+    def test_trace_flush_writes_buffered_state_atomically(self):
+        key = document_trace.record_document_trace(
+            {"link": "https://example.gov.vn/flush", "title": "Văn bản thử"},
+            "collection", "collected"
+        )
+        self.assertFalse(self.path.exists())
+        document_trace.flush_document_trace()
+        self.assertTrue(self.path.exists())
+        self.assertIn(key, document_trace.load_document_trace())
 
     def test_trace_does_not_store_unapproved_metadata_or_content(self):
         doc = {"link": "https://example.gov.vn/doc", "title": "Văn bản thử", "body": "private full text"}
