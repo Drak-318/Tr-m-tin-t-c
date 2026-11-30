@@ -73,6 +73,33 @@ class QualityAuditTests(unittest.TestCase):
         self.assertEqual(result["counts"]["items_collected"], 1)
         self.assertTrue(result["counts"]["reconciled"])
 
+    def test_deferred_sources_are_included_in_source_audit_reconciliation(self):
+        result = audit_source_outcomes([], deferred_sources=[
+            {
+                "name": "Deferred source",
+                "url": "https://deferred.gov.vn/list",
+                "retry_after": "2026-11-29T15:00:00+00:00",
+                "retry_attempts": 4,
+                "last_error": "CONNECTION: ReadTimeoutError",
+                "http_status": None,
+                "last_items_collected": 0,
+                "retrieval_method": "none",
+                "browser_attempted": True,
+                "browser_status": "error:TimeoutError",
+                "primary_access_ok": False,
+                "fallback_used": False,
+            }
+        ])
+        counts = result["counts"]
+        row = result["sources"][0]
+        self.assertEqual(counts["total"], 1)
+        self.assertEqual(counts["deferred_retry"], 1)
+        self.assertEqual(counts["accounted_sources"], 1)
+        self.assertTrue(counts["reconciled"])
+        self.assertEqual(row["status"], "deferred_retry")
+        self.assertIn("ReadTimeoutError", row["error"])
+        self.assertEqual(row["retry_attempts"], 4)
+
     def test_empty_source_audit_does_not_claim_coverage(self):
         result = audit_source_outcomes([])
         self.assertEqual(result["counts"]["total"], 0)
