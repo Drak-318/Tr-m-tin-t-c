@@ -13,6 +13,17 @@ class DeduplicationIdentityTests(unittest.TestCase):
         second = document_identity("12/2026/QĐ-UBND", "Quyết định về học phí", "UBND tỉnh Đồng Nai", "https://dongnai.gov.vn/b")
         self.assertEqual(first, second)
 
+    def test_same_locality_and_number_but_different_authorities_do_not_match(self):
+        provincial = document_identity(
+            "12/2026/QĐ-UBND", "Quyết định về học phí",
+            "UBND tỉnh Đồng Nai", "https://dongnai.gov.vn/a"
+        )
+        department = document_identity(
+            "12/2026/QĐ-UBND", "Quyết định về học phí",
+            "Sở Tư pháp tỉnh Đồng Nai", "https://stp.dongnai.gov.vn/a"
+        )
+        self.assertNotEqual(provincial, department)
+
     def test_ambiguous_locality_uses_source_host_as_safety_boundary(self):
         first = document_identity("12/2026/QĐ-UBND", "Quyết định", "UBND", "https://a.gov.vn/doc")
         second = document_identity("12/2026/QĐ-UBND", "Quyết định", "UBND", "https://b.gov.vn/doc")
