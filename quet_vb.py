@@ -27,6 +27,7 @@ from scanner.persistent_memory import (load_state, RunSeenIndex, record_document
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome
+from scanner.pipeline_roles import StageLedger
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
 SAVE_BATCH_SIZE=50
@@ -43,6 +44,7 @@ def append_step_summary(lines):
 def main():
     started=time.monotonic()
     started_at=utc_now()
+    stage_ledger=StageLedger()
     profile=os.getenv("SCAN_PROFILE","full").strip().lower() or "full"
     if profile not in {"full","priority","remaining"}:
         raise RuntimeError(f"SCAN_PROFILE không hợp lệ: {profile}")
@@ -51,6 +53,8 @@ def main():
     config_data=load_source_config()
     sources=load_sources_from_csv()
     if not sources: raise RuntimeError("Không có nguồn đang bật trong danh_sach_nguon.csv trên GitHub.")
+    stage_ledger.record("source_registry", input_count=len(sources), output_count=len(sources),
+                        details={"profile":profile,"registry":"danh_sach_nguon.csv"})
     priority_path=Path("priority_sources.json")
     if not priority_path.exists():
         raise RuntimeError("Thiếu priority_sources.json; không thể phân chia nhóm nguồn.")
@@ -109,6 +113,13 @@ def main():
             fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
             feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
             print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
+
+    collected_items=sum(len(result.get("items",[])) for _source,result in results_by_index.values())
+    collection_errors=sum(1 for _source,result in results_by_index.values() if result.get("error"))
+    stage_ledger.record("source_collection", input_count=len(sources), output_count=collected_items,
+                        rejected_count=collection_errors, error_count=collection_errors,
+                        details={"sources_processed":len(results_by_index),
+                                 "sources_with_fallback":sum(1 for _s,r in results_by_index.values() if r.get("fallback_used"))})
 
     # Audit sequence gaps for central decrees and circulars. A numeric gap is only
     # a candidate: it may predate this scanner or have been missed by all feeds.
@@ -667,6 +678,16 @@ def main():
               f"Tìm thấy ngày {detail_stats['dated']} | Đưa vào danh sách mới {detail_stats['new']} | "
               f"Quá hạn {detail_stats['old']} | Lỗi/chưa rõ {detail_stats['errors']}.")
 
+    stage_ledger.record("date_verification",
+                        input_count=totals["unknown_date"]+detail_stats["checked"],
+                        output_count=detail_stats["dated"], rejected_count=detail_stats["old"],
+                        error_count=detail_stats["errors"], details=detail_stats)
+    stage_ledger.record("classification", input_count=totals["recognized"],
+                        output_count=len(new_docs), rejected_count=totals["old"],
+                        details={"recognized":totals["recognized"],"kept_after_filters":totals["kept"]})
+    stage_ledger.record("deduplication", input_count=totals["kept"]+detail_stats["new"],
+                        output_count=len(new_docs), rejected_count=totals["duplicate"],
+                        details={"duplicates":totals["duplicate"],"unique_output":len(new_docs)})
     new_docs.sort(key=lambda d:(d["priority"],d["title"].casefold()))
     print(f"[RESULT] Thu thập {totals['items']} | Nhận diện {totals['recognized']} | Quá 60 ngày {totals['old']} | Chưa rõ ngày {totals['unknown_date']} | Trùng {totals['duplicate']} | Gửi mới {len(new_docs)} | Nguồn lỗi {totals['failed']} | Có nguồn dự phòng {totals['fallback_sources']}")
     # Queue export and review work before marking documents as seen. This prevents
@@ -700,6 +721,16 @@ def main():
             print(f"[SHEETS] Chưa xuất được dữ liệu; đã giữ hàng đợi trên GitHub để thử lại: {type(exc).__name__}: {exc}")
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
+    delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
+    stage_ledger.record("delivery", input_count=delivery_inputs, output_count=saved,
+                        rejected_count=max(0,delivery_inputs-saved),
+                        error_count=len(load_sheets_export_queue()),
+                        details={"confirmed_new_documents":saved,"confirmed_review_records":review_saved,
+                                 "pending_export_packages":len(load_sheets_export_queue()),
+                                 "sheets_configured":bool(WEB_APP_URL)})
+    stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
+                        output_count=len(stage_ledger.as_dict()),
+                        details={"quality_warnings":quality_warnings})
     duration=round(time.monotonic()-started,2)
     failed_source_details=[]
     for i in range(len(sources)):
@@ -731,7 +762,7 @@ def main():
              "discovered_sources_checked":discovery_checked,
              "discovered_sources_activated":discovery_activated,
              "discovered_sources_pending":len(pending_candidates(limit=500)),
-             "duration_seconds":duration}
+             "duration_seconds":duration,"pipeline_stages":stage_ledger.as_dict()}
     append_history(summary)
     report=["## Kết quả quét Trạm Tin Tức",f"- Profile: **{profile}**",
              f"- Trigger: **{os.getenv('SCAN_TRIGGER',os.getenv('GITHUB_EVENT_NAME','manual'))}**",
@@ -793,6 +824,7 @@ def main():
         pending_exports=pending_export_count,
         sheets_configured=bool(WEB_APP_URL),
     )
+    health_errors.extend(stage_ledger.validate())
     if health_errors:
         for message in health_errors:
             print(f"[RUN-HEALTH-ERROR] {message}", file=sys.stderr)
