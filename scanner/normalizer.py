@@ -273,17 +273,25 @@ def is_amendment_title(title):
 
 
 def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None):
-    """Only exclude a document when an actual date signal proves it is old.
+    """Exclude proven-old instruments without mistaking a repost date for issue date.
 
-    An old year mentioned in a document number is not enough to discard an
-    undated candidate: it may be a current amendment, a republication, or an
-    item whose detail page still needs human verification.
+    The year in the document's own identifier proves that a 2018/2019/2020
+    instrument is outside a 60-day window. For a current-year instrument, the
+    year alone is insufficient; use an actual issue date or a source date.
     """
     current = now or datetime.utcnow()
     d, _basis = resolve_document_date(title, published_date)
-    if not d:
-        return False
-    return (current-d).days > max_days
+    if d and (current-d).days > max_days:
+        return True
+    number = str(doc_number or "").strip().upper()
+    match = re.match(r"^\\s*\\d{1,7}/(20\\d{2})/(?:NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-Z0-9-]+)\\s*$", number)
+    if match:
+        try:
+            if int(match.group(1)) < current.year:
+                return True
+        except (TypeError, ValueError):
+            pass
+    return False
 
 def classify_document(title,agency="",doc_type="",doc_number="",source_url=""):
     s=f"{title} {agency} {doc_number} {source_url}".casefold()
