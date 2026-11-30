@@ -17,6 +17,21 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(caught.exception.kind, "TIMEOUT")
 
 
+    def test_urllib3_read_timeouterror_class_name_is_classified_as_timeout(self):
+        from unittest.mock import patch
+        from scanner.collectors import fetch_response
+        import requests
+
+        class SlowSession:
+            def get(self, *args, **kwargs):
+                raise requests.exceptions.ConnectionError(
+                    "HTTPSConnectionPool(host='example.gov.vn'): ReadTimeoutError"
+                )
+
+        with self.assertRaises(SourceFetchError) as caught:
+            fetch_response(SlowSession(), "https://example.gov.vn/list", {})
+        self.assertEqual(caught.exception.kind, "TIMEOUT")
+
     def test_configured_chromium_renders_empty_javascript_shell(self):
         from unittest.mock import patch
         from scanner.collectors import scan_source
