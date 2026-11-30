@@ -826,7 +826,15 @@ def main():
         pending_exports=pending_export_count,
         sheets_configured=bool(WEB_APP_URL),
     )
-    health_errors.extend(stage_ledger.validate())
+    health_errors.extend(stage_ledger.validate(required_stages=[
+        "source_registry",
+        "source_collection",
+        "date_verification",
+        "classification",
+        "deduplication",
+        "delivery",
+        "quality_audit",
+    ]))
     if health_errors:
         for message in health_errors:
             print(f"[RUN-HEALTH-ERROR] {message}", file=sys.stderr)
