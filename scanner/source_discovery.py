@@ -45,6 +45,29 @@ def _same_site(candidate_url, origin_url):
     return bool(candidate and origin and (candidate == origin or candidate.endswith("." + origin)))
 
 
+def looks_like_document_detail_url(url, label=""):
+    """Reject article/detail URLs from automatic source activation.
+
+    Listing pages may end in .html/.htm too, so use the final slug shape and
+    document-like patterns rather than the extension alone.
+    """
+    parsed = urlsplit(str(url or ""))
+    slug = (parsed.path or "").rstrip("/").rsplit("/", 1)[-1].casefold()
+    if not slug:
+        return False
+    if re.search(r"\\.(?:pdf|docx?)$", slug):
+        return True
+    if re.search(r"-\\d{1,4}-\\d{3,8}-article\\.html?$", slug):
+        return True
+    if len(slug) >= 86 and slug.count("-") >= 6:
+        return True
+    if re.search(r"(?:^|-)(?:so|nghi-quyet-so|quyet-dinh-so|thong-tu-so|cong-van-so|chi-thi-so)-?\\d", slug) and len(slug) >= 58:
+        return True
+    if re.search(r"(?:^|/)(?:detail|chi-tiet)/[^/]{70,}$", (parsed.path or "").casefold()):
+        return True
+    return False
+
+
 def _official_host(host):
     host = (host or "").lower().rstrip(".")
     return host in CENTRAL_HOSTS or any(host.endswith(suffix) for suffix in ALLOWED_OFFICIAL_SUFFIXES)
@@ -100,6 +123,8 @@ def extract_source_candidates(html, page_url, source_name="", source_group="Văn
             and any(term in label_low for term in AGENCY_LINK_TERMS)
         )
         if not is_listing and not is_agency_link:
+            continue
+        if is_listing and looks_like_document_detail_url(url, label):
             continue
         if is_listing and (extract_doc_info(label)[0] or re.search(r"\b(?:số|so)\s*\d", label_low)):
             continue
@@ -197,6 +222,8 @@ def update_candidate(url, updates, path=DISCOVERY_PATH):
 
 
 def active_sources(path=DISCOVERY_PATH):
+    """Return active listing sources; keep detail URLs stored but do not scan them as sources."""
     items = _read(path).get("items", {})
     return [dict(row, url=url, row=None) for url, row in items.items()
-            if row.get("status") == "active"]
+            if row.get("status") == "active"
+            and not looks_like_document_detail_url(url, row.get("anchor_label") or row.get("name", ""))]
