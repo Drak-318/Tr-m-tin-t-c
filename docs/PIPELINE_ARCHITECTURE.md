@@ -18,6 +18,18 @@ Mỗi bộ phận có một nhiệm vụ chính, một đầu ra có cấu trúc
 | 7. Kiểm định chất lượng | `run_health.py`, stage ledger | Đối chiếu đầu vào/đầu ra, phát hiện khâu lỗi | Đánh dấu đủ dữ liệu khi chưa có bằng chứng |
 | 8. Điều phối | `quet_vb.py`, GitHub Actions | Gọi đúng bộ phận, giới hạn thời gian và số luồng | Nuốt lỗi của bộ phận hoặc tự biến dữ liệu không rõ thành dữ liệu hợp lệ |
 
+## Quyền hạn từng bộ phận
+
+Mỗi vai trò trong `scanner/pipeline_roles.py` khai báo rõ dữ liệu được đọc (`reads`), kết quả được ghi (`writes`) và hành vi bị cấm (`must_not`). Đây là ranh giới quyền hạn ở cấp logic của ứng dụng, được kiểm tra bằng unit test và rà soát khi bàn giao; không phải cơ chế phân quyền tài khoản hệ điều hành.
+
+- Điều phối chỉ phân công và chuyển giao, không tự sửa quyết định chuyên môn.
+- Bộ thu thập chỉ tạo dữ liệu thô; không được ghi trực tiếp Google Sheets.
+- Xác minh ngày chỉ ghi quyết định ngày và hàng chờ cần xác minh.
+- Phân loại chỉ ghi nhãn nhóm văn bản.
+- Định danh chỉ tạo quyết định trùng/không trùng; hồ sơ mơ hồ phải giữ lại.
+- Chỉ bộ phận đồng bộ được ghi dữ liệu sang Google Sheets.
+- Thanh tra chỉ đọc kết quả các khâu và ghi cảnh báo/chẩn đoán.
+
 ## Quy tắc bàn giao
 
 1. Bộ thu thập bàn giao mục thô kèm URL nguồn, thời điểm truy cập, phương thức truy cập và lỗi nếu có.
