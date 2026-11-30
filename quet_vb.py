@@ -682,6 +682,8 @@ def main():
                                           f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
                     update.update({"status":"excluded_old","verification_status":"excluded_old"})
                 elif not doc_type:
+                    record_document_trace(row,"classification","needs_manual_review",
+                                          "Đã xác minh ngày nhưng chưa nhận diện được loại văn bản.")
                     update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                 else:
                     category=classify_document(title,agency,doc_type,number,row.get("link",""))
