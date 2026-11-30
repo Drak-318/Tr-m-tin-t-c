@@ -575,21 +575,9 @@ def main():
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
                                         "reason":"Chưa có ngày xác minh; giữ lại để hậu kiểm.","source_group":group})
                     review_identity_seen.add(identity)
-                if (link not in existing_review_urls
-                        and not seen_index.contains(identity,link)
-                        and not output_index.contains(identity,link)
-                        and identity not in existing_review_identity):
-                    keep,priority=classify_and_score(title,agency,doc_type,number,group,None)
-                    if keep:
-                        new_docs.append({"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
-                                         "doc_number":number,"link":link,"fingerprint":make_fingerprint(number,title),
-                                         "category":category,"identity":identity,"published_date":"",
-                                         "document_date":"","date_basis":"unknown",
-                                         "date_status":"Chưa xác minh ngày - giữ lại hậu kiểm"})
-                        output_index.add(identity,link)
-                        review_identity_seen.add(identity)
-                        totals["kept"]+=1
-                        existing_review_urls.add(link)
+                # Do not export an undated item to the main results sheet.
+                # It remains visible only in the dedicated date-verification queue.
+                existing_review_urls.add(link)
                 continue
             keep,priority=classify_and_score(title,agency,doc_type,number,group,pub)
             if not keep: continue
