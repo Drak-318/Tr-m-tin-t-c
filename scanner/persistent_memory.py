@@ -326,8 +326,20 @@ def filter_sources_due_for_retry(sources, now=None):
             if current >= ready_at:
                 due.append(source)
             else:
-                deferred.append({**source,"retry_after":ready_at.isoformat(timespec="seconds"),
-                                 "retry_delay_minutes":delay,"retry_attempts":attempts})
+                deferred.append({
+                    **source,
+                    "retry_after":ready_at.isoformat(timespec="seconds"),
+                    "retry_delay_minutes":delay,
+                    "retry_attempts":attempts,
+                    "last_error":str(record.get("last_error",""))[:300],
+                    "last_status":str(record.get("last_status",""))[:100],
+                    "http_status":record.get("http_status"),
+                    "last_items_collected":int(record.get("last_items_collected",0) or 0),
+                    "retrieval_method":str(record.get("retrieval_method","unknown"))[:40],
+                    "browser_attempted":bool(record.get("browser_attempted",False)),
+                    "browser_status":str(record.get("browser_status","unknown"))[:80],
+                    "primary_access_ok":record.get("primary_access_ok",False),
+                })
         except (TypeError,ValueError,OverflowError):
             # Corrupt or legacy retry metadata must never block a source forever.
             due.append(source)
