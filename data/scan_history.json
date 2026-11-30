@@ -1,94 +1,5 @@
 [
   {
-    "collected": 381,
-    "discovered_source_candidates_added": 0,
-    "discovered_sources_activated": 0,
-    "discovered_sources_checked": 0,
-    "discovered_sources_pending": 500,
-    "duplicates": 117,
-    "duration_seconds": 77.11,
-    "failed_source_details": [
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/danh-sach-van-ban-qppl; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cơ sở dữ liệu quốc gia về pháp luật - Văn bản QPPL",
-        "status": "Lỗi: HTTP",
-        "url": "https://phapluat.gov.vn/danh-sach-van-ban-qppl"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Pháp luật vừa ban hành",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Hỏi đáp",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Mã số thuế",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Lao động",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cơ sở dữ liệu quốc gia về pháp luật - VBPL",
-        "status": "Lỗi: HTTP",
-        "url": "https://vbpl.vn/"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/he-thong-van-ban-phap-luat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cổng Pháp luật quốc gia - Hệ thống văn bản pháp luật",
-        "status": "Lỗi: HTTP",
-        "url": "https://phapluat.gov.vn/he-thong-van-ban-phap-luat"
-      },
-      {
-        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vbpq.mof.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vbpq.mof.gov.vn', port=443) at 0x7319543dfe50>, 'Connection to vbpq.mo",
-        "http_status": null,
-        "name": "Cơ sở dữ liệu VBQPPL ngành Tài chính",
-        "status": "Lỗi: TIMEOUT",
-        "url": "https://vbpq.mof.gov.vn/"
-      }
-    ],
-    "failed_sources": 8,
-    "fallback_sources": 0,
-    "feed_supplements": 0,
-    "finished_at": "2026-11-21 20:02:55 UTC",
-    "new_to_sheets": 0,
-    "older_than_60_days": 3,
-    "pending_sheets_exports": 0,
-    "recognized": 123,
-    "relationship_ambiguous": 13,
-    "relationship_candidates": 164,
-    "relationship_matched_in_scan_index": 55,
-    "review_queue_total": 1050,
-    "review_to_sheets": 0,
-    "run_attempt": "1",
-    "run_id": "44944031093",
-    "scan_profile": "priority",
-    "source_retry_queue_pending": 30,
-    "sources": 17,
-    "started_at": "2026-11-21 20:01:38 UTC",
-    "successful_sources": 9,
-    "trigger": "workflow_dispatch",
-    "unknown_date": 3
-  },
-  {
     "collected": 477,
     "discovered_source_candidates_added": 0,
     "discovered_sources_activated": 0,
@@ -103132,5 +103043,136 @@
     "successful_sources": 314,
     "trigger": "workflow_dispatch",
     "unknown_date": 569
+  },
+  {
+    "collected": 22757,
+    "discovered_source_candidates_added": 427,
+    "discovered_sources_activated": 0,
+    "discovered_sources_checked": 10,
+    "discovered_sources_pending": 44,
+    "duplicates": 1975,
+    "duration_seconds": 792.6,
+    "failed_source_details": [
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='congan.lamdong.gov.vn', port=443): Max retries exceeded with url: /canh-bao-toi-pham.aspx (Caused by NewConnectionError(\"HTTPSConnection(host='congan.lamdong.gov.vn', port=443): Failed to e",
+        "http_status": null,
+        "name": "Công an Lâm Đồng - Cảnh báo tội phạm",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://congan.lamdong.gov.vn/canh-bao-toi-pham.aspx"
+      },
+      {
+        "error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='vbpq.toaan.gov.vn', port=443): Max retries exceeded with url: /webcenter/portal/htvb/home (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] ce",
+        "http_status": null,
+        "name": "Cổng văn bản Tòa án nhân dân",
+        "status": "Lỗi: SSL",
+        "url": "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/home"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vanban.hanoi.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vanban.hanoi.gov.vn', port=443) at 0x78320fc36110>, 'Connection to",
+        "http_status": null,
+        "name": "Cổng văn bản UBND TP Hà Nội",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://vanban.hanoi.gov.vn/"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='quangngai.dcs.vn', port=443): Max retries exceeded with url: /vanban/van-ban-moi (Caused by ConnectTimeoutError(<HTTPSConnection(host='quangngai.dcs.vn', port=443) at 0x78320fcfc5d0>, 'C",
+        "http_status": null,
+        "name": "Đảng bộ tỉnh Quảng Ngãi - Văn bản mới",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://quangngai.dcs.vn/vanban/van-ban-moi"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='snnmt.bacninh.gov.vn', port=443): Max retries exceeded with url: /vanbanchidaodieuhanh (Caused by ConnectTimeoutError(<HTTPSConnection(host='snnmt.bacninh.gov.vn', port=443) at 0x78320f8",
+        "http_status": null,
+        "name": "Sở Nông nghiệp và Môi trường Bắc Ninh",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://snnmt.bacninh.gov.vn/vanbanchidaodieuhanh"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='snv.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='snv.bacninh.gov.vn', port=443) at 0x78320f8f7a50>, '",
+        "http_status": null,
+        "name": "Sở Nội vụ Bắc Ninh",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://snv.bacninh.gov.vn/van-ban-chi-dao"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='stp.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='stp.bacninh.gov.vn', port=443) at 0x78320f820490>, '",
+        "http_status": null,
+        "name": "Sở Tư pháp Bắc Ninh",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://stp.bacninh.gov.vn/van-ban-chi-dao"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='stc.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='stc.bacninh.gov.vn', port=443) at 0x783220544090>, '",
+        "http_status": null,
+        "name": "Sở Tài chính Bắc Ninh",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://stc.bacninh.gov.vn/van-ban-chi-dao"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='syt.bacninh.gov.vn', port=443): Max retries exceeded with url: /v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh (Caused by ConnectTimeoutError(<HTTPSConnect",
+        "http_status": null,
+        "name": "Sở Y tế Bắc Ninh",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://syt.bacninh.gov.vn/v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sxd.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='sxd.bacninh.gov.vn', port=443) at 0x783220613510>, '",
+        "http_status": null,
+        "name": "Sở Xây dựng Bắc Ninh",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://sxd.bacninh.gov.vn/van-ban-chi-dao"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sgddt.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-qppl (Caused by ConnectTimeoutError(<HTTPSConnection(host='sgddt.bacninh.gov.vn', port=443) at 0x783222e358d0>, ",
+        "http_status": null,
+        "name": "Sở Giáo dục và Đào tạo Bắc Ninh - Văn bản QPPL",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://sgddt.bacninh.gov.vn/van-ban-qppl"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sgddt.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='sgddt.bacninh.gov.vn', port=443) at 0x783222e36890",
+        "http_status": null,
+        "name": "Sở Giáo dục và Đào tạo Bắc Ninh - Văn bản chỉ đạo",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://sgddt.bacninh.gov.vn/van-ban-chi-dao"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='yentrung.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban (Caused by ConnectTimeoutError(<HTTPSConnection(host='yentrung.bacninh.gov.vn', port=443) at 0x78320f4ab550>,",
+        "http_status": null,
+        "name": "Xã Yên Trung - Văn bản",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://yentrung.bacninh.gov.vn/van-ban"
+      }
+    ],
+    "failed_sources": 13,
+    "fallback_sources": 0,
+    "feed_supplements": 0,
+    "finished_at": "2026-11-30 04:24:46 UTC",
+    "gap_audit_candidates": 3,
+    "gap_audit_errors": 0,
+    "gap_audit_found": 0,
+    "gap_audit_no_result": 3,
+    "gap_audit_queried": 3,
+    "gap_audit_references": [],
+    "new_to_sheets": 17,
+    "older_than_60_days": 3164,
+    "pending_sheets_exports": 0,
+    "recognized": 6468,
+    "relationship_ambiguous": 13,
+    "relationship_candidates": 164,
+    "relationship_matched_in_scan_index": 55,
+    "review_queue_total": 321,
+    "review_to_sheets": 2,
+    "run_attempt": "1",
+    "run_id": "46351584020",
+    "scan_profile": "remaining",
+    "source_retries_deferred": 40,
+    "source_retry_queue_pending": 61,
+    "sources": 325,
+    "started_at": "2026-11-30 04:11:33 UTC",
+    "successful_sources": 312,
+    "trigger": "workflow_dispatch",
+    "unknown_date": 548
   }
 ]
