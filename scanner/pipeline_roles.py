@@ -87,7 +87,7 @@ class StageLedger:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         record = StageRecord(
             stage=stage,
-            status=status or ("error" if error_count else "completed"),
+            status=status or ("completed_with_errors" if error_count else "completed"),
             started_at=now,
             finished_at=now,
             input_count=int(input_count),
