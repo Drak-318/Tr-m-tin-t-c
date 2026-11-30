@@ -15,6 +15,7 @@ STATE_FILES = (
     "data/discovered_sources.json",
     "data/source_retry_queue.json",
     "data/sequence_audit_state.json",
+    "data/document_trace.json",
 )
 
 
@@ -160,6 +161,23 @@ def merge_state_files(local_dir, repo_root="."):
     _write(sequence_path, {"version": 1, "references": sequence_items})
 
     # Preserve the one-time migration marker across the workflow's reset-to-main merge.
+    # Merge per-document trace records by latest lifecycle timestamp.
+    trace_path = root / "data/document_trace.json"
+    local_trace_path = local_root / "data/document_trace.json"
+    remote_trace = _read(trace_path, {"version": 1, "documents": {}})
+    local_trace = _read(local_trace_path, {"version": 1, "documents": {}})
+    trace_documents = dict(remote_trace.get("documents", {}))
+    for key, row in local_trace.get("documents", {}).items():
+        current = trace_documents.get(key)
+        if current is None or str(row.get("last_updated_at", "")) >= str(current.get("last_updated_at", "")):
+            trace_documents[key] = row
+    if len(trace_documents) > 5000:
+        ordered = sorted(trace_documents.items(), key=lambda item: item[1].get("last_updated_at", ""))
+        trace_documents = dict(ordered[-5000:])
+    _write(trace_path, {"version": 1, "documents": trace_documents,
+                        "updated_at": max(str(remote_trace.get("updated_at", "")),
+                                          str(local_trace.get("updated_at", "")))})
+
     bootstrap_path = root / "data/sheets_bootstrap.json"
     local_bootstrap_path = local_root / "data/sheets_bootstrap.json"
     if local_bootstrap_path.exists():
