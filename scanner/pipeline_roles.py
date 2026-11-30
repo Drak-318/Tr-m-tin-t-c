@@ -32,7 +32,7 @@ PIPELINE_ROLES = {
         "must_not": ["change source URLs", "write source retry state"],
     },
     "deduplication": {
-        "owner": "scanner.persistent_memory + scanner.normalizer",
+        "owner": "scanner.deduplication + scanner.persistent_memory",
         "responsibility": "Deduplicate by canonical URL and issuer-aware identity.",
         "must_not": ["discard ambiguous identities without review"],
     },
