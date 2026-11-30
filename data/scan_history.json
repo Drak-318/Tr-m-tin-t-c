@@ -6,95 +6,6 @@
     "discovered_sources_checked": 0,
     "discovered_sources_pending": 500,
     "duplicates": 162,
-    "duration_seconds": 75.26,
-    "failed_source_details": [
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/danh-sach-van-ban-qppl; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cơ sở dữ liệu quốc gia về pháp luật - Văn bản QPPL",
-        "status": "Lỗi: HTTP",
-        "url": "https://phapluat.gov.vn/danh-sach-van-ban-qppl"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Pháp luật vừa ban hành",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Hỏi đáp",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Mã số thuế",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Lao động",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cơ sở dữ liệu quốc gia về pháp luật - VBPL",
-        "status": "Lỗi: HTTP",
-        "url": "https://vbpl.vn/"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/he-thong-van-ban-phap-luat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cổng Pháp luật quốc gia - Hệ thống văn bản pháp luật",
-        "status": "Lỗi: HTTP",
-        "url": "https://phapluat.gov.vn/he-thong-van-ban-phap-luat"
-      },
-      {
-        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vbpq.mof.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vbpq.mof.gov.vn', port=443) at 0x705c78eefc50>, 'Connection to vbpq.mo",
-        "http_status": null,
-        "name": "Cơ sở dữ liệu VBQPPL ngành Tài chính",
-        "status": "Lỗi: TIMEOUT",
-        "url": "https://vbpq.mof.gov.vn/"
-      }
-    ],
-    "failed_sources": 8,
-    "fallback_sources": 0,
-    "feed_supplements": 0,
-    "finished_at": "2026-11-21 20:17:51 UTC",
-    "new_to_sheets": 0,
-    "older_than_60_days": 3,
-    "pending_sheets_exports": 0,
-    "recognized": 168,
-    "relationship_ambiguous": 13,
-    "relationship_candidates": 164,
-    "relationship_matched_in_scan_index": 55,
-    "review_queue_total": 1050,
-    "review_to_sheets": 0,
-    "run_attempt": "1",
-    "run_id": "44945392185",
-    "scan_profile": "priority",
-    "source_retry_queue_pending": 30,
-    "sources": 17,
-    "started_at": "2026-11-21 20:16:35 UTC",
-    "successful_sources": 9,
-    "trigger": "workflow_dispatch",
-    "unknown_date": 3
-  },
-  {
-    "collected": 477,
-    "discovered_source_candidates_added": 0,
-    "discovered_sources_activated": 0,
-    "discovered_sources_checked": 0,
-    "discovered_sources_pending": 500,
-    "duplicates": 162,
     "duration_seconds": 74.1,
     "failed_source_details": [
       {
@@ -103174,5 +103085,331 @@
     "successful_sources": 312,
     "trigger": "workflow_dispatch",
     "unknown_date": 548
+  },
+  {
+    "collected": 22215,
+    "discovered_source_candidates_added": 457,
+    "discovered_sources_activated": 0,
+    "discovered_sources_checked": 10,
+    "discovered_sources_pending": 46,
+    "duplicates": 2262,
+    "duration_seconds": 866.02,
+    "failed_source_details": [
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='hue.gov.vn', port=443): Max retries exceeded with url: /Trang-chu/Chinh-sach-moi (Caused by NewConnectionError(\"HTTPSConnection(host='hue.gov.vn', port=443): Failed to establish a new conne",
+        "http_status": null,
+        "name": "TP. Huế - Chính sách mới",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://hue.gov.vn/Trang-chu/Chinh-sach-moi"
+      },
+      {
+        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='quochoi.vn', port=443): Max retries exceeded with url: /tintuc/Pages/tin-hoat-dong-cua-quoc-hoi.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='quochoi.vn', port=443) at 0x727",
+        "http_status": null,
+        "name": "Cổng Thông tin điện tử Quốc hội",
+        "status": "Lỗi: TIMEOUT",
+        "url": "https://quochoi.vn/tintuc/Pages/tin-hoat-dong-cua-quoc-hoi.aspx"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat (Caused by NewConnectionError(\"HTTPSConnection(host='moit.gov.vn', port=443): Failed to establish a new connection",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/van-ban-phap-luat"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /he-thong-van-ban (Caused by NewConnectionError(\"HTTPSConnection(host='laichau.gov.vn', port=443): Failed to establish a new conne",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/he-thong-van-ban"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPConnectionPool(host='laichau.gov.vn', port=80): Max retries exceeded with url: /lay-y-kien-nhan-dan-ve-du-thao-van-ban (Caused by NewConnectionError(\"HTTPConnection(host='laichau.gov.vn', port=80): Failed to est",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Lấy ý kiến về dự thảo văn bản QPPL",
+        "status": "Lỗi: CONNECTION",
+        "url": "http://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /he-thong-van-ban/cong-van-v-v-chu-dong-ung-pho-voi-dot-khong-khi-lanh-ret-dam-ret-hai-va-gio-manh-mua-lon.html (Caused by NewConn",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Công văn V/v chủ động ứng phó với đợt không khí lạnh, rét đậm, rét hại và gió mạnh, mưa lớn",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/he-thong-van-ban/cong-van-v-v-chu-dong-ung-pho-voi-dot-khong-khi-lanh-ret-dam-ret-hai-va-gio-manh-mua-lon.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /he-thong-van-ban/cong-van-v-v-chu-dong-ung-pho-voi-ret-dam-va-cac-hinh-thai-thien-tai-trong-nhung-ngay-toi.html (Caused by NewCon",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Công văn V/v chủ động ứng phó với rét đậm và các hình thái thiên tai trong những ngày tới",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/he-thong-van-ban/cong-van-v-v-chu-dong-ung-pho-voi-ret-dam-va-cac-hinh-thai-thien-tai-trong-nhung-ngay-toi.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /he-thong-van-ban/van-ban-quy-pham-phap-luat (Caused by NewConnectionError(\"HTTPSConnection(host='laichau.gov.vn', port=443): Fail",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Văn bản pháp quy",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/he-thong-van-ban/van-ban-quy-pham-phap-luat"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /he-thong-van-ban/xac-nhan-dang-ky-sua-doi-bo-sung-noi-dung-hoat-dong-ban-hang-da-cap-tai-dia-phuong-cong-ty-tnhh-seacret-2.html (",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Xác nhận đăng ký sửa đổi, bổ sung nội dung hoạt động bán hàng đa cấp tại địa phương (Công ty TNHH S",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/he-thong-van-ban/xac-nhan-dang-ky-sua-doi-bo-sung-noi-dung-hoat-dong-ban-hang-da-cap-tai-dia-phuong-cong-ty-tnhh-seacret-2.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /lay-y-kien-nhan-dan-ve-du-thao-van-ban (Caused by NewConnectionError(\"HTTPSConnection(host='laichau.gov.vn', port=443): Failed to",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Lấy ý kiến nhân dân về dự thảo văn bản",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /lay-y-kien-nhan-dan-ve-du-thao-van-ban/lay-y-kien-tham-van-danh-gia-tac-dong-moi-truong-du-an-duong-tt-hanh-chinh-moi-nam-coong-x",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Lấy ý kiến nhân dân về dự thảo văn bản - Lấy ý kiến tham vấn đánh giá tác động môi trường dự án: Đư",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban/lay-y-kien-tham-van-danh-gia-tac-dong-moi-truong-du-an-duong-tt-hanh-chinh-moi-nam-coong-xa-nam-cuoi.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /lay-y-kien-nhan-dan-ve-du-thao-van-ban/lay-y-kien-tham-van-danh-gia-tac-dong-moi-truong-du-an-duong-tt-hanh-chinh-moi-nam-coong-x",
+        "http_status": null,
+        "name": "UBND tỉnh Lai Châu - Lấy ý kiến nhân dân về dự thảo văn bản - Lấy ý kiến tham vấn đánh giá tác động môi trường dự án: Đư",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban/lay-y-kien-tham-van-danh-gia-tac-dong-moi-truong-du-an-duong-tt-hanh-chinh-moi-nam-coong-xa-nam-cuoi.html&gopy=1"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /bao-ve-moi-truong/van-ban-ve-moi-truong (Caused by NewConnectionError(\"HTTPSConnection(host='moit.gov.vn', port=443): Failed to esta",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /bao-ve-moi-truong/van-ban-ve-moi-truong/ban-hanh-danh-muc-cu-the-cong-nghe-thiet-bi-san-pham-nganh-cong-nghiep-moi-truong.html (Caus",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - Về tăng cường công tác quản lý tín chỉ các-bon nhằm thực hi",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ban-hanh-danh-muc-cu-the-cong-nghe-thiet-bi-san-pham-nganh-cong-nghiep-moi-truong.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /bao-ve-moi-truong/van-ban-ve-moi-truong/dang-ky-nhiem-vu-moi-truong-su-dung-kinh-phi-su-nghiep-bao-ve-moi-truong-nam-2025.html (Caus",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - Đăng ký nhiệm vụ môi trường sử dụng kinh phí sự nghiệp bảo ",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/dang-ky-nhiem-vu-moi-truong-su-dung-kinh-phi-su-nghiep-bao-ve-moi-truong-nam-2025.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /bao-ve-moi-truong/van-ban-ve-moi-truong/v-v-trien-khai-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2025.html (Caused by NewConnectionEr",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - V/v triển khai thực hiện nhiệm vụ bảo vệ môi trường năm 202",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/v-v-trien-khai-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2025.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /bao-ve-moi-truong/van-ban-ve-moi-truong/ve-tang-cuong-cong-tac-quan-ly-tin-chi-cac-bon-nham-thuc-hien-dong-gop-do-quoc-gia-tu-quyet-",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - Về tăng cường công tác quản lý tín chỉ các-bon nhằm thực hi",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ve-tang-cuong-cong-tac-quan-ly-tin-chi-cac-bon-nham-thuc-hien-dong-gop-do-quoc-gia-tu-quyet-dinh.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /bao-ve-moi-truong/van-ban-ve-moi-truong/ve-viec-giao-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2024.html (Caused by NewConnectionErro",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - Về việc giao thực hiện nhiệm vụ bảo vệ môi trường năm 2024",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ve-viec-giao-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2024.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /bao-ve-moi-truong/van-ban-ve-moi-truong/vv-chuan-bi-nghiem-thu-cac-nhiem-vu-bao-ve-moi-truong-nam-2023.html (Caused by NewConnection",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - Về tăng cường công tác quản lý tín chỉ các-bon nhằm thực hi",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/vv-chuan-bi-nghiem-thu-cac-nhiem-vu-bao-ve-moi-truong-nam-2023.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /du-thao-van-ban (Caused by NewConnectionError(\"HTTPSConnection(host='moit.gov.vn', port=443): Failed to establish a new connection: ",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Dự thảo văn bản",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/du-thao-van-ban"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat/van-ban-dieu-hanh (Caused by NewConnectionError(\"HTTPSConnection(host='moit.gov.vn', port=443): Failed to establis",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản điều hành",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-dieu-hanh"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat/van-ban-hop-nhat (Caused by NewConnectionError(\"HTTPSConnection(host='moit.gov.vn', port=443): Failed to establish",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản hợp nhất",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-hop-nhat"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat/van-ban-phap-quy/cong-van-trien-khai-nghi-quyet-phien-hop-chinh-phu-thuong-ky-thang-10-nam-2026.html (Caused by Ne",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Bộ Công Thương triển khai thực hiện Nghị quyết Phiên họp Chính phủ thường kỳ tháng ",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/cong-van-trien-khai-nghi-quyet-phien-hop-chinh-phu-thuong-ky-thang-10-nam-2026.html"
+      },
+      {
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat/van-ban-phap-quy/quyet-dinh-chap-thuan-chu-truong-dieu-chinh-quy-hoach-ha-tang-du-tru-cung-ung-xang-dau-khi-dot-qu",
+        "http_status": null,
+        "name": "Bộ Công Thương - Văn bản pháp luật - Quyết định chấp thuận chủ trương điều chỉnh Quy hoạch hạ tầng dự trữ, cung ứng xăng",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/quyet-dinh-chap-thuan-chu-truong-dieu-chinh-quy-hoach-ha-tang-du-tru-cung-ung-xang-dau-khi-dot-quoc-gia-thoi-ky-2021-203.html"
+      },
+      {
+        "error": "HTTP: Website trả HTTP 403: 403 Client Error: No server for url: https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=",
+        "http_status": 403,
+        "name": "Ngân hàng Nhà nước - Trang chủ - Văn bản cải cách hành chính - Page 1",
+        "status": "Lỗi: HTTP",
+        "url": "https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_cur=1"
+      },
+      {
+        "error": "HTTP: Website trả HTTP 403: 403 Client Error: No server for url: https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=",
+        "http_status": 403,
+        "name": "Ngân hàng Nhà nước - Trang chủ - Văn bản cải cách hành chính - Page 3",
+        "status": "Lỗi: HTTP",
+        "url": "https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_cur=3"
+      }
+    ],
+    "failed_sources": 26,
+    "fallback_sources": 0,
+    "feed_supplements": 0,
+    "finished_at": "2026-11-30 16:29:44 UTC",
+    "gap_audit_candidates": 18,
+    "gap_audit_errors": 0,
+    "gap_audit_found": 0,
+    "gap_audit_no_result": 18,
+    "gap_audit_queried": 18,
+    "gap_audit_references": [],
+    "new_to_sheets": 20,
+    "older_than_60_days": 3198,
+    "pending_sheets_exports": 0,
+    "pipeline_stages": [
+      {
+        "details": {
+          "profile": "full",
+          "registry": "danh_sach_nguon.csv"
+        },
+        "error_count": 0,
+        "finished_at": "2026-11-30T16:15:18+00:00",
+        "input_count": 399,
+        "output_count": 399,
+        "rejected_count": 0,
+        "stage": "source_registry",
+        "started_at": "2026-11-30T16:15:18+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "sources_processed": 341,
+          "sources_with_fallback": 0
+        },
+        "error_count": 26,
+        "finished_at": "2026-11-30T16:27:51+00:00",
+        "input_count": 341,
+        "output_count": 22215,
+        "rejected_count": 26,
+        "stage": "source_collection",
+        "started_at": "2026-11-30T16:27:51+00:00",
+        "status": "completed_with_errors"
+      },
+      {
+        "details": {
+          "checked": 40,
+          "dated": 15,
+          "errors": 6,
+          "new": 0,
+          "old": 12
+        },
+        "error_count": 6,
+        "finished_at": "2026-11-30T16:29:20+00:00",
+        "input_count": 529,
+        "output_count": 15,
+        "rejected_count": 12,
+        "stage": "date_verification",
+        "started_at": "2026-11-30T16:29:20+00:00",
+        "status": "completed_with_errors"
+      },
+      {
+        "details": {
+          "kept_after_filters": 2283,
+          "recognized": 6656
+        },
+        "error_count": 0,
+        "finished_at": "2026-11-30T16:29:20+00:00",
+        "input_count": 6656,
+        "output_count": 21,
+        "rejected_count": 3198,
+        "stage": "classification",
+        "started_at": "2026-11-30T16:29:20+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "duplicates": 2262,
+          "unique_output": 21
+        },
+        "error_count": 0,
+        "finished_at": "2026-11-30T16:29:20+00:00",
+        "input_count": 2283,
+        "output_count": 21,
+        "rejected_count": 2262,
+        "stage": "deduplication",
+        "started_at": "2026-11-30T16:29:20+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "confirmed_new_documents": 20,
+          "confirmed_review_records": 5,
+          "pending_export_packages": 0,
+          "sheets_configured": true
+        },
+        "error_count": 0,
+        "finished_at": "2026-11-30T16:29:44+00:00",
+        "input_count": 21,
+        "output_count": 20,
+        "rejected_count": 1,
+        "stage": "delivery",
+        "started_at": "2026-11-30T16:29:44+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "quality_warnings": []
+        },
+        "error_count": 0,
+        "finished_at": "2026-11-30T16:29:44+00:00",
+        "input_count": 6,
+        "output_count": 6,
+        "rejected_count": 0,
+        "stage": "quality_audit",
+        "started_at": "2026-11-30T16:29:44+00:00",
+        "status": "completed"
+      }
+    ],
+    "recognized": 6656,
+    "relationship_ambiguous": 29,
+    "relationship_candidates": 164,
+    "relationship_matched_in_scan_index": 49,
+    "review_queue_total": 354,
+    "review_to_sheets": 5,
+    "run_attempt": "1",
+    "run_id": "46459605454",
+    "scan_profile": "full",
+    "source_retries_deferred": 58,
+    "source_retry_queue_pending": 84,
+    "sources": 341,
+    "started_at": "2026-11-30 16:15:18 UTC",
+    "successful_sources": 315,
+    "trigger": "post_fix_verification",
+    "unknown_date": 489
   }
 ]
