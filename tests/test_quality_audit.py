@@ -53,6 +53,26 @@ class QualityAuditTests(unittest.TestCase):
         self.assertEqual(counts["items_collected"], 1)
         self.assertTrue(counts["reconciled"])
 
+    def test_successful_fallback_does_not_hide_primary_source_failure(self):
+        result = audit_source_outcomes([
+            {"source": {"name": "Primary", "url": "https://primary.gov.vn/list"},
+             "result": {
+                 "items": [{"title": "Nghị định 1/2026/NĐ-CP"}],
+                 "error": "TIMEOUT: primary page timed out",
+                 "fallback_used": True,
+                 "primary_access_ok": False,
+                 "retrieval_method": "fallback_feed",
+             }},
+        ])
+        row = result["sources"][0]
+        self.assertEqual(row["status"], "failed")
+        self.assertFalse(row["primary_access_ok"])
+        self.assertTrue(row["fallback_used"])
+        self.assertEqual(result["counts"]["failed"], 1)
+        self.assertEqual(result["counts"]["accessible_with_items"], 0)
+        self.assertEqual(result["counts"]["items_collected"], 1)
+        self.assertTrue(result["counts"]["reconciled"])
+
     def test_empty_source_audit_does_not_claim_coverage(self):
         result = audit_source_outcomes([])
         self.assertEqual(result["counts"]["total"], 0)
