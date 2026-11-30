@@ -90,6 +90,47 @@ class SourceDiscoveryTests(unittest.TestCase):
         self.assertEqual(discovery.record_candidates(rows, path=self.path), 0)
         self.assertEqual(len(discovery.pending_candidates(path=self.path)), 1)
 
+    def test_document_detail_urls_are_not_auto_discovered_as_sources(self):
+        html = '''
+        <a href="/van-ban-cua-dang/chi-thi-so-16-ct-tw-ngay-02-11-2026-cua-ban-bi-thu-ve-day-manh-cong-tac.html">Văn bản của Đảng</a>
+        <a href="/van-ban-cua-dang">Văn bản của Đảng</a>
+        <a href="/tin-van-ban-moi-c186-article.html">Tin văn bản mới</a>
+        <a href="/tin-van-ban-moi/doanh-nghiep-nho-va-vua-duoc-ho-tro-80-chi-phi-186-112349-article.html">Tin mới</a>
+        '''
+        rows = discovery.extract_source_candidates(
+            html, "https://dangcongsan.vn/", "Cổng Đảng", "Văn Bản Đảng"
+        )
+        urls = {row["url"] for row in rows}
+        self.assertIn("https://dangcongsan.vn/van-ban-cua-dang", urls)
+        self.assertIn("https://dangcongsan.vn/tin-van-ban-moi-c186-article.html", urls)
+        self.assertNotIn("https://dangcongsan.vn/van-ban-cua-dang/chi-thi-so-16-ct-tw-ngay-02-11-2026-cua-ban-bi-thu-ve-day-manh-cong-tac.html", urls)
+        self.assertFalse(any("112349-article.html" in url for url in urls))
+
+    def test_existing_active_detail_url_is_retained_but_not_scanned(self):
+        rows = discovery.extract_source_candidates(
+            '<a href="/van-ban">Văn bản</a>',
+            "https://example.gov.vn/", "Cổng", "Văn Bản TW"
+        )
+        discovery.record_candidates(rows, path=self.path)
+        listing_url = rows[0]["url"]
+        detail_url = "https://example.gov.vn/van-ban/quyet-dinh-so-12-ngay-01-11-2026-ve-viec-abc-def-ghi-jkl-mno.html"
+        discovery.record_candidates([{
+            "url": detail_url, "name": "Quyết định số 12", "group": "Văn Bản TW",
+            "status": "pending", "candidate_kind": "listing"
+        }], path=self.path)
+        discovery.update_candidate(listing_url, {"status": "active"}, path=self.path)
+        discovery.update_candidate(detail_url, {"status": "active"}, path=self.path)
+        active = discovery.active_sources(path=self.path)
+        self.assertEqual([row["url"] for row in active], [listing_url])
+        saved = discovery._read(self.path)["items"]
+        self.assertEqual(saved[detail_url]["status"], "active")
+        self.assertIn(detail_url, saved)
+
+    def test_known_listing_html_urls_are_not_overfiltered(self):
+        self.assertFalse(discovery.looks_like_document_detail_url("https://luatvietnam.vn/du-thao-moi.html"))
+        self.assertFalse(discovery.looks_like_document_detail_url("https://bdttg.gov.vn/gop-y-du-thao-van-ban.htm"))
+        self.assertFalse(discovery.looks_like_document_detail_url("https://luatvietnam.vn/tin-van-ban-moi-c186-article.html"))
+
 
 if __name__ == "__main__":
     unittest.main()
