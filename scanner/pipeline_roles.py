@@ -64,7 +64,7 @@ PIPELINE_ROLES = {
         "owner": "scanner.sheets",
         "responsibility": "Send batches and require explicit Apps Script acknowledgement.",
         "reads": ["accepted_document_batch","source_status","review_queue_record"],
-        "writes": ["sheets_export_package","delivery_receipt"],
+        "writes": ["sheets_export_package","GoogleSheets","delivery_receipt"],
         "must_not": ["change document dates", "classify or deduplicate documents"],
     },
     "quality_audit": {
