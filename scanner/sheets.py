@@ -1,11 +1,37 @@
 import time
 import os
+import re
 import requests
 
 from .config import WEB_APP_URL
 from .pipeline_roles import assert_role_can_write
 
 API_TOKEN = os.getenv("SHEETS_API_TOKEN", "").strip()
+
+def _version_parts(value):
+    parts = re.findall(r"\\d+", str(value or ""))
+    return tuple(int(part) for part in parts) if parts else ()
+
+def check_receiver_version(minimum_version="15.3", timeout=20):
+    """Verify the deployed Apps Script before sending any queued data."""
+    if not WEB_APP_URL:
+        raise RuntimeError("Thiếu SHEETS_WEB_APP_URL; dữ liệu sẽ được giữ trong hàng đợi GitHub.")
+    try:
+        response = requests.get(WEB_APP_URL, timeout=(10, timeout))
+        response.raise_for_status()
+        data = response.json()
+    except (requests.RequestException, ValueError) as exc:
+        raise RuntimeError(f"Không xác minh được phiên bản Apps Script trước khi đồng bộ: {exc}") from exc
+    if not isinstance(data, dict) or data.get("status") != "ok":
+        raise RuntimeError("Apps Script không trả về phản hồi kiểm tra sức khỏe hợp lệ; dữ liệu được giữ trên GitHub.")
+    deployed = str(data.get("version") or "")
+    if not deployed or _version_parts(deployed) < _version_parts(minimum_version):
+        raise RuntimeError(
+            f"Apps Script đang chạy phiên bản {deployed or 'không xác định'}; "
+            f"cần triển khai tối thiểu {minimum_version}. Dữ liệu vẫn được giữ trong hàng đợi GitHub."
+        )
+    print(f"[SHEETS] Receiver health OK; Apps Script version {deployed}.")
+    return data
 
 def _post(payload,timeout=90,attempts=3):
     if not WEB_APP_URL:
@@ -55,6 +81,7 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
     # Only the delivery specialist may write to the spreadsheet.
     assert_role_can_write("delivery", "GoogleSheets")
     review_docs=review_docs or []
+    check_receiver_version()
     batches=[new_docs[i:i+batch_size] for i in range(0,len(new_docs),batch_size)]
     if not batches:
         result=_post({"action":"save_results","new_docs":[],"source_status":source_status,"refresh_radar":False,"review_docs":review_docs},timeout=90)
