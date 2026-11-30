@@ -134,9 +134,9 @@ def main():
         for gap_number in range(max(1,max_number-10),max_number):
             if gap_number not in numbers:
                 gap_candidates.append((suffix,gap_number,"interior",max_number-gap_number))
-        # Only inspect the next three numbers beyond the frontier. This catches
-        # the latest newly issued instruments without flooding the queue.
-        for offset in range(1,4):
+        # Probe a wider current-year frontier each run. The former
+        # one-number-per-series policy delayed later new instruments by a day.
+        for offset in range(1,13):
             frontier_number=max_number+offset
             if frontier_number not in numbers:
                 gap_candidates.append((suffix,frontier_number,"frontier",offset))
@@ -163,13 +163,13 @@ def main():
         eligible.append((suffix_rank,kind_rank,distance,suffix,gap_number,gap_kind))
     eligible.sort()
     selected=[]
-    selected_series=set()
+    selected_per_series={}
     for _sr,_kr,distance,suffix,gap_number,gap_kind in eligible:
-        if suffix in selected_series:
+        if selected_per_series.get(suffix,0)>=6:
             continue
         selected.append((distance,gap_number,suffix,gap_kind))
-        selected_series.add(suffix)
-        if len(selected)>=3:
+        selected_per_series[suffix]=selected_per_series.get(suffix,0)+1
+        if len(selected)>=18:
             break
     gap_candidates=selected
     gap_audit_stats["candidates"]=len(gap_candidates)
@@ -501,11 +501,18 @@ def main():
         status=row.get("status","pending")
         if row.get("exported_to_sheets"):
             continue
-        if status in {"excluded_old","already_seen"}:
-            continue
         title=row.get("title","")
         agency=row.get("agency","")
         number=row.get("doc_number","")
+        verified_date=row.get("verified_date","")
+        # Undated items stay in the verification queue; they are not "new".
+        if not verified_date:
+            continue
+        if status in {"excluded_old","already_seen"}:
+            continue
+        if is_too_old(title,number,MAX_AGE_DAYS,verified_date):
+            update_review_document(review_url,{"status":"excluded_old","verification_status":"excluded_old"})
+            continue
         doc_type,_=extract_doc_info(title)
         if not doc_type:
             if "dự thảo" in title.casefold():
@@ -518,10 +525,9 @@ def main():
         # during this particular run.
         if output_index.contains(identity,review_url):
             continue
-        keep,priority=classify_and_score(title,agency,doc_type,number,"",row.get("verified_date") or None)
+        keep,priority=classify_and_score(title,agency,doc_type,number,"",verified_date)
         if not keep:
             continue
-        verified_date=row.get("verified_date","")
         new_docs.append({"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
                          "doc_number":number,"link":review_url,"fingerprint":make_fingerprint(number,title),
                          "category":classify_document(title,agency,doc_type,number,review_url),
@@ -551,6 +557,12 @@ def main():
             agency=item.get("agency") or issuer_from_document_number(number) or name
             recognized+=1; totals["recognized"]+=1
             category=classify_document(title,agency,doc_type,number,link)
+            # Reject clearly historical instruments before the undated branch.
+            # Their own identifier year is reliable for years before the current
+            # year, even when the listing page omits a publication/issue date.
+            if is_too_old(title,number,MAX_AGE_DAYS,pub):
+                totals["old"]+=1
+                continue
             if not has_document_date(title,pub):
                 # Keep undated documents for review, but deduplicate by identity
                 # across all sources in this run and across prior review-queue URLs.
@@ -579,9 +591,6 @@ def main():
                         totals["kept"]+=1
                         existing_review_urls.add(link)
                 continue
-            # Có ngày thì mới áp dụng bộ lọc 60 ngày; ưu tiên ngày ban hành.
-            if is_too_old(title,number,MAX_AGE_DAYS,pub):
-                totals["old"]+=1; continue
             keep,priority=classify_and_score(title,agency,doc_type,number,group,pub)
             if not keep: continue
             totals["kept"]+=1
