@@ -1,0 +1,41 @@
+# Kiến trúc phân công chuyên trách – Trạm Tin Tức
+
+## Nguyên tắc
+
+Mỗi bộ phận có một nhiệm vụ chính, một đầu ra có cấu trúc và một giới hạn quyền hạn. Bộ điều phối chỉ chuyển giao dữ liệu, không tự ý thay thế quyết định chuyên môn của từng bộ phận.
+
+## Sơ đồ trách nhiệm
+
+| Bộ phận | Thành phần hiện có | Chịu trách nhiệm | Không được tự làm |
+|---|---|---|---|
+| 1. Đăng ký nguồn | `source_registry.py`, CSV | Danh sách URL, nhóm nguồn, trạng thái bật/tắt | Tự thu thập hoặc xóa nguồn |
+| 2. Thu thập | `collectors.py`, `browser_collector.py` | HTTP, RSS, Chromium, trích xuất mục thô | Kết luận ngày hợp lệ, ghi Sheets |
+| 3. Xác minh ngày | `collectors.py`, `normalizer.py`, hàng chờ review | Ngày ban hành, ngày đăng, bằng chứng, hồ sơ chưa rõ ngày | Dùng thời điểm quét thay ngày ban hành |
+| 4. Phân loại | `normalizer.py` | Loại văn bản, nhóm văn bản, mức ưu tiên | Thay đổi nguồn hoặc ghi Sheets |
+| 5. Định danh và chống trùng | `normalizer.py`, `persistent_memory.py` | URL chuẩn hóa, số hiệu + cơ quan + địa phương | Xóa hồ sơ còn mơ hồ |
+| 6. Đồng bộ | `sheets.py`, Apps Script | Gửi theo lô, retry, xác nhận đã nhận | Sửa nội dung pháp lý |
+| 7. Kiểm định chất lượng | `run_health.py`, stage ledger | Đối chiếu đầu vào/đầu ra, phát hiện khâu lỗi | Đánh dấu đủ dữ liệu khi chưa có bằng chứng |
+| 8. Điều phối | `quet_vb.py`, GitHub Actions | Gọi đúng bộ phận, giới hạn thời gian và số luồng | Nuốt lỗi của bộ phận hoặc tự biến dữ liệu không rõ thành dữ liệu hợp lệ |
+
+## Quy tắc bàn giao
+
+1. Bộ thu thập bàn giao mục thô kèm URL nguồn, thời điểm truy cập, phương thức truy cập và lỗi nếu có.
+2. Bộ xác minh ngày bàn giao ngày cùng căn cứ: ngày ban hành, ngày đăng nguồn hoặc chưa rõ.
+3. Bộ phân loại chỉ nhận hồ sơ có thông tin đủ để phân loại; trường hợp thiếu thông tin được gắn trạng thái cần xem xét.
+4. Bộ chống trùng phải giữ hồ sơ nếu chưa đủ căn cứ kết luận trùng.
+5. Bộ đồng bộ chỉ gửi hồ sơ đã qua các cổng chất lượng; mỗi lô phải có phản hồi xác nhận.
+6. Bộ kiểm định đối chiếu số mục qua từng khâu và phân biệt: truy cập được, có mục, nhận diện được văn bản, đủ điều kiện 60 ngày, mới, trùng, chờ xác minh, đồng bộ thành công.
+
+## Giám sát
+
+`scanner.pipeline_roles.StageLedger` ghi nhận số liệu bàn giao của từng bộ phận vào `scan_history.json`. Đây là nhật ký kiểm toán của một lượt quét, không thay thế dữ liệu văn bản hay bộ nhớ chống trùng.
+
+## Lộ trình tách module
+
+- Đợt 1: xác lập ranh giới trách nhiệm, ghi nhật ký từng khâu và kiểm thử hợp đồng bàn giao.
+- Đợt 2: tách logic xác minh ngày và phân loại khỏi bộ điều phối.
+- Đợt 3: tách quy trình deduplication thành dịch vụ chuyên trách, bổ sung kiểm thử xung đột định danh địa phương.
+- Đợt 4: tách kiểm tra độ đầy đủ theo từng nguồn và cảnh báo khi nguồn có văn bản mới nhưng bộ thu thập không lấy được.
+- Đợt 5: tích hợp các phương thức HTTP, Chromium và Google Fetch dưới một bộ quản lý truy cập nguồn; không để từng module tự retry không kiểm soát.
+
+Không thay đổi cấu trúc Google Sheets trong các đợt này nếu chưa có kiểm tra tương thích.
