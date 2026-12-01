@@ -940,6 +940,18 @@ def main():
                 "retrieval_method":result.get("retrieval_method","unknown"),
                 "error":str(result.get("error",""))[:240],
             })
+    owner_stats={}
+    access_review=[]
+    for source,result in results_by_index.values():
+        owner=source.get("owner_group") or source_route(source)
+        row=owner_stats.setdefault(owner,{"sources":0,"items":0,"failed":0,"empty":0,"headers_verified":0})
+        row["sources"]+=1
+        row["items"]+=len(result.get("items",[]))
+        row["failed"]+=int(str(result.get("status","")).startswith("Lỗi"))
+        row["empty"]+=int(not result.get("items") and not str(result.get("status","")).startswith("Lỗi"))
+        row["headers_verified"]+=int(result.get("header_verified_count",0))
+        access_review.extend({**entry,"source":source.get("name","")} for entry in result.get("access_review",[]))
+    print("[ADMIN-HEALTH] "+json.dumps(owner_stats,ensure_ascii=False))
     summary={"started_at":started_at,"finished_at":utc_now(),"scan_profile":profile,
              "trigger":os.getenv("SCAN_TRIGGER",os.getenv("GITHUB_EVENT_NAME","manual")),
              "run_id":os.getenv("GITHUB_RUN_ID",""),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT",""),
@@ -949,6 +961,7 @@ def main():
              "retrieval_tasks":source_counts["retrieval_tasks"],
              "successful_sources":source_audit["counts"]["accessible_with_items"]+source_audit["counts"]["accessible_no_items"],
              "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
+             "administrative_source_audit":owner_stats,"access_review":access_review[:100],
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
@@ -997,6 +1010,10 @@ def main():
             f"- Dẫn chiếu có nhiều văn bản trùng số hiệu: **{relation_ambiguous}**",
             f"- Thời gian: **{duration} giây**","",
             "| Nguồn | Mục thu thập | Văn bản nhận diện | Trạng thái |","|---|---:|---:|---|"]
+    if access_review:
+        report.extend(["","### Tệp cần xác minh truy cập (không đồng nghĩa bị chặn)"])
+        for entry in access_review[:30]:
+            report.append(f"- {entry.get('title','')} | {entry.get('status','')} | {entry.get('error','')} | {entry.get('url','')}")
     if failed_source_details:
         report.extend(["","### Chi tiết nguồn lỗi"])
         for failure in failed_source_details:
