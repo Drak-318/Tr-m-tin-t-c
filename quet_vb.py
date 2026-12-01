@@ -719,7 +719,8 @@ def main():
                  "fingerprint":make_fingerprint(number,title),"category":category,
                  "identity":identity,"published_date":pub or "",
                  "document_date":resolved_date.strftime("%Y-%m-%d") if resolved_date else "",
-                 "date_basis":date_basis,"source_published_date":item.get("source_published_date","")}
+                 "date_basis":date_basis,"source_published_date":item.get("source_published_date",""),
+                 "attachment_status":item.get("attachment_status","")}
             new_docs.append(doc); accepted_for_memory.append({**doc,"identity":identity})
             record_document_trace(doc,"deduplication","ready_for_delivery",
                                   "Vượt qua xác minh ngày, phân loại và chống trùng.")
