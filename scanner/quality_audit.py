@@ -2,6 +2,14 @@
 from __future__ import annotations
 
 
+def primary_source_failed(result):
+    """Use the collector's access outcome rather than optional file/feed errors."""
+    outcome=result.get("primary_access_ok")
+    if outcome is not None:
+        return not bool(outcome)
+    return bool(result.get("error"))
+
+
 def audit_source_outcomes(source_results, deferred_sources=None):
     """Separate unreachable sources from reachable sources returning no items.
 
@@ -18,8 +26,8 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         primary_access_ok = result.get("primary_access_ok")
         # A successful fallback feed does not mean the registered primary
         # source was reachable. Keep that outage visible in the source audit.
-        primary_failed = primary_access_ok is False
-        status = "failed" if error or primary_failed else ("accessible_with_items" if items else "accessible_no_items")
+        primary_failed = primary_source_failed(result)
+        status = "failed" if primary_failed else ("accessible_with_items" if items else "accessible_no_items")
         if primary_failed and not error:
             error = "Nguồn chính không truy cập được; dữ liệu (nếu có) đến từ nguồn dự phòng."
         rows.append({
@@ -29,6 +37,9 @@ def audit_source_outcomes(source_results, deferred_sources=None):
             "http_status": result.get("http_status"),
             "item_count": len(items),
             "fallback_used": fallback,
+            "coverage_warning": bool(error or result.get("attachment_missing_count") or result.get("pdf_missing_count") or not items),
+            "attachment_pending": int(result.get("attachment_missing_count",0) or 0),
+            "pdf_pending": int(result.get("pdf_missing_count",0) or 0),
             "primary_access_ok": primary_access_ok,
             "retrieval_method": str(result.get("retrieval_method") or "unknown"),
             "error": error[:300],
@@ -57,6 +68,8 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         "deferred_retry": sum(row["status"] == "deferred_retry" for row in rows),
         "fallback_used": sum(row["fallback_used"] for row in rows),
         "items_collected": sum(row["item_count"] for row in rows),
+        "coverage_warnings": sum(bool(row.get("coverage_warning")) for row in rows),
+        "attachments_pending": sum(int(row.get("attachment_pending",0))+int(row.get("pdf_pending",0)) for row in rows),
     }
     counts["accounted_sources"] = (
         counts["failed"] + counts["accessible_with_items"] +
