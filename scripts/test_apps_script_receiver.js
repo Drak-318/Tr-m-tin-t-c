@@ -134,3 +134,20 @@ if (updatedReviewRows !== 1 || !reviewWrites[0].includes("ngày ban hành: 16/11
   throw new Error("Resolved date-review records must be marked in the existing review-sheet reason column");
 }
 console.log("[APPS SCRIPT TEST] Receiver, deduplication, legacy-memory backfill and review-sheet status updates passed.");
+
+
+// Archive safety: no deletion without a committed snapshot and exact readback.
+let archiveDeletes=0;
+const archiveRows=[["01/10/2026 08:00:00","Thông tư","Bộ Y tế","Thông tư 12","12/2026/TT-BYT","https://example.gov.vn/12","fp12","Văn bản quy phạm pháp luật"]];
+const archiveGroup={start:2,count:1,rows:archiveRows};
+context.previewResultArchive_=()=>({status:"archive_preview",groups:[archiveGroup]});
+const unsafeArchiveSheet={getSheetByName:()=>({deleteRows:()=>archiveDeletes++})};
+for(const payload of [
+  {groups:[archiveGroup],commit_sha:"invalid"},
+  {groups:[{...archiveGroup,start:3}],commit_sha:"a".repeat(40),confirm:"ARCHIVE_COMMITTED"}
+]){
+  let rejected=false;
+  try { context.applyResultArchive_(unsafeArchiveSheet,payload); } catch(error) { rejected=true; }
+  if(!rejected || archiveDeletes) throw new Error("Archive must fail closed before changing data");
+}
+console.log("[APPS SCRIPT TEST] Archive rejects uncommitted or changed previews.");
