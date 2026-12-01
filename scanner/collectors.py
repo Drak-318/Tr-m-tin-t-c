@@ -84,6 +84,29 @@ def _date_from_container(container,soup):
             if parsed: return parsed.strftime("%Y-%m-%d")
     return None
 
+def catalog_document_number(title, link, config):
+    """Trust only a direct legal-document URL with its own leading identifier."""
+    kind=config.get("public_document_catalog")
+    path=urlsplit(link).path
+    host=(urlsplit(link).hostname or "").lower()
+    if kind=="luatvietnam":
+        valid=allowed_host(link,["luatvietnam.vn"]) and bool(re.search(r"-d1\.html$",path,re.I))
+    elif kind=="tvpl":
+        valid=allowed_host(link,["thuvienphapluat.vn"]) and bool(re.match(r"^/van-ban/[^/]+/[^/]+\.aspx$",path,re.I))
+    else:
+        return ""
+    if not valid:
+        return ""
+    from .normalizer import is_draft_title
+    if is_draft_title(title):
+        return ""
+    title_type, number=extract_doc_info(title)
+    number=normalize_document_number(number)
+    if not title_type or not number or not re.match(r"^\s*"+re.escape(title_type)+r"\s+(?:số\s*)?"+re.escape(number)+r"(?![\w/-])",title,re.I):
+        return ""
+    return number
+
+
 def parse_html_items(html,page_url,config):
     if config.get("parser")=="dien_bien":
         from .dien_bien import parse_dien_bien_table
@@ -111,6 +134,7 @@ def parse_html_items(html,page_url,config):
                 number=normalize_document_number(number_node.get_text(" ",strip=True))
                 if number:
                     item["doc_number"]=number
+                    item["structured_number_evidence"]=True
                     # Determine the instrument code before the issuing-agency
                     # suffix (e.g. 1488/KH-SYT vs 9901/SYT-TCCB).
                     parts=number.upper().split("/")
@@ -145,6 +169,7 @@ def parse_html_items(html,page_url,config):
                 if issue_date:
                     # Preserve issuance date separately from source publication metadata.
                     item["issue_date"]=issue_date
+                    item["structured_issue_date_evidence"]=True
                     item["published_date"]=None
             if config.get("require_document_attachment") and item.get("doc_number"):
                 domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [urlsplit(page_url).hostname]
@@ -163,6 +188,36 @@ def parse_html_items(html,page_url,config):
             context_text=clean_title(container.get_text(" ",strip=True)) if getattr(container,"get_text",None) else title
             item={"title":title,"link":canonicalize_url(urljoin(page_url,href)),
                   "published_date":_date_from_container(container,soup)}
+            if config.get("public_document_catalog"):
+                own=catalog_document_number(title,item["link"],config)
+                if not own:
+                    continue
+                item["doc_number"]=own
+                item["doc_type"]=document_type_from_number(own) or extract_doc_info(title)[0]
+                item["catalog_number_evidence"]=True
+                # Only labelled issue dates, never update/effective dates.
+                from .normalizer import parse_date
+                issued=None
+                # Walk only the nearby card, never a list containing another document.
+                for parent in [anchor, *list(anchor.parents)[:5]]:
+                    if parent.name in {"body","html","[document]"}:
+                        break
+                    text=clean_title(parent.get_text(" ",strip=True))
+                    if len(text)>2500:
+                        break
+                    distinct={canonicalize_url(urljoin(page_url,a.get("href",""))) for a in parent.find_all("a",href=True) if catalog_document_number(clean_title(a.get_text(" ",strip=True)),canonicalize_url(urljoin(page_url,a.get("href",""))),config)}
+                    if distinct - {item["link"]}:
+                        break
+                    matches=re.findall(r"(?:ngày\s*ban\s*hành|ban\s*hành)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",text,re.I)
+                    if len(set(matches))==1:
+                        issued=parse_date(matches[0])
+                        if issued:
+                            break
+                if issued:
+                    item["issue_date"]=issued.strftime("%Y-%m-%d")
+                item["published_date"]=None
+                results.append(item)
+                continue
             if context_text and len(context_text)<=700:
                 context_type,context_number=extract_doc_info(context_text)
                 if context_type and context_number and context_number!="Đang cập nhật":
@@ -379,6 +434,8 @@ def enrich_items_from_detail(session, items, base_url, config):
         needs_type=not item.get("doc_type")
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
         needs_attachment=requires_attachment
+        if (config.get("discover_structured_document_first") and item.get("structured_number_evidence") and item.get("structured_issue_date_evidence")) or (item.get("catalog_number_evidence") and item.get("issue_date")):
+            continue
         if requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
@@ -899,6 +956,26 @@ def scan_source(source,config):
             for item in items:
                 candidates=item.get("attachment_candidates") or []
                 own=normalize_document_number(item.get("doc_number") or extract_doc_info(item.get("title",""))[1])
+                # A dedicated legal catalog row with its own number and issue
+                # date is evidence of discovery, even without a downloaded file.
+                # Only explicitly configured catalog sources may use this path.
+                page=item.get("source_url") or item.get("link","")
+                structured = (config.get("discover_structured_document_first") and item.get("structured_number_evidence") and item.get("structured_issue_date_evidence"))
+                catalog = bool(item.get("catalog_number_evidence") and catalog_document_number(item.get("title",""),page,config))
+                if (structured or catalog) and own and allowed_host(page, config.get("allowed_final_domains") or attachment_domains) and not urlsplit(page).path.lower().endswith(FILE_SUFFIXES):
+                    from .normalizer import parse_date
+                    if (catalog or parse_date(item.get("issue_date"))) and (document_type_from_number(own) or item.get("doc_type")):
+                        item["doc_number"]=canonical_number(own)
+                        item["doc_type"]=document_type_from_number(own) or item.get("doc_type")
+                        item["attachment_status"]="Chưa xác minh tệp; hậu kiểm thủ công"
+                        item.pop("pdf_url",None)
+                        item.pop("attachment_url",None)
+                        item["link"]=page
+                        attachment_missing_count+=1
+                        eligible.append(item)
+                        if len(access_review)<15:
+                            access_review.append({"title":item.get("title","")[:180],"url":page,"status":"attachment_unverified","error":"ATTACHMENT_DEFERRED_DISCOVERY_FIRST"})
+                        continue
                 for candidate in candidates[:5]:
                     if own and candidate.get("number") and candidate["number"]!=own:
                         continue
