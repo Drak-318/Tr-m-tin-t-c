@@ -1,0 +1,52 @@
+name: Tram Tin Tuc - Archive Results
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep_days:
+        description: "So ngay giu hien thi (toi thieu 30)"
+        required: true
+        default: "30"
+        type: string
+      apply:
+        description: "Luu ban sao len GitHub va don cac dong da xac minh"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: tram-tin-tuc-scan
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Validate archive safety tests
+        run: |
+          python -m unittest discover -s tests -p 'test_retention.py' -v
+          cp apps_script/Code.gs /tmp/Code.js
+          node --check /tmp/Code.js
+          node scripts/test_apps_script_receiver.js
+      - name: Preview or commit and archive
+        env:
+          SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
+          SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
+          KEEP_DAYS: ${{ inputs.keep_days }}
+          APPLY_ARCHIVE: ${{ inputs.apply }}
+        run: |
+          args=(--keep-days "$KEEP_DAYS")
+          if [[ "$APPLY_ARCHIVE" == "true" ]]; then args+=(--apply); fi
+          python -m scripts.archive_results "${args[@]}"
