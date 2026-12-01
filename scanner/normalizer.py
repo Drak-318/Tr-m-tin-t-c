@@ -154,7 +154,10 @@ def normalize_document_number(value):
     value=re.sub(r"\s*([/-])\s*", r"\1", value)
     pattern=r"^([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*)(?=$|[\s,;:.()])"
     match=re.match(pattern,value,re.I)
-    return match.group(1).upper() if match else ""
+    number=match.group(1).upper() if match else ""
+    number=re.sub(r"(?<=/)ND-CP$", "NĐ-CP",number)
+    number=re.sub(r"(?<=/)QD-", "QĐ-",number)
+    return re.sub(r"(?<=/)NQ-HDND$", "NQ-HĐND",number)
 
 
 def is_draft_title(title):
