@@ -819,7 +819,8 @@ def scan_source(source,config):
     # URL unchanged and let source_config.json select the actual listing page.
     base_url=str(config.get("listing_url") or source["url"]).strip()
     budget=float(config.get("optional_work_budget_seconds",0) or 0)
-    if budget>0:
+    # Strict file-only sources still need their mandatory validation.
+    if budget>0 and (config.get("public_document_catalog") or config.get("discover_structured_document_first") or not (config.get("require_document_attachment") or config.get("require_pdf_attachment"))):
         config["_optional_deadline"]=started+budget
     config["_source_name"]=source.get("name","")
     config["_source_group"]=source.get("group","Văn Bản TW")
@@ -1113,7 +1114,7 @@ def scan_source(source,config):
                     "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,
                     "browser_status":browser_status,"discovered_candidates":discovered_candidates}
         # A supplemental feed failure must not relabel a successfully accessed primary page.
-        if errors and primary_access_ok and not primary_errors and not browser_attempted and all(e.startswith("Fallback ") for e in errors):
+        if errors and primary_access_ok and not primary_errors and not browser_attempted and all(e.startswith(("Fallback ","OPTIONAL_BUDGET:")) for e in errors):
             return {"items":[],"status":"Đã truy cập, chưa tìm thấy mục","http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":True,"primary_error":"","retrieval_method":retrieval_method,
