@@ -108,7 +108,8 @@ def record_documents(state,docs):
             "first_seen":now,"link":url,
         })
         state["documents"][identity]["last_seen"]=now
-        for field in ("document_date","date_basis","source_url"):
+        # Preserve full delivered-document metadata for later recovery and archival.
+        for field in ("document_date","date_basis","source_url","doc_type","fingerprint","priority","published_date","source_published_date","attachment_status","date_evidence"):
             if doc.get(field): state["documents"][identity][field]=doc[field]
         state["urls"][url]=identity
         if doc.get("source_url"):
