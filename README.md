@@ -98,7 +98,7 @@ RSS/Atom và nguồn tổng hợp chỉ là phương án bổ sung. Ngày đăng
 
 ## 7. Đồng bộ Google Sheets
 
-Apps Script hiện ở phiên bản **15.0** và chỉ nhận hành động `save_results`.
+Apps Script hiện ở phiên bản **15.3** và chỉ nhận hành động `save_results`.
 
 - GitHub gửi văn bản và trạng thái nguồn theo từng lô.
 - API yêu cầu `SHEETS_API_TOKEN` hợp lệ; thiếu token hoặc sai token thì từ chối ghi.
@@ -127,7 +127,7 @@ Sau khi GitHub hoàn thiện kiểm thử:
 3. Chọn **Deploy → Manage deployments → Edit → New version → Deploy**.
 4. Giữ URL Web App hiện tại nếu cập nhật đúng deployment; bảo đảm GitHub Secret `SHEETS_WEB_APP_URL` trỏ đến URL đó.
 5. Trong **Project Settings → Script Properties**, giữ `SHEETS_API_TOKEN` đúng với GitHub Secret.
-6. Mở URL Web App bằng trình duyệt; phản hồi GET phải có `"version":"15.0"`.
+6. Mở URL Web App bằng trình duyệt; phản hồi GET phải có `"version":"15.3"`.
 
 Không cần tạo `GITHUB_PAT`, không cần cài trigger thanh tra và không cần chạy hàm cài lịch trong Apps Script. Khi GitHub gửi lần đồng bộ đầu tiên sau triển khai, mã mới sẽ thử xóa các trigger thanh tra cũ. Nếu quyền Apps Script không cho phép xóa tự động, trigger cũ chỉ còn gọi hàm tương thích không có chức năng gửi lệnh GitHub.
 
