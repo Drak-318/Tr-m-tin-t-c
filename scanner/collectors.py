@@ -899,6 +899,20 @@ def scan_source(source,config):
             for item in items:
                 candidates=item.get("attachment_candidates") or []
                 own=normalize_document_number(item.get("doc_number") or extract_doc_info(item.get("title",""))[1])
+                # A dedicated legal catalog row with its own number and issue
+                # date is evidence of discovery, even without a downloaded file.
+                # Only explicitly configured catalog sources may use this path.
+                page=item.get("source_url") or item.get("link","")
+                if config.get("discover_structured_document_first") and item.get("doc_number") and item.get("issue_date") and own and allowed_host(page, config.get("allowed_final_domains") or attachment_domains) and urlsplit(page).path.lower().endswith(FILE_SUFFIXES)==False:
+                    from .normalizer import parse_date
+                    if parse_date(item["issue_date"]) and document_type_from_number(own):
+                        item["doc_number"]=canonical_number(own)
+                        item["doc_type"]=document_type_from_number(own)
+                        item["attachment_status"]="Chưa xác minh tệp; thông tin từ danh mục văn bản"
+                        eligible.append(item)
+                        if len(access_review)<15:
+                            access_review.append({"title":item.get("title","")[:180],"url":page,"status":"attachment_unverified","error":"ATTACHMENT_DEFERRED_DISCOVERY_FIRST"})
+                        continue
                 for candidate in candidates[:5]:
                     if own and candidate.get("number") and candidate["number"]!=own:
                         continue
