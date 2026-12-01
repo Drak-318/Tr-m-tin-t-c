@@ -380,7 +380,9 @@ def enrich_items_from_detail(session, items, base_url, config):
         if requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
-        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not config.get("collect_linked_references"):
+        # A known number/type does not establish the actual issuance date.
+        needs_issue_date = not item.get("issue_date")
+        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not needs_issue_date and not config.get("collect_linked_references"):
             continue
         checked+=1
         try:
