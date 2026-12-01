@@ -177,7 +177,7 @@ def fetch_document_header(session,url,kind,domains,config):
             if not allowed_host(url,domains): return {}
             # Revalidate before reuse; a cache hit without HTTP validators
             # never substitutes for reading the latest response.
-            key=kind+":"+url
+            key=kind+":"+hashlib.sha256(url.encode("utf-8")).hexdigest()
             with _CACHE_LOCK:
                 _load_header_cache()
                 previous=dict(_VALIDATOR_CACHE.get(key,{}))
