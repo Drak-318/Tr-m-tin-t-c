@@ -176,7 +176,26 @@ assert.equal(
   "A skipped priority job must not reset the priority cadence"
 );
 
+async function testActiveRunBetweenJobsBlocksDispatch() {
+  const originalDateNow=Date.now;
+  Date.now=()=>Date.parse("2026-12-01T03:00:00Z");
+  try {
+    const dispatches=[];
+    const github={rest:{actions:{
+      listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="auto_scan.yml"?[
+        {id:101,status:"in_progress",run_number:101,created_at:"2026-12-01T02:50:00Z"}]:[]}}),
+      listJobsForWorkflowRun:async ()=>({data:{jobs:[{name:"priority-scan",status:"completed",conclusion:"success",completed_at:"2026-12-01T02:55:00Z"}]}}),
+      createWorkflowDispatch:async args=>dispatches.push(args),
+      cancelWorkflowRun:async ()=>{throw Error("must not cancel between jobs");}
+    }}};
+    const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
+    await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
+    assert.equal(dispatches.length,0);
+  } finally {Date.now=originalDateNow;}
+}
+
 async function runSchedulerTests() {
+  await testActiveRunBetweenJobsBlocksDispatch();
   await testExternalScanWorkflowsBlockDuplicateDispatch();
   await testSkippedJobsDoNotResetGlobalCooldown();
   await testQueuedWorkflowWithoutJobsBlocksDispatch();

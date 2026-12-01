@@ -24,6 +24,16 @@ class WorkflowSafetyTests(unittest.TestCase):
         # or an explicit full/full_only dispatch, never every five minutes.
         self.assertIn("github.event.schedule == '7,37 0-16,23 * * *'", auto_scan)
 
+    def test_full_only_does_not_revisit_priority_and_failure_does_not_block_remaining(self):
+        workflow=self.read(".github/workflows/auto_scan.yml")
+        remaining,priority=workflow.split("  priority-scan:",1)
+        condition=next(line for line in remaining.splitlines() if line.strip().startswith("if:"))
+        self.assertIn("!cancelled()",condition)
+        self.assertIn("inputs.profile == 'full_only'",condition)
+        self.assertNotIn("needs.priority-scan.result == 'success'",condition)
+        priority_condition=next(line for line in priority.splitlines() if line.strip().startswith("if:"))
+        self.assertNotIn("full_only",priority_condition)
+
     def test_primary_and_backup_share_the_same_scanner_lock(self):
         auto_scan = self.read(".github/workflows/auto_scan.yml")
         backup = self.read(".github/workflows/priority_backup.yml")
