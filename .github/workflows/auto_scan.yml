@@ -1,13 +1,18 @@
 name: Tram Tin Tuc - Auto Scanner
 
-# Primary scan workflow. The watchdog owns the 5-minute priority cadence;
-# this workflow keeps only the 30-minute full-scan safety schedule.
+# Primary scan workflow. A direct five-minute priority cron is a safety net
+# when watchdog workflow_run chaining does not fire (e.g. GITHUB_TOKEN-triggered
+# workflow_dispatch). The watchdog still handles catch-up and stale-run recovery.
+# The 30-minute full cron remains independent. Shared scanner concurrency
+# prevents parallel writes, but GitHub scheduled starts may still be delayed.
 
 on:
-  # Full cycle twice per hour during the Vietnam operating window.
-  # Priority scans are dispatched by watchdog.yml after the prior scan completes,
-  # avoiding duplicate 5-minute cron runs and preventing queued scan pile-ups.
+  # UTC 23:00-16:59 maps to 06:00-23:59 Vietnam time.
+  # Direct priority safety net, even when workflow_run or watchdog cron is missed.
+  # Do not execute the non-priority job on this schedule.
   schedule:
+    - cron: "*/5 0-16,23 * * *"
+    # Full scan twice each hour; its non-priority job is gated below.
     - cron: "7,37 0-16,23 * * *"
   workflow_dispatch:
     inputs:
