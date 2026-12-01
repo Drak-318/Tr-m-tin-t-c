@@ -36,6 +36,9 @@ def audit_source_outcomes(source_results, deferred_sources=None):
             "status": status,
             "http_status": result.get("http_status"),
             "item_count": len(items),
+            "duration_seconds": max(0, float(result.get("duration") or 0)),
+            "primary_item_count": result.get("primary_item_count"),
+            "browser_status": str(result.get("browser_status") or "not_reported"),
             "fallback_used": fallback,
             "coverage_warning": bool(error or result.get("attachment_missing_count") or result.get("pdf_missing_count") or not items),
             "attachment_pending": int(result.get("attachment_missing_count",0) or 0),
@@ -77,3 +80,34 @@ def audit_source_outcomes(source_results, deferred_sources=None):
     )
     counts["reconciled"] = counts["accounted_sources"] == counts["total"]
     return {"counts": counts, "sources": rows}
+
+
+def summarize_source_quality(history, current_audit, window=10):
+    """Measure observed source reliability, not completeness or true freshness."""
+    observations={}
+    audits=[row.get("source_outcome_audit",{}) for row in (history or [])[-max(0,window-1):]] if window>1 else []
+    audits.append(current_audit or {})
+    for audit in audits:
+        for row in audit.get("sources",[]):
+            url=row.get("url")
+            if not url or row.get("status")=="deferred_retry":
+                continue
+            metric=observations.setdefault(url,{"name":row.get("name",""),"attempts":0,"reachable":0,"with_items":0,"empty":0,"warnings":0,"fallback":0,"duration_total":0.0,"methods":{},"consecutive_empty":0})
+            metric["attempts"]+=1
+            metric["reachable"]+=int(row.get("status")!="failed")
+            metric["with_items"]+=int(bool(row.get("item_count")))
+            metric["empty"]+=int(row.get("status")=="accessible_no_items")
+            metric["consecutive_empty"]=metric["consecutive_empty"]+1 if row.get("status")=="accessible_no_items" else 0
+            metric["warnings"]+=int(bool(row.get("coverage_warning")))
+            metric["fallback"]+=int(bool(row.get("fallback_used")))
+            metric["duration_total"]+=float(row.get("duration_seconds") or 0)
+            if row.get("item_count") and row.get("status")!="failed":
+                method=row.get("retrieval_method","unknown")
+                metric["methods"][method]=metric["methods"].get(method,0)+1
+    for metric in observations.values():
+        attempts=metric["attempts"]
+        metric["reachability_percent"]=round(100*metric["reachable"]/attempts,1)
+        metric["yield_percent"]=round(100*metric["with_items"]/attempts,1)
+        metric["mean_duration_seconds"]=round(metric.pop("duration_total")/attempts,2)
+        metric["preferred_observed_method"]=max(metric["methods"],key=metric["methods"].get) if metric["methods"] else None
+    return observations
