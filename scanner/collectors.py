@@ -331,6 +331,26 @@ def verify_pdf_attachment(session, url, allowed_domains, config=None):
         return "", f"PDF_{type(exc).__name__}"
 
 
+def linked_document_references(soup,page_url,domains):
+    """Recognize an explicitly linked legal number, not a random body citation."""
+    from .normalizer import extract_central_references
+    found=[]
+    for a in soup.find_all("a",href=True):
+        label=clean_title(a.get_text(" ",strip=True))
+        target=canonicalize_url(urljoin(page_url,a["href"]))
+        if not allowed_host(target,domains) or target==page_url: continue
+        refs=extract_central_references(label,limit=3)
+        if not refs and re.search(r"(?:xem thêm|xem chi tiết|tại đây|tải về|toàn văn)",label,re.I):
+            parent=a.find_parent(["p","li"])
+            if parent: refs=extract_central_references(parent.get_text(" ",strip=True),limit=3)
+        if len(refs)==1:
+            number=canonical_number(refs[0])
+            if number and (number,target) not in [(x["doc_number"],x["link"]) for x in found]:
+                found.append({"doc_number":number,"link":target,"title":label})
+        if len(found)>=5: break
+    return found
+
+
 def enrich_items_from_detail(session, items, base_url, config):
     """Enrich candidate records from their own detail page and find PDF files."""
     requires_attachment=bool(config.get("require_document_attachment"))
@@ -442,6 +462,9 @@ def enrich_items_from_detail(session, items, base_url, config):
                     content_soup=node
                     break
             body=clean_title(content_soup.get_text(" ",strip=True))
+            if config.get("collect_linked_references"):
+                item["linked_references"]=linked_document_references(content_soup,final_url,
+                    config.get("linked_reference_domains",["chinhphu.vn","cdnchinhphu.vn","vbpl.vn","luatvietnam.vn","thuvienphapluat.vn","moh.gov.vn","moet.gov.vn"]))
             evidence=extract_detail_date(response.text)
             if evidence.get("basis")=="issue_date_detail" and evidence.get("date"):
                 item["issue_date"]=evidence["date"]
