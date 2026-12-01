@@ -20,8 +20,10 @@ def allowed_host(url, domains):
 def attachment_candidates(container, page_url, domains, own_number=""):
     own=normalize_document_number(own_number)
     result={}
-    for node in container.find_all(["a","iframe","embed","object","img"]):
-        raw=node.get("href") or node.get("src") or node.get("data") or ""
+    for node in container.find_all(["a","iframe","embed","object","img","button"]):
+        # Public markup sometimes exposes a download URL in a data attribute.
+        # Never execute inline JavaScript or construct a protected endpoint.
+        raw=next((str(node.get(key) or "").strip() for key in ("href","src","data","data-download-url","data-file-url","data-href","data-url","data-src") if str(node.get(key) or "").strip() and not str(node.get(key) or "").strip().lower().startswith(("#","javascript:","mailto:"))), "")
         if not raw: continue
         url=canonicalize_url(urljoin(page_url,raw))
         if not allowed_host(url,domains): continue
@@ -30,7 +32,7 @@ def attachment_candidates(container, page_url, domains, own_number=""):
         hint=unquote(urlsplit(url).query).lower()
         mime=str(node.get("type") or "").lower()
         name=str(node.get("download") or "").lower()
-        suffix=next((s for s in FILE_SUFFIXES if path.endswith(s) or name.endswith(s) or re.search(re.escape(s)+r"(?:&|$)",hint)),"")
+        suffix=next((s for s in FILE_SUFFIXES if path.endswith(s) or name.endswith(s) or re.search(re.escape(s)+r"(?:[&#;]|$)",hint)),"")
         scan=bool(SCAN_LABEL.search(label))
         if (node.name=="img" or suffix in IMAGE_SUFFIXES or mime.startswith("image/")) and not scan: continue
         if not (suffix or "application/pdf" in mime or "msword" in mime or "wordprocessingml" in mime or DOWNLOAD_LABEL.search(label) or scan): continue

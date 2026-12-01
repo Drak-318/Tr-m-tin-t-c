@@ -43,7 +43,16 @@ def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]
                     raise RuntimeError(f"Website từ chối truy cập qua Chromium (HTTP {status})")
                 if status >= 400:
                     raise RuntimeError(f"Chromium nhận HTTP {status}")
-                page.wait_for_timeout(min(int(settings.get("browser_settle_ms", 1200)), 4000))
+                # Wait for a configured document selector when available, bounded by the navigation timeout.
+                selector = str(settings.get("browser_ready_selector") or settings.get("item_selector") or "").strip()
+                if selector and not settings.get("browser_year_label"):
+                    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+                    try:
+                        page.locator(selector).first.wait_for(state="attached", timeout=min(timeout_ms, 6000))
+                    except PlaywrightTimeout:
+                        pass  # Preserve rendered HTML for diagnostics and parser handling.
+                else:
+                    page.wait_for_timeout(max(0,min(int(settings.get("browser_settle_ms", 1200)), 4000)))
                 year_text=str(settings.get("browser_year_label") or "").strip()
                 if year_text:
                     # Choose the public year navigation, not a guessed URL.
