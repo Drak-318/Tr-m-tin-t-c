@@ -48,6 +48,53 @@ async function testExternalScanWorkflowsBlockDuplicateDispatch() {
   assert.equal(dispatches.length, 0, "An active recovery scan must block a duplicate auto scan");
 }
 
+async function testSkippedJobsDoNotResetGlobalCooldown() {
+  const now = Date.now();
+  const dispatches = [];
+  const runs = [
+    {id: 9002, run_number: 20, created_at: new Date(now - 6 * 60_000).toISOString()},
+    {id: 9003, run_number: 19, created_at: new Date(now - 20 * 60_000).toISOString()}
+  ];
+  const jobsByRun = {
+    9002: [
+      {name: "priority-scan", status: "completed",
+       completed_at: new Date(now - 6 * 60_000).toISOString(), conclusion: "success"},
+      {name: "scan", status: "completed",
+       completed_at: new Date(now - 4 * 60_000).toISOString(), conclusion: "skipped"}
+    ],
+    9003: [
+      {name: "scan", status: "completed",
+       completed_at: new Date(now - 20 * 60_000).toISOString(), conclusion: "success"}
+    ]
+  };
+  const github = {
+    rest: {
+      actions: {
+        listWorkflowRuns: async ({workflow_id}) => ({
+          data: {workflow_runs: workflow_id === "auto_scan.yml" ? runs : []}
+        }),
+        listJobsForWorkflowRun: async ({run_id}) => ({data: {jobs: jobsByRun[run_id] || []}}),
+        cancelWorkflowRun: async () => { throw new Error("No scan should be cancelled"); },
+        createWorkflowDispatch: async args => { dispatches.push(args); }
+      }
+    }
+  };
+  const summary = {
+    addHeading() { return this; },
+    addTable() { return this; },
+    async write() { return this; }
+  };
+  const core = {summary, info() {}, warning() {}};
+  await scheduler({
+    github,
+    context: {repo: {owner: "test", repo: "repo"}, runId: 1},
+    core
+  });
+  assert.equal(dispatches.length, 1,
+    "A skipped full-scan placeholder must not postpone a due priority scan");
+  assert.equal(dispatches[0].inputs.profile, "priority_only");
+}
+
 const cases = [
   ["2026-11-29T22:59:00Z", false], // 05:59 Vietnam
   ["2026-11-29T23:00:00Z", true],  // 06:00 Vietnam
@@ -89,9 +136,13 @@ assert.equal(
   "A skipped priority job must not reset the priority cadence"
 );
 
-testExternalScanWorkflowsBlockDuplicateDispatch().then(() => {
-  console.log("GitHub scheduler time-window, cadence and cross-workflow lock tests passed.");
-}).catch(error => {
+async function runSchedulerTests() {
+  await testExternalScanWorkflowsBlockDuplicateDispatch();
+  await testSkippedJobsDoNotResetGlobalCooldown();
+  console.log("GitHub scheduler time-window, cadence, cross-workflow lock and skipped-job cooldown tests passed.");
+}
+
+runSchedulerTests().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
