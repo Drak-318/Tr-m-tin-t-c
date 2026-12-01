@@ -72,6 +72,13 @@ module.exports = async function runScheduler({ github, context, core }) {
   const activeJobs = scanJobs.filter(({ job }) =>
     ["queued", "pending", "in_progress"].includes(job.status)
   );
+  // A new workflow_dispatch or scheduled run can be queued before GitHub has
+  // created its jobs. Previously we saw zero active jobs in this window and
+  // dispatched a duplicate run. Guard at workflow level as well.
+  const activeRunsWithoutJobs = runs.filter(run =>
+    ["queued", "requested", "waiting", "pending", "in_progress"].includes(run.status) &&
+    !scanJobs.some(({run: candidate}) => candidate.id === run.id)
+  );
   const stale = activeJobs.find(({ run, job, profile }) => {
     // External recovery/backup workflows have their own hard timeout and are
     // not cancelled by the cadence controller while legitimately in progress.
@@ -98,6 +105,11 @@ module.exports = async function runScheduler({ github, context, core }) {
     action = "CANCEL_STALE";
     reason = `Cancelled stale ${stale.profile} run #${stale.run.run_number}; re-evaluate on next controller tick`;
     core.warning(reason);
+  } else if (activeRunsWithoutJobs.length) {
+    const active = activeRunsWithoutJobs[0];
+    action = "WAIT_ACTIVE";
+    reason = `Workflow ${active.sourceWorkflow} #${active.run_number} is ${active.status} before job creation; no duplicate dispatch`;
+    core.info(reason);
   } else if (activeJobs.length) {
     const active = activeJobs[0];
     action = "WAIT_ACTIVE";
@@ -168,7 +180,8 @@ module.exports = async function runScheduler({ github, context, core }) {
       ["Lượt được gửi", dispatchedProfile || "Không gửi lệnh"],
       ["Tuổi lượt ưu tiên (phút)", Number.isFinite(priorityAge) ? String(Math.round(priorityAge)) : "Chưa có"],
       ["Tuổi lượt toàn bộ (phút)", Number.isFinite(fullAge) ? String(Math.round(fullAge)) : "Chưa có"],
-      ["Job đang hoạt động", String(activeJobs.length)]
+      ["Job đang hoạt động", String(activeJobs.length)],
+      ["Workflow đang chờ tạo job", String(activeRunsWithoutJobs.length)]
     ])
     .write();
   core.info(`Scheduler decision: ${action}. ${reason}`);

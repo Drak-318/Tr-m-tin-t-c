@@ -226,6 +226,44 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(config["_partial_errors"])
         self.assertIn("HTTP 503", config["_partial_errors"][0])
 
+    def test_pdf_signature_requires_actual_file_and_checks_redirect_domain(self):
+        from unittest.mock import Mock
+        from scanner.collectors import verify_pdf_attachment
+        url="https://cdn.example.gov.vn/luat.pdf"
+        def response(status, data=b"", headers=None):
+            r=Mock()
+            r.status_code=status
+            r.headers=headers or {}
+            r.iter_content.return_value=iter([data])
+            return r
+        good=response(206,b"%PDF-1.7\n")
+        fake=response(200,b"<html>Login</html>")
+        redirect=response(302,headers={"Location":"https://untrusted.example/file.pdf"})
+        session=Mock()
+        for r,expected in [(good,url),(fake,""),(redirect,"")]:
+            session.get.reset_mock()
+            session.get.return_value=r
+            actual,error=verify_pdf_attachment(session,url,["example.gov.vn"])
+            self.assertEqual(actual,expected)
+            self.assertEqual(bool(error),not bool(expected))
+            self.assertEqual(session.get.call_count,1)
+            r.close.assert_called_once()
+
+    def test_structured_number_cell_never_exports_dates_or_full_menu(self):
+        html="""<table>
+        <tr><td>428/2026/NĐ-CP 30/11/2026</td><td>30/11/2026</td><td><a href="/doc/1">Trích yếu</a></td></tr>
+        <tr><td>25/11/2026</td><td>25/11/2026</td><td><a href="/doc/2">Trích yếu khác</a></td></tr>
+        <tr><td>Trang chủ Hệ thống văn bản 30/2026/QH16</td><td></td><td><a href="/doc/3">Danh mục</a></td></tr>
+        </table>"""
+        items,_=parse_html_items(html,"https://example.gov.vn/list",{
+            "item_selector":"tr","title_selector":"td:nth-child(3) a",
+            "link_selector":"td:nth-child(3) a","document_number_selector":"td:first-child",
+            "issue_date_selector":"td:nth-child(2)"})
+        self.assertEqual(items[0]["doc_number"],"428/2026/NĐ-CP")
+        self.assertEqual(items[0]["doc_type"],"Nghị định")
+        self.assertNotIn("doc_number",items[1])
+        self.assertNotIn("doc_number",items[2])
+
     def test_extract_pdf_attachment_accepts_official_cdn_pdf(self):
         from scanner.collectors import extract_pdf_attachment
         soup = BeautifulSoup("""
@@ -302,6 +340,82 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(result[0]["pdf_url"],
                          "https://xdcs.cdnchinhphu.vn/files/414-2026-ndcp.pdf")
         self.assertEqual(result[0]["source_url"], items[0]["link"])
+
+    def test_pdf_label_identity_is_not_overwritten_by_earlier_citation(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+
+        article = """<html><article>
+          <h1>Quy định mới về tín ngưỡng, tôn giáo</h1>
+          <p>Tham khảo Nghị định 413/2026/NĐ-CP trước khi thực hiện.</p>
+          <a href="https://xdcs.cdnchinhphu.vn/files/414.pdf">
+            Toàn văn Nghị định 414/2026/NĐ-CP quy định chi tiết
+          </a>
+        </article></html>"""
+        original = "https://xaydungchinhsach.chinhphu.vn/tin-tuc-414.htm"
+        response = SimpleNamespace(
+            text=article, url=original, headers={"Content-Type": "text/html"}
+        )
+        items = [{"title": "Quy định mới về tín ngưỡng, tôn giáo", "link": original}]
+        with patch("scanner.collectors.fetch_response", return_value=response):
+            result = enrich_items_from_detail(
+                SimpleNamespace(), items, "https://xaydungchinhsach.chinhphu.vn",
+                {"require_pdf_attachment": True,
+                 "pdf_allowed_domains": ["chinhphu.vn", "cdnchinhphu.vn"]}
+            )
+        self.assertEqual(result[0]["doc_number"], "414/2026/NĐ-CP")
+        self.assertEqual(result[0]["doc_type"], "Nghị định")
+        self.assertEqual(result[0]["metadata_extracted_from"], "pdf_link_label")
+
+    def test_generic_pdf_article_does_not_borrow_cited_decree_number(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+
+        article = """<html><article>
+          <h1>Những điểm mới trong chính sách</h1>
+          <p>Theo Nghị định 413/2026/NĐ-CP đã ban hành trước đó.</p>
+          <a href="https://xdcs.cdnchinhphu.vn/files/attachment.pdf">Tải PDF</a>
+        </article></html>"""
+        original = "https://xaydungchinhsach.chinhphu.vn/bai-viet.htm"
+        response = SimpleNamespace(
+            text=article, url=original, headers={"Content-Type": "text/html"}
+        )
+        items = [{"title": "Những điểm mới trong chính sách", "link": original}]
+        with patch("scanner.collectors.fetch_response", return_value=response):
+            result = enrich_items_from_detail(
+                SimpleNamespace(), items, "https://xaydungchinhsach.chinhphu.vn",
+                {"require_pdf_attachment": True,
+                 "pdf_allowed_domains": ["chinhphu.vn", "cdnchinhphu.vn"]}
+            )
+        self.assertTrue(result[0]["pdf_url"].endswith("/attachment.pdf"))
+        self.assertFalse(result[0].get("doc_number"))
+        self.assertFalse(result[0].get("doc_type"))
+
+    def test_detail_enrichment_replaces_unknown_number_placeholder(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+
+        url = "https://ninhbinh.gov.vn/tin-tuc/424"
+        article = """<html><article><h1>Quy định mới về mức đóng bảo hiểm</h1>
+          <p>Chính phủ ban hành Nghị định 424/2026/NĐ-CP ngày 27/11/2026.</p>
+        </article></html>"""
+        items = [{
+            "title": "Quy định mới về mức đóng bảo hiểm",
+            "link": url, "doc_number": "Đang cập nhật"
+        }]
+        with patch("scanner.collectors.fetch_response", return_value=SimpleNamespace(
+            text=article, url=url, headers={"Content-Type": "text/html"}
+        )):
+            result = enrich_items_from_detail(
+                SimpleNamespace(), items,
+                "https://ninhbinh.gov.vn/Default.aspx?pageid=27172",
+                {"detail_metadata_enrichment": True, "max_detail_enrichment": 5,
+                 "detail_content_selectors": ["article"]}
+            )
+        self.assertEqual(result[0]["doc_number"], "424/2026/NĐ-CP")
 
     def test_detail_article_body_enriches_missing_decree_number_and_issue_date(self):
         from types import SimpleNamespace

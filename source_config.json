@@ -50,22 +50,70 @@
     "https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh": {
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%20(ph%C3%A1p%20lu%E1%BA%ADt%20v%E1%BB%ABa%20ban%20h%C3%A0nh%20OR%20v%C4%83n%20b%E1%BA%A3n)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat": {
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%2Fhoi-dap-phap-luat%20(h%E1%BB%8Fi%20%C4%91%C3%A1p%20ph%C3%A1p%20lu%E1%BA%ADt)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat": {
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%2Fma-so-thue%20(ph%C3%A1p%20lu%E1%BA%ADt%20thu%E1%BA%BF)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl": {
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%2Flao-dong-tien-luong%20(lao%20%C4%91%E1%BB%99ng%20OR%20ti%E1%BB%81n%20l%C6%B0%C6%A1ng)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://dangcongsan.vn/van-ban-cua-dang?menuId=6825579653d58aefae04bfb5": {
       "item_selector": "table tr",
@@ -77,22 +125,44 @@
       "max_items": 250
     },
     "https://vnpa.moh.gov.vn/he-thong-van-ban/": {
-      "max_pages": 5,
-      "max_items": 250,
+      "max_pages": 4,
+      "max_items": 160,
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Avnpa.moh.gov.vn%2Fhe-thong-van-ban%20(v%C4%83n%20b%E1%BA%A3n%20OR%20quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%20OR%20th%C3%B4ng%20t%C6%B0)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
       ],
       "browser_fallback": true,
-      "browser_timeout_ms": 25000
+      "browser_timeout_ms": 20000,
+      "mode": "html",
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 80,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "moh.gov.vn"
+      ],
+      "allowed_final_domains": [
+        "moh.gov.vn"
+      ]
     },
     "https://vimda.moh.gov.vn/van-ban-phap-quy": {
-      "max_pages": 5,
-      "max_items": 250,
+      "max_pages": 4,
+      "max_items": 160,
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Avimda.moh.gov.vn%2Fvan-ban-phap-quy%20(th%C3%B4ng%20t%C6%B0%20OR%20quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%20OR%20ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
       ],
       "browser_fallback": true,
-      "browser_timeout_ms": 25000
+      "browser_timeout_ms": 20000,
+      "mode": "html",
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 80,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "moh.gov.vn"
+      ],
+      "allowed_final_domains": [
+        "moh.gov.vn"
+      ]
     },
     "https://news.google.com/rss/search?q=site%3Aquochoi.vn%20(%22Lu%E1%BA%ADt%22%20OR%20%22Ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22Ph%C3%A1p%20l%E1%BB%87nh%22%20OR%20%22V%C4%83n%20b%E1%BA%A3n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
@@ -146,8 +216,12 @@
       "follow_pagination": true,
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 120,
-      "require_pdf_attachment": true,
       "pdf_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
+      ],
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
       ]
@@ -238,7 +312,10 @@
     "https://snv.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh": {
       "max_pages": 5,
       "max_items": 250,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://qppl.thanhhoa.gov.vn/vbpq_thanhhoa.nsf": {
       "max_pages": 5,
@@ -255,7 +332,10 @@
       "title_selector": "td:nth-child(3) a[href]",
       "link_selector": "td:nth-child(3) a[href]",
       "document_number_selector": "td:nth-child(1)",
-      "issue_date_selector": "td:nth-child(2)"
+      "issue_date_selector": "td:nth-child(2)",
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://stc.lamdong.gov.vn": {
       "max_pages": 5,
@@ -265,7 +345,10 @@
     "https://stp.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh": {
       "max_pages": 5,
       "max_items": 250,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://songoaivu.lamdong.gov.vn": {
       "max_pages": 4,
@@ -275,12 +358,18 @@
     "https://snnmt.lamdong.gov.vn/he-thong-van-ban": {
       "max_pages": 5,
       "max_items": 250,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://sxd.lamdong.gov.vn/van-ban": {
       "max_pages": 5,
       "max_items": 250,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://sxd.quangngai.gov.vn": {
       "listing_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung",
@@ -490,7 +579,19 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue": {
       "mode": "auto",
@@ -498,7 +599,19 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://thuvienphapluat.vn/lao-dong-tien-luong/": {
       "mode": "auto",
@@ -506,15 +619,40 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://kcb.vn/tin-tuc": {
-      "mode": "auto",
-      "max_pages": 5,
-      "max_items": 200,
+      "mode": "html",
+      "max_pages": 4,
+      "max_items": 160,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 80,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "kcb.vn",
+        "moh.gov.vn"
+      ],
+      "allowed_final_domains": [
+        "kcb.vn",
+        "moh.gov.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://baocaotaichinh.vn/": {
       "mode": "auto",
@@ -556,7 +694,10 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://thuvienphapluat.vn/van-ban-moi": {
       "mode": "auto",
@@ -564,7 +705,19 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://thuvienphapluat.vn/van-ban-moi/Cong-van": {
       "mode": "auto",
@@ -572,7 +725,19 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
     },
     "https://bacninh.gov.vn/van-ban-tinh-bac-ninh": {
       "mode": "auto",
@@ -580,7 +745,10 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://snv.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -588,7 +756,10 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://stp.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -596,7 +767,10 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://stc.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -604,7 +778,10 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://syt.bacninh.gov.vn/v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh": {
       "mode": "auto",
@@ -612,7 +789,10 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://sxd.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -620,7 +800,10 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://sgddt.bacninh.gov.vn/van-ban-qppl": {
       "mode": "auto",
@@ -628,7 +811,11 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded",
+      "browser_settle_ms": 1500
     },
     "https://sgddt.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -636,7 +823,11 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded",
+      "browser_settle_ms": 1500
     },
     "https://yentrung.bacninh.gov.vn/van-ban": {
       "mode": "auto",
@@ -644,7 +835,10 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://bacninh.gov.vn/vi/van-ban-chi-dao-dieu-hanh": {
       "mode": "auto",
@@ -655,7 +849,10 @@
       "follow_pagination": true,
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Abacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     },
     "https://congbao.lamdong.gov.vn/congbao/congbao.nsf/TrangChu": {
       "mode": "auto",
@@ -663,7 +860,11 @@
       "max_items": 300,
       "timeout_connect": 10,
       "timeout_read": 25,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded",
+      "browser_settle_ms": 1500
     },
     "https://congbao.chinhphu.vn/cac-van-ban-moi-ban-hanh.rss": {
       "mode": "rss",
@@ -689,8 +890,12 @@
       "issue_date_selector": "td:nth-child(2)",
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 120,
-      "require_pdf_attachment": true,
       "pdf_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
+      ],
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
       ]
@@ -704,7 +909,6 @@
       ],
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 120,
-      "require_pdf_attachment": true,
       "pdf_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
@@ -714,6 +918,11 @@
         ".article-content",
         ".content-detail",
         ".main-content"
+      ],
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
       ]
     },
     "https://vqa.moet.gov.vn/vi/news/": {
@@ -727,7 +936,7 @@
         "vqa.moet.gov.vn"
       ],
       "browser_fallback": true,
-      "browser_timeout_ms": 25000,
+      "browser_timeout_ms": 20000,
       "browser_wait_until": "domcontentloaded",
       "browser_settle_ms": 1500
     },
@@ -743,8 +952,12 @@
         ".main-content",
         "#content"
       ],
-      "require_pdf_attachment": true,
       "pdf_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
+      ],
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
       ]
@@ -758,7 +971,6 @@
       ],
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 120,
-      "require_pdf_attachment": true,
       "pdf_allowed_domains": [
         "luatvietnam.vn"
       ],
@@ -767,12 +979,15 @@
         ".article-content",
         ".content-detail",
         ".main-content"
+      ],
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "luatvietnam.vn"
       ]
     },
     "https://luatvietnam.vn/van-ban-moi.html": {
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 120,
-      "require_pdf_attachment": true,
       "pdf_allowed_domains": [
         "luatvietnam.vn"
       ],
@@ -781,6 +996,17 @@
         ".article-content",
         ".content-detail",
         ".main-content"
+      ],
+      "mode": "html",
+      "max_pages": 5,
+      "max_items": 250,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "luatvietnam.vn"
+      ],
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "luatvietnam.vn"
       ]
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm": {
@@ -795,7 +1021,6 @@
       ],
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 120,
-      "require_pdf_attachment": true,
       "pdf_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
@@ -805,7 +1030,124 @@
         ".article-content",
         ".content-detail",
         ".main-content"
+      ],
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
       ]
+    },
+    "https://vanban.chinhphu.vn/": {
+      "mode": "html",
+      "max_pages": 5,
+      "max_items": 250,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "chinhphu.vn"
+      ],
+      "item_selector": "table tr",
+      "title_selector": "td:nth-child(3) a[href]",
+      "link_selector": "td:nth-child(3) a[href]",
+      "document_number_selector": "td:nth-child(1)",
+      "issue_date_selector": "td:nth-child(2)",
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 150,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
+      ]
+    },
+    "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=3": {
+      "mode": "html",
+      "max_pages": 5,
+      "max_items": 250,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "chinhphu.vn"
+      ],
+      "item_selector": "table tr",
+      "title_selector": "td:nth-child(3) a[href]",
+      "link_selector": "td:nth-child(3) a[href]",
+      "document_number_selector": "td:nth-child(1)",
+      "issue_date_selector": "td:nth-child(2)",
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 150,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
+      ]
+    },
+    "https://chinhphu.vn/he-thong-van-ban": {
+      "mode": "html",
+      "max_pages": 5,
+      "max_items": 250,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "chinhphu.vn"
+      ],
+      "item_selector": "table tr",
+      "title_selector": "td:nth-child(3) a[href]",
+      "link_selector": "td:nth-child(3) a[href]",
+      "document_number_selector": "td:nth-child(1)",
+      "issue_date_selector": "td:nth-child(2)",
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 150,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
+      ]
+    },
+    "https://vbpl.moj.gov.vn/boyte/Pages/Home.aspx": {
+      "mode": "html",
+      "max_pages": 4,
+      "max_items": 160,
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 80,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "vbpl.moj.gov.vn",
+        "vbpl.vn"
+      ],
+      "allowed_final_domains": [
+        "vbpl.moj.gov.vn",
+        "vbpl.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000
+    },
+    "https://congan.lamdong.gov.vn/canh-bao-toi-pham.aspx": {
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
+    },
+    "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat": {
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
+    },
+    "https://moet.gov.vn/van-ban/van-ban-chi-dao-dieu-hanh": {
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
+    },
+    "https://moet.gov.vn/van-ban/gop-y-du-thao-van-ban-qppl": {
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
+    },
+    "https://stc.lamdong.gov.vn/": {
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
+    },
+    "https://songoaivu.lamdong.gov.vn/": {
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "browser_wait_until": "domcontentloaded"
     }
   }
 }

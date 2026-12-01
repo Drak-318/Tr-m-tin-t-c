@@ -19,7 +19,20 @@ def _canonicalize_url(url):
         return str(url).strip()
 
 
+def document_url_key(url):
+    """Compare confirmed Government document IDs across portal aliases, not listing URLs."""
+    canonical=_canonicalize_url(url)
+    parsed=urlsplit(canonical)
+    if parsed.hostname in {"chinhphu.vn","vanban.chinhphu.vn","www.chinhphu.vn"}:
+        params={k.lower():v for k,v in parse_qsl(parsed.query,keep_blank_values=True)}
+        if params.get("pageid")=="27160" and re.fullmatch(r"\d+",params.get("docid","")):
+            return "https://vanban.chinhphu.vn/?pageid=27160&docid="+params["docid"]
+    return canonical
+
+
 def document_identity(doc_number,title,agency="",link=""):
+    if re.match(r"^\s*(?:dự thảo|hồ sơ dự thảo|bản tổng hợp ý kiến|lấy ý kiến)\b",_clean_title(title),re.I):
+        return f"draft-url:{document_url_key(link)}"
     n=str(doc_number or "").strip().upper()
     # A date-like fragment such as "11/2026" is not a legal-document number.
     # Without an issuing-code suffix, fall back to the canonical URL rather
@@ -58,7 +71,7 @@ def document_identity(doc_number,title,agency="",link=""):
         if not issuer:
             issuer=agency_clean[:90] or _clean_title(title).casefold()[:90]
         return f"number:{n}|issuer:{issuer}|locality:{locality}|authority:{authority}"
-    return f"url:{_canonicalize_url(link)}"
+    return f"url:{document_url_key(link)}"
 
 
 CENTRAL_REFERENCE_REGEX = re.compile(

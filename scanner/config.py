@@ -30,7 +30,12 @@ def config_for_source(source, config_data):
     merged = dict(DEFAULT_SOURCE_CONFIG)
     merged.update(config_data.get("defaults", {}))
     source_map = config_data.get("sources", {})
-    url_key = (source.get("url") or "").rstrip("/")
+    raw_url = (source.get("url") or "").strip()
+    url_key = raw_url.rstrip("/")
     name_key = (source.get("name") or "").strip()
-    merged.update(source_map.get(url_key) or source_map.get(name_key) or {})
+    # Exact keys win; preserve case/query variants, but accept a trailing
+    # slash mismatch on ordinary paths. Otherwise VQA's configuration is ignored.
+    merged.update(source_map.get(raw_url) or source_map.get(url_key)
+                  or (source_map.get(url_key + "/") if "?" not in raw_url and "#" not in raw_url else None)
+                  or source_map.get(name_key) or {})
     return merged

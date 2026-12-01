@@ -15,9 +15,14 @@ class WorkflowSafetyTests(unittest.TestCase):
         watchdog = self.read(".github/workflows/watchdog.yml")
         auto_scan = self.read(".github/workflows/auto_scan.yml")
         self.assertRegex(watchdog, r'cron:\s*"\*/5 \* \* \* \*"')
-        # The primary workflow must not also schedule a second 5-minute
-        # priority loop; the watchdog dispatches priority_only after cooldown.
-        self.assertNotRegex(auto_scan, r'cron:\s*"\*/5\s')
+        # An independent five-minute cron is essential: GitHub's GITHUB_TOKEN
+        # dispatch does not guarantee the next workflow_run chain, and the
+        # watchdog's own scheduled tick can be delayed/missed.
+        self.assertRegex(auto_scan, r'cron:\s*"\*/5 0-16,23 \* \* \*"')
+        self.assertRegex(watchdog, r'cron:\s*"\*/5 \* \* \* \*"')
+        # The non-priority job must still be gated to the separate full cron
+        # or an explicit full/full_only dispatch, never every five minutes.
+        self.assertIn("github.event.schedule == '7,37 0-16,23 * * *'", auto_scan)
 
     def test_primary_and_backup_share_the_same_scanner_lock(self):
         auto_scan = self.read(".github/workflows/auto_scan.yml")

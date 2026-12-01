@@ -32,6 +32,19 @@ class PrioritySourceTests(unittest.TestCase):
         self.assertEqual(len(selected), len(priority["urls"]))
         self.assertEqual(missing, [])
 
+    def test_direct_policy_and_law_sources_are_prioritized(self):
+        import json
+        from pathlib import Path
+        from scanner.config import config_for_source
+        priority=json.loads(Path("priority_sources.json").read_text(encoding="utf-8"))
+        urls=priority["urls"]
+        self.assertIn("https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",urls)
+        self.assertIn("https://vqa.moet.gov.vn/vi/news/",urls)
+        self.assertTrue(any("site%3Aluatvietnam.vn" in url and "%22QH16%22" in url for url in urls))
+        cfg={"sources":{"https://vqa.moet.gov.vn/vi/news/":{"browser_fallback":True}}}
+        self.assertTrue(config_for_source({"url":"https://vqa.moet.gov.vn/vi/news/"},cfg)["browser_fallback"])
+        self.assertTrue(config_for_source({"url":"https://vqa.moet.gov.vn/vi/news"},cfg)["browser_fallback"])
+
     def test_filter_non_priority_excludes_every_priority_url(self):
         sources = [
             {"name":"Government","url":"https://chinhphu.vn/he-thong-van-ban"},

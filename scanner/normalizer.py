@@ -147,6 +147,16 @@ def canonicalize_url(url):
 
 def clean_title(value): return re.sub(r"\s+"," ",str(value or "")).strip()
 
+def normalize_document_number(value):
+    """Accept an identifier at the start of a dedicated number cell, never dates or menu text."""
+    value=clean_title(value)
+    value=re.sub(r"^(?:số\s*hiệu|số\s*ký\s*hiệu|số)\s*[:：]?\s*", "", value, flags=re.I)
+    value=re.sub(r"\s*([/-])\s*", r"\1", value)
+    pattern=r"^([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*)(?=$|[\s,;:.()])"
+    match=re.match(pattern,value,re.I)
+    return match.group(1).upper() if match else ""
+
+
 def is_draft_title(title):
     low=clean_title(title).casefold()
     return any(x in low for x in ("dự thảo","du thao","lấy ý kiến","lay y kien","hồ sơ dự thảo"))
