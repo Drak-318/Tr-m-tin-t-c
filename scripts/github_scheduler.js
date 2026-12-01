@@ -117,7 +117,9 @@ module.exports = async function runScheduler({ github, context, core }) {
     const fullRetryDue = Boolean(fullLast && fullLast.job.conclusion !== "success" && fullAge >= 5);
     const fullDue = fullAge >= 30;
     const latestAnyCompleted = scanJobs
-      .filter(row => row.job.completed_at)
+      // A skipped matrix/job placeholder is not a scan attempt and must not
+      // reset the global post-completion cooldown.
+      .filter(row => row.job.completed_at && row.job.conclusion !== "skipped")
       .sort((a, b) => Date.parse(b.job.completed_at) - Date.parse(a.job.completed_at))[0] || null;
     const globalCooldownAge = latestAnyCompleted
       ? (now - Date.parse(latestAnyCompleted.job.completed_at)) / 60000
