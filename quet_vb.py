@@ -7,7 +7,7 @@ import os
 import re
 import sys
 import time
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from datetime import datetime, timezone
 
 from scanner.config import load_source_config, config_for_source, WEB_APP_URL
@@ -147,9 +147,18 @@ def main():
     # Search exact references on official central domains; never infer that a
     # document does not exist merely because it is absent from persistent memory.
     gap_audit_stats={"candidates":0,"queried":0,"found":0,"no_result":0,"errors":0,"references":[]}
+    def original_memory_record(row):
+        title=row.get("title","")
+        host=(urlsplit(row.get("source_url") or row.get("link","")).hostname or "").lower()
+        return bool(host and host not in {"news.google.com","news.googleusercontent.com"}
+            and not is_local_scope("",row.get("agency",""))
+            and not is_local_central_rollout(title,row.get("doc_type",""),row.get("doc_number",""))
+            and not is_draft_title(title))
+
     known_sequences={}
     current_year=str(datetime.now(timezone.utc).year)
     for stored_document in (state.get("documents") or {}).values():
+        if not original_memory_record(stored_document): continue
         raw_number=str(stored_document.get("doc_number") or "").strip().upper()
         match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)$",raw_number)
         if match and match.group(2)==current_year:
@@ -179,7 +188,7 @@ def main():
             frontier_number=max_number+offset
             if frontier_number not in numbers:
                 gap_candidates.append((suffix,frontier_number,"frontier",offset))
-    reviewed_references={str(row.get("doc_number") or "").strip().upper() for row in load_review_queue().values()}
+    reviewed_references={normalize_document_number(row.get("doc_number")) for row in load_review_queue().values() if original_memory_record(row) and row.get("verified_date")}
     eligible=[]
     queued_references=set()
     for suffix,gap_number,gap_kind,distance in gap_candidates:
@@ -301,13 +310,9 @@ def main():
         # already collected successfully in an earlier run.
         for stored_document in (state.get("documents") or {}).values():
             own_number=normalize_document_number(stored_document.get("doc_number"))
-            from urllib.parse import urlsplit
             stored_host=(urlsplit(stored_document.get("source_url") or stored_document.get("link","")).hostname or "").lower()
             stored_title=stored_document.get("title","")
-            if (own_number and stored_host not in {"news.google.com","news.googleusercontent.com"}
-                and not is_local_scope("",stored_document.get("agency",""))
-                and not is_local_central_rollout(stored_title,stored_document.get("doc_type",""),own_number)
-                and not is_draft_title(stored_title)):
+            if own_number and original_memory_record(stored_document):
                 known_central_references.add(own_number)
         unique_references=[]
         seen_references=set()
@@ -350,7 +355,6 @@ def main():
             lookup_method="Google News RSS"
             # Preserve directly linked original-document candidates for date verification.
             for linked in direct_reference_links.get(ref,[]):
-                from urllib.parse import urlsplit
                 host=(urlsplit(linked["link"]).hostname or "").lower()
                 path=urlsplit(linked["link"]).path.lower()
                 if (any(host==d or host.endswith("."+d) for d in lookup_domains)
