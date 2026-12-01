@@ -33,7 +33,7 @@ def parse_header(text):
     if not re.search(r"cong hoa xa hoi chu nghia viet nam|doc lap.{0,8}tu do",fold(header)):
         return {}
     numbers=[]
-    for m in re.finditer(r"(?im)(?:^|(?<=\s))(?:số|so|luật\s+số)\s*[:：]?\s*(\d[^\n]{0,65})",header):
+    for m in re.finditer(r"(?im)(?:^|(?<=\s))(?:số|so|luật\s+số)\s*[:：]?\s*(\d[^\n]{0,65})", "\n".join(head[:12])):
         n=canonical_number(m.group(1))
         if n: numbers.append(n)
     numbers=list(dict.fromkeys(numbers))
