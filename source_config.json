@@ -709,7 +709,7 @@
       "browser_wait_until": "domcontentloaded"
     },
     "https://thuvienphapluat.vn/van-ban-moi": {
-      "mode": "auto",
+      "mode": "html",
       "max_pages": 5,
       "max_items": 200,
       "timeout_connect": 8,
@@ -718,7 +718,7 @@
       "detail_metadata_enrichment": true,
       "require_document_attachment": true,
       "follow_document_detail_links": true,
-      "max_detail_enrichment": 80,
+      "max_detail_enrichment": 200,
       "attachment_allowed_domains": [
         "thuvienphapluat.vn"
       ],
@@ -727,10 +727,12 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "public_document_catalog": "tvpl",
+      "priority_deep_scan": true
     },
     "https://thuvienphapluat.vn/van-ban-moi/Cong-van": {
-      "mode": "auto",
+      "mode": "html",
       "max_pages": 5,
       "max_items": 200,
       "timeout_connect": 8,
@@ -739,7 +741,7 @@
       "detail_metadata_enrichment": true,
       "require_document_attachment": true,
       "follow_document_detail_links": true,
-      "max_detail_enrichment": 80,
+      "max_detail_enrichment": 200,
       "attachment_allowed_domains": [
         "thuvienphapluat.vn"
       ],
@@ -748,7 +750,9 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "public_document_catalog": "tvpl",
+      "priority_deep_scan": true
     },
     "https://bacninh.gov.vn/van-ban-tinh-bac-ninh": {
       "mode": "auto",
@@ -1000,7 +1004,7 @@
     },
     "https://luatvietnam.vn/van-ban-moi.html": {
       "detail_metadata_enrichment": true,
-      "max_detail_enrichment": 120,
+      "max_detail_enrichment": 200,
       "pdf_allowed_domains": [
         "luatvietnam.vn"
       ],
@@ -1022,7 +1026,8 @@
         "luatvietnam.vn"
       ],
       "priority_deep_scan": true,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "public_document_catalog": "luatvietnam"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm": {
       "mode": "html",
@@ -1196,7 +1201,7 @@
       "detail_metadata_enrichment": true,
       "require_document_attachment": true,
       "follow_document_detail_links": true,
-      "max_detail_enrichment": 80,
+      "max_detail_enrichment": 200,
       "attachment_allowed_domains": [
         "thuvienphapluat.vn"
       ],
@@ -1206,7 +1211,8 @@
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
       "allow_document_page_without_attachment": true,
-      "priority_deep_scan": true
+      "priority_deep_scan": true,
+      "public_document_catalog": "tvpl"
     }
   }
 }
