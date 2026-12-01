@@ -30,6 +30,7 @@ from scanner.run_health import validate_run_outcome, build_quality_warnings, sum
 from scanner.quality_audit import audit_source_outcomes
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
+from scanner.gap_scheduler import select_gap_candidates
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
 SAVE_BATCH_SIZE=50
@@ -99,8 +100,8 @@ def main():
     def scan_one(source):
         source_config=config_for_source(source,config_data)
         if profile == "priority":
-            source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),2)
-            source_config["max_items"]=min(max(1,int(source_config.get("max_items",200))),120)
+            source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),5 if source_config.get("priority_deep_scan") else 2)
+            source_config["max_items"]=min(max(1,int(source_config.get("max_items",200))),250 if source_config.get("priority_deep_scan") else 120)
             source_config["timeout_connect"]=min(max(3,int(source_config.get("timeout_connect",8))),6)
             source_config["timeout_read"]=min(max(5,int(source_config.get("timeout_read",18))),12)
         return scan_source(source,source_config)
@@ -116,6 +117,7 @@ def main():
             detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
             fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
             feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
+            print(f"[SOURCE-OWNER] job={i+1} url={s.get('url','')} method={result.get('retrieval_method','direct')} browser={result.get('browser_status','not_needed')} status={result.get('status','unknown')}")
             print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
 
     collected_items=sum(len(result.get("items",[])) for _source,result in results_by_index.values())
@@ -140,13 +142,20 @@ def main():
     current_year=str(datetime.now(timezone.utc).year)
     for stored_document in (state.get("documents") or {}).values():
         raw_number=str(stored_document.get("doc_number") or "").strip().upper()
-        match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+)$",raw_number)
+        match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)$",raw_number)
         if match and match.group(2)==current_year:
             known_sequences.setdefault(match.group(3),set()).add(int(match.group(1)))
     audit_state=load_sequence_audit_state()
     audit_attempts=audit_state.get("references",{})
     now_utc=datetime.now(timezone.utc)
     gap_candidates=[]
+    # Include references observed by the operator, but never treat them as confirmed documents.
+    watchlist_path=Path("priority_document_watchlist.json")
+    if watchlist_path.exists():
+        for raw in json.loads(watchlist_path.read_text(encoding="utf-8")).get("references",[]):
+            match=re.fullmatch(r"(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)",str(raw).upper())
+            if match and match.group(2)==current_year and int(match.group(1)) not in known_sequences.get(match.group(3),set()):
+                gap_candidates.append((match.group(3),int(match.group(1)),"observed",0))
     for suffix,numbers in known_sequences.items():
         if not numbers:
             continue
@@ -163,13 +172,15 @@ def main():
                 gap_candidates.append((suffix,frontier_number,"frontier",offset))
     reviewed_references={str(row.get("doc_number") or "").strip().upper() for row in load_review_queue().values()}
     eligible=[]
+    queued_references=set()
     for suffix,gap_number,gap_kind,distance in gap_candidates:
         reference=f"{gap_number}/{current_year}/{suffix}"
+        if reference in queued_references:
+            continue
+        queued_references.add(reference)
         if reference in reviewed_references:
             continue
         previous=audit_attempts.get(reference,{})
-        if previous.get("status")=="found":
-            continue
         retry_after=previous.get("retry_after")
         if retry_after:
             try:
@@ -180,19 +191,9 @@ def main():
         # Check the newest frontier first. Older interior gaps remain in
         # the audit queue but must not starve newly issued documents.
         suffix_rank=0 if suffix=="NĐ-CP" else 1
-        kind_rank=0 if gap_kind=="frontier" else 1
+        kind_rank=-1 if gap_kind=="observed" else (0 if gap_kind=="frontier" else 1)
         eligible.append((suffix_rank,kind_rank,distance,suffix,gap_number,gap_kind))
-    eligible.sort()
-    selected=[]
-    selected_per_series={}
-    for _sr,_kr,distance,suffix,gap_number,gap_kind in eligible:
-        if selected_per_series.get(suffix,0)>=6:
-            continue
-        selected.append((distance,gap_number,suffix,gap_kind))
-        selected_per_series[suffix]=selected_per_series.get(suffix,0)+1
-        if len(selected)>=18:
-            break
-    gap_candidates=selected
+    gap_candidates=select_gap_candidates(eligible,limit=18,per_series=6)
     gap_audit_stats["candidates"]=len(gap_candidates)
     gap_domains=["vanban.chinhphu.vn","chinhphu.vn","baochinhphu.vn",
                  "xaydungchinhsach.chinhphu.vn","vbpl.vn","phapluat.gov.vn",
@@ -232,7 +233,7 @@ def main():
                     item["date_source"]="Google News publication date; fallback only after official detail-page verification"
                 gap_audit_stats["found"]+=1
                 gap_audit_stats["references"].append(reference)
-                record_sequence_audit_result(reference,"found",retry_days=30,detail="Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.")
+                record_sequence_audit_result(reference,"found",retry_days=1,detail="Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.")
                 lookup_result["items"]=matched
                 next_index=max(results_by_index.keys(),default=-1)+1
                 sources.append(lookup_source)
