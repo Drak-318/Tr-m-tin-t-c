@@ -12,6 +12,7 @@ from urllib3.util.retry import Retry
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
     document_type_from_number, issuer_from_document_number, normalize_document_number)
 from .fallback_policy import should_try_browser_fallback
+from .document_header import fetch_document_header, canonical_number
 from .attachments import (FILE_SUFFIXES, IMAGE_SUFFIXES, attachment_candidates,
                           verify_document_attachment, allowed_host)
 
@@ -856,6 +857,8 @@ def scan_source(source,config):
         attachment_missing_count=0
         if config.get("require_document_attachment"):
             eligible=[]
+            header_checks=0
+            header_limit=max(0,min(int(config.get('max_header_checks',30)),80))
             attachment_domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [urlsplit(base_url).hostname]
             for item in items:
                 candidates=item.get("attachment_candidates") or []
@@ -867,16 +870,28 @@ def scan_source(source,config):
                     if not verified:
                         errors.append(f"{error}: tệp đính kèm chưa xác minh")
                         continue
-                    number=own or candidate.get("number","")
+                    number=canonical_number(own or candidate.get("number",""))
+                    header={}
+                    if header_checks<header_limit and kind in {"pdf","docx","jpeg","png","tiff"}:
+                        header_checks+=1
+                        header=fetch_document_header(session,verified,kind,attachment_domains,config)
+                    if header:
+                        actual=header["doc_number"]
+                        if number and actual!=number:
+                            errors.append("ATTACHMENT_NUMBER_MISMATCH: "+number+" != "+actual)
+                            continue
+                        number=actual
+                        item.update(header)
+                        item["date_source"]="document_first_page"
                     if not number:
                         # Keep an ambiguous file out of the verified document output.
                         continue
                     label=re.sub(r"^(?:toàn văn|tải về(?: file)?|download)\s*[:：\-–]?\s*","",candidate.get("label",""),flags=re.I)
                     label_type,label_number=extract_doc_info(label)
-                    if label_type and normalize_document_number(label_number)==number and len(label)>len(item.get("title","")):
+                    if not header.get("title") and label_type and canonical_number(label_number)==number and len(label)>len(item.get("title","")):
                         item["title"]=label
                     item["doc_number"]=number
-                    item["doc_type"]=document_type_from_number(number) or item.get("doc_type") or label_type
+                    item["doc_type"]=header.get("doc_type") or document_type_from_number(number) or item.get("doc_type") or label_type
                     item["source_url"]=item.get("source_url") or item.get("link","")
                     item["attachment_url"]=verified
                     item["attachment_kind"]=kind
@@ -886,6 +901,15 @@ def scan_source(source,config):
                     break
                 else:
                     attachment_missing_count+=1
+                    # Keep a public legal database page when the attachment
+                    # requires a subscription; do not claim file verification.
+                    page=item.get("source_url") or item.get("link","")
+                    host=(urlsplit(page).hostname or "").lower()
+                    if config.get("allow_document_page_without_attachment") and allowed_host(page,attachment_domains) and own and ("/van-ban/" in urlsplit(page).path or (host.endswith("luatvietnam.vn") and re.search(r"-d1\.html$",urlsplit(page).path))):
+                        item["doc_number"]=canonical_number(own)
+                        item["doc_type"]=document_type_from_number(item["doc_number"]) or item.get("doc_type")
+                        item["attachment_status"]="Chưa xác minh tệp; kiểm tra trang văn bản"
+                        eligible.append(item)
             items=eligible
             print(f"[ATTACHMENT-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có tệp; {attachment_missing_count} mục chưa xác minh được tệp.")
         elif config.get("require_pdf_attachment"):
