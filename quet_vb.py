@@ -17,7 +17,7 @@ from scanner.normalizer import (
     is_local_central_rollout,
     extract_doc_info, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
-    is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number,
+    is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number,
 )
 from scanner.sheets import save_results_in_batches
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
@@ -580,7 +580,10 @@ def main():
             # Structured source rows may provide the official number/type in
             # separate table columns instead of embedding them in the link text.
             doc_type=item.get("doc_type") or doc_type
-            number=item.get("doc_number") or number
+            structured_number=normalize_document_number(item.get("doc_number"))
+            number=structured_number or normalize_document_number(number)
+            if structured_number and document_type_from_number(structured_number):
+                doc_type=document_type_from_number(structured_number)
             trace_doc={"title":title,"doc_number":number,"link":source_link,"pdf_url":item.get("pdf_url","")}
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})
