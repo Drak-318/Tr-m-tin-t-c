@@ -175,7 +175,7 @@ def extract_doc_info(title):
     # First, take a number immediately following the document's own label.
     # This prevents a later citation (e.g. a decree being implemented) from
     # replacing the local resolution/dispatch number.
-    number_pattern=r"([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ0-9-]+/[A-ZĐƯƠĂÂÊÔ0-9-]+)"
+    number_pattern=r"([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*)"
     if leading:
         after=title[len(leading):].lstrip()
         immediate=re.match(r"(?:số\s*)?"+number_pattern,after,re.I)
@@ -229,7 +229,10 @@ def extract_doc_info(title):
                 own=next((m.group(1).upper().rstrip(".,;:)") for m in matches
                          if any(m.group(1).upper().split("/")[-1].startswith(code) for code in expected)),None)
                 if own:
-                    number=own
+                    return leading,own
+            # If the title begins with a document type but only cites another
+            # instrument, do not borrow that cited number as its own identifier.
+            return leading,None
         if leading:
             return leading,number
         kind=document_type_from_number(number)
