@@ -1173,7 +1173,13 @@
       "max_pages": 4,
       "max_items": 160,
       "detail_metadata_enrichment": true,
-      "collect_linked_references": true
+      "collect_linked_references": true,
+      "parser": "dien_bien",
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "dienbien.gov.vn"
+      ],
+      "max_header_checks": 8
     }
   }
 }

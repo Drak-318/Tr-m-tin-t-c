@@ -83,6 +83,9 @@ def _date_from_container(container,soup):
     return None
 
 def parse_html_items(html,page_url,config):
+    if config.get("parser")=="dien_bien":
+        from .dien_bien import parse_dien_bien_table
+        return parse_dien_bien_table(html,page_url,config)
     soup=BeautifulSoup(html,"html.parser"); results=[]
     item_selector=config.get("item_selector"); title_selector=config.get("title_selector"); link_selector=config.get("link_selector")
     if item_selector:
@@ -377,7 +380,7 @@ def enrich_items_from_detail(session, items, base_url, config):
         if requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
-        if not needs_number and not needs_type and not needs_pdf and not needs_attachment:
+        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not config.get("collect_linked_references"):
             continue
         checked+=1
         try:
@@ -510,6 +513,9 @@ def enrich_items_from_detail(session, items, base_url, config):
                     item["issue_date"]=issue_date.strftime("%Y-%m-%d")
                     item["date_source"]="issue_date_detail"
         except Exception as exc:
+            if isinstance(exc,SourceFetchError):
+                item["detail_access_status"]=("access_restricted" if exc.http_status in {401,403,407,429} else "retryable_error")
+                item["detail_access_error"]=str(exc)[:180]
             item["detail_metadata_error"]=f"{type(exc).__name__}: {exc}"[:220]
     return items
 
@@ -759,7 +765,7 @@ def scan_source(source,config):
             errors.extend(primary_errors)
             # HTTP 200 may still be an empty JavaScript shell. Render only
             # explicitly configured sources once before reporting no documents.
-            if (not items and (config.get("browser_fallback", False) or
+            if ((not items or config.get("browser_year_label")) and (config.get("browser_fallback", False) or
                     (config.get("browser_fallback_auto", True) and config.get("_browser_render_suspected")))
                     and str(config.get("mode", "auto")).lower() != "rss"):
                 try:
@@ -881,6 +887,8 @@ def scan_source(source,config):
 
         pdf_missing_count=0
         attachment_missing_count=0
+        access_review=[{"title":it.get("title","")[:180],"url":it.get("source_url") or it.get("link",""),"status":it.get("detail_access_status"),"error":it.get("detail_access_error","")} for it in items if it.get("detail_access_status")][:15]
+        header_verified_count=0
         if config.get("require_document_attachment"):
             eligible=[]
             header_checks=0
@@ -894,6 +902,8 @@ def scan_source(source,config):
                         continue
                     verified,kind,error=verify_document_attachment(session,candidate["url"],attachment_domains,config,allow_scan=candidate.get("scan",False))
                     if not verified:
+                        if len(access_review)<15:
+                            access_review.append({"title":item.get("title","")[:180],"url":item.get("source_url") or item.get("link",""),"status":"access_restricted" if error in {"ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429"} else "attachment_unverified","error":error})
                         errors.append(f"{error}: tệp đính kèm chưa xác minh")
                         continue
                     number=canonical_number(own or candidate.get("number",""))
@@ -902,6 +912,7 @@ def scan_source(source,config):
                         header_checks+=1
                         header=fetch_document_header(session,verified,kind,attachment_domains,config)
                     if header:
+                        header_verified_count+=1
                         actual=header["doc_number"]
                         if number and actual!=number:
                             errors.append("ATTACHMENT_NUMBER_MISMATCH: "+number+" != "+actual)
@@ -961,6 +972,10 @@ def scan_source(source,config):
             items=eligible
             print(f"[PDF-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có PDF; loại {pdf_missing_count} bài không có tệp PDF.")
 
+        if access_review:
+            print(f"[ACCESS-REVIEW] {source.get('name',base_url)}: {len(access_review)} mục cần kiểm tra quyền tải hoặc lỗi tệp.")
+        if header_verified_count:
+            print(f"[HEADER-VERIFIED] {source.get('name',base_url)}: {header_verified_count} trang đầu đọc được thông tin.")
         final_items=_deduplicate_items(items,max_items)
         if final_items:
             status=(
@@ -973,7 +988,7 @@ def scan_source(source,config):
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
-                    "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,
+                    "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "discovered_candidates":discovered_candidates,
                     "retrieval_method":(
                         "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else retrieval_method)
@@ -982,7 +997,7 @@ def scan_source(source,config):
             return {"items":[],"status":"Đã truy cập, chưa xác minh được tệp văn bản","http_status":http_status,
                     "pages":page_count,"duration":round(time.monotonic()-started,2),
                     "error":"; ".join(errors)[:500],"fallback_used":fallback_used,
-                    "attachment_missing_count":attachment_missing_count,
+                    "attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
                     "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,

@@ -213,7 +213,7 @@ def main():
         eligible.append((suffix_rank,kind_rank,distance,suffix,gap_number,gap_kind))
     gap_candidates=select_gap_candidates(eligible,limit=18,per_series=6)
     gap_audit_stats["candidates"]=len(gap_candidates)
-    gap_domains=["vanban.chinhphu.vn","chinhphu.vn","baochinhphu.vn",
+    gap_domains=["quochoi.vn","luatvietnam.vn","thuvienphapluat.vn","vanban.chinhphu.vn","chinhphu.vn","baochinhphu.vn",
                  "xaydungchinhsach.chinhphu.vn","vbpl.vn","phapluat.gov.vn",
                  "mof.gov.vn","moj.gov.vn","moet.gov.vn","moh.gov.vn",
                  "mae.gov.vn","moit.gov.vn","sbv.gov.vn","moha.gov.vn","moc.gov.vn"]
@@ -270,6 +270,32 @@ def main():
             record_sequence_audit_result(reference,"error",retry_days=1,detail=f"{type(exc).__name__}: {exc}")
             print(f"[GAP-AUDIT] Lookup error for {reference}: {type(exc).__name__}: {exc}")
 
+    # Bounded title-based session audit. The catalog is a search plan, not
+    # evidence of promulgation. Final candidates still enter date verification.
+    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,LAW_DOMAINS
+    session_path=Path("session_law_watchlist.json")
+    if session_path.exists():
+        catalog=json.loads(session_path.read_text(encoding="utf-8"))
+        for batch in law_search_batches(catalog.get("entries",[]),max_batches=1 if profile=="priority" else 2):
+            lookup={"name":"Theo dõi luật mới kỳ họp - "+",".join(str(x["id"]) for x in batch),
+                    "url":law_search_url(batch),"group":"Văn Bản TW","row":None}
+            cfg={"mode":"rss","max_items":15,"max_pages":1,"timeout_connect":5,"timeout_read":10,
+                 "allowed_final_domains":list(LAW_DOMAINS),"apps_script_fallback":False}
+            try:
+                result=scan_source(lookup,cfg)
+                matched=[item for item in result.get("items",[]) if law_candidate(item,batch,catalog["year"])]
+                for item in matched:
+                    item["source_published_date"]=item.get("source_published_date") or item.get("published_date")
+                    item["published_date"]=None
+                    item["date_source"]="session_watch_needs_verification"
+                print(f"[SESSION-LAW] {lookup['name']}: {len(matched)} ứng viên có số hiệu; cần xác minh ngày và bản gốc.")
+                if matched:
+                    result["items"]=matched
+                    results_by_index[len(sources)]=(lookup,result)
+                    sources.append(lookup)
+            except Exception as exc:
+                print(f"[SESSION-LAW] Chưa xác minh được nhóm luật: {type(exc).__name__}: {str(exc)[:180]}")
+    
     # Use local portals as reference-discovery channels: extract exact central
     # instrument numbers from local notices, then search only official central
     # domains for the original instrument. Never export the local rollout letter
@@ -407,7 +433,7 @@ def main():
             discovered_candidates.extend(_result.get("discovered_candidates", []))
         discovered_added=record_candidates(discovered_candidates)
         discovery_activated=0
-        candidates_to_check=pending_candidates(limit=10)
+        candidates_to_check=pending_candidates(limit=15)
         discovery_checked=len(candidates_to_check)
     
         def validate_source_candidate(candidate):
@@ -914,6 +940,18 @@ def main():
                 "retrieval_method":result.get("retrieval_method","unknown"),
                 "error":str(result.get("error",""))[:240],
             })
+    owner_stats={}
+    access_review=[]
+    for source,result in results_by_index.values():
+        owner=source.get("owner_group") or source_route(source)
+        row=owner_stats.setdefault(owner,{"sources":0,"items":0,"failed":0,"empty":0,"headers_verified":0})
+        row["sources"]+=1
+        row["items"]+=len(result.get("items",[]))
+        row["failed"]+=int(str(result.get("status","")).startswith("Lỗi"))
+        row["empty"]+=int(not result.get("items") and not str(result.get("status","")).startswith("Lỗi"))
+        row["headers_verified"]+=int(result.get("header_verified_count",0))
+        access_review.extend({**entry,"source":source.get("name","")} for entry in result.get("access_review",[]))
+    print("[ADMIN-HEALTH] "+json.dumps(owner_stats,ensure_ascii=False))
     summary={"started_at":started_at,"finished_at":utc_now(),"scan_profile":profile,
              "trigger":os.getenv("SCAN_TRIGGER",os.getenv("GITHUB_EVENT_NAME","manual")),
              "run_id":os.getenv("GITHUB_RUN_ID",""),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT",""),
@@ -923,6 +961,7 @@ def main():
              "retrieval_tasks":source_counts["retrieval_tasks"],
              "successful_sources":source_audit["counts"]["accessible_with_items"]+source_audit["counts"]["accessible_no_items"],
              "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
+             "administrative_source_audit":owner_stats,"access_review":access_review[:100],
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
@@ -971,6 +1010,10 @@ def main():
             f"- Dẫn chiếu có nhiều văn bản trùng số hiệu: **{relation_ambiguous}**",
             f"- Thời gian: **{duration} giây**","",
             "| Nguồn | Mục thu thập | Văn bản nhận diện | Trạng thái |","|---|---:|---:|---|"]
+    if access_review:
+        report.extend(["","### Tệp cần xác minh truy cập (không đồng nghĩa bị chặn)"])
+        for entry in access_review[:30]:
+            report.append(f"- {entry.get('title','')} | {entry.get('status','')} | {entry.get('error','')} | {entry.get('url','')}")
     if failed_source_details:
         report.extend(["","### Chi tiết nguồn lỗi"])
         for failure in failed_source_details:

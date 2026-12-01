@@ -92,11 +92,20 @@ jobs:
           node scripts/test_apps_script_receiver.js
           node scripts/test_github_scheduler.js
 
+      - name: Restore verified public document header cache
+        uses: actions/cache@v4
+        with:
+          path: .scanner-cache/header-cache.json
+          key: public-header-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.job }}-${{ github.run_attempt }}
+          restore-keys: |
+            public-header-v1-${{ runner.os }}-
+
       - name: Run non-priority source scanner
         env:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
           SCAN_PROFILE: remaining
+          DOCUMENT_HEADER_CACHE_PATH: .scanner-cache/header-cache.json
           SCAN_TRIGGER: ${{ github.event.schedule || github.event_name }}
         run: python quet_vb.py
 
@@ -190,11 +199,20 @@ jobs:
           node --check /tmp/Code.js
           node --check scripts/github_scheduler.js
 
+      - name: Restore verified public document header cache
+        uses: actions/cache@v4
+        with:
+          path: .scanner-cache/header-cache.json
+          key: public-header-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.job }}-${{ github.run_attempt }}
+          restore-keys: |
+            public-header-v1-${{ runner.os }}-
+
       - name: Run priority-source scanner
         env:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
           SCAN_PROFILE: priority
+          DOCUMENT_HEADER_CACHE_PATH: .scanner-cache/header-cache.json
           SCAN_TRIGGER: ${{ github.event.schedule || github.event_name }}
         run: python quet_vb.py
 

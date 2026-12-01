@@ -47,14 +47,30 @@ def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]
                 year_text=str(settings.get("browser_year_label") or "").strip()
                 if year_text:
                     # Choose the public year navigation, not a guessed URL.
-                    year_links=page.get_by_role("link",name=year_text,exact=True)
-                    if year_links.count()==1:
-                        year_links.first.click(timeout=timeout_ms)
-                        page.wait_for_timeout(min(int(settings.get("browser_settle_ms",1200)),4000))
-                    else:
+                    year_links=[]
+                    for frame in page.frames:
+                        if urlsplit(frame.url).hostname != parsed.hostname: continue
+                        links=frame.get_by_role("link",name=year_text,exact=True)
+                        for i in range(min(links.count(),10)):
+                            if links.nth(i).is_visible(): year_links.append(links.nth(i))
+                    if len(year_links)!=1:
                         raise RuntimeError("Không xác định được duy nhất liên kết năm "+year_text)
+                    year_links[0].click(timeout=timeout_ms)
+                    page.wait_for_timeout(min(int(settings.get("browser_settle_ms",1200)),4000))
                 html = page.content()
                 final_url = page.url
+                if year_text:
+                    # Domino uses frames/iframes. Pick the actual document table,
+                    # preserving that frame's base URL for relative downloads.
+                    from .dien_bien import parse_dien_bien_table
+                    candidates=[]
+                    for frame in page.frames:
+                        if urlsplit(frame.url).hostname != parsed.hostname: continue
+                        rendered=frame.content()
+                        rows,_=parse_dien_bien_table(rendered,frame.url,settings)
+                        candidates.append((len(rows),rendered,frame.url))
+                    if candidates:
+                        _,html,final_url=max(candidates,key=lambda row:row[0])
                 final_host = urlsplit(final_url).hostname
                 if final_host != parsed.hostname and not settings.get("allow_browser_cross_host", False):
                     raise RuntimeError("Trang chuyển sang tên miền khác; dừng để tránh lấy nhầm nguồn")
