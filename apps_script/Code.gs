@@ -652,8 +652,13 @@ function previewResultArchive_(ss, data) {
           !r[1] || !r[3] || !r[5] || !r[6] || !known.has(link) ||
           !/^https?:\/\//i.test(link) || /[?&](?:token|access_token|key|secret|password|signature|sig|auth)=/i.test(link)) ok=false;
       try {
-        const parsed=new URL(r[5]);
-        if (parsed.username || parsed.password || [...parsed.searchParams.keys()].some(k=>/token|secret|password|signature|credential|auth|api[_-]?key/i.test(k))) ok=false;
+        // Apps Script does not consistently expose the browser URL API.
+        const raw=String(r[5]||"").trim();
+        const parts=raw.match(/^https?:\/\/([^/?#]+)([^#]*)/i);
+        if (!parts || /[@\s]/.test(parts[1]) ||
+            /^(?:localhost|127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/i.test(parts[1])) ok=false;
+        const query=raw.split("?").slice(1).join("?").split("#")[0];
+        if (query.split("&").some(p=>/token|secret|password|signature|credential|auth|api[_-]?key/i.test(decodeURIComponent(p.split("=")[0])))) ok=false;
       } catch (ignored) { ok=false; }
       rows.push([stamp,...r.slice(1,8)]);
     }
