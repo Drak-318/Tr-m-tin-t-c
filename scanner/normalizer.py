@@ -319,6 +319,7 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
 
 def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None):
     if is_draft_feedback_report(title): return False,95
+    if is_local_scope(group,agency) and is_local_central_rollout(title,doc_type,doc_number): return False,96
     if is_too_old(title,doc_number,60,published_date,issue_date=issue_date): return False,99
 
     # Individual/case-specific outcomes are not useful to this collection,
