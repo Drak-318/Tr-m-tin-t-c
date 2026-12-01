@@ -5,6 +5,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from .normalizer import canonicalize_url
+from .deduplication import document_url_key
 
 ROOT=Path(__file__).resolve().parent.parent
 DATA_DIR=ROOT/"data"
@@ -68,26 +69,20 @@ def load_state():
 
 
 class RunSeenIndex:
-    """Track documents accepted earlier in the same scan, before disk persistence."""
+    """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
         state = state or {}
         self.identities = set((state.get("documents") or {}).keys())
-        self.urls = {
-            canonicalize_url(url)
-            for url in (state.get("urls") or {}).keys()
-            if canonicalize_url(url)
-        }
+        self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
-    def contains(self, identity, url):
-        canonical = canonicalize_url(url)
-        return bool((identity and identity in self.identities) or (canonical and canonical in self.urls))
+    def contains(self, identity, url, *aliases):
+        return bool((identity and identity in self.identities)
+                    or any(document_url_key(value) in self.urls for value in (url,*aliases) if value))
 
-    def add(self, identity, url):
-        canonical = canonicalize_url(url)
+    def add(self, identity, url, *aliases):
         if identity:
             self.identities.add(identity)
-        if canonical:
-            self.urls.add(canonical)
+        self.urls.update(document_url_key(value) for value in (url,*aliases) if value)
 
 
 def is_seen(state,identity,url):
@@ -107,6 +102,8 @@ def record_documents(state,docs):
         })
         state["documents"][identity]["last_seen"]=now
         state["urls"][url]=identity
+        if doc.get("source_url"):
+            state["urls"].setdefault(canonicalize_url(doc["source_url"]),identity)
     _write_json(STATE_PATH,state)
 
 
