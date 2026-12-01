@@ -222,6 +222,11 @@ def clear_sheets_export_queue():
     _write_json(EXPORT_QUEUE_PATH,{"version":1,"items":[],"updated_at":datetime.now(timezone.utc).isoformat(timespec="seconds")})
 
 
+def recent_scan_history(limit=10):
+    history=_read_json(HISTORY_PATH,[])
+    return history[-max(1,int(limit)):]
+
+
 def append_history(summary):
     history=_read_json(HISTORY_PATH,[])
     history.append(summary)
