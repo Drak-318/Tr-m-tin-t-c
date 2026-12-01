@@ -374,7 +374,11 @@ def enrich_items_from_detail(session, items, base_url, config):
                 # verified own-number with the first unrelated body citation.
                 # For PDF-required news sources, do not infer the instrument's
                 # own number merely from a cited law/decree in article prose.
-                if selected and needs_number and not item.get("doc_number") and not config.get("require_pdf_attachment"):
+                still_needs_number = (
+                    not item.get("doc_number")
+                    or str(item.get("doc_number")).strip().casefold() == "đang cập nhật"
+                )
+                if selected and needs_number and still_needs_number and not config.get("require_pdf_attachment"):
                     item["doc_number"]=selected
                     item["doc_type"]=document_type_from_number(selected)
                     item["agency"]=issuer_from_document_number(selected) or item.get("agency","")
