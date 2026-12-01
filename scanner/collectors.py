@@ -43,6 +43,8 @@ def parse_feed(content,max_items=200):
         root=ET.fromstring(content)
     except ET.ParseError as exc:
         raise SourceFetchError("PARSER",f"RSS/Atom không đúng định dạng XML: {exc}") from exc
+    if local_name(root.tag) not in {"rss", "feed", "rdf"}:
+        raise SourceFetchError("PARSER", "XML không phải RSS/Atom/RDF feed")
     results=[]
     publication_tags={"pubdate","published","date","created"}
     issue_tags={"issued"}
@@ -549,7 +551,8 @@ def fetch_response(session,url,config):
     except requests.exceptions.HTTPError as exc:
         response=getattr(exc,"response",None)
         status=response.status_code if response is not None else None
-        raise SourceFetchError("HTTP",f"Website trả HTTP {status}: {exc}",http_status=status,url=url) from exc
+        kind = "ACCESS_RESTRICTED" if status in {401, 403, 407, 451} else ("RATE_LIMIT" if status == 429 else "HTTP")
+        raise SourceFetchError(kind,f"Website trả HTTP {status}: {exc}",http_status=status,url=url) from exc
     except requests.exceptions.Timeout as exc:
         raise SourceFetchError("TIMEOUT",f"Hết thời gian chờ: {exc}",url=url) from exc
     except requests.exceptions.ConnectionError as exc:
@@ -577,15 +580,12 @@ def _collect_primary(session,base_url,config,max_items,max_pages,initial_respons
         soup=BeautifulSoup(response.text,"html.parser"); feed_url=discover_feed_url(soup,response.url)
         if feed_url:
             try:
-                fr=fetch_response(session,feed_url,config); items=parse_feed(fr.content,max_items); feed_used=True
+                fr=fetch_response(session,feed_url,config); items=parse_feed(fr.content,max_items); feed_used=bool(items)
             except SourceFetchError:
                 pass
     if not feed_used:
         page_url,html=response.url,response.text; seen_pages={canonicalize_url(page_url)}
         while True:
-            visible_text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True) if html else ""
-            if len(visible_text) < 180 and re.search(r"(__NEXT_DATA__|__NUXT__|ng-version|webpack|chunk-vendors)", html or "", re.I):
-                config["_browser_render_suspected"] = True
             visible_text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True) if html else ""
             if len(visible_text) < 180 and re.search(r"(__NEXT_DATA__|__NUXT__|ng-version|webpack|chunk-vendors)", html or "", re.I):
                 config["_browser_render_suspected"] = True
