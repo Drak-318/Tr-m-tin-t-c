@@ -197,8 +197,22 @@ def parse_html_items(html,page_url,config):
                 item["catalog_number_evidence"]=True
                 # Only labelled issue dates, never update/effective dates.
                 from .normalizer import parse_date
-                match=re.search(r"(?:ngày\s*ban\s*hành|ban\s*hành)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",context_text,re.I)
-                issued=parse_date(match.group(1)) if match else None
+                issued=None
+                # Walk only the nearby card, never a list containing another document.
+                for parent in [anchor, *list(anchor.parents)[:5]]:
+                    if parent.name in {"body","html","[document]"}:
+                        break
+                    text=clean_title(parent.get_text(" ",strip=True))
+                    if len(text)>2500:
+                        break
+                    distinct={canonicalize_url(urljoin(page_url,a.get("href",""))) for a in parent.find_all("a",href=True) if catalog_document_number(clean_title(a.get_text(" ",strip=True)),canonicalize_url(urljoin(page_url,a.get("href",""))),config)}
+                    if distinct - {item["link"]}:
+                        break
+                    matches=re.findall(r"(?:ngày\s*ban\s*hành|ban\s*hành)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",text,re.I)
+                    if len(set(matches))==1:
+                        issued=parse_date(matches[0])
+                        if issued:
+                            break
                 if issued:
                     item["issue_date"]=issued.strftime("%Y-%m-%d")
                 item["published_date"]=None
