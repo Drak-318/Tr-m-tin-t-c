@@ -648,6 +648,7 @@ def main():
         if result["error"] and not result.get("fallback_used"): totals["failed"]+=1
         status=result["status"]
         if not result["error"] and result["items"]: status="Hoạt động" if recognized else "Đã truy cập, chưa nhận diện văn bản"
+        if result.get("pdf_missing_count"): status="Đã truy cập, không có tệp PDF"
         if result.get("fallback_used"): status="Hoạt động qua nguồn dự phòng"
         source_status.append({
             "url": source.get("url", ""),
