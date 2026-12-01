@@ -1,6 +1,11 @@
 """Extract conservative identity evidence from a document's first page."""
 from datetime import date
 import io
+import json
+import os
+import hashlib
+from pathlib import Path
+from threading import RLock
 import re
 import shutil
 import subprocess
@@ -113,6 +118,55 @@ def extract_header_bytes(data,kind,enable_ocr=True):
         return {}
     return parse_header(text)
 
+# The cache stores only parsed public-document metadata. Never store file
+# bodies, authentication tokens or failed validations.
+_CACHE_LOCK=RLock()
+_CONTENT_CACHE={}
+_VALIDATOR_CACHE={}
+_CACHE_VERSION=1
+_CACHE_LOADED=False
+
+def _load_header_cache():
+    global _CACHE_LOADED
+    if _CACHE_LOADED: return
+    _CACHE_LOADED=True
+    path=os.getenv("DOCUMENT_HEADER_CACHE_PATH")
+    if not path: return
+    try:
+        payload=json.loads(Path(path).read_text(encoding="utf-8"))
+        if payload.get("version")==_CACHE_VERSION:
+            _CONTENT_CACHE.update(payload.get("content",{}))
+            _VALIDATOR_CACHE.update(payload.get("validators",{}))
+    except (OSError,ValueError,TypeError): pass
+
+def _persist_header_cache():
+    path=os.getenv("DOCUMENT_HEADER_CACHE_PATH")
+    if not path: return
+    try:
+        p=Path(path)
+        p.parent.mkdir(parents=True,exist_ok=True)
+        temp=p.with_suffix(".tmp")
+        temp.write_text(json.dumps({"version":_CACHE_VERSION,
+            "content":dict(list(_CONTENT_CACHE.items())[-1500:]),
+            "validators":dict(list(_VALIDATOR_CACHE.items())[-1500:])},ensure_ascii=False),encoding="utf-8")
+        temp.replace(p)
+    except OSError: pass
+
+def cached_header_bytes(data,kind,enable_ocr=True):
+    key=kind+":"+str(bool(enable_ocr))+":"+hashlib.sha256(data).hexdigest()
+    with _CACHE_LOCK:
+        _load_header_cache()
+        cached=_CONTENT_CACHE.get(key)
+        if cached: return dict(cached)
+    result=extract_header_bytes(data,kind,enable_ocr)
+    if result and result.get("header_evidence"):
+        with _CACHE_LOCK:
+            _CONTENT_CACHE[key]=dict(result)
+            if len(_CONTENT_CACHE)>1500: _CONTENT_CACHE.pop(next(iter(_CONTENT_CACHE)))
+            _persist_header_cache()
+    return result
+
+
 def fetch_document_header(session,url,kind,domains,config):
     """Bound downloads and redirects; only inspect public allowlisted files."""
     from .attachments import allowed_host
@@ -121,7 +175,18 @@ def fetch_document_header(session,url,kind,domains,config):
     try:
         for _ in range(4):
             if not allowed_host(url,domains): return {}
-            with session.get(url,stream=True,allow_redirects=False,timeout=(5,12)) as r:
+            # Revalidate before reuse; a cache hit without HTTP validators
+            # never substitutes for reading the latest response.
+            key=kind+":"+url
+            with _CACHE_LOCK:
+                _load_header_cache()
+                previous=dict(_VALIDATOR_CACHE.get(key,{}))
+            headers={}
+            if previous.get("etag"): headers["If-None-Match"]=previous["etag"]
+            elif previous.get("last_modified"): headers["If-Modified-Since"]=previous["last_modified"]
+            with session.get(url,stream=True,allow_redirects=False,timeout=(5,12),headers=headers) as r:
+                if r.status_code==304 and headers and previous.get("result",{}).get("header_evidence"):
+                    return dict(previous["result"])
                 if r.status_code in {301,302,303,307,308}:
                     if not r.headers.get("Location"): return {}
                     url=urljoin(url,r.headers["Location"])
@@ -131,7 +196,18 @@ def fetch_document_header(session,url,kind,domains,config):
                 for chunk in r.iter_content(65536):
                     if len(data)+len(chunk)>cap: return {}
                     data.extend(chunk)
-                return extract_header_bytes(bytes(data),kind,enable_ocr=config.get("enable_header_ocr",True))
+                result=cached_header_bytes(bytes(data),kind,enable_ocr=config.get("enable_header_ocr",True))
+                if result.get("header_evidence"):
+                    etag=r.headers.get("ETag","")
+                    modified=r.headers.get("Last-Modified","")
+                    with _CACHE_LOCK:
+                        if etag or modified:
+                            _VALIDATOR_CACHE[key]={"etag":etag,"last_modified":modified,"result":dict(result)}
+                            if len(_VALIDATOR_CACHE)>1500: _VALIDATOR_CACHE.pop(next(iter(_VALIDATOR_CACHE)))
+                        else:
+                            _VALIDATOR_CACHE.pop(key,None)
+                        _persist_header_cache()
+                return result
     except requests.RequestException:
         return {}
     return {}
