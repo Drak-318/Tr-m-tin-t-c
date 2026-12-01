@@ -90,7 +90,7 @@ def catalog_document_number(title, link, config):
     path=urlsplit(link).path
     host=(urlsplit(link).hostname or "").lower()
     if kind=="luatvietnam":
-        valid=allowed_host(link,["luatvietnam.vn"]) and bool(re.search(r"-d1\.html$",path,re.I))
+        valid=allowed_host(link,["luatvietnam.vn"]) and bool(re.search(r"-d[12]\.html$",path,re.I))
     elif kind=="tvpl":
         valid=allowed_host(link,["thuvienphapluat.vn"]) and bool(re.match(r"^/van-ban/[^/]+/[^/]+\.aspx$",path,re.I))
     else:
@@ -999,6 +999,9 @@ def scan_source(source,config):
                         number=actual
                         item.update(header)
                         item["date_source"]="document_first_page"
+                    if config.get("strict_attachment_identity") and not header and (not own or canonical_number(candidate.get("number",""))!=canonical_number(own)):
+                        errors.append("ATTACHMENT_IDENTITY_UNVERIFIED: tệp chưa chứng minh cùng số hiệu")
+                        continue
                     if not number:
                         # Keep an ambiguous file out of the verified document output.
                         continue
@@ -1021,7 +1024,7 @@ def scan_source(source,config):
                     # requires a subscription; do not claim file verification.
                     page=item.get("source_url") or item.get("link","")
                     host=(urlsplit(page).hostname or "").lower()
-                    if config.get("allow_document_page_without_attachment") and allowed_host(page,attachment_domains) and own and ("/van-ban/" in urlsplit(page).path or (host.endswith("luatvietnam.vn") and re.search(r"-d1\.html$",urlsplit(page).path))):
+                    if config.get("allow_document_page_without_attachment") and allowed_host(page,attachment_domains) and own and ("/van-ban/" in urlsplit(page).path or (host.endswith("luatvietnam.vn") and re.search(r"-d[12]\.html$",urlsplit(page).path))):
                         item["doc_number"]=canonical_number(own)
                         item["doc_type"]=document_type_from_number(item["doc_number"]) or item.get("doc_type")
                         item["attachment_status"]="Chưa xác minh tệp; kiểm tra trang văn bản"
