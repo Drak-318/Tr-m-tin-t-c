@@ -22,12 +22,12 @@ from scanner.normalizer import (
 from scanner.sheets import save_results_in_batches
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
 from scanner.source_discovery import record_candidates, pending_candidates, update_candidate
-from scanner.persistent_memory import (load_state, RunSeenIndex, record_documents, append_history,
+from scanner.persistent_memory import (load_state, RunSeenIndex, record_documents, append_history, recent_scan_history,
     enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry,
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome, build_quality_warnings, summarize_source_counts
-from scanner.quality_audit import audit_source_outcomes, primary_source_failed
+from scanner.quality_audit import audit_source_outcomes, primary_source_failed, summarize_source_quality
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
 from scanner.admin_routing import assign_sources, source_route
@@ -934,6 +934,10 @@ def main():
         quality_warnings.append(f"{source_audit['counts']['coverage_warnings']} nguồn cần đối chiếu độ đầy đủ (0 mục, lỗi bổ sung hoặc tệp chưa xác minh).")
     if source_audit["counts"]["attachments_pending"]:
         quality_warnings.append(f"{source_audit['counts']['attachments_pending']} mục tệp chưa xác minh; không đồng nghĩa nguồn bị chặn.")
+    source_quality=summarize_source_quality(recent_scan_history(9),source_audit,window=10)
+    empty_streaks=[m for m in source_quality.values() if m["consecutive_empty"]>=3]
+    if empty_streaks:
+        quality_warnings.append(f"{len(empty_streaks)} nguồn trả về 0 mục trong ít nhất 3 lần truy cập liên tiếp; cần kiểm tra độ bao phủ.")
     trace_summary=document_trace_counts()
     stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
                         output_count=len(stage_ledger.as_dict()),
@@ -979,6 +983,7 @@ def main():
              "successful_sources":source_audit["counts"]["accessible_with_items"]+source_audit["counts"]["accessible_no_items"],
              "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
              "administrative_source_audit":owner_stats,"access_review":access_review[:100],
+             "source_quality_top_warnings":[{"url":u,**m} for u,m in sorted(source_quality.items(),key=lambda pair:(-pair[1]["consecutive_empty"],pair[1]["reachability_percent"],-pair[1]["mean_duration_seconds"]))[:30]],
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
