@@ -42,6 +42,20 @@ class SheetsReceiverPreflightTests(unittest.TestCase):
 
     @patch("scanner.sheets._post")
     @patch("scanner.sheets.check_receiver_version")
+    def test_delivery_requires_explicit_consistent_batch_counts(self, check, post):
+        for response in [
+            {"status":"saved"},
+            {"status":"saved","added":1,"skipped_duplicates":1},
+            {"status":"saved","added":-1,"skipped_duplicates":2},
+        ]:
+            post.return_value=response
+            with self.assertRaisesRegex(RuntimeError,"xác nhận"):
+                sheets.save_results_in_batches([{"title":"Doc"}],[])
+        post.return_value={"status":"saved","added":0,"skipped_duplicates":1}
+        self.assertEqual(sheets.save_results_in_batches([{"title":"Doc"}],[])["added"],0)
+
+    @patch("scanner.sheets._post")
+    @patch("scanner.sheets.check_receiver_version")
     def test_old_receiver_blocks_post_and_preserves_export_queue(self, check, post):
         check.side_effect = RuntimeError("Apps Script version too old")
         with self.assertRaisesRegex(RuntimeError, "too old"):
