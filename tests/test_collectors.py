@@ -239,7 +239,7 @@ class CollectorTests(unittest.TestCase):
         result = extract_pdf_attachment(
             soup,
             "https://xaydungchinhsach.chinhphu.vn/article.htm",
-            {"pdf_allowed_domains":["chinhphu.vn"]}
+            {"pdf_allowed_domains":["chinhphu.vn","cdnchinhphu.vn"]}
         )
         self.assertEqual(
             result,
@@ -258,7 +258,7 @@ class CollectorTests(unittest.TestCase):
             extract_pdf_attachment(
                 soup,
                 "https://xaydungchinhsach.chinhphu.vn/article.htm",
-                {"pdf_allowed_domains":["chinhphu.vn"]}
+                {"pdf_allowed_domains":["chinhphu.vn","cdnchinhphu.vn"]}
             ),
             ""
         )
@@ -290,7 +290,7 @@ class CollectorTests(unittest.TestCase):
                     "detail_metadata_enrichment":True,
                     "require_pdf_attachment":True,
                     "allowed_final_domains":["xaydungchinhsach.chinhphu.vn"],
-                    "pdf_allowed_domains":["chinhphu.vn"],
+                    "pdf_allowed_domains":["chinhphu.vn","cdnchinhphu.vn"],
                     "detail_content_selectors":["article"]
                 }
             )
