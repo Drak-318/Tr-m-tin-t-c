@@ -158,6 +158,20 @@ def main():
                                  "sources_with_fallback":sum(1 for _s,r in results_by_index.values() if r.get("fallback_used")),
                                  "source_outcome_audit":source_audit["counts"]})
 
+    # Reserve time after collection for classification, Sheets delivery and memory.
+    # Never mark a deferred lookup as a failed or completed lookup.
+    supplement_deadline=started+(420 if profile=="priority" else 1500)
+    gap_deadline=min(supplement_deadline,time.monotonic()+(75 if profile=="priority" else 120))
+    supplemental_deferred={}
+
+    def supplemental_allowed(stage,deadline=None):
+        limit=supplement_deadline if deadline is None else min(supplement_deadline,deadline)
+        if time.monotonic()<limit:
+            return True
+        supplemental_deferred[stage]=True
+        print(f"[DELIVERY-BUDGET] Hoãn {stage}; ưu tiên đồng bộ dữ liệu đã thu thập.")
+        return False
+
     # Audit sequence gaps for central decrees and circulars. A numeric gap is only
     # a candidate: it may predate this scanner or have been missed by all feeds.
     # Search exact references on official central domains; never infer that a
@@ -234,6 +248,8 @@ def main():
                  "mof.gov.vn","moj.gov.vn","moet.gov.vn","moh.gov.vn",
                  "mae.gov.vn","moit.gov.vn","sbv.gov.vn","moha.gov.vn","moc.gov.vn"]
     for _distance,gap_number,suffix,_gap_kind in gap_candidates:
+        if not supplemental_allowed("gap_lookup",gap_deadline):
+            break
         reference=f"{gap_number}/{current_year}/{suffix}"
         gap_audit_stats["queried"]+=1
         query=f'"{reference}"'
@@ -293,6 +309,8 @@ def main():
     if session_path.exists():
         catalog=json.loads(session_path.read_text(encoding="utf-8"))
         for batch in law_search_batches(catalog.get("entries",[]),max_batches=1 if profile=="priority" else 2):
+            if not supplemental_allowed("session_law_lookup"):
+                break
             lookup={"name":"Theo dõi luật mới kỳ họp - "+",".join(str(x["id"]) for x in batch),
                     "url":law_search_url(batch),"group":"Văn Bản TW","row":None}
             cfg={"mode":"rss","max_items":15,"max_pages":1,"timeout_connect":5,"timeout_read":10,
@@ -371,6 +389,8 @@ def main():
             "sav.gov.vn","baohiemxahoi.gov.vn","luatvietnam.vn","thuvienphapluat.vn"
         ]
         for ref in unique_references[:central_reference_stats["limit"]]:
+            if not supplemental_allowed("central_reference_lookup"):
+                break
             central_reference_stats["queried"]+=1
             # Search the exact number broadly; final URLs are still restricted
             # to central authorities below. Google News' multi-site OR query
@@ -449,7 +469,7 @@ def main():
             discovered_candidates.extend(_result.get("discovered_candidates", []))
         discovered_added=record_candidates(discovered_candidates)
         discovery_activated=0
-        candidates_to_check=pending_candidates(limit=15)
+        candidates_to_check=pending_candidates(limit=5) if supplemental_allowed("source_discovery") else []
         discovery_checked=len(candidates_to_check)
     
         def validate_source_candidate(candidate):
@@ -544,7 +564,7 @@ def main():
         if local_candidates:
             cursor %= len(local_candidates)
             rotated=local_candidates[cursor:]+local_candidates[:cursor]
-            selected=rotated[:8]
+            selected=rotated[:8] if supplemental_allowed("relationship_trace") else []
             next_cursor=(cursor+len(selected)) % len(local_candidates)
         else:
             selected=[]; next_cursor=0
@@ -769,7 +789,7 @@ def main():
 
     # Recheck a small, bounded batch of previously undated documents on their detail pages.
     # This is deliberately limited per run so source collection remains the priority.
-    review_candidates=pending_review_documents(limit=5 if profile == "priority" else 40,max_attempts=3,retry_manual_after_days=7)
+    review_candidates=pending_review_documents(limit=5 if profile == "priority" else 40,max_attempts=3,retry_manual_after_days=7) if supplemental_allowed("date_review") else []
     review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
     def check_review_item(row):
@@ -968,6 +988,8 @@ def main():
         quality_warnings.append(f"{len(empty_streaks)} nguồn trả về 0 mục trong ít nhất 3 lần truy cập liên tiếp; cần kiểm tra độ bao phủ.")
     if budget_deferred_urls:
         quality_warnings.append(f"{len(budget_deferred_urls)} nguồn chưa quét vì ngân sách thời gian; ưu tiên ở lượt cùng nhóm tiếp theo.")
+    if supplemental_deferred:
+        quality_warnings.append("Công việc bổ sung hoãn để bảo vệ thời gian đồng bộ: "+", ".join(sorted(supplemental_deferred)))
     trace_summary=document_trace_counts()
     stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
                         output_count=len(stage_ledger.as_dict()),
@@ -1020,6 +1042,7 @@ def main():
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
              "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls),
              "budget_deferred_urls":budget_deferred_urls,"budget_deferred_count":len(budget_deferred_urls),
+             "supplemental_deferred":sorted(supplemental_deferred),
              "failed_sources":source_audit["counts"]["failed"],
              "fallback_sources":source_audit["counts"]["fallback_used"],"feed_supplements":totals["feed_supplements"],
              "relationship_candidates":len(relation_rows),"relationship_matched_in_scan_index":relation_matched,
