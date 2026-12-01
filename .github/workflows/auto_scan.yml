@@ -40,7 +40,7 @@ concurrency:
 jobs:
   scan:
     needs: priority-scan
-    if: ${{ always() && ((needs.priority-scan.result == 'success' && github.event_name == 'workflow_dispatch' && (inputs.profile == 'full' || inputs.profile == 'full_only')) || (needs.priority-scan.result == 'success' && github.event_name == 'schedule' && github.event.schedule == '7,37 0-16,23 * * *')) }}
+    if: ${{ always() && !cancelled() && ((github.event_name == 'workflow_dispatch' && (inputs.profile == 'full' || inputs.profile == 'full_only')) || (github.event_name == 'schedule' && github.event.schedule == '7,37 0-16,23 * * *')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
@@ -149,7 +149,7 @@ jobs:
           fi
 
   priority-scan:
-    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.profile == 'priority' || inputs.profile == 'full' || inputs.profile == 'full_only' || inputs.profile == 'priority_only')) || github.event_name == 'schedule' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.profile == 'priority' || inputs.profile == 'full' || inputs.profile == 'priority_only')) || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
