@@ -12,6 +12,8 @@ from urllib3.util.retry import Retry
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
     document_type_from_number, issuer_from_document_number, normalize_document_number)
 from .fallback_policy import should_try_browser_fallback
+from .attachments import (FILE_SUFFIXES, IMAGE_SUFFIXES, attachment_candidates,
+                          verify_document_attachment, allowed_host)
 
 HEADERS = {"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
            "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -138,6 +140,9 @@ def parse_html_items(html,page_url,config):
                     # Preserve issuance date separately from source publication metadata.
                     item["issue_date"]=issue_date
                     item["published_date"]=None
+            if config.get("require_document_attachment") and item.get("doc_number"):
+                domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [urlsplit(page_url).hostname]
+                item["attachment_candidates"]=attachment_candidates(container,page_url,domains,item["doc_number"])
             results.append(item)
         return results,soup
     for anchor in soup.find_all("a",href=True):
@@ -327,7 +332,8 @@ def verify_pdf_attachment(session, url, allowed_domains, config=None):
 
 def enrich_items_from_detail(session, items, base_url, config):
     """Enrich candidate records from their own detail page and find PDF files."""
-    if not config.get("detail_metadata_enrichment") and not config.get("require_pdf_attachment"):
+    requires_attachment=bool(config.get("require_document_attachment"))
+    if not config.get("detail_metadata_enrichment") and not config.get("require_pdf_attachment") and not requires_attachment:
         return items
     from .normalizer import extract_central_references, extract_issue_date
     base_host=(urlsplit(base_url).hostname or "").lower().removeprefix("www.")
@@ -346,18 +352,54 @@ def enrich_items_from_detail(session, items, base_url, config):
         needs_number=not item.get("doc_number") or str(item.get("doc_number")).strip().casefold()=="đang cập nhật"
         needs_type=not item.get("doc_type")
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
-        if not needs_number and not needs_type and not needs_pdf:
+        needs_attachment=requires_attachment
+        if requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
+            # Direct attachments are already associated with their own table row.
+            continue
+        if not needs_number and not needs_type and not needs_pdf and not needs_attachment:
             continue
         checked+=1
         try:
+            attachment_domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [base_host]
+            if requires_attachment and urlsplit(link).path.lower().endswith(FILE_SUFFIXES) and not urlsplit(link).path.lower().endswith(IMAGE_SUFFIXES):
+                item.setdefault("attachment_candidates",[]).append({"url":link,"label":title,"number":normalize_document_number(item.get("doc_number") or extract_doc_info(title)[1]),"scan":False,"score":0})
+                continue
             response=fetch_response(session,link,config)
             content_type=(getattr(response,"headers",{}).get("Content-Type") or "").lower()
             final_url=canonicalize_url(getattr(response,"url",link) or link)
+            if requires_attachment and ("application/pdf" in content_type or "msword" in content_type or "wordprocessingml" in content_type):
+                if allowed_host(final_url,attachment_domains):
+                    item.setdefault("attachment_candidates",[]).append({"url":final_url,"label":title,"number":normalize_document_number(item.get("doc_number") or extract_doc_info(title)[1]),"scan":False,"score":0})
+                continue
             if "application/pdf" in content_type or urlsplit(final_url).path.lower().endswith(".pdf"):
                 item["pdf_url"]=final_url
                 item["source_url"]=link
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            if requires_attachment:
+                own=normalize_document_number(item.get("doc_number") or extract_doc_info(title)[1])
+                if allowed_host(final_url,allowed_detail):
+                    candidates=attachment_candidates(soup,final_url,attachment_domains,own)
+                    if not candidates and config.get("follow_document_detail_links"):
+                        # Article links may point to a public document page rather than the file itself.
+                        for anchor in soup.find_all("a",href=True):
+                            target=canonicalize_url(urljoin(final_url,anchor["href"]))
+                            label=clean_title(anchor.get_text(" ",strip=True))
+                            number=normalize_document_number(extract_doc_info(label)[1])
+                            if not own or number!=own or not allowed_host(target,allowed_detail) or "/van-ban/" not in urlsplit(target).path:
+                                continue
+                            try:
+                                detail=fetch_response(session,target,config)
+                                if allowed_host(detail.url,allowed_detail):
+                                    candidates=attachment_candidates(BeautifulSoup(detail.text,"html.parser"),detail.url,attachment_domains,own)
+                            except SourceFetchError:
+                                pass
+                            if candidates: break
+                    if candidates:
+                        item["attachment_candidates"]=candidates
+                # For required attachments, only the selected verified file's label
+                # may establish a number that is absent from the listing.
+
             if needs_pdf:
                 pdf_url=extract_pdf_attachment(soup,final_url,config)
                 if pdf_url:
@@ -423,7 +465,7 @@ def enrich_items_from_detail(session, items, base_url, config):
                     not item.get("doc_number")
                     or str(item.get("doc_number")).strip().casefold() == "đang cập nhật"
                 )
-                if selected and needs_number and still_needs_number and not config.get("require_pdf_attachment"):
+                if selected and needs_number and still_needs_number and not (config.get("require_pdf_attachment") or requires_attachment):
                     item["doc_number"]=selected
                     item["doc_type"]=document_type_from_number(selected)
                     item["agency"]=issuer_from_document_number(selected) or item.get("agency","")
@@ -440,7 +482,7 @@ def enrich_items_from_detail(session, items, base_url, config):
                             item["doc_number"]=detail_number
                         item["metadata_extracted_from"]="detail_page"
                 issue_date=extract_issue_date(body[:12000])
-                if issue_date and not item.get("issue_date") and not config.get("require_pdf_attachment"):
+                if issue_date and not item.get("issue_date") and not (config.get("require_pdf_attachment") or requires_attachment):
                     item["issue_date"]=issue_date.strftime("%Y-%m-%d")
                     item["date_source"]="issue_date_detail"
         except Exception as exc:
@@ -802,7 +844,7 @@ def scan_source(source,config):
                                 break
                 except SourceFetchError as exc:
                     errors.append(f"Fallback {exc.kind}: {exc}")
-        if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment")):
+        if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment") or config.get("require_document_attachment")):
             before=len(items)
             items=enrich_items_from_detail(session,items,base_url,config)
             enriched=sum(1 for item in items if item.get("metadata_extracted_from")=="detail_page")
@@ -811,7 +853,42 @@ def scan_source(source,config):
                 print(f"[DETAIL-METADATA] {source.get('name',base_url)}: bổ sung metadata {enriched}/{before}; tìm thấy PDF {pdf_found}/{before}.")
 
         pdf_missing_count=0
-        if config.get("require_pdf_attachment"):
+        attachment_missing_count=0
+        if config.get("require_document_attachment"):
+            eligible=[]
+            attachment_domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [urlsplit(base_url).hostname]
+            for item in items:
+                candidates=item.get("attachment_candidates") or []
+                own=normalize_document_number(item.get("doc_number") or extract_doc_info(item.get("title",""))[1])
+                for candidate in candidates[:5]:
+                    if own and candidate.get("number") and candidate["number"]!=own:
+                        continue
+                    verified,kind,error=verify_document_attachment(session,candidate["url"],attachment_domains,config,allow_scan=candidate.get("scan",False))
+                    if not verified:
+                        errors.append(f"{error}: tệp đính kèm chưa xác minh")
+                        continue
+                    number=own or candidate.get("number","")
+                    if not number:
+                        # Keep an ambiguous file out of the verified document output.
+                        continue
+                    label=re.sub(r"^(?:toàn văn|tải về(?: file)?|download)\s*[:：\-–]?\s*","",candidate.get("label",""),flags=re.I)
+                    label_type,label_number=extract_doc_info(label)
+                    if label_type and normalize_document_number(label_number)==number and len(label)>len(item.get("title","")):
+                        item["title"]=label
+                    item["doc_number"]=number
+                    item["doc_type"]=document_type_from_number(number) or item.get("doc_type") or label_type
+                    item["source_url"]=item.get("source_url") or item.get("link","")
+                    item["attachment_url"]=verified
+                    item["attachment_kind"]=kind
+                    item["link"]=verified
+                    if kind=="pdf": item["pdf_url"]=verified
+                    eligible.append(item)
+                    break
+                else:
+                    attachment_missing_count+=1
+            items=eligible
+            print(f"[ATTACHMENT-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có tệp; {attachment_missing_count} mục chưa xác minh được tệp.")
+        elif config.get("require_pdf_attachment"):
             eligible=[]
             for item in items:
                 pdf_url=item.get("pdf_url","")
@@ -846,11 +923,20 @@ def scan_source(source,config):
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
-                    "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,
+                    "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,
                     "discovered_candidates":discovered_candidates,
                     "retrieval_method":(
                         "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else retrieval_method)
                     ),"browser_attempted":browser_attempted,"browser_status":browser_status}
+        if attachment_missing_count:
+            return {"items":[],"status":"Đã truy cập, chưa xác minh được tệp văn bản","http_status":http_status,
+                    "pages":page_count,"duration":round(time.monotonic()-started,2),
+                    "error":"; ".join(errors)[:500],"fallback_used":fallback_used,
+                    "attachment_missing_count":attachment_missing_count,
+                    "primary_access_ok":bool(primary_access_ok and not primary_errors),
+                    "primary_error":"; ".join(primary_errors)[:350],
+                    "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,
+                    "browser_status":browser_status,"discovered_candidates":discovered_candidates}
         if pdf_missing_count:
             return {"items":[],"status":"Đã truy cập, không có tệp PDF hợp lệ","http_status":http_status,
                     "pages":page_count,"duration":round(time.monotonic()-started,2),
