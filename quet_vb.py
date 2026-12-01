@@ -27,7 +27,7 @@ from scanner.persistent_memory import (load_state, RunSeenIndex, record_document
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome, build_quality_warnings, summarize_source_counts
-from scanner.quality_audit import audit_source_outcomes
+from scanner.quality_audit import audit_source_outcomes, primary_source_failed
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
 from scanner.admin_routing import assign_sources, source_route
@@ -130,7 +130,7 @@ def main():
             print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
 
     collected_items=sum(len(result.get("items",[])) for _source,result in results_by_index.values())
-    collection_errors=sum(1 for _source,result in results_by_index.values() if result.get("error"))
+    collection_errors=sum(1 for _source,result in results_by_index.values() if primary_source_failed(result))
     source_audit=audit_source_outcomes([
         {"source": source, "result": result}
         for source, result in results_by_index.values()
@@ -726,7 +726,7 @@ def main():
                                   "Vượt qua xác minh ngày, phân loại và chống trùng.")
             output_index.add(identity,source_link,link)
         recognized_by_source[i]=recognized
-        if result["error"] and not result.get("fallback_used"): totals["failed"]+=1
+        if primary_source_failed(result): totals["failed"]+=1
         status=result["status"]
         if not result["error"] and result["items"]: status="Hoạt động" if recognized else "Đã truy cập, chưa nhận diện văn bản"
         if result.get("attachment_missing_count"): status="Đã truy cập, có mục chưa xác minh tệp"
@@ -926,6 +926,10 @@ def main():
         discovery_activated=discovery_activated,
         detail_stats=detail_stats,
     )
+    if source_audit["counts"]["coverage_warnings"]:
+        quality_warnings.append(f"{source_audit['counts']['coverage_warnings']} nguồn cần đối chiếu độ đầy đủ (0 mục, lỗi bổ sung hoặc tệp chưa xác minh).")
+    if source_audit["counts"]["attachments_pending"]:
+        quality_warnings.append(f"{source_audit['counts']['attachments_pending']} mục tệp chưa xác minh; không đồng nghĩa nguồn bị chặn.")
     trace_summary=document_trace_counts()
     stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
                         output_count=len(stage_ledger.as_dict()),
@@ -936,7 +940,7 @@ def main():
     failed_source_details=[]
     for i in range(registry_scanned_count):
         source,result=results_by_index[i]
-        if result.get("error") and not result.get("fallback_used"):
+        if primary_source_failed(result):
             failed_source_details.append({
                 "name":source.get("name",""),
                 "url":source.get("url",""),
@@ -956,8 +960,8 @@ def main():
         row=owner_stats.setdefault(owner,{"sources":0,"items":0,"failed":0,"empty":0,"headers_verified":0})
         row["sources"]+=1
         row["items"]+=len(result.get("items",[]))
-        row["failed"]+=int(str(result.get("status","")).startswith("Lỗi"))
-        row["empty"]+=int(not result.get("items") and not str(result.get("status","")).startswith("Lỗi"))
+        row["failed"]+=int(primary_source_failed(result))
+        row["empty"]+=int(not result.get("items") and not primary_source_failed(result))
         row["headers_verified"]+=int(result.get("header_verified_count",0))
         access_review.extend({**entry,"source":source.get("name","")} for entry in result.get("access_review",[]))
     print("[ADMIN-HEALTH] "+json.dumps(owner_stats,ensure_ascii=False))
