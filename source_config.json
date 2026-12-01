@@ -143,7 +143,13 @@
       "link_selector": "td:nth-child(3) a[href]",
       "document_number_selector": "td:nth-child(1)",
       "issue_date_selector": "td:nth-child(2)",
-      "follow_pagination": true
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 120,
+      "require_pdf_attachment": true,
+      "pdf_allowed_domains": [
+        "chinhphu.vn"
+      ]
     },
     "https://mst.gov.vn/van-ban-phap-luat.htm": {
       "max_pages": 3,
@@ -679,7 +685,13 @@
       "title_selector": "td:nth-child(3) a[href]",
       "link_selector": "td:nth-child(3) a[href]",
       "document_number_selector": "td:nth-child(1)",
-      "issue_date_selector": "td:nth-child(2)"
+      "issue_date_selector": "td:nth-child(2)",
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 120,
+      "require_pdf_attachment": true,
+      "pdf_allowed_domains": [
+        "chinhphu.vn"
+      ]
     },
     "https://news.google.com/rss/search?q=site%3Axaydungchinhsach.chinhphu.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Lu%E1%BA%ADt%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A30d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
@@ -687,6 +699,18 @@
       "max_pages": 1,
       "allowed_final_domains": [
         "xaydungchinhsach.chinhphu.vn"
+      ],
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 120,
+      "require_pdf_attachment": true,
+      "pdf_allowed_domains": [
+        "chinhphu.vn"
+      ],
+      "detail_content_selectors": [
+        "article",
+        ".article-content",
+        ".content-detail",
+        ".main-content"
       ]
     },
     "https://vqa.moet.gov.vn/vi/news/": {
@@ -706,7 +730,7 @@
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm": {
       "detail_metadata_enrichment": true,
-      "max_detail_enrichment": 40,
+      "max_detail_enrichment": 120,
       "detail_content_selectors": [
         "article",
         ".article-content",
@@ -715,6 +739,10 @@
         ".news-content",
         ".main-content",
         "#content"
+      ],
+      "require_pdf_attachment": true,
+      "pdf_allowed_domains": [
+        "chinhphu.vn"
       ]
     },
     "https://news.google.com/rss/search?q=site%3Aluatvietnam.vn%20(%22Lu%E1%BA%ADt%22%20OR%20%22Lu%E1%BA%ADt%20s%E1%BB%91%22%20OR%20%22QH16%22%20OR%20%22Ph%C3%A1p%20l%E1%BB%87nh%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi": {
@@ -723,6 +751,55 @@
       "max_pages": 1,
       "allowed_final_domains": [
         "luatvietnam.vn"
+      ],
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 120,
+      "require_pdf_attachment": true,
+      "pdf_allowed_domains": [
+        "luatvietnam.vn"
+      ],
+      "detail_content_selectors": [
+        "article",
+        ".article-content",
+        ".content-detail",
+        ".main-content"
+      ]
+    },
+    "https://luatvietnam.vn/van-ban-moi.html": {
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 120,
+      "require_pdf_attachment": true,
+      "pdf_allowed_domains": [
+        "luatvietnam.vn"
+      ],
+      "detail_content_selectors": [
+        "article",
+        ".article-content",
+        ".content-detail",
+        ".main-content"
+      ]
+    },
+    "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm": {
+      "mode": "html",
+      "max_pages": 4,
+      "max_items": 160,
+      "timeout_connect": 8,
+      "timeout_read": 20,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "xaydungchinhsach.chinhphu.vn"
+      ],
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 120,
+      "require_pdf_attachment": true,
+      "pdf_allowed_domains": [
+        "chinhphu.vn"
+      ],
+      "detail_content_selectors": [
+        "article",
+        ".article-content",
+        ".content-detail",
+        ".main-content"
       ]
     }
   }
