@@ -83,6 +83,9 @@ def _date_from_container(container,soup):
     return None
 
 def parse_html_items(html,page_url,config):
+    if config.get("parser")=="dien_bien":
+        from .dien_bien import parse_dien_bien_table
+        return parse_dien_bien_table(html,page_url,config)
     soup=BeautifulSoup(html,"html.parser"); results=[]
     item_selector=config.get("item_selector"); title_selector=config.get("title_selector"); link_selector=config.get("link_selector")
     if item_selector:
@@ -377,7 +380,7 @@ def enrich_items_from_detail(session, items, base_url, config):
         if requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
-        if not needs_number and not needs_type and not needs_pdf and not needs_attachment:
+        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not config.get("collect_linked_references"):
             continue
         checked+=1
         try:
@@ -510,6 +513,9 @@ def enrich_items_from_detail(session, items, base_url, config):
                     item["issue_date"]=issue_date.strftime("%Y-%m-%d")
                     item["date_source"]="issue_date_detail"
         except Exception as exc:
+            if isinstance(exc,SourceFetchError):
+                item["detail_access_status"]=("access_restricted" if exc.http_status in {401,403,407,429} else "retryable_error")
+                item["detail_access_error"]=str(exc)[:180]
             item["detail_metadata_error"]=f"{type(exc).__name__}: {exc}"[:220]
     return items
 
@@ -759,7 +765,7 @@ def scan_source(source,config):
             errors.extend(primary_errors)
             # HTTP 200 may still be an empty JavaScript shell. Render only
             # explicitly configured sources once before reporting no documents.
-            if (not items and (config.get("browser_fallback", False) or
+            if ((not items or config.get("browser_year_label")) and (config.get("browser_fallback", False) or
                     (config.get("browser_fallback_auto", True) and config.get("_browser_render_suspected")))
                     and str(config.get("mode", "auto")).lower() != "rss"):
                 try:
