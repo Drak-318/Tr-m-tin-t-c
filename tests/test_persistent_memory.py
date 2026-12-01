@@ -151,6 +151,16 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertTrue(index.contains("", "https://a.gov.vn/doc/123"))
         self.assertFalse(index.contains("number:456/2026/TT-BTC", "https://c.gov.vn/doc/456"))
 
+    def test_document_url_aliases_and_pdf_are_deduplicated(self):
+        index=memory.RunSeenIndex()
+        original="https://chinhphu.vn/?pageid=27160&docid=220421&classid=1"
+        alternate="https://vanban.chinhphu.vn/?docid=220421&pageid=27160&orggroupid=2"
+        pdf="https://cdn.example.gov.vn/414.pdf"
+        index.add("first",original,pdf)
+        self.assertTrue(index.contains("different",alternate))
+        self.assertTrue(index.contains("different",pdf))
+        self.assertFalse(index.contains("different","https://vanban.chinhphu.vn/?pageid=27160&docid=220422"))
+
     def test_run_seen_index_uses_canonical_urls(self):
         index = memory.RunSeenIndex()
         index.add("id-1", "https://example.gov.vn/doc?utm_source=one")
