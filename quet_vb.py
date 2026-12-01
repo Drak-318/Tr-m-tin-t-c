@@ -22,12 +22,12 @@ from scanner.normalizer import (
 from scanner.sheets import save_results_in_batches
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
 from scanner.source_discovery import record_candidates, pending_candidates, update_candidate
-from scanner.persistent_memory import (load_state, RunSeenIndex, record_documents, append_history,
+from scanner.persistent_memory import (load_state, RunSeenIndex, record_documents, append_history, recent_scan_history,
     enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry,
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome, build_quality_warnings, summarize_source_counts
-from scanner.quality_audit import audit_source_outcomes, primary_source_failed
+from scanner.quality_audit import audit_source_outcomes, primary_source_failed, summarize_source_quality
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
 from scanner.admin_routing import assign_sources, source_route
@@ -91,12 +91,19 @@ def main():
             "Không ghi nhận lượt quét rỗng là thành công; giữ nguyên danh sách và bộ nhớ."
         )
     sources=list(assign_sources(sources))
+    from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget
+    previous_profile=next((row for row in reversed(recent_scan_history(100)) if row.get("scan_profile")==profile),{})
+    sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]))
     registry_scanned_count = len(sources)
     registry_deferred_count = len(deferred_sources)
 
     state=load_state()
     # GitHub persistent memory is the sole source of truth for deduplication.
     seen_index=RunSeenIndex(state)
+    # Pending exports suppress repeated collection, but are not confirmed memory.
+    for pending in load_sheets_export_queue():
+        for doc in pending.get("new_docs",[]):
+            seen_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""))
     output_index=RunSeenIndex()
     print(f"[INIT] Nguồn: GitHub/danh_sach_nguon.csv | Profile: {profile} | Tổng nguồn: {len(sources)} | Đồng thời: {max_workers}")
     print(f"[INIT] Bộ nhớ GitHub: {len(state['documents'])} văn bản | {len(state['urls'])} URL")
@@ -111,23 +118,32 @@ def main():
             source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),5 if source_config.get("priority_deep_scan") else 2)
             source_config["max_items"]=min(max(1,int(source_config.get("max_items",200))),250 if source_config.get("priority_deep_scan") else 120)
             source_config["max_header_checks"]=min(int(source_config.get("max_header_checks",30)),8)
+            # Keep enough runner time for classification, delivery and state persistence.
+            source_config.setdefault("optional_work_budget_seconds",35)
             source_config["timeout_connect"]=min(max(3,int(source_config.get("timeout_connect",8))),6)
             source_config["timeout_read"]=min(max(5,int(source_config.get("timeout_read",18))),12)
         return scan_source(source,source_config)
 
     results_by_index={}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-        futures={pool.submit(scan_one,s):(i,s) for i,s in enumerate(sources)}
-        for future in concurrent.futures.as_completed(futures):
-            i,s=futures[future]
-            try: result=future.result()
-            except Exception as exc: result={"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":None,"pages":0,"duration":0,"error":str(exc)[:500],"fallback_used":False}
-            results_by_index[i]=(s,result)
-            detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
-            fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
-            feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
-            print(f"[SOURCE-OWNER] job={i+1} owner={s.get('owner_group','unassigned')} url={s.get('url','')} method={result.get('retrieval_method','direct')} browser={result.get('browser_status','not_needed')} status={result.get('status','unknown')}")
-            print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
+    def on_source_complete(i,s,result):
+        results_by_index[i]=(s,result)
+        detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
+        fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
+        feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
+        print(f"[SOURCE-OWNER] job={i+1} owner={s.get('owner_group','unassigned')} url={s.get('url','')} method={result.get('retrieval_method','direct')} browser={result.get('browser_status','not_needed')} status={result.get('status','unknown')}")
+        print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
+
+    # Do not start another source after the collection budget expires.
+    # In-flight work drains normally; downstream classification/export still runs.
+    collect_budget=float(os.getenv("SCAN_COLLECTION_BUDGET_SECONDS","270" if profile=="priority" else "1100"))
+    attempted,budget_remaining=collect_with_budget(sources,scan_one,on_source_complete,max_workers,started+max(30,collect_budget))
+    budget_deferred_urls=[row["url"] for row in budget_remaining]
+    if budget_remaining:
+        print(f"[SCAN-BUDGET] {len(budget_remaining)} nguồn chưa bắt đầu; ưu tiên lượt kế tiếp.")
+        deferred_sources.extend({**row,"defer_reason":"collection_budget"} for row in budget_remaining)
+    sources=attempted
+    registry_scanned_count=len(sources)
+    registry_deferred_count=len(deferred_sources)
 
     collected_items=sum(len(result.get("items",[])) for _source,result in results_by_index.values())
     collection_errors=sum(1 for _source,result in results_by_index.values() if primary_source_failed(result))
@@ -860,7 +876,6 @@ def main():
                     "review_updates":review_updates}
     if new_docs or source_status or review_docs or review_updates:
         enqueue_sheets_export(export_payload)
-    record_documents(state,accepted_for_memory)
     saved=0
     review_saved=0
     review_updated=0
@@ -875,6 +890,11 @@ def main():
                 saved+=export_result["added"]
                 review_saved+=export_result["review_added"]
                 review_updated+=export_result.get("review_updated",0)
+            # Persist acknowledged documents before clearing the retry queue.
+            # A retry is safe if the memory write or queue clear fails.
+            acknowledged=[doc for payload in pending_exports for doc in payload.get("new_docs",[]) if doc.get("identity") and doc.get("link")]
+            if acknowledged:
+                record_documents(state,acknowledged)
             clear_sheets_export_queue()
             # Only mark delivery after Apps Script explicitly acknowledges every queued package.
             for payload in pending_exports:
@@ -934,6 +954,12 @@ def main():
         quality_warnings.append(f"{source_audit['counts']['coverage_warnings']} nguồn cần đối chiếu độ đầy đủ (0 mục, lỗi bổ sung hoặc tệp chưa xác minh).")
     if source_audit["counts"]["attachments_pending"]:
         quality_warnings.append(f"{source_audit['counts']['attachments_pending']} mục tệp chưa xác minh; không đồng nghĩa nguồn bị chặn.")
+    source_quality=summarize_source_quality(recent_scan_history(9),source_audit,window=10)
+    empty_streaks=[m for m in source_quality.values() if m["consecutive_empty"]>=3]
+    if empty_streaks:
+        quality_warnings.append(f"{len(empty_streaks)} nguồn trả về 0 mục trong ít nhất 3 lần truy cập liên tiếp; cần kiểm tra độ bao phủ.")
+    if budget_deferred_urls:
+        quality_warnings.append(f"{len(budget_deferred_urls)} nguồn chưa quét vì ngân sách thời gian; ưu tiên ở lượt cùng nhóm tiếp theo.")
     trace_summary=document_trace_counts()
     stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
                         output_count=len(stage_ledger.as_dict()),
@@ -979,11 +1005,13 @@ def main():
              "successful_sources":source_audit["counts"]["accessible_with_items"]+source_audit["counts"]["accessible_no_items"],
              "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
              "administrative_source_audit":owner_stats,"access_review":access_review[:100],
+             "source_quality_top_warnings":[{"url":u,**m} for u,m in sorted(source_quality.items(),key=lambda pair:(-pair[1]["consecutive_empty"],pair[1]["reachability_percent"],-pair[1]["mean_duration_seconds"]))[:30]],
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
-             "source_retries_deferred":len(deferred_sources),
+             "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls),
+             "budget_deferred_urls":budget_deferred_urls,"budget_deferred_count":len(budget_deferred_urls),
              "failed_sources":source_audit["counts"]["failed"],
              "fallback_sources":source_audit["counts"]["fallback_used"],"feed_supplements":totals["feed_supplements"],
              "relationship_candidates":len(relation_rows),"relationship_matched_in_scan_index":relation_matched,
@@ -1004,7 +1032,8 @@ def main():
              f"- Bắt đầu: **{started_at}**",f"- Hoàn tất: **{utc_now()}**",
               f"- Nguồn trong danh mục: **{source_counts['registered_sources']}**",
               f"- Nguồn danh mục được quét lượt này: **{source_counts['scanned_registry_sources']}**",
-              f"- Nguồn hoãn theo lịch thử lại: **{source_counts['deferred_sources']}**",
+              f"- Nguồn hoãn theo lịch thử lại: **{len(deferred_sources)-len(budget_deferred_urls)}**",
+              f"- Nguồn hoãn do ngân sách thời gian: **{len(budget_deferred_urls)}**",
               f"- Lượt tra cứu bổ sung theo số hiệu/dẫn chiếu: **{source_counts['supplemental_lookup_sources']}**",
             f"- Tổng mục thu thập: **{totals['items']}**",f"- Nhận diện văn bản: **{totals['recognized']}**",
             f"- Loại do quá 60 ngày: **{totals['old']}**",f"- Chuyển sang danh sách cần xác minh ngày: **{totals['unknown_date']}**",
@@ -1014,7 +1043,7 @@ def main():
              f"- Gói chờ xuất sang Sheets trên GitHub: **{len(load_sheets_export_queue())}**",
              f"- Hồ sơ chờ xác minh ngày trên GitHub: **{review_total}**",
             f"- Nguồn đang chờ quét bù: **{len(pending_source_retries(limit=10000))}**",
-            f"- Nguồn tạm hoãn theo lịch thử lại: **{len(deferred_sources)}**",
+            f"- Tổng nguồn tạm hoãn: **{len(deferred_sources)}**",
             f"- Bộ nhớ GitHub: **{len(state['documents'])} văn bản**",
             f"- Nguồn danh mục lỗi: **{source_audit['counts']['failed']}/{source_counts['scanned_registry_sources']}**",
             f"- Nguồn danh mục có dùng dự phòng: **{source_audit['counts']['fallback_used']}**",
@@ -1070,7 +1099,10 @@ def main():
         for message in health_errors:
             print(f"[RUN-HEALTH-ERROR] {message}", file=sys.stderr)
         raise RuntimeError("Lượt quét chưa đạt điều kiện thành công: " + "; ".join(health_errors))
-    print("[RUN-EXECUTION-HEALTH] Quét đã hoàn tất và các gói đồng bộ được Google Sheets xác nhận; chất lượng dữ liệu được đánh giá riêng bằng các cảnh báo phía trên.")
+    if budget_deferred_urls:
+        print("[RUN-EXECUTION-HEALTH] Đã đồng bộ phần quét hoàn thành; còn nguồn hoãn vì ngân sách, không phải lượt quét đầy đủ.")
+    else:
+        print("[RUN-EXECUTION-HEALTH] Quét đã hoàn tất và các gói đồng bộ được Google Sheets xác nhận; chất lượng dữ liệu được đánh giá riêng bằng các cảnh báo phía trên.")
 
 if __name__=="__main__":
     try: main()

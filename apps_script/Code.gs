@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.3
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.4
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.3"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.4"});
 }
 
 function doPost(e) {
@@ -60,6 +60,12 @@ function doPost(e) {
     if (!ss) throw new Error("Không mở được Google Sheets đích đã cấu hình.");
     if (data.action === "save_results") {
       return jsonOutput_(saveResults_(ss, data));
+    }
+    if (data.action === "archive_preview") {
+      return jsonOutput_(previewResultArchive_(ss, data));
+    }
+    if (data.action === "archive_apply") {
+      return jsonOutput_(applyResultArchive_(ss, data));
     }
     return jsonOutput_({status: "error", message: "Action không được hỗ trợ."});
   } catch (err) {
@@ -199,12 +205,14 @@ function saveResults_(ss, data) {
   const incoming = Array.isArray(data.new_docs) ? data.new_docs : [];
   const existing = new Set();
   const existingLinks = new Set();
+  const archivedLinks = new Set();
 
   if (memory.getLastRow() >= 2) {
-    const saved = memory.getRange(2, 1, memory.getLastRow() - 1, 7).getDisplayValues();
+    const saved = memory.getRange(2, 1, memory.getLastRow() - 1, 8).getDisplayValues();
     saved.forEach(row => {
       if (row[0]) existingLinks.add(normalizeUrl_(row[0]));
       if (row[6]) existing.add(String(row[6]).trim());
+      if (row[0] && /^archived:[a-f0-9]{40}$/i.test(String(row[7] || ""))) archivedLinks.add(normalizeUrl_(row[0]));
     });
   }
 
@@ -223,7 +231,7 @@ function saveResults_(ss, data) {
   incoming.forEach(doc => {
     const link = normalizeUrl_(doc.link || "");
     const identity = String(doc.identity || "").trim() || ("url:" + link);
-    if (!link) return;
+    if (!link || archivedLinks.has(link)) return;
     const memoryHasLink = existingLinks.has(link);
     const identityExistsElsewhere = existing.has(identity) && !memoryHasLink;
     const addMemory = !memoryHasLink && !existing.has(identity);
@@ -329,8 +337,8 @@ function saveReviewDocs_(ss, docs, now) {
     sheet.getRange(2, 1, rows.length, 7).setValues(rows);
   }
 
-  // Sort newest detection batches first and visually group identical timestamps.
-  formatAndSortReviewSheet_(sheet);
+  // Avoid rewriting the entire review sheet during a no-new-review export.
+  if (rows.length) formatAndSortReviewSheet_(sheet);
   return rows.length;
 }
 
@@ -596,4 +604,115 @@ function tatBoQuetCu() {
   PropertiesService.getScriptProperties().deleteProperty("GITHUB_ONLY_TRIGGERS_CLEANED");
   xoaTriggerDieuPhoiCu_();
   Logger.log("Da xoa trigger cu. GitHub Actions la bo dieu phoi duy nhat.");
+}
+
+
+// Archive only complete old result batches. Review, source and memory tabs
+// are never deleted. The authenticated GitHub workflow commits the exact
+// snapshot first, verifies the remote commit, then requests application.
+function previewResultArchive_(ss, data) {
+  const days = Number(data.keep_days || 30);
+  if (!Number.isInteger(days) || days < 30 || days > 3650) throw new Error("Thời hạn lưu phải từ 30 đến 3650 ngày.");
+  const sheet = ss.getSheetByName(CONFIG.SHEET_RESULTS);
+  const memory = ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  if (!sheet || !memory) throw new Error("Thiếu bảng văn bản hoặc bộ nhớ.");
+  const end = sheet.getLastRow();
+  const groups = [];
+  if (end < 2) return {status:"archive_preview", keep_days:days, groups:groups};
+  const width = Math.max(8, sheet.getLastColumn());
+  const range = sheet.getRange(2,1,end-1,width);
+  const values = range.getDisplayValues();
+  const formulas = range.getFormulas();
+  const merged = range.getMergedRanges();
+  const groupsByStart = new Map();
+  const unsafeRows = new Set();
+  merged.forEach(r => {
+    if (r.getColumn() === 1 && r.getNumColumns() === 1 && r.getRow() >= 2) {
+      groupsByStart.set(r.getRow(),r.getNumRows());
+    } else {
+      for (let i=r.getRow();i<r.getRow()+r.getNumRows();i++) unsafeRows.add(i);
+    }
+  });
+  const known = new Set();
+  if (memory.getLastRow() >= 2) memory.getRange(2,1,memory.getLastRow()-1,1).getDisplayValues().forEach(r=>{if(r[0]) known.add(normalizeUrl_(r[0]));});
+  const cutoff = Date.now()-days*86400000;
+  let eligibleRows = 0;
+  // Scan only full timestamp groups. Unlabelled legacy rows are retained.
+  for (let i=0;i<values.length;) {
+    const start=i+2;
+    const count=groupsByStart.get(start)||1;
+    const stamp=values[i][0];
+    const date=parseReviewTimestamp_(stamp);
+    let ok=Boolean(date && date < cutoff && i+count<=values.length);
+    const rows=[];
+    for (let j=i;j<Math.min(i+count,values.length);j++) {
+      const r=values[j];
+      const link=normalizeUrl_(r[5]||"");
+      if (unsafeRows.has(j+2) || formulas[j].some(Boolean) || r.slice(8).some(Boolean) ||
+          !r[1] || !r[3] || !r[5] || !r[6] || !known.has(link) ||
+          !/^https?:\/\//i.test(link) || /[?&](?:token|access_token|key|secret|password|signature|sig|auth)=/i.test(link)) ok=false;
+      try {
+        // Apps Script does not consistently expose the browser URL API.
+        const raw=String(r[5]||"").trim();
+        const parts=raw.match(/^https?:\/\/([^/?#]+)([^#]*)/i);
+        if (!parts || /[@\s]/.test(parts[1]) ||
+            /^(?:localhost|127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/i.test(parts[1])) ok=false;
+        const query=raw.split("?").slice(1).join("?").split("#")[0];
+        if (query.split("&").some(p=>/token|secret|password|signature|credential|auth|api[_-]?key/i.test(decodeURIComponent(p.split("=")[0])))) ok=false;
+      } catch (ignored) { ok=false; }
+      rows.push([stamp,...r.slice(1,8)]);
+    }
+    if (ok && count<=500) {
+      groups.push({start:start,count:count,rows:rows});
+      eligibleRows+=count;
+    }
+    i+=count;
+  }
+  // Bound a maintenance run to 500 rows, starting with oldest complete groups.
+  const selected=[];
+  let total=0;
+  for (const g of groups.reverse()) {
+    if (total+g.count>500) continue;
+    selected.push(g); total+=g.count;
+  }
+  return {status:"archive_preview",keep_days:days,groups:selected,eligible_rows:eligibleRows,selected_rows:total};
+}
+
+function applyResultArchive_(ss,data) {
+  if (data.confirm !== "ARCHIVE_COMMITTED" || !/^[a-f0-9]{40}$/i.test(String(data.commit_sha||"")))
+    throw new Error("Thiếu xác nhận lưu trữ GitHub.");
+  const groups=Array.isArray(data.groups)?data.groups:[];
+  if (!groups.length) return {status:"archive_applied",deleted:0};
+  const fresh=previewResultArchive_(ss,data);
+  if (JSON.stringify(fresh.groups)!==JSON.stringify(groups))
+    throw new Error("Dữ liệu bảng đã thay đổi; dừng xóa và lập bản lưu mới.");
+  const sheet=ss.getSheetByName(CONFIG.SHEET_RESULTS);
+  const memory=ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  const archiveLinks=new Set(groups.flatMap(g=>g.rows.map(r=>normalizeUrl_(r[5]))));
+  const memRows=memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues();
+  const archiveHeader=String(memory.getRange(1,8).getDisplayValue()||"");
+  if (archiveHeader && archiveHeader!=="Lưu trữ GitHub")
+    throw new Error("Cột lưu trữ của bộ nhớ đang được sử dụng; dừng xóa.");
+  if (memRows.some(r=>r[7]&&!/^archived:[a-f0-9]{40}$/i.test(String(r[7]))))
+    throw new Error("Cột lưu trữ chứa dữ liệu không tương thích; dừng xóa.");
+  const covered=new Set();
+  const mark=[];
+  memRows.forEach((r,i)=>{
+    const link=normalizeUrl_(r[0]);
+    if (archiveLinks.has(link)) { covered.add(link); mark.push(i+2); }
+  });
+  if (covered.size!==archiveLinks.size) throw new Error("Bộ nhớ chưa bao phủ đủ văn bản; không xóa.");
+  // Preserve an explicit archival tombstone so an export retry cannot
+  // resurrect a row intentionally removed from the visible results.
+  const marker="archived:"+String(data.commit_sha);
+  memory.getRange(1,8).setValue("Lưu trữ GitHub");
+  mark.forEach(row=>memory.getRange(row,8).setValue(marker));
+  SpreadsheetApp.flush();
+  let deleted=0;
+  groups.slice().sort((a,b)=>b.start-a.start).forEach(g=>{
+    sheet.deleteRows(g.start,g.count);
+    deleted+=g.count;
+  });
+  SpreadsheetApp.flush();
+  return {status:"archive_applied",deleted:deleted,commit_sha:data.commit_sha};
 }

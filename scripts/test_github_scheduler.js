@@ -49,6 +49,9 @@ async function testExternalScanWorkflowsBlockDuplicateDispatch() {
 }
 
 async function testSkippedJobsDoNotResetGlobalCooldown() {
+  const originalDateNow = Date.now;
+  Date.now = () => Date.parse("2026-12-01T03:00:00Z");
+  try {
   const now = Date.now();
   const dispatches = [];
   const runs = [
@@ -93,6 +96,7 @@ async function testSkippedJobsDoNotResetGlobalCooldown() {
   assert.equal(dispatches.length, 1,
     "A skipped full-scan placeholder must not postpone a due priority scan");
   assert.equal(dispatches[0].inputs.profile, "priority_only");
+  } finally { Date.now = originalDateNow; }
 }
 
 async function testQueuedWorkflowWithoutJobsBlocksDispatch() {
