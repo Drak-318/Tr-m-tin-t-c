@@ -337,8 +337,8 @@ function saveReviewDocs_(ss, docs, now) {
     sheet.getRange(2, 1, rows.length, 7).setValues(rows);
   }
 
-  // Sort newest detection batches first and visually group identical timestamps.
-  formatAndSortReviewSheet_(sheet);
+  // Avoid rewriting the entire review sheet during a no-new-review export.
+  if (rows.length) formatAndSortReviewSheet_(sheet);
   return rows.length;
 }
 
@@ -651,6 +651,10 @@ function previewResultArchive_(ss, data) {
       if (unsafeRows.has(j+2) || formulas[j].some(Boolean) || r.slice(8).some(Boolean) ||
           !r[1] || !r[3] || !r[5] || !r[6] || !known.has(link) ||
           !/^https?:\/\//i.test(link) || /[?&](?:token|access_token|key|secret|password|signature|sig|auth)=/i.test(link)) ok=false;
+      try {
+        const parsed=new URL(r[5]);
+        if (parsed.username || parsed.password || [...parsed.searchParams.keys()].some(k=>/token|secret|password|signature|credential|auth|api[_-]?key/i.test(k))) ok=false;
+      } catch (ignored) { ok=false; }
       rows.push([stamp,...r.slice(1,8)]);
     }
     if (ok && count<=500) {
@@ -681,6 +685,11 @@ function applyResultArchive_(ss,data) {
   const memory=ss.getSheetByName(CONFIG.SHEET_MEMORY);
   const archiveLinks=new Set(groups.flatMap(g=>g.rows.map(r=>normalizeUrl_(r[5]))));
   const memRows=memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues();
+  const archiveHeader=String(memory.getRange(1,8).getDisplayValue()||"");
+  if (archiveHeader && archiveHeader!=="Lưu trữ GitHub")
+    throw new Error("Cột lưu trữ của bộ nhớ đang được sử dụng; dừng xóa.");
+  if (memRows.some(r=>r[7]&&!/^archived:[a-f0-9]{40}$/i.test(String(r[7]))))
+    throw new Error("Cột lưu trữ chứa dữ liệu không tương thích; dừng xóa.");
   const covered=new Set();
   const mark=[];
   memRows.forEach((r,i)=>{
