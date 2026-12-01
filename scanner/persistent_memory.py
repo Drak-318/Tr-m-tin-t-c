@@ -101,6 +101,8 @@ def record_documents(state,docs):
             "first_seen":now,"link":url,
         })
         state["documents"][identity]["last_seen"]=now
+        for field in ("document_date","date_basis","source_url"):
+            if doc.get(field): state["documents"][identity][field]=doc[field]
         state["urls"][url]=identity
         if doc.get("source_url"):
             state["urls"].setdefault(canonicalize_url(doc["source_url"]),identity)
