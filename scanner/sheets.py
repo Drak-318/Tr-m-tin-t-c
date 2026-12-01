@@ -101,10 +101,16 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
                       "review_docs":review_docs if is_last else [],
                       "review_updates":review_updates if is_last else []},timeout=90)
         if result.get("status")!="saved": raise RuntimeError(f"Apps Script chưa xác nhận lưu lô {index+1}: {result}")
-        added+=int(result.get("added",len(batch)))
+        # The deployed v15.3 receiver explicitly reports added and skipped_duplicates.
+        # Never infer successful delivery from the number of records sent.
+        if type(result.get("added")) is not int or type(result.get("skipped_duplicates")) is not int:
+            raise RuntimeError("Apps Script thiếu số liệu xác nhận lô; giữ hàng đợi để đối chiếu.")
+        if result["added"] < 0 or result["skipped_duplicates"] < 0 or result["added"] + result["skipped_duplicates"] != len(batch):
+            raise RuntimeError("Apps Script trả số lượng xác nhận không khớp lô; giữ hàng đợi để đối chiếu.")
+        added+=result["added"]
         review_added+=int(result.get("sent_to_date_review",0))
         review_updated+=int(result.get("review_updated",0))
-        print(f"[SHEETS] Đã đồng bộ lô {index+1}/{len(batches)}: {len(batch)} văn bản; "
+        print(f"[SHEETS] Đã đồng bộ lô {index+1}/{len(batches)}: {result['added']} văn bản mới, {result['skipped_duplicates']} mục không thêm; "
               f"{int(result.get('sent_to_date_review',0))} hồ sơ xác minh ngày mới; "
               f"{int(result.get('review_updated',0))} hồ sơ cũ được cập nhật trạng thái.")
     return {"added":added,"review_added":review_added,"review_updated":review_updated}
