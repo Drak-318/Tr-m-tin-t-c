@@ -411,6 +411,15 @@ def linked_document_references(soup,page_url,domains):
     return found
 
 
+def optional_budget_exhausted(config):
+    """Cooperative budget for optional work, not a hard network timeout."""
+    deadline=config.get("_optional_deadline")
+    if deadline is None or time.monotonic()<deadline:
+        return False
+    config["_optional_budget_exhausted"]=True
+    return True
+
+
 def enrich_items_from_detail(session, items, base_url, config):
     """Enrich candidate records from their own detail page and find PDF files."""
     requires_attachment=bool(config.get("require_document_attachment"))
@@ -422,6 +431,8 @@ def enrich_items_from_detail(session, items, base_url, config):
     limit=max(1,min(int(config.get("max_detail_enrichment",80)),200))
     checked=0
     for item in items:
+        if optional_budget_exhausted(config):
+            break
         title=clean_title(item.get("title",""))
         link=item.get("link","")
         if not title or not link or checked>=limit:
@@ -807,6 +818,9 @@ def scan_source(source,config):
     # the registered source URL is the department homepage. Keep the registry
     # URL unchanged and let source_config.json select the actual listing page.
     base_url=str(config.get("listing_url") or source["url"]).strip()
+    budget=float(config.get("optional_work_budget_seconds",0) or 0)
+    if budget>0:
+        config["_optional_deadline"]=started+budget
     config["_source_name"]=source.get("name","")
     config["_source_group"]=source.get("group","Văn Bản TW")
     max_items=max(1,int(config.get("max_items",200))); max_pages=max(1,min(int(config.get("max_pages",1)),10))
@@ -901,6 +915,8 @@ def scan_source(source,config):
         if feed_urls and len(items)<max_items:
             feed_budget=min(60,max_items-len(items))
             for feed_url in feed_urls:
+                if optional_budget_exhausted(config):
+                    break
                 try:
                     response=fetch_response(session,feed_url,config)
                     fallback_items=parse_feed(response.content,feed_budget)
@@ -977,6 +993,8 @@ def scan_source(source,config):
                             access_review.append({"title":item.get("title","")[:180],"url":page,"status":"attachment_unverified","error":"ATTACHMENT_DEFERRED_DISCOVERY_FIRST"})
                         continue
                 for candidate in candidates[:5]:
+                    if optional_budget_exhausted(config):
+                        break
                     if own and candidate.get("number") and candidate["number"]!=own:
                         continue
                     verified,kind,error=verify_document_attachment(session,candidate["url"],attachment_domains,config,allow_scan=candidate.get("scan",False))
@@ -1039,7 +1057,7 @@ def scan_source(source,config):
                     pdf_url=canonicalize_url(item.get("link",""))
                     item["pdf_url"]=pdf_url
                     item["source_url"]=item.get("link","")
-                if pdf_url:
+                if pdf_url and not optional_budget_exhausted(config):
                     allowed_pdf=config.get("pdf_allowed_domains") or [urlsplit(base_url).hostname]
                     verified_pdf,pdf_error=verify_pdf_attachment(session,pdf_url,allowed_pdf,config)
                     if verified_pdf:
@@ -1058,6 +1076,8 @@ def scan_source(source,config):
             print(f"[ACCESS-REVIEW] {source.get('name',base_url)}: {len(access_review)} mục cần kiểm tra quyền tải hoặc lỗi tệp.")
         if header_verified_count:
             print(f"[HEADER-VERIFIED] {source.get('name',base_url)}: {header_verified_count} trang đầu đọc được thông tin.")
+        if config.get("_optional_budget_exhausted"):
+            errors.insert(0,"OPTIONAL_BUDGET: Tạm dừng hậu kiểm hoặc RSS bổ sung; cần đối chiếu độ bao phủ.")
         final_items=_deduplicate_items(items,max_items)
         if final_items:
             status=(
