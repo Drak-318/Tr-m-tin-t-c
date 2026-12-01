@@ -355,6 +355,30 @@ class CollectorTests(unittest.TestCase):
         self.assertFalse(result[0].get("doc_number"))
         self.assertFalse(result[0].get("doc_type"))
 
+    def test_detail_enrichment_replaces_unknown_number_placeholder(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+
+        url = "https://ninhbinh.gov.vn/tin-tuc/424"
+        article = """<html><article><h1>Quy định mới về mức đóng bảo hiểm</h1>
+          <p>Chính phủ ban hành Nghị định 424/2026/NĐ-CP ngày 27/11/2026.</p>
+        </article></html>"""
+        items = [{
+            "title": "Quy định mới về mức đóng bảo hiểm",
+            "link": url, "doc_number": "Đang cập nhật"
+        }]
+        with patch("scanner.collectors.fetch_response", return_value=SimpleNamespace(
+            text=article, url=url, headers={"Content-Type": "text/html"}
+        )):
+            result = enrich_items_from_detail(
+                SimpleNamespace(), items,
+                "https://ninhbinh.gov.vn/Default.aspx?pageid=27172",
+                {"detail_metadata_enrichment": True, "max_detail_enrichment": 5,
+                 "detail_content_selectors": ["article"]}
+            )
+        self.assertEqual(result[0]["doc_number"], "424/2026/NĐ-CP")
+
     def test_detail_article_body_enriches_missing_decree_number_and_issue_date(self):
         from types import SimpleNamespace
         from unittest.mock import patch
