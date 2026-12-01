@@ -27,6 +27,9 @@ def main():
         raise RuntimeError("Archive preview was not acknowledged")
     groups=preview["groups"]
     count=sum(int(g["count"]) for g in groups)
+    positions=[int(g["start"])+i for g in groups for i in range(int(g["count"]))]
+    if len(set(positions))!=len(positions) or any(n<2 for n in positions):
+        raise RuntimeError("Overlapping or invalid archive row groups")
     if count>500 or any(g["count"]!=len(g["rows"]) or any(len(row)!=8 for row in g["rows"]) for g in groups):
         raise RuntimeError("Unexpected archive preview shape")
     print(f"[ARCHIVE] {count} eligible rows in this batch; apply={args.apply}")
