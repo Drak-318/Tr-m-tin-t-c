@@ -6,7 +6,13 @@ from .date_verifier import parse_date, extract_issue_date, resolve_document_date
 from .classification import classify_document
 from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity
 
-DOC_REGEX = re.compile(r"\b(Luật|Nghị định|Thông tư|Văn bản hợp nhất|Quyết định|Nghị quyết|Chỉ thị|Công văn|Kết luận|Hướng dẫn|Kế hoạch|Thông báo|Quy chế|Quy định|Chương trình|Giấy mời|Điện|Công điện|Nghị quyết liên tịch)\s+(?:số\s*)?([0-9]+(?:/[0-9]{4})?[/-][A-ZĐƯƠĂÂÊÔ0-9\-/]+)", re.I)
+DOC_REGEX = re.compile(
+    r"\b(Nghị quyết liên tịch|Văn bản hợp nhất|Pháp lệnh|Nghị định|Thông tư|"
+    r"Quyết định|Nghị quyết|Chỉ thị|Công văn|Kết luận|Thông báo|Công điện|"
+    r"Kế hoạch|Báo cáo|Hướng dẫn|Giấy mời|Luật|Lệnh)\s+(?:số\s*)?"
+    r"([0-9]{1,7}(?:/[0-9]{4})?(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+|-[A-ZĐƯƠĂÂÊÔ0-9-]+/[A-ZĐƯƠĂÂÊÔ0-9-]+))",
+    re.I
+)
 FALLBACK_TYPES = ["Nghị quyết liên tịch","Văn bản hợp nhất","Công điện","Nghị định","Thông tư","Quyết định","Nghị quyết","Chỉ thị","Công văn","Kết luận","Hướng dẫn","Kế hoạch","Thông báo","Quy chế","Quy định","Chương trình","Giấy mời","Dự thảo","Luật"]
 JUNK_EXACT = ["phổ biến giáo dục pháp luật","tuyên truyền phổ biến pháp luật","xây dựng, phổ biến chính sách, pháp luật","trang chủ","liên hệ","giới thiệu","sơ đồ cổng thông tin","đăng nhập","đăng ký"]
 CENTRAL_SIGNALS = ["nđ-cp","nq-cp","qđ-ttg","ct-ttg","vbhn-","/tw","-tw","qh15","qh16","ubtvqh","tt-b","tt-nhnn","tt-ktnn","tt-ttcp","tt-vpcp","qđ-b","qđ-nhnn","chính phủ","thủ tướng","quốc hội","bộ ","ngân hàng nhà nước","kiểm toán nhà nước"]
@@ -146,99 +152,61 @@ def is_draft_title(title):
     return any(x in low for x in ("dự thảo","du thao","lấy ý kiến","lay y kien","hồ sơ dự thảo"))
 
 def extract_doc_info(title):
-    title=clean_title(title); low=title.casefold()
-    if not title or any(low==j or (len(low)<55 and j in low) for j in JUNK_EXACT): return None,None
-    # Preserve the issuing document type before reading a central instrument
-    # cited later in the title. Require a substantive title so category links
-    # such as "Văn bản mới" are not mistaken for documents.
-    leading_type=re.match(
-        r"^\s*(Công văn|Thông báo|Kế hoạch|Báo cáo|Giấy mời|Hướng dẫn|Nghị quyết|"
-        r"Quyết định|Chỉ thị|Kết luận)\b",
-        title,re.I
-    )
-    if leading_type:
-        doc_label=leading_type.group(1)
-        remainder=title[leading_type.end():].lstrip()
-        immediate_number=re.match(
-            r"(?:số\s*)?([0-9]{1,7}/(?:[0-9]{4}/)?[A-ZĐƯƠĂÂÊÔ0-9-]+)",
-            remainder,re.I
-        )
-        expected_codes={
-            "Thông báo":r"(?:TB|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+)",
-            "Kế hoạch":r"KH-[A-ZĐƯƠĂÂÊÔ0-9-]+",
-            "Báo cáo":r"BC-[A-ZĐƯƠĂÂÊÔ0-9-]+",
-            "Giấy mời":r"GM-[A-ZĐƯƠĂÂÊÔ0-9-]+",
-            "Hướng dẫn":r"HD-[A-ZĐƯƠĂÂÊÔ0-9-]+",
-            "Quyết định":r"(?:QĐ|QD)-[A-ZĐƯƠĂÂÊÔ0-9-]+",
-            "Chỉ thị":r"CT-[A-ZĐƯƠĂÂÊÔ0-9-]+",
-            "Kết luận":r"KL(?:/TW|-[A-ZĐƯƠĂÂÊÔ0-9-]+)",
-            "Nghị quyết":r"NQ-(?:CP|QH[0-9]+|UBTVQH[0-9]+|HĐND|HDND)",
-        }
-        own_number=immediate_number.group(1) if immediate_number else ""
-        expected=expected_codes.get(doc_label)
-        if not own_number and expected:
-            candidate=re.search(
-                r"([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ0-9-]+)",
-                title,re.I
-            )
-            if candidate and re.search(expected,candidate.group(1).split("/")[-1],re.I):
-                own_number=candidate.group(1)
-        if doc_label=="Công văn":
-            return "Công văn", own_number.upper().rstrip(".,;:)") if own_number else "Đang cập nhật"
-        if own_number:
-            return doc_label,own_number.upper().rstrip(".,;:)")
-        if len(title)>=35 and re.search(r"\b(?:triển khai|thực hiện|hướng dẫn|về việc|quy định|phê duyệt)\b",title,re.I):
-            return doc_label,"Đang cập nhật"
-    # Many portals omit "Công văn" but show the official number followed by V/v.
-    letter=re.search(r"(?:văn bản\s+)?(?:số\s*[:：]?\s*)?([0-9]+(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ0-9-]+)\s+V/v\b",title,re.I)
-    if letter:
-        return "Công văn",letter.group(1).upper().rstrip(".,;:)")
-    m=DOC_REGEX.search(title)
-    if m:
-        t=m.group(1).strip()
-        return t[0].upper()+t[1:].lower(),m.group(2).upper().rstrip(".,;:)")
-    for t in FALLBACK_TYPES:
-        # Fallback classification is only valid when the document type leads
-        # the title. Searching anywhere caused "pháp luật" to become "Luật".
-        if re.match(r"^\s*(?:dự thảo\s+)?" + re.escape(t) + r"\b", title, re.I) and any(
-            x in low for x in ("ban hành","quy định","về việc","sửa đổi","bổ sung","bãi bỏ","phê duyệt","hướng dẫn","số ","2026","lấy ý kiến")
-        ):
-            n=re.search(r"([0-9]+(?:/[0-9]{4})?[/-][A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9/-]*)",title,re.I)
-            return t,n.group(1).upper().rstrip(".,;:)") if n else "Đang cập nhật"
+    """Extract a document type and its own identifier, not dates or cited instruments.
 
-    # Some portals show only the official number and omit its document type.
-    # Infer the type from a known, unambiguous suffix instead of dropping it.
-    number_match=re.search(
-        r"(?<![0-9])([0-9]+(?:/[0-9]{4})?[/-][A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9/-]*)",
-        title,re.I
+    Recognized formats include Luật 30/2026/QH16; Pháp lệnh 01/2026/UBTVQH16;
+    Nghị định 414/2026/NĐ-CP; Thông tư 74/2026/TT-BCT; Nghị quyết 18-NQ/TW;
+    Quyết định 123/QĐ-TTg; Chỉ thị 12/CT-TTg; Kết luận 129-KL/TW;
+    Công văn 1234/VPCP-KTTH; Thông báo 123/TB-VPCP; and VBHN numbers.
+    Date-like values such as 28/11/2026 are never treated as document numbers.
+    """
+    title=clean_title(title)
+    if not title:
+        return None,None
+    low=title.casefold()
+    if any(low==j or (len(low)<55 and j in low) for j in JUNK_EXACT):
+        return None,None
+
+    labels=(
+        "Nghị quyết liên tịch","Văn bản hợp nhất","Pháp lệnh","Nghị định",
+        "Thông tư","Quyết định","Nghị quyết","Chỉ thị","Công văn","Kết luận",
+        "Thông báo","Công điện","Kế hoạch","Báo cáo","Hướng dẫn","Giấy mời",
+        "Luật","Lệnh"
     )
-    if number_match:
-        number=number_match.group(1).upper().rstrip(".,;:)")
-        components=number.split("/")
-        suffix=components[-1] if components else ""
-        if suffix.upper()=="TW" and len(components)>1:
-            code=components[-2].split("-")[-1].upper()
-        else:
-            if suffix.isdigit() and len(components)>1:
-                suffix=components[-2]
-            code=suffix.split("-")[0].upper()
-        suffix_types={
-            "NĐ":"Nghị định","TT":"Thông tư","QĐ":"Quyết định","QD":"Quyết định",
-            "NQ":"Nghị quyết","KL":"Kết luận","KH":"Kế hoạch","HD":"Hướng dẫn",
-            "CT":"Chỉ thị","CV":"Công văn","TB":"Thông báo","QC":"Quy chế",
-            "CĐ":"Công điện","CD":"Công điện",
-        }
-        if code in suffix_types:
-            return suffix_types[code],number
-    # Some government portals list only an administrative dispatch number,
-    # e.g. 11560/VPCP-CN, followed by a separate date. Recognize common issuer
-    # prefixes as official letters instead of accidentally reading the date.
-    dispatch = re.search(
-        r"(?<![0-9])([0-9]{1,7}/(?:VPCP|BTC|BTP|BXD|BCT|BNV|BGDĐT|BYT|BCA|BQP|BHXH|TCT|TCHQ|TTCP|TAND|VKSND)(?:-[A-ZĐƯƠĂÂÊÔ0-9]+)+)(?![A-ZĐƯƠĂÂÊÔ0-9])",
-        title, re.I
+    leading=None
+    for label in labels:
+        if re.match(r"^\s*"+re.escape(label)+r"\b",title,re.I):
+            leading=label
+            break
+
+    patterns=(
+        r"(?<![A-Z0-9])([0-9]{1,7}/20[0-9]{2}/(?:NĐ-CP|NQ-CP|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",
+        r"(?<![A-Z0-9])([0-9]{1,7}-(?:NQ|CT|KL|TB|KH|BC|HD|QĐ|QD|NQLT)/[A-ZĐƯƠĂÂÊÔ0-9-]+)",
+        r"(?<![A-Z0-9])([0-9]{1,7}/(?:VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|BKHCN|BNNMT|BTNMT|TCT|TCHQ|NHNN|KTNN|SYT|SXD|STC|SNV|SGDĐT|UBND|HĐND|HDND)-[A-ZĐƯƠĂÂÊÔ0-9-]+)",
+        r"(?<![A-Z0-9])([0-9]{1,7}/(?:[0-9]{4}/)?(?:NĐ-CP|NQ-CP|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",
+        r"(?<![A-Z0-9])([0-9]{1,7}/[A-ZĐƯƠĂÂÊÔ0-9-]+-[A-ZĐƯƠĂÂÊÔ0-9-]+)"
     )
-    if dispatch:
-        return "Công văn", dispatch.group(1).upper().rstrip(".,;:)")
+    number=""
+    for pattern in patterns:
+        found=re.search(pattern,title,re.I)
+        if found:
+            number=found.group(1).upper().rstrip(".,;:)")
+            break
+
+    if number:
+        if leading:
+            return leading,number
+        kind=document_type_from_number(number)
+        if kind:
+            return kind,number
+        if re.search(r"/(?:VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|SYT|SXD|STC|SNV|UBND|HĐND|HDND)-",number,re.I):
+            return "Công văn",number
+        return None,None
+
+    # Do not manufacture "Đang cập nhật" as a document number.
+    # A title without a number remains a candidate until its detail page is checked.
+    if leading:
+        return leading,None
     return None,None
 
 def is_amendment_title(title):
