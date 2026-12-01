@@ -898,7 +898,8 @@
       "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
-      ]
+      ],
+      "priority_deep_scan": true
     },
     "https://news.google.com/rss/search?q=site%3Axaydungchinhsach.chinhphu.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Lu%E1%BA%ADt%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A30d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
@@ -1007,7 +1008,8 @@
       "require_document_attachment": true,
       "attachment_allowed_domains": [
         "luatvietnam.vn"
-      ]
+      ],
+      "priority_deep_scan": true
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm": {
       "mode": "html",
@@ -1056,7 +1058,8 @@
       "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
-      ]
+      ],
+      "priority_deep_scan": true
     },
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=3": {
       "mode": "html",
@@ -1077,7 +1080,8 @@
       "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
-      ]
+      ],
+      "priority_deep_scan": true
     },
     "https://chinhphu.vn/he-thong-van-ban": {
       "mode": "html",
