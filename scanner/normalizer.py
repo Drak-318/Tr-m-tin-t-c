@@ -408,7 +408,10 @@ def document_type_from_number(doc_number):
     number=str(doc_number or "").strip().upper()
     if not number or number=="ĐANG CẬP NHẬT":
         return ""
-    suffix=number.split("/")[-1]
+    parts=number.split("/")
+    suffix=parts[-1]
+    if suffix=="TW" and len(parts)>1:
+        suffix=parts[-2].split("-")[-1]
     if suffix.startswith("VBHN-"): return "Văn bản hợp nhất"
     if suffix.startswith("UBTVQH"): return "Pháp lệnh"
     if suffix.startswith("NQLT"): return "Nghị quyết liên tịch"
@@ -416,6 +419,7 @@ def document_type_from_number(doc_number):
     if suffix=="NĐ-CP": return "Nghị định"
     if suffix.startswith("TT-"): return "Thông tư"
     if suffix.startswith("NQ-"): return "Nghị quyết"
+    if suffix=="KL": return "Kết luận"
     if suffix.startswith(("QĐ-","QD-")): return "Quyết định"
     if suffix.startswith("CT-"): return "Chỉ thị"
     if suffix.startswith("TB-"): return "Thông báo"
