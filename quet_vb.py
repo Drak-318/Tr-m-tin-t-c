@@ -571,14 +571,15 @@ def main():
         if result.get("feed_supplement_used"): totals["feed_supplements"]+=1
         recognized=0
         for item in result["items"]:
-            title=item["title"]; link=canonicalize_url(item["link"]); pub=item.get("published_date")
+            title=item["title"]; link=canonicalize_url(item["link"]); source_link=canonicalize_url(item.get("source_url") or link)
+            pub=item.get("published_date")
             issue_date=item.get("issue_date")
             doc_type,number=extract_doc_info(title)
             # Structured source rows may provide the official number/type in
             # separate table columns instead of embedding them in the link text.
             doc_type=item.get("doc_type") or doc_type
             number=item.get("doc_number") or number
-            trace_doc={"title":title,"doc_number":number,"link":link}
+            trace_doc={"title":title,"doc_number":number,"link":source_link,"pdf_url":item.get("pdf_url","")}
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})
             if not doc_type:
@@ -604,9 +605,10 @@ def main():
                 totals["unknown_date"]+=1
                 record_document_trace({**trace_doc,"category":category},"date_verification",
                                       "pending_date_verification","Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
-                identity=document_identity(number,title,agency,link)
-                if link not in existing_review_urls and identity not in review_identity_seen:
-                    review_docs.append({"agency":agency,"title":title,"doc_number":number,"link":link,
+                identity=document_identity(number,title,agency,source_link)
+                if source_link not in existing_review_urls and identity not in review_identity_seen:
+                    review_docs.append({"agency":agency,"title":title,"doc_number":number,"link":source_link,
+                                    "pdf_url":item.get("pdf_url",""),
                                     "identity":identity,"published_date":"",
                                     "source_published_date":item.get("source_published_date",""),
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
@@ -614,7 +616,7 @@ def main():
                     review_identity_seen.add(identity)
                 # Do not export an undated item to the main results sheet.
                 # It remains visible only in the dedicated date-verification queue.
-                existing_review_urls.add(link)
+                existing_review_urls.add(source_link)
                 continue
             keep,priority=classify_and_score(title,agency,doc_type,number,group,pub,issue_date=issue_date)
             if not keep:
@@ -622,8 +624,8 @@ def main():
                                       "excluded_by_filter","Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
                 continue
             totals["kept"]+=1
-            identity=document_identity(number,title,agency,link)
-            if seen_index.contains(identity,link) or output_index.contains(identity,link):
+            identity=document_identity(number,title,agency,source_link)
+            if seen_index.contains(identity,source_link) or output_index.contains(identity,source_link):
                 totals["duplicate"]+=1
                 record_document_trace({**trace_doc,"category":category},"deduplication",
                                       "duplicate","Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
@@ -631,14 +633,15 @@ def main():
                 continue
             resolved_date,date_basis=resolve_document_date(title,pub,issue_date=issue_date)
             doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,"doc_number":number,
-                 "link":link,"fingerprint":make_fingerprint(number,title),"category":category,
+                 "link":canonicalize_url(item.get("pdf_url") or link),"source_url":source_link,
+                 "fingerprint":make_fingerprint(number,title),"category":category,
                  "identity":identity,"published_date":pub or "",
                  "document_date":resolved_date.strftime("%Y-%m-%d") if resolved_date else "",
                  "date_basis":date_basis,"source_published_date":item.get("source_published_date","")}
             new_docs.append(doc); accepted_for_memory.append({**doc,"identity":identity})
             record_document_trace(doc,"deduplication","ready_for_delivery",
                                   "Vượt qua xác minh ngày, phân loại và chống trùng.")
-            output_index.add(identity,link)
+            output_index.add(identity,source_link)
         recognized_by_source[i]=recognized
         if result["error"] and not result.get("fallback_used"): totals["failed"]+=1
         status=result["status"]
