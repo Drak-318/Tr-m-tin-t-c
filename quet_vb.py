@@ -30,6 +30,7 @@ from scanner.run_health import validate_run_outcome, build_quality_warnings, sum
 from scanner.quality_audit import audit_source_outcomes
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
+from scanner.date_verifier import parse_date
 from scanner.gap_scheduler import select_gap_candidates
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
@@ -102,6 +103,7 @@ def main():
         if profile == "priority":
             source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),5 if source_config.get("priority_deep_scan") else 2)
             source_config["max_items"]=min(max(1,int(source_config.get("max_items",200))),250 if source_config.get("priority_deep_scan") else 120)
+            source_config["max_header_checks"]=min(int(source_config.get("max_header_checks",30)),8)
             source_config["timeout_connect"]=min(max(3,int(source_config.get("timeout_connect",8))),6)
             source_config["timeout_read"]=min(max(5,int(source_config.get("timeout_read",18))),12)
         return scan_source(source,source_config)
@@ -646,7 +648,9 @@ def main():
                                       "excluded_by_filter","Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
                 continue
             totals["kept"]+=1
-            identity=document_identity(number,title,agency,source_link)
+            own_date=parse_date(issue_date)
+            identity=document_identity(number,title,agency,source_link,
+                issue_year=str(own_date.year) if own_date else "")
             if seen_index.contains(identity,source_link,link) or output_index.contains(identity,source_link,link):
                 totals["duplicate"]+=1
                 record_document_trace({**trace_doc,"category":category},"deduplication",
