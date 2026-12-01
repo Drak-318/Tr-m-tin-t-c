@@ -681,6 +681,9 @@ def is_original_central_document_result(title,link,reference):
     if expected not in compact:
         return False
     doc_type=document_type_from_number(reference)
+    _,own=extract_doc_info(clean)
+    if canonical_number(own)!=canonical_number(reference):
+        return False
     if doc_type and re.match(r"^\s*"+re.escape(doc_type)+r"\b",clean,re.I):
         return True
     return bool(re.match(r"^\s*"+re.escape(str(reference))+r"\b",clean,re.I))
