@@ -325,6 +325,35 @@ def enrich_items_from_detail(session, items, base_url, config):
                 if pdf_url:
                     item["pdf_url"]=pdf_url
                     item["source_url"]=link
+                    # The official PDF link label often carries the exact legal
+                    # instrument name even when the article headline is generic.
+                    for anchor in soup.find_all("a",href=True):
+                        anchor_url=canonicalize_url(urljoin(final_url,anchor.get("href","")))
+                        if anchor_url!=pdf_url:
+                            continue
+                        pdf_label=clean_title(anchor.get_text(" ",strip=True) or anchor.get("title") or "")
+                        pdf_label=re.sub(r"^(?:toàn văn|tải về(?: file)?|download)\s*[:：\-–]?\s*","",pdf_label,flags=re.I)
+                        label_type,label_number=extract_doc_info(pdf_label)
+                        current_type,current_number=extract_doc_info(title)
+                        if label_type and label_number and (not current_number or current_number==label_number):
+                            item["title"]=pdf_label
+                            item["doc_type"]=label_type
+                            item["doc_number"]=label_number
+                            item["metadata_extracted_from"]="pdf_link_label"
+                        break
+            # Prefer a specific document heading over a generic listing/article title.
+            heading_node=soup.select_one("h1")
+            if heading_node:
+                heading=clean_title(heading_node.get_text(" ",strip=True))
+                heading_type,heading_number=extract_doc_info(heading)
+                current_type,current_number=extract_doc_info(item.get("title",title))
+                if heading_type and (not current_number or not heading_number or current_number==heading_number):
+                    if not current_type or not current_number:
+                        item["title"]=heading
+                        item["doc_type"]=heading_type
+                        if heading_number:
+                            item["doc_number"]=heading_number
+                        item["metadata_extracted_from"]="detail_heading"
             content_soup=soup
             for selector in config.get("detail_content_selectors",[]):
                 node=soup.select_one(selector)
