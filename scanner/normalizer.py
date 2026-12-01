@@ -152,14 +152,7 @@ def is_draft_title(title):
     return any(x in low for x in ("dự thảo","du thao","lấy ý kiến","lay y kien","hồ sơ dự thảo"))
 
 def extract_doc_info(title):
-    """Extract a document type and its own identifier, not dates or cited instruments.
-
-    Recognized formats include Luật 30/2026/QH16; Pháp lệnh 01/2026/UBTVQH16;
-    Nghị định 414/2026/NĐ-CP; Thông tư 74/2026/TT-BCT; Nghị quyết 18-NQ/TW;
-    Quyết định 123/QĐ-TTg; Chỉ thị 12/CT-TTg; Kết luận 129-KL/TW;
-    Công văn 1234/VPCP-KTTH; Thông báo 123/TB-VPCP; and VBHN numbers.
-    Date-like values such as 28/11/2026 are never treated as document numbers.
-    """
+    """Extract a document's own type/number, prioritizing its own prefix over citations."""
     title=clean_title(title)
     if not title:
         return None,None
@@ -179,21 +172,64 @@ def extract_doc_info(title):
             leading=label
             break
 
+    # First, take a number immediately following the document's own label.
+    # This prevents a later citation (e.g. a decree being implemented) from
+    # replacing the local resolution/dispatch number.
+    number_pattern=r"([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ0-9-]+/[A-ZĐƯƠĂÂÊÔ0-9-]+)"
+    if leading:
+        after=title[len(leading):].lstrip()
+        immediate=re.match(r"(?:số\s*)?"+number_pattern,after,re.I)
+        if immediate:
+            return leading,immediate.group(1).upper().rstrip(".,;:)")
+
+    # Official dispatches often start with "Văn bản số ... V/v".
+    letter=re.search(
+        r"(?:văn bản\s+)?(?:số\s*[:：]?\s*)?([0-9]{1,7}/[A-ZĐƯƠĂÂÊÔ0-9-]+-[A-ZĐƯƠĂÂÊÔ0-9-]+)\s+V/v\b",
+        title,re.I
+    )
+    if letter:
+        return "Công văn",letter.group(1).upper().rstrip(".,;:)")
+
     patterns=(
-        r"(?<![A-Z0-9])([0-9]{1,7}/20[0-9]{2}/(?:NĐ-CP|NQ-CP|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",
+        r"(?<![A-Z0-9])([0-9]{1,7}/20[0-9]{2}/(?:NĐ-CP|NQ-CP|NQ-HĐND|NQ-HDND|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",
         r"(?<![A-Z0-9])([0-9]{1,7}-(?:NQ|CT|KL|TB|KH|BC|HD|QĐ|QD|NQLT)/[A-ZĐƯƠĂÂÊÔ0-9-]+)",
         r"(?<![A-Z0-9])([0-9]{1,7}/(?:VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|BKHCN|BNNMT|BTNMT|TCT|TCHQ|NHNN|KTNN|SYT|SXD|STC|SNV|SGDĐT|UBND|HĐND|HDND)-[A-ZĐƯƠĂÂÊÔ0-9-]+)",
-        r"(?<![A-Z0-9])([0-9]{1,7}/(?:[0-9]{4}/)?(?:NĐ-CP|NQ-CP|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",
+        r"(?<![A-Z0-9])([0-9]{1,7}/(?:[0-9]{4}/)?(?:NĐ-CP|NQ-CP|NQ-HĐND|NQ-HDND|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",
         r"(?<![A-Z0-9])([0-9]{1,7}/[A-ZĐƯƠĂÂÊÔ0-9-]+-[A-ZĐƯƠĂÂÊÔ0-9-]+)"
     )
-    number=""
+    matches=[]
     for pattern in patterns:
-        found=re.search(pattern,title,re.I)
-        if found:
-            number=found.group(1).upper().rstrip(".,;:)")
-            break
-
-    if number:
+        matches.extend(re.finditer(pattern,title,re.I))
+    if matches:
+        # Prefer a local administrative number if the title is a local instrument
+        # and the first reference is a central document cited in its subject.
+        chosen=matches[0]
+        number=chosen.group(1).upper().rstrip(".,;:)")
+        if leading:
+            expected_codes={
+                "Nghị định":("NĐ-CP",),
+                "Thông tư":("TT-",),
+                "Luật":("QH",),
+                "Pháp lệnh":("UBTVQH",),
+                "Nghị quyết":("NQ-", "QH", "UBTVQH"),
+                "Nghị quyết liên tịch":("NQLT", "NQ-"),
+                "Quyết định":("QĐ-", "QD-"),
+                "Chỉ thị":("CT-",),
+                "Công văn":("VPCP-", "BTC-", "BTP-", "BYT-", "BXD-", "BCT-", "BNV-", "SGDĐT-", "SNV-", "SXD-", "UBND-"),
+                "Kết luận":("KL",),
+                "Thông báo":("TB-",),
+                "Công điện":("CĐ-", "CD-"),
+                "Kế hoạch":("KH-",),
+                "Báo cáo":("BC-",),
+                "Hướng dẫn":("HD-",),
+                "Văn bản hợp nhất":("VBHN-",),
+            }
+            expected=expected_codes.get(leading,())
+            if expected:
+                own=next((m.group(1).upper().rstrip(".,;:)") for m in matches
+                         if any(m.group(1).upper().split("/")[-1].startswith(code) for code in expected)),None)
+                if own:
+                    number=own
         if leading:
             return leading,number
         kind=document_type_from_number(number)
@@ -203,8 +239,6 @@ def extract_doc_info(title):
             return "Công văn",number
         return None,None
 
-    # Do not manufacture "Đang cập nhật" as a document number.
-    # A title without a number remains a candidate until its detail page is checked.
     if leading:
         return leading,None
     return None,None
