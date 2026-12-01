@@ -51,6 +51,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
+          # The job lock is already held; read current main and durable memory,
+          # not the potentially stale SHA captured when this workflow queued.
+          ref: main
           fetch-depth: 0
 
       - name: Set up Python
@@ -160,6 +163,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
+          # The job lock is already held; read current main and durable memory,
+          # not the potentially stale SHA captured when this workflow queued.
+          ref: main
           fetch-depth: 0
 
       - name: Set up Python
