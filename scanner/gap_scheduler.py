@@ -14,6 +14,14 @@ def select_gap_candidates(eligible, limit=18, per_series=6):
     series=sorted(queues,key=lambda suffix:(queues[suffix][0][1],queues[suffix][0][2],suffix))
     selected=[]
     counts=defaultdict(int)
+    # Operator-observed missing numbers are explicit evidence of a coverage
+    # problem. Reserve capacity for them before speculative frontier lookups.
+    for suffix in series:
+        while queues[suffix] and queues[suffix][0][5]=="observed" and len(selected)<limit and counts[suffix]<per_series:
+            _,_,distance,_,number,kind=queues[suffix].popleft()
+            selected.append((distance,number,suffix,kind))
+            counts[suffix]+=1
+    series=[suffix for suffix in series if queues[suffix] and counts[suffix]<per_series]
     while series and len(selected)<limit:
         next_round=[]
         for suffix in series:

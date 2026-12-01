@@ -83,13 +83,14 @@ module.exports = async function runScheduler({ github, context, core }) {
     // External recovery/backup workflows have their own hard timeout and are
     // not cancelled by the cadence controller while legitimately in progress.
     if (profile !== "priority" && profile !== "full") return false;
-    const reference = job.status === "in_progress"
-      ? (job.started_at || run.run_started_at || run.created_at)
-      : run.created_at;
+    // A full job can legitimately be queued after the priority job finishes.
+    // Workflow creation time is not the queued job's age. Do not cancel
+    // such a run on an invented queue duration; GitHub owns the runner queue.
+    if (job.status !== "in_progress") return false;
+    const reference = job.started_at;
     const age = (now - Date.parse(reference)) / 60000;
-    const limit = job.status === "in_progress"
-      ? (profile === "priority" ? 15 : 50)
-      : 20;
+    // Allow the workflow's own timeout and cleanup to complete first.
+    const limit = profile === "priority" ? 20 : 50;
     return Number.isFinite(age) && age > limit;
   });
   
