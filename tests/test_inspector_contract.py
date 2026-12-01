@@ -6,10 +6,10 @@ class GitHubControllerContractTests(unittest.TestCase):
     def test_watchdog_and_full_scan_have_schedule_safety_net(self):
         workflow = Path(".github/workflows/auto_scan.yml").read_text(encoding="utf-8")
         watchdog = Path(".github/workflows/watchdog.yml").read_text(encoding="utf-8")
-        # The watchdog alone owns the 5-minute priority cadence; keeping a
-        # second direct cron here would create duplicate queued scan runs.
-        self.assertNotIn('cron: "*/5 0-16,23 * * *"', workflow)
-        self.assertIn("Priority scans are dispatched by watchdog.yml", workflow)
+        # A direct five-minute cron is the independent fallback if GitHub
+        # drops a watchdog schedule or workflow_run chain.
+        self.assertIn('cron: "*/5 0-16,23 * * *"', workflow)
+        self.assertIn("direct five-minute priority cron", workflow)
         self.assertIn('cron: "7,37 0-16,23 * * *"', workflow)
         self.assertIn("github.event.schedule == '7,37 0-16,23 * * *'", workflow)
         self.assertIn("github.event_name == 'schedule'", workflow)
