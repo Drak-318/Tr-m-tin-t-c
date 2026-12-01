@@ -630,7 +630,7 @@ def main():
                 continue
             totals["kept"]+=1
             identity=document_identity(number,title,agency,source_link)
-            if seen_index.contains(identity,source_link) or output_index.contains(identity,source_link):
+            if seen_index.contains(identity,source_link,link) or output_index.contains(identity,source_link,link):
                 totals["duplicate"]+=1
                 record_document_trace({**trace_doc,"category":category},"deduplication",
                                       "duplicate","Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
@@ -646,7 +646,7 @@ def main():
             new_docs.append(doc); accepted_for_memory.append({**doc,"identity":identity})
             record_document_trace(doc,"deduplication","ready_for_delivery",
                                   "Vượt qua xác minh ngày, phân loại và chống trùng.")
-            output_index.add(identity,source_link)
+            output_index.add(identity,source_link,link)
         recognized_by_source[i]=recognized
         if result["error"] and not result.get("fallback_used"): totals["failed"]+=1
         status=result["status"]
