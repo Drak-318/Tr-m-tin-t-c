@@ -228,7 +228,8 @@
       "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
-      ]
+      ],
+      "discover_structured_document_first": true
     },
     "https://mst.gov.vn/van-ban-phap-luat.htm": {
       "max_pages": 3,
@@ -909,7 +910,8 @@
         "chinhphu.vn",
         "cdnchinhphu.vn"
       ],
-      "priority_deep_scan": true
+      "priority_deep_scan": true,
+      "discover_structured_document_first": true
     },
     "https://news.google.com/rss/search?q=site%3Axaydungchinhsach.chinhphu.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Lu%E1%BA%ADt%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A30d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
@@ -1070,7 +1072,8 @@
         "chinhphu.vn",
         "cdnchinhphu.vn"
       ],
-      "priority_deep_scan": true
+      "priority_deep_scan": true,
+      "discover_structured_document_first": true
     },
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=3": {
       "mode": "html",
@@ -1092,7 +1095,8 @@
         "chinhphu.vn",
         "cdnchinhphu.vn"
       ],
-      "priority_deep_scan": true
+      "priority_deep_scan": true,
+      "discover_structured_document_first": true
     },
     "https://chinhphu.vn/he-thong-van-ban": {
       "mode": "html",
@@ -1113,7 +1117,8 @@
       "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
-      ]
+      ],
+      "discover_structured_document_first": true
     },
     "https://vbpl.moj.gov.vn/boyte/Pages/Home.aspx": {
       "mode": "html",
@@ -1180,6 +1185,28 @@
         "dienbien.gov.vn"
       ],
       "max_header_checks": 8
+    },
+    "https://thuvienphapluat.vn/van-ban-moi/Thong-tu": {
+      "mode": "html",
+      "max_pages": 5,
+      "max_items": 200,
+      "timeout_connect": 8,
+      "timeout_read": 18,
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "follow_document_detail_links": true,
+      "max_detail_enrichment": 80,
+      "attachment_allowed_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "browser_fallback": true,
+      "browser_timeout_ms": 20000,
+      "allow_document_page_without_attachment": true,
+      "priority_deep_scan": true
     }
   }
 }
