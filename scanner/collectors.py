@@ -290,6 +290,41 @@ def extract_pdf_attachment(soup, page_url, config=None):
     return candidates[0] if candidates else ""
 
 
+def verify_pdf_attachment(session, url, allowed_domains, config=None):
+    """Check PDF magic bytes using a bounded read, without downloading the full file."""
+    settings=config or {}
+    current=str(url or "")
+    # Follow only explicitly allowlisted public hosts. Do not bypass access
+    # restrictions or disable TLS verification.
+    try:
+        for _ in range(4):
+            parsed=urlsplit(current)
+            if parsed.scheme not in {"http","https"} or not _allowed_document_host(parsed.hostname,allowed_domains):
+                return "", "PDF_HOST_NOT_ALLOWED"
+            response=session.get(current,stream=True,allow_redirects=False,
+                headers={"Range":"bytes=0-1023","Accept":"application/pdf,*/*;q=0.5"},
+                timeout=(min(8,int(settings.get("timeout_connect",8))),
+                         min(12,int(settings.get("timeout_read",12)))))
+            try:
+                if response.status_code in {301,302,303,307,308}:
+                    location=response.headers.get("Location")
+                    if not location:
+                        return "", "PDF_REDIRECT_WITHOUT_LOCATION"
+                    current=urljoin(current,location)
+                    continue
+                if response.status_code not in {200,206}:
+                    return "", f"PDF_HTTP_{response.status_code}"
+                prefix=next(response.iter_content(chunk_size=1024),b"")[:1024]
+                if not prefix.lstrip().startswith(b"%PDF-"):
+                    return "", "PDF_SIGNATURE_MISSING"
+                return canonicalize_url(current), ""
+            finally:
+                response.close()
+        return "", "PDF_REDIRECT_LIMIT"
+    except requests.RequestException as exc:
+        return "", f"PDF_{type(exc).__name__}"
+
+
 def enrich_items_from_detail(session, items, base_url, config):
     """Enrich candidate records from their own detail page and find PDF files."""
     if not config.get("detail_metadata_enrichment") and not config.get("require_pdf_attachment"):
@@ -364,6 +399,13 @@ def enrich_items_from_detail(session, items, base_url, config):
                     content_soup=node
                     break
             body=clean_title(content_soup.get_text(" ",strip=True))
+            evidence=extract_detail_date(response.text)
+            if evidence.get("basis")=="issue_date_detail" and evidence.get("date"):
+                item["issue_date"]=evidence["date"]
+                item["date_source"]="issue_date_detail"
+            elif not item.get("published_date") and not item.get("issue_date") and evidence.get("basis")=="source_posted_date_detail":
+                item["published_date"]=evidence["date"]
+                item["date_source"]="source_posted_date_detail"
             if needs_number or needs_type:
                 refs=extract_central_references(body[:12000],limit=20)
                 selected=""
@@ -398,7 +440,7 @@ def enrich_items_from_detail(session, items, base_url, config):
                             item["doc_number"]=detail_number
                         item["metadata_extracted_from"]="detail_page"
                 issue_date=extract_issue_date(body[:12000])
-                if issue_date:
+                if issue_date and not item.get("issue_date") and not config.get("require_pdf_attachment"):
                     item["issue_date"]=issue_date.strftime("%Y-%m-%d")
                     item["date_source"]="issue_date_detail"
         except Exception as exc:
@@ -778,11 +820,17 @@ def scan_source(source,config):
                     item["pdf_url"]=pdf_url
                     item["source_url"]=item.get("link","")
                 if pdf_url:
-                    item["source_url"]=item.get("source_url") or item.get("link","")
-                    item["link"]=canonicalize_url(pdf_url)
-                    eligible.append(item)
-                else:
-                    pdf_missing_count+=1
+                    allowed_pdf=config.get("pdf_allowed_domains") or [urlsplit(base_url).hostname]
+                    verified_pdf,pdf_error=verify_pdf_attachment(session,pdf_url,allowed_pdf,config)
+                    if verified_pdf:
+                        item["source_url"]=item.get("source_url") or item.get("link","")
+                        item["pdf_url"]=verified_pdf
+                        item["link"]=verified_pdf
+                        eligible.append(item)
+                        continue
+                    item["pdf_verification_error"]=pdf_error
+                    errors.append(f"{pdf_error}: PDF chưa xác minh được")
+                pdf_missing_count+=1
             items=eligible
             print(f"[PDF-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có PDF; loại {pdf_missing_count} bài không có tệp PDF.")
 
