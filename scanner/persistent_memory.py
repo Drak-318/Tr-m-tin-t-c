@@ -72,7 +72,14 @@ class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
         state = state or {}
-        self.identities = set((state.get("documents") or {}).keys())
+        from .normalizer import is_local_central_rollout, is_local_scope
+        self.identities = set()
+        for identity,row in (state.get("documents") or {}).items():
+            if isinstance(row,dict) and is_local_scope("",row.get("agency","")) and is_local_central_rollout(row.get("title",""),row.get("doc_type",""),row.get("doc_number","")):
+                # A known rollout notice must not suppress the original central document.
+                # Keep its URL in memory; do not erase the historical record.
+                continue
+            self.identities.add(identity)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
     def contains(self, identity, url, *aliases):

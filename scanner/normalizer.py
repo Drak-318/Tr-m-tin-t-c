@@ -160,6 +160,12 @@ def normalize_document_number(value):
     return re.sub(r"(?<=/)NQ-HDND$", "NQ-HĐND",number)
 
 
+def is_draft_feedback_report(title):
+    """Exclude consultation summaries, not the draft instrument being consulted."""
+    low=clean_title(title).casefold()
+    return bool(re.search(r"^\s*(?:bản\s+|báo cáo\s+|tài liệu\s+)?(?:tổng hợp(?:,?\s+tiếp thu)?|tiếp thu|giải trình)(?:.{0,90})?(?:ý kiến|góp ý)",low))
+
+
 def is_draft_title(title):
     low=clean_title(title).casefold()
     return any(x in low for x in ("dự thảo","du thao","lấy ý kiến","lay y kien","hồ sơ dự thảo"))
@@ -312,6 +318,8 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
 
 
 def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None):
+    if is_draft_feedback_report(title): return False,95
+    if is_local_scope(group,agency) and is_local_central_rollout(title,doc_type,doc_number): return False,96
     if is_too_old(title,doc_number,60,published_date,issue_date=issue_date): return False,99
 
     # Individual/case-specific outcomes are not useful to this collection,
@@ -399,7 +407,9 @@ def is_local_central_rollout(title, doc_type="", doc_number=""):
     eligible_type = clean_title(doc_type).casefold() in {
         "công văn", "kế hoạch", "thông báo", "hướng dẫn"
     }
-    return bool(rollout and eligible_type and extract_central_references(text))
+    # A commune notice may be mislabeled as the type of the cited instrument.
+    notice_prefix=bool(re.match(r"^\s*(?:v\s*/\s*v|về việc|triển khai|thực hiện|phổ biến|quán triệt)\b",text,re.I))
+    return bool(rollout and (eligible_type or notice_prefix) and extract_central_references(text))
 
 
 def extract_central_references(text, limit=20):

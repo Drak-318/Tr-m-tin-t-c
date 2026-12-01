@@ -7,7 +7,7 @@ import os
 import re
 import sys
 import time
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from datetime import datetime, timezone
 
 from scanner.config import load_source_config, config_for_source, WEB_APP_URL
@@ -30,6 +30,8 @@ from scanner.run_health import validate_run_outcome, build_quality_warnings, sum
 from scanner.quality_audit import audit_source_outcomes
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
+from scanner.admin_routing import assign_sources, source_route
+from scanner.normalizer import is_draft_feedback_report, is_draft_title
 from scanner.date_verifier import parse_date
 from scanner.gap_scheduler import select_gap_candidates
 
@@ -88,6 +90,7 @@ def main():
             "[RETRY-BACKOFF] Không có nguồn đến hạn trong lượt này. "
             "Không ghi nhận lượt quét rỗng là thành công; giữ nguyên danh sách và bộ nhớ."
         )
+    sources=list(assign_sources(sources))
     registry_scanned_count = len(sources)
     registry_deferred_count = len(deferred_sources)
 
@@ -100,6 +103,10 @@ def main():
 
     def scan_one(source):
         source_config=config_for_source(source,config_data)
+        if source.get("owner_group","").startswith("Địa phương/"):
+            source_config.setdefault("collect_linked_references",True)
+            source_config.setdefault("detail_metadata_enrichment",True)
+            source_config.setdefault("max_detail_enrichment",12)
         if profile == "priority":
             source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),5 if source_config.get("priority_deep_scan") else 2)
             source_config["max_items"]=min(max(1,int(source_config.get("max_items",200))),250 if source_config.get("priority_deep_scan") else 120)
@@ -119,7 +126,7 @@ def main():
             detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
             fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
             feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
-            print(f"[SOURCE-OWNER] job={i+1} url={s.get('url','')} method={result.get('retrieval_method','direct')} browser={result.get('browser_status','not_needed')} status={result.get('status','unknown')}")
+            print(f"[SOURCE-OWNER] job={i+1} owner={s.get('owner_group','unassigned')} url={s.get('url','')} method={result.get('retrieval_method','direct')} browser={result.get('browser_status','not_needed')} status={result.get('status','unknown')}")
             print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
 
     collected_items=sum(len(result.get("items",[])) for _source,result in results_by_index.values())
@@ -140,9 +147,18 @@ def main():
     # Search exact references on official central domains; never infer that a
     # document does not exist merely because it is absent from persistent memory.
     gap_audit_stats={"candidates":0,"queried":0,"found":0,"no_result":0,"errors":0,"references":[]}
+    def original_memory_record(row):
+        title=row.get("title","")
+        host=(urlsplit(row.get("source_url") or row.get("link","")).hostname or "").lower()
+        return bool(host and host not in {"news.google.com","news.googleusercontent.com"}
+            and not is_local_scope("",row.get("agency",""))
+            and not is_local_central_rollout(title,row.get("doc_type",""),row.get("doc_number",""))
+            and not is_draft_title(title))
+
     known_sequences={}
     current_year=str(datetime.now(timezone.utc).year)
     for stored_document in (state.get("documents") or {}).values():
+        if not original_memory_record(stored_document): continue
         raw_number=str(stored_document.get("doc_number") or "").strip().upper()
         match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)$",raw_number)
         if match and match.group(2)==current_year:
@@ -172,7 +188,7 @@ def main():
             frontier_number=max_number+offset
             if frontier_number not in numbers:
                 gap_candidates.append((suffix,frontier_number,"frontier",offset))
-    reviewed_references={str(row.get("doc_number") or "").strip().upper() for row in load_review_queue().values()}
+    reviewed_references={normalize_document_number(row.get("doc_number")) for row in load_review_queue().values() if original_memory_record(row) and row.get("verified_date")}
     eligible=[]
     queued_references=set()
     for suffix,gap_number,gap_kind,distance in gap_candidates:
@@ -294,7 +310,10 @@ def main():
         # already collected successfully in an earlier run.
         for stored_document in (state.get("documents") or {}).values():
             own_number=normalize_document_number(stored_document.get("doc_number"))
-            if own_number: known_central_references.add(own_number)
+            stored_host=(urlsplit(stored_document.get("source_url") or stored_document.get("link","")).hostname or "").lower()
+            stored_title=stored_document.get("title","")
+            if own_number and original_memory_record(stored_document):
+                known_central_references.add(own_number)
         unique_references=[]
         seen_references=set()
         for ref in local_references:
@@ -336,7 +355,6 @@ def main():
             lookup_method="Google News RSS"
             # Preserve directly linked original-document candidates for date verification.
             for linked in direct_reference_links.get(ref,[]):
-                from urllib.parse import urlsplit
                 host=(urlsplit(linked["link"]).hostname or "").lower()
                 path=urlsplit(linked["link"]).path.lower()
                 if (any(host==d or host.endswith("."+d) for d in lookup_domains)
@@ -541,6 +559,7 @@ def main():
         if row.get("exported_to_sheets"):
             continue
         title=row.get("title","")
+        if is_draft_feedback_report(title): continue
         agency=row.get("agency","")
         number=row.get("doc_number","")
         verified_date=row.get("verified_date","")
@@ -604,6 +623,15 @@ def main():
             trace_doc={"title":title,"doc_number":number,"link":source_link,"pdf_url":item.get("pdf_url","")}
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})
+            if is_draft_feedback_report(title):
+                record_document_trace(trace_doc,"classification","excluded_by_filter","Tài liệu tổng hợp/tiếp thu/giải trình ý kiến; không phải bản dự thảo chính.")
+                continue
+            if is_draft_title(title):
+                doc_type="Dự thảo"
+                number=""
+            if (is_local_scope(group,name,source_link) and is_local_central_rollout(title,doc_type,number)):
+                record_document_trace(trace_doc,"classification","excluded_by_filter","Thông báo triển khai địa phương; số hiệu Trung ương được chuyển sang truy tìm bản gốc.")
+                continue
             if not doc_type:
                 record_document_trace(trace_doc,"classification","unrecognized",
                                       "Không trích xuất được loại văn bản từ tiêu đề.")
