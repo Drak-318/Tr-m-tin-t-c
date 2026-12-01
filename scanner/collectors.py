@@ -369,12 +369,17 @@ def enrich_items_from_detail(session, items, base_url, config):
                     if kind in {"Nghị định","Thông tư","Luật","Nghị quyết","Quyết định","Văn bản hợp nhất","Pháp lệnh"}:
                         selected=ref
                         break
-                if selected and needs_number:
+                # The original needs_number flag was measured before PDF
+                # labels and detail headings were parsed. Never overwrite a
+                # verified own-number with the first unrelated body citation.
+                # For PDF-required news sources, do not infer the instrument's
+                # own number merely from a cited law/decree in article prose.
+                if selected and needs_number and not item.get("doc_number") and not config.get("require_pdf_attachment"):
                     item["doc_number"]=selected
                     item["doc_type"]=document_type_from_number(selected)
                     item["agency"]=issuer_from_document_number(selected) or item.get("agency","")
                     item["metadata_extracted_from"]="detail_page"
-                elif needs_type:
+                elif needs_type and not item.get("doc_type"):
                     detail_title=clean_title(
                         (soup.select_one("h1").get_text(" ",strip=True) if soup.select_one("h1") else "")
                         or (soup.title.get_text(" ",strip=True) if soup.title else "")
