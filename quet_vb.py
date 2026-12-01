@@ -91,6 +91,9 @@ def main():
             "Không ghi nhận lượt quét rỗng là thành công; giữ nguyên danh sách và bộ nhớ."
         )
     sources=list(assign_sources(sources))
+    from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget
+    previous_profile=next((row for row in reversed(recent_scan_history(100)) if row.get("scan_profile")==profile),{})
+    sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]))
     registry_scanned_count = len(sources)
     registry_deferred_count = len(deferred_sources)
 
@@ -118,18 +121,25 @@ def main():
         return scan_source(source,source_config)
 
     results_by_index={}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-        futures={pool.submit(scan_one,s):(i,s) for i,s in enumerate(sources)}
-        for future in concurrent.futures.as_completed(futures):
-            i,s=futures[future]
-            try: result=future.result()
-            except Exception as exc: result={"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":None,"pages":0,"duration":0,"error":str(exc)[:500],"fallback_used":False}
-            results_by_index[i]=(s,result)
-            detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
-            fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
-            feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
-            print(f"[SOURCE-OWNER] job={i+1} owner={s.get('owner_group','unassigned')} url={s.get('url','')} method={result.get('retrieval_method','direct')} browser={result.get('browser_status','not_needed')} status={result.get('status','unknown')}")
-            print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
+    def on_source_complete(i,s,result):
+        results_by_index[i]=(s,result)
+        detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
+        fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
+        feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
+        print(f"[SOURCE-OWNER] job={i+1} owner={s.get('owner_group','unassigned')} url={s.get('url','')} method={result.get('retrieval_method','direct')} browser={result.get('browser_status','not_needed')} status={result.get('status','unknown')}")
+        print(f"[{i+1}/{len(sources)}] {s.get('name')}: {len(result['items'])} mục | {result['status']} | {result['duration']}s{fallback}{feed_note}{detail}")
+
+    # Do not start another source after the collection budget expires.
+    # In-flight work drains normally; downstream classification/export still runs.
+    collect_budget=float(os.getenv("SCAN_COLLECTION_BUDGET_SECONDS","270" if profile=="priority" else "1100"))
+    attempted,budget_remaining=collect_with_budget(sources,scan_one,on_source_complete,max_workers,started+max(30,collect_budget))
+    budget_deferred_urls=[row["url"] for row in budget_remaining]
+    if budget_remaining:
+        print(f"[SCAN-BUDGET] {len(budget_remaining)} nguồn chưa bắt đầu; ưu tiên lượt kế tiếp.")
+        deferred_sources.extend({**row,"defer_reason":"collection_budget"} for row in budget_remaining)
+    sources=attempted
+    registry_scanned_count=len(sources)
+    registry_deferred_count=len(deferred_sources)
 
     collected_items=sum(len(result.get("items",[])) for _source,result in results_by_index.values())
     collection_errors=sum(1 for _source,result in results_by_index.values() if primary_source_failed(result))
@@ -940,6 +950,8 @@ def main():
     empty_streaks=[m for m in source_quality.values() if m["consecutive_empty"]>=3]
     if empty_streaks:
         quality_warnings.append(f"{len(empty_streaks)} nguồn trả về 0 mục trong ít nhất 3 lần truy cập liên tiếp; cần kiểm tra độ bao phủ.")
+    if budget_deferred_urls:
+        quality_warnings.append(f"{len(budget_deferred_urls)} nguồn chưa quét vì ngân sách thời gian; ưu tiên ở lượt cùng nhóm tiếp theo.")
     trace_summary=document_trace_counts()
     stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
                         output_count=len(stage_ledger.as_dict()),
@@ -990,7 +1002,8 @@ def main():
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
-             "source_retries_deferred":len(deferred_sources),
+             "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls),
+             "budget_deferred_urls":budget_deferred_urls,"budget_deferred_count":len(budget_deferred_urls),
              "failed_sources":source_audit["counts"]["failed"],
              "fallback_sources":source_audit["counts"]["fallback_used"],"feed_supplements":totals["feed_supplements"],
              "relationship_candidates":len(relation_rows),"relationship_matched_in_scan_index":relation_matched,
@@ -1077,7 +1090,10 @@ def main():
         for message in health_errors:
             print(f"[RUN-HEALTH-ERROR] {message}", file=sys.stderr)
         raise RuntimeError("Lượt quét chưa đạt điều kiện thành công: " + "; ".join(health_errors))
-    print("[RUN-EXECUTION-HEALTH] Quét đã hoàn tất và các gói đồng bộ được Google Sheets xác nhận; chất lượng dữ liệu được đánh giá riêng bằng các cảnh báo phía trên.")
+    if budget_deferred_urls:
+        print("[RUN-EXECUTION-HEALTH] Đã đồng bộ phần quét hoàn thành; còn nguồn hoãn vì ngân sách, không phải lượt quét đầy đủ.")
+    else:
+        print("[RUN-EXECUTION-HEALTH] Quét đã hoàn tất và các gói đồng bộ được Google Sheets xác nhận; chất lượng dữ liệu được đánh giá riêng bằng các cảnh báo phía trên.")
 
 if __name__=="__main__":
     try: main()
