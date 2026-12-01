@@ -373,6 +373,9 @@ def document_type_from_number(doc_number):
         return ""
     suffix=number.split("/")[-1]
     if suffix.startswith("VBHN-"): return "Văn bản hợp nhất"
+    if suffix.startswith("UBTVQH"): return "Pháp lệnh"
+    if suffix.startswith("NQLT"): return "Nghị quyết liên tịch"
+    if suffix in {"L-CTN","LCTN"}: return "Lệnh"
     if suffix=="NĐ-CP": return "Nghị định"
     if suffix.startswith("TT-"): return "Thông tư"
     if suffix.startswith("NQ-"): return "Nghị quyết"
