@@ -44,6 +44,15 @@ def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]
                 if status >= 400:
                     raise RuntimeError(f"Chromium nhận HTTP {status}")
                 page.wait_for_timeout(min(int(settings.get("browser_settle_ms", 1200)), 4000))
+                year_text=str(settings.get("browser_year_label") or "").strip()
+                if year_text:
+                    # Choose the public year navigation, not a guessed URL.
+                    year_links=page.get_by_role("link",name=year_text,exact=True)
+                    if year_links.count()==1:
+                        year_links.first.click(timeout=timeout_ms)
+                        page.wait_for_timeout(min(int(settings.get("browser_settle_ms",1200)),4000))
+                    else:
+                        raise RuntimeError("Không xác định được duy nhất liên kết năm "+year_text)
                 html = page.content()
                 final_url = page.url
                 final_host = urlsplit(final_url).hostname
