@@ -757,10 +757,19 @@ def scan_source(source,config):
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
-                    "primary_item_count":primary_item_count,"discovered_candidates":discovered_candidates,
+                    "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,
+                    "discovered_candidates":discovered_candidates,
                     "retrieval_method":(
                         "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else retrieval_method)
                     ),"browser_attempted":browser_attempted,"browser_status":browser_status}
+        if pdf_missing_count:
+            return {"items":[],"status":"Đã truy cập, không có tệp PDF hợp lệ","http_status":http_status,
+                    "pages":page_count,"duration":round(time.monotonic()-started,2),
+                    "error":"","fallback_used":fallback_used,"pdf_missing_count":pdf_missing_count,
+                    "primary_access_ok":bool(primary_access_ok and not primary_errors),
+                    "primary_error":"; ".join(primary_errors)[:350],
+                    "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,
+                    "browser_status":browser_status,"discovered_candidates":discovered_candidates}
         if errors:
             primary_kind=errors[0].split(":",1)[0]
             return {"items":[],"status":f"Lỗi: {primary_kind}"[:45],"http_status":http_status,"pages":page_count,
