@@ -100,6 +100,10 @@ def main():
     state=load_state()
     # GitHub persistent memory is the sole source of truth for deduplication.
     seen_index=RunSeenIndex(state)
+    # Pending exports suppress repeated collection, but are not confirmed memory.
+    for pending in load_sheets_export_queue():
+        for doc in pending.get("new_docs",[]):
+            seen_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""))
     output_index=RunSeenIndex()
     print(f"[INIT] Nguồn: GitHub/danh_sach_nguon.csv | Profile: {profile} | Tổng nguồn: {len(sources)} | Đồng thời: {max_workers}")
     print(f"[INIT] Bộ nhớ GitHub: {len(state['documents'])} văn bản | {len(state['urls'])} URL")
@@ -872,7 +876,6 @@ def main():
                     "review_updates":review_updates}
     if new_docs or source_status or review_docs or review_updates:
         enqueue_sheets_export(export_payload)
-    record_documents(state,accepted_for_memory)
     saved=0
     review_saved=0
     review_updated=0
@@ -887,6 +890,11 @@ def main():
                 saved+=export_result["added"]
                 review_saved+=export_result["review_added"]
                 review_updated+=export_result.get("review_updated",0)
+            # Persist acknowledged documents before clearing the retry queue.
+            # A retry is safe if the memory write or queue clear fails.
+            acknowledged=[doc for payload in pending_exports for doc in payload.get("new_docs",[]) if doc.get("identity") and doc.get("link")]
+            if acknowledged:
+                record_documents(state,acknowledged)
             clear_sheets_export_queue()
             # Only mark delivery after Apps Script explicitly acknowledges every queued package.
             for payload in pending_exports:
@@ -1024,7 +1032,8 @@ def main():
              f"- Bắt đầu: **{started_at}**",f"- Hoàn tất: **{utc_now()}**",
               f"- Nguồn trong danh mục: **{source_counts['registered_sources']}**",
               f"- Nguồn danh mục được quét lượt này: **{source_counts['scanned_registry_sources']}**",
-              f"- Nguồn hoãn theo lịch thử lại: **{source_counts['deferred_sources']}**",
+              f"- Nguồn hoãn theo lịch thử lại: **{len(deferred_sources)-len(budget_deferred_urls)}**",
+              f"- Nguồn hoãn do ngân sách thời gian: **{len(budget_deferred_urls)}**",
               f"- Lượt tra cứu bổ sung theo số hiệu/dẫn chiếu: **{source_counts['supplemental_lookup_sources']}**",
             f"- Tổng mục thu thập: **{totals['items']}**",f"- Nhận diện văn bản: **{totals['recognized']}**",
             f"- Loại do quá 60 ngày: **{totals['old']}**",f"- Chuyển sang danh sách cần xác minh ngày: **{totals['unknown_date']}**",
@@ -1034,7 +1043,7 @@ def main():
              f"- Gói chờ xuất sang Sheets trên GitHub: **{len(load_sheets_export_queue())}**",
              f"- Hồ sơ chờ xác minh ngày trên GitHub: **{review_total}**",
             f"- Nguồn đang chờ quét bù: **{len(pending_source_retries(limit=10000))}**",
-            f"- Nguồn tạm hoãn theo lịch thử lại: **{len(deferred_sources)}**",
+            f"- Tổng nguồn tạm hoãn: **{len(deferred_sources)}**",
             f"- Bộ nhớ GitHub: **{len(state['documents'])} văn bản**",
             f"- Nguồn danh mục lỗi: **{source_audit['counts']['failed']}/{source_counts['scanned_registry_sources']}**",
             f"- Nguồn danh mục có dùng dự phòng: **{source_audit['counts']['fallback_used']}**",
