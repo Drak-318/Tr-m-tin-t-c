@@ -31,7 +31,7 @@ from scanner.quality_audit import audit_source_outcomes, primary_source_failed, 
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
 from scanner.admin_routing import assign_sources, source_route
-from scanner.normalizer import is_draft_feedback_report, is_draft_title
+from scanner.normalizer import is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment
 from scanner.date_verifier import parse_date
 from scanner.gap_scheduler import select_gap_candidates
 
@@ -602,6 +602,8 @@ def main():
             continue
         title=row.get("title","")
         if is_draft_feedback_report(title): continue
+        if is_legal_news_article(review_url) and not has_verified_original_attachment(row):
+            continue
         agency=row.get("agency","")
         number="" if is_draft_title(title) else row.get("doc_number","")
         verified_date=row.get("verified_date","")
@@ -671,6 +673,9 @@ def main():
             trace_doc={"title":title,"doc_number":number,"link":source_link,"pdf_url":item.get("pdf_url","")}
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})
+            if is_legal_news_article(source_link) and not has_verified_original_attachment(item):
+                record_document_trace(trace_doc,"classification","excluded_by_filter","Bài tin pháp luật chưa có bằng chứng tệp văn bản gốc.")
+                continue
             if is_draft_feedback_report(title):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Tài liệu tổng hợp/tiếp thu/giải trình ý kiến; không phải bản dự thảo chính.")
                 continue
@@ -798,6 +803,9 @@ def main():
                     record_document_trace(row,"date_verification","excluded_old",
                                           f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
                     update.update({"status":"excluded_old","verification_status":"excluded_old"})
+                elif is_legal_news_article(row.get("link","")) and not has_verified_original_attachment(row):
+                    record_document_trace(row,"classification","excluded_by_filter","Bài tin pháp luật chưa xác minh được tệp văn bản gốc.")
+                    update.update({"status":"excluded_by_filter","verification_status":"excluded_by_filter"})
                 elif is_draft_feedback_report(title):
                     record_document_trace(row,"classification","excluded_by_filter","Tài liệu tổng hợp ý kiến, không phải dự thảo chính.")
                     update.update({"status":"excluded_by_filter","verification_status":"excluded_by_filter"})

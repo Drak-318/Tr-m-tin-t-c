@@ -160,6 +160,27 @@ def normalize_document_number(value):
     return re.sub(r"(?<=/)NQ-HDND$", "NQ-HĐND",number)
 
 
+def is_legal_news_article(url):
+    """Recognize explicit editorial routes, not legal document catalog pages."""
+    try:
+        parsed=urlsplit(str(url or ""))
+        host=(parsed.hostname or "").lower().removeprefix("www.")
+        path=parsed.path.casefold()
+        if host=="luatvietnam.vn" or host.endswith(".luatvietnam.vn"):
+            return path.endswith("-article.html") or path.startswith("/tin-van-ban-moi/")
+        if host=="thuvienphapluat.vn" or host.endswith(".thuvienphapluat.vn"):
+            return path.startswith(("/chinh-sach-phap-luat/","/phap-luat/","/hoi-dap-phap-luat/"))
+    except ValueError:
+        pass
+    return False
+
+
+def has_verified_original_attachment(item):
+    """A news article needs matching document-header evidence, not just a PDF URL."""
+    return bool(item.get("attachment_url") and item.get("date_source")=="document_first_page"
+                and normalize_document_number(item.get("doc_number")))
+
+
 def is_draft_feedback_report(title):
     """Exclude consultation summaries, not the draft instrument being consulted."""
     low=clean_title(title).casefold()
