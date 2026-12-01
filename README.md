@@ -23,7 +23,11 @@ Apps Script không lập lịch, không gửi lệnh GitHub, không thu thập w
 
 Workflow: `.github/workflows/auto_scan.yml`
 
-GitHub chạy bộ điều phối theo lịch 5 phút/lần. Đây là lượt kiểm tra trạng thái, không phải cứ mỗi lần kiểm tra là gửi một lệnh quét.
+GitHub được cấu hình **hai đường kích hoạt độc lập** cho nhóm ưu tiên: Watchdog theo lịch 5 phút và cron trực tiếp của `.github/workflows/auto_scan.yml` mỗi 5 phút trong khung 06:00–24:00 (giờ Việt Nam). Cron trực tiếp là dự phòng khi chuỗi `workflow_run` của bộ điều phối không tiếp tục được. Lượt quét toàn bộ có cron riêng ở phút 07 và 37 hằng giờ trong khung hoạt động. Các workflow dùng khóa chống quét cùng lúc; việc có nhiều lệnh chờ không có nghĩa nhiều máy đang quét đồng thời.
+
+**Giới hạn của GitHub Actions:** các sự kiện `schedule` có thể bị trễ hoặc bỏ qua; chỉ sửa mã nguồn không thể bảo đảm thời gian thực tuyệt đối. Cần xác nhận bằng lịch sử `schedule` và nhật ký quét thực tế, không chỉ xem trạng thái `Scanner Tests` màu xanh.
+
+Watchdog vẫn là bộ kiểm tra trạng thái, không phải mỗi lần kiểm tra đều gửi lệnh quét.
 
 - **Quét ưu tiên:** chỉ khởi động khi không có lượt quét nào đang chờ/chạy và đã đủ ít nhất 5 phút kể từ lúc lượt quét trước hoàn thành.
 - **Quét các nguồn còn lại:** theo chu kỳ 30 phút tính từ lúc lượt quét toàn bộ trước hoàn thành. Nếu lượt toàn bộ thất bại, hệ thống có thể thử lại sau 5 phút.
