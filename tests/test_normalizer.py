@@ -31,6 +31,35 @@ class NormalizerTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(extract_doc_info(title),(typ,num))
 
+    def test_vietnamese_document_identifier_families(self):
+        cases = [
+            ("Luật số 30/2026/QH16 về Luật Luật sư", "Luật", "30/2026/QH16"),
+            ("Nghị định số 414/2026/NĐ-CP quy định chi tiết", "Nghị định", "414/2026/NĐ-CP"),
+            ("Thông tư số 74/2026/TT-BCT ngày 26/11/2026", "Thông tư", "74/2026/TT-BCT"),
+            ("Nghị quyết 18-NQ/TW về công tác cán bộ", "Nghị quyết", "18-NQ/TW"),
+            ("Quyết định 123/QĐ-TTg ngày 01/12/2026", "Quyết định", "123/QĐ-TTG"),
+            ("Chỉ thị 12/CT-TTg về nhiệm vụ năm 2027", "Chỉ thị", "12/CT-TTG"),
+            ("Kết luận 129-KL/TW về cơ sở dữ liệu quốc gia", "Kết luận", "129-KL/TW"),
+            ("Công văn số 1234/VPCP-KTTH về việc triển khai", "Công văn", "1234/VPCP-KTTH"),
+            ("Thông báo 123/TB-VPCP về kết luận cuộc họp", "Thông báo", "123/TB-VPCP"),
+            ("Pháp lệnh số 01/2026/UBTVQH16", "Pháp lệnh", "01/2026/UBTVQH16"),
+            ("Văn bản hợp nhất 12/VBHN-BTP", "Văn bản hợp nhất", "12/VBHN-BTP"),
+        ]
+        for title, expected_type, expected_number in cases:
+            with self.subTest(title=title):
+                self.assertEqual(extract_doc_info(title), (expected_type, expected_number))
+
+    def test_date_is_never_extracted_as_document_number(self):
+        self.assertEqual(extract_doc_info("Thông tư mới ngày 28/11/2026"), ("Thông tư", None))
+        self.assertEqual(extract_doc_info("Quyết định 28/11/2026 về nội dung mới"), ("Quyết định", None))
+
+    def test_news_headline_is_not_misclassified_as_a_document(self):
+        self.assertEqual(extract_doc_info("Quy định mới về cơ cấu tổ chức của Bộ Xây dựng"), (None, None))
+        self.assertNotEqual(extract_doc_info("Quy định mới về cơ cấu tổ chức của Bộ Xây dựng")[1], "Đang cập nhật")
+
+    def test_law_title_without_number_remains_candidate_without_fake_number(self):
+        self.assertEqual(extract_doc_info("Luật Luật sư 2026"), ("Luật", None))
+
     def test_fallback_document_number_pattern_is_valid(self):
         self.assertEqual(extract_doc_info("Kế hoạch triển khai thực hiện số 606/KH-UBND trên địa bàn"),
                          ("Kế hoạch","606/KH-UBND"))
