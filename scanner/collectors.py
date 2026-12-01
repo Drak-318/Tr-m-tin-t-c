@@ -241,64 +241,128 @@ def verify_document_detail_date(url,config=None):
         session.close()
 
 
-def enrich_items_from_detail(session, items, base_url, config):
-    """Read official article bodies to identify instruments named only in the article text.
+def _allowed_document_host(host, allowed_domains):
+    host=(host or "").lower().strip(".")
+    for domain in allowed_domains:
+        domain=str(domain or "").lower().strip(".")
+        if domain and (host==domain or host.endswith("."+domain)):
+            return True
+    return False
 
-    This is opt-in per source and bounded, so ordinary listing scans do not
-    turn into an unbounded crawl of every detail page.
+
+def extract_pdf_attachment(soup, page_url, config=None):
+    """Return a verified-looking PDF attachment URL from a document detail page.
+
+    Only explicit PDF links/embeds are accepted; article URLs and generic
+    'read more' links are never treated as downloadable files.
     """
-    if not config.get("detail_metadata_enrichment"):
+    settings=dict(config or {})
+    page_host=(urlsplit(page_url).hostname or "").lower()
+    allowed=settings.get("pdf_allowed_domains") or [page_host]
+    candidates=[]
+    for node in soup.find_all(["a","iframe","embed","object"]):
+        href=(node.get("href") or node.get("src") or node.get("data") or "").strip()
+        if not href or href.startswith(("javascript:","mailto:","#")):
+            continue
+        absolute=canonicalize_url(urljoin(page_url,href))
+        parsed=urlsplit(absolute)
+        host=(parsed.hostname or "").lower()
+        if parsed.scheme not in {"http","https"} or not _allowed_document_host(host,allowed):
+            continue
+        path=parsed.path.lower()
+        query=parsed.query.lower()
+        label=clean_title(node.get_text(" ",strip=True) or node.get("title") or node.get("aria-label") or "").casefold()
+        download=str(node.get("download") or "").casefold()
+        explicit_pdf=(
+            path.endswith(".pdf")
+            or ".pdf" in query
+            or "application/pdf" in str(node.get("type") or "").lower()
+            or download.endswith(".pdf")
+            or bool(re.search(r"\b(?:pdf|tải\s+(?:file|văn bản)|download\s+pdf)\b",label))
+        )
+        if explicit_pdf:
+            candidates.append(absolute)
+    # Prefer a direct .pdf URL over a generic download endpoint labelled PDF.
+    candidates.sort(key=lambda value: (0 if urlsplit(value).path.lower().endswith(".pdf") else 1, len(value)))
+    return candidates[0] if candidates else ""
+
+
+def enrich_items_from_detail(session, items, base_url, config):
+    """Enrich candidate records from their own detail page and find PDF files."""
+    if not config.get("detail_metadata_enrichment") and not config.get("require_pdf_attachment"):
         return items
     from .normalizer import extract_central_references, extract_issue_date
     base_host=(urlsplit(base_url).hostname or "").lower().removeprefix("www.")
-    limit=max(1,min(int(config.get("max_detail_enrichment",40)),80))
+    allowed_detail=config.get("allowed_final_domains") or [base_host]
+    limit=max(1,min(int(config.get("max_detail_enrichment",80)),200))
     checked=0
     for item in items:
-        if checked>=limit:
-            break
-        if item.get("doc_number") and item.get("doc_type"):
-            continue
         title=clean_title(item.get("title",""))
-        if not title or not item.get("link"):
+        link=item.get("link","")
+        if not title or not link or checked>=limit:
             continue
-        link=item["link"]
         parsed=urlsplit(link)
-        item_host=(parsed.hostname or "").lower().removeprefix("www.")
-        if parsed.scheme not in {"http","https"} or item_host!=base_host:
+        item_host=(parsed.hostname or "").lower()
+        if parsed.scheme not in {"http","https"} or not _allowed_document_host(item_host,allowed_detail):
+            continue
+        needs_number=not item.get("doc_number") or str(item.get("doc_number")).strip().casefold()=="đang cập nhật"
+        needs_type=not item.get("doc_type")
+        needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
+        if not needs_number and not needs_type and not needs_pdf:
             continue
         checked+=1
         try:
             response=fetch_response(session,link,config)
+            content_type=(response.headers.get("Content-Type") or "").lower()
+            final_url=canonicalize_url(response.url)
+            if "application/pdf" in content_type or urlsplit(final_url).path.lower().endswith(".pdf"):
+                item["pdf_url"]=final_url
+                item["source_url"]=link
+                continue
             soup=BeautifulSoup(response.text,"html.parser")
+            if needs_pdf:
+                pdf_url=extract_pdf_attachment(soup,final_url,config)
+                if pdf_url:
+                    item["pdf_url"]=pdf_url
+                    item["source_url"]=link
+            content_soup=soup
             for selector in config.get("detail_content_selectors",[]):
                 node=soup.select_one(selector)
                 if node:
-                    soup=node
+                    content_soup=node
                     break
-            body=clean_title(soup.get_text(" ",strip=True))
-            # The first explicitly numbered central instrument in an official
-            # article's opening text is treated as the article's subject.
-            refs=extract_central_references(body[:7000],limit=12)
-            selected=""
-            for ref in refs:
-                kind=document_type_from_number(ref)
-                if kind in {"Nghị định","Thông tư","Luật","Nghị quyết","Quyết định","Văn bản hợp nhất"}:
-                    selected=ref
-                    break
-            if not selected:
-                continue
-            item["doc_number"]=selected
-            item["doc_type"]=document_type_from_number(selected)
-            item["agency"]=issuer_from_document_number(selected)
-            item["metadata_extracted_from"]="detail_page"
-            issue_date=extract_issue_date(body[:7000])
-            if issue_date:
-                item["issue_date"]=issue_date.strftime("%Y-%m-%d")
-                item["date_source"]="issue_date_detail"
+            body=clean_title(content_soup.get_text(" ",strip=True))
+            if needs_number or needs_type:
+                refs=extract_central_references(body[:12000],limit=20)
+                selected=""
+                for ref in refs:
+                    kind=document_type_from_number(ref)
+                    if kind in {"Nghị định","Thông tư","Luật","Nghị quyết","Quyết định","Văn bản hợp nhất","Pháp lệnh"}:
+                        selected=ref
+                        break
+                if selected and needs_number:
+                    item["doc_number"]=selected
+                    item["doc_type"]=document_type_from_number(selected)
+                    item["agency"]=issuer_from_document_number(selected) or item.get("agency","")
+                    item["metadata_extracted_from"]="detail_page"
+                elif needs_type:
+                    detail_title=clean_title(
+                        (soup.select_one("h1").get_text(" ",strip=True) if soup.select_one("h1") else "")
+                        or (soup.title.get_text(" ",strip=True) if soup.title else "")
+                    )
+                    detail_type,detail_number=extract_doc_info(detail_title)
+                    if detail_type:
+                        item["doc_type"]=detail_type
+                        if detail_number and needs_number:
+                            item["doc_number"]=detail_number
+                        item["metadata_extracted_from"]="detail_page"
+                issue_date=extract_issue_date(body[:12000])
+                if issue_date:
+                    item["issue_date"]=issue_date.strftime("%Y-%m-%d")
+                    item["date_source"]="issue_date_detail"
         except Exception as exc:
             item["detail_metadata_error"]=f"{type(exc).__name__}: {exc}"[:220]
     return items
-
 
 def find_next_page(soup,page_url,config):
     selector=config.get("pagination_selector"); candidates=soup.select(selector) if selector else soup.select('a[rel~="next"]')
@@ -594,13 +658,6 @@ def scan_source(source,config):
                 except Exception as browser_exc:
                     browser_status=f"error:{type(browser_exc).__name__}"
                     errors.append(f"CHROMIUM: {type(browser_exc).__name__}: {browser_exc}"[:350])
-        if items and config.get("detail_metadata_enrichment"):
-            before=len(items)
-            items=enrich_items_from_detail(session,items,base_url,config)
-            enriched=sum(1 for item in items if item.get("metadata_extracted_from")=="detail_page")
-            if enriched:
-                print(f"[DETAIL-METADATA] {source.get('name',base_url)}: bổ sung số hiệu/loại/ngày từ {enriched}/{before} trang chi tiết.")
-
         # A dedicated Google News RSS discovery source is accepted only after
         # redirects resolve to explicitly allowed official domains. Its feed
         # timestamp is provenance, never an issuance date.
@@ -662,6 +719,32 @@ def scan_source(source,config):
                                 break
                 except SourceFetchError as exc:
                     errors.append(f"Fallback {exc.kind}: {exc}")
+        if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment")):
+            before=len(items)
+            items=enrich_items_from_detail(session,items,base_url,config)
+            enriched=sum(1 for item in items if item.get("metadata_extracted_from")=="detail_page")
+            pdf_found=sum(1 for item in items if item.get("pdf_url"))
+            if enriched or config.get("require_pdf_attachment"):
+                print(f"[DETAIL-METADATA] {source.get('name',base_url)}: bổ sung metadata {enriched}/{before}; tìm thấy PDF {pdf_found}/{before}.")
+
+        pdf_missing_count=0
+        if config.get("require_pdf_attachment"):
+            eligible=[]
+            for item in items:
+                pdf_url=item.get("pdf_url","")
+                if not pdf_url and urlsplit(item.get("link","")).path.lower().endswith(".pdf"):
+                    pdf_url=canonicalize_url(item.get("link",""))
+                    item["pdf_url"]=pdf_url
+                    item["source_url"]=item.get("link","")
+                if pdf_url:
+                    item["source_url"]=item.get("source_url") or item.get("link","")
+                    item["link"]=canonicalize_url(pdf_url)
+                    eligible.append(item)
+                else:
+                    pdf_missing_count+=1
+            items=eligible
+            print(f"[PDF-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có PDF; loại {pdf_missing_count} bài không có tệp PDF.")
+
         final_items=_deduplicate_items(items,max_items)
         if final_items:
             status=(
