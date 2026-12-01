@@ -403,8 +403,19 @@ function formatAndSortReviewSheet_(sheet) {
   if (lastRow < 2) return;
 
   const body = sheet.getRange(2, 1, lastRow - 1, 7);
-  body.breakApart();
+  // Preserve timestamps from merged groups before unmerging and sorting.
   const values = body.getValues();
+  const firstColumn = sheet.getRange(2, 1, lastRow - 1, 1);
+  firstColumn.getMergedRanges().forEach(range => {
+    if (range.getColumn() !== 1 || range.getNumColumns() !== 1) return;
+    const start = range.getRow() - 2;
+    if (start < 0 || start >= values.length) return;
+    const timestamp = values[start][0];
+    for (let i = start + 1; i < Math.min(values.length, start + range.getNumRows()); i++) {
+      if (!values[i][0]) values[i][0] = timestamp;
+    }
+  });
+  body.breakApart();
   values.sort((a, b) => {
     const timeA = parseReviewTimestamp_(a[0]);
     const timeB = parseReviewTimestamp_(b[0]);
