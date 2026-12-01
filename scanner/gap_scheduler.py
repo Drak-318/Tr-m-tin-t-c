@@ -1,0 +1,28 @@
+"""Fair, bounded scheduling of central document-number lookups."""
+from collections import defaultdict, deque
+
+def select_gap_candidates(eligible, limit=18, per_series=6):
+    """Take one candidate per issuing series per round.
+    A large decree backlog must not starve health or other circulars.
+    The existing per-series ordering (frontier before interior) is preserved.
+    """
+    queues=defaultdict(deque)
+    for row in sorted(eligible):
+        queues[row[3]].append(row)
+    # Prefer recently close frontier items across series, not alphabetical
+    # order of ministries. Explicitly observed missing references rank first.
+    series=sorted(queues,key=lambda suffix:(queues[suffix][0][1],queues[suffix][0][2],suffix))
+    selected=[]
+    counts=defaultdict(int)
+    while series and len(selected)<limit:
+        next_round=[]
+        for suffix in series:
+            if len(selected)>=limit: break
+            row=queues[suffix].popleft()
+            _,_,distance,_,number,kind=row
+            selected.append((distance,number,suffix,kind))
+            counts[suffix]+=1
+            if queues[suffix] and counts[suffix]<per_series:
+                next_round.append(suffix)
+        series=next_round
+    return selected
