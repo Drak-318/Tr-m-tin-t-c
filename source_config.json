@@ -628,7 +628,11 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000,
+      "browser_wait_until": "domcontentloaded",
+      "browser_settle_ms": 1500
     },
     "https://sgddt.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -636,7 +640,11 @@
       "max_items": 200,
       "timeout_connect": 8,
       "timeout_read": 18,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000,
+      "browser_wait_until": "domcontentloaded",
+      "browser_settle_ms": 1500
     },
     "https://yentrung.bacninh.gov.vn/van-ban": {
       "mode": "auto",
@@ -663,7 +671,11 @@
       "max_items": 300,
       "timeout_connect": 10,
       "timeout_read": 25,
-      "follow_pagination": true
+      "follow_pagination": true,
+      "browser_fallback": true,
+      "browser_timeout_ms": 25000,
+      "browser_wait_until": "domcontentloaded",
+      "browser_settle_ms": 1500
     },
     "https://congbao.chinhphu.vn/cac-van-ban-moi-ban-hanh.rss": {
       "mode": "rss",
@@ -781,6 +793,13 @@
         ".article-content",
         ".content-detail",
         ".main-content"
+      ],
+      "mode": "html",
+      "max_pages": 5,
+      "max_items": 250,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "luatvietnam.vn"
       ]
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm": {
