@@ -587,7 +587,7 @@ def main():
         title=row.get("title","")
         if is_draft_feedback_report(title): continue
         agency=row.get("agency","")
-        number=row.get("doc_number","")
+        number="" if is_draft_title(title) else row.get("doc_number","")
         verified_date=row.get("verified_date","")
         # Undated items stay in the verification queue; they are not "new".
         if not verified_date:
@@ -598,6 +598,8 @@ def main():
             update_review_document(review_url,{"status":"excluded_old","verification_status":"excluded_old"})
             continue
         doc_type,_=extract_doc_info(title)
+        if is_draft_title(title):
+            doc_type="Dự thảo"
         if not doc_type:
             if "dự thảo" in title.casefold():
                 doc_type="Dự thảo"
@@ -760,7 +762,10 @@ def main():
                 number=row.get("doc_number","")
                 agency=row.get("agency","")
                 doc_type,extracted_number=extract_doc_info(title)
-                if (not number or number=="Đang cập nhật") and extracted_number:
+                if is_draft_title(title):
+                    doc_type="Dự thảo"
+                    number=""
+                elif (not number or number=="Đang cập nhật") and extracted_number:
                     number=extracted_number
                 update.update({"verified_date":date_value,"date_basis":basis,
                                "verification_status":"date_found"})
@@ -772,6 +777,9 @@ def main():
                     record_document_trace(row,"date_verification","excluded_old",
                                           f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
                     update.update({"status":"excluded_old","verification_status":"excluded_old"})
+                elif is_draft_feedback_report(title):
+                    record_document_trace(row,"classification","excluded_by_filter","Tài liệu tổng hợp ý kiến, không phải dự thảo chính.")
+                    update.update({"status":"excluded_by_filter","verification_status":"excluded_by_filter"})
                 elif not doc_type:
                     record_document_trace(row,"classification","needs_manual_review",
                                           "Đã xác minh ngày nhưng chưa nhận diện được loại văn bản.")
