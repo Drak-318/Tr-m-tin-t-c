@@ -95,6 +95,46 @@ async function testSkippedJobsDoNotResetGlobalCooldown() {
   assert.equal(dispatches[0].inputs.profile, "priority_only");
 }
 
+async function testQueuedWorkflowWithoutJobsBlocksDispatch() {
+  // GitHub can expose a requested/queued workflow before its jobs exist.
+  // The watchdog must not treat that as an idle system and start a duplicate.
+  const originalDateNow = Date.now;
+  Date.now = () => Date.parse("2026-12-01T03:00:00Z"); // 10:00 Vietnam
+  try {
+    for (const status of ["queued", "requested", "waiting", "pending", "in_progress"]) {
+      const dispatches = [];
+      let summaryRows = [];
+      const github = {
+        rest: {actions: {
+          listWorkflowRuns: async ({workflow_id}) => ({data: {workflow_runs:
+            workflow_id === "auto_scan.yml" ? [{
+              id: 90, run_number: 17, status,
+              created_at: "2026-12-01T02:59:00Z"
+            }] : []
+          }}),
+          listJobsForWorkflowRun: async () => ({data: {jobs: []}}),
+          cancelWorkflowRun: async () => { throw new Error("Must not cancel a newly queued workflow"); },
+          createWorkflowDispatch: async args => { dispatches.push(args); }
+        }}
+      };
+      const summary = {
+        addHeading() { return this; },
+        addTable(rows) { summaryRows = rows; return this; },
+        async write() { return this; }
+      };
+      await scheduler({
+        github,
+        context: {repo: {owner: "test", repo: "repo"}, runId: 91},
+        core: {summary, info() {}, warning() {}}
+      });
+      assert.equal(dispatches.length, 0, `Duplicate dispatch for workflow status ${status}`);
+      assert.equal(summaryRows[1][1], "WAIT_ACTIVE", `Wrong watchdog action for ${status}`);
+    }
+  } finally {
+    Date.now = originalDateNow;
+  }
+}
+
 const cases = [
   ["2026-11-29T22:59:00Z", false], // 05:59 Vietnam
   ["2026-11-29T23:00:00Z", true],  // 06:00 Vietnam
@@ -139,6 +179,7 @@ assert.equal(
 async function runSchedulerTests() {
   await testExternalScanWorkflowsBlockDuplicateDispatch();
   await testSkippedJobsDoNotResetGlobalCooldown();
+  await testQueuedWorkflowWithoutJobsBlocksDispatch();
   console.log("GitHub scheduler time-window, cadence, cross-workflow lock and skipped-job cooldown tests passed.");
 }
 
