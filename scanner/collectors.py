@@ -10,7 +10,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
-    document_type_from_number, issuer_from_document_number)
+    document_type_from_number, issuer_from_document_number, normalize_document_number)
 from .fallback_policy import should_try_browser_fallback
 
 HEADERS = {"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
@@ -87,7 +87,7 @@ def parse_html_items(html,page_url,config):
         for container in containers:
             title_node=container.select_one(title_selector) if title_selector else container
             link_node=container.select_one(link_selector) if link_selector else (title_node if getattr(title_node,"name",None)=="a" else container.find("a",href=True))
-            if not link_node: continue
+            if title_node is None or link_node is None: continue
             title=clean_title(title_node.get_text(" ",strip=True)); href=link_node.get("href","")
             if not title or not href:
                 continue
@@ -100,7 +100,7 @@ def parse_html_items(html,page_url,config):
             date_node=container.select_one(issue_date_selector) if issue_date_selector else None
             type_node=container.select_one(document_type_selector) if document_type_selector else None
             if number_node:
-                number=clean_title(number_node.get_text(" ",strip=True))
+                number=normalize_document_number(number_node.get_text(" ",strip=True))
                 if number:
                     item["doc_number"]=number
                     # Determine the instrument code before the issuing-agency
@@ -118,7 +118,10 @@ def parse_html_items(html,page_url,config):
                                   "TB":"Thông báo","QC":"Quy chế","BC":"Báo cáo",
                                   "NĐ":"Nghị định","ND":"Nghị định","TT":"Thông tư",
                                   "VBHN":"Văn bản hợp nhất"}
-                    if code in type_by_code:
+                    inferred_type=document_type_from_number(number)
+                    if inferred_type:
+                        item["doc_type"]=inferred_type
+                    elif code in type_by_code:
                         item["doc_type"]=type_by_code[code]
                     elif len(number.split("/"))>1 and code in {
                         "SYT","SXD","STC","SNV","STP","SNNMT","SNGV","SGD","SGDĐT",
