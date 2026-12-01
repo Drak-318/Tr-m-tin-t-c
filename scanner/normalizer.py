@@ -163,7 +163,7 @@ def normalize_document_number(value):
 def is_draft_feedback_report(title):
     """Exclude consultation summaries, not the draft instrument being consulted."""
     low=clean_title(title).casefold()
-    return bool(re.search(r"^\s*(?:bản\s+|báo cáo\s+|tài liệu\s+)?(?:tổng hợp(?:,?\s+tiếp thu)?|tiếp thu|giải trình)(?:.{0,90})?(?:ý kiến|góp ý)",low))
+    return bool(re.search(r"^\s*(?:bản\s+|bảng\s+|báo cáo\s+|tài liệu\s+)?(?:tổng hợp(?:,?\s+tiếp thu)?|tiếp thu|giải trình)(?:.{0,90})?(?:ý kiến|góp ý)",low))
 
 
 def is_draft_title(title):
