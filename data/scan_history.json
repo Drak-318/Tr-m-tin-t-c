@@ -1,94 +1,5 @@
 [
   {
-    "collected": 474,
-    "discovered_source_candidates_added": 0,
-    "discovered_sources_activated": 0,
-    "discovered_sources_checked": 0,
-    "discovered_sources_pending": 500,
-    "duplicates": 159,
-    "duration_seconds": 78.73,
-    "failed_source_details": [
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/danh-sach-van-ban-qppl; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cơ sở dữ liệu quốc gia về pháp luật - Văn bản QPPL",
-        "status": "Lỗi: HTTP",
-        "url": "https://phapluat.gov.vn/danh-sach-van-ban-qppl"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Pháp luật vừa ban hành",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Hỏi đáp",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Mã số thuế",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Thư viện Pháp luật - Lao động",
-        "status": "Lỗi: HTTP",
-        "url": "https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cơ sở dữ liệu quốc gia về pháp luật - VBPL",
-        "status": "Lỗi: HTTP",
-        "url": "https://vbpl.vn/"
-      },
-      {
-        "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/he-thong-van-ban-phap-luat; Apps Script: RuntimeError: Website nguồn trả HTTP 403",
-        "http_status": 403,
-        "name": "Cổng Pháp luật quốc gia - Hệ thống văn bản pháp luật",
-        "status": "Lỗi: HTTP",
-        "url": "https://phapluat.gov.vn/he-thong-van-ban-phap-luat"
-      },
-      {
-        "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vbpq.mof.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vbpq.mof.gov.vn', port=443) at 0x757dbc228cd0>, 'Connection to vbpq.mo",
-        "http_status": null,
-        "name": "Cơ sở dữ liệu VBQPPL ngành Tài chính",
-        "status": "Lỗi: TIMEOUT",
-        "url": "https://vbpq.mof.gov.vn/"
-      }
-    ],
-    "failed_sources": 8,
-    "fallback_sources": 0,
-    "feed_supplements": 0,
-    "finished_at": "2026-11-21 21:57:56 UTC",
-    "new_to_sheets": 0,
-    "older_than_60_days": 3,
-    "pending_sheets_exports": 0,
-    "recognized": 165,
-    "relationship_ambiguous": 13,
-    "relationship_candidates": 164,
-    "relationship_matched_in_scan_index": 55,
-    "review_queue_total": 1050,
-    "review_to_sheets": 0,
-    "run_attempt": "1",
-    "run_id": "44954104693",
-    "scan_profile": "priority",
-    "source_retry_queue_pending": 32,
-    "sources": 17,
-    "started_at": "2026-11-21 21:56:37 UTC",
-    "successful_sources": 9,
-    "trigger": "workflow_dispatch",
-    "unknown_date": 3
-  },
-  {
     "collected": 22705,
     "discovered_source_candidates_added": 257,
     "discovered_sources_activated": 0,
@@ -115617,5 +115528,704 @@
     "supplemental_lookup_sources": 1,
     "trigger": "workflow_dispatch",
     "unknown_date": 807
+  },
+  {
+    "collected": 441,
+    "discovered_source_candidates_added": 0,
+    "discovered_sources_activated": 0,
+    "discovered_sources_checked": 0,
+    "discovered_sources_pending": 500,
+    "document_trace": {
+      "by_status": {
+        "date_review_queue_acknowledged": 161,
+        "duplicate": 537,
+        "excluded_by_filter": 233,
+        "excluded_old": 1414,
+        "needs_manual_review": 1,
+        "pending_date_verification": 79,
+        "sheets_acknowledged": 50,
+        "unrecognized": 2525
+      },
+      "records": 5000
+    },
+    "duplicates": 256,
+    "duration_seconds": 668.83,
+    "failed_source_details": [
+      {
+        "browser_attempted": false,
+        "browser_status": "not_needed",
+        "error": "ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHME",
+        "fallback_used": false,
+        "feed_supplement_used": false,
+        "http_status": 200,
+        "name": "LuatVietnam - Văn bản mới",
+        "retrieval_method": "direct",
+        "status": "Hoạt động",
+        "url": "https://luatvietnam.vn/van-ban-moi.html"
+      },
+      {
+        "browser_attempted": false,
+        "browser_status": "not_needed",
+        "error": "ATTACHMENT_HOST_NOT_ALLOWED: tệp đính kèm chưa xác minh; ATTACHMENT_HOST_NOT_ALLOWED: tệp đính kèm chưa xác minh; ATTACHMENT_HOST_NOT_ALLOWED: tệp đính kèm chưa xác minh; ATTACHMENT_HOST_NOT_ALLOWED: tệp đính kèm chưa xác minh; ATTACHMENT_H",
+        "fallback_used": false,
+        "feed_supplement_used": false,
+        "http_status": 200,
+        "name": "Báo Chính phủ - Chỉ đạo điều hành",
+        "retrieval_method": "direct",
+        "status": "Hoạt động",
+        "url": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm"
+      },
+      {
+        "browser_attempted": false,
+        "browser_status": "not_needed",
+        "error": "ATTACHMENT_NUMBER_MISMATCH: 166/2026/QĐ-UBND != 48/2026/QĐ-UBND",
+        "fallback_used": false,
+        "feed_supplement_used": false,
+        "http_status": 200,
+        "name": "Xây dựng chính sách - Chính sách mới (trang văn bản gốc)",
+        "retrieval_method": "direct",
+        "status": "Hoạt động",
+        "url": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm"
+      },
+      {
+        "browser_attempted": true,
+        "browser_status": "error:Error",
+        "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='vbpl.moj.gov.vn', port=443): Max retries exceeded with url: /boyte/Pages/Home.aspx (Caused by NameResolutionError(\"HTTPSConnection(host='vbpl.moj.gov.vn', port=443): Failed to resolve 'vbpl",
+        "fallback_used": false,
+        "feed_supplement_used": false,
+        "http_status": null,
+        "name": "Cơ sở dữ liệu quốc gia về pháp luật - Bộ Y tế",
+        "retrieval_method": "none",
+        "status": "Lỗi: CONNECTION",
+        "url": "https://vbpl.moj.gov.vn/boyte/Pages/Home.aspx"
+      }
+    ],
+    "failed_sources": 4,
+    "fallback_sources": 0,
+    "feed_supplements": 0,
+    "finished_at": "2026-12-01 06:08:58 UTC",
+    "gap_audit_candidates": 18,
+    "gap_audit_errors": 0,
+    "gap_audit_found": 0,
+    "gap_audit_no_result": 18,
+    "gap_audit_queried": 18,
+    "gap_audit_references": [],
+    "new_to_sheets": 0,
+    "older_than_60_days": 59,
+    "pending_sheets_exports": 0,
+    "pipeline_stages": [
+      {
+        "details": {
+          "profile": "priority",
+          "registry": "danh_sach_nguon.csv"
+        },
+        "error_count": 0,
+        "finished_at": "2026-12-01T05:57:49+00:00",
+        "input_count": 306,
+        "output_count": 306,
+        "rejected_count": 0,
+        "stage": "source_registry",
+        "started_at": "2026-12-01T05:57:49+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "source_outcome_audit": {
+            "accessible_no_items": 14,
+            "accessible_with_items": 9,
+            "accounted_sources": 38,
+            "deferred_retry": 11,
+            "failed": 4,
+            "fallback_used": 0,
+            "items_collected": 441,
+            "reconciled": true,
+            "total": 38
+          },
+          "sources_deferred": 11,
+          "sources_processed": 27,
+          "sources_with_fallback": 0
+        },
+        "error_count": 4,
+        "finished_at": "2026-12-01T06:08:04+00:00",
+        "input_count": 38,
+        "output_count": 441,
+        "rejected_count": 4,
+        "stage": "source_collection",
+        "started_at": "2026-12-01T06:08:04+00:00",
+        "status": "completed_with_errors"
+      },
+      {
+        "details": {
+          "checked": 5,
+          "dated": 3,
+          "errors": 0,
+          "new": 0,
+          "old": 3
+        },
+        "error_count": 0,
+        "finished_at": "2026-12-01T06:08:41+00:00",
+        "input_count": 11,
+        "output_count": 3,
+        "rejected_count": 3,
+        "stage": "date_verification",
+        "started_at": "2026-12-01T06:08:41+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "kept_after_filters": 256,
+          "recognized": 321
+        },
+        "error_count": 0,
+        "finished_at": "2026-12-01T06:08:41+00:00",
+        "input_count": 321,
+        "output_count": 0,
+        "rejected_count": 59,
+        "stage": "classification",
+        "started_at": "2026-12-01T06:08:41+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "duplicates": 256,
+          "unique_output": 0
+        },
+        "error_count": 0,
+        "finished_at": "2026-12-01T06:08:41+00:00",
+        "input_count": 256,
+        "output_count": 0,
+        "rejected_count": 256,
+        "stage": "deduplication",
+        "started_at": "2026-12-01T06:08:41+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "confirmed_new_documents": 0,
+          "confirmed_review_records": 0,
+          "confirmed_review_updates": 5,
+          "pending_export_packages": 0,
+          "sheets_configured": true
+        },
+        "error_count": 0,
+        "finished_at": "2026-12-01T06:08:58+00:00",
+        "input_count": 5,
+        "output_count": 5,
+        "rejected_count": 0,
+        "stage": "delivery",
+        "started_at": "2026-12-01T06:08:58+00:00",
+        "status": "completed"
+      },
+      {
+        "details": {
+          "document_trace": {
+            "by_status": {
+              "date_review_queue_acknowledged": 161,
+              "duplicate": 537,
+              "excluded_by_filter": 233,
+              "excluded_old": 1414,
+              "needs_manual_review": 1,
+              "pending_date_verification": 79,
+              "sheets_acknowledged": 50,
+              "unrecognized": 2525
+            },
+            "records": 5000
+          },
+          "quality_warnings": [
+            "Còn 6 mục chưa xác định ngày; không được xem là đã xác minh đủ điều kiện 60 ngày.",
+            "4/27 nguồn gặp lỗi trong lượt quét.",
+            "Có nguồn lỗi nhưng không thu được văn bản nào qua nguồn dự phòng."
+          ]
+        },
+        "error_count": 0,
+        "finished_at": "2026-12-01T06:08:58+00:00",
+        "input_count": 6,
+        "output_count": 6,
+        "rejected_count": 0,
+        "stage": "quality_audit",
+        "started_at": "2026-12-01T06:08:58+00:00",
+        "status": "completed_with_warnings"
+      }
+    ],
+    "quality_warnings": [
+      "Còn 6 mục chưa xác định ngày; không được xem là đã xác minh đủ điều kiện 60 ngày.",
+      "4/27 nguồn gặp lỗi trong lượt quét.",
+      "Có nguồn lỗi nhưng không thu được văn bản nào qua nguồn dự phòng."
+    ],
+    "recognized": 321,
+    "registered_sources": 38,
+    "relationship_ambiguous": 36,
+    "relationship_candidates": 168,
+    "relationship_matched_in_scan_index": 47,
+    "retrieval_tasks": 27,
+    "review_queue_total": 572,
+    "review_to_sheets": 0,
+    "review_updates_to_sheets": 5,
+    "run_attempt": "1",
+    "run_id": "46586667260",
+    "scan_profile": "priority",
+    "source_outcome_audit": {
+      "counts": {
+        "accessible_no_items": 14,
+        "accessible_with_items": 9,
+        "accounted_sources": 38,
+        "deferred_retry": 11,
+        "failed": 4,
+        "fallback_used": 0,
+        "items_collected": 441,
+        "reconciled": true,
+        "total": 38
+      },
+      "sources": [
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 50,
+          "name": "Hệ thống Văn bản Chính phủ",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://chinhphu.vn/he-thong-van-ban"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 87,
+          "name": "Tư liệu Văn kiện Đảng",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://tulieuvankien.dangcongsan.vn/he-thong-van-ban/van-ban-cua-dang"
+        },
+        {
+          "error": "ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHMENT_SIGNATURE_MISSING: tệp đính kèm chưa xác minh; ATTACHMENT",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 29,
+          "name": "LuatVietnam - Văn bản mới",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "failed",
+          "url": "https://luatvietnam.vn/van-ban-moi.html"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Cổng Thông tin điện tử Quốc hội",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://quochoi.vn/tintuc/Pages/tin-hoat-dong-cua-quoc-hoi.aspx"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Thư viện Pháp luật - Google News",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%2Fvan-ban%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Lu%E1%BA%ADt%22%20OR%20%22Ngh%E1%BB%8B%20quy%E1%BA%BFt%22)%20when%3A14d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "LuatVietnam - Google News",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=site%3Aluatvietnam.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Ch%E1%BB%89%20th%E1%BB%8B%22)%20when%3A14d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Cổng TTĐT Chính phủ - Google News",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=site%3Achinhphu.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%20c%E1%BB%A7a%20Th%E1%BB%A7%20t%C6%B0%E1%BB%9Bng%22)%20when%3A10d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Cổng TTĐT Bộ ngành - Google News (Thông tư, Công văn)",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22C%C3%B4ng%20v%C4%83n%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%20s%E1%BB%91%22%20OR%20%22C%C3%B4ng%20v%C4%83n%20s%E1%BB%91%22)%20(site%3Amoj.gov.vn%20OR%20site%3Amof.gov.vn%20OR%20site%3Amoet.gov.vn%20OR%20site%3Amoh.gov.vn%20OR%20site%3Amae.gov.vn%20OR%20site%3Amoit.gov.vn%20OR%20site%3Asbv.gov.vn%20OR%20site%3Amoha.gov.vn%20OR%20site%3Amoc.gov.vn%20OR%20site%3Amps.gov.vn%20OR%20site%3Abaochinhphu.vn)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Cổng TTĐT Bộ ngành - Google News (Thông tư, Công văn, Dự thảo)",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22C%C3%B4ng%20v%C4%83n%22%20OR%20%22D%E1%BB%B1%20th%E1%BA%A3o%22)%20(site%3Amoj.gov.vn%20OR%20site%3Amof.gov.vn%20OR%20site%3Amoet.gov.vn%20OR%20site%3Amoh.gov.vn%20OR%20site%3Amae.gov.vn%20OR%20site%3Amoit.gov.vn%20OR%20site%3Asbv.gov.vn%20OR%20site%3Amoha.gov.vn%20OR%20site%3Amoc.gov.vn%20OR%20site%3Amps.gov.vn%20OR%20site%3Abaochinhphu.vn)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "ATTACHMENT_HOST_NOT_ALLOWED: tệp đính kèm chưa xác minh; ATTACHMENT_HOST_NOT_ALLOWED: tệp đính kèm chưa xác minh; ATTACHMENT_HOST_NOT_ALLOWED: tệp đính kèm chưa xác minh; ATTACHMENT_HOST_NOT_ALLOWED: tệp đính kèm chưa xác minh; ATTACHMENT_HTTP_400: tệp đính kèm chưa xác minh; ATTACHMENT_HOST_NOT_ALL",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 1,
+          "name": "Báo Chính phủ - Chỉ đạo điều hành",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "failed",
+          "url": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Tìm kiếm văn bản cấp Trung ương - RSS",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=(%22Lu%E1%BA%ADt%22%20OR%20%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Ch%E1%BB%89%20th%E1%BB%8B%22%20OR%20%22K%E1%BA%BFt%20lu%E1%BA%ADn%22%20OR%20%22C%C3%B4ng%20%C4%91i%E1%BB%87n%22%20OR%20%22D%E1%BB%B1%20th%E1%BA%A3o%22)%20(site%3Aquochoi.vn%20OR%20site%3Avanban.chinhphu.vn%20OR%20site%3Achinhphu.vn%20OR%20site%3Avbpl.vn%20OR%20site%3Aphapluat.gov.vn%20OR%20site%3Amoj.gov.vn%20OR%20site%3Amof.gov.vn%20OR%20site%3Amoet.gov.vn%20OR%20site%3Amoh.gov.vn%20OR%20site%3Amae.gov.vn%20OR%20site%3Amoit.gov.vn%20OR%20site%3Asbv.gov.vn%20OR%20site%3Amoha.gov.vn%20OR%20site%3Amoc.gov.vn%20OR%20site%3Amps.gov.vn%20OR%20site%3Abaochinhphu.vn)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": null,
+          "item_count": 0,
+          "name": "Trang thiết bị y tế - Văn bản pháp quy",
+          "primary_access_ok": true,
+          "retrieval_method": "chromium",
+          "status": "accessible_no_items",
+          "url": "https://vimda.moh.gov.vn/van-ban-phap-quy"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 34,
+          "name": "Bộ Khoa học và Công nghệ - Văn bản pháp luật",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://mst.gov.vn/van-ban-phap-luat.htm"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Dò tìm Luật mới - Google News RSS",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=(%22Lu%E1%BA%ADt%20s%E1%BB%91%22%20OR%20%22Lu%E1%BA%ADt%20%C4%91%C6%B0%E1%BB%A3c%20Qu%E1%BB%91c%20h%E1%BB%99i%20th%C3%B4ng%20qua%22%20OR%20%22Lu%E1%BA%ADt%20m%E1%BB%9Bi%22)%20(site%3Aquochoi.vn%20OR%20site%3Avanban.chinhphu.vn%20OR%20site%3Achinhphu.vn%20OR%20site%3Avbpl.vn%20OR%20site%3Aphapluat.gov.vn)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Dò tìm Nghị quyết cấp Trung ương - Google News RSS",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=(%22Ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22NQ-CP%22%20OR%20%22NQ-QH%22%20OR%20%22NQ-UBTVQH%22)%20(site%3Aquochoi.vn%20OR%20site%3Achinhphu.vn%20OR%20site%3Avanban.chinhphu.vn%20OR%20site%3Avbpl.vn%20OR%20site%3Aphapluat.gov.vn%20OR%20site%3Amoj.gov.vn%20OR%20site%3Abaochinhphu.vn)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Dò tìm Nghị quyết các cấp trên .gov.vn - RSS tham chiếu",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=(%22Ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22NQ-CP%22%20OR%20%22NQ-H%C4%90ND%22)%20(site%3Aquochoi.vn%20OR%20site%3Achinhphu.vn%20OR%20site%3Avanban.chinhphu.vn%20OR%20site%3Avbpl.vn%20OR%20site%3Aphapluat.gov.vn%20OR%20site%3Agov.vn)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 50,
+          "name": "Hệ thống văn bản Chính phủ - vanban.chinhphu.vn",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=2"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Công báo điện tử - RSS văn bản mới ban hành",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://congbao.chinhphu.vn/cac-van-ban-moi-ban-hanh.rss"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 2,
+          "name": "Cục Quản lý Khám, chữa bệnh",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://kcb.vn/tin-tuc"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "Cổng Chính sách - Văn bản toàn văn",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=site%3Axaydungchinhsach.chinhphu.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Lu%E1%BA%ADt%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A30d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 30,
+          "name": "Cục Quản lý chất lượng - Tin tức Bộ GDĐT",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://vqa.moet.gov.vn/vi/news/"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 0,
+          "name": "LuatVietnam - Google News (Luật mới)",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_no_items",
+          "url": "https://news.google.com/rss/search?q=site%3Aluatvietnam.vn%20(%22Lu%E1%BA%ADt%22%20OR%20%22Lu%E1%BA%ADt%20s%E1%BB%91%22%20OR%20%22QH16%22%20OR%20%22Ph%C3%A1p%20l%E1%BB%87nh%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi"
+        },
+        {
+          "error": "ATTACHMENT_NUMBER_MISMATCH: 166/2026/QĐ-UBND != 48/2026/QĐ-UBND",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 8,
+          "name": "Xây dựng chính sách - Chính sách mới (trang văn bản gốc)",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "failed",
+          "url": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 50,
+          "name": "Hệ thống văn bản Chính phủ - Bộ, cơ quan ngang Bộ",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=4"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 50,
+          "name": "Hệ thống văn bản Chính phủ - Trang chủ",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://vanban.chinhphu.vn/"
+        },
+        {
+          "error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='vbpl.moj.gov.vn', port=443): Max retries exceeded with url: /boyte/Pages/Home.aspx (Caused by NameResolutionError(\"HTTPSConnection(host='vbpl.moj.gov.vn', port=443): Failed to resolve 'vbpl.moj.gov.vn' ([Errno -2] Name or service not known)\")); CHRO",
+          "fallback_used": false,
+          "http_status": null,
+          "item_count": 0,
+          "name": "Cơ sở dữ liệu quốc gia về pháp luật - Bộ Y tế",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "status": "failed",
+          "url": "https://vbpl.moj.gov.vn/boyte/Pages/Home.aspx"
+        },
+        {
+          "error": "",
+          "fallback_used": false,
+          "http_status": 200,
+          "item_count": 50,
+          "name": "Hệ thống văn bản Chính phủ - Luật và pháp lệnh",
+          "primary_access_ok": true,
+          "retrieval_method": "direct",
+          "status": "accessible_with_items",
+          "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=3"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/danh-sach-van-ban-qppl",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Cơ sở dữ liệu quốc gia về pháp luật - Văn bản QPPL",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:45:28+00:00",
+          "retry_attempts": 7,
+          "status": "deferred_retry",
+          "url": "https://phapluat.gov.vn/danh-sach-van-ban-qppl"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Thư viện Pháp luật - Pháp luật vừa ban hành",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:45:28+00:00",
+          "retry_attempts": 1110,
+          "status": "deferred_retry",
+          "url": "https://thuvienphapluat.vn/phap-luat/phap-luat-vua-ban-hanh"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Thư viện Pháp luật - Hỏi đáp",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:45:28+00:00",
+          "retry_attempts": 1110,
+          "status": "deferred_retry",
+          "url": "https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/ma-so-thue/bai-viet/phap-luat-thue-moi-nhat",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Thư viện Pháp luật - Mã số thuế",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:45:28+00:00",
+          "retry_attempts": 1110,
+          "status": "deferred_retry",
+          "url": "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Thư viện Pháp luật - Lao động",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:45:28+00:00",
+          "retry_attempts": 1110,
+          "status": "deferred_retry",
+          "url": "https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl"
+        },
+        {
+          "error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='vnpa.moh.gov.vn', port=443): Max retries exceeded with url: /he-thong-van-ban/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c",
+          "fallback_used": false,
+          "http_status": null,
+          "item_count": 0,
+          "name": "Cục Dân số - Hệ thống văn bản",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T17:17:43+00:00",
+          "retry_attempts": 2,
+          "status": "deferred_retry",
+          "url": "https://vnpa.moh.gov.vn/he-thong-van-ban/"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Cơ sở dữ liệu quốc gia về pháp luật - VBPL",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:45:28+00:00",
+          "retry_attempts": 1110,
+          "status": "deferred_retry",
+          "url": "https://vbpl.vn/"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/he-thong-van-ban-phap-luat",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Cổng Pháp luật quốc gia - Hệ thống văn bản pháp luật",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:45:28+00:00",
+          "retry_attempts": 7,
+          "status": "deferred_retry",
+          "url": "https://phapluat.gov.vn/he-thong-van-ban-phap-luat"
+        },
+        {
+          "error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vbpq.mof.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vbpq.mof.gov.vn', port=443) at 0x7b5cde4b6d10>, 'Connection to vbpq.mof.gov.vn timed out. (connect timeout=6)')); CHROMIUM: Timeou",
+          "fallback_used": false,
+          "http_status": null,
+          "item_count": 0,
+          "name": "Cơ sở dữ liệu VBQPPL ngành Tài chính",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T07:58:29+00:00",
+          "retry_attempts": 1115,
+          "status": "deferred_retry",
+          "url": "https://vbpq.mof.gov.vn/"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban-moi",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Thư viện Pháp luật - Văn bản mới",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:42:36+00:00",
+          "retry_attempts": 6,
+          "status": "deferred_retry",
+          "url": "https://thuvienphapluat.vn/van-ban-moi"
+        },
+        {
+          "error": "HTTP: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban-moi/Cong-van",
+          "fallback_used": false,
+          "http_status": 403,
+          "item_count": 0,
+          "name": "Thư viện Pháp luật - Văn bản mới - Công văn",
+          "primary_access_ok": false,
+          "retrieval_method": "none",
+          "retry_after": "2026-12-01T15:42:36+00:00",
+          "retry_attempts": 6,
+          "status": "deferred_retry",
+          "url": "https://thuvienphapluat.vn/van-ban-moi/Cong-van"
+        }
+      ]
+    },
+    "source_retries_deferred": 11,
+    "source_retry_queue_pending": 73,
+    "sources": 27,
+    "started_at": "2026-12-01 05:57:49 UTC",
+    "successful_sources": 23,
+    "supplemental_lookup_sources": 0,
+    "trigger": "workflow_dispatch",
+    "unknown_date": 6
   }
 ]
