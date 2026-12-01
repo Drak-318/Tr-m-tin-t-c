@@ -1163,6 +1163,17 @@
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
       "browser_wait_until": "domcontentloaded"
+    },
+    "https://qppl.dienbien.gov.vn/qlvb/vbpq.nsf/DefaultMetro?OpenForm": {
+      "mode": "html",
+      "browser_fallback": true,
+      "browser_year_label": "2026",
+      "browser_timeout_ms": 25000,
+      "follow_pagination": true,
+      "max_pages": 4,
+      "max_items": 160,
+      "detail_metadata_enrichment": true,
+      "collect_linked_references": true
     }
   }
 }
