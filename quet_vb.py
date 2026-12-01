@@ -111,6 +111,8 @@ def main():
             source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),5 if source_config.get("priority_deep_scan") else 2)
             source_config["max_items"]=min(max(1,int(source_config.get("max_items",200))),250 if source_config.get("priority_deep_scan") else 120)
             source_config["max_header_checks"]=min(int(source_config.get("max_header_checks",30)),8)
+            # Keep enough runner time for classification, delivery and state persistence.
+            source_config.setdefault("optional_work_budget_seconds",35)
             source_config["timeout_connect"]=min(max(3,int(source_config.get("timeout_connect",8))),6)
             source_config["timeout_read"]=min(max(5,int(source_config.get("timeout_read",18))),12)
         return scan_source(source,source_config)
