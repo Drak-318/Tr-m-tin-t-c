@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/watchdog.yml"
       - "scripts/github_scheduler.js"
+      - ".github/workflows/auto_scan.yml"
   workflow_dispatch:
   workflow_run:
     workflows:
