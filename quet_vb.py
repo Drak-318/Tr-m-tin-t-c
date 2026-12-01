@@ -648,6 +648,10 @@ def main():
             number=structured_number or normalize_document_number(number)
             if structured_number and document_type_from_number(structured_number):
                 doc_type=document_type_from_number(structured_number)
+            # QH identifiers alone cannot distinguish a law from a resolution.
+            title_type, title_number=extract_doc_info(title)
+            if title_type in {"Luật","Nghị quyết"} and normalize_document_number(title_number)==number and number and re.fullmatch(r"\d+/\d{4}/QH\d+",number,re.I):
+                doc_type=title_type
             trace_doc={"title":title,"doc_number":number,"link":source_link,"pdf_url":item.get("pdf_url","")}
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})

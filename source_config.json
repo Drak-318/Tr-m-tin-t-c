@@ -65,7 +65,8 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "strict_attachment_identity": true
     },
     "https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat": {
       "fallback_feed_urls": [
@@ -83,7 +84,8 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "strict_attachment_identity": true
     },
     "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/phap-luat-thue-moi-nhat": {
       "fallback_feed_urls": [
@@ -101,7 +103,8 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "strict_attachment_identity": true
     },
     "https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl": {
       "fallback_feed_urls": [
@@ -119,7 +122,8 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "strict_attachment_identity": true
     },
     "https://dangcongsan.vn/van-ban-cua-dang?menuId=6825579653d58aefae04bfb5": {
       "item_selector": "table tr",
@@ -612,7 +616,8 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "strict_attachment_identity": true
     },
     "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue": {
       "mode": "auto",
@@ -633,7 +638,8 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "strict_attachment_identity": true
     },
     "https://thuvienphapluat.vn/lao-dong-tien-luong/": {
       "mode": "auto",
@@ -654,7 +660,8 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "allow_document_page_without_attachment": true
+      "allow_document_page_without_attachment": true,
+      "strict_attachment_identity": true
     },
     "https://kcb.vn/tin-tuc": {
       "mode": "html",
@@ -675,7 +682,8 @@
         "moh.gov.vn"
       ],
       "browser_fallback": true,
-      "browser_timeout_ms": 20000
+      "browser_timeout_ms": 20000,
+      "strict_attachment_identity": true
     },
     "https://baocaotaichinh.vn/": {
       "mode": "auto",
@@ -954,7 +962,8 @@
       "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
-      ]
+      ],
+      "strict_attachment_identity": true
     },
     "https://vqa.moet.gov.vn/vi/news/": {
       "mode": "auto",
@@ -991,7 +1000,8 @@
       "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
-      ]
+      ],
+      "strict_attachment_identity": true
     },
     "https://news.google.com/rss/search?q=site%3Aluatvietnam.vn%20(%22Lu%E1%BA%ADt%22%20OR%20%22Lu%E1%BA%ADt%20s%E1%BB%91%22%20OR%20%22QH16%22%20OR%20%22Ph%C3%A1p%20l%E1%BB%87nh%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
@@ -1014,7 +1024,8 @@
       "require_document_attachment": true,
       "attachment_allowed_domains": [
         "luatvietnam.vn"
-      ]
+      ],
+      "strict_attachment_identity": true
     },
     "https://luatvietnam.vn/van-ban-moi.html": {
       "detail_metadata_enrichment": true,
@@ -1069,7 +1080,8 @@
       "attachment_allowed_domains": [
         "chinhphu.vn",
         "cdnchinhphu.vn"
-      ]
+      ],
+      "strict_attachment_identity": true
     },
     "https://vanban.chinhphu.vn/": {
       "mode": "html",
