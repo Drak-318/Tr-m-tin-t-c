@@ -40,7 +40,9 @@
     "https://phapluat.gov.vn/danh-sach-van-ban-qppl": {
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Aphapluat.gov.vn%20(v%C4%83n%20b%E1%BA%A3n%20OR%20ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%20OR%20th%C3%B4ng%20t%C6%B0)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "priority_deep_scan": true,
+      "browser_fallback": true
     },
     "https://phapluat.gov.vn/du-thao-vbqppl": {
       "fallback_feed_urls": [
@@ -126,7 +128,9 @@
       "document_number_selector": "td:nth-child(1)",
       "issue_date_selector": "td:nth-child(3)",
       "max_pages": 6,
-      "max_items": 250
+      "max_items": 250,
+      "priority_deep_scan": true,
+      "browser_fallback": true
     },
     "https://vnpa.moh.gov.vn/he-thong-van-ban/": {
       "max_pages": 4,
@@ -189,7 +193,9 @@
       "timeout_read": 12,
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Avbpl.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Lu%E1%BA%ADt%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "priority_deep_scan": true,
+      "browser_fallback": true
     },
     "https://phapluat.gov.vn/he-thong-van-ban-phap-luat": {
       "max_pages": 3,
@@ -198,7 +204,9 @@
       "timeout_read": 12,
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Aphapluat.gov.vn%20(%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "priority_deep_scan": true,
+      "browser_fallback": true
     },
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=2": {
       "max_pages": 6,
@@ -241,7 +249,9 @@
       ],
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Amst.gov.vn%2Fvan-ban-phap-luat%20(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "priority_deep_scan": true,
+      "browser_fallback": true
     },
     "https://vbpq.mof.gov.vn": {
       "max_pages": 3,
@@ -253,7 +263,9 @@
       ],
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Avbpq.mof.gov.vn%20(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "priority_deep_scan": true,
+      "browser_fallback": true
     },
     "https://tulieuvankien.dangcongsan.vn/he-thong-van-ban/van-ban-cua-dang": {
       "max_pages": 3,
@@ -265,7 +277,9 @@
       ],
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Atulieuvankien.dangcongsan.vn%2Fhe-thong-van-ban%20(%22KL%2FTW%22%20OR%20%22NQ%2FTW%22%20OR%20%22Q%C4%90%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
-      ]
+      ],
+      "priority_deep_scan": true,
+      "browser_fallback": true
     },
     "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx": {
       "mode": "auto",
@@ -1152,17 +1166,20 @@
     "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat": {
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "priority_deep_scan": true
     },
     "https://moet.gov.vn/van-ban/van-ban-chi-dao-dieu-hanh": {
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "priority_deep_scan": true
     },
     "https://moet.gov.vn/van-ban/gop-y-du-thao-van-ban-qppl": {
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "priority_deep_scan": true
     },
     "https://stc.lamdong.gov.vn/": {
       "browser_fallback": true,
