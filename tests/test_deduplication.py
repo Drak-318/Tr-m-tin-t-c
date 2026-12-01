@@ -49,6 +49,13 @@ class DeduplicationIdentityTests(unittest.TestCase):
         self.assertIn("locality:lâm đồng", identity)
         self.assertIn("authority:sở y tế tỉnh lâm đồng", identity)
 
+    def test_local_number_without_year_uses_verified_issue_year(self):
+        a=document_identity("12/QĐ-UBND","Quyết định","UBND tỉnh Lâm Đồng","https://lamdong.gov.vn/a",issue_year="2026")
+        b=document_identity("12/QĐ-UBND","Quyết định","UBND tỉnh Lâm Đồng","https://lamdong.gov.vn/b",issue_year="2025")
+        self.assertNotEqual(a,b)
+        self.assertIn("locality:lâm đồng",a)
+        self.assertTrue(a.endswith("|year:2026"))
+
     def test_unidentified_number_falls_back_to_canonical_url(self):
         first = document_identity("Đang cập nhật", "Thông báo", "Cơ quan", "https://example.gov.vn/a?utm_source=x")
         second = document_identity("Đang cập nhật", "Thông báo", "Cơ quan", "https://example.gov.vn/a")
