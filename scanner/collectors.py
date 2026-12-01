@@ -313,8 +313,8 @@ def enrich_items_from_detail(session, items, base_url, config):
         checked+=1
         try:
             response=fetch_response(session,link,config)
-            content_type=(response.headers.get("Content-Type") or "").lower()
-            final_url=canonicalize_url(response.url)
+            content_type=(getattr(response,"headers",{}).get("Content-Type") or "").lower()
+            final_url=canonicalize_url(getattr(response,"url",link) or link)
             if "application/pdf" in content_type or urlsplit(final_url).path.lower().endswith(".pdf"):
                 item["pdf_url"]=final_url
                 item["source_url"]=link
