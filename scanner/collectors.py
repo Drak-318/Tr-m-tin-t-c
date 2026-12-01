@@ -887,6 +887,8 @@ def scan_source(source,config):
 
         pdf_missing_count=0
         attachment_missing_count=0
+        access_review=[{"title":it.get("title","")[:180],"url":it.get("source_url") or it.get("link",""),"status":it.get("detail_access_status"),"error":it.get("detail_access_error","")} for it in items if it.get("detail_access_status")][:15]
+        header_verified_count=0
         if config.get("require_document_attachment"):
             eligible=[]
             header_checks=0
@@ -900,6 +902,8 @@ def scan_source(source,config):
                         continue
                     verified,kind,error=verify_document_attachment(session,candidate["url"],attachment_domains,config,allow_scan=candidate.get("scan",False))
                     if not verified:
+                        if len(access_review)<15:
+                            access_review.append({"title":item.get("title","")[:180],"url":item.get("source_url") or item.get("link",""),"status":"access_restricted" if error in {"ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429"} else "attachment_unverified","error":error})
                         errors.append(f"{error}: tệp đính kèm chưa xác minh")
                         continue
                     number=canonical_number(own or candidate.get("number",""))
@@ -908,6 +912,7 @@ def scan_source(source,config):
                         header_checks+=1
                         header=fetch_document_header(session,verified,kind,attachment_domains,config)
                     if header:
+                        header_verified_count+=1
                         actual=header["doc_number"]
                         if number and actual!=number:
                             errors.append("ATTACHMENT_NUMBER_MISMATCH: "+number+" != "+actual)
@@ -967,6 +972,10 @@ def scan_source(source,config):
             items=eligible
             print(f"[PDF-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có PDF; loại {pdf_missing_count} bài không có tệp PDF.")
 
+        if access_review:
+            print(f"[ACCESS-REVIEW] {source.get('name',base_url)}: {len(access_review)} mục cần kiểm tra quyền tải hoặc lỗi tệp.")
+        if header_verified_count:
+            print(f"[HEADER-VERIFIED] {source.get('name',base_url)}: {header_verified_count} trang đầu đọc được thông tin.")
         final_items=_deduplicate_items(items,max_items)
         if final_items:
             status=(
@@ -979,7 +988,7 @@ def scan_source(source,config):
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
-                    "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,
+                    "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "discovered_candidates":discovered_candidates,
                     "retrieval_method":(
                         "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else retrieval_method)
@@ -988,7 +997,7 @@ def scan_source(source,config):
             return {"items":[],"status":"Đã truy cập, chưa xác minh được tệp văn bản","http_status":http_status,
                     "pages":page_count,"duration":round(time.monotonic()-started,2),
                     "error":"; ".join(errors)[:500],"fallback_used":fallback_used,
-                    "attachment_missing_count":attachment_missing_count,
+                    "attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
                     "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,
