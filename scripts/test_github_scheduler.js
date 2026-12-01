@@ -194,7 +194,27 @@ async function testActiveRunBetweenJobsBlocksDispatch() {
   } finally {Date.now=originalDateNow;}
 }
 
+async function testQueuedDownstreamJobIsNotCancelled() {
+  const originalDateNow=Date.now;
+  Date.now=()=>Date.parse("2026-12-01T03:00:00Z");
+  try {
+    const github={rest:{actions:{
+      listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="auto_scan.yml"?[
+        {id:102,status:"in_progress",run_number:102,created_at:"2026-12-01T02:30:00Z"}]:[]}}),
+      listJobsForWorkflowRun:async ()=>({data:{jobs:[
+        {name:"priority-scan",status:"completed",conclusion:"success",completed_at:"2026-12-01T02:59:00Z"},
+        {name:"scan",status:"queued",conclusion:null}
+      ]}}),
+      createWorkflowDispatch:async ()=>{throw Error("must not dispatch duplicate")},
+      cancelWorkflowRun:async ()=>{throw Error("must not cancel newly queued downstream job")}
+    }}};
+    const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
+    await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
+  } finally {Date.now=originalDateNow;}
+}
+
 async function runSchedulerTests() {
+  await testQueuedDownstreamJobIsNotCancelled();
   await testActiveRunBetweenJobsBlocksDispatch();
   await testExternalScanWorkflowsBlockDuplicateDispatch();
   await testSkippedJobsDoNotResetGlobalCooldown();
