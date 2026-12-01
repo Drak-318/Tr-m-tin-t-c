@@ -62,6 +62,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Install optional Vietnamese OCR
+        continue-on-error: true
+        run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
+
       - name: Cache Chromium browser
         id: playwright-cache
         uses: actions/cache@v4
@@ -157,6 +161,10 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Install optional Vietnamese OCR
+        continue-on-error: true
+        run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
 
       - name: Cache Chromium browser
         id: priority-playwright-cache

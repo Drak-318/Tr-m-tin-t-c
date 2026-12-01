@@ -30,7 +30,7 @@ def document_url_key(url):
     return canonical
 
 
-def document_identity(doc_number,title,agency="",link=""):
+def document_identity(doc_number,title,agency="",link="",issue_year=""):
     if re.match(r"^\s*(?:dự thảo|hồ sơ dự thảo|bản tổng hợp ý kiến|lấy ý kiến)\b",_clean_title(title),re.I):
         return f"draft-url:{document_url_key(link)}"
     n=str(doc_number or "").strip().upper()
@@ -53,7 +53,7 @@ def document_identity(doc_number,title,agency="",link=""):
         locality=""
         authority=""
         if local_authority:
-            context=f"{title} {agency}"
+            context=agency or title
             match=re.search(r"(?:tỉnh|thành phố|TP[.]?|quận|huyện|thị xã)[ ]+([^,;()]+)",context,re.I)
             if match:
                 locality=re.sub("[ ]+"," ",match.group(1)).strip().casefold()
@@ -70,7 +70,10 @@ def document_identity(doc_number,title,agency="",link=""):
                 locality="unresolved-source:"+host.casefold()
         if not issuer:
             issuer=agency_clean[:90] or _clean_title(title).casefold()[:90]
-        return f"number:{n}|issuer:{issuer}|locality:{locality}|authority:{authority}"
+        base=f"number:{n}|issuer:{issuer}|locality:{locality}|authority:{authority}"
+        if local_authority and not re.search(r"/20\d{2}/",n) and re.fullmatch(r"20\d{2}",str(issue_year)):
+            return base+"|year:"+str(issue_year)
+        return base
     return f"url:{document_url_key(link)}"
 
 

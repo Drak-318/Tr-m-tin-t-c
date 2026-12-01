@@ -30,6 +30,7 @@ from scanner.run_health import validate_run_outcome, build_quality_warnings, sum
 from scanner.quality_audit import audit_source_outcomes
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
+from scanner.date_verifier import parse_date
 from scanner.gap_scheduler import select_gap_candidates
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
@@ -102,6 +103,7 @@ def main():
         if profile == "priority":
             source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),5 if source_config.get("priority_deep_scan") else 2)
             source_config["max_items"]=min(max(1,int(source_config.get("max_items",200))),250 if source_config.get("priority_deep_scan") else 120)
+            source_config["max_header_checks"]=min(int(source_config.get("max_header_checks",30)),8)
             source_config["timeout_connect"]=min(max(3,int(source_config.get("timeout_connect",8))),6)
             source_config["timeout_read"]=min(max(5,int(source_config.get("timeout_read",18))),12)
         return scan_source(source,source_config)
@@ -259,6 +261,7 @@ def main():
     central_reference_stats={"found":0,"queried":0,"matched":0,"ddgs_fallbacks":0,"limit":12}
     if profile in {"full","remaining"}:
         local_references=[]
+        direct_reference_links={}
         known_central_references=set()
         for _source,_result in results_by_index.values():
             # Reset per item: refs only belongs to a local rollout item.
@@ -275,6 +278,9 @@ def main():
                     issue_date=_item.get("issue_date")
                 ):
                     continue
+                for linked in _item.get("linked_references",[]):
+                    local_references.append(linked["doc_number"])
+                    direct_reference_links.setdefault(linked["doc_number"],[]).append(linked)
                 material=f"{_item.get('title','')} {_item.get('doc_number','')}"
                 if local_source and is_local_central_rollout(
                     _item.get("title",""), _item.get("doc_type",""), _item.get("doc_number","")
@@ -282,13 +288,13 @@ def main():
                     refs=extract_central_references(material)
                     local_references.extend(refs)
                 else:
-                    known_central_references.update(refs)
+                    own_number=normalize_document_number(_item.get("doc_number") or extract_doc_info(_item.get("title",""))[1])
+                    if own_number and not local_source: known_central_references.add(own_number)
         # Persistent memory prevents repeated lookups for central instruments
         # already collected successfully in an earlier run.
         for stored_document in (state.get("documents") or {}).values():
-            known_central_references.update(extract_central_references(
-                f"{stored_document.get('title','')} {stored_document.get('doc_number','')}"
-            ))
+            own_number=normalize_document_number(stored_document.get("doc_number"))
+            if own_number: known_central_references.add(own_number)
         unique_references=[]
         seen_references=set()
         for ref in local_references:
@@ -301,7 +307,7 @@ def main():
             "phapluat.gov.vn","moj.gov.vn","mof.gov.vn","moet.gov.vn",
             "moh.gov.vn","mae.gov.vn","moit.gov.vn","sbv.gov.vn",
             "moha.gov.vn","moc.gov.vn","mps.gov.vn","baochinhphu.vn",
-            "sav.gov.vn","baohiemxahoi.gov.vn"
+            "sav.gov.vn","baohiemxahoi.gov.vn","luatvietnam.vn","thuvienphapluat.vn"
         ]
         for ref in unique_references[:central_reference_stats["limit"]]:
             central_reference_stats["queried"]+=1
@@ -320,7 +326,7 @@ def main():
                 "allowed_final_domains":lookup_domains,
                 "apps_script_fallback":False
             }
-            lookup_result=scan_source(lookup_source,lookup_config,None)
+            lookup_result=scan_source(lookup_source,lookup_config)
             matched=[
                 item for item in lookup_result.get("items",[])
                 if is_original_central_document_result(
@@ -328,6 +334,16 @@ def main():
                 )
             ]
             lookup_method="Google News RSS"
+            # Preserve directly linked original-document candidates for date verification.
+            for linked in direct_reference_links.get(ref,[]):
+                from urllib.parse import urlsplit
+                host=(urlsplit(linked["link"]).hostname or "").lower()
+                path=urlsplit(linked["link"]).path.lower()
+                if (any(host==d or host.endswith("."+d) for d in lookup_domains)
+                    and ("/van-ban/" in path or "-d1.html" in path or "docid=" in linked["link"].lower())):
+                    matched.append({**linked,"title":document_type_from_number(ref)+" "+ref,
+                        "published_date":None,"doc_type":document_type_from_number(ref),
+                        "date_source":"linked_reference_needs_verification"})
             ddgs_error=""
             if not matched:
                 web_items,ddgs_error=search_central_reference_web(
@@ -632,7 +648,9 @@ def main():
                                       "excluded_by_filter","Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
                 continue
             totals["kept"]+=1
-            identity=document_identity(number,title,agency,source_link)
+            own_date=parse_date(issue_date)
+            identity=document_identity(number,title,agency,source_link,
+                issue_year=str(own_date.year) if own_date else "")
             if seen_index.contains(identity,source_link,link) or output_index.contains(identity,source_link,link):
                 totals["duplicate"]+=1
                 record_document_trace({**trace_doc,"category":category},"deduplication",
