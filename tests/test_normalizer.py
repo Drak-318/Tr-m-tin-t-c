@@ -107,6 +107,26 @@ class NormalizerTests(unittest.TestCase):
         self.assertFalse(is_too_old("Nghị định 141/2026/NĐ-CP sửa đổi Nghị định 320/2025/NĐ-CP",
                                     "141/2026/NĐ-CP", 60, "2026-11-10", now=datetime(2026,11,17)))
 
+    def test_age_filter_accepts_timezone_aware_scan_clock(self):
+        from datetime import timezone, timedelta
+        now = datetime(2026, 12, 1, 7, 0, tzinfo=timezone(timedelta(hours=7)))
+        self.assertFalse(is_too_old(
+            "Thông tư 75/2026/TT-BCT", "75/2026/TT-BCT", 60,
+            "2026-11-28", now=now
+        ))
+        self.assertTrue(is_too_old(
+            "Thông tư 75/2026/TT-BCT", "75/2026/TT-BCT", 60,
+            "2026-09-01", now=now
+        ))
+
+    def test_draft_age_filter_accepts_timezone_aware_scan_clock(self):
+        from datetime import timezone, timedelta
+        now = datetime(2026, 12, 1, 7, 0, tzinfo=timezone(timedelta(hours=7)))
+        self.assertFalse(is_too_old(
+            "Dự thảo Thông tư sửa đổi quy định", "", 60,
+            "2026-11-28", now=now
+        ))
+
     def test_source_date_is_labelled_as_fallback(self):
         from scanner.normalizer import resolve_document_date
         date, basis = resolve_document_date("Công văn 1234/VPCP-KTTH", "2026-11-10")
