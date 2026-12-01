@@ -52,7 +52,7 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         rows.append({
             "name": str(source.get("name") or "Nguồn đang hoãn thử lại"),
             "url": str(source.get("url") or ""),
-            "status": "deferred_retry",
+            "status": "deferred_budget" if source.get("defer_reason")=="collection_budget" else "deferred_retry",
             "http_status": source.get("http_status"),
             "item_count": int(source.get("last_items_collected", 0) or 0),
             "fallback_used": bool(source.get("fallback_used", False)),
@@ -69,6 +69,7 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         "accessible_with_items": sum(row["status"] == "accessible_with_items" for row in rows),
         "accessible_no_items": sum(row["status"] == "accessible_no_items" for row in rows),
         "deferred_retry": sum(row["status"] == "deferred_retry" for row in rows),
+        "deferred_budget": sum(row["status"] == "deferred_budget" for row in rows),
         "fallback_used": sum(row["fallback_used"] for row in rows),
         "items_collected": sum(row["item_count"] for row in rows),
         "coverage_warnings": sum(bool(row.get("coverage_warning")) for row in rows),
@@ -76,7 +77,7 @@ def audit_source_outcomes(source_results, deferred_sources=None):
     }
     counts["accounted_sources"] = (
         counts["failed"] + counts["accessible_with_items"] +
-        counts["accessible_no_items"] + counts["deferred_retry"]
+        counts["accessible_no_items"] + counts["deferred_retry"] + counts["deferred_budget"]
     )
     counts["reconciled"] = counts["accounted_sources"] == counts["total"]
     return {"counts": counts, "sources": rows}
@@ -90,7 +91,7 @@ def summarize_source_quality(history, current_audit, window=10):
     for audit in audits:
         for row in audit.get("sources",[]):
             url=row.get("url")
-            if not url or row.get("status")=="deferred_retry":
+            if not url or row.get("status") in {"deferred_retry","deferred_budget"}:
                 continue
             metric=observations.setdefault(url,{"name":row.get("name",""),"attempts":0,"reachable":0,"with_items":0,"empty":0,"warnings":0,"fallback":0,"duration_total":0.0,"methods":{},"consecutive_empty":0})
             metric["attempts"]+=1
