@@ -552,7 +552,7 @@ def main():
             continue
         record_document_trace({"title":title,"doc_number":number,"link":review_url,"category":classify_document(title,agency,doc_type,number,review_url)},
                               "deduplication","ready_for_delivery","Hồ sơ đã xác minh ngày từ hàng chờ cũ.")
-        delivery_link=canonicalize_url(row.get("pdf_url") or review_url)
+        delivery_link=canonicalize_url(row.get("attachment_url") or row.get("pdf_url") or review_url)
         new_docs.append({"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
                          "doc_number":number,"link":delivery_link,"source_url":review_url,
                          "fingerprint":make_fingerprint(number,title),
@@ -614,6 +614,8 @@ def main():
                 if source_link not in existing_review_urls and identity not in review_identity_seen:
                     review_docs.append({"agency":agency,"title":title,"doc_number":number,"link":source_link,
                                     "pdf_url":item.get("pdf_url",""),
+                                    "attachment_url":item.get("attachment_url",""),
+                                    "attachment_kind":item.get("attachment_kind",""),
                                     "identity":identity,"published_date":"",
                                     "source_published_date":item.get("source_published_date",""),
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
@@ -638,7 +640,7 @@ def main():
                 continue
             resolved_date,date_basis=resolve_document_date(title,pub,issue_date=issue_date)
             doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,"doc_number":number,
-                 "link":canonicalize_url(item.get("pdf_url") or link),"source_url":source_link,
+                 "link":canonicalize_url(item.get("attachment_url") or item.get("pdf_url") or link),"source_url":source_link,
                  "fingerprint":make_fingerprint(number,title),"category":category,
                  "identity":identity,"published_date":pub or "",
                  "document_date":resolved_date.strftime("%Y-%m-%d") if resolved_date else "",
@@ -651,7 +653,8 @@ def main():
         if result["error"] and not result.get("fallback_used"): totals["failed"]+=1
         status=result["status"]
         if not result["error"] and result["items"]: status="Hoạt động" if recognized else "Đã truy cập, chưa nhận diện văn bản"
-        if result.get("pdf_missing_count"): status="Đã truy cập, không có tệp PDF"
+        if result.get("attachment_missing_count"): status="Đã truy cập, có mục chưa xác minh tệp"
+        elif result.get("pdf_missing_count"): status="Đã truy cập, không có tệp PDF"
         if result.get("fallback_used"): status="Hoạt động qua nguồn dự phòng"
         source_status.append({
             "url": source.get("url", ""),
@@ -718,7 +721,7 @@ def main():
                         update.update({"status":"already_seen","verification_status":"already_seen"})
                     else:
                         doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
-                             "doc_number":number,"link":canonicalize_url(row.get("link","")),
+                             "doc_number":number,"link":canonicalize_url(row.get("attachment_url") or row.get("pdf_url") or row.get("link","")),"source_url":row.get("link",""),
                              "fingerprint":make_fingerprint(number,title),"category":category,
                              "identity":identity,"published_date":date_value,
                              "document_date":date_value,"date_basis":basis,
