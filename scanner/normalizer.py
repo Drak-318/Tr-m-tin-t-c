@@ -249,6 +249,20 @@ def is_amendment_title(title):
     ))
 
 
+def _as_vietnam_naive_datetime(value):
+    """Normalize date values to naive Vietnam-local time before subtraction.
+
+    Date parsing intentionally stores calendar dates without timezone data,
+    while the scan clock is timezone-aware. Comparing them directly raises
+    TypeError and aborts an entire scan.
+    """
+    if value is None:
+        return None
+    if value.tzinfo is not None:
+        return value.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).replace(tzinfo=None)
+    return value
+
+
 def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issue_date=None):
     """Exclude proven-old instruments without mistaking a repost date for issue date.
 
@@ -256,13 +270,16 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
     instrument is outside a 60-day window. For a current-year instrument, the
     year alone is insufficient; use an actual issue date or a source date.
     """
-    current = now or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    current = _as_vietnam_naive_datetime(
+        now or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    )
     # A draft may cite an old instrument while itself being newly published.
     # Its citation number is not the draft's own issuance year.
     if is_draft_title(title):
-        posted = parse_date(published_date)
+        posted = _as_vietnam_naive_datetime(parse_date(published_date))
         return bool(posted and (current-posted).days > max_days)
     d, _basis = resolve_document_date(title, published_date, issue_date=issue_date, today=current.date())
+    d = _as_vietnam_naive_datetime(d)
     if d and (current-d).days > max_days:
         return True
     number = str(doc_number or "").strip().upper()
