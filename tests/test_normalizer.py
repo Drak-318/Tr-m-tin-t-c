@@ -462,7 +462,7 @@ class NormalizerTests(unittest.TestCase):
 
     def test_local_dispatch_without_own_number_is_not_misread_as_cited_decree(self):
         title = "Công văn hướng dẫn triển khai Nghị định 45/2026/NĐ-CP về đất đai"
-        self.assertEqual(extract_doc_info(title), ("Công văn", "Đang cập nhật"))
+        self.assertEqual(extract_doc_info(title), ("Công văn", None))
         keep, _ = classify_and_score(
             title, "Sở Tư pháp Lâm Đồng", "Công văn", "Đang cập nhật", "Địa phương"
         )
