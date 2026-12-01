@@ -226,6 +226,79 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(config["_partial_errors"])
         self.assertIn("HTTP 503", config["_partial_errors"][0])
 
+    def test_extract_pdf_attachment_accepts_official_cdn_pdf(self):
+        from scanner.collectors import extract_pdf_attachment
+        soup = BeautifulSoup("""
+          <html><body>
+            <a href="https://xdcs.cdnchinhphu.vn/files/414-2026-ndcp.pdf">
+              Toàn văn Nghị định 414/2026/NĐ-CP
+            </a>
+            <a href="https://unrelated.example/file.pdf">PDF khác</a>
+          </body></html>
+        """, "html.parser")
+        result = extract_pdf_attachment(
+            soup,
+            "https://xaydungchinhsach.chinhphu.vn/article.htm",
+            {"pdf_allowed_domains":["chinhphu.vn"]}
+        )
+        self.assertEqual(
+            result,
+            "https://xdcs.cdnchinhphu.vn/files/414-2026-ndcp.pdf"
+        )
+
+    def test_extract_pdf_attachment_rejects_article_page_without_file(self):
+        from scanner.collectors import extract_pdf_attachment
+        soup = BeautifulSoup("""
+          <html><body>
+            <a href="/nghi-dinh-414-2026.htm">Đọc toàn văn</a>
+            <a href="https://unrelated.example/document.pdf">Tải PDF</a>
+          </body></html>
+        """, "html.parser")
+        self.assertEqual(
+            extract_pdf_attachment(
+                soup,
+                "https://xaydungchinhsach.chinhphu.vn/article.htm",
+                {"pdf_allowed_domains":["chinhphu.vn"]}
+            ),
+            ""
+        )
+
+    def test_detail_enrichment_resolves_rss_article_and_extracts_pdf(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+
+        article = """<html><head><title>Nghị định 414/2026/NĐ-CP</title></head>
+          <body><article>
+            <h1>Nghị định số 414/2026/NĐ-CP quy định chi tiết</h1>
+            <p>Chính phủ ban hành Nghị định số 414/2026/NĐ-CP ngày 29/11/2026.</p>
+            <a href="https://xdcs.cdnchinhphu.vn/files/414-2026-ndcp.pdf">Toàn văn PDF</a>
+          </article></body></html>"""
+        items = [{
+            "title":"Nghị định số 414/2026/NĐ-CP quy định chi tiết",
+            "link":"https://xaydungchinhsach.chinhphu.vn/nghi-dinh-414.htm"
+        }]
+        response = SimpleNamespace(
+            text=article,
+            url="https://xaydungchinhsach.chinhphu.vn/nghi-dinh-414.htm",
+            headers={"Content-Type":"text/html"}
+        )
+        with patch("scanner.collectors.fetch_response", return_value=response):
+            result = enrich_items_from_detail(
+                SimpleNamespace(), items, "https://news.google.com/rss",
+                {
+                    "detail_metadata_enrichment":True,
+                    "require_pdf_attachment":True,
+                    "allowed_final_domains":["xaydungchinhsach.chinhphu.vn"],
+                    "pdf_allowed_domains":["chinhphu.vn"],
+                    "detail_content_selectors":["article"]
+                }
+            )
+        self.assertEqual(result[0]["doc_number"], "414/2026/NĐ-CP")
+        self.assertEqual(result[0]["pdf_url"],
+                         "https://xdcs.cdnchinhphu.vn/files/414-2026-ndcp.pdf")
+        self.assertEqual(result[0]["source_url"], items[0]["link"])
+
     def test_detail_article_body_enriches_missing_decree_number_and_issue_date(self):
         from types import SimpleNamespace
         from unittest.mock import patch
