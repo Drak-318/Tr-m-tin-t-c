@@ -272,10 +272,10 @@ class CollectorTests(unittest.TestCase):
           <body><article>
             <h1>Nghị định số 414/2026/NĐ-CP quy định chi tiết</h1>
             <p>Chính phủ ban hành Nghị định số 414/2026/NĐ-CP ngày 29/11/2026.</p>
-            <a href="https://xdcs.cdnchinhphu.vn/files/414-2026-ndcp.pdf">Toàn văn PDF</a>
+            <a href="https://xdcs.cdnchinhphu.vn/files/414-2026-ndcp.pdf">Toàn văn Nghị định số 414/2026/NĐ-CP quy định chi tiết, hướng dẫn thi hành Luật Tín ngưỡng, tôn giáo</a>
           </article></body></html>"""
         items = [{
-            "title":"Nghị định số 414/2026/NĐ-CP quy định chi tiết",
+            "title":"Quy định mới về tín ngưỡng, tôn giáo",
             "link":"https://xaydungchinhsach.chinhphu.vn/nghi-dinh-414.htm"
         }]
         response = SimpleNamespace(
@@ -295,6 +295,10 @@ class CollectorTests(unittest.TestCase):
                 }
             )
         self.assertEqual(result[0]["doc_number"], "414/2026/NĐ-CP")
+        self.assertEqual(
+            result[0]["title"],
+            "Nghị định số 414/2026/NĐ-CP quy định chi tiết, hướng dẫn thi hành Luật Tín ngưỡng, tôn giáo"
+        )
         self.assertEqual(result[0]["pdf_url"],
                          "https://xdcs.cdnchinhphu.vn/files/414-2026-ndcp.pdf")
         self.assertEqual(result[0]["source_url"], items[0]["link"])
