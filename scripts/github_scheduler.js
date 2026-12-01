@@ -77,7 +77,7 @@ module.exports = async function runScheduler({ github, context, core }) {
   // dispatched a duplicate run. Guard at workflow level as well.
   const activeRunsWithoutJobs = runs.filter(run =>
     ["queued", "requested", "waiting", "pending", "in_progress"].includes(run.status) &&
-    !scanJobs.some(({run: candidate}) => candidate.id === run.id)
+    !activeJobs.some(({run: candidate}) => candidate.id === run.id)
   );
   const stale = activeJobs.find(({ run, job, profile }) => {
     // External recovery/backup workflows have their own hard timeout and are
@@ -118,7 +118,7 @@ module.exports = async function runScheduler({ github, context, core }) {
   } else {
     const latestCompleted = profile => latestCompletedJob(scanJobs, profile);
   
-    const priorityLast = latestCompleted("priority");
+    const priorityLast = latestCompletedJob(scanJobs.map(row => row.profile === "priority-backup" ? {...row, profile:"priority"} : row), "priority");
     const fullLast = latestCompleted("full");
     priorityAge = priorityLast ? (now - Date.parse(priorityLast.job.completed_at)) / 60000 : Number.POSITIVE_INFINITY;
     fullAge = fullLast ? (now - Date.parse(fullLast.job.completed_at)) / 60000 : Number.POSITIVE_INFINITY;
