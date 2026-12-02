@@ -156,8 +156,18 @@ def schedule(queue,row,existing=False):
     entry=entries.setdefault(ref,{"status":"pending","attempts":0,"created_at":now_iso(),"sources":[]})
     if entry.get("status")=="delivered":
         return False
-    if row.get("operator_reported"):
-        entry["operator_reported"]=True
+    # Regression examples are not a production priority signal.
+    entry.pop("operator_reported",None)
+    if existing:
+        entry.setdefault("origin","historical_backlog")
+    else:
+        entry["origin"]="discovery"
+        entry.setdefault("first_discovered_at",now_iso())
+        entry["last_discovered_at"]=now_iso()
+        if row.get("source_published_date"):
+            day=parse_date(row["source_published_date"])
+            if day:
+                entry["source_posted_day"]=day.date().isoformat()
     for v in (row.get("source_url"),row.get("link"),row.get("attachment_url"),row.get("pdf_url")):
         url=public_url(v)
         if url and url not in entry["sources"] and len(entry["sources"])<8:
@@ -200,20 +210,56 @@ def seed_existing(queue,documents,now=None):
         count+=int(schedule(queue,row,existing=True))
     return count
 
+def queue_time(value):
+    try:
+        stamp=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+        return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
+    except (ValueError,TypeError):
+        return datetime.min.replace(tzinfo=timezone.utc)
+
+def fresh_discovery(row,now):
+    if row.get("origin")!="discovery":
+        return False
+    stamp=queue_time(row.get("first_discovered_at"))
+    return timedelta(0)<=now-stamp<=timedelta(hours=24)
+
 def select_due(queue,limit=2,now=None):
+    """Prefer ready files and fresh discoveries; reserve slots for backlog.
+    Round-robin by issuing series prevents one ministry monopolizing a batch.
+    """
     now=now or datetime.now(timezone.utc)
-    due=[]
-    for ref,row in queue.get("items",{}).items():
-        if row.get("status") not in {"pending","ready"}:
-            continue
-        try:
-            if datetime.fromisoformat(row.get("retry_after",""))>now:
-                continue
-        except (ValueError,TypeError):
-            pass
-        due.append((ref,row))
-    # Prioritize fresh detections but retry older tasks instead of starving them.
-    return sorted(due,key=lambda pair:(not pair[1].get("operator_reported"),pair[1].get("status")!="ready",int(pair[1].get("attempts",0)),pair[1].get("created_at","")))[:limit]
+    due=[(ref,row) for ref,row in queue.get("items",{}).items()
+         if row.get("status") in {"pending","ready"} and queue_time(row.get("retry_after"))<=now]
+    ready=sorted([p for p in due if p[1]["status"]=="ready"],key=lambda p:(p[1].get("attempts",0),p[1].get("created_at","")))
+    fresh=sorted([p for p in due if p[1]["status"]=="pending" and fresh_discovery(p[1],now)],
+                 key=lambda p:(p[1].get("attempts",0),-queue_time(p[1].get("first_discovered_at")).timestamp()))
+    backlog=sorted([p for p in due if p[1]["status"]=="pending" and not fresh_discovery(p[1],now)],
+                   key=lambda p:(p[1].get("attempts",0),p[1].get("created_at","")))
+    def spread(rows):
+        groups={}
+        for pair in rows:
+            groups.setdefault(pair[0].split("/")[-1],[]).append(pair)
+        result=[]
+        while groups:
+            for key in list(groups):
+                result.append(groups[key].pop(0))
+                if not groups[key]: del groups[key]
+        return result
+    limit=max(0,int(limit))
+    reserve=1 if limit>=3 and backlog else 0
+    selected=(ready+spread(fresh))[:limit-reserve]
+    if reserve:
+        selected+=spread(backlog)[:reserve]
+    chosen={ref for ref,_ in selected}
+    return (selected+[p for p in spread(backlog)+ready+spread(fresh) if p[0] not in chosen])[:limit]
+
+def retry_minutes(row,now):
+    # Access failures remain subject to conservative cooldown, not rapid retries.
+    if row.get("last_error"):
+        return 120
+    if row.get("status")=="ready":
+        return 30
+    return 15 if fresh_discovery(row,now) and int(row.get("attempts",0))<=3 else 120
 
 def find_pdf(entry):
     from .collectors import search_central_reference_web
@@ -258,7 +304,6 @@ def process_queue(queue,state,limit=2,deadline=None):
     import time
     from .sheets import complete_pdf
     stats={"checked":0,"delivered":0,"pending":0}
-    process_subjects(queue,limit=1,deadline=deadline)
     for ref,row in select_due(queue,limit):
         if deadline is not None and time.monotonic()>=deadline:
             break
@@ -266,6 +311,7 @@ def process_queue(queue,state,limit=2,deadline=None):
         row["attempts"]=int(row.get("attempts",0))+1
         row["updated_at"]=now_iso()
         try:
+            row.pop("last_error",None)
             if row.get("status")!="ready":
                 proof=find_pdf(row)
                 if proof:
@@ -291,7 +337,8 @@ def process_queue(queue,state,limit=2,deadline=None):
             # Don't include endpoint URLs or response bodies in durable state.
             row["last_error"]=type(exc).__name__
         if row.get("status") in {"pending","ready"}:
-            row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=30 if row["status"]=="ready" else 120)).isoformat(timespec="seconds")
+            row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=retry_minutes(row,datetime.now(timezone.utc)))).isoformat(timespec="seconds")
         save_queue(queue)
+    process_subjects(queue,limit=1,deadline=deadline)
     stats["pending"]=sum(r.get("status") in {"pending","ready","manual_review"} for r in queue.get("items",{}).values())
     return stats
