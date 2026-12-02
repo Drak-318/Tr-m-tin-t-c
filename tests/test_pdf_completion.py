@@ -40,3 +40,29 @@ class PdfCompletionTests(unittest.TestCase):
         with patch("scanner.sheets.check_receiver_version") as version,patch("scanner.sheets._post",return_value=receipt):
             self.assertEqual(complete_pdf(doc),receipt)
             version.assert_called_once_with("15.5")
+
+    def test_tvpl_reported_slug_is_discovery_only(self):
+        from scanner.pdf_completion import lead_reference
+        url="https://thuvienphapluat.vn/phap-luat/ho-tro-phap-luat/thong-tu-612026tt-byt-huong-dan-ve-dinh-muc-so-luong-nguoi-lam-viec-tai-tram-y-te-xa-phuong-dac-khu-305173.html"
+        ref=lead_reference("Hướng dẫn định mức số lượng người làm việc tại Trạm Y tế",url)
+        self.assertEqual(ref,"61/2026/TT-BYT")
+        queue={"items":{}}
+        schedule(queue,{"doc_number":ref,"link":url,"operator_reported":True})
+        self.assertEqual(queue["items"][ref]["status"],"pending")
+        self.assertIsNone(completion_document(queue["items"][ref],now=self.now))
+
+    def test_unnumbered_subject_does_not_create_confirmed_number(self):
+        from scanner.pdf_completion import schedule_subject, reverse_subject_key
+        title="Nghị định Quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Tín ngưỡng, tôn giáo"
+        queue={"items":{}}
+        self.assertTrue(schedule_subject(queue,{"title":title,"doc_type":"Nghị định","link":"https://bdttg.gov.vn/nghi-dinh.htm"}))
+        self.assertEqual(queue["items"],{})
+        self.assertEqual(len(queue["subjects"]),1)
+        self.assertEqual(reverse_subject_key(title,"Nghị định"),
+          reverse_subject_key("Nghị định 414/2026/NĐ-CP Quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Tín ngưỡng, tôn giáo ngày 17/11/2026","Nghị định","414/2026/NĐ-CP"))
+
+    def test_verified_pdf_in_memory_finishes_pending_discovery(self):
+        queue={"items":{}}
+        schedule(queue,self.news)
+        seed_existing(queue,[self.pdf],now=self.now)
+        self.assertEqual(queue["items"][self.news["doc_number"]]["status"],"delivered")
