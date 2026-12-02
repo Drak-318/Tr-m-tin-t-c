@@ -234,16 +234,20 @@
     },
     "http://tochuccanbo.medinet.gov.vn/cau-hoi-thuong-gap-c4588.aspx": {
       "agency": "Chính phủ",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "doc_number": "350/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T07:33:32+00:00",
+      "last_checked": "2026-12-02T09:44:28+00:00",
+      "last_error": "",
       "last_seen": "2026-12-02T07:33:32+00:00",
       "link": "http://tochuccanbo.medinet.gov.vn/cau-hoi-thuong-gap-c4588.aspx",
       "reason": "Đã phát hiện 350/2026/NĐ-CP; đang truy tìm PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "not_found",
       "title": "Một số giải đáp liên quan đến việc thực hiện chế độ phụ cấp ưu đãi nghề theo Nghị định số 350/2026/NĐ-CP 26/11/2026",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "not_found"
     },
     "http://tochuccanbo.medinet.gov.vn/che-do-chinh-sach-phu-cap/mot-so-giai-dap-lien-quan-den-viec-thuc-hien-che-do-phu-cap-uu-dai-nghe-theo-ng-c16608-76557.aspx": {
       "agency": "Chính phủ",
@@ -2025,16 +2029,22 @@
     },
     "https://congan.cantho.gov.vn/phong-chong-toi-pham/hang-tram-chim-en-duoc-giai-cuu-5-nguoi-bi-xu-phat-12431.html": {
       "agency": "Chính phủ",
-      "attempts": 0,
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "dcterms.issued=2026-12-01T21:48:00-05:00",
       "doc_number": "146/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T07:33:32+00:00",
+      "last_checked": "2026-12-02T09:44:29+00:00",
+      "last_error": "",
       "last_seen": "2026-12-02T07:33:32+00:00",
       "link": "https://congan.cantho.gov.vn/phong-chong-toi-pham/hang-tram-chim-en-duoc-giai-cuu-5-nguoi-bi-xu-phat-12431.html",
       "reason": "Đã phát hiện 146/2026/NĐ-CP; đang truy tìm PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "verified_included",
       "title": "Hàng trăm chim én được giải cứu, 5 người bị xử phạt",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "verified_included",
+      "verified_date": "2026-12-01"
     },
     "https://congan.cantho.gov.vn/tuyen-truyen-pho-bien-giao-duc-phap-luat/luat-xu-ly-vi-pham-hanh-chinh-nam-2026-buoc-dot-pha-trong-chuyen-doi-so-phan-cap-manh-me-va-de-cao-tinh-nhan-van-12347.html": {
       "agency": "Công an TP. Cần Thơ",
@@ -10346,20 +10356,20 @@
     },
     "https://stp.angiang.gov.vn/index.php/ve-viec-trien-khai-thuc-hien-nghi-dinh-so-3652026nd-cp-ngay-23-thang-9-nam-2026-cua-chinh-phu": {
       "agency": "Chính phủ",
-      "attempts": 2,
+      "attempts": 3,
       "date_evidence": "",
       "doc_number": "365/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T02:46:48+00:00",
-      "last_checked": "2026-12-02T07:32:53+00:00",
+      "last_checked": "2026-12-02T09:44:29+00:00",
       "last_error": "",
       "last_seen": "2026-12-02T02:46:48+00:00",
       "link": "https://stp.angiang.gov.vn/index.php/ve-viec-trien-khai-thuc-hien-nghi-dinh-so-3652026nd-cp-ngay-23-thang-9-nam-2026-cua-chinh-phu",
       "reason": "Đã phát hiện 365/2026/NĐ-CP; đang truy tìm PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "not_found",
+      "status": "manual_review",
       "title": "Về việc triển khai thực hiện Nghị định số 365/2026/NĐ-CP ngày 23 tháng 9 năm 2026 của Chính phủ",
       "verification_priority": 40,
-      "verification_status": "not_found"
+      "verification_status": "manual_review"
     },
     "https://stp.angiang.gov.vn/index.php/ve-viec-trien-khai-thuc-hien-thong-tu-1592026tt-btc-quy-dinh-danh-muc-va-thoi-han-dinh-ky-chuyen-doi-vi-tri-cong-tac-doi-voi-cong-chuc-vien-chuc": {
       "agency": "Bộ Tài chính",
@@ -10910,17 +10920,22 @@
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/quyet-dinh-quy-dinh-ve-phan-cap-tham-quyen-cap-giay-phep-xay-dung-quy-mo-va-thoi-han-ton-tai-cua-cong-trinh-cap-giay-phe.html": {
       "agency": "Sở Xây dựng Quảng Ngãi - Văn bản pháp quy",
-      "attempts": 0,
-      "date_basis": "unknown",
+      "attempts": 1,
+      "date_basis": "source_posted_date_detail",
+      "date_evidence": "article:published_time=2026-02-13T09:44:03+07:00",
       "doc_number": "14/2026/QĐ-UBND",
       "first_seen": "2026-12-01T05:20:08+00:00",
       "identity": "number:14/2026/QĐ-UBND|issuer:QĐ-UBND|locality:quảng ngãi sở xây dựng quảng ngãi - văn bản pháp quy|authority:sở xây dựng quảng ngãi - văn bản pháp quy",
+      "last_checked": "2026-12-02T09:44:29+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T05:20:08+00:00",
       "link": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/quyet-dinh-quy-dinh-ve-phan-cap-tham-quyen-cap-giay-phep-xay-dung-quy-mo-va-thoi-han-ton-tai-cua-cong-trinh-cap-giay-phe.html",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Quyết định Quy định về phân cấp thẩm quyền cấp giấy phép xây dựng, quy mô và thời hạn tồn tại của công trình cấp giấy phép xây dựng có thời hạn trên địa bàn tỉnh Quảng Ngãi"
+      "status": "excluded_old",
+      "title": "Quyết định Quy định về phân cấp thẩm quyền cấp giấy phép xây dựng, quy mô và thời hạn tồn tại của công trình cấp giấy phép xây dựng có thời hạn trên địa bàn tỉnh Quảng Ngãi",
+      "verification_status": "excluded_old",
+      "verified_date": "2026-02-13"
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/quyet-dinh-quy-dinh-ve-tuyen-duong-thoi-gian-van-chuyen-chat-thai-ran-sinh-hoat-chat-thai-ran-cong-nghiep-thong-thuong-p.html": {
       "agency": "Sở Xây dựng Quảng Ngãi - Văn bản pháp quy",
@@ -13140,7 +13155,7 @@
     },
     "https://www.ppd.gov.vn/tin-tuc/thong-tu-so-132026tt-bnnmt-cua-bo-nong-nghiep-va-moi-truong-quy-dinh-chuong-trinh-dao-tao-phap-luat-ve-quyen-doi-voi-giong-cay-trong.html": {
       "agency": "Bộ Nông nghiệp và Môi trường",
-      "attempts": 2,
+      "attempts": 3,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "13/2026/TT-BNNMT",
@@ -13149,16 +13164,16 @@
       "exported_to_sheets": true,
       "first_seen": "2026-11-29T23:25:11+00:00",
       "identity": "number:13/2026/TT-BNNMT|issuer:TT-BNNMT|locality:",
-      "last_checked": "2026-12-02T07:32:53+00:00",
+      "last_checked": "2026-12-02T09:44:29+00:00",
       "last_error": "HTTP: Website trả HTTP 404: 404 Client Error: Not Found for url: https://www.ppd.gov.vn/tin-tuc/thong-tu-so-132026tt-bnnmt-cua-bo-nong-nghiep-va-moi-truong-quy-dinh-chuong-trinh-dao-tao-phap-luat-ve-quyen-doi-voi-giong-cay-trong.html",
       "last_seen": "2026-12-02T02:46:48+00:00",
       "link": "https://www.ppd.gov.vn/tin-tuc/thong-tu-so-132026tt-bnnmt-cua-bo-nong-nghiep-va-moi-truong-quy-dinh-chuong-trinh-dao-tao-phap-luat-ve-quyen-doi-voi-giong-cay-trong.html",
       "reason": "Đã phát hiện 13/2026/TT-BNNMT; đang truy tìm PDF gốc, chưa đưa vào Văn Bản Mới.",
       "source_group": "Địa phương",
-      "status": "fetch_error",
+      "status": "manual_review",
       "title": "Thông tư số 13/2026/TT-BNNMT của Bộ Nông nghiệp và Môi trường: Quy định chương trình đào tạo pháp luật về quyền đối với giống cây trồng",
       "verification_priority": 40,
-      "verification_status": "fetch_error"
+      "verification_status": "manual_review"
     },
     "https://www.ppd.gov.vn/van-ban-chinh-sach/cac-nghi-quyet-so-66192026nq-cp-va-so-66172026nq-cp-cua-chinh-phu.html": {
       "agency": "Chính phủ",
@@ -13751,6 +13766,6 @@
       "title": "Thông tư 93/2026/TT-BGDĐT sửa đổi quy định chuẩn nghề nghiệp, bổ nhiệm chức danh, xếp lương nhà giáo"
     }
   },
-  "updated_at": "2026-12-02T07:33:32+00:00",
+  "updated_at": "2026-12-02T09:44:29+00:00",
   "version": 1
 }
