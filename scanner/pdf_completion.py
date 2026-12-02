@@ -10,7 +10,7 @@ from .normalizer import (normalize_document_number, canonicalize_url,
 from .date_verifier import parse_date
 
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
-DOMAINS=("chinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
+DOMAINS=("chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
          "mof.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
          "sbv.gov.vn","mae.gov.vn","bvhttdl.gov.vn","mst.gov.vn","mps.gov.vn",
          "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn")
