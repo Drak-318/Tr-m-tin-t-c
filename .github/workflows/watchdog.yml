@@ -29,7 +29,7 @@ on:
       - "Tram Tin Tuc - One-time Recovery Scan"
     types: [completed]
   schedule:
-    - cron: "2-57/5 * * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   actions: write
