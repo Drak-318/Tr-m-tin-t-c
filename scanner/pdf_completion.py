@@ -266,6 +266,31 @@ def retry_minutes(row,now):
         return 30
     return 15 if fresh_discovery(row,now) and int(row.get("attempts",0))<=3 else 120
 
+def pending_original_reviews(queue,existing_reviews,new_reviews=(),limit=15,now=None):
+    """Expose newly discovered originals once, without claiming an issuance date.
+    Number-only RSS leads remain durable until a genuine public URL is found.
+    Existing Sheets rows are not re-created for historical PDF upgrades.
+    """
+    now=now or datetime.now(timezone.utc)
+    existing_refs={pdf_reference(row) for row in list(existing_reviews.values())+list(new_reviews)}
+    known_urls={canonicalize_url(row.get("link","")) for row in list(existing_reviews.values())+list(new_reviews)}
+    result=[]
+    for ref,row in select_due(queue,limit=len(queue.get("items",{})),now=now,include_ready=False):
+        if len(result)>=limit:
+            break
+        if ref in existing_refs or row.get("previous_link") or not fresh_discovery(row,now):
+            continue
+        url=next((u for u in (public_url(v) for v in row.get("sources",[])) if u and u not in known_urls),"")
+        if not url:
+            continue
+        result.append({"title":row.get("title") or ref,"doc_number":ref,
+            "doc_type":document_type_from_number(ref),"agency":issuer_from_document_number(ref),
+            "link":url,"reason":"Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
+            "verification_priority":40})
+        existing_refs.add(ref)
+        known_urls.add(url)
+    return result
+
 def find_pdf(entry):
     """Rotate through public candidates rather than retry the same first two forever."""
     from .collectors import search_central_reference_web
