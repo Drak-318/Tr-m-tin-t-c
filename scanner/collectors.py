@@ -51,7 +51,7 @@ def parse_feed(content,max_items=200):
     update_tags={"updated"}
     for node in root.iter():
         if local_name(node.tag) not in {"item","entry"}: continue
-        title=link=published=issued=updated=""
+        title=link=published=issued=updated=publisher_url=""
         for child in list(node):
             tag=local_name(child.tag)
             value="".join(child.itertext()).strip()
@@ -60,11 +60,13 @@ def parse_feed(content,max_items=200):
             elif tag in issue_tags and not issued: issued=value
             elif tag in publication_tags and not published: published=value
             elif tag in update_tags and not updated: updated=value
+            elif tag=="source" and not publisher_url: publisher_url=child.attrib.get("url","")
         if title and link:
             item={"title":clean_title(title),"link":canonicalize_url(link),
                   "published_date":published or None}
             if issued: item["issue_date"]=issued
             if updated: item["source_updated_date"]=updated
+            if publisher_url: item["rss_publisher_url"]=publisher_url
             results.append(item)
         if len(results)>=max_items: break
     return results
@@ -714,6 +716,34 @@ def _automatic_official_feed_url(source_url):
     return "https://news.google.com/rss/search?q="+quote_plus(query)+"&hl=vi&gl=VN&ceid=VN:vi"
 
 
+def rss_discovery_leads(items,config):
+    """Retain number hints from approved RSS publishers before redirects.
+    A feed title is only discovery evidence, not an issuance date or file URL.
+    """
+    from .pdf_completion import lead_reference, pdf_reference
+    from .normalizer import is_too_old
+    domains=config.get("allowed_final_domains") or []
+    if not domains:
+        return []
+    leads={}
+    for item in items:
+        url=item.get("link","")
+        if (urlsplit(url).hostname or "").lower() not in {"news.google.com","news.googleusercontent.com"}:
+            continue
+        publisher=item.get("rss_publisher_url","")
+        if not publisher or not allowed_host(publisher,domains):
+            continue
+        title=item.get("title","")
+        ref=lead_reference(title,"")
+        if not ref or is_too_old(title,ref,60,item.get("published_date") or item.get("source_published_date")):
+            continue
+        lead={"title":title[:500],"doc_number":ref,"doc_type":document_type_from_number(ref),
+              "agency":issuer_from_document_number(ref),"rss_discovery":True}
+        if pdf_reference(lead):
+            leads.setdefault(ref,lead)
+    return list(leads.values())[:60]
+
+
 def _resolve_aggregator_links(session,items,config=None):
     from concurrent.futures import ThreadPoolExecutor
     settings = dict(config or {})
@@ -909,6 +939,7 @@ def scan_source(source,config):
                 item["source_published_date"] = item.get("published_date")
                 item["published_date"] = None
                 item["date_source"] = "fallback_aggregator"
+            document_leads.extend(rss_discovery_leads(items,config))
             items = _resolve_aggregator_links(session, items, config)
 
         # RSS aggregators supplement incomplete listings, not only completely
@@ -952,6 +983,7 @@ def scan_source(source,config):
                             if host.startswith("www."):
                                 host=host[4:]
                             resolver_config["allowed_final_domains"]=[host] if host else []
+                        document_leads.extend(rss_discovery_leads(fallback_items,resolver_config))
                         fallback_items=_resolve_aggregator_links(session,fallback_items,resolver_config)
                         if fallback_items:
                             items.extend(fallback_items)
@@ -976,7 +1008,6 @@ def scan_source(source,config):
         # A rejected file must not erase the number or public source page.
         from .normalizer import is_legal_news_article
         from .pdf_completion import pdf_reference, public_url, lead_reference
-        document_leads=[]
         for item in items:
             title=item.get("title","")
             page=public_url(item.get("source_url") or item.get("link"))
