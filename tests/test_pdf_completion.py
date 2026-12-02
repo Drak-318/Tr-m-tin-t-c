@@ -101,3 +101,34 @@ class PdfCompletionTests(unittest.TestCase):
         schedule(queue,self.news)
         self.assertEqual(entry["first_discovered_at"],stamp)
         self.assertNotIn("operator_reported",entry)
+
+    def test_candidate_rotation_eventually_reaches_third_public_source(self):
+        from scanner.pdf_completion import find_pdf
+        sources=["https://moh.gov.vn/doc/"+str(n) for n in range(4)]
+        entry={"doc_number":"80/2026/TT-BYT","sources":sources}
+        with patch("scanner.collectors.search_central_reference_web",return_value=([],"")), patch("scanner.review_evidence.verify_review_evidence",return_value={}) as verify:
+            find_pdf(entry)
+            find_pdf(entry)
+        self.assertEqual([call.args[0]["link"] for call in verify.call_args_list],sources)
+
+    def test_legacy_receiver_does_not_consume_ready_verification_slots(self):
+        from scanner.pdf_completion import process_queue
+        queue={"items":{
+            "80/2026/TT-BYT":{"status":"ready","attempts":0},
+            "81/2026/TT-BYT":{"status":"pending","attempts":0}
+        }}
+        with patch("scanner.sheets.check_receiver_version",side_effect=RuntimeError("old receiver")), patch("scanner.sheets.complete_pdf") as deliver, patch("scanner.pdf_completion.find_pdf",return_value={}) as find, patch("scanner.pdf_completion.save_queue"), patch("scanner.pdf_completion.process_subjects"):
+            stats=process_queue(queue,{},limit=1)
+        self.assertEqual(find.call_args.args[0],queue["items"]["81/2026/TT-BYT"])
+        self.assertEqual(stats["ready"],1)
+        self.assertEqual(stats["checked"],1)
+        self.assertFalse(stats["receiver_compatible"])
+        deliver.assert_not_called()
+
+    def test_source_error_is_not_negative_lookup(self):
+        from scanner.pdf_completion import find_pdf
+        entry={"doc_number":"80/2026/TT-BYT","sources":["https://moh.gov.vn/doc/80"]}
+        with patch("scanner.collectors.search_central_reference_web",return_value=([],"")), patch("scanner.review_evidence.verify_review_evidence",return_value={"basis":"fetch_error"}):
+            self.assertEqual(find_pdf(entry),{})
+        self.assertEqual(entry["lookup_status"],"source_error")
+        self.assertEqual(entry["last_error"],"SourceLookupError")
