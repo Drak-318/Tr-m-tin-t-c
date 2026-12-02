@@ -223,13 +223,13 @@ def fresh_discovery(row,now):
     stamp=queue_time(row.get("first_discovered_at"))
     return timedelta(0)<=now-stamp<=timedelta(hours=24)
 
-def select_due(queue,limit=2,now=None):
+def select_due(queue,limit=2,now=None,include_ready=True):
     """Prefer ready files and fresh discoveries; reserve slots for backlog.
     Round-robin by issuing series prevents one ministry monopolizing a batch.
     """
     now=now or datetime.now(timezone.utc)
     due=[(ref,row) for ref,row in queue.get("items",{}).items()
-         if row.get("status") in {"pending","ready"} and queue_time(row.get("retry_after"))<=now]
+         if row.get("status") in ({"pending","ready"} if include_ready else {"pending"}) and queue_time(row.get("retry_after"))<=now]
     ready=sorted([p for p in due if p[1]["status"]=="ready"],key=lambda p:(p[1].get("attempts",0),p[1].get("created_at","")))
     fresh=sorted([p for p in due if p[1]["status"]=="pending" and fresh_discovery(p[1],now)],
                  key=lambda p:(p[1].get("attempts",0),-queue_time(p[1].get("first_discovered_at")).timestamp()))
@@ -262,19 +262,32 @@ def retry_minutes(row,now):
     return 15 if fresh_discovery(row,now) and int(row.get("attempts",0))<=3 else 120
 
 def find_pdf(entry):
+    """Rotate through public candidates rather than retry the same first two forever."""
     from .collectors import search_central_reference_web
     from .review_evidence import verify_review_evidence
     ref=entry["doc_number"]
-    candidates=list(entry.get("sources",[]))
+    known=[url for url in dict.fromkeys(public_url(v) for v in entry.get("sources",[])) if url]
     hits,error=search_central_reference_web(ref,DOMAINS,max_results=5)
     for hit in hits:
         url=public_url(hit.get("link"))
-        if url and url not in candidates:
-            candidates.insert(0,url)
+        if url and url not in known:
+            known.append(url)
+    entry["sources"]=known[:16]
+    checked=entry.setdefault("candidate_checks",{})
+    candidates=sorted(entry["sources"],key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
+    failures=[]
     for url in candidates[:2]:
+        checked[url]=int(checked.get(url,0))+1
         evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
         if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")):
+            entry["lookup_status"]="verified"
             return evidence
+        if evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
+            failures.append(url)
+    # Search-provider errors and access restrictions are not evidence of absence.
+    entry["lookup_status"]="source_error" if failures or (error and not candidates) else "not_found"
+    if failures or (error and not candidates):
+        entry["last_error"]="SourceLookupError"
     return {}
 
 def completion_document(entry,now=None):
@@ -302,9 +315,16 @@ def completion_document(entry,now=None):
 
 def process_queue(queue,state,limit=2,deadline=None):
     import time
-    from .sheets import complete_pdf
-    stats={"checked":0,"delivered":0,"pending":0}
-    for ref,row in select_due(queue,limit):
+    from .sheets import complete_pdf, check_receiver_version
+    stats={"checked":0,"delivered":0,"pending":0,"ready":0,"receiver_compatible":False}
+    # A receiver that cannot upgrade PDFs must not consume all verification slots.
+    # Keep verified proofs durable and continue locating other documents.
+    try:
+        check_receiver_version("15.5",timeout=8)
+        stats["receiver_compatible"]=True
+    except Exception:
+        pass
+    for ref,row in select_due(queue,limit,include_ready=stats["receiver_compatible"]):
         if deadline is not None and time.monotonic()>=deadline:
             break
         stats["checked"]+=1
@@ -318,7 +338,7 @@ def process_queue(queue,state,limit=2,deadline=None):
                     row["proof"]=proof
                     row["status"]="ready"
                     save_queue(queue)  # persist evidence before attempting Sheets
-            if row.get("status")=="ready":
+            if row.get("status")=="ready" and stats["receiver_compatible"]:
                 doc=completion_document(row)
                 if doc:
                     receipt=complete_pdf(doc)
@@ -341,4 +361,6 @@ def process_queue(queue,state,limit=2,deadline=None):
         save_queue(queue)
     process_subjects(queue,limit=1,deadline=deadline)
     stats["pending"]=sum(r.get("status") in {"pending","ready","manual_review"} for r in queue.get("items",{}).values())
+    stats["ready"]=sum(r.get("status")=="ready" for r in queue.get("items",{}).values())
+    stats["subjects_pending"]=sum(r.get("status")=="pending" for r in queue.get("subjects",{}).values())
     return stats
