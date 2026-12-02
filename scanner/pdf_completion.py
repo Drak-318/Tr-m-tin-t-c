@@ -62,6 +62,81 @@ def public_url(value):
     except ValueError:
         return ""
 
+def reverse_subject_key(title,kind,number=""):
+    from .subject_dedup import subject_text
+    value=subject_text(title,number,kind)
+    # Remove only an explicit trailing publication/issue-date label.
+    return re.sub(r"\s+ngày\s+\d{1,2}\s+\d{1,2}\s+20\d{2}$","",value).strip()
+
+def schedule_subject(queue,row):
+    """Unnumbered long subjects are hypotheses; never enter the seen set."""
+    import hashlib
+    title=str(row.get("title") or "")
+    kind=row.get("doc_type") or ""
+    page=public_url(row.get("source_url") or row.get("link"))
+    if kind not in {"Nghị định","Thông tư"} or not page or is_draft_title(title) or is_local_scope("",row.get("agency","")):
+        return False
+    if normalize_document_number(row.get("doc_number")):
+        return False
+    subject=reverse_subject_key(title,kind)
+    if len(subject)<45 or len(subject.split())<9:
+        return False
+    key=hashlib.sha256((kind+"|"+subject+"|"+page).encode()).hexdigest()
+    queue.setdefault("subjects",{}).setdefault(key,{"title":title[:500],"doc_type":kind,
+        "link":page,"status":"pending","attempts":0,"created_at":now_iso()})
+    return True
+
+def resolve_subject(row):
+    """Search the full subject; accept only a unique original file with matching header."""
+    from ddgs import DDGS
+    from .normalizer import extract_doc_info
+    from .review_evidence import verify_review_evidence
+    subject=reverse_subject_key(row["title"],row["doc_type"])
+    results=DDGS(timeout=10).text(row["title"][:250],region="vn-vi",max_results=5,backend="auto")
+    candidates={}
+    for hit in results or []:
+        title=str(hit.get("title") or "")
+        url=public_url(hit.get("href") or hit.get("url"))
+        kind,number=extract_doc_info(title)
+        ref=pdf_reference({"doc_number":number,"doc_type":kind,"title":title})
+        if url and ref and kind==row["doc_type"] and reverse_subject_key(title,kind,number)==subject:
+            candidates.setdefault(ref,url)
+    if len(candidates)!=1:
+        return None
+    ref,url=next(iter(candidates.items()))
+    evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
+    if evidence.get("attachment_kind")!="pdf" or evidence.get("date_source")!="document_first_page" or normalize_document_number(evidence.get("doc_number"))!=ref:
+        return None
+    if not evidence.get("title") or reverse_subject_key(evidence["title"],row["doc_type"],ref)!=subject:
+        return None
+    return {**row,"doc_number":ref,"attachment_url":evidence["attachment_url"],
+            "attachment_kind":"pdf","date_source":"document_first_page","issue_date":evidence.get("date"),"title":evidence["title"]}
+
+def process_subjects(queue,limit=1,deadline=None):
+    import time
+    now=datetime.now(timezone.utc)
+    for key,row in sorted(queue.get("subjects",{}).items(),key=lambda pair:(pair[1].get("attempts",0),pair[1].get("created_at",""))):
+        if limit<=0 or (deadline is not None and time.monotonic()>=deadline):
+            break
+        if row.get("status")!="pending":
+            continue
+        try:
+            if datetime.fromisoformat(row.get("retry_after",""))>now:
+                continue
+        except (ValueError,TypeError):
+            pass
+        limit-=1
+        row["attempts"]=int(row.get("attempts",0))+1
+        try:
+            resolved=resolve_subject(row)
+            if resolved and schedule(queue,resolved):
+                row["status"]="number_verified"
+                row["doc_number"]=resolved["doc_number"]
+        except Exception as exc:
+            row["last_error"]=type(exc).__name__
+        row["retry_after"]=(now+timedelta(hours=2)).isoformat(timespec="seconds")
+        save_queue(queue)
+
 def load_queue():
     return _read_json(QUEUE_PATH,{"version":1,"items":{}})
 
@@ -73,7 +148,7 @@ def now_iso():
 
 def schedule(queue,row,existing=False):
     ref=pdf_reference(row)
-    if not ref:
+    if not ref and not row.get("doc_number") and not is_local_scope("",row.get("agency","")):
         ref=lead_reference(row.get("title",""),row.get("link",""))
     if not ref:
         return False
@@ -108,7 +183,13 @@ def seed_existing(queue,documents,now=None):
     now=now or datetime.now(timezone.utc)
     count=0
     for row in documents:
-        if not pdf_reference(row) or verified_pdf(row):
+        ref=pdf_reference(row)
+        if ref and verified_pdf(row):
+            task=queue.get("items",{}).get(ref)
+            if task is not None and not task.get("previous_link"):
+                task["status"]="delivered"
+            continue
+        if not ref:
             continue
         link=str(row.get("link") or "")
         if urlsplit(link).path.lower().endswith(".pdf"):
@@ -177,6 +258,7 @@ def process_queue(queue,state,limit=2,deadline=None):
     import time
     from .sheets import complete_pdf
     stats={"checked":0,"delivered":0,"pending":0}
+    process_subjects(queue,limit=1,deadline=deadline)
     for ref,row in select_due(queue,limit):
         if deadline is not None and time.monotonic()>=deadline:
             break
