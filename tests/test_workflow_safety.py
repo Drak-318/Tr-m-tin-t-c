@@ -52,6 +52,20 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn("SCAN_PROFILE: remaining", auto_scan)
         self.assertIn("SCAN_PROFILE: priority", auto_scan)
 
+    def test_explicit_watchdog_dispatch_after_scan_keeps_cooldown(self):
+        auto_scan = self.read(".github/workflows/auto_scan.yml")
+        watchdog = self.read(".github/workflows/watchdog.yml")
+        notify = auto_scan.split("  notify-watchdog:", 1)[1]
+        self.assertIn("needs: [priority-scan, scan]", notify)
+        self.assertIn("!cancelled()", notify)
+        self.assertIn("actions: write", notify)
+        self.assertIn('workflow_id: "watchdog.yml", ref: "main"', notify)
+        self.assertIn('inputs: {after_scan: "true"}', notify)
+        self.assertIn("if (hour < 6)", notify)
+        self.assertIn("inputs.after_scan", watchdog)
+        self.assertIn("run: sleep 300", watchdog)
+        self.assertIn("cancel-in-progress: false", watchdog)
+
 
 if __name__ == "__main__":
     unittest.main()
