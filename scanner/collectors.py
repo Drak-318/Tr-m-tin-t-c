@@ -1120,7 +1120,10 @@ def scan_source(source,config):
                     "browser_status":browser_status,"discovered_candidates":discovered_candidates}
         # A supplemental feed failure must not relabel a successfully accessed primary page.
         if errors and primary_access_ok and not primary_errors:
-            return {"items":[],"status":"Đã truy cập, cần hậu kiểm độ bao phủ","http_status":http_status,"pages":page_count,
+            # Preserve the established empty-list status for ordinary feed failures;
+            # distinguish an attempted browser or exhausted optional budget.
+            coverage_status=("Đã truy cập, cần hậu kiểm độ bao phủ" if browser_attempted or config.get("_optional_budget_exhausted") else "Đã truy cập, chưa tìm thấy mục")
+            return {"items":[],"status":coverage_status,"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":True,"primary_error":"","retrieval_method":retrieval_method,
                     "browser_attempted":browser_attempted,"browser_status":browser_status,"discovered_candidates":discovered_candidates}
