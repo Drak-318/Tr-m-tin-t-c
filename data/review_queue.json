@@ -12094,7 +12094,7 @@
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-12-2026-TT-BTP-huong-dan-Luat-Thi-dua-khen-thuong-doi-voi-nganh-Tu-phap-728481.aspx": {
       "agency": "Bộ Tư pháp",
-      "attempts": 2,
+      "attempts": 3,
       "date_basis": "unknown",
       "date_evidence": "",
       "date_source": "Google News publication date; fallback only after official detail-page verification",
@@ -12102,7 +12102,7 @@
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T01:19:42+00:00",
       "identity": "number:12/2026/TT-BTP|issuer:TT-BTP|locality:|authority:",
-      "last_checked": "2026-12-02T15:10:24+00:00",
+      "last_checked": "2026-12-02T15:28:09+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-12-2026-TT-BTP-huong-dan-Luat-Thi-dua-khen-thuong-doi-voi-nganh-Tu-phap-728481.aspx",
       "last_seen": "2026-12-02T01:19:42+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-12-2026-TT-BTP-huong-dan-Luat-Thi-dua-khen-thuong-doi-voi-nganh-Tu-phap-728481.aspx",
@@ -12112,9 +12112,9 @@
         "priority": 0
       },
       "source_group": "Văn Bản TW",
-      "status": "fetch_error",
+      "status": "manual_review",
       "title": "Thông tư 12/2026/TT-BTP hướng dẫn Luật Thi đua khen thưởng ...",
-      "verification_status": "fetch_error"
+      "verification_status": "manual_review"
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-13-2026-TT-BTP-thu-tuc-hanh-chinh-co-che-mot-cua-Bo-phan-Mot-cua-727920.aspx": {
       "agency": "Bộ Tư pháp",
@@ -12414,6 +12414,19 @@
       "title": "Thông tư số 18/2026/TT-BYT quy định chi tiết một số điều của Luật Dược và Nghị định số 163/2025/NĐ-CP về thuốc và nguyên liệu làm thuốc phải kiểm soát đặc biệt - Cổng Thông tin điện tử Chính phủ",
       "verification_priority": 40,
       "verification_status": "manual_review"
+    },
+    "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-185-2026-TT-BCA-64-quy-trinh-giam-dinh-ky-thuat-hinh-su-736145.aspx": {
+      "agency": "Bộ Công an",
+      "attempts": 0,
+      "doc_number": "185/2026/TT-BCA",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-02T15:28:13+00:00",
+      "last_seen": "2026-12-02T15:28:13+00:00",
+      "link": "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-185-2026-TT-BCA-64-quy-trinh-giam-dinh-ky-thuat-hinh-su-736145.aspx",
+      "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
+      "status": "pending",
+      "title": "Thông tư 185/2026/TT-BCA Ban hành 64 quy trình giám định kỹ thuật hình sự có nội dung nào? - Thư Viện Pháp Luật",
+      "verification_priority": 40
     },
     "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-154-2026-TT-BCA-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-dien-tu-717340.aspx": {
       "agency": "Bộ Công an",
@@ -13926,45 +13939,57 @@
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644374": {
       "agency": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Cổng cơ quan",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "958/QĐ-UBND-HC",
       "first_seen": "2026-12-01T17:04:59+00:00",
       "identity": "number:958/QĐ-UBND-HC|issuer:QĐ-UBND-HC|locality:đồng tháp - văn bản chỉ đạo điều hành - cổng cơ quan|authority:ubnd",
+      "last_checked": "2026-12-02T15:28:12+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T17:04:59+00:00",
       "link": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644374",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Quyết định phê duyệt Dự án Kiểm định tải trọng cầu Giao Thông và cầu Kênh Đòn Giông trên Đường ĐT.853"
+      "status": "not_found",
+      "title": "Quyết định phê duyệt Dự án Kiểm định tải trọng cầu Giao Thông và cầu Kênh Đòn Giông trên Đường ĐT.853",
+      "verification_status": "not_found"
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644377": {
       "agency": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Cổng cơ quan",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "637/VPUBND-ĐTXD",
       "first_seen": "2026-12-01T17:04:59+00:00",
       "identity": "number:637/VPUBND-ĐTXD|issuer:VPUBND-ĐTXD|locality:đồng tháp - văn bản chỉ đạo điều hành - cổng cơ quan|authority:ubnd",
+      "last_checked": "2026-12-02T15:28:12+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T17:04:59+00:00",
       "link": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644377",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "V/v rà soát quy hoạch chi tiết Trung tâm hoạt động Thanh thiếu niên tỉnh Đồng Tháp"
+      "status": "not_found",
+      "title": "V/v rà soát quy hoạch chi tiết Trung tâm hoạt động Thanh thiếu niên tỉnh Đồng Tháp",
+      "verification_status": "not_found"
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644378": {
       "agency": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Cổng cơ quan",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "90/QĐ-UBND",
       "first_seen": "2026-12-01T17:04:59+00:00",
       "identity": "number:90/QĐ-UBND|issuer:QĐ-UBND|locality:đồng tháp - văn bản chỉ đạo điều hành - cổng cơ quan|authority:ubnd",
+      "last_checked": "2026-12-02T15:28:12+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T17:04:59+00:00",
       "link": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644378",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Quyết định về việc thành lập Hội đồng thẩm định Chi phí lập Quy hoạch tỉnh Đồng Tháp thời kỳ 2021-2030, tầm nhìn đến năm 2050"
+      "status": "not_found",
+      "title": "Quyết định về việc thành lập Hội đồng thẩm định Chi phí lập Quy hoạch tỉnh Đồng Tháp thời kỳ 2021-2030, tầm nhìn đến năm 2050",
+      "verification_status": "not_found"
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644380": {
       "agency": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Cổng cơ quan",
@@ -13987,17 +14012,21 @@
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644381": {
       "agency": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Cổng cơ quan",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "47/UBND-THVX",
       "first_seen": "2026-12-01T17:04:59+00:00",
       "identity": "number:47/UBND-THVX|issuer:UBND-THVX|locality:đồng tháp - văn bản chỉ đạo điều hành - cổng cơ quan|authority:ubnd",
+      "last_checked": "2026-12-02T15:28:12+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T17:04:59+00:00",
       "link": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644381",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "V/v tiếp tục thực hiện chỉ thị số 40- CT/TW của Ban Bí thư khoá XI"
+      "status": "not_found",
+      "title": "V/v tiếp tục thực hiện chỉ thị số 40- CT/TW của Ban Bí thư khoá XI",
+      "verification_status": "not_found"
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644382": {
       "agency": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Cổng cơ quan",
@@ -15106,6 +15135,6 @@
       "verified_date": "2026-12-02"
     }
   },
-  "updated_at": "2026-12-02T15:10:26+00:00",
+  "updated_at": "2026-12-02T15:28:13+00:00",
   "version": 1
 }
