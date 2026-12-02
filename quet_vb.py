@@ -93,7 +93,7 @@ def main():
     sources=list(assign_sources(sources))
     from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget
     previous_profile=next((row for row in reversed(recent_scan_history(100)) if row.get("scan_profile")==profile),{})
-    sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]))
+    sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]),priority_data.get("core_urls",[]) if profile=="priority" and isinstance(priority_data,dict) else [])
     registry_scanned_count = len(sources)
     registry_deferred_count = len(deferred_sources)
 
@@ -721,10 +721,7 @@ def main():
             if ref and ref in completed_pdf_refs and not verified_pdf(pdf_candidate):
                 continue
             if ref and not is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date) and (not verified_pdf(pdf_candidate) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
-                was_queued=ref in pdf_queue.get("items",{})
                 if schedule_pdf(pdf_queue,pdf_candidate):
-                    if not was_queued:
-                        review_docs.append({"title":title,"agency":pdf_candidate["agency"],"doc_number":ref,"doc_type":doc_type,"link":source_link,"reason":"Đã phát hiện "+ref+"; đang truy tìm PDF gốc, chưa đưa vào Văn Bản Mới.","verification_priority":40})
                     record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; chưa hoàn tất bản PDF gốc.")
                 continue
             if is_legal_news_article(source_link) and not has_verified_original_attachment(item):
@@ -865,6 +862,10 @@ def main():
                     number=extracted_number
                 update.update({"verified_date":date_value,"date_basis":basis,
                                "verification_status":"date_found"})
+                # Preserve matching first-page proof before historical seen checks.
+                if verified_pdf(row) and pdf_reference({**row,"doc_number":number,"doc_type":doc_type}):
+                    schedule_pdf(pdf_queue,{**row,"doc_number":number,"doc_type":doc_type,
+                                           "issue_date":date_value})
                 record_document_trace({**row,"doc_number":number},"date_verification","date_verified",
                                       "Đã tìm thấy ngày trên trang chi tiết.",
                                       {"date_basis":basis})
@@ -954,6 +955,11 @@ def main():
         else:
             eligible_docs.append(doc)
     new_docs=eligible_docs
+    # Publish independent pending-original discoveries, including leads captured
+    # before the attachment gate. Use real public source links only.
+    from scanner.pdf_completion import pending_original_reviews
+    review_docs.extend(pending_original_reviews(pdf_queue,load_review_queue(),review_docs,
+                        limit=15 if profile=="priority" else 40))
     save_pdf_queue(pdf_queue)
     # Secondary subject check covers all delivery paths, including date backfill.
     # The original identity gate still runs first. Compare against both durable
