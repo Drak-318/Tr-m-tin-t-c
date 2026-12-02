@@ -1273,6 +1273,43 @@
       "allow_document_page_without_attachment": true,
       "priority_deep_scan": true,
       "public_document_catalog": "tvpl"
+    },
+    "https://news.google.com/rss/search?q=site%3Agiaoduc.net.vn%20(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Lu%E1%BA%ADt%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A2d&hl=vi&gl=VN&ceid=VN:vi": {
+      "mode": "rss",
+      "max_items": 35,
+      "max_pages": 1,
+      "allowed_final_domains": [
+        "giaoduc.net.vn"
+      ],
+      "attachment_allowed_domains": [
+        "giaoduc.net.vn"
+      ],
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 8,
+      "follow_document_detail_links": true,
+      "timeout_connect": 5,
+      "timeout_read": 8
+    },
+    "https://news.google.com/rss/search?q=site%3Adaibieunhandan.vn%20(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Lu%E1%BA%ADt%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22)%20when%3A2d&hl=vi&gl=VN&ceid=VN:vi": {
+      "mode": "rss",
+      "max_items": 35,
+      "max_pages": 1,
+      "allowed_final_domains": [
+        "daibieunhandan.vn"
+      ],
+      "attachment_allowed_domains": [
+        "daibieunhandan.vn",
+        "dbnd.1cdn.vn"
+      ],
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 8,
+      "follow_document_detail_links": true,
+      "timeout_connect": 5,
+      "timeout_read": 8
     }
   }
 }
