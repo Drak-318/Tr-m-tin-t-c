@@ -13,7 +13,7 @@ QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
 DOMAINS=("chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
          "mof.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
          "sbv.gov.vn","mae.gov.vn","bvhttdl.gov.vn","mst.gov.vn","mps.gov.vn",
-         "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn")
+         "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn","thuvienphapluat.vn","luatvietnam.vn")
 
 def pdf_reference(row):
     n=normalize_document_number(row.get("doc_number"))
@@ -26,6 +26,27 @@ def pdf_reference(row):
     if is_draft_title(row.get("title","")) or is_local_scope("",row.get("agency","")):
         return ""
     return n
+
+def lead_reference(title,link,number=""):
+    """A public editorial slug is a lead only, never evidence of a signed file."""
+    from .normalizer import extract_doc_info
+    from urllib.parse import unquote
+    kind,own=extract_doc_info(title)
+    explicit=pdf_reference({"doc_number":number or own,"title":title,"doc_type":kind or ""})
+    if explicit:
+        return explicit
+    if is_draft_title(title):
+        return ""
+    p=urlsplit(link or "")
+    if (p.hostname or "").lower().removeprefix("www.")!="thuvienphapluat.vn":
+        return ""
+    slug=unquote(p.path.rsplit("/",1)[-1]).casefold()
+    m=re.match(r"^(?:thong-tu|nghi-dinh)-(\d{1,5})(20\d{2})(?:tt-([a-z0-9]+)|nd-cp)(?:-|$)",slug)
+    if not m:
+        return ""
+    suffix=("TT-"+m[3].upper()) if m[3] else "NĐ-CP"
+    return pdf_reference({"doc_number":f"{m[1]}/{m[2]}/{suffix}","title":title})
+
 
 def verified_pdf(row):
     return bool(row.get("attachment_kind")=="pdf" and has_verified_original_attachment(row))
@@ -53,11 +74,15 @@ def now_iso():
 def schedule(queue,row,existing=False):
     ref=pdf_reference(row)
     if not ref:
+        ref=lead_reference(row.get("title",""),row.get("link",""))
+    if not ref:
         return False
     entries=queue.setdefault("items",{})
     entry=entries.setdefault(ref,{"status":"pending","attempts":0,"created_at":now_iso(),"sources":[]})
     if entry.get("status")=="delivered":
         return False
+    if row.get("operator_reported"):
+        entry["operator_reported"]=True
     for v in (row.get("source_url"),row.get("link"),row.get("attachment_url"),row.get("pdf_url")):
         url=public_url(v)
         if url and url not in entry["sources"] and len(entry["sources"])<8:
@@ -107,7 +132,7 @@ def select_due(queue,limit=2,now=None):
             pass
         due.append((ref,row))
     # Prioritize fresh detections but retry older tasks instead of starving them.
-    return sorted(due,key=lambda pair:(pair[1].get("status")!="ready",int(pair[1].get("attempts",0)),pair[1].get("created_at","")))[:limit]
+    return sorted(due,key=lambda pair:(not pair[1].get("operator_reported"),pair[1].get("status")!="ready",int(pair[1].get("attempts",0)),pair[1].get("created_at","")))[:limit]
 
 def find_pdf(entry):
     from .collectors import search_central_reference_web
