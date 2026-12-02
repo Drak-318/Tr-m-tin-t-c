@@ -112,6 +112,32 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertEqual([r["link"] for r in memory.pending_review_documents(limit=10,max_attempts=3)],
                          ["https://example.gov.vn/a"])
 
+    def test_delivery_receipt_marks_original_review_url_before_queue_clear(self):
+        page="https://example.gov.vn/doc/1"
+        attachment="https://example.gov.vn/file/1.pdf"
+        memory.enqueue_review_documents([{"link":page,"title":"Thông tư 1/2026/TT-BYT"}])
+        doc={"identity":"test-1","link":attachment,"source_url":page,
+             "title":"Thông tư 1/2026/TT-BYT","doc_number":"1/2026/TT-BYT",
+             "agency":"Bộ Y tế","category":"Văn bản quy phạm pháp luật",
+             "date_basis":"issue_date_detail"}
+        memory.enqueue_sheets_export({"new_docs":[doc]})
+        payloads=memory.load_sheets_export_queue()
+        with patch.object(memory,"update_review_document",side_effect=RuntimeError("review write failed")):
+            with self.assertRaises(RuntimeError):
+                memory.acknowledge_sheets_exports(memory.load_state(),payloads)
+        self.assertEqual(len(memory.load_sheets_export_queue()),1)
+        memory.acknowledge_sheets_exports(memory.load_state(),payloads)
+        self.assertTrue(memory.load_review_queue()[page]["exported_to_sheets"])
+        self.assertEqual(memory.load_sheets_export_queue(),[])
+        self.assertTrue(memory.RunSeenIndex(memory.load_state()).contains("test-1",page))
+
+    def test_filtered_review_status_survives_rediscovery(self):
+        page="https://example.gov.vn/doc/2"
+        memory.enqueue_review_documents([{"link":page,"title":"Bài tin"}])
+        memory.update_review_document(page,{"status":"excluded_by_filter","verification_status":"excluded_by_filter"})
+        memory.enqueue_review_documents([{"link":page,"title":"Bài tin"}])
+        self.assertEqual(memory.load_review_queue()[page]["status"],"excluded_by_filter")
+
     def test_export_queue_survives_until_explicit_clear(self):
         memory.enqueue_sheets_export({"new_docs": [{"link": "https://example.gov.vn/a"}]})
         self.assertEqual(len(memory.load_sheets_export_queue()), 1)

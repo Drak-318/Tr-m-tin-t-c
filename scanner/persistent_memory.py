@@ -131,7 +131,7 @@ def enqueue_review_documents(docs):
         # A fresh scan can rediscover the same URL without a date. Do not let
         # that weaker listing data erase stronger evidence already verified
         # from the detail page in an earlier pass.
-        verified_states={"date_found","excluded_old","already_seen","verified_included","needs_manual_review","manual_review"}
+        verified_states={"date_found","excluded_old","already_seen","verified_included","needs_manual_review","manual_review","excluded_by_filter"}
         if previous.get("verification_status") in verified_states:
             for field in ("verified_date","date_basis","date_evidence","last_checked","last_error","verification_status","status"):
                 if previous.get(field) not in (None,""):
@@ -140,7 +140,7 @@ def enqueue_review_documents(docs):
         current.setdefault("first_seen",now)
         current["last_seen"]=now
         current["attempts"]=int(current.get("attempts",0))
-        if current.get("verification_status") in {"date_found","excluded_old","already_seen","verified_included","needs_manual_review","manual_review"}:
+        if current.get("verification_status") in {"date_found","excluded_old","already_seen","verified_included","needs_manual_review","manual_review","excluded_by_filter"}:
             current["status"]=current.get("status") or current.get("verification_status")
         else:
             current["status"]="pending"
@@ -220,6 +220,24 @@ def load_sheets_export_queue():
 
 def clear_sheets_export_queue():
     _write_json(EXPORT_QUEUE_PATH,{"version":1,"items":[],"updated_at":datetime.now(timezone.utc).isoformat(timespec="seconds")})
+
+
+def acknowledge_sheets_exports(state, payloads):
+    """Commit delivery receipts before removing queued packages.
+
+    Call only after every package has an explicit receiver acknowledgement.
+    Use the review's original page URL, not a downloaded attachment URL.
+    """
+    docs=[doc for payload in payloads for doc in payload.get("new_docs",[])
+          if doc.get("identity") and doc.get("link")]
+    if docs:
+        record_documents(state,docs)
+    for doc in docs:
+        update_review_document(doc.get("source_url") or doc["link"],{
+            "exported_to_sheets":True,
+            "exported_at":datetime.now(timezone.utc).isoformat(timespec="seconds")
+        })
+    clear_sheets_export_queue()
 
 
 def recent_scan_history(limit=10):

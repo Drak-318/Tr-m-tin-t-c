@@ -1047,6 +1047,10 @@ def scan_source(source,config):
                         item["doc_number"]=canonical_number(own)
                         item["doc_type"]=document_type_from_number(item["doc_number"]) or item.get("doc_type")
                         item["attachment_status"]="Chưa xác minh tệp; kiểm tra trang văn bản"
+                        # Never export a stale/unverified attachment URL as the document.
+                        for field in ("pdf_url","attachment_url","attachment_kind"):
+                            item.pop(field,None)
+                        item["link"]=page
                         eligible.append(item)
             items=eligible
             print(f"[ATTACHMENT-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có tệp; {attachment_missing_count} mục chưa xác minh được tệp.")

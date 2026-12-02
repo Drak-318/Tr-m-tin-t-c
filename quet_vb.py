@@ -99,11 +99,14 @@ def main():
 
     state=load_state()
     # GitHub persistent memory is the sole source of truth for deduplication.
+    from scanner.persistent_memory import acknowledge_sheets_exports
     seen_index=RunSeenIndex(state)
+    pending_delivery_index=RunSeenIndex()
     # Pending exports suppress repeated collection, but are not confirmed memory.
     for pending in load_sheets_export_queue():
         for doc in pending.get("new_docs",[]):
             seen_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""))
+            pending_delivery_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""))
     output_index=RunSeenIndex()
     print(f"[INIT] Nguồn: GitHub/danh_sach_nguon.csv | Profile: {profile} | Tổng nguồn: {len(sources)} | Đồng thời: {max_workers}")
     print(f"[INIT] Bộ nhớ GitHub: {len(state['documents'])} văn bản | {len(state['urls'])} URL")
@@ -630,7 +633,7 @@ def main():
         # Undated items stay in the verification queue; they are not "new".
         if not verified_date:
             continue
-        if status in {"excluded_old","already_seen"}:
+        if status in {"excluded_old","already_seen","excluded_by_filter","manual_review"}:
             continue
         if is_too_old(title,number,MAX_AGE_DAYS,verified_date):
             update_review_document(review_url,{"status":"excluded_old","verification_status":"excluded_old"})
@@ -639,15 +642,13 @@ def main():
         if is_draft_title(title):
             doc_type="Dự thảo"
         if not doc_type:
-            if "dự thảo" in title.casefold():
-                doc_type="Dự thảo"
-            else:
-                doc_type="Văn bản khác"
+            # A date alone does not establish document identity or type.
+            continue
         identity=document_identity(number,title,agency,review_url)
         # Do not use old imported seen-memory to suppress backfill here:
         # only prevent the same review identity/URL from being added twice
         # during this particular run.
-        if output_index.contains(identity,review_url):
+        if output_index.contains(identity,review_url) or pending_delivery_index.contains(identity,review_url):
             continue
         keep,priority=classify_and_score(title,agency,doc_type,number,"",verified_date)
         if not keep:
@@ -920,10 +921,7 @@ def main():
                 review_updated+=export_result.get("review_updated",0)
             # Persist acknowledged documents before clearing the retry queue.
             # A retry is safe if the memory write or queue clear fails.
-            acknowledged=[doc for payload in pending_exports for doc in payload.get("new_docs",[]) if doc.get("identity") and doc.get("link")]
-            if acknowledged:
-                record_documents(state,acknowledged)
-            clear_sheets_export_queue()
+            acknowledge_sheets_exports(state,pending_exports)
             # Only mark delivery after Apps Script explicitly acknowledges every queued package.
             for payload in pending_exports:
                 for doc in payload.get("new_docs",[]):
@@ -932,14 +930,7 @@ def main():
                 for doc in payload.get("review_docs",[]):
                     record_document_trace(doc,"delivery","date_review_queue_acknowledged",
                                           "Apps Script xác nhận tiếp nhận hồ sơ chờ xác minh ngày.")
-            # GitHub tracks exports; Sheets only receives final output.
-            for payload in pending_exports:
-                for doc in payload.get("new_docs",[]):
-                    if doc.get("date_basis")=="unknown":
-                        update_review_document(doc.get("link",""),{
-                            "exported_to_sheets":True,
-                            "exported_at":datetime.now(timezone.utc).isoformat(timespec="seconds")
-                        })
+            # Delivery acknowledgement and review status are persisted together above.
             print(f"[SHEETS] Đã xác nhận xuất {len(pending_exports)} gói dữ liệu: "
                   f"{saved} văn bản mới, {review_saved} hồ sơ xác minh ngày mới, "
                   f"{review_updated} hồ sơ cũ cập nhật trạng thái.")

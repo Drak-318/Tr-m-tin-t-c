@@ -29,6 +29,16 @@ class DeduplicationIdentityTests(unittest.TestCase):
         second = document_identity("12/2026/QĐ-UBND", "Quyết định", "UBND", "https://b.gov.vn/doc")
         self.assertNotEqual(first, second)
 
+    def test_ambiguous_aggregator_records_do_not_merge(self):
+        a=document_identity("12/2026/QĐ-UBND","Quyết định A","LuatVietnam","https://luatvietnam.vn/a")
+        b=document_identity("12/2026/QĐ-UBND","Quyết định B","LuatVietnam","https://luatvietnam.vn/b")
+        self.assertNotEqual(a,b)
+
+    def test_unknown_year_local_number_does_not_merge(self):
+        a=document_identity("12/QĐ-UBND","Quyết định A","UBND tỉnh Lâm Đồng","https://lamdong.gov.vn/a")
+        b=document_identity("12/QĐ-UBND","Quyết định B","UBND tỉnh Lâm Đồng","https://lamdong.gov.vn/b")
+        self.assertNotEqual(a,b)
+
     def test_central_ministry_bca_is_not_misidentified_as_local_authority(self):
         first = document_identity(
             "12/2026/TT-BCA", "Thông tư quy định về quản lý",
