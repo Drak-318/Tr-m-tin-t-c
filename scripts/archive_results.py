@@ -21,6 +21,10 @@ def main():
     args = parser.parse_args()
     if not 30 <= args.keep_days <= 3650:
         raise ValueError("Keep at least 30 days")
+    # Exact sheet snapshots can contain operator-entered or private data.
+    # Fail closed unless the workflow's repository is explicitly private.
+    if args.apply and os.environ.get("ARCHIVE_REPOSITORY_PRIVATE") != "true":
+        raise RuntimeError("Archive apply requires a private GitHub repository; use preview only.")
     check_receiver_version("15.4")
     preview = _post({"action":"archive_preview","keep_days":args.keep_days},timeout=90)
     if preview.get("status") != "archive_preview" or not isinstance(preview.get("groups"),list):
