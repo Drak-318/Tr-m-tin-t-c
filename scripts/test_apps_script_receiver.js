@@ -162,3 +162,14 @@ if (radarRows.length !== 1 || radarRows[0][1] !== 99 || radarRows[0][2] !== "91,
   throw new Error("Radar must merge known aliases and report only current-year sequence gaps in the 15-number window");
 }
 console.log("[APPS SCRIPT TEST] Radar alias and sequence window passed.");
+
+const pdfDoc={doc_number:"432/2026/NĐ-CP",doc_type:"Nghị định",link:"https://datafiles.chinhphu.vn/432.pdf",attachment_url:"https://datafiles.chinhphu.vn/432.pdf",attachment_kind:"pdf",date_source:"document_first_page",document_date:"2026-12-01",previous_link:"https://baochinhphu.vn/432.htm"};
+const newsRow=["","Nghị định","Chính phủ","Bài tin","432/2026/NĐ-CP",pdfDoc.previous_link,"",""];
+const fileRow=[...newsRow];fileRow[5]=pdfDoc.link;
+if(context.planPdfCompletion_([newsRow],pdfDoc).status!=="pdf_updated")throw new Error("Existing news row must be upgraded");
+if(context.planPdfCompletion_([fileRow],pdfDoc).status!=="pdf_already_present")throw new Error("Retry must be idempotent");
+if(context.planPdfCompletion_([],pdfDoc).status!=="pdf_added")throw new Error("Missing row must add verified PDF");
+let pdfRejected=false;
+try{context.planPdfCompletion_([newsRow],{...pdfDoc,attachment_kind:"html"});}catch(e){pdfRejected=true;}
+if(!pdfRejected)throw new Error("Unverified attachment must not upgrade result");
+console.log("[APPS SCRIPT TEST] PDF completion plan and retry safety passed.");
