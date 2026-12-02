@@ -984,6 +984,11 @@ def scan_source(source,config):
             lead={"title":title[:500],"link":page,"doc_number":number,
                   "doc_type":item.get("doc_type") or document_type_from_number(number),
                   "agency":issuer_from_document_number(number) or item.get("agency","")}
+            if page and not number:
+                kind,_=extract_doc_info(title)
+                if kind in {"Nghị định","Thông tư"} and not is_legal_news_article(page):
+                    lead["doc_type"]=kind
+                    document_leads.append(lead)
             if page and pdf_reference(lead):
                 from .normalizer import is_too_old
                 if is_too_old(title,number,60,item.get("published_date"),issue_date=item.get("issue_date")):
