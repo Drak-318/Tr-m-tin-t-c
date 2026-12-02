@@ -144,3 +144,12 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual([r["doc_number"] for r in rows],["88/2026/TT-BYT"])
         self.assertNotIn("issue_date",rows[0])
         self.assertEqual(pending_original_reviews(queue,{rows[0]["link"]:rows[0]},now=self.now),[])
+
+    def test_public_publisher_attachment_hosts_are_narrowly_scoped(self):
+        from scanner.pdf_completion import public_url
+        self.assertTrue(public_url("https://dbnd.1cdn.vn/docs/123.pdf"))
+        self.assertTrue(public_url("https://cdn.giaoduc.net.vn/docs/123.pdf"))
+        self.assertTrue(public_url("https://cdn.thuvienphapluat.vn/docs/123.pdf"))
+        self.assertFalse(public_url("https://unrelated.1cdn.vn/docs/123.pdf"))
+        self.assertFalse(public_url("https://dbnd.1cdn.vn.example.com/docs/123.pdf"))
+        self.assertFalse(public_url("https://dbnd.1cdn.vn/docs/123.pdf?token=private"))

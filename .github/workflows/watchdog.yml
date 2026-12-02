@@ -15,10 +15,16 @@ on:
       - "source_config.json"
       - "danh_sach_nguon.csv"
       - "priority_document_watchlist.json"
+      - "priority_sources.json"
   workflow_dispatch:
+    inputs:
+      after_scan:
+        description: 'Wait for scan completion cooldown'
+        required: false
+        type: boolean
+        default: false
   workflow_run:
     workflows:
-      - "Tram Tin Tuc - Auto Scanner"
       - "Tram Tin Tuc - Priority Backup Scanner"
       - "Tram Tin Tuc - One-time Recovery Scan"
     types: [completed]
@@ -45,7 +51,7 @@ jobs:
           fetch-depth: 1
 
       - name: Wait five minutes after a scan completes
-        if: ${{ github.event_name == 'workflow_run' }}
+        if: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.after_scan) }}
         run: sleep 300
 
       - name: Check scan health and dispatch a catch-up run when needed
