@@ -975,16 +975,19 @@ def scan_source(source,config):
         # Preserve discovery evidence independently of the strict attachment gate.
         # A rejected file must not erase the number or public source page.
         from .normalizer import is_legal_news_article
-        from .pdf_completion import pdf_reference, public_url
+        from .pdf_completion import pdf_reference, public_url, lead_reference
         document_leads=[]
         for item in items:
             title=item.get("title","")
             page=public_url(item.get("source_url") or item.get("link"))
-            number=normalize_document_number(item.get("doc_number") or extract_doc_info(title)[1])
+            number=lead_reference(title,page,item.get("doc_number",""))
             lead={"title":title[:500],"link":page,"doc_number":number,
                   "doc_type":item.get("doc_type") or document_type_from_number(number),
                   "agency":issuer_from_document_number(number) or item.get("agency","")}
             if page and pdf_reference(lead):
+                from .normalizer import is_too_old
+                if is_too_old(title,number,60,item.get("published_date"),issue_date=item.get("issue_date")):
+                    continue
                 document_leads.append(lead)
         document_leads=document_leads[:max_items]
         pdf_missing_count=0
