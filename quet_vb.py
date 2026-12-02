@@ -644,7 +644,7 @@ def main():
         if not doc_type:
             # A date alone does not establish document identity or type.
             continue
-        identity=document_identity(number,title,agency,review_url)
+        identity=document_identity(number,title,agency,review_url,issue_year=str(verified_date)[:4] if str(row.get("date_basis","")).startswith("issue_date") else "")
         # Do not use old imported seen-memory to suppress backfill here:
         # only prevent the same review identity/URL from being added twice
         # during this particular run.
@@ -655,7 +655,7 @@ def main():
             continue
         record_document_trace({"title":title,"doc_number":number,"link":review_url,"category":classify_document(title,agency,doc_type,number,review_url)},
                               "deduplication","ready_for_delivery","Hồ sơ đã xác minh ngày từ hàng chờ cũ.")
-        delivery_link=canonicalize_url(row.get("attachment_url") or row.get("pdf_url") or review_url)
+        delivery_link=canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else review_url)
         new_docs.append({"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
                          "doc_number":number,"link":delivery_link,"source_url":review_url,
                          "fingerprint":make_fingerprint(number,title),
@@ -793,8 +793,13 @@ def main():
     review_candidates=pending_review_documents(limit=5 if profile == "priority" else 40,max_attempts=3,retry_manual_after_days=7) if supplemental_allowed("date_review") else []
     review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
+    from scanner.review_evidence import verify_review_evidence
+    # Every candidate gets date verification; only a small rotating batch
+    # receives the heavier public PDF/Word header validation this run.
+    deep_review_limit=2 if profile=="priority" else 8
+    deep_urls={row.get("link") for row in review_candidates[:deep_review_limit]}
     def check_review_item(row):
-        return row,verify_document_detail_date(row.get("link",""),{"timeout_connect":6,"timeout_read":12})
+        return row,verify_review_evidence(row,check_attachments=row.get("link") in deep_urls)
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         for row,result in pool.map(check_review_item,review_candidates):
             detail_stats["checked"]+=1
@@ -802,6 +807,12 @@ def main():
             update={"attempts":attempts,"last_error":result.get("error",""),
                     "date_evidence":result.get("evidence","")}
             if result.get("date"):
+                # Carry exact-number first-page proof into classification,
+                # review persistence, and delivery, not just the date.
+                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title") if result.get(k)}
+                if verified_fields:
+                    row={**row,**verified_fields}
+                    update.update(verified_fields)
                 detail_stats["dated"]+=1
                 date_value=result["date"]
                 basis=result.get("basis","unknown")
@@ -809,6 +820,7 @@ def main():
                 number=row.get("doc_number","")
                 agency=row.get("agency","")
                 doc_type,extracted_number=extract_doc_info(title)
+                doc_type=row.get("doc_type") or doc_type or document_type_from_number(number)
                 if is_draft_title(title):
                     doc_type="Dự thảo"
                     number=""
@@ -837,7 +849,7 @@ def main():
                 else:
                     category=classify_document(title,agency,doc_type,number,row.get("link",""))
                     keep,priority=classify_and_score(title,agency,doc_type,number,row.get("source_group",""),date_value)
-                    identity=document_identity(number,title,agency,row.get("link",""))
+                    identity=document_identity(number,title,agency,row.get("link",""),issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
                     if not keep:
                         detail_stats["old"]+=1
                         record_document_trace({**row,"doc_number":number,"category":category},
@@ -852,7 +864,7 @@ def main():
                         update.update({"status":"already_seen","verification_status":"already_seen"})
                     else:
                         doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
-                             "doc_number":number,"link":canonicalize_url(row.get("attachment_url") or row.get("pdf_url") or row.get("link","")),"source_url":row.get("link",""),
+                             "doc_number":number,"link":canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else row.get("link","")),"source_url":row.get("link",""),
                              "fingerprint":make_fingerprint(number,title),"category":category,
                              "identity":identity,"published_date":date_value,
                              "document_date":date_value,"date_basis":basis,
