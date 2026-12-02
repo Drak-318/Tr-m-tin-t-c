@@ -18,3 +18,12 @@ class RetentionTests(unittest.TestCase):
     def test_corrupt_archive_fails_closed(self):
         row=["01/10/2026 10:00:00","Thông tư","Bộ Y tế","Tiêu đề","12/2026/TT-BYT","https://example.gov.vn/12","fp12","Nhóm"]
         self.assertEqual(plan_result_retention([(2,row)],{row_digest(row):["invalid"]},datetime(2026,12,1))["eligible"],[])
+
+
+    def test_public_repository_cannot_apply_exact_sheet_archive(self):
+        from unittest.mock import patch
+        from scripts import archive_results
+        with patch("sys.argv",["archive_results","--apply"]), patch.dict("os.environ",{"ARCHIVE_REPOSITORY_PRIVATE":"false"}), patch.object(archive_results,"check_receiver_version") as check:
+            with self.assertRaisesRegex(RuntimeError,"private GitHub repository"):
+                archive_results.main()
+        check.assert_not_called()
