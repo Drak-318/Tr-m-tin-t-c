@@ -65,9 +65,13 @@ def document_identity(doc_number,title,agency="",link="",issue_year=""):
             )
             if authority_match:
                 authority=re.sub(r"\s+"," ",authority_match.group(0)).strip()
-            if not locality:
-                host=urlsplit(link).hostname or agency_clean[:90] or "unknown"
-                locality="unresolved-source:"+host.casefold()
+            # An aggregator or an unspecified local agency is not an issuer.
+            # A shared host and number are insufficient to collapse two records.
+            if not locality or not authority:
+                return f"url:{document_url_key(link)}"
+            # Annual number sequences without an explicit issue year are ambiguous.
+            if not re.search(r"/20\d{2}/",n) and not re.fullmatch(r"20\d{2}",str(issue_year)):
+                return f"url:{document_url_key(link)}"
         if not issuer:
             issuer=agency_clean[:90] or _clean_title(title).casefold()[:90]
         base=f"number:{n}|issuer:{issuer}|locality:{locality}|authority:{authority}"
