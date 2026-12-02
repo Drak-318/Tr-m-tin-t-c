@@ -66,3 +66,38 @@ class PdfCompletionTests(unittest.TestCase):
         schedule(queue,self.news)
         seed_existing(queue,[self.pdf],now=self.now)
         self.assertEqual(queue["items"][self.news["doc_number"]]["status"],"delivered")
+
+    def test_fresh_independent_discoveries_beat_operator_examples(self):
+        from datetime import timedelta
+        now=self.now
+        old=(now-timedelta(days=2)).isoformat()
+        fresh=(now-timedelta(minutes=5)).isoformat()
+        queue={"items":{
+            "10/2026/TT-BYT":{"status":"pending","operator_reported":True,"created_at":old,"attempts":0},
+            "62/2026/TT-BYT":{"status":"pending","origin":"discovery","first_discovered_at":fresh,"attempts":0},
+            "63/2026/TT-BYT":{"status":"pending","origin":"discovery","first_discovered_at":fresh,"attempts":0},
+            "169/2026/TT-BTC":{"status":"pending","origin":"discovery","first_discovered_at":fresh,"attempts":0},
+        }}
+        selected=[ref for ref,_ in select_due(queue,limit=3,now=now)]
+        self.assertEqual(selected[:2],["62/2026/TT-BYT","169/2026/TT-BTC"])
+        self.assertEqual(selected[2],"10/2026/TT-BYT")
+
+    def test_new_discovery_retries_without_shortening_error_cooldown(self):
+        from scanner.pdf_completion import retry_minutes
+        from datetime import timedelta
+        row={"status":"pending","origin":"discovery","first_discovered_at":self.now.isoformat(),"attempts":1}
+        self.assertEqual(retry_minutes(row,self.now),15)
+        self.assertEqual(retry_minutes({**row,"last_error":"CONNECTION"},self.now),120)
+        self.assertEqual(retry_minutes({**row,"attempts":4},self.now),120)
+        self.assertEqual(retry_minutes({**row,"first_discovered_at":(self.now-timedelta(days=2)).isoformat()},self.now),120)
+
+    def test_rediscovery_does_not_reset_discovery_age(self):
+        queue={"items":{}}
+        schedule(queue,self.news)
+        entry=queue["items"][self.news["doc_number"]]
+        stamp="2026-11-29T00:00:00+00:00"
+        entry["first_discovered_at"]=stamp
+        entry["operator_reported"]=True
+        schedule(queue,self.news)
+        self.assertEqual(entry["first_discovered_at"],stamp)
+        self.assertNotIn("operator_reported",entry)
