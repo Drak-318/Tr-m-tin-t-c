@@ -922,6 +922,32 @@ def main():
     stage_ledger.record("deduplication", input_count=totals["kept"]+detail_stats["new"],
                         output_count=len(new_docs), rejected_count=totals["duplicate"],
                         details={"duplicates":totals["duplicate"],"unique_output":len(new_docs)})
+    # Secondary subject check covers all delivery paths, including date backfill.
+    # The original identity gate still runs first. Compare against both durable
+    # delivered records and pending exports, then index accepted records in order.
+    from scanner.subject_dedup import SubjectIndex
+    subject_index=SubjectIndex(state.get("documents",{}).values())
+    for pending in load_sheets_export_queue():
+        for doc in pending.get("new_docs",[]):
+            subject_index.add(doc)
+    subject_stats={"confirmed":0,"suspected":0,"examples":[]}
+    filtered_docs=[]
+    for doc in new_docs:
+        match=subject_index.match(doc)
+        if match:
+            subject_stats[match["status"]]+=1
+            record_document_trace(doc,"subject_deduplication",match["status"],
+                "Trích yếu tương đồng; đối chiếu số hiệu, cơ quan và ngày ban hành.",match)
+            if len(subject_stats["examples"])<30:
+                subject_stats["examples"].append({"doc_number":doc.get("doc_number",""),
+                    "link":doc.get("source_url") or doc.get("link",""),**match})
+            if match["status"]=="confirmed":
+                totals["duplicate"]+=1
+                continue
+        filtered_docs.append(doc)
+        subject_index.add(doc)
+    new_docs=filtered_docs
+    print("[SUBJECT-DEDUP] "+json.dumps({k:v for k,v in subject_stats.items() if k!="examples"},ensure_ascii=False))
     new_docs.sort(key=lambda d:(d["priority"],d["title"].casefold()))
     print(f"[RESULT] Thu thập {totals['items']} | Nhận diện {totals['recognized']} | Quá 60 ngày {totals['old']} | Chưa rõ ngày {totals['unknown_date']} | Trùng {totals['duplicate']} | Gửi mới {len(new_docs)} | Nguồn danh mục lỗi {source_audit['counts']['failed']} | Nguồn danh mục dùng dự phòng {source_audit['counts']['fallback_used']}")
     # Queue export and review work before marking documents as seen. This prevents
@@ -1055,6 +1081,7 @@ def main():
              "source_quality_top_warnings":[{"url":u,**m} for u,m in sorted(source_quality.items(),key=lambda pair:(-pair[1]["consecutive_empty"],pair[1]["reachability_percent"],-pair[1]["mean_duration_seconds"]))[:30]],
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
+             "subject_deduplication":subject_stats,
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
              "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls),
