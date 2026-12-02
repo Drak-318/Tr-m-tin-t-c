@@ -18,5 +18,18 @@ class GapSchedulerTests(unittest.TestCase):
         self.assertEqual(len(select_gap_candidates(rows)),6)
         self.assertEqual(select_gap_candidates([]),[])
 
+    def test_reported_circular_retries_recent_negative_search(self):
+        from datetime import datetime, timezone, timedelta
+        from scanner.gap_scheduler import gap_retry_due
+        now=datetime(2026,12,2,1,20,tzinfo=timezone.utc)
+        previous={"status":"no_result","last_checked_at":(now-timedelta(hours=2)).isoformat(),"retry_after":(now+timedelta(hours=22)).isoformat()}
+        self.assertTrue(gap_retry_due(previous,"observed",0,now))
+        self.assertTrue(gap_retry_due(previous,"frontier",1,now))
+        self.assertFalse(gap_retry_due(previous,"frontier",5,now))
+        self.assertFalse(gap_retry_due(previous,"interior",1,now))
+        self.assertFalse(gap_retry_due({**previous,"status":"error"},"observed",0,now))
+        self.assertFalse(gap_retry_due({**previous,"status":"found"},"observed",0,now))
+        self.assertFalse(gap_retry_due({**previous,"last_checked_at":(now-timedelta(minutes=5)).isoformat()},"observed",0,now))
+
 if __name__=="__main__":
     unittest.main()
