@@ -498,15 +498,11 @@ function normalizeUrl_(value) {
   }
 }
 
-function updateMissingDocumentRadar_(ss) {
-  const memory = ss.getSheetByName(CONFIG.SHEET_MEMORY);
-  if (!memory || memory.getLastRow() < 2) return;
-  const values = memory.getRange(2, 1, memory.getLastRow() - 1, 7).getDisplayValues();
-  const yearNow = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "yyyy");
+function buildMissingRadarRows_(values, yearNow) {
   const groups = {};
 
   values.forEach(row => {
-    const number = String(row[1] || "").trim().toUpperCase();
+    const number = String(row[1] || "").trim().toUpperCase().replace(/\/ND-CP$/, "/NĐ-CP").replace(/\/TT-BGDDT$/, "/TT-BGDĐT");
     const type = String(row[4] || "").trim();
     const title = String(row[2] || "").toUpperCase();
     if (!number || number === "ĐANG CẬP NHẬT") return;
@@ -517,7 +513,8 @@ function updateMissingDocumentRadar_(ss) {
       match = number.match(/^(\d+)\/(\d{4})$/);
       if (match) match[3] = "NĐ-CP";
     }
-    if (!match || match[2] !== yearNow) return;
+    if (!match || match[2] !== yearNow || /DỰ THẢO|LẤY Ý KIẾN/.test(title)) return;
+    if (type !== (match[3] === "NĐ-CP" ? "Nghị định" : "Thông tư")) return;
     const symbol = match[3];
     const num = Number(match[1]);
     if (!groups[symbol]) groups[symbol] = new Set();
@@ -529,15 +526,25 @@ function updateMissingDocumentRadar_(ss) {
     const nums = Array.from(groups[symbol]).sort((a, b) => a - b);
     if (!nums.length) return;
     const maxNum = nums[nums.length - 1];
-    const start = Math.max(1, maxNum - 10);
+    const start = Math.max(1, maxNum - 15);
     const recent = nums.filter(n => n >= start);
-    const actualStart = recent.length >= 2 ? recent[0] : start;
+    const actualStart = start;
     const missing = [];
     for (let n = actualStart; n < maxNum; n++) if (!groups[symbol].has(n)) missing.push(n);
     const label = symbol === "NĐ-CP" ? "Nghị định Chính phủ (NĐ-CP)" : "Thông tư " + symbol.replace("TT-", "") + " (" + symbol + ")";
     output.push([label, maxNum, recent.join(", "), missing.length ? missing.join(", ") : "Đủ liền mạch",
       Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "dd/MM/yyyy HH:mm")]);
   });
+
+  return output;
+}
+
+function updateMissingDocumentRadar_(ss) {
+  const memory = ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  if (!memory || memory.getLastRow() < 2) return;
+  const values = memory.getRange(2, 1, memory.getLastRow() - 1, 7).getDisplayValues();
+  const yearNow = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "yyyy");
+  const output = buildMissingRadarRows_(values, yearNow);
 
   let warn = ss.getSheetByName(CONFIG.SHEET_RADAR);
   if (!warn) warn = ss.insertSheet(CONFIG.SHEET_RADAR);

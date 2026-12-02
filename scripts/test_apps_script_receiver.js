@@ -151,3 +151,14 @@ for(const payload of [
   if(!rejected || archiveDeletes) throw new Error("Archive must fail closed before changing data");
 }
 console.log("[APPS SCRIPT TEST] Archive rejects uncommitted or changed previews.");
+
+const radarRows = context.buildMissingRadarRows_([
+  ["https://example.gov.vn/91","91/2026/TT-BGDDT","Thông tư 91","","Thông tư"],
+  ["https://example.gov.vn/99","99/2026/TT-BGDĐT","Thông tư 99","","Thông tư"],
+  ["https://example.gov.vn/draft","110/2026/TT-BGDĐT","Dự thảo thông tư","","Dự thảo"],
+  ["https://example.gov.vn/old","100/2025/TT-BGDĐT","Thông tư 100","","Thông tư"]
+], "2026");
+if (radarRows.length !== 1 || radarRows[0][1] !== 99 || radarRows[0][2] !== "91, 99" || !radarRows[0][3].split(", ").includes("84") || radarRows[0][3].split(", ").includes("91")) {
+  throw new Error("Radar must merge known aliases and report only current-year sequence gaps in the 15-number window");
+}
+console.log("[APPS SCRIPT TEST] Radar alias and sequence window passed.");
