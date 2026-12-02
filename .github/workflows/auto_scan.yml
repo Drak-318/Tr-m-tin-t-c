@@ -261,3 +261,27 @@ jobs:
             exit 1
           fi
 
+  notify-watchdog:
+    needs: [priority-scan, scan]
+    if: ${{ always() && !cancelled() && (needs.priority-scan.result != 'skipped' || needs.scan.result != 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch next cadence check explicitly
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const hour = new Date(Date.now() + 7 * 3600000).getUTCHours();
+            if (hour < 6) {
+              core.info("Outside scan window; scheduled watchdog will reopen the window.");
+              return;
+            }
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: "watchdog.yml", ref: "main",
+              inputs: {after_scan: "true"}
+            });
+            core.info("Next cadence check explicitly dispatched.");
