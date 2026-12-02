@@ -9,6 +9,12 @@ on:
       - ".github/workflows/watchdog.yml"
       - "scripts/github_scheduler.js"
       - ".github/workflows/auto_scan.yml"
+      - ".github/workflows/priority_backup.yml"
+      - "quet_vb.py"
+      - "scanner/**"
+      - "source_config.json"
+      - "danh_sach_nguon.csv"
+      - "priority_document_watchlist.json"
   workflow_dispatch:
   workflow_run:
     workflows:
@@ -35,6 +41,7 @@ jobs:
       - name: Checkout scheduler code
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Wait five minutes after a scan completes
