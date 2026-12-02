@@ -101,6 +101,16 @@ def main():
     from scanner.pdf_completion import load_queue as load_pdf_queue, save_queue as save_pdf_queue, seed_existing, schedule as schedule_pdf, pdf_reference, verified_pdf, process_queue as process_pdf_queue
     pdf_queue=load_pdf_queue()
     seed_existing(pdf_queue,state.get("documents",{}).values())
+    # A user-reported public article is a lead, not a verified instrument.
+    from scanner.pdf_completion import pdf_reference
+    completed_pdf_refs={pdf_reference(row) for row in state.get("documents",{}).values() if verified_pdf(row)}
+    reported_path=Path("priority_document_watchlist.json")
+    if reported_path.exists():
+        reported=json.loads(reported_path.read_text(encoding="utf-8"))
+        for lead in reported.get("public_leads",[]):
+            if pdf_reference(lead) not in completed_pdf_refs:
+                schedule_pdf(pdf_queue,{**lead,"operator_reported":True})
+
     save_pdf_queue(pdf_queue)
     # GitHub persistent memory is the sole source of truth for deduplication.
     from scanner.persistent_memory import acknowledge_sheets_exports
@@ -136,7 +146,8 @@ def main():
         results_by_index[i]=(s,result)
         # Persist discovery as each source completes, including when attachment gate returns zero.
         for lead in result.get("document_leads",[]):
-            schedule_pdf(pdf_queue,lead)
+            if pdf_reference(lead) not in completed_pdf_refs:
+                schedule_pdf(pdf_queue,lead)
         if result.get("document_leads"):
             save_pdf_queue(pdf_queue)
         detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
@@ -716,7 +727,9 @@ def main():
             pdf_candidate={**item,"doc_number":number,"doc_type":doc_type,"agency":item.get("agency") or issuer_from_document_number(number) or name,"source_url":source_link,"link":link}
             # Capture incomplete numbered originals before deduplication can hide them.
             ref=pdf_reference(pdf_candidate)
-            if ref and not is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date) and (not verified_pdf(pdf_candidate) or ref in pdf_queue.get("items",{})):
+            if ref and ref in completed_pdf_refs and not verified_pdf(pdf_candidate):
+                continue
+            if ref and not is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date) and (not verified_pdf(pdf_candidate) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
                 was_queued=ref in pdf_queue.get("items",{})
                 if schedule_pdf(pdf_queue,pdf_candidate):
                     if not was_queued:
@@ -937,13 +950,14 @@ def main():
                         error_count=detail_stats["errors"], details=detail_stats)
     for _source,result in results_by_index.values():
         for lead in result.get("document_leads",[]):
-            schedule_pdf(pdf_queue,lead)
+            if pdf_reference(lead) not in completed_pdf_refs:
+                schedule_pdf(pdf_queue,lead)
     # Persist original-file tasks before any normal Sheets delivery.
     # Backfilled date-review records must also pass the PDF gate.
     eligible_docs=[]
     for doc in new_docs:
         ref=pdf_reference(doc)
-        if ref and (not verified_pdf(doc) or ref in pdf_queue.get("items",{})):
+        if ref and (not verified_pdf(doc) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
             schedule_pdf(pdf_queue,doc)
         else:
             eligible_docs.append(doc)
