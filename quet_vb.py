@@ -104,13 +104,7 @@ def main():
     # A user-reported public article is a lead, not a verified instrument.
     from scanner.pdf_completion import pdf_reference, schedule_subject
     completed_pdf_refs={pdf_reference(row) for row in state.get("documents",{}).values() if verified_pdf(row)}
-    reported_path=Path("priority_document_watchlist.json")
-    if reported_path.exists():
-        reported=json.loads(reported_path.read_text(encoding="utf-8"))
-        for lead in reported.get("public_leads",[]):
-            if pdf_reference(lead) not in completed_pdf_refs:
-                schedule_pdf(pdf_queue,{**lead,"operator_reported":True})
-
+    # Operator examples remain regression fixtures, not an active discovery feed.
     save_pdf_queue(pdf_queue)
     # GitHub persistent memory is the sole source of truth for deduplication.
     from scanner.persistent_memory import acknowledge_sheets_exports
@@ -231,7 +225,7 @@ def main():
     # Include references observed by the operator, but never treat them as confirmed documents.
     watchlist_path=Path("priority_document_watchlist.json")
     if watchlist_path.exists():
-        sequence_watchlist=json.loads(watchlist_path.read_text(encoding="utf-8")).get("references",[])
+        sequence_watchlist=json.loads(watchlist_path.read_text(encoding="utf-8")).get("active_references",[])
         for raw in sequence_watchlist:
             match=re.fullmatch(r"(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)",str(raw).upper())
             if match and match.group(2)==current_year and int(match.group(1)) not in known_sequences.get(match.group(3),set()):
@@ -1043,7 +1037,7 @@ def main():
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
     flush_document_trace()
-    pdf_stats=process_pdf_queue(pdf_queue,state,limit=1 if profile=="priority" else 2,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    pdf_stats=process_pdf_queue(pdf_queue,state,limit=3 if profile=="priority" else 6,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
     review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in pending_exports)
