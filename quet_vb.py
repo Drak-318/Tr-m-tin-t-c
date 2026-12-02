@@ -98,6 +98,20 @@ def main():
     registry_deferred_count = len(deferred_sources)
 
     state=load_state()
+    from scanner.pdf_completion import load_queue as load_pdf_queue, save_queue as save_pdf_queue, seed_existing, schedule as schedule_pdf, pdf_reference, verified_pdf, process_queue as process_pdf_queue
+    pdf_queue=load_pdf_queue()
+    seed_existing(pdf_queue,state.get("documents",{}).values())
+    # A user-reported public article is a lead, not a verified instrument.
+    from scanner.pdf_completion import pdf_reference, schedule_subject
+    completed_pdf_refs={pdf_reference(row) for row in state.get("documents",{}).values() if verified_pdf(row)}
+    reported_path=Path("priority_document_watchlist.json")
+    if reported_path.exists():
+        reported=json.loads(reported_path.read_text(encoding="utf-8"))
+        for lead in reported.get("public_leads",[]):
+            if pdf_reference(lead) not in completed_pdf_refs:
+                schedule_pdf(pdf_queue,{**lead,"operator_reported":True})
+
+    save_pdf_queue(pdf_queue)
     # GitHub persistent memory is the sole source of truth for deduplication.
     from scanner.persistent_memory import acknowledge_sheets_exports
     seen_index=RunSeenIndex(state)
@@ -130,6 +144,13 @@ def main():
     results_by_index={}
     def on_source_complete(i,s,result):
         results_by_index[i]=(s,result)
+        # Persist discovery as each source completes, including when attachment gate returns zero.
+        for lead in result.get("document_leads",[]):
+            if pdf_reference(lead) not in completed_pdf_refs:
+                if not schedule_pdf(pdf_queue,lead):
+                    schedule_subject(pdf_queue,lead)
+        if result.get("document_leads"):
+            save_pdf_queue(pdf_queue)
         detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
         fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
         feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
@@ -700,6 +721,18 @@ def main():
             trace_doc={"title":title,"doc_number":number,"link":source_link,"pdf_url":item.get("pdf_url","")}
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})
+            pdf_candidate={**item,"doc_number":number,"doc_type":doc_type,"agency":item.get("agency") or issuer_from_document_number(number) or name,"source_url":source_link,"link":link}
+            # Capture incomplete numbered originals before deduplication can hide them.
+            ref=pdf_reference(pdf_candidate)
+            if ref and ref in completed_pdf_refs and not verified_pdf(pdf_candidate):
+                continue
+            if ref and not is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date) and (not verified_pdf(pdf_candidate) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
+                was_queued=ref in pdf_queue.get("items",{})
+                if schedule_pdf(pdf_queue,pdf_candidate):
+                    if not was_queued:
+                        review_docs.append({"title":title,"agency":pdf_candidate["agency"],"doc_number":ref,"doc_type":doc_type,"link":source_link,"reason":"Đã phát hiện "+ref+"; đang truy tìm PDF gốc, chưa đưa vào Văn Bản Mới.","verification_priority":40})
+                    record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; chưa hoàn tất bản PDF gốc.")
+                continue
             if is_legal_news_article(source_link) and not has_verified_original_attachment(item):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Bài tin pháp luật chưa có bằng chứng tệp văn bản gốc.")
                 continue
@@ -912,6 +945,22 @@ def main():
                         input_count=totals["unknown_date"]+detail_stats["checked"],
                         output_count=detail_stats["dated"], rejected_count=detail_stats["old"],
                         error_count=detail_stats["errors"], details=detail_stats)
+    for _source,result in results_by_index.values():
+        for lead in result.get("document_leads",[]):
+            if pdf_reference(lead) not in completed_pdf_refs:
+                if not schedule_pdf(pdf_queue,lead):
+                    schedule_subject(pdf_queue,lead)
+    # Persist original-file tasks before any normal Sheets delivery.
+    # Backfilled date-review records must also pass the PDF gate.
+    eligible_docs=[]
+    for doc in new_docs:
+        ref=pdf_reference(doc)
+        if ref and (not verified_pdf(doc) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
+            schedule_pdf(pdf_queue,doc)
+        else:
+            eligible_docs.append(doc)
+    new_docs=eligible_docs
+    save_pdf_queue(pdf_queue)
     # Secondary subject check covers all delivery paths, including date backfill.
     # The original identity gate still runs first. Compare against both durable
     # delivered records and pending exports, then index accepted records in order.
@@ -994,6 +1043,8 @@ def main():
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
     flush_document_trace()
+    pdf_stats=process_pdf_queue(pdf_queue,state,limit=1 if profile=="priority" else 2,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
     review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in pending_exports)
     stage_ledger.record("delivery", input_count=delivery_inputs+review_update_inputs,
@@ -1077,7 +1128,7 @@ def main():
              "source_quality_top_warnings":[{"url":u,**m} for u,m in sorted(source_quality.items(),key=lambda pair:(-pair[1]["consecutive_empty"],pair[1]["reachability_percent"],-pair[1]["mean_duration_seconds"]))[:30]],
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
-             "subject_deduplication":subject_stats,
+             "subject_deduplication":subject_stats,"pdf_completion":pdf_stats,
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
              "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls),

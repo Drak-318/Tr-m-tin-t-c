@@ -841,6 +841,7 @@ def scan_source(source,config):
     browser_status="not_needed"
     retrieval_method="direct"
     discovered_candidates=[]
+    document_leads=[]
     try:
         try:
             items,page_count,http_status=_collect_primary(session,base_url,config,max_items,max_pages,discovery_sink=discovered_candidates)
@@ -971,6 +972,29 @@ def scan_source(source,config):
             if enriched or config.get("require_pdf_attachment"):
                 print(f"[DETAIL-METADATA] {source.get('name',base_url)}: bổ sung metadata {enriched}/{before}; tìm thấy PDF {pdf_found}/{before}.")
 
+        # Preserve discovery evidence independently of the strict attachment gate.
+        # A rejected file must not erase the number or public source page.
+        from .normalizer import is_legal_news_article
+        from .pdf_completion import pdf_reference, public_url, lead_reference
+        document_leads=[]
+        for item in items:
+            title=item.get("title","")
+            page=public_url(item.get("source_url") or item.get("link"))
+            number=lead_reference(title,page,item.get("doc_number",""))
+            lead={"title":title[:500],"link":page,"doc_number":number,
+                  "doc_type":item.get("doc_type") or document_type_from_number(number),
+                  "agency":issuer_from_document_number(number) or item.get("agency","")}
+            if page and not number:
+                kind,_=extract_doc_info(title)
+                if kind in {"Nghị định","Thông tư"} and not is_legal_news_article(page):
+                    lead["doc_type"]=kind
+                    document_leads.append(lead)
+            if page and pdf_reference(lead):
+                from .normalizer import is_too_old
+                if is_too_old(title,number,60,item.get("published_date"),issue_date=item.get("issue_date")):
+                    continue
+                document_leads.append(lead)
+        document_leads=document_leads[:max_items]
         pdf_missing_count=0
         attachment_missing_count=0
         access_review=[{"title":it.get("title","")[:180],"url":it.get("source_url") or it.get("link",""),"status":it.get("detail_access_status"),"error":it.get("detail_access_error","")} for it in items if it.get("detail_access_status")][:15]
@@ -1107,7 +1131,7 @@ def scan_source(source,config):
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
                     "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
-                    "discovered_candidates":discovered_candidates,
+                    "discovered_candidates":discovered_candidates,"document_leads":document_leads,
                     "retrieval_method":(
                         "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else retrieval_method)
                     ),"browser_attempted":browser_attempted,"browser_status":browser_status}
@@ -1119,7 +1143,7 @@ def scan_source(source,config):
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
                     "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,
-                    "browser_status":browser_status,"discovered_candidates":discovered_candidates}
+                    "browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         if pdf_missing_count:
             return {"items":[],"status":"Đã truy cập, không có tệp PDF hợp lệ","http_status":http_status,
                     "pages":page_count,"duration":round(time.monotonic()-started,2),
@@ -1127,7 +1151,7 @@ def scan_source(source,config):
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
                     "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,
-                    "browser_status":browser_status,"discovered_candidates":discovered_candidates}
+                    "browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         # A supplemental feed failure must not relabel a successfully accessed primary page.
         if errors and primary_access_ok and not primary_errors:
             # Preserve the established empty-list status for ordinary feed failures;
@@ -1136,22 +1160,22 @@ def scan_source(source,config):
             return {"items":[],"status":coverage_status,"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":True,"primary_error":"","retrieval_method":retrieval_method,
-                    "browser_attempted":browser_attempted,"browser_status":browser_status,"discovered_candidates":discovered_candidates}
+                    "browser_attempted":browser_attempted,"browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         if errors:
             primary_kind=(primary_errors[0] if primary_errors else errors[0]).split(":",1)[0]
             return {"items":[],"status":f"Lỗi: {primary_kind}"[:45],"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":False,"primary_error":"; ".join(primary_errors)[:350],
                     "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
-                    "discovered_candidates":discovered_candidates}
+                    "discovered_candidates":discovered_candidates,"document_leads":document_leads}
         return {"items":[],"status":"Đã truy cập, chưa tìm thấy mục","http_status":http_status,"pages":page_count,
                 "duration":round(time.monotonic()-started,2),"error":"","fallback_used":False,
                 "primary_access_ok":bool(primary_access_ok and not primary_errors),"primary_error":"; ".join(primary_errors)[:350],
                 "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,"browser_status":browser_status,
-                "discovered_candidates":discovered_candidates}
+                "discovered_candidates":discovered_candidates,"document_leads":document_leads}
     except Exception as exc:
         return {"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":http_status,"pages":page_count,
                 "duration":round(time.monotonic()-started,2),"error":str(exc)[:500],"fallback_used":fallback_used,
                 "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
-                "discovered_candidates":discovered_candidates}
+                "discovered_candidates":discovered_candidates,"document_leads":document_leads}
     finally: session.close()

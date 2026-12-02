@@ -10,12 +10,14 @@ from .normalizer import is_legal_news_article, canonicalize_url
 from .date_verifier import parse_date
 
 
-def verify_review_evidence(row,check_attachments=True):
+def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
     page=str(row.get("link") or "")
     host=(urlsplit(page).hostname or "").lower().removeprefix("www.")
     if not host or host in {"news.google.com","news.googleusercontent.com"} or urlsplit(page).scheme not in {"http","https"}:
         return {"date":"","basis":"fetch_error","error":"Chưa có trang nguồn công khai hợp lệ."}
-    domains=[host]
+    domains=list(allowed_domains or [host])
+    if not allowed_host(page,domains):
+        return {"date":"","basis":"fetch_error","error":"Nguồn ngoài phạm vi được duyệt."}
     expected=canonical_number(row.get("doc_number",""))
     settings={"timeout_connect":5,"timeout_read":8,"enable_header_ocr":True}
     candidates=[]
