@@ -134,6 +134,11 @@ def main():
     results_by_index={}
     def on_source_complete(i,s,result):
         results_by_index[i]=(s,result)
+        # Persist discovery as each source completes, including when attachment gate returns zero.
+        for lead in result.get("document_leads",[]):
+            schedule_pdf(pdf_queue,lead)
+        if result.get("document_leads"):
+            save_pdf_queue(pdf_queue)
         detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
         fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
         feed_note=" | Có bổ sung RSS" if result.get("feed_supplement_used") else ""
@@ -930,6 +935,9 @@ def main():
                         input_count=totals["unknown_date"]+detail_stats["checked"],
                         output_count=detail_stats["dated"], rejected_count=detail_stats["old"],
                         error_count=detail_stats["errors"], details=detail_stats)
+    for _source,result in results_by_index.values():
+        for lead in result.get("document_leads",[]):
+            schedule_pdf(pdf_queue,lead)
     # Persist original-file tasks before any normal Sheets delivery.
     # Backfilled date-review records must also pass the PDF gate.
     eligible_docs=[]
