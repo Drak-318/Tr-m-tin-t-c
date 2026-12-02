@@ -100,6 +100,13 @@ class QualityAuditTests(unittest.TestCase):
         self.assertIn("ReadTimeoutError", row["error"])
         self.assertEqual(row["retry_attempts"], 4)
 
+    def test_deferred_source_prior_items_are_not_counted_in_current_run(self):
+        audit=audit_source_outcomes([],deferred_sources=[{"url":"https://example.gov.vn","last_items_collected":50,"fallback_used":True}])
+        self.assertEqual(audit["counts"]["items_collected"],0)
+        self.assertEqual(audit["counts"]["fallback_used"],0)
+        self.assertEqual(audit["sources"][0]["last_items_collected"],50)
+        self.assertTrue(audit["sources"][0]["last_fallback_used"])
+
     def test_empty_source_audit_does_not_claim_coverage(self):
         result = audit_source_outcomes([])
         self.assertEqual(result["counts"]["total"], 0)
