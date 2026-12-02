@@ -21,3 +21,8 @@ class ScanBudgetTests(unittest.TestCase):
         self.assertEqual(audit["counts"]["deferred_budget"],1)
         self.assertEqual(audit["counts"]["failed"],0)
         self.assertTrue(audit["counts"]["reconciled"])
+
+    def test_core_sources_precede_deferred_but_do_not_restore_backoff_sources(self):
+        sources=[{"url":"deferred"},{"url":"regular"},{"url":"fresh-feed"},{"url":"catalog"}]
+        result=prioritize_deferred_sources(sources,["deferred"],["fresh-feed","catalog","backoff"])
+        self.assertEqual([r["url"] for r in result],["fresh-feed","catalog","deferred","regular"])
