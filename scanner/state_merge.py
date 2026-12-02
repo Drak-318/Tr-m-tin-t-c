@@ -16,6 +16,7 @@ STATE_FILES = (
     "data/source_retry_queue.json",
     "data/sequence_audit_state.json",
     "data/document_trace.json",
+    "data/pdf_completion_queue.json",
 )
 
 
@@ -177,6 +178,13 @@ def merge_state_files(local_dir, repo_root="."):
     _write(trace_path, {"version": 1, "documents": trace_documents,
                         "updated_at": max(str(remote_trace.get("updated_at", "")),
                                           str(local_trace.get("updated_at", "")))})
+
+    # Scanner jobs share a lock. Preserve the complete current PDF task state;
+    # older workflows without this file cannot erase it.
+    pdf_path = root / "data/pdf_completion_queue.json"
+    local_pdf_path = local_root / "data/pdf_completion_queue.json"
+    if local_pdf_path.exists():
+        _write(pdf_path,_read(local_pdf_path,{"version":1,"items":{}}))
 
     bootstrap_path = root / "data/sheets_bootstrap.json"
     local_bootstrap_path = local_root / "data/sheets_bootstrap.json"
