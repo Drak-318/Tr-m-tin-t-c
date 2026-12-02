@@ -101,6 +101,27 @@ class CollectorTests(unittest.TestCase):
         self.assertFalse(result["primary_access_ok"])
         self.assertIn("HTTP", result["status"])
 
+    def test_budget_warning_does_not_hide_actual_primary_connection_error(self):
+        from unittest.mock import patch,Mock
+        from scanner.collectors import scan_source
+        def expired(config):
+            config["_optional_budget_exhausted"]=True
+            return True
+        with patch("scanner.collectors.make_session",return_value=Mock()), patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("CONNECTION","Connection reset")), patch("scanner.collectors.optional_budget_exhausted",side_effect=expired):
+            result=scan_source({"name":"Public portal","url":"https://example.gov.vn/list"},{"mode":"html","browser_fallback":False})
+        self.assertFalse(result["primary_access_ok"])
+        self.assertEqual(result["status"],"Lỗi: CONNECTION")
+        self.assertIn("OPTIONAL_BUDGET",result["error"])
+
+    def test_http_access_with_empty_browser_result_is_coverage_warning(self):
+        from unittest.mock import patch,Mock
+        from scanner.collectors import scan_source
+        with patch("scanner.collectors.make_session",return_value=Mock()), patch("scanner.collectors._collect_primary",return_value=([],1,200)), patch("scanner.browser_collector.fetch_rendered_html",return_value=("<html></html>","https://example.com/list")):
+            result=scan_source({"name":"Portal","url":"https://example.com/list"},{"mode":"html","browser_fallback":True})
+        self.assertTrue(result["primary_access_ok"])
+        self.assertEqual(result["status"],"Đã truy cập, cần hậu kiểm độ bao phủ")
+        self.assertEqual(result["browser_status"],"no_items")
+
     def test_automatic_discovery_feed_is_limited_to_official_domains(self):
         from scanner.collectors import _automatic_official_feed_url
         feed = _automatic_official_feed_url("https://www.agency.gov.vn/van-ban")
