@@ -169,7 +169,7 @@ def is_legal_news_article(url):
         if host=="luatvietnam.vn" or host.endswith(".luatvietnam.vn"):
             return path.endswith("-article.html") or path.startswith("/tin-van-ban-moi/")
         if host=="thuvienphapluat.vn" or host.endswith(".thuvienphapluat.vn"):
-            return path.startswith(("/chinh-sach-phap-luat/","/phap-luat/","/hoi-dap-phap-luat/"))
+            return path.startswith(("/chinh-sach-phap-luat/","/chinh-sach-phap-luat-moi/","/phap-luat/","/hoi-dap-phap-luat/"))
     except ValueError:
         pass
     return False
