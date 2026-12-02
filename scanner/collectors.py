@@ -738,7 +738,7 @@ def rss_discovery_leads(items,config):
         if not ref or is_too_old(title,ref,60,item.get("published_date") or item.get("source_published_date")):
             continue
         lead={"title":title[:500],"doc_number":ref,"doc_type":document_type_from_number(ref),
-              "agency":issuer_from_document_number(ref),"rss_discovery":True}
+              "agency":issuer_from_document_number(ref),"rss_discovery":True,"source_published_date":item.get("source_published_date") or item.get("published_date")}
         if pdf_reference(lead):
             leads.setdefault(ref,lead)
     return list(leads.values())[:60]
@@ -1014,7 +1014,7 @@ def scan_source(source,config):
             number=lead_reference(title,page,item.get("doc_number",""))
             lead={"title":title[:500],"link":page,"doc_number":number,
                   "doc_type":item.get("doc_type") or document_type_from_number(number),
-                  "agency":issuer_from_document_number(number) or item.get("agency","")}
+                  "agency":issuer_from_document_number(number) or item.get("agency",""),"source_published_date":item.get("source_published_date") or item.get("published_date")}
             if page and not number:
                 kind,_=extract_doc_info(title)
                 if kind in {"Nghị định","Thông tư"} and not is_legal_news_article(page):
