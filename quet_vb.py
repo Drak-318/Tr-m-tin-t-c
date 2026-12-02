@@ -240,17 +240,13 @@ def main():
         if reference in reviewed_references:
             continue
         previous=audit_attempts.get(reference,{})
-        retry_after=previous.get("retry_after")
-        if retry_after:
-            try:
-                if datetime.fromisoformat(str(retry_after).replace("Z","+00:00"))>now_utc:
-                    continue
-            except ValueError:
-                pass
+        from scanner.gap_scheduler import gap_retry_due
+        if not gap_retry_due(previous,gap_kind,distance,now_utc):
+            continue
         # Check the newest frontier first. Older interior gaps remain in
         # the audit queue but must not starve newly issued documents.
         suffix_rank=0 if suffix=="NĐ-CP" else 1
-        kind_rank=-1 if gap_kind=="observed" else (0 if gap_kind=="interior" else 1)
+        kind_rank=-1 if gap_kind=="observed" else (0 if gap_kind=="frontier" and distance<=2 else 1 if gap_kind=="interior" else 2)
         eligible.append((suffix_rank,kind_rank,distance,suffix,gap_number,gap_kind))
     gap_candidates=select_gap_candidates(eligible,limit=18,per_series=6)
     gap_audit_stats["candidates"]=len(gap_candidates)
