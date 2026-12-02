@@ -8,6 +8,23 @@
     "follow_pagination": true
   },
   "sources": {
+    "https://www.laocai.gov.vn/Default.aspx?pageid=95221": {
+      "mode": "html",
+      "max_pages": 3,
+      "max_items": 120,
+      "timeout_connect": 6,
+      "timeout_read": 12,
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 12,
+      "optional_work_budget_seconds": 35,
+      "allowed_final_domains": [
+        "www.laocai.gov.vn"
+      ],
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Awww.laocai.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi"
+      ]
+    },
     "https://congan.daklak.gov.vn/canh-bao-toi-pham": {
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Acongan.daklak.gov.vn%20(c%C3%B4ng%20an%20OR%20c%E1%BA%A3nh%20b%C3%A1o)%20when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
