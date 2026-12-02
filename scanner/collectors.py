@@ -227,7 +227,7 @@ def parse_html_items(html,page_url,config):
     return results,soup
 
 def extract_detail_date(html):
-    """Extract a labelled issue date first, then a page publication/update date."""
+    """Extract labelled issue or publication evidence; updates are not publication dates."""
     from .normalizer import parse_date
     soup=BeautifulSoup(html,"html.parser")
     text=soup.get_text(" ",strip=True)
@@ -237,13 +237,17 @@ def extract_detail_date(html):
     issue_patterns=(
         r"(?:ngày\s*ban\s*hành|ngày\s*ký\s*ban\s*hành|ngày\s*ký|ban\s*hành\s*ngày)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",
     )
+    labelled_dates={}
     for pattern in issue_patterns:
-        match=re.search(pattern,text,re.I)
-        if match:
+        for match in re.finditer(pattern,text,re.I):
             parsed=parse_date(match.group(1))
             if parsed:
-                return {"date":parsed.strftime("%Y-%m-%d"),"basis":"issue_date_detail",
-                        "evidence":match.group(0)[:180]}
+                labelled_dates[parsed.strftime("%Y-%m-%d")]=match.group(0)[:180]
+    if len(labelled_dates)==1:
+        value,evidence=next(iter(labelled_dates.items()))
+        return {"date":value,"basis":"issue_date_detail","evidence":evidence}
+    if len(labelled_dates)>1:
+        return {"date":"","basis":"unknown","evidence":"Nhiều ngày ban hành khác nhau; cần xác minh bản gốc."}
 
     issue_keys={"dc.date.issued","dcterms.issued","dateissued","date_issued","issued"}
     published_keys={"article:published_time","datepublished","publishdate","pubdate","date"}
@@ -266,10 +270,13 @@ def extract_detail_date(html):
             return {"date":parsed.strftime("%Y-%m-%d"),"basis":"issue_date_detail",
                     "evidence":f"{key}={value}"[:180]}
     for node in soup.find_all("time"):
+        marker=str(node.get("itemprop") or node.get("property") or "").lower()
+        if marker not in published_keys:
+            continue
         value=(node.get("datetime") or node.get_text(" ",strip=True)).strip()
         if value:
-            published.append(("time",value))
-    for basis,values in (("source_posted_date_detail",published),("source_updated_date_detail",updated)):
+            published.append(("time:published",value))
+    for basis,values in (("source_posted_date_detail",published),):
         for key,value in values:
             parsed=parse_date(value)
             if parsed:
@@ -277,7 +284,7 @@ def extract_detail_date(html):
                         "evidence":f"{key}={value}"[:180]}
 
     # Visible labels for publication dates are a last-resort fallback.
-    posted_match=re.search(r"(?:ngày\s*đăng|đăng\s*ngày|cập\s*nhật\s*ngày)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",text,re.I)
+    posted_match=re.search(r"(?:ngày\s*đăng|đăng\s*ngày)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",text,re.I)
     if posted_match:
         parsed=parse_date(posted_match.group(1))
         if parsed:
@@ -751,6 +758,9 @@ def _resolve_aggregator_links(session,items,config=None):
 
 def is_original_central_document_result(title,link,reference):
     """Require the result itself to be the cited instrument, not a rollout article."""
+    from .normalizer import is_legal_news_article
+    if is_legal_news_article(link):
+        return False
     clean=clean_title(title)
     compact=re.sub(r"\s+","",clean).upper()
     expected=re.sub(r"\s+","",str(reference)).upper()
