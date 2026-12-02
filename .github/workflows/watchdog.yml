@@ -25,7 +25,6 @@ on:
         default: false
   workflow_run:
     workflows:
-      - "Tram Tin Tuc - Auto Scanner"
       - "Tram Tin Tuc - Priority Backup Scanner"
       - "Tram Tin Tuc - One-time Recovery Scan"
     types: [completed]
