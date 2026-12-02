@@ -10,7 +10,7 @@ from .normalizer import is_legal_news_article, canonicalize_url
 from .date_verifier import parse_date
 
 
-def verify_review_evidence(row):
+def verify_review_evidence(row,check_attachments=True):
     page=str(row.get("link") or "")
     host=(urlsplit(page).hostname or "").lower().removeprefix("www.")
     if not host or host in {"news.google.com","news.googleusercontent.com"} or urlsplit(page).scheme not in {"http","https"}:
@@ -35,13 +35,13 @@ def verify_review_evidence(row):
                     return {"date":"","basis":"fetch_error","error":"Trang chuyển hướng ngoài phạm vi nguồn."}
                 result=extract_detail_date(response.text)
                 result["final_url"]=final
-                if expected:
+                if expected and check_attachments:
                     candidates.extend(attachment_candidates(BeautifulSoup(response.text,"html.parser"),final,domains,expected))
             except SourceFetchError as exc:
                 result={"date":"","basis":"fetch_error","error":f"{exc.kind}: {exc}"[:240]}
         # Prefer a matching original file over any HTML date. Never trust an
         # unrelated file, a citation, or the mere presence of a download link.
-        if expected:
+        if expected and check_attachments:
             checked=set()
             for candidate in candidates:
                 url=candidate.get("url")
