@@ -300,17 +300,21 @@
     },
     "http://tochuccanbo.medinet.gov.vn/danh-sach-cac-co-so-thuc-hanh-theo-nghi-dinh-1112017nd-cp/thong-bao-so-10012tb-syt-ngay-30-thang-11-nam-2026-cua-so-y-te-ve-viec-cong-bo-c14541-76574.aspx": {
       "agency": "Medinet TP.HCM - Công bố cơ sở thực hành",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "10012/TB-SYT",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "number:10012/TB-SYT|issuer:TB-SYT|locality:unresolved-source:tochuccanbo.medinet.gov.vn|authority:",
+      "last_checked": "2026-12-02T13:10:57+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "http://tochuccanbo.medinet.gov.vn/danh-sach-cac-co-so-thuc-hanh-theo-nghi-dinh-1112017nd-cp/thong-bao-so-10012tb-syt-ngay-30-thang-11-nam-2026-cua-so-y-te-ve-viec-cong-bo-c14541-76574.aspx",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Thông báo số 10012/TB-SYT ngày 30 tháng 11 năm 2026 của Sở Y tế về việc công bố Bệnh viện Đa khoa Khánh Hội đáp ứng yêu cầu là cơ sở thực hành trong đào tạo khối ngành sức khỏe, lần 5"
+      "status": "not_found",
+      "title": "Thông báo số 10012/TB-SYT ngày 30 tháng 11 năm 2026 của Sở Y tế về việc công bố Bệnh viện Đa khoa Khánh Hội đáp ứng yêu cầu là cơ sở thực hành trong đào tạo khối ngành sức khỏe, lần 5",
+      "verification_status": "not_found"
     },
     "http://tochuccanbo.medinet.gov.vn/dao-tao-chung-chi-ky-thuat-chuyen-mon/danh-sach-co-so-dao-tao-chung-chi-ky-thuat-chuyen-mon-kham-benh-chua-benh-theo-c16640-76559.aspx": {
       "agency": "Chính phủ",
@@ -391,6 +395,60 @@
       "status": "not_found",
       "title": "Về Cơ sở thực hành",
       "verification_status": "not_found"
+    },
+    "http://tthc.cema.gov.vn/2014-09-24/8fbbf30045958aef871c97a3aedcf0dd-cema.htm": {
+      "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Thủ tục hành chính Bộ Dân tộc và Tôn giáo",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Dự thảo",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:http://tthc.cema.gov.vn/2014-09-24/8fbbf30045958aef871c97a3aedcf0dd-cema.htm",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "http://tthc.cema.gov.vn/2014-09-24/8fbbf30045958aef871c97a3aedcf0dd-cema.htm",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Địa phương",
+      "status": "pending",
+      "title": "Tọa đàm lấy ý kiến đối với Tài liệu rà soát thủ tục hành chính, giấy tờ công dân và cơ sở dữ liệu liên quan đến quản lý dân cư thuộc phạm vi Đề án 896"
+    },
+    "http://tthc.cema.gov.vn/quyet-dinh-cong-bo-thu-tuc-hanh-chinh.htm": {
+      "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Thủ tục hành chính Bộ Dân tộc và Tôn giáo",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:http://tthc.cema.gov.vn/quyet-dinh-cong-bo-thu-tuc-hanh-chinh.htm",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "http://tthc.cema.gov.vn/quyet-dinh-cong-bo-thu-tuc-hanh-chinh.htm",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Địa phương",
+      "status": "pending",
+      "title": "Quyết định công bố thủ tục hành chính"
+    },
+    "http://tthc.cema.gov.vn/van-ban-cua-uy-ban-dan-toc.htm": {
+      "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Thủ tục hành chính Bộ Dân tộc và Tôn giáo",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Kế hoạch",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:http://tthc.cema.gov.vn/van-ban-cua-uy-ban-dan-toc.htm",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "http://tthc.cema.gov.vn/van-ban-cua-uy-ban-dan-toc.htm",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Địa phương",
+      "status": "pending",
+      "title": "Kế hoạch, báo cáo kiếm soát thủ tục hành chính"
     },
     "http://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet-vbdt?dDocName=TAND382258": {
       "agency": "Tòa án nhân dân tối cao",
@@ -1085,81 +1143,105 @@
     },
     "https://bdttg.gov.vn/du-thao-nghi-dinh-sua-doi-nd05-gui-bo-nganh-dia-phuong.htm": {
       "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Xem thêm >>",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://bdttg.gov.vn/du-thao-nghi-dinh-sua-doi-nd05-gui-bo-nganh-dia-phuong.htm",
+      "last_checked": "2026-12-02T13:10:58+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://bdttg.gov.vn/du-thao-nghi-dinh-sua-doi-nd05-gui-bo-nganh-dia-phuong.htm",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "[Dự thảo] Nghị định sửa đổi, bổ sung một số điều của Nghị định số 05/2011/NĐ-CP (gửi bộ ngành, địa phương)"
+      "status": "not_found",
+      "title": "[Dự thảo] Nghị định sửa đổi, bổ sung một số điều của Nghị định số 05/2011/NĐ-CP (gửi bộ ngành, địa phương)",
+      "verification_status": "not_found"
     },
     "https://bdttg.gov.vn/du-thao-thong-tu-huong-dan-vi-tri-viec-lam-5-2023.htm": {
       "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Xem thêm >>",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://bdttg.gov.vn/du-thao-thong-tu-huong-dan-vi-tri-viec-lam-5-2023.htm",
+      "last_checked": "2026-12-02T13:10:58+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://bdttg.gov.vn/du-thao-thong-tu-huong-dan-vi-tri-viec-lam-5-2023.htm",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "[Dự thảo] Thông tư của Bộ trưởng, Chủ nhiệm Ủy ban Dân tộc hướng dẫn vị trí việc làm công chức nghiệp vụ chuyên ngành công tác dân tộc"
+      "status": "not_found",
+      "title": "[Dự thảo] Thông tư của Bộ trưởng, Chủ nhiệm Ủy ban Dân tộc hướng dẫn vị trí việc làm công chức nghiệp vụ chuyên ngành công tác dân tộc",
+      "verification_status": "not_found"
     },
     "https://bdttg.gov.vn/gop-y-du-thao-van-ban.htm": {
       "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Xem thêm >>",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://bdttg.gov.vn/gop-y-du-thao-van-ban.htm",
+      "last_checked": "2026-12-02T13:10:58+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://bdttg.gov.vn/gop-y-du-thao-van-ban.htm",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Góp ý dự thảo văn bản"
+      "status": "not_found",
+      "title": "Góp ý dự thảo văn bản",
+      "verification_status": "not_found"
     },
     "https://bdttg.gov.vn/gop-y-du-thao-van-ban/lay-y-kien-gop-y-du-thao-thong-tu-quy-dinh-che-do-bao-cao-cong-tac-dan-toc-va-ton-giao.htm": {
       "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Xem thêm >>",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://bdttg.gov.vn/gop-y-du-thao-van-ban/lay-y-kien-gop-y-du-thao-thong-tu-quy-dinh-che-do-bao-cao-cong-tac-dan-toc-va-ton-giao.htm",
+      "last_checked": "2026-12-02T13:10:59+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://bdttg.gov.vn/gop-y-du-thao-van-ban/lay-y-kien-gop-y-du-thao-thong-tu-quy-dinh-che-do-bao-cao-cong-tac-dan-toc-va-ton-giao.htm",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Lấy ý kiến góp ý Dự thảo Thông tư quy định chế độ báo cáo công tác dân tộc và tôn giáo"
+      "status": "not_found",
+      "title": "Lấy ý kiến góp ý Dự thảo Thông tư quy định chế độ báo cáo công tác dân tộc và tôn giáo",
+      "verification_status": "not_found"
     },
     "https://bdttg.gov.vn/thong-bao/du-thao-de-an-tang-cuong-chuyen-doi-so.htm": {
       "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Xem thêm >>",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://bdttg.gov.vn/thong-bao/du-thao-de-an-tang-cuong-chuyen-doi-so.htm",
+      "last_checked": "2026-12-02T13:10:59+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://bdttg.gov.vn/thong-bao/du-thao-de-an-tang-cuong-chuyen-doi-so.htm",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "[Dự thảo] Đề án Tăng cường chuyển đổi số trong hệ thống cơ quan làm công tác dân tộc"
+      "status": "not_found",
+      "title": "[Dự thảo] Đề án Tăng cường chuyển đổi số trong hệ thống cơ quan làm công tác dân tộc",
+      "verification_status": "not_found"
     },
     "https://bdttg.gov.vn/thong-bao/du-thao-nghi-dinh-sua-doi-bo-sung-mot-so-dieu-cua-nghi-dinh-so-05-2011-nd-cp-ngay-14-thang-01-nam-2011-cua-chinh-phu-ve-cong-tac-dan-toc.htm": {
       "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Xem thêm >>",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://bdttg.gov.vn/thong-bao/du-thao-nghi-dinh-sua-doi-bo-sung-mot-so-dieu-cua-nghi-dinh-so-05-2011-nd-cp-ngay-14-thang-01-nam-2011-cua-chinh-phu-ve-cong-tac-dan-toc.htm",
+      "last_checked": "2026-12-02T13:11:01+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://bdttg.gov.vn/thong-bao/du-thao-nghi-dinh-sua-doi-bo-sung-mot-so-dieu-cua-nghi-dinh-so-05-2011-nd-cp-ngay-14-thang-01-nam-2011-cua-chinh-phu-ve-cong-tac-dan-toc.htm",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "[DỰ THẢO] Nghị định sửa đổi, bổ sung một số điều của Nghị định số 05/2011/NĐ-CP ngày 14 tháng 01 năm 2011 của Chính phủ về Công tác dân tộc"
+      "status": "not_found",
+      "title": "[DỰ THẢO] Nghị định sửa đổi, bổ sung một số điều của Nghị định số 05/2011/NĐ-CP ngày 14 tháng 01 năm 2011 của Chính phủ về Công tác dân tộc",
+      "verification_status": "not_found"
     },
     "https://bdttg.gov.vn/thong-bao/du-thao-thong-tu-quy-dinh-he-thong-chi-tieu-thong-ke-cong-tac-dan-toc.htm": {
       "agency": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Xem thêm >>",
@@ -1257,18 +1339,23 @@
     },
     "https://chinhphu.vn/?pageid=27160&docid=217672&classid=2": {
       "agency": "Thủ tướng Chính phủ",
-      "attempts": 0,
-      "date_basis": "unknown",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Ngày ban hành 31-03-2026",
       "date_source": "DDGS search result; not an issuance date",
       "doc_number": "534/QĐ-TTG",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "number:534/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-02T13:11:01+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://chinhphu.vn/?pageid=27160&docid=217672&classid=2",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Quyết định số 534/QĐ-TTg của Thủ tướng Chính phủ: Về việc ban ..."
+      "status": "excluded_old",
+      "title": "Quyết định số 534/QĐ-TTg của Thủ tướng Chính phủ: Về việc ban ...",
+      "verification_status": "excluded_old",
+      "verified_date": "2026-03-31"
     },
     "https://chinhphu.vn/?pageid=27160&docid=218946": {
       "agency": "Truy tìm số hiệu chưa thấy 21/2026/TT-BVHTTDL",
@@ -1322,18 +1409,23 @@
     },
     "https://chinhphu.vn/?pageid=27160&docid=220162": {
       "agency": "Bộ Xây dựng",
-      "attempts": 0,
-      "date_basis": "unknown",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Ngày ban hành 29-10-2026",
       "date_source": "Google News publication date; fallback only after official detail-page verification",
       "doc_number": "79/2026/TT-BXD",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "number:79/2026/TT-BXD|issuer:TT-BXD|locality:|authority:",
+      "last_checked": "2026-12-02T13:11:01+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://chinhphu.vn/?pageid=27160&docid=220162",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Thông tư số 79/2026/TT-BXD của Bộ Xây dựng: Hướng dẫn tiêu ..."
+      "status": "already_seen",
+      "title": "Thông tư số 79/2026/TT-BXD của Bộ Xây dựng: Hướng dẫn tiêu ...",
+      "verification_status": "already_seen",
+      "verified_date": "2026-10-29"
     },
     "https://chinhphu.vn/?pageid=27160&docid=220228&classid=1": {
       "agency": "Bộ Khoa học và Công nghệ",
@@ -1394,16 +1486,20 @@
     },
     "https://chinhphu.vn/du-thao-vbqppl": {
       "agency": "Chính phủ - Dự thảo văn bản quy phạm pháp luật",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://chinhphu.vn/du-thao-vbqppl",
+      "last_checked": "2026-12-02T13:11:01+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://chinhphu.vn/du-thao-vbqppl",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Lấy ý kiến nhân dân về dự thảo VBQPPL"
+      "status": "not_found",
+      "title": "Lấy ý kiến nhân dân về dự thảo VBQPPL",
+      "verification_status": "not_found"
     },
     "https://chinhphu.vn/he-thong-van-ban?classid=189&mode=1": {
       "agency": "Hệ thống Văn bản Chính phủ",
@@ -2123,16 +2219,20 @@
     },
     "https://congan.daklak.gov.vn/thong-bao/cong-an-tinh-dak-lak-lay-y-kien-nhan-dan-ve-de-nghi-tang-bang-khen-cua-thu-tuong-chinh-phu-doi-voi-1-tap-the-2-ca-nhan-15152.html": {
       "agency": "Công an Đắk Lắk - Cảnh báo tội phạm",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://congan.daklak.gov.vn/thong-bao/cong-an-tinh-dak-lak-lay-y-kien-nhan-dan-ve-de-nghi-tang-bang-khen-cua-thu-tuong-chinh-phu-doi-voi-1-tap-the-2-ca-nhan-15152.html",
+      "last_checked": "2026-12-02T13:11:04+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='congan.daklak.gov.vn', port=443): Max retries exceeded with url: /thong-bao/cong-an-tinh-dak-lak-lay-y-kien-nhan-dan-ve-de-nghi-tang-bang-khen-cua-thu-tuong-chinh-phu-doi-voi",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://congan.daklak.gov.vn/thong-bao/cong-an-tinh-dak-lak-lay-y-kien-nhan-dan-ve-de-nghi-tang-bang-khen-cua-thu-tuong-chinh-phu-doi-voi-1-tap-the-2-ca-nhan-15152.html",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Công an tỉnh Đắk Lắk lấy ý kiến Nhân dân về đề nghị tặng Bằng khen của Thủ tướng Chính phủ đối với 1 tập thể, 2 cá nhân"
+      "status": "fetch_error",
+      "title": "Công an tỉnh Đắk Lắk lấy ý kiến Nhân dân về đề nghị tặng Bằng khen của Thủ tướng Chính phủ đối với 1 tập thể, 2 cá nhân",
+      "verification_status": "fetch_error"
     },
     "https://congan.daklak.gov.vn/thong-bao/thong-bao-tim-chu-so-huu-174-xe-mo-to-xe-gan-may-da-het-thoi-han-tam-giu-tai-tram-canh-sat-giao-thong-tuy-an-lan-2-15926.html": {
       "agency": "Công an Đắk Lắk - Cảnh báo tội phạm",
@@ -2240,16 +2340,20 @@
     },
     "https://congan.quangtri.gov.vn/category/cai-cach-hanh-chinh/truyen-thong-du-thao-van-ban-quy-phajm-phap-luat/": {
       "agency": "Công an Quảng Trị - Cảnh báo tội phạm",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://congan.quangtri.gov.vn/category/cai-cach-hanh-chinh/truyen-thong-du-thao-van-ban-quy-phajm-phap-luat/",
+      "last_checked": "2026-12-02T13:11:04+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='congan.quangtri.gov.vn', port=443): Max retries exceeded with url: /category/cai-cach-hanh-chinh/truyen-thong-du-thao-van-ban-quy-phajm-phap-luat/ (Caused by SSLError(SSLCert",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://congan.quangtri.gov.vn/category/cai-cach-hanh-chinh/truyen-thong-du-thao-van-ban-quy-phajm-phap-luat/",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Truyền thông dự thảo văn bản quy phạm pháp luật"
+      "status": "fetch_error",
+      "title": "Truyền thông dự thảo văn bản quy phạm pháp luật",
+      "verification_status": "fetch_error"
     },
     "https://congbao.chinhphu.vn/van-ban/thong-tu-so-15-2026-tt-tandtc-469834.htm": {
       "agency": "Truy tìm số hiệu chưa thấy 15/2026/TT-TANDTC",
@@ -2310,16 +2414,20 @@
     },
     "https://danang.gov.vn/g%C3%B3p-%C3%BD-d%E1%BB%B1-th%E1%BA%A3o": {
       "agency": "Đà Nẵng - Văn bản chỉ đạo điều hành",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://danang.gov.vn/g%C3%B3p-%C3%BD-d%E1%BB%B1-th%E1%BA%A3o",
+      "last_checked": "2026-12-02T13:11:04+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://danang.gov.vn/g%C3%B3p-%C3%BD-d%E1%BB%B1-th%E1%BA%A3o",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Góp ý dự thảo Văn bản Quy phạm pháp luật"
+      "status": "not_found",
+      "title": "Góp ý dự thảo Văn bản Quy phạm pháp luật",
+      "verification_status": "not_found"
     },
     "https://danang.gov.vn/nghi-quyet-hdnd": {
       "agency": "Đà Nẵng - Văn bản chỉ đạo điều hành",
@@ -2490,16 +2598,20 @@
     },
     "https://danang.gov.vn/vi/web/dng/-/gop-y-du-thao-nhiem-vu-thi-tuyen-phuong-an-quy-hoach-kien-truc-khu-vuc-cau-moi-qua-song-han-va-khu-vuc-hai-dau-cau": {
       "agency": "Đà Nẵng - Trang chủ tiếng Anh",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://danang.gov.vn/vi/web/dng/-/gop-y-du-thao-nhiem-vu-thi-tuyen-phuong-an-quy-hoach-kien-truc-khu-vuc-cau-moi-qua-song-han-va-khu-vuc-hai-dau-cau",
+      "last_checked": "2026-12-02T13:11:04+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://danang.gov.vn/vi/web/dng/-/gop-y-du-thao-nhiem-vu-thi-tuyen-phuong-an-quy-hoach-kien-truc-khu-vuc-cau-moi-qua-song-han-va-khu-vuc-hai-dau-cau",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Góp ý dự thảo Nhiệm vụ thi tuyển phương án quy hoạch - kiến trúc khu vực cầu mới qua sông Hàn và khu vực hai đầu cầu"
+      "status": "not_found",
+      "title": "Góp ý dự thảo Nhiệm vụ thi tuyển phương án quy hoạch - kiến trúc khu vực cầu mới qua sông Hàn và khu vực hai đầu cầu",
+      "verification_status": "not_found"
     },
     "https://danang.gov.vn/vi/web/dng/-/thong-bao-dau-gia-tai-san": {
       "agency": "Đà Nẵng - Trang chủ tiếng Anh",
@@ -2896,16 +3008,20 @@
     },
     "https://dbndhaiphong.gov.vn/2997/gopyduthaoluat?type=chude&chudeid=1023": {
       "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://dbndhaiphong.gov.vn/2997/gopyduthaoluat?type=chude&chudeid=1023",
+      "last_checked": "2026-12-02T13:11:04+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://dbndhaiphong.gov.vn/2997/gopyduthaoluat?type=chude&chudeid=1023",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Lấy ý kiến dự án Luật"
+      "status": "not_found",
+      "title": "Lấy ý kiến dự án Luật",
+      "verification_status": "not_found"
     },
     "https://dbndhaiphong.gov.vn/hdnd-cap-xa/HDND-phuong-Gia-Vien-kien-toan-chuc-danh-Pho-Chu-tich-UBND-phuong-nhiem-ky-2026---2031-2944": {
       "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng",
@@ -3202,16 +3318,20 @@
     },
     "https://dbndhaiphong.gov.vn/tin-hoat-dong-van-hoa-xa-hoi/Ban-Van-hoa---Xa-hoi-HDND-thanh-pho-tham-tra-ho-so-du-thao-Nghi-quyet-trinh-tai-Ky-hop-thu-7--Ky-hop-thuong-le-cuoi-nam-2026--2944": {
       "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://dbndhaiphong.gov.vn/tin-hoat-dong-van-hoa-xa-hoi/Ban-Van-hoa---Xa-hoi-HDND-thanh-pho-tham-tra-ho-so-du-thao-Nghi-quyet-trinh-tai-Ky-hop-thu-7--Ky-hop-thuong-le-cuoi-nam-2026--2944",
+      "last_checked": "2026-12-02T13:11:05+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://dbndhaiphong.gov.vn/tin-hoat-dong-van-hoa-xa-hoi/Ban-Van-hoa---Xa-hoi-HDND-thanh-pho-tham-tra-ho-so-du-thao-Nghi-quyet-trinh-tai-Ky-hop-thu-7--Ky-hop-thuong-le-cuoi-nam-2026--2944",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Ban Văn hóa - Xã hội HĐND thành phố thẩm tra hồ sơ dự thảo Nghị quyết trình tại Kỳ họp thứ 7 (Kỳ..."
+      "status": "not_found",
+      "title": "Ban Văn hóa - Xã hội HĐND thành phố thẩm tra hồ sơ dự thảo Nghị quyết trình tại Kỳ họp thứ 7 (Kỳ...",
+      "verification_status": "not_found"
     },
     "https://dbndhaiphong.gov.vn/van-ban-khac/Quyet-dinh-ve-viec-cong-khai-du-toan-ngan-sach-bo-sung-nam-2026-do-Van-phong-Quoc-hoi-giao-2944": {
       "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng - Văn bản tham khảo",
@@ -3231,45 +3351,186 @@
       "status": "pending",
       "title": "Quyết định về việc công khai dự toán ngân sách bổ sung năm 2026 do Văn phòng Quốc hội giao"
     },
-    "https://dbndthanhhoa.gov.vn/portal/KenhTin/Chuc-nang-nhiem-vu-HDND-493089.aspx": {
+    "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Luat-Hoat-dong-giam-sat-cua-Quoc-hoi-va-Hoi-dong-nhan-dan-2944": {
       "agency": "Quốc hội",
       "attempts": 0,
       "date_basis": "unknown",
+      "doc_number": "121/2025/QH15",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "number:121/2025/QH15|issuer:QH15|locality:|authority:",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Luat-Hoat-dong-giam-sat-cua-Quoc-hoi-va-Hoi-dong-nhan-dan-2944",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Luật Hoạt động giám sát của Quốc hội và Hội đồng nhân dân"
+    },
+    "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Luat-sua-doi--bo-sung-mot-so-dieu-cua-Luat-Ban-hanh-van-ban-quy-pham-phap-luat-2944": {
+      "agency": "Quốc hội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "87/2025/QH15",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "number:87/2025/QH15|issuer:QH15|locality:|authority:",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Luat-sua-doi--bo-sung-mot-so-dieu-cua-Luat-Ban-hanh-van-ban-quy-pham-phap-luat-2944",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Ban hành văn bản quy phạm pháp luật"
+    },
+    "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-lien-tich-sua-doi--bo-sung-mot-so-dieu-cua-Nghi-quyet-lien-tich-so-72-2025-NQLT-UBTVQH15-CP-DCTUBTWMTTQVN-cua-Uy-ban-Thuong-vu-Quoc-hoi--Chinh-phu--Doan-Chu-tich-Uy-ban-Trung-uong-Mat-tran-To-quoc-Viet-Nam-2944": {
+      "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng - Văn bản quy phạm p",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết liên tịch",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-lien-tich-sua-doi--bo-sung-mot-so-dieu-cua-Nghi-quyet-lien-tich-so-72-2025-NQLT-UBTVQH15-CP-DCTUBTWMTTQVN-cua-Uy-ban-Thuong-vu-Quoc-hoi--Chinh-phu--Doan-Chu-tich-Uy-ban-Trung-uong-Mat-tran-To-quoc-Viet-Nam-2944",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-lien-tich-sua-doi--bo-sung-mot-so-dieu-cua-Nghi-quyet-lien-tich-so-72-2025-NQLT-UBTVQH15-CP-DCTUBTWMTTQVN-cua-Uy-ban-Thuong-vu-Quoc-hoi--Chinh-phu--Doan-Chu-tich-Uy-ban-Trung-uong-Mat-tran-To-quoc-Viet-Nam-2944",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Nghị quyết liên tịch sửa đổi, bổ sung một số điều của Nghị quyết liên tịch số ..."
+    },
+    "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-phien-hop-Chinh-phu-thuong-ky-thang-8-nam-2025-2944": {
+      "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng - Văn bản quy phạm p",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-phien-hop-Chinh-phu-thuong-ky-thang-8-nam-2025-2944",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-phien-hop-Chinh-phu-thuong-ky-thang-8-nam-2025-2944",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Nghị quyết phiên họp Chính phủ thường kỳ tháng 8 năm 2025"
+    },
+    "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-quy-dinh-chi-tiet-va-huong-dan-thi-hanh-Luat-Hoat-dong-giam-sat-cua-Quoc-hoi-va-Hoi-dong-nhan-dan-ve-giam-sat-van-ban-quy-pham-phap-luat-2944": {
+      "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng - Văn bản quy phạm p",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "115/2025/UBTVQH15",
+      "doc_type": "Pháp lệnh",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "number:115/2025/UBTVQH15|issuer:UBTVQH15|locality:|authority:",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-quy-dinh-chi-tiet-va-huong-dan-thi-hanh-Luat-Hoat-dong-giam-sat-cua-Quoc-hoi-va-Hoi-dong-nhan-dan-ve-giam-sat-van-ban-quy-pham-phap-luat-2944",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Nghị quyết quy định chi tiết và hướng dẫn thi hành Luật Hoạt động giám sát của Quốc hội và Hội đồng ..."
+    },
+    "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-ve-tinh-hinh-trien-khai-thuc-hien-va-van-hanh-mo-hinh-chinh-quyen-dia-phuong-2-cap-2944": {
+      "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng - Văn bản quy phạm p",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-ve-tinh-hinh-trien-khai-thuc-hien-va-van-hanh-mo-hinh-chinh-quyen-dia-phuong-2-cap-2944",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Nghi-quyet-ve-tinh-hinh-trien-khai-thuc-hien-va-van-hanh-mo-hinh-chinh-quyen-dia-phuong-2-cap-2944",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Nghị quyết về tình hình triển khai thực hiện và vận hành mô hình chính quyền địa phương 2 cấp"
+    },
+    "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Thong-bao-ket-luan-Phien-hop-lan-thu-nhat-cua-Ban-Chi-dao-tong-ra-soat-he-thong-van-ban-quy-pham-phap-luat-2942": {
+      "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng - Văn bản quy phạm p",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông báo",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Thong-bao-ket-luan-Phien-hop-lan-thu-nhat-cua-Ban-Chi-dao-tong-ra-soat-he-thong-van-ban-quy-pham-phap-luat-2942",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Thong-bao-ket-luan-Phien-hop-lan-thu-nhat-cua-Ban-Chi-dao-tong-ra-soat-he-thong-van-ban-quy-pham-phap-luat-2942",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Thông báo kết luận Phiên họp lần thứ nhất của Ban Chỉ đạo tổng rà soát hệ thống văn bản quy phạm ..."
+    },
+    "https://dbndthanhhoa.gov.vn/portal/KenhTin/Chuc-nang-nhiem-vu-HDND-493089.aspx": {
+      "agency": "Quốc hội",
+      "attempts": 1,
+      "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "72/2025/QH15",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "number:72/2025/QH15|issuer:QH15|locality:|authority:",
+      "last_checked": "2026-12-02T13:11:05+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://dbndthanhhoa.gov.vn/portal/KenhTin/Chuc-nang-nhiem-vu-HDND-493089.aspx",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Chức năng, nhiệm vụ"
+      "status": "not_found",
+      "title": "Chức năng, nhiệm vụ",
+      "verification_status": "not_found"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/110250-du-thao-luat-xin-y-kien": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://ddbqhhdnd.hungyen.gov.vn/110250-du-thao-luat-xin-y-kien",
+      "last_checked": "2026-12-02T13:11:07+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /110250-du-thao-luat-xin-y-kien (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/110250-du-thao-luat-xin-y-kien",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Dự thảo luật xin ý kiến"
+      "status": "fetch_error",
+      "title": "Dự thảo luật xin ý kiến",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/111250-du-thao-nghi-quyet-xin-y-kien": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://ddbqhhdnd.hungyen.gov.vn/111250-du-thao-nghi-quyet-xin-y-kien",
+      "last_checked": "2026-12-02T13:11:08+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /111250-du-thao-nghi-quyet-xin-y-kien (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/111250-du-thao-nghi-quyet-xin-y-kien",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Dự thảo nghị quyết xin ý kiến"
+      "status": "fetch_error",
+      "title": "Dự thảo nghị quyết xin ý kiến",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/118250-ke-hoach-tiep-xuc-cu-tri": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
@@ -3393,16 +3654,20 @@
     },
     "https://ddbqhhdnd.hungyen.gov.vn/156250-van-ban-lay-y-kien-nhan-dan": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://ddbqhhdnd.hungyen.gov.vn/156250-van-ban-lay-y-kien-nhan-dan",
+      "last_checked": "2026-12-02T13:11:08+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /156250-van-ban-lay-y-kien-nhan-dan (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VE",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/156250-van-ban-lay-y-kien-nhan-dan",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Văn bản lấy ý kiến Nhân dân"
+      "status": "fetch_error",
+      "title": "Văn bản lấy ý kiến Nhân dân",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/161250-thong-bao-phan-cong-nhiem-vu-doi-voi-thuong-truc-hdnd-tinh": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
@@ -3440,16 +3705,20 @@
     },
     "https://ddbqhhdnd.hungyen.gov.vn/ban-van-hoa-xa-hoi/ban-van-hoa-xa-hoi-tham-tra-bao-cao-du-thao-nghi-quyet-trinh-ky-hop-thu-10-hdnd-tinh-khoa-xv.html": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "url:https://ddbqhhdnd.hungyen.gov.vn/ban-van-hoa-xa-hoi/ban-van-hoa-xa-hoi-tham-tra-bao-cao-du-thao-nghi-quyet-trinh-ky-hop-thu-10-hdnd-tinh-khoa-xv.html",
+      "last_checked": "2026-12-02T13:11:09+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /ban-van-hoa-xa-hoi/ban-van-hoa-xa-hoi-tham-tra-bao-cao-du-thao-nghi-quyet-trinh-ky-hop-thu-10-hdnd-tinh-",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/ban-van-hoa-xa-hoi/ban-van-hoa-xa-hoi-tham-tra-bao-cao-du-thao-nghi-quyet-trinh-ky-hop-thu-10-hdnd-tinh-khoa-xv.html",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "BAN VĂN HÓA – XÃ HỘI: THẨM TRA BÁO CÁO, DỰ THẢO NGHỊ QUYẾT TRÌNH KỲ HỌP THỨ 10 HĐND TỈNH, KHÓA XV"
+      "status": "fetch_error",
+      "title": "BAN VĂN HÓA – XÃ HỘI: THẨM TRA BÁO CÁO, DỰ THẢO NGHỊ QUYẾT TRÌNH KỲ HỌP THỨ 10 HĐND TỈNH, KHÓA XV",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/ban-van-hoa-xa-hoi/ke-hoach-khao-sat-viec-thuc-hien-chinh-sach-tro-giup-xa-hoi-doi-voi-cac-doi-tuong-bao-tro-xa-hoi.html": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
@@ -3489,68 +3758,88 @@
     },
     "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-gop-y-vao-du-thao-luat-cong-nghiep-cong-nghe-so-va-luat-hoa-chat-sua-doi.html": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-gop-y-vao-du-thao-luat-cong-nghiep-cong-nghe-so-va-luat-hoa-chat-sua-doi.html",
+      "last_checked": "2026-12-02T13:11:09+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /du-thao-luat-xin-y-kien/lay-y-kien-gop-y-vao-du-thao-luat-cong-nghiep-cong-nghe-so-va-luat-hoa-chat-sua-",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-gop-y-vao-du-thao-luat-cong-nghiep-cong-nghe-so-va-luat-hoa-chat-sua-doi.html",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Lấy ý kiến góp ý vào dự thảo Luật Công nghiệp công nghệ số và Luật Hóa chất (sửa đổi)"
+      "status": "fetch_error",
+      "title": "Lấy ý kiến góp ý vào dự thảo Luật Công nghiệp công nghệ số và Luật Hóa chất (sửa đổi)",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-nha-giao.html": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-nha-giao.html",
+      "last_checked": "2026-12-02T13:11:11+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-nha-giao.html (Caused by SSLError(SSL",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-nha-giao.html",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Lấy ý kiến Nhân dân góp ý vào dự thảo Luật Nhà giáo"
+      "status": "fetch_error",
+      "title": "Lấy ý kiến Nhân dân góp ý vào dự thảo Luật Nhà giáo",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-quang-cao.html": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-quang-cao.html",
+      "last_checked": "2026-12-02T13:11:13+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-quang-cao.html",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Lấy ý kiến Nhân dân góp ý vào dự thảo Luật sửa đổi, bổ sung một số điều của Luật Quảng cáo"
+      "status": "fetch_error",
+      "title": "Lấy ý kiến Nhân dân góp ý vào dự thảo Luật sửa đổi, bổ sung một số điều của Luật Quảng cáo",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-tieu-chuan-va-quy-chuan-ky-thuat.html": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-tieu-chuan-va-quy-chuan-ky-thuat.html",
+      "last_checked": "2026-12-02T13:11:13+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-tieu-chuan-va-quy-chuan-ky-thuat.html",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Lấy ý kiến Nhân dân góp ý vào dự thảo Luật sửa đổi, bổ sung một số điều của Luật tiêu chuẩn và Quy chuẩn kỹ thuật."
+      "status": "fetch_error",
+      "title": "Lấy ý kiến Nhân dân góp ý vào dự thảo Luật sửa đổi, bổ sung một số điều của Luật tiêu chuẩn và Quy chuẩn kỹ thuật.",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-viec-lam-sua-doi.html": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "first_seen": "2026-12-01T08:06:28+00:00",
       "identity": "draft-url:https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-viec-lam-sua-doi.html",
+      "last_checked": "2026-12-02T13:11:14+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-viec-lam-sua-doi.html (Caused by SSLE",
       "last_seen": "2026-12-01T08:06:28+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/du-thao-luat-xin-y-kien/lay-y-kien-nhan-dan-gop-y-vao-du-thao-luat-viec-lam-sua-doi.html",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "Lấy ý kiến Nhân dân góp ý vào dự thảo Luật Việc làm (sửa đổi)"
+      "status": "fetch_error",
+      "title": "Lấy ý kiến Nhân dân góp ý vào dự thảo Luật Việc làm (sửa đổi)",
+      "verification_status": "fetch_error"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/du-thao-nghi-quyet-xin-y-kien/moi-tham-gia-y-kien-dong-gop-vao-du-thao-nghi-quyet-ban-hanh-quy-che-bao-ve-bi-mat-nha-nuoc-cua-hoi-dong-nhan-dan-tinh-hung-yen-khoa-xviii-nhiem-ky-2026-2031.html": {
       "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
@@ -3933,6 +4222,24 @@
       "title": "Thông báo về việc thu hồi đất của Công ty TNHH Sơn Hồng Xương do chấm dứt việc sử dụng đất theo pháp luật đối với đất được nhà nước cho thuê có thời hạn nhưng không được gia hạn sử dụng đất",
       "verification_status": "not_found"
     },
+    "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-ban-hanh-quy-che-quan-ly-van-hanh-va-khai-thac-trung-tam-du-lieu-thanh-pho-dong-nai-65093.html": {
+      "agency": "UBND tỉnh Đồng Nai - Chỉ đạo điều hành",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-ban-hanh-quy-che-quan-ly-van-hanh-va-khai-thac-trung-tam-du-lieu-thanh-pho-dong-nai-65093.html",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-ban-hanh-quy-che-quan-ly-van-hanh-va-khai-thac-trung-tam-du-lieu-thanh-pho-dong-nai-65093.html",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Địa phương",
+      "status": "pending",
+      "title": "Quyết định ban hành quy chế quản lý, vận hành và khai thác Trung tâm dữ liệu thành phố Đồng Nai"
+    },
     "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-ban-hanh-quy-dinh-tieu-chi-dieu-kien-lua-chon-to-chuc-don-vi-cung-cap-dich-vu-chi-tra-chinh-sach-tro-giup-xa-hoi-tro-cap-huu-tri-xa-hoi-tren-dia-ban-thanh-pho-dong-nai-65026.html": {
       "agency": "UBND tỉnh Đồng Nai - Chỉ đạo điều hành",
       "attempts": 1,
@@ -3950,6 +4257,24 @@
       "status": "not_found",
       "title": "Quyết định ban hành Quy định tiêu chí, điều kiện lựa chọn tổ chức, đơn vị cung cấp dịch vụ chi trả chính sách trợ giúp xã hội, trợ cấp hưu trí xã hội trên địa bàn thành phố Đồng Nai",
       "verification_status": "not_found"
+    },
+    "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-cong-bo-co-quan-quan-ly-chuyen-nganh-thuoc-ubnd-thanh-pho-dong-nai-quan-ly-duoc-nhan-chuyen-giao-tai-san-de-bao-quan-doi-voi-dong-vat-thuc-vat-thuy-san-la-tang-vat-phuong-tien-vi-pham-hanh-chinh-bi-tich-thu-vat-chung-vu-an-tai-san-65095.html": {
+      "agency": "UBND tỉnh Đồng Nai - Chỉ đạo điều hành",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "url:https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-cong-bo-co-quan-quan-ly-chuyen-nganh-thuoc-ubnd-thanh-pho-dong-nai-quan-ly-duoc-nhan-chuyen-giao-tai-san-de-bao-quan-doi-voi-dong-vat-thuc-vat-thuy-san-la-tang-vat-phuong-tien-vi-pham-hanh-chinh-bi-tich-thu-vat-chung-vu-an-tai-san-65095.html",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-cong-bo-co-quan-quan-ly-chuyen-nganh-thuoc-ubnd-thanh-pho-dong-nai-quan-ly-duoc-nhan-chuyen-giao-tai-san-de-bao-quan-doi-voi-dong-vat-thuc-vat-thuy-san-la-tang-vat-phuong-tien-vi-pham-hanh-chinh-bi-tich-thu-vat-chung-vu-an-tai-san-65095.html",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Địa phương",
+      "status": "pending",
+      "title": "Quyết định công bố cơ quan quản lý chuyên ngành thuộc UBND thành phố Đồng Nai quản lý được nhận chuyển giao tài sản để bảo quản đối với động vật, thực vật, thủy sản là tang vật, phương tiện vi phạm hành chính bị tịch thu; vật chứng vụ án, tài sản..."
     },
     "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-ve-hinh-thuc-cho-thi-hanh-an-dan-su-thanh-pho-dong-nai-su-dung-dat-65069.html": {
       "agency": "UBND tỉnh Đồng Nai - Chỉ đạo điều hành",
@@ -5376,16 +5701,20 @@
     },
     "https://luatvietnam.vn/cong-nghiep/thong-tu-78-2026-tt-bct-quy-chuan-ky-thuat-an-toan-vat-lieu-no-458654-d1.html": {
       "agency": "Bộ Công Thương",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "doc_number": "78/2026/TT-BCT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T10:35:52+00:00",
+      "last_checked": "2026-12-02T13:10:54+00:00",
+      "last_error": "",
       "last_seen": "2026-12-02T10:35:52+00:00",
       "link": "https://luatvietnam.vn/cong-nghiep/thong-tu-78-2026-tt-bct-quy-chuan-ky-thuat-an-toan-vat-lieu-no-458654-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "not_found",
       "title": "Thông tư 78/2026/TT-BCT của Bộ Công Thương ban hành Quy chuẩn kỹ thuật quốc gia về an toàn sản phẩm vật liệu nổ công nghiệp - thuốc nổ hỗn hợp của các loại thuốc nổ mạnh đơn chất",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "not_found"
     },
     "https://luatvietnam.vn/dan-su/luat-bao-ve-du-lieu-ca-nhan-2025-so-91-2025-qh15-405135-d1.html": {
       "agency": "Quốc hội",
@@ -5792,16 +6121,22 @@
     },
     "https://luatvietnam.vn/lao-dong/thong-tu-69-2026-tt-bnnmt-quy-dinh-ve-thuyen-vien-tau-ca-va-tau-phuc-vu-thuy-san-458623-d1.html": {
       "agency": "Bộ Nông nghiệp và Môi trường",
-      "attempts": 0,
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "ban hành ngày 28/11/2026",
       "doc_number": "69/2026/TT-BNNMT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T10:35:52+00:00",
+      "last_checked": "2026-12-02T13:10:54+00:00",
+      "last_error": "",
       "last_seen": "2026-12-02T10:35:52+00:00",
       "link": "https://luatvietnam.vn/lao-dong/thong-tu-69-2026-tt-bnnmt-quy-dinh-ve-thuyen-vien-tau-ca-va-tau-phuc-vu-thuy-san-458623-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "already_seen",
       "title": "Thông tư 69/2026/TT-BNNMT của Bộ Nông nghiệp và Môi trường quy định về thuyền viên tàu cá, tàu phục vụ nuôi trồng thủy sản, tàu công vụ thủy sản",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "already_seen",
+      "verified_date": "2026-11-28"
     },
     "https://luatvietnam.vn/linh-vuc-khac/5-diem-moi-tai-nghi-dinh-347-2026-nd-cp-ve-phong-chay-chua-chay-danh-cho-doanh-nghiep-883-112498-article.html": {
       "agency": "Chính phủ",
@@ -5859,13 +6194,13 @@
     },
     "https://luatvietnam.vn/nong-nghiep/thong-tu-68-2026-tt-bnnmt-bai-bo-quy-dinh-ve-chung-nhan-san-pham-nong-nghiep-458532-d1.html": {
       "agency": "Bộ Nông nghiệp và Môi trường",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "68/2026/TT-BNNMT",
       "first_seen": "2026-12-01T05:20:08+00:00",
       "identity": "number:68/2026/TT-BNNMT|issuer:TT-BNNMT|locality:|authority:",
-      "last_checked": "2026-12-02T01:38:53+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
       "last_error": "",
       "last_seen": "2026-12-01T05:20:08+00:00",
       "link": "https://luatvietnam.vn/nong-nghiep/thong-tu-68-2026-tt-bnnmt-bai-bo-quy-dinh-ve-chung-nhan-san-pham-nong-nghiep-458532-d1.html",
@@ -5877,13 +6212,13 @@
     },
     "https://luatvietnam.vn/nong-nghiep/thong-tu-70-2026-tt-bnnmt-quy-dinh-quan-ly-co-so-du-lieu-thuy-san-hieu-qua-458533-d1.html": {
       "agency": "Bộ Nông nghiệp và Môi trường",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "70/2026/TT-BNNMT",
       "first_seen": "2026-12-01T05:20:08+00:00",
       "identity": "number:70/2026/TT-BNNMT|issuer:TT-BNNMT|locality:|authority:",
-      "last_checked": "2026-12-02T01:38:53+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
       "last_error": "",
       "last_seen": "2026-12-01T05:20:08+00:00",
       "link": "https://luatvietnam.vn/nong-nghiep/thong-tu-70-2026-tt-bnnmt-quy-dinh-quan-ly-co-so-du-lieu-thuy-san-hieu-qua-458533-d1.html",
@@ -6025,26 +6360,30 @@
     },
     "https://luatvietnam.vn/tai-nguyen/thong-tu-63-2026-tt-bnnmt-quy-dinh-thi-hanh-luat-lam-nghiep-458706-d1.html": {
       "agency": "Bộ Nông nghiệp và Môi trường",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "doc_number": "63/2026/TT-BNNMT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T10:35:52+00:00",
+      "last_checked": "2026-12-02T13:10:54+00:00",
+      "last_error": "",
       "last_seen": "2026-12-02T10:35:52+00:00",
       "link": "https://luatvietnam.vn/tai-nguyen/thong-tu-63-2026-tt-bnnmt-quy-dinh-thi-hanh-luat-lam-nghiep-458706-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "not_found",
       "title": "Thông tư 63/2026/TT-BNNMT của Bộ Nông nghiệp và Môi trường quy định chi tiết một số điều và biện pháp tổ chức thi hành Luật Lâm nghiệp",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "not_found"
     },
     "https://luatvietnam.vn/tai-nguyen/thong-tu-71-2026-tt-bnnmt-quy-dinh-chi-tiet-ke-hoach-tac-dong-vao-thoi-tiet-458534-d1.html": {
       "agency": "Bộ Nông nghiệp và Môi trường",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "71/2026/TT-BNNMT",
       "first_seen": "2026-12-01T05:20:08+00:00",
       "identity": "number:71/2026/TT-BNNMT|issuer:TT-BNNMT|locality:|authority:",
-      "last_checked": "2026-12-02T02:25:42+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
       "last_error": "",
       "last_seen": "2026-12-01T05:20:08+00:00",
       "link": "https://luatvietnam.vn/tai-nguyen/thong-tu-71-2026-tt-bnnmt-quy-dinh-chi-tiet-ke-hoach-tac-dong-vao-thoi-tiet-458534-d1.html",
@@ -6485,6 +6824,24 @@
       "status": "manual_review",
       "title": "Từ 15/01/2027, Petrovietnam được sử dụng tối đa 30% nhu cầu chi ngoại tệ từ nguồn phải nộp ngân sách",
       "verification_status": "manual_review"
+    },
+    "https://luatvietnam.vn/tu-phap/du-thao-luat-luat-su-sua-doi-cap-nhat-va-thay-doi-quan-trong-can-biet-457408-d10.html": {
+      "agency": "LuatVietnam - Văn bản mới - Dự thảo",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Dự thảo",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "draft-url:https://luatvietnam.vn/tu-phap/du-thao-luat-luat-su-sua-doi-cap-nhat-va-thay-doi-quan-trong-can-biet-457408-d10.html",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://luatvietnam.vn/tu-phap/du-thao-luat-luat-su-sua-doi-cap-nhat-va-thay-doi-quan-trong-can-biet-457408-d10.html",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Dự thảo Luật Luật sư (sửa đổi)"
     },
     "https://luatvietnam.vn/van-hoa/quyet-dinh-150-2026-qd-ubnd-an-giang-bai-bo-quyet-dinh-quy-pham-phap-luat-van-hoa-458430-d2.html": {
       "agency": "LuatVietnam - Văn bản mới - Tra cứu văn bản",
@@ -7292,16 +7649,27 @@
     },
     "https://mae.gov.vn/noidung/Lists/VBQPPL/Attachments/947/2. Thong tu 67-2026-TT-BNNMT.pdf": {
       "agency": "Bộ Nông nghiệp và Môi trường",
-      "attempts": 0,
+      "attachment_kind": "pdf",
+      "attachment_url": "https://mae.gov.vn/noidung/Lists/VBQPPL/Attachments/947/2. Thong tu 67-2026-TT-BNNMT.pdf",
+      "attempts": 1,
+      "date_basis": "issue_date_attachment",
+      "date_evidence": "Trang đầu tệp công khai: số hiệu trùng khớp",
+      "date_source": "document_first_page",
       "doc_number": "67/2026/TT-BNNMT",
       "doc_type": "Thông tư",
+      "exported_at": "2026-12-02T13:11:39+00:00",
+      "exported_to_sheets": true,
       "first_seen": "2026-12-02T10:35:52+00:00",
+      "last_checked": "2026-12-02T13:11:39+00:00",
+      "last_error": "",
       "last_seen": "2026-12-02T10:35:52+00:00",
       "link": "https://mae.gov.vn/noidung/Lists/VBQPPL/Attachments/947/2. Thong tu 67-2026-TT-BNNMT.pdf",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
-      "title": "2. Thong tu 67-2026-TT-BNNMT.pdf",
-      "verification_priority": 40
+      "status": "verified_included",
+      "title": "Quy định một số định mức kinh tế - kỹ thuật trong lĩnh vực lâm nghiệp",
+      "verification_priority": 40,
+      "verification_status": "verified_included",
+      "verified_date": "2026-11-28"
     },
     "https://mae.gov.vn/phat-dong-cac-hoat-dong-huong-ung-ngay-phap-luat-nuoc-cong-hoa-xa-hoi-chu-nghia-viet-nam-23360.htm": {
       "agency": "Bộ Nông nghiệp và Môi trường",
@@ -11369,16 +11737,20 @@
     },
     "https://thuvienphapluat.vn/phap-luat/ho-tro-phap-luat/thong-tu-612026tt-byt-huong-dan-ve-dinh-muc-so-luong-nguoi-lam-viec-tai-tram-y-te-xa-phuong-dac-khu-305173.html": {
       "agency": "Bộ Y tế",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "Bài tin chưa có bản gốc khớp số hiệu.",
       "doc_number": "61/2026/TT-BYT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T10:35:52+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
+      "last_error": "",
       "last_seen": "2026-12-02T10:35:52+00:00",
       "link": "https://thuvienphapluat.vn/phap-luat/ho-tro-phap-luat/thong-tu-612026tt-byt-huong-dan-ve-dinh-muc-so-luong-nguoi-lam-viec-tai-tram-y-te-xa-phuong-dac-khu-305173.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "not_found",
       "title": "Thông tư 61/2026/TT-BYT hướng dẫn về định mức số lượng người làm việc tại Trạm Y tế xã, phường, đặc khu",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "not_found"
     },
     "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-28-2026-TT-BNV-huong-dan-xac-dinh-lap-danh-sach-doi-tuong-tham-gia-bao-hiem-y-te-730439.aspx": {
       "agency": "Bộ Nội vụ",
@@ -11397,16 +11769,20 @@
     },
     "https://thuvienphapluat.vn/van-ban/Bat-dong-san/Nghi-dinh-50-2026-ND-CP-huong-dan-Nghi-quyet-254-2025-QH15-683793.aspx": {
       "agency": "Chính phủ",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "doc_number": "50/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T12:47:35+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
+      "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bat-dong-san/Nghi-dinh-50-2026-ND-CP-huong-dan-Nghi-quyet-254-2025-QH15-683793.aspx",
       "last_seen": "2026-12-02T12:47:35+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bat-dong-san/Nghi-dinh-50-2026-ND-CP-huong-dan-Nghi-quyet-254-2025-QH15-683793.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Thủ tục tính hoặc tính lại tiền sử dụng đất theo quy định tại Nghị định số 50/2026/NĐ-CP - xaydungchinhsach.chinhphu.vn",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "fetch_error"
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-12-2026-TT-BTP-huong-dan-Luat-Thi-dua-khen-thuong-doi-voi-nganh-Tu-phap-728481.aspx": {
       "agency": "Bộ Tư pháp",
@@ -11512,6 +11888,26 @@
       "source_group": "Văn Bản TW",
       "status": "pending",
       "title": "Thông tư 29/2026/TT-BNV danh mục vị trí công tác tại các cơ ..."
+    },
+    "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Quyet-dinh-1403-QD-BNV-2026-Quy-trinh-tao-lap-Co-so-du-lieu-ve-chinh-quyen-dia-phuong-va-dia-gioi-hanh-chinh-734316.aspx": {
+      "agency": "Bộ Nội vụ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "date_source": "DDGS search result; not an issuance date",
+      "doc_number": "1403/QĐ-BNV",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-02T13:11:14+00:00",
+      "identity": "number:1403/QĐ-BNV|issuer:QĐ-BNV|locality:|authority:",
+      "last_seen": "2026-12-02T13:11:14+00:00",
+      "link": "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Quyet-dinh-1403-QD-BNV-2026-Quy-trinh-tao-lap-Co-so-du-lieu-ve-chinh-quyen-dia-phuong-va-dia-gioi-hanh-chinh-734316.aspx",
+      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "sequence_hint": {
+        "kind": "unclassified",
+        "priority": 0
+      },
+      "source_group": "Văn Bản TW",
+      "status": "pending",
+      "title": "Quyết định 1403/QĐ-BNV 2026 Quy trình tạo lập Cơ sở dữ liệu ..."
     },
     "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-23-2026-TT-BNV-xay-dung-quan-ly-hoc-lieu-so-trong-boi-duong-can-bo-cong-chuc-vien-chuc-727251.aspx": {
       "agency": "Bộ Nội vụ",
@@ -11676,29 +12072,37 @@
     },
     "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-18-2026-TT-BYT-huong-dan-Luat-Duoc-va-Nghi-dinh-163-2025-ND-CP-707903.aspx": {
       "agency": "Bộ Y tế",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "doc_number": "18/2026/TT-BYT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T12:47:35+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
+      "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-18-2026-TT-BYT-huong-dan-Luat-Duoc-va-Nghi-dinh-163-2025-ND-CP-707903.aspx",
       "last_seen": "2026-12-02T12:47:35+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-18-2026-TT-BYT-huong-dan-Luat-Duoc-va-Nghi-dinh-163-2025-ND-CP-707903.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Thông tư số 18/2026/TT-BYT quy định chi tiết một số điều của Luật Dược và Nghị định số 163/2025/NĐ-CP về thuốc và nguyên liệu làm thuốc phải kiểm soát đặc biệt - Cổng Thông tin điện tử Chính phủ",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "fetch_error"
     },
     "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-154-2026-TT-BCA-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-dien-tu-717340.aspx": {
       "agency": "Bộ Công an",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "doc_number": "154/2026/TT-BCA",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T12:47:35+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
+      "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-154-2026-TT-BCA-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-dien-tu-717340.aspx",
       "last_seen": "2026-12-02T12:47:35+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-154-2026-TT-BCA-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-dien-tu-717340.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Phòng Cảnh sát QLHC về TTXH: Những điểm mới của Thông tư số 154/2026/TT-BCA về quản lý hóa chất trên Nền tảng định danh điện tử - Công an Thành phố Hải Phòng",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "fetch_error"
     },
     "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Nghi-dinh-427-2026-ND-CP-sua-doi-Nghi-dinh-19-2023-ND-CP-huong-dan-Luat-Phong-chong-rua-tien-736153.aspx": {
       "agency": "Chính phủ",
@@ -11821,33 +12225,37 @@
     },
     "https://thuvienphapluat.vn/van-ban/doanh-nghiep/nghi-dinh-65-2026-nd-cp-huong-dan-luat-phuc-hoi-pha-san-ve-quan-tai-vien-695465.aspx": {
       "agency": "Chính phủ",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "doc_number": "65/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T12:47:35+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
+      "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/doanh-nghiep/nghi-dinh-65-2026-nd-cp-huong-dan-luat-phuc-hoi-pha-san-ve-quan-tai-vien-695465.aspx",
       "last_seen": "2026-12-02T12:47:35+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/doanh-nghiep/nghi-dinh-65-2026-nd-cp-huong-dan-luat-phuc-hoi-pha-san-ve-quan-tai-vien-695465.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Những điểm mới nổi bật của nghị định số 65/2026/NĐ-CP về quản tài viên và hành nghề quản lý, thanh lý tài sản - Cổng thông tin điện tử Lâm Đồng",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "fetch_error"
     },
     "https://thuvienphapluat.vn/van-ban/thuong-mai/Thong-tu-67-2026-TT-BCT-sua-doi-Thong-tu-19-2026-TT-BCT-tam-ung-cho-Quy-binh-on-gia-xang-dau-730014.aspx": {
       "agency": "Bộ Công Thương",
-      "attempts": 2,
+      "attempts": 3,
       "date_evidence": "",
       "doc_number": "67/2026/TT-BCT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T10:01:26+00:00",
-      "last_checked": "2026-12-02T10:35:49+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/thuong-mai/Thong-tu-67-2026-TT-BCT-sua-doi-Thong-tu-19-2026-TT-BCT-tam-ung-cho-Quy-binh-on-gia-xang-dau-730014.aspx",
       "last_seen": "2026-12-02T10:01:26+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/thuong-mai/Thong-tu-67-2026-TT-BCT-sua-doi-Thong-tu-19-2026-TT-BCT-tam-ung-cho-Quy-binh-on-gia-xang-dau-730014.aspx",
       "reason": "Đã phát hiện 67/2026/TT-BCT; đang truy tìm PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "fetch_error",
+      "status": "manual_review",
       "title": "Thông tư 67/2026/TT-BCT sửa đổi Thông tư 19/2026/TT-BCT tạm ...",
       "verification_priority": 40,
-      "verification_status": "fetch_error"
+      "verification_status": "manual_review"
     },
     "https://tulieuvankien.dangcongsan.vn/chu-chuong-chinh-sach-moi/bo-chinh-tri-dong-y-chu-truong-thanh-lap-khu-kinh-te-dac-biet-van-phong.html": {
       "agency": "Tư liệu Văn kiện Đảng - Trang chủ",
@@ -12285,16 +12693,22 @@
     },
     "https://vanban.chinhphu.vn/?pageid=27160&docid=220456": {
       "agency": "Chính phủ",
-      "attempts": 0,
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Ngày ban hành 30-11-2026",
       "doc_number": "431/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T10:35:52+00:00",
+      "last_checked": "2026-12-02T13:10:56+00:00",
+      "last_error": "",
       "last_seen": "2026-12-02T10:35:52+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220456",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "verified_included",
       "title": "Sửa đổi, bổ sung một số điều của Nghị định số 49/2024/NĐ-CР ngày 10 tháng 5 năm 2024 của Chính phủ quy định về hoạt động thông tin cơ sở",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "verified_included",
+      "verified_date": "2026-11-30"
     },
     "https://vanban.chinhphu.vn/bao-cao-cua-chinh-phu?classid=2643&mode=1": {
       "agency": "Hệ thống văn bản Chính phủ - vanban.chinhphu.vn - Hệ thống văn bản",
@@ -14284,6 +14698,6 @@
       "verified_date": "2026-12-02"
     }
   },
-  "updated_at": "2026-12-02T12:47:35+00:00",
+  "updated_at": "2026-12-02T13:11:39+00:00",
   "version": 1
 }
