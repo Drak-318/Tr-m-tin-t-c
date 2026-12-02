@@ -188,12 +188,18 @@ def main():
             and not is_local_central_rollout(title,row.get("doc_type",""),row.get("doc_number",""))
             and not is_draft_title(title))
 
+    from scanner.sequence_signals import WINDOW, sequence_key, build_sequence_index, review_hint, review_order
     known_sequences={}
-    current_year=str(datetime.now(timezone.utc).year)
+    from zoneinfo import ZoneInfo
+    current_year=str(datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).year)
+    sequence_index=build_sequence_index(state.get("documents",{}).values(),current_year)
+    sequence_watchlist=[]
+    sequence_review_stats={}
     for stored_document in (state.get("documents") or {}).values():
         if not original_memory_record(stored_document): continue
         if is_legal_news_article(stored_document.get("source_url") or stored_document.get("link","")) and not has_verified_original_attachment(stored_document): continue
-        raw_number=str(stored_document.get("doc_number") or "").strip().upper()
+        raw_number=normalize_document_number(stored_document.get("doc_number"))
+        raw_number=re.sub(r"/TT-BGDDT$", "/TT-BGDĐT", raw_number)
         match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)$",raw_number)
         if match and match.group(2)==current_year:
             known_sequences.setdefault(match.group(3),set()).add(int(match.group(1)))
@@ -204,7 +210,8 @@ def main():
     # Include references observed by the operator, but never treat them as confirmed documents.
     watchlist_path=Path("priority_document_watchlist.json")
     if watchlist_path.exists():
-        for raw in json.loads(watchlist_path.read_text(encoding="utf-8")).get("references",[]):
+        sequence_watchlist=json.loads(watchlist_path.read_text(encoding="utf-8")).get("references",[])
+        for raw in sequence_watchlist:
             match=re.fullmatch(r"(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)",str(raw).upper())
             if match and match.group(2)==current_year and int(match.group(1)) not in known_sequences.get(match.group(3),set()):
                 gap_candidates.append((match.group(3),int(match.group(1)),"observed",0))
@@ -213,12 +220,12 @@ def main():
             continue
         max_number=max(numbers)
         # Interior gaps in the recent window.
-        for gap_number in range(max(1,max_number-10),max_number):
+        for gap_number in range(max(1,max_number-(WINDOW if suffix=="NĐ-CP" or suffix.startswith("TT-") else 10)),max_number):
             if gap_number not in numbers:
                 gap_candidates.append((suffix,gap_number,"interior",max_number-gap_number))
         # Probe a wider current-year frontier each run. The former
         # one-number-per-series policy delayed later new instruments by a day.
-        for offset in range(1,13):
+        for offset in range(1,(WINDOW if suffix=="NĐ-CP" or suffix.startswith("TT-") else 12)+1):
             frontier_number=max_number+offset
             if frontier_number not in numbers:
                 gap_candidates.append((suffix,frontier_number,"frontier",offset))
@@ -729,6 +736,8 @@ def main():
                 # Keep undated documents for review, but deduplicate by identity
                 # across all sources in this run and across prior review-queue URLs.
                 totals["unknown_date"]+=1
+                hint=review_hint({"title":title,"agency":agency,"doc_type":doc_type,"doc_number":number},sequence_index,current_year)
+                sequence_review_stats[hint["kind"]]=sequence_review_stats.get(hint["kind"],0)+1
                 record_document_trace({**trace_doc,"category":category},"date_verification",
                                       "pending_date_verification","Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
                 identity=document_identity(number,title,agency,source_link)
@@ -740,7 +749,8 @@ def main():
                                     "identity":identity,"doc_type":doc_type,"published_date":"",
                                     "source_published_date":item.get("source_published_date",""),
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
-                                        "reason":"Chưa có ngày xác minh; giữ lại để hậu kiểm.","source_group":group})
+                                        "reason":"Chưa có ngày xác minh; giữ lại để hậu kiểm."+(" Ưu tiên số hiệu gần hoặc vượt mốc đã xác minh." if hint["priority"] else ""),
+                                        "sequence_hint":hint,"source_group":group})
                     review_identity_seen.add(identity)
                 # Do not export an undated item to the main results sheet.
                 # It remains visible only in the dedicated date-verification queue.
@@ -792,7 +802,8 @@ def main():
 
     # Recheck a small, bounded batch of previously undated documents on their detail pages.
     # This is deliberately limited per run so source collection remains the priority.
-    review_candidates=pending_review_documents(limit=5 if profile == "priority" else 40,max_attempts=3,retry_manual_after_days=7) if supplemental_allowed("date_review") else []
+    review_limit=5 if profile == "priority" else 40
+    review_candidates=review_order(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7),sequence_index,current_year,review_limit,sequence_watchlist) if supplemental_allowed("date_review") else []
     review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
     from scanner.review_evidence import verify_review_evidence
@@ -1052,6 +1063,7 @@ def main():
              "fallback_sources":source_audit["counts"]["fallback_used"],"feed_supplements":totals["feed_supplements"],
              "relationship_candidates":len(relation_rows),"relationship_matched_in_scan_index":relation_matched,
              "relationship_ambiguous":relation_ambiguous,
+             "sequence_review_signals":sequence_review_stats,"sequence_window":WINDOW,
              "gap_audit_candidates":gap_audit_stats["candidates"],"gap_audit_queried":gap_audit_stats["queried"],
              "gap_audit_found":gap_audit_stats["found"],"gap_audit_no_result":gap_audit_stats["no_result"],
              "gap_audit_errors":gap_audit_stats["errors"],"gap_audit_references":gap_audit_stats["references"],
