@@ -6043,20 +6043,20 @@
     },
     "https://luatvietnam.vn/giao-duc/thong-tu-98-2026-tt-bgddt-sua-doi-thong-tu-04-2025-tt-bgddt-458748-d1.html": {
       "agency": "Bộ Giáo dục và Đào tạo",
-      "attempts": 2,
+      "attempts": 3,
       "date_evidence": "",
       "doc_number": "98/2026/TT-BGDĐT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T14:10:39+00:00",
-      "last_checked": "2026-12-02T14:37:19+00:00",
+      "last_checked": "2026-12-02T14:56:34+00:00",
       "last_error": "",
       "last_seen": "2026-12-02T14:10:39+00:00",
       "link": "https://luatvietnam.vn/giao-duc/thong-tu-98-2026-tt-bgddt-sua-doi-thong-tu-04-2025-tt-bgddt-458748-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "not_found",
+      "status": "manual_review",
       "title": "Thông tư 98/2026/TT-BGDĐT sửa đổi quy định kiểm tra chất lượng chương trình đào tạo đại học ra sao? - Thư Viện Pháp Luật",
       "verification_priority": 40,
-      "verification_status": "not_found"
+      "verification_status": "manual_review"
     },
     "https://luatvietnam.vn/giao-thong/quyet-dinh-110-2026-qd-ubnd-tp-ho-chi-minh-quan-ly-hoat-dong-van-tai-hanh-khach-theo-nhu-cau-458493-d2.html": {
       "agency": "LuatVietnam - Văn bản mới - Tra cứu văn bản",
@@ -12094,13 +12094,16 @@
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-12-2026-TT-BTP-huong-dan-Luat-Thi-dua-khen-thuong-doi-voi-nganh-Tu-phap-728481.aspx": {
       "agency": "Bộ Tư pháp",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "date_source": "Google News publication date; fallback only after official detail-page verification",
       "doc_number": "12/2026/TT-BTP",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T01:19:42+00:00",
       "identity": "number:12/2026/TT-BTP|issuer:TT-BTP|locality:|authority:",
+      "last_checked": "2026-12-02T14:56:34+00:00",
+      "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-12-2026-TT-BTP-huong-dan-Luat-Thi-dua-khen-thuong-doi-voi-nganh-Tu-phap-728481.aspx",
       "last_seen": "2026-12-02T01:19:42+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-12-2026-TT-BTP-huong-dan-Luat-Thi-dua-khen-thuong-doi-voi-nganh-Tu-phap-728481.aspx",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
@@ -12109,19 +12112,20 @@
         "priority": 0
       },
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Thông tư 12/2026/TT-BTP hướng dẫn Luật Thi đua khen thưởng ..."
+      "status": "fetch_error",
+      "title": "Thông tư 12/2026/TT-BTP hướng dẫn Luật Thi đua khen thưởng ...",
+      "verification_status": "fetch_error"
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-13-2026-TT-BTP-thu-tuc-hanh-chinh-co-che-mot-cua-Bo-phan-Mot-cua-727920.aspx": {
       "agency": "Bộ Tư pháp",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "date_source": "Google News publication date; fallback only after official detail-page verification",
       "doc_number": "13/2026/TT-BTP",
       "first_seen": "2026-12-01T08:24:14+00:00",
       "identity": "number:13/2026/TT-BTP|issuer:TT-BTP|locality:|authority:",
-      "last_checked": "2026-12-02T14:37:28+00:00",
+      "last_checked": "2026-12-02T14:56:34+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-13-2026-TT-BTP-thu-tuc-hanh-chinh-co-che-mot-cua-Bo-phan-Mot-cua-727920.aspx",
       "last_seen": "2026-12-01T08:24:14+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-13-2026-TT-BTP-thu-tuc-hanh-chinh-co-che-mot-cua-Bo-phan-Mot-cua-727920.aspx",
@@ -12561,12 +12565,12 @@
     },
     "https://thuvienphapluat.vn/van-ban/Xuat-nhap-khau/Thong-tu-56-2026-TT-BKHCN-nhap-khau-may-moc-thiet-bi-day-chuyen-cong-nghe-da-qua-su-dung-724099.aspx": {
       "agency": "Bộ Khoa học và Công nghệ",
-      "attempts": 1,
+      "attempts": 2,
       "date_evidence": "",
       "doc_number": "56/2026/TT-BKHCN",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-02T14:19:30+00:00",
-      "last_checked": "2026-12-02T14:37:17+00:00",
+      "last_checked": "2026-12-02T14:56:33+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Xuat-nhap-khau/Thong-tu-56-2026-TT-BKHCN-nhap-khau-may-moc-thiet-bi-day-chuyen-cong-nghe-da-qua-su-dung-724099.aspx",
       "last_seen": "2026-12-02T14:19:30+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Xuat-nhap-khau/Thong-tu-56-2026-TT-BKHCN-nhap-khau-may-moc-thiet-bi-day-chuyen-cong-nghe-da-qua-su-dung-724099.aspx",
@@ -13812,17 +13816,21 @@
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644284": {
       "agency": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Cổng cơ quan",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "2854/VPUBND-KT",
       "first_seen": "2026-12-01T17:04:59+00:00",
       "identity": "number:2854/VPUBND-KT|issuer:VPUBND-KT|locality:đồng tháp - văn bản chỉ đạo điều hành - cổng cơ quan|authority:ubnd",
+      "last_checked": "2026-12-02T14:56:36+00:00",
+      "last_error": "",
       "last_seen": "2026-12-01T17:04:59+00:00",
       "link": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644284",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "pending",
-      "title": "V/v giải quyết hồ sơ của Công ty TNHH Sản xuất Thương mại Phương Thịnh Phát"
+      "status": "not_found",
+      "title": "V/v giải quyết hồ sơ của Công ty TNHH Sản xuất Thương mại Phương Thịnh Phát",
+      "verification_status": "not_found"
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=5644285": {
       "agency": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Cổng cơ quan",
@@ -15090,6 +15098,6 @@
       "verified_date": "2026-12-02"
     }
   },
-  "updated_at": "2026-12-02T14:37:57+00:00",
+  "updated_at": "2026-12-02T14:56:36+00:00",
   "version": 1
 }
