@@ -250,7 +250,7 @@ def main():
         # Check the newest frontier first. Older interior gaps remain in
         # the audit queue but must not starve newly issued documents.
         suffix_rank=0 if suffix=="NĐ-CP" else 1
-        kind_rank=-1 if gap_kind=="observed" else (0 if gap_kind=="frontier" else 1)
+        kind_rank=-1 if gap_kind=="observed" else (0 if gap_kind=="interior" else 1)
         eligible.append((suffix_rank,kind_rank,distance,suffix,gap_number,gap_kind))
     gap_candidates=select_gap_candidates(eligible,limit=18,per_series=6)
     gap_audit_stats["candidates"]=len(gap_candidates)
@@ -671,7 +671,8 @@ def main():
                          "category":classify_document(title,agency,doc_type,number,review_url),
                          "identity":identity,"published_date":verified_date,
                          "document_date":verified_date,"date_basis":row.get("date_basis","unknown"),
-                         "date_status":"Đã xác minh ngày" if verified_date else "Chưa xác minh ngày - giữ lại hậu kiểm"})
+                         "date_status":"Đã xác minh ngày" if verified_date else "Chưa xác minh ngày - giữ lại hậu kiểm",
+                         "attachment_url":row.get("attachment_url","") if has_verified_original_attachment(row) else "", "attachment_kind":row.get("attachment_kind","") if has_verified_original_attachment(row) else "", "date_source":row.get("date_source","") if has_verified_original_attachment(row) else ""})
         output_index.add(identity,review_url)
         backfilled_review_docs+=1
     if backfilled_review_docs:
@@ -778,7 +779,7 @@ def main():
                  "identity":identity,"published_date":pub or "",
                  "document_date":resolved_date.strftime("%Y-%m-%d") if resolved_date else "",
                  "date_basis":date_basis,"source_published_date":item.get("source_published_date",""),
-                 "attachment_status":item.get("attachment_status","")}
+                 "attachment_status":item.get("attachment_status",""),"attachment_url":item.get("attachment_url",""),"attachment_kind":item.get("attachment_kind",""),"date_source":item.get("date_source","")}
             new_docs.append(doc); accepted_for_memory.append({**doc,"identity":identity})
             record_document_trace(doc,"deduplication","ready_for_delivery",
                                   "Vượt qua xác minh ngày, phân loại và chống trùng.")
@@ -881,7 +882,7 @@ def main():
                              "fingerprint":make_fingerprint(number,title),"category":category,
                              "identity":identity,"published_date":date_value,
                              "document_date":date_value,"date_basis":basis,
-                             "date_evidence":result.get("evidence","")}
+                             "date_evidence":result.get("evidence",""),"attachment_url":row.get("attachment_url","") if has_verified_original_attachment(row) else "","attachment_kind":row.get("attachment_kind","") if has_verified_original_attachment(row) else "","date_source":row.get("date_source","") if has_verified_original_attachment(row) else ""}
                         new_docs.append(doc)
                         record_document_trace(doc,"deduplication","ready_for_delivery",
                                               "Trang chi tiết đã xác minh ngày; vượt qua phân loại và chống trùng.")
