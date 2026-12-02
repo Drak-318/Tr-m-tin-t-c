@@ -192,6 +192,11 @@ def schedule(queue,row,existing=False):
 def seed_existing(queue,documents,now=None):
     now=now or datetime.now(timezone.utc)
     count=0
+    documents=list(documents)
+    # Historical records may contain both a catalog link and the actual PDF.
+    # Recognize old apparent PDFs as audit candidates, never blindly overwrite
+    # them through completion of a second record for the same number.
+    verified_refs={pdf_reference(row) for row in documents if verified_pdf(row)}
     for row in documents:
         ref=pdf_reference(row)
         if ref and verified_pdf(row):
@@ -199,7 +204,7 @@ def seed_existing(queue,documents,now=None):
             if task is not None and not task.get("previous_link"):
                 task["status"]="delivered"
             continue
-        if not ref:
+        if not ref or ref in verified_refs:
             continue
         link=str(row.get("link") or "")
         if urlsplit(link).path.lower().endswith(".pdf"):
