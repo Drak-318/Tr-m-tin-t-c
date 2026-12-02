@@ -192,6 +192,7 @@ def main():
     current_year=str(datetime.now(timezone.utc).year)
     for stored_document in (state.get("documents") or {}).values():
         if not original_memory_record(stored_document): continue
+        if is_legal_news_article(stored_document.get("source_url") or stored_document.get("link","")) and not has_verified_original_attachment(stored_document): continue
         raw_number=str(stored_document.get("doc_number") or "").strip().upper()
         match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)$",raw_number)
         if match and match.group(2)==current_year:
@@ -221,7 +222,7 @@ def main():
             frontier_number=max_number+offset
             if frontier_number not in numbers:
                 gap_candidates.append((suffix,frontier_number,"frontier",offset))
-    reviewed_references={normalize_document_number(row.get("doc_number")) for row in load_review_queue().values() if original_memory_record(row) and row.get("verified_date")}
+    reviewed_references={normalize_document_number(row.get("doc_number")) for row in load_review_queue().values() if original_memory_record(row) and row.get("verified_date") and (not is_legal_news_article(row.get("link","")) or has_verified_original_attachment(row)) and row.get("status") not in {"excluded_by_filter","manual_review"}}
     eligible=[]
     queued_references=set()
     for suffix,gap_number,gap_kind,distance in gap_candidates:
@@ -639,6 +640,7 @@ def main():
             update_review_document(review_url,{"status":"excluded_old","verification_status":"excluded_old"})
             continue
         doc_type,_=extract_doc_info(title)
+        doc_type=row.get("doc_type") or doc_type or document_type_from_number(number)
         if is_draft_title(title):
             doc_type="Dự thảo"
         if not doc_type:
@@ -735,7 +737,7 @@ def main():
                                     "pdf_url":item.get("pdf_url",""),
                                     "attachment_url":item.get("attachment_url",""),
                                     "attachment_kind":item.get("attachment_kind",""),
-                                    "identity":identity,"published_date":"",
+                                    "identity":identity,"doc_type":doc_type,"published_date":"",
                                     "source_published_date":item.get("source_published_date",""),
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
                                         "reason":"Chưa có ngày xác minh; giữ lại để hậu kiểm.","source_group":group})
