@@ -712,8 +712,11 @@ def main():
             # Capture incomplete numbered originals before deduplication can hide them.
             ref=pdf_reference(pdf_candidate)
             if ref and not is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date) and (not verified_pdf(pdf_candidate) or ref in pdf_queue.get("items",{})):
-                schedule_pdf(pdf_queue,pdf_candidate)
-                record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; chưa hoàn tất bản PDF gốc.")
+                was_queued=ref in pdf_queue.get("items",{})
+                if schedule_pdf(pdf_queue,pdf_candidate):
+                    if not was_queued:
+                        review_docs.append({"title":title,"agency":pdf_candidate["agency"],"doc_number":ref,"doc_type":doc_type,"link":source_link,"reason":"Đã phát hiện "+ref+"; đang truy tìm PDF gốc, chưa đưa vào Văn Bản Mới.","verification_priority":40})
+                    record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; chưa hoàn tất bản PDF gốc.")
                 continue
             if is_legal_news_article(source_link) and not has_verified_original_attachment(item):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Bài tin pháp luật chưa có bằng chứng tệp văn bản gốc.")
