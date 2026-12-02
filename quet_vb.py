@@ -102,7 +102,7 @@ def main():
     pdf_queue=load_pdf_queue()
     seed_existing(pdf_queue,state.get("documents",{}).values())
     # A user-reported public article is a lead, not a verified instrument.
-    from scanner.pdf_completion import pdf_reference
+    from scanner.pdf_completion import pdf_reference, schedule_subject
     completed_pdf_refs={pdf_reference(row) for row in state.get("documents",{}).values() if verified_pdf(row)}
     reported_path=Path("priority_document_watchlist.json")
     if reported_path.exists():
@@ -147,7 +147,8 @@ def main():
         # Persist discovery as each source completes, including when attachment gate returns zero.
         for lead in result.get("document_leads",[]):
             if pdf_reference(lead) not in completed_pdf_refs:
-                schedule_pdf(pdf_queue,lead)
+                if not schedule_pdf(pdf_queue,lead):
+                    schedule_subject(pdf_queue,lead)
         if result.get("document_leads"):
             save_pdf_queue(pdf_queue)
         detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
@@ -951,7 +952,8 @@ def main():
     for _source,result in results_by_index.values():
         for lead in result.get("document_leads",[]):
             if pdf_reference(lead) not in completed_pdf_refs:
-                schedule_pdf(pdf_queue,lead)
+                if not schedule_pdf(pdf_queue,lead):
+                    schedule_subject(pdf_queue,lead)
     # Persist original-file tasks before any normal Sheets delivery.
     # Backfilled date-review records must also pass the PDF gate.
     eligible_docs=[]
