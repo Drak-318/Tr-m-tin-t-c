@@ -132,3 +132,15 @@ class PdfCompletionTests(unittest.TestCase):
             self.assertEqual(find_pdf(entry),{})
         self.assertEqual(entry["lookup_status"],"source_error")
         self.assertEqual(entry["last_error"],"SourceLookupError")
+
+    def test_pending_original_reviews_expose_fresh_leads_once_with_real_source(self):
+        from scanner.pdf_completion import pending_original_reviews
+        queue={"items":{}}
+        with patch("scanner.pdf_completion.now_iso",return_value=self.now.isoformat()):
+            schedule(queue,{"doc_number":"88/2026/TT-BYT","title":"Thông tư 88/2026/TT-BYT","link":"https://moh.gov.vn/doc/88"})
+            schedule(queue,{"doc_number":"89/2026/TT-BYT","title":"Thông tư 89/2026/TT-BYT"})
+            schedule(queue,{"doc_number":"90/2026/TT-BYT","title":"Thông tư 90/2026/TT-BYT","link":"https://moh.gov.vn/doc/90"},existing=True)
+        rows=pending_original_reviews(queue,{},now=self.now)
+        self.assertEqual([r["doc_number"] for r in rows],["88/2026/TT-BYT"])
+        self.assertNotIn("issue_date",rows[0])
+        self.assertEqual(pending_original_reviews(queue,{rows[0]["link"]:rows[0]},now=self.now),[])
