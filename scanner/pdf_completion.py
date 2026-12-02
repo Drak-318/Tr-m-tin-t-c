@@ -70,7 +70,7 @@ def schedule(queue,row,existing=False):
     if row.get("title") and not entry.get("title"):
         entry["title"]=str(row["title"])[:500]
     # Only first-page proof establishes readiness; a file suffix alone does not.
-    if verified_pdf(row) and public_url(row.get("attachment_url")):
+    if entry.get("status")!="ready" and verified_pdf(row) and public_url(row.get("attachment_url")):
         day=parse_date(row.get("issue_date") or row.get("document_date") or row.get("verified_date"))
         if day:
             entry["proof"]={"date":day.date().isoformat(),"attachment_url":public_url(row["attachment_url"]),
@@ -136,7 +136,7 @@ def completion_document(entry,now=None):
     if not 0<=(now.date()-day.date()).days<=60:
         return None
     kind=document_type_from_number(ref)
-    agency=issuer_from_document_number(ref) or ("Chính phủ" if kind=="Nghị định" else "")
+    agency=issuer_from_document_number(ref) or {"TT-BVHTTDL":"Bộ Văn hóa, Thể thao và Du lịch","TT-TANDTC":"Tòa án nhân dân tối cao"}.get(ref.split("/")[-1],"")
     if not agency:
         return None
     title=proof.get("title") or entry.get("title") or ref
