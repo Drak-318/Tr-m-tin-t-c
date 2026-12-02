@@ -34,3 +34,27 @@ def select_gap_candidates(eligible, limit=18, per_series=6):
                 next_round.append(suffix)
         series=next_round
     return selected
+
+def gap_retry_due(previous,kind,distance,now):
+    """A negative lookup is temporary; retry near-frontier or reported numbers sooner.
+
+    Do not shorten errors/access failures or successful-match cooldowns.
+    """
+    from datetime import datetime,timedelta,timezone
+    try:
+        retry=datetime.fromisoformat(str(previous.get("retry_after","")).replace("Z","+00:00"))
+        if retry.tzinfo is None: retry=retry.replace(tzinfo=timezone.utc)
+    except (ValueError,TypeError):
+        return True
+    if retry<=now:
+        return True
+    if previous.get("status")!="no_result":
+        return False
+    if kind!="observed" and not (kind=="frontier" and distance<=2):
+        return False
+    try:
+        checked=datetime.fromisoformat(str(previous.get("last_checked_at","")).replace("Z","+00:00"))
+        if checked.tzinfo is None: checked=checked.replace(tzinfo=timezone.utc)
+    except (ValueError,TypeError):
+        return False
+    return now-checked>=timedelta(minutes=15)
