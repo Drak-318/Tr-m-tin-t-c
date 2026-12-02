@@ -916,12 +916,6 @@ def main():
                         input_count=totals["unknown_date"]+detail_stats["checked"],
                         output_count=detail_stats["dated"], rejected_count=detail_stats["old"],
                         error_count=detail_stats["errors"], details=detail_stats)
-    stage_ledger.record("classification", input_count=totals["recognized"],
-                        output_count=len(new_docs), rejected_count=totals["old"],
-                        details={"recognized":totals["recognized"],"kept_after_filters":totals["kept"]})
-    stage_ledger.record("deduplication", input_count=totals["kept"]+detail_stats["new"],
-                        output_count=len(new_docs), rejected_count=totals["duplicate"],
-                        details={"duplicates":totals["duplicate"],"unique_output":len(new_docs)})
     # Secondary subject check covers all delivery paths, including date backfill.
     # The original identity gate still runs first. Compare against both durable
     # delivered records and pending exports, then index accepted records in order.
@@ -948,6 +942,12 @@ def main():
         subject_index.add(doc)
     new_docs=filtered_docs
     print("[SUBJECT-DEDUP] "+json.dumps({k:v for k,v in subject_stats.items() if k!="examples"},ensure_ascii=False))
+    stage_ledger.record("classification", input_count=totals["recognized"],
+                        output_count=len(new_docs), rejected_count=totals["old"],
+                        details={"recognized":totals["recognized"],"kept_after_filters":totals["kept"]})
+    stage_ledger.record("deduplication", input_count=totals["kept"]+detail_stats["new"],
+                        output_count=len(new_docs), rejected_count=totals["duplicate"],
+                        details={"duplicates":totals["duplicate"],"unique_output":len(new_docs)})
     new_docs.sort(key=lambda d:(d["priority"],d["title"].casefold()))
     print(f"[RESULT] Thu thập {totals['items']} | Nhận diện {totals['recognized']} | Quá 60 ngày {totals['old']} | Chưa rõ ngày {totals['unknown_date']} | Trùng {totals['duplicate']} | Gửi mới {len(new_docs)} | Nguồn danh mục lỗi {source_audit['counts']['failed']} | Nguồn danh mục dùng dự phòng {source_audit['counts']['fallback_used']}")
     # Queue export and review work before marking documents as seen. This prevents
