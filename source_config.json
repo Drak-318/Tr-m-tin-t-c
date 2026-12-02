@@ -8,6 +8,20 @@
     "follow_pagination": true
   },
   "sources": {
+    "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%20(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22)%20when%3A1d&hl=vi&gl=VN&ceid=VN:vi": {
+      "mode": "rss",
+      "max_items": 40,
+      "max_pages": 1,
+      "allowed_final_domains": [
+        "thuvienphapluat.vn"
+      ],
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 8,
+      "timeout_connect": 5,
+      "timeout_read": 8
+    },
     "https://www.laocai.gov.vn/Default.aspx?pageid=95221": {
       "mode": "html",
       "max_pages": 3,
