@@ -5,6 +5,24 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+    def test_unresolved_rss_keeps_number_lead_without_google_url(self):
+        from scanner.collectors import rss_discovery_leads, scan_source
+        from unittest.mock import patch, Mock
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        year=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).year
+        feed=f"""<rss><channel><item><title>Thông tư 61/{year}/TT-BYT hướng dẫn định mức tại Trạm Y tế</title><link>https://news.google.com/rss/articles/example</link><source url="https://thuvienphapluat.vn">Thư Viện Pháp Luật</source></item></channel></rss>"""
+        items=parse_feed(feed)
+        config={"mode":"rss","allowed_final_domains":["thuvienphapluat.vn"]}
+        leads=rss_discovery_leads(items,config)
+        self.assertEqual(leads[0]["doc_number"],f"61/{year}/TT-BYT")
+        self.assertNotIn("link",leads[0])
+        self.assertEqual(rss_discovery_leads(items,{"allowed_final_domains":["moh.gov.vn"]}),[])
+        with patch("scanner.collectors.make_session",return_value=Mock()), patch("scanner.collectors._collect_primary",return_value=(items,1,200)), patch("scanner.collectors._resolve_aggregator_links",return_value=[]):
+            result=scan_source({"name":"TVPL","url":"https://news.google.com/rss/search?q=example"},config)
+        self.assertEqual(result["items"],[])
+        self.assertEqual(result["document_leads"][0]["doc_number"],f"61/{year}/TT-BYT")
+
     def test_wrapped_read_timeout_is_classified_for_browser_fallback(self):
         from unittest.mock import patch
         from scanner.collectors import fetch_response
