@@ -3,10 +3,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 
 
-def prioritize_deferred_sources(sources, deferred_urls):
+def prioritize_deferred_sources(sources, deferred_urls, core_urls=()):
     pending=set(deferred_urls or [])
     # Preserve the administrative round-robin order within both groups.
-    return sorted(sources,key=lambda source: source.get("url") not in pending)
+    core={url:index for index,url in enumerate(core_urls)}
+    return sorted(sources,key=lambda source: (0,core[source.get("url")]) if source.get("url") in core else (1,source.get("url") not in pending))
 
 
 def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock=None):
