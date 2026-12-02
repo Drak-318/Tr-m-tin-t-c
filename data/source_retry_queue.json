@@ -13,7 +13,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Lai Châu - Lấy ý kiến về dự thảo văn bản QPPL",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "http://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban"
@@ -103,7 +103,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Dân tộc và Tôn giáo - Cổng thông tin - Xem thêm >>",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://bdttg.gov.vn/gop-y-du-thao-van-ban.htm"
@@ -121,7 +121,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Dân tộc và Tôn giáo - Cổng thông tin",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://bdttg.gov.vn/home.htm"
@@ -139,7 +139,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Văn hóa, Thể thao và Du lịch - Văn bản quản lý - Văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://bvhttdl.gov.vn/van-ban-quan-ly"
@@ -157,7 +157,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Văn hóa, Thể thao và Du lịch - Văn bản quản lý",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://bvhttdl.gov.vn/van-ban-quan-ly.htm"
@@ -175,7 +175,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Văn hóa, Thể thao và Du lịch - Văn bản quản lý - Văn bản pháp quy",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://bvhttdl.gov.vn/van-ban-quan-ly?nhom=1"
@@ -193,7 +193,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Văn hóa, Thể thao và Du lịch - Văn bản quản lý - Văn bản chỉ đạo điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://bvhttdl.gov.vn/van-ban-quan-ly?nhom=2"
@@ -216,6 +216,24 @@
       "status": "recovered",
       "url": "https://chinhphu.vn/he-thong-van-ban"
     },
+    "https://cm.pek.edu.vn/vi/laws/": {
+      "attempts": 1,
+      "browser_attempted": true,
+      "browser_status": "error:RuntimeError",
+      "fallback_used": false,
+      "first_failed_at": "2026-12-02T02:44:25+00:00",
+      "group": "Văn Bản khác",
+      "http_status": null,
+      "last_error": "TIMEOUT: Hết thời gian chờ khi đọc phản hồi: HTTPSConnectionPool(host='cm.pek.edu.vn', port=443): Max retries exceeded with url: /vi/laws/ (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='cm.pek.edu.vn', port=443): Read timed out. (read timeout=18)\")); CHROMIUM: RuntimeError: Chromium nhận HTTP 522",
+      "last_failed_at": "2026-12-02T02:44:25+00:00",
+      "last_items_collected": 0,
+      "last_status": "Lỗi: TIMEOUT",
+      "name": "Trường Trung - Tiểu học Pétrus Ký - Văn bản",
+      "primary_access_ok": false,
+      "retrieval_method": "none",
+      "status": "retry_pending",
+      "url": "https://cm.pek.edu.vn/vi/laws/"
+    },
     "https://congan.camau.gov.vn/ch26/td26.html": {
       "attempts": 4,
       "browser_attempted": false,
@@ -229,7 +247,7 @@
       "last_status": "Hoạt động",
       "name": "Công an Cà Mau",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://congan.camau.gov.vn/ch26/td26.html"
@@ -247,7 +265,7 @@
       "last_status": "Hoạt động",
       "name": "Công an Đắk Lắk - Cảnh báo tội phạm",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://congan.daklak.gov.vn/canh-bao-toi-pham/"
@@ -283,7 +301,7 @@
       "last_status": "Hoạt động",
       "name": "Công an TP.HCM",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://congan.hochiminhcity.gov.vn/wps/portal/Home/trang-chu"
@@ -301,7 +319,7 @@
       "last_status": "Hoạt động",
       "name": "Công an Lâm Đồng - Cảnh báo tội phạm",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://congan.lamdong.gov.vn/canh-bao-toi-pham.aspx"
@@ -355,7 +373,7 @@
       "last_status": "Hoạt động",
       "name": "Đà Nẵng - Trang chủ tiếng Anh",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://danang.gov.vn/en/trang-chu"
@@ -373,7 +391,7 @@
       "last_status": "Hoạt động",
       "name": "Đà Nẵng - Văn bản chỉ đạo điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://danang.gov.vn/van-ban-chi-dao-dieu-hanh"
@@ -427,7 +445,7 @@
       "last_status": "Hoạt động",
       "name": "HĐND tỉnh Thanh Hóa - Nghị quyết",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://dbndthanhhoa.gov.vn/portal/home/van-ban/cat.aspx?cat=Ngh%E1%BB%8B+quy%E1%BA%BFt"
@@ -445,7 +463,7 @@
       "last_status": "Hoạt động",
       "name": "HĐND tỉnh Thanh Hóa - Nghị quyết - Văn bản - tài liệu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://dbndthanhhoa.gov.vn/portal/home/van-ban/default.aspx"
@@ -463,7 +481,7 @@
       "last_status": "Hoạt động",
       "name": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://ddbqhhdnd.hungyen.gov.vn/91250-bo-nganh-trung-uong"
@@ -517,7 +535,7 @@
       "last_status": "Hoạt động",
       "name": "HĐND TP Đà Nẵng - Nghị quyết",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://hdnd.danang.gov.vn/nghi-quyet-hdnd"
@@ -553,7 +571,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Đoàn ĐBQH và HĐND tỉnh Ninh Bình",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://hdnd.ninhbinh.gov.vn/kien-nghi-cu-tri/van-ban-tra-loi-cua-cac-bo-nganh-trung-uong"
@@ -571,7 +589,7 @@
       "last_status": "Hoạt động",
       "name": "TP. Huế - Chính sách mới",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://hue.gov.vn/Trang-chu/Chinh-sach-moi"
@@ -590,7 +608,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Quản lý Khám, chữa bệnh - Dự thảo xin ý kiến",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kcb.vn/du-thao"
@@ -622,14 +640,15 @@
       "first_failed_at": "2026-12-02T01:36:16+00:00",
       "group": "Văn Bản TW",
       "http_status": 404,
-      "last_error": "HTTP: Website trả HTTP 404: 404 Client Error: Not Found for url: https://kcb.vn/van-ban",
+      "last_error": "",
       "last_failed_at": "2026-12-02T01:36:16+00:00",
       "last_items_collected": 0,
-      "last_status": "Lỗi: HTTP",
+      "last_status": "Hoạt động",
       "name": "Cục Quản lý Khám, chữa bệnh - Văn bản",
-      "primary_access_ok": false,
-      "retrieval_method": "none",
-      "status": "retry_pending",
+      "primary_access_ok": true,
+      "recovered_at": "2026-12-02T02:44:26+00:00",
+      "retrieval_method": "direct",
+      "status": "recovered",
       "url": "https://kcb.vn/van-ban"
     },
     "https://kcb.vn/van-ban/chi-dao-dieu-hanh": {
@@ -640,14 +659,15 @@
       "first_failed_at": "2026-12-02T01:36:16+00:00",
       "group": "Văn Bản TW",
       "http_status": 404,
-      "last_error": "HTTP: Website trả HTTP 404: 404 Client Error: Not Found for url: https://kcb.vn/van-ban/chi-dao-dieu-hanh",
+      "last_error": "",
       "last_failed_at": "2026-12-02T01:36:16+00:00",
       "last_items_collected": 0,
-      "last_status": "Lỗi: HTTP",
+      "last_status": "Hoạt động",
       "name": "Cục Quản lý Khám, chữa bệnh - Chỉ đạo điều hành",
-      "primary_access_ok": false,
-      "retrieval_method": "none",
-      "status": "retry_pending",
+      "primary_access_ok": true,
+      "recovered_at": "2026-12-02T02:44:26+00:00",
+      "retrieval_method": "direct",
+      "status": "recovered",
       "url": "https://kcb.vn/van-ban/chi-dao-dieu-hanh"
     },
     "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0": {
@@ -807,7 +827,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Lai Châu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://laichau.gov.vn/he-thong-van-ban"
@@ -859,7 +879,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Lai Châu - Văn bản pháp quy",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://laichau.gov.vn/he-thong-van-ban/van-ban-quy-pham-phap-luat"
@@ -895,7 +915,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Lai Châu - Lấy ý kiến nhân dân về dự thảo văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban"
@@ -947,7 +967,7 @@
       "last_status": "Hoạt động",
       "name": "LuatVietnam - Văn bản mới - Tra cứu văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://luatvietnam.vn/van-ban/tim-kiem.html"
@@ -965,7 +985,7 @@
       "last_status": "Hoạt động",
       "name": "LuatVietnam - Văn bản mới - Tìm nâng cao",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://luatvietnam.vn/van-ban/tim-kiem.html?AdvancedSearch=1"
@@ -983,7 +1003,7 @@
       "last_status": "Hoạt động",
       "name": "LuatVietnam - Văn bản mới - Dự thảo - Xóa tìm kiếm",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://luatvietnam.vn/van-ban/tim-van-ban-du-thao.html"
@@ -1001,7 +1021,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Nông nghiệp và Môi trường",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://mae.gov.vn/"
@@ -1019,7 +1039,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Nông nghiệp và Môi trường - Văn bản pháp luật",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://mae.gov.vn/van-ban-phap-luat.htm"
@@ -1793,7 +1813,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong"
@@ -1845,7 +1865,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - V/v triển khai thực hiện nhiệm vụ bảo vệ môi trường năm 202",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/v-v-trien-khai-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2025.html"
@@ -1880,7 +1900,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - Về việc giao thực hiện nhiệm vụ bảo vệ môi trường năm 2024",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ve-viec-giao-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2024.html"
@@ -1898,7 +1918,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản về môi trường - Về tăng cường công tác quản lý tín chỉ các-bon nhằm thực hi",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/vv-chuan-bi-nghiem-thu-cac-nhiem-vu-bao-ve-moi-truong-nam-2023.html"
@@ -1916,7 +1936,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật - Dự thảo văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://moit.gov.vn/du-thao-van-ban"
@@ -1952,7 +1972,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:17+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-dieu-hanh"
@@ -1970,7 +1990,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật - Văn bản hợp nhất",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:17+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-hop-nhat"
@@ -1988,7 +2008,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật - Bộ Công Thương triển khai thực hiện Nghị quyết Phiên họp Chính phủ thường kỳ tháng ",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:17+00:00",
+      "recovered_at": "2026-12-02T02:44:26+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/cong-van-trien-khai-nghi-quyet-phien-hop-chinh-phu-thuong-ky-thang-10-nam-2026.html"
@@ -2193,7 +2213,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Tìm kiếm bổ sung văn bản Đảng (RSS)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Adangcongsan.vn+%28%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22K%E1%BA%BFt+lu%E1%BA%ADn%22+OR+%22Quy+%C4%91%E1%BB%8Bnh%22+OR+%22Ch%E1%BB%89+th%E1%BB%8B%22+OR+%22H%C6%B0%E1%BB%9Bng+d%E1%BA%ABn%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2211,7 +2231,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Tìm kiếm văn bản trên các cổng .gov.vn - RSS tham chiếu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Agov.vn+%28%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Th%C3%B4ng+t%C6%B0%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22+OR+%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22K%E1%BA%BFt+lu%E1%BA%ADn%22+OR+%22C%C3%B4ng+v%C4%83n%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2229,7 +2249,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng TTĐT Bộ ngành - RSS PDF (URL gốc 10 ngày)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Agov.vn+%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22C%C3%B4ng+v%C4%83n%22%29+%22s%E1%BB%91%22+when%3A10d+-filetype%3Apdf&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2247,7 +2267,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng TTĐT Bộ ngành - RSS PDF (URL gốc 10 ngày, có dự thảo)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Agov.vn+%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22C%C3%B4ng+v%C4%83n%22+OR+%22D%E1%BB%B1+th%E1%BA%A3o%22%29+%22s%E1%BB%91%22+when%3A10d+-filetype%3Apdf&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2265,7 +2285,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Dò tìm chính sách địa phương có tác động rộng - Google News RSS",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Alamdong.gov.vn+%28%22%C4%91%E1%BA%A5t+%C4%91ai%22+OR+%22b%E1%BA%A3ng+gi%C3%A1+%C4%91%E1%BA%A5t%22+OR+%22h%E1%BB%8Dc+ph%C3%AD%22+OR+%22vi%E1%BB%87n+ph%C3%AD%22+OR+%22gi%C3%A1+d%E1%BB%8Bch+v%E1%BB%A5+y+t%E1%BA%BF%22+OR+%22tuy%E1%BB%83n+sinh%22+OR+%22quy+ho%E1%BA%A1ch%22+OR+%22%C4%91%E1%BA%A7u+t%C6%B0+c%C3%B4ng%22+OR+%22%C4%91%E1%BA%A5u+th%E1%BA%A7u%22+OR+%22thu%E1%BA%BF%22+OR+%22ph%C3%AD%22+OR+%22nh%C3%A0+%E1%BB%9F+x%C3%A3+h%E1%BB%99i%22+OR+%22ng%C6%B0%E1%BB%9Di+lao+%C4%91%E1%BB%99ng%22+OR+%22tr%E1%BB%A3+c%E1%BA%A5p%22+OR+%22thi%C3%AAn+tai%22+OR+%22m%C3%B4i+tr%C6%B0%E1%BB%9Dng%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2283,7 +2303,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Dò tìm văn bản các cơ quan Lâm Đồng - RSS tham chiếu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Alamdong.gov.vn+%28%22v%C4%83n+b%E1%BA%A3n%22+OR+%22quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22+OR+%22ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22c%C3%B4ng+v%C4%83n%22+OR+%22th%C3%B4ng+t%C6%B0%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2320,7 +2340,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Tìm kiếm bổ sung văn bản Quốc hội (RSS)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Aquochoi.vn+%28%22Lu%E1%BA%ADt%22+OR+%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22Ph%C3%A1p+l%E1%BB%87nh%22+OR+%22V%C4%83n+b%E1%BA%A3n%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2484,7 +2504,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Quản lý đất đai",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://qldd.mae.gov.vn/"
@@ -2502,7 +2522,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Quản lý đất đai - Chỉ đạo điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://qldd.mae.gov.vn/van-ban-chi-dao-dieu-hanh.htm"
@@ -2520,7 +2540,7 @@
       "last_status": "Hoạt động",
       "name": "Cổng QPPL Điện Biên (VB Trung ương) - Tài liệu họp",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://qppl.dienbien.gov.vn/qlvb/vbpq.nsf/byLoaiTaiLieuHop?OpenView=&RestrictToCategory=T%C3%A0i+li%E1%BB%87u+h%E1%BB%8Dp"
@@ -2826,7 +2846,7 @@
       "last_status": "Hoạt động",
       "name": "Ngân hàng Nhà nước - Văn bản quy phạm pháp luật",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://sbv.gov.vn/webcenter/portal/vi/menu/trangchu/vbqppl"
@@ -2934,7 +2954,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Nội vụ Gia Lai",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://snv.gialai.gov.vn/laws/"
@@ -3222,7 +3242,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Ủy ban Chứng khoán Nhà nước - Văn bản mới",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/m/vnbnmi"
@@ -3276,7 +3296,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Tư pháp An Giang - Văn bản cần biết",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet"
@@ -3294,7 +3314,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Tư pháp An Giang - Văn bản cần biết - Current page",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=0"
@@ -3312,7 +3332,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Tư pháp An Giang - Văn bản cần biết - Đi đến trang kế",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=1"
@@ -3330,7 +3350,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Tư pháp An Giang - Văn bản cần biết - Go to page 3",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=2"
@@ -3763,27 +3783,27 @@
       "last_status": "Hoạt động",
       "name": "Cổng văn bản Tòa án nhân dân",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/home"
     },
     "https://vibonline.com.vn/du-thao-dang-lay-y-kien": {
-      "attempts": 3,
+      "attempts": 1,
       "browser_attempted": true,
-      "browser_status": "success",
-      "first_failed_at": "2026-11-28T20:26:18+00:00",
+      "browser_status": "error:TimeoutError",
+      "fallback_used": false,
+      "first_failed_at": "2026-12-02T02:44:25+00:00",
       "group": "Văn Bản TW",
       "http_status": null,
-      "last_error": "",
-      "last_failed_at": "2026-11-29T05:25:04+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='vibonline.com.vn', port=443): Max retries exceeded with url: /du-thao-dang-lay-y-kien (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)'))); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://vibonline.com.vn/du-thao-dang-lay-y-kien\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-02T02:44:25+00:00",
       "last_items_collected": 0,
-      "last_status": "Hoạt động",
+      "last_status": "Lỗi: SSL",
       "name": "VIB Online - Dự thảo đang lấy ý kiến",
-      "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
-      "retrieval_method": "chromium",
-      "status": "recovered",
+      "primary_access_ok": false,
+      "retrieval_method": "none",
+      "status": "retry_pending",
       "url": "https://vibonline.com.vn/du-thao-dang-lay-y-kien"
     },
     "https://vimda.moh.gov.vn/van-ban-phap-quy": {
@@ -3835,7 +3855,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh"
@@ -3853,7 +3873,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - 1",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=1"
@@ -3871,7 +3891,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=2"
@@ -3889,7 +3909,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - 3",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=3"
@@ -3907,7 +3927,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - 3 - Danh mục văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4"
@@ -3925,7 +3945,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản - 4498",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4498"
@@ -3943,7 +3963,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản - 4499",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4499"
@@ -3961,7 +3981,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4500"
@@ -3979,7 +3999,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4501"
@@ -3997,7 +4017,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - 3 - 5",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=5"
@@ -4015,7 +4035,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "TP.HCM - Văn bản điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.hochiminhcity.gov.vn/van-ban-dieu-hanh"
@@ -4069,7 +4089,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Thống kê - Văn bản pháp lý",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.nso.gov.vn/van-ban-phap-ly_gso/"
@@ -4088,7 +4108,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Giáo dục và Đào tạo Quảng Ninh",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
+      "recovered_at": "2026-12-02T02:44:25+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.quangninh.gov.vn/So/sogiaoducdaotao/Trang/Default.aspx"
@@ -4096,20 +4116,19 @@
     "https://www.toaan.gov.vn/webcenter/portal/tatc/home": {
       "attempts": 1,
       "browser_attempted": true,
-      "browser_status": "success",
+      "browser_status": "error:TimeoutError",
       "fallback_used": false,
-      "first_failed_at": "2026-12-01T05:17:42+00:00",
+      "first_failed_at": "2026-12-02T02:44:25+00:00",
       "group": "Văn Bản TW",
       "http_status": null,
-      "last_error": "",
-      "last_failed_at": "2026-12-01T05:17:42+00:00",
+      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='www.toaan.gov.vn', port=443): Max retries exceeded with url: /webcenter/portal/tatc/home (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)'))); CHROMIUM: TimeoutError: Page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navigating to \"https://www.toaan.gov.vn/webcenter/portal/tatc/home\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-02T02:44:25+00:00",
       "last_items_collected": 0,
-      "last_status": "Hoạt động",
+      "last_status": "Lỗi: SSL",
       "name": "Tòa án nhân dân tối cao",
-      "primary_access_ok": true,
-      "recovered_at": "2026-12-02T01:36:16+00:00",
-      "retrieval_method": "chromium",
-      "status": "recovered",
+      "primary_access_ok": false,
+      "retrieval_method": "none",
+      "status": "retry_pending",
       "url": "https://www.toaan.gov.vn/webcenter/portal/tatc/home"
     },
     "https://yentrung.bacninh.gov.vn/van-ban": {
@@ -4131,6 +4150,6 @@
       "url": "https://yentrung.bacninh.gov.vn/van-ban"
     }
   },
-  "updated_at": "2026-12-02T02:25:33+00:00",
+  "updated_at": "2026-12-02T02:44:26+00:00",
   "version": 1
 }
