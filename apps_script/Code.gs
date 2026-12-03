@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.8
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.9
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.8"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.9"});
 }
 
 function doPost(e) {
@@ -39,6 +39,12 @@ function doPost(e) {
     }
 
     const data = JSON.parse(e.postData.contents);
+    if (data.action === "browser_b_exchange") {
+      const scoped = PropertiesService.getScriptProperties().getProperty("BROWSER_B_TOKEN");
+      if (!scoped || scoped.length < 32 || String(data.token || "") !== scoped) return jsonOutput_({status:"error",message:"Worker B chưa được cấp quyền."});
+      if (!lock.tryLock(10000)) return jsonOutput_({status:"error",retryable:true,message:"Kho đang bận."});
+      return jsonOutput_(browserBExchange_(SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID),data));
+    }
     const expectedToken = PropertiesService.getScriptProperties().getProperty("SHEETS_API_TOKEN");
     if (!expectedToken) {
       return jsonOutput_({status: "error", message: "Chưa cấu hình SHEETS_API_TOKEN trong Script Properties."});
@@ -917,6 +923,10 @@ function workerExchange_(ss,data) {
   if(review)ensureManualReview_(review);
   const safeText=v=>{const s=String(v||"").slice(0,500);return /^[=+@-]/.test(s)?"'"+s:s;};
   const validUrl=v=>/^https:\/\/[a-z0-9.-]+(?:[/?]|$)/i.test(v)&&!/[\s\\]/.test(v)&&!/[?&](?:token|secret|password|key|signature|sig|auth|session)=/i.test(v);
+  if(Array.isArray(data.browser_sources)){
+    const snapshot=JSON.stringify([...new Set(data.browser_sources.filter(browserBUrl_))].slice(0,100));
+    if(snapshot.length<=7000)PropertiesService.getScriptProperties().setProperty("BROWSER_B_ASSIGNMENTS",snapshot);
+  }
   let added=0,acked=0,manual=[],jobResults=[];
   if(jobs){
     const rows=jobs.getLastRow()>1?jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues():[];
@@ -932,16 +942,19 @@ function workerExchange_(ss,data) {
     if(newRows.length){jobs.getRange(jobs.getLastRow()+1,1,newRows.length,8).setValues(newRows);added=newRows.length;}
   }
   let items=[];
-  if(inbox&&inbox.getLastRow()>1){
+  const browserInbox=ss.getSheetByName("Kho quét Chrome B");
+  for(const activeInbox of [browserInbox,inbox]){
+  if(activeInbox&&activeInbox.getLastRow()>1){
     const acks=new Set((Array.isArray(data.acks)?data.acks:[]).slice(0,200));
     const rejected=new Set((Array.isArray(data.rejected)?data.rejected:[]).slice(0,100));
-    const rows=inbox.getRange(2,1,inbox.getLastRow()-1,8).getDisplayValues();
+    const rows=activeInbox.getRange(2,1,activeInbox.getLastRow()-1,8).getDisplayValues();
     rows.forEach((r,i)=>{
       if(r[6]!=="Chờ GitHub xác minh")return;
-      if(acks.has(r[7])){inbox.getRange(i+2,7).setValue("GitHub đã tiếp nhận");acked++;return;}
-      if(rejected.has(r[7])){inbox.getRange(i+2,7).setValue("Cần kiểm tra: đầu vào chưa đạt điều kiện");return;}
-      if(items.length<100)items.push({id:r[7],source:r[2],title:r[3],doc_number:r[4],link:r[5]});
+      if(acks.has(r[7])){activeInbox.getRange(i+2,7).setValue("GitHub đã tiếp nhận");acked++;return;}
+      if(rejected.has(r[7])){activeInbox.getRange(i+2,7).setValue("Cần kiểm tra: đầu vào chưa đạt điều kiện");return;}
+      if(items.length<(activeInbox===browserInbox?30:100))items.push({id:r[7],source:r[2],title:r[3],doc_number:r[4],link:r[5],...(activeInbox===browserInbox?{worker:"Browser B"}:{})});
     });
+  }
   }
   if(review&&review.getLastRow()>1){
     const responses=new Map((Array.isArray(data.manual_responses)?data.manual_responses:[]).slice(0,100).map(r=>[normalizeUrl_(r.link),r]));
@@ -969,4 +982,60 @@ function workerExchange_(ss,data) {
     }
   }
   return {status:"worker_exchange",items,manual,added,acked,job_results:jobResults,available:Boolean(jobs&&inbox&&workerLog),worker_state:workerState,worker_last_run:lastRun};
+}
+
+/** Browser B uses a separate, append-only staging sheet and a scoped token.
+ * No access to official results, memory, or GitHub credentials. */
+const BROWSER_B_INBOX = "Kho quét Chrome B";
+const BROWSER_B_LOG = "Nhật ký Chrome B";
+function browserBUrl_(v) {
+  if(typeof v!=="string" || v.length>2000 || /[\s\\#]/.test(v))return false;
+  const m=v.match(/^https:\/\/([a-z0-9.-]+)(?:[/?]|$)/i);
+  if(!m || !/(?:^|\.)(?:gov\.vn|chinhphu\.vn|thuvienphapluat\.vn|luatvietnam\.vn|vbpl\.vn|edu\.vn)$/i.test(m[1]))return false;
+  try{return !(v.split("?")[1]||"").split("&").some(p=>/token|secret|password|signature|credential|auth|session|api[_-]?key|^key$|^sig$/i.test(decodeURIComponent(p.split("=")[0])));}catch(e){return false;}
+}
+function browserBSameHost_(a,b){
+  const h=v=>v.match(/^https:\/\/([^/?]+)/i)[1].toLowerCase();
+  const x=h(a),y=h(b);return x===y||x.endsWith("."+y)||y.endsWith("."+x);
+}
+function browserBTable_(ss,name,head){
+  let sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name);
+  if(!sh.getLastRow()){sh.getRange(1,1,1,head.length).setValues([head]).setFontWeight("bold");sh.setFrozenRows(1);}
+  if(JSON.stringify(sh.getRange(1,1,1,head.length).getDisplayValues()[0])!==JSON.stringify(head))throw Error("Sai cấu trúc "+name);
+  return sh;
+}
+function browserBSources_(ss){
+  const raw=PropertiesService.getScriptProperties().getProperty("BROWSER_B_ASSIGNMENTS")||"[]";
+  return JSON.parse(raw).filter(browserBUrl_).slice(0,100);
+}
+function browserBExchange_(ss,data){
+  const props=PropertiesService.getScriptProperties();
+  const now=Date.now(),last=Number(props.getProperty("BROWSER_B_LAST_REQUEST")||0);
+  if(now-last<2000)return {status:"error",retryable:true,message:"Giới hạn tần suất Worker B"};
+  props.setProperty("BROWSER_B_LAST_REQUEST",String(now));
+  const sources=browserBSources_(ss);
+  const inbox=browserBTable_(ss,BROWSER_B_INBOX,["Thời điểm phát hiện","Bộ quét","Nguồn","Tiêu đề","Số hiệu","Liên kết","Trạng thái","Mã nhận diện"]);
+  const log=browserBTable_(ss,BROWSER_B_LOG,["Thời điểm","Nguồn","Trạng thái","Số mục nhận diện","Số mục mới","Ghi chú"]);
+  if(data.mode==="sources")return {status:"browser_b",sources};
+  if(data.mode!=="submit" || !sources.includes(data.source))return {status:"error",message:"Nguồn không thuộc nhiệm vụ hiện tại"};
+  if(!/^[a-f0-9-]{36}$/.test(String(data.batch||"")))return {status:"error",message:"Mã lô không hợp lệ"};
+  const recent=log.getLastRow()>1?log.getRange(Math.max(2,log.getLastRow()-499),6,Math.min(500,log.getLastRow()-1),1).getDisplayValues().flat():[];
+  if(recent.includes(data.batch))return {status:"browser_b",batch:data.batch,duplicate:true};
+  const known=new Set(inbox.getLastRow()>1?inbox.getRange(2,8,inbox.getLastRow()-1,1).getDisplayValues().flat():[]);
+  const safe=s=>/^[=+@-]/.test(s)?"'"+s:s;
+  let rows=[];
+  for(const it of (Array.isArray(data.items)?data.items:[]).slice(0,60)){
+    if(!it||!browserBUrl_(it.link)||!browserBSameHost_(data.source,it.link))continue;
+    const title=String(it.title||"").trim().slice(0,500);
+    const number=String(it.number||"").trim().slice(0,80);
+    if(title.length<12||/[\r\n]/.test(number))continue;
+    const id="B-"+Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,it.link+"|"+number,Utilities.Charset.UTF_8).map(b=>("0"+((b+256)%256).toString(16)).slice(-2)).join("");
+    if(known.has(id))continue;known.add(id);
+    rows.push([new Date(),"Browser B",data.source,safe(title),safe(number),it.link,"Chờ GitHub xác minh",id]);
+  }
+  if(rows.length)inbox.getRange(inbox.getLastRow()+1,1,rows.length,8).setValues(rows);
+  const status=["detected","no_candidates","access_restricted","navigation_error","timeout"].includes(data.scan_status)?data.scan_status:"unknown";
+  log.appendRow([new Date(),data.source,status,Array.isArray(data.items)?Math.min(60,data.items.length):0,rows.length,data.batch]);
+  SpreadsheetApp.flush();
+  return {status:"browser_b",batch:data.batch,accepted:rows.length};
 }

@@ -1,0 +1,15 @@
+const fs=require("fs"),vm=require("vm"),assert=require("assert");
+const event={addListener(){}};
+const ctx={URL,chrome:{storage:{local:{setAccessLevel(){}}},runtime:{onInstalled:event,onStartup:event},alarms:{onAlarm:event},action:{onClicked:event}}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync("browser_worker/service.js","utf8"),ctx);
+for(const u of ["https://moet.gov.vn/van-ban","https://vanban.chinhphu.vn/?mode=1"])assert(ctx.allowed(u));
+for(const u of ["http://moet.gov.vn","https://gov.vn.evil.test","https://user@moet.gov.vn","https://moet.gov.vn/?access_token=abc","https://moet.gov.vn/?%74oken=abc","https://moet.gov.vn/#x"])assert(!ctx.allowed(u));
+const receiver=fs.readFileSync("apps_script/Code.gs","utf8");
+const server={};vm.createContext(server);vm.runInContext(receiver,server);
+assert(server.browserBUrl_("https://moet.gov.vn/van-ban"));
+assert(!server.browserBUrl_("https://moet.gov.vn/?%74oken=abc"));
+assert(!server.browserBUrl_("https://gov.vn.evil.test"));
+assert(!server.browserBSameHost_("https://moet.gov.vn/a","https://bacninh.gov.vn/b"));
+assert(receiver.includes('data.action === "browser_b_exchange"'));
+assert(receiver.includes('getProperty("BROWSER_B_TOKEN")'));
+console.log("Browser B URL and receiver contract tests passed");

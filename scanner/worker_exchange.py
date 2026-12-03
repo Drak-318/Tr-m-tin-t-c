@@ -62,7 +62,7 @@ def lead_from_row(row,registry):
     agency=src.get("name","") if is_local_scope(src.get("group",""),src.get("name",""),source) else issuer_from_document_number(number) or src.get("name","")
     return {"title":title,"doc_number":number,"doc_type":kind,"agency":agency,"link":link,
             "source_url":link,"source_group":src.get("group",""),"date_basis":"unknown",
-            "published_date":"","reason":"Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+            "published_date":"","reason":("Browser B" if row.get("worker")=="Browser B" else "Apps Script A")+" phát hiện; chưa xác minh ngày hoặc tệp.",
             "identity":document_identity(number,title,agency,link)}
 
 def manual_feedback(row,state,reviews):
@@ -102,10 +102,18 @@ def exchange(registry_rows,state,pdf_queue):
     registry={canonicalize_url(s["url"]):s for s in registry_rows}
     import json
     from pathlib import Path
-    fixed={canonicalize_url(v) for v in json.loads(Path("apps_script/worker_sources.json").read_text(encoding="utf-8"))["fixed_sources"]}
+    fixed_order=[canonicalize_url(v) for v in json.loads(Path("apps_script/worker_sources.json").read_text(encoding="utf-8"))["fixed_sources"]]
+    fixed=set(fixed_order)
+    jobs=source_jobs(registry,fixed)
+    restricted=set()
+    for row in pending_source_retries(10000):
+        error=str(row.get("last_error") or row.get("last_status") or "").casefold()
+        if row.get("http_status") in (401,403,429) or any(x in error for x in ("captcha","403","401","429","access denied","forbidden")):
+            restricted.add(canonicalize_url(row.get("url","")))
+    browser_sources=list(dict.fromkeys(u for u in fixed_order+[j["url"] for j in jobs] if u in registry and u not in restricted and safe_url(u) and worker_host(u)))
     reviews=load_review_queue()
     # Older deployed receivers may not implement this optional action yet.
-    data=_post({"action":"worker_exchange","jobs":source_jobs(registry,fixed)},timeout=30,attempts=1)
+    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources},timeout=30,attempts=1)
     if data.get("status")!="worker_exchange":
         return []
     # Worker observations are independent of the primary HTTP/Chromium verdict.
