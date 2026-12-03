@@ -58,6 +58,7 @@ def main():
     print("="*70); print(f"TRẠM TIN TỨC | BẮT ĐẦU: {started_at} | PROFILE: {profile} | WORKERS: {max_workers}"); print("="*70)
     config_data=load_source_config()
     sources=load_sources_from_csv()
+    worker_registry=list(sources)
     if not sources: raise RuntimeError("Không có nguồn đang bật trong danh_sach_nguon.csv trên GitHub.")
     stage_ledger.record("source_registry", input_count=len(sources), output_count=len(sources),
                         details={"profile":profile,"registry":"danh_sach_nguon.csv"})
@@ -106,6 +107,14 @@ def main():
     completed_pdf_refs={pdf_reference(row) for row in state.get("documents",{}).values() if verified_pdf(row)}
     # Operator examples remain regression fixtures, not an active discovery feed.
     save_pdf_queue(pdf_queue)
+    worker_leads=[]
+    if profile=="priority" and WEB_APP_URL:
+        try:
+            from scanner.worker_exchange import exchange
+            worker_leads=exchange(worker_registry,state,pdf_queue)
+            save_pdf_queue(pdf_queue)
+        except Exception as exc:
+            print(f"[WORKER-A] Trao đổi chưa thành công ({type(exc).__name__}); giữ dữ liệu tại kho bổ sung.")
     # GitHub persistent memory is the sole source of truth for deduplication.
     from scanner.persistent_memory import acknowledge_sheets_exports
     seen_index=RunSeenIndex(state)
@@ -621,7 +630,7 @@ def main():
             relation_rows=[]
         relation_matched=sum(1 for row in relation_rows if row.get("resolution_status")=="found_in_scan_index")
         relation_ambiguous=sum(1 for row in relation_rows if row.get("resolution_status")=="ambiguous_multiple_matches")
-    new_docs=[]; review_docs=[]; source_status=[]; accepted_for_memory=[]
+    new_docs=[]; review_docs=list(worker_leads); source_status=[]; accepted_for_memory=[]
     for source,result in results_by_index.values():
         record_source_scan_result(source,result)
     existing_review=load_review_queue()
@@ -635,6 +644,9 @@ def main():
             review_row.get("agency",""), review_url
         ))
     existing_review_identity=set(review_identity_seen)
+    for lead in worker_leads:
+        existing_review_urls.add(lead["link"])
+        review_identity_seen.add(lead["identity"])
     backfilled_review_docs=0
     # Đưa các hồ sơ chưa rõ ngày đã tích lũy từ những lượt quét trước vào
     # bảng kết quả một lần; không để chúng chỉ nằm trong hàng đợi nội bộ.
