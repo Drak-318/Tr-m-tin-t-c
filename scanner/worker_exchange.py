@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from .normalizer import (canonicalize_url, extract_doc_info, normalize_document_number,
     document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope)
 from .persistent_memory import (pending_source_retries, load_review_queue, update_review_document,
-    record_documents)
+    _write_json, STATE_PATH)
 from .sheets import _post
 from .pdf_completion import pdf_reference, schedule
 
@@ -83,7 +83,8 @@ def manual_feedback(row,state,reviews):
         if link in state.get("urls",{}) and state["urls"][link]!=identity:
             return "Xung đột định danh; không thay đổi bộ nhớ."
         # Only add an alias to an already delivered record, never a new document.
-        record_documents(state,[{**known,"identity":identity,"source_url":link}])
+        state["urls"][link]=identity
+        _write_json(STATE_PATH,state)
         update_review_document(link,{"status":"already_seen","verification_status":"already_seen",
             "manual_choice":choice,"manual_target":target})
         return "Đã xác nhận trùng và lưu liên kết vào bộ nhớ GitHub."
@@ -92,7 +93,9 @@ def manual_feedback(row,state,reviews):
         return "Đã ghi nhận; tiếp tục xác minh, không loại bỏ hồ sơ."
     if choice=="Đã tìm được file gốc":
         # Never fetch arbitrary operator-supplied URLs through this bridge.
+        update_review_document(link,{"manual_choice":choice,"manual_target":target})
         return "Đã ghi nhận đề xuất; cần xác minh tệp và ngày qua bộ xử lý gốc."
+    update_review_document(link,{"manual_choice":choice,"manual_target":target})
     return "Đã ghi nhận ý kiến; chưa tự động loại hồ sơ khi chưa đối chiếu."
 
 def exchange(registry_rows,state,pdf_queue):
@@ -105,11 +108,12 @@ def exchange(registry_rows,state,pdf_queue):
     data=_post({"action":"worker_exchange","jobs":source_jobs(registry,fixed)},timeout=30,attempts=1)
     if data.get("status")!="worker_exchange":
         return []
-    leads=[];acks=[];responses=[]
+    leads=[];acks=[];responses=[];rejected=[]
     for row in data.get("items",[])[:100]:
         lead=lead_from_row(row,registry)
         if not lead:
-            # Preserve rejected inputs for diagnosis; acknowledge receipt only.
+            # Preserve rejected inputs visibly; never label as accepted.
+            rejected.append(row.get("id"))
             continue
         link=lead["link"];ref=pdf_reference(lead)
         existing=reviews.get(link,{})
@@ -120,9 +124,22 @@ def exchange(registry_rows,state,pdf_queue):
             if ref:schedule(pdf_queue,lead)
             leads.append(lead)
     for row in data.get("manual",[])[:100]:
-        message=manual_feedback(row,state,reviews)
+        link=canonicalize_url(row.get("link",""))
+        choice=str(row.get("choice","")); target=canonicalize_url(row.get("target",""))
+        current=reviews.get(link,{})
+        signature=hashlib.sha256((choice+"|"+target+"|"+str(row.get("note",""))).encode()).hexdigest()
+        if current.get("manual_signature")==signature and current.get("manual_message"):
+            message=current["manual_message"]
+        else:
+            message=manual_feedback(row,state,reviews)
+            if current:
+                update_review_document(link,{"manual_signature":signature,"manual_message":message,"manual_note":str(row.get("note",""))[:500]})
+                continue  # acknowledge after a subsequent run sees committed state
         responses.append({"link":row.get("link"),"choice":row.get("choice"),"target":row.get("target"),"note":row.get("note"),"message":message})
-    if acks or responses:
-        _post({"action":"worker_exchange","acks":acks,"manual_responses":responses},timeout=30,attempts=1)
+    if acks or responses or rejected:
+        try:
+            _post({"action":"worker_exchange","acks":acks,"rejected":rejected,"manual_responses":responses},timeout=20,attempts=1)
+        except Exception:
+            print("[WORKER-A] Chưa xác nhận phản hồi; sẽ thử lại, vẫn giữ hồ sơ vừa nhận.")
     print(f"[WORKER-A] available={data.get('available')} imported={len(leads)} acknowledged={len(acks)} manual={len(responses)} assigned={data.get('added',0)}")
     return leads
