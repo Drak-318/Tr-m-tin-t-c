@@ -75,6 +75,11 @@ def document_identity(doc_number,title,agency="",link="",issue_year=""):
         if not issuer:
             issuer=agency_clean[:90] or _clean_title(title).casefold()[:90]
         base=f"number:{n}|issuer:{issuer}|locality:{locality}|authority:{authority}"
+        if re.fullmatch(r"QH\d+",issuer):
+            own=re.match(r"^\s*(Luật|Nghị quyết)\b",_clean_title(title),re.I)
+            if not own:
+                return f"url:{document_url_key(link)}"
+            base += "|type:"+own.group(1).casefold()
         if local_authority and not re.search(r"/20\d{2}/",n) and re.fullmatch(r"20\d{2}",str(issue_year)):
             return base+"|year:"+str(issue_year)
         return base
