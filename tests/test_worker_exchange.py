@@ -33,6 +33,13 @@ class WorkerExchangeTests(unittest.TestCase):
         self.assertNotIn("issue_date",result)
         self.assertIsNone(lead_from_row({**row,"link":"https://example.com/a"},self.registry))
 
+    def test_worker_javascript_syntax_and_basic_parser(self):
+        import shutil, subprocess
+        node=shutil.which("node")
+        if not node:self.skipTest("Node.js unavailable")
+        script=r"""const vm=require("vm"),fs=require("fs");const c=vm.createContext({});vm.runInContext(fs.readFileSync("apps_script/WorkerA.gs","utf8"),c);const items=c.parse_(\x27<a href="/van-ban/101">Thông tư 101/2026/TT-BGDĐT sửa đổi chương trình giáo dục</a>\x27,"https://moet.gov.vn/van-ban/");if(items.length!==1||items[0].number!=="101/2026/TT-BGDĐT")throw Error("parser missed central document");if(c.public_("https://moet.gov.vn.evil.example/a"))throw Error("unsafe host");if(c.public_("https://moet.gov.vn/a?token=abc"))throw Error("secret query");"""
+        subprocess.run([node,"-e",script.replace("\\x27","\x27")],check=True,capture_output=True,text=True)
+
     def test_duplicate_requires_existing_delivered_link(self):
         row={"link":"https://moet.gov.vn/a","choice":"Đã có văn bản – trùng","target":"https://moet.gov.vn/b"}
         reviews={row["link"]:{"doc_number":"101/2026/TT-BGDĐT","agency":"Bộ Giáo dục và Đào tạo","title":"Thông tư 101/2026/TT-BGDĐT"}}
