@@ -146,6 +146,23 @@ def save_queue(queue):
 def now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+def merge_pdf_candidates(entry, incoming):
+    """Keep a bounded active list; new, untried evidence must not be truncated."""
+    old = [url for url in dict.fromkeys(public_url(v) for v in entry.get("sources", [])) if url]
+    new = [url for url in dict.fromkeys(public_url(v) for v in incoming) if url and url not in old]
+    checks = entry.setdefault("candidate_checks", {})
+    candidates = new + old
+    candidates.sort(key=lambda url: int(checks.get(url, 0)))
+    entry["sources"] = candidates[:16]
+    # Remember checks for evicted links as well, so repeated search hits cannot
+    # indefinitely displace untried evidence. Bound historical metadata.
+    active = set(entry["sources"])
+    inactive = [url for url in checks if url not in active]
+    for url in inactive[:-240]:
+        checks.pop(url, None)
+    return entry["sources"]
+
+
 def schedule(queue,row,existing=False):
     ref=pdf_reference(row)
     if not ref and not row.get("doc_number") and not is_local_scope("",row.get("agency","")):
@@ -168,10 +185,8 @@ def schedule(queue,row,existing=False):
             day=parse_date(row["source_published_date"])
             if day:
                 entry["source_posted_day"]=day.date().isoformat()
-    for v in (row.get("source_url"),row.get("link"),row.get("attachment_url"),row.get("pdf_url")):
-        url=public_url(v)
-        if url and url not in entry["sources"] and len(entry["sources"])<8:
-            entry["sources"].append(url)
+    merge_pdf_candidates(entry, (row.get("attachment_url"), row.get("pdf_url"),
+                                 row.get("source_url"), row.get("link")))
     if existing:
         old=public_url(row.get("link"))
         if old and not entry.get("previous_link"):
@@ -252,7 +267,11 @@ def select_due(queue,limit=2,now=None,include_ready=True):
         return result
     limit=max(0,int(limit))
     reserve=1 if limit>=3 and backlog else 0
-    selected=(ready+spread(fresh))[:limit-reserve]
+    fresh_order=spread(fresh)
+    # A large delivery backlog must not block every fresh verification slot.
+    fresh_reserve=1 if fresh_order and ready and limit-reserve>=2 else 0
+    selected=ready[:limit-reserve-fresh_reserve]
+    selected+=fresh_order[:limit-reserve-len(selected)]
     if reserve:
         selected+=spread(backlog)[:reserve]
     chosen={ref for ref,_ in selected}
@@ -298,13 +317,8 @@ def find_pdf(entry):
     from .collectors import search_central_reference_web
     from .review_evidence import verify_review_evidence
     ref=entry["doc_number"]
-    known=[url for url in dict.fromkeys(public_url(v) for v in entry.get("sources",[])) if url]
     hits,error=search_central_reference_web(ref,DOMAINS,max_results=5)
-    for hit in hits:
-        url=public_url(hit.get("link"))
-        if url and url not in known:
-            known.append(url)
-    entry["sources"]=known[:16]
+    merge_pdf_candidates(entry, (hit.get("link") for hit in hits))
     checked=entry.setdefault("candidate_checks",{})
     candidates=sorted(entry["sources"],key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
     failures=[]
@@ -317,8 +331,8 @@ def find_pdf(entry):
         if evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
             failures.append(url)
     # Search-provider errors and access restrictions are not evidence of absence.
-    entry["lookup_status"]="source_error" if failures or (error and not candidates) else "not_found"
-    if failures or (error and not candidates):
+    entry["lookup_status"]="source_error" if failures or error else "not_found"
+    if failures or error:
         entry["last_error"]="SourceLookupError"
     return {}
 

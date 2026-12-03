@@ -111,6 +111,50 @@ class PdfCompletionTests(unittest.TestCase):
             find_pdf(entry)
         self.assertEqual([call.args[0]["link"] for call in verify.call_args_list],sources)
 
+    def test_full_candidate_queue_admits_new_search_hit(self):
+        from scanner.pdf_completion import find_pdf
+        sources=["https://moh.gov.vn/doc/"+str(n) for n in range(16)]
+        new="https://moh.gov.vn/doc/new"
+        entry={"doc_number":"80/2026/TT-BYT","sources":sources,
+               "candidate_checks":{url:2 for url in sources}}
+        with patch("scanner.collectors.search_central_reference_web",return_value=([{"link":new}],"")), patch("scanner.review_evidence.verify_review_evidence",return_value={}) as verify:
+            find_pdf(entry)
+        self.assertEqual(verify.call_args_list[0].args[0]["link"],new)
+        self.assertEqual(len(entry["sources"]),16)
+        self.assertIn(new,entry["sources"])
+
+    def test_full_candidate_queue_admits_new_direct_attachment(self):
+        queue={"items":{}}
+        schedule(queue,self.news)
+        entry=queue["items"][self.news["doc_number"]]
+        entry["sources"]=["https://moh.gov.vn/doc/"+str(n) for n in range(16)]
+        entry["candidate_checks"]={url:2 for url in entry["sources"]}
+        new="https://datafiles.chinhphu.vn/new.pdf"
+        schedule(queue,{**self.news,"attachment_url":new})
+        self.assertIn(new,entry["sources"])
+        self.assertEqual(len(entry["sources"]),16)
+
+    def test_ready_backlog_does_not_starve_fresh_and_historical_pending(self):
+        from datetime import timedelta
+        old=(self.now-timedelta(days=2)).isoformat()
+        fresh=self.now.isoformat()
+        queue={"items":{**{
+            str(n)+"/2026/TT-BYT":{"status":"ready","created_at":old}
+            for n in range(1,8)},
+            "80/2026/TT-BYT":{"status":"pending","origin":"discovery","first_discovered_at":fresh},
+            "81/2026/TT-BYT":{"status":"pending","created_at":old}}}
+        chosen=[ref for ref,_ in select_due(queue,limit=6,now=self.now)]
+        self.assertIn("80/2026/TT-BYT",chosen)
+        self.assertIn("81/2026/TT-BYT",chosen)
+        self.assertEqual(len(chosen),6)
+
+    def test_search_error_with_existing_candidates_is_not_absence(self):
+        from scanner.pdf_completion import find_pdf
+        entry={"doc_number":"80/2026/TT-BYT","sources":["https://moh.gov.vn/doc/80"]}
+        with patch("scanner.collectors.search_central_reference_web",return_value=([],"timeout")), patch("scanner.review_evidence.verify_review_evidence",return_value={}):
+            find_pdf(entry)
+        self.assertEqual(entry["lookup_status"],"source_error")
+
     def test_legacy_receiver_does_not_consume_ready_verification_slots(self):
         from scanner.pdf_completion import process_queue
         queue={"items":{
