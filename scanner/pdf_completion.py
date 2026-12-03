@@ -297,16 +297,11 @@ def find_pdf(entry):
     from .review_evidence import verify_review_evidence
     ref=entry["doc_number"]
     known=[url for url in dict.fromkeys(public_url(v) for v in entry.get("sources",[])) if url]
-    hits,error=search_central_reference_web(ref,DOMAINS,max_results=5)
-    for hit in hits:
-        url=public_url(hit.get("link"))
-        if url and url not in known:
-            known.append(url)
-    entry["sources"]=known[:16]
     checked=entry.setdefault("candidate_checks",{})
-    candidates=sorted(entry["sources"],key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
     failures=[]
-    for url in candidates[:2]:
+    attempted=set()
+    def verify(url):
+        attempted.add(url)
         checked[url]=int(checked.get(url,0))+1
         evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
         if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")):
@@ -314,11 +309,29 @@ def find_pdf(entry):
             return evidence
         if evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
             failures.append(url)
-    # Search-provider errors and access restrictions are not evidence of absence.
+        return {}
+    # Prefer an already known official candidate before spending a search request.
+    known.sort(key=lambda url:checked.get(url,0))
+    if known:
+        proof=verify(known[0])
+        if proof:
+            return proof
+    hits,error=search_central_reference_web(ref,DOMAINS,max_results=5)
+    for hit in hits:
+        url=public_url(hit.get("link"))
+        if url and url not in known:
+            known.append(url)
+    entry["sources"]=known[:16]
+    candidates=sorted((u for u in entry["sources"] if u not in attempted),key=lambda u:checked.get(u,0))
+    for url in candidates[:max(0,2-len(attempted))]:
+        proof=verify(url)
+        if proof:
+            return proof
     entry["lookup_status"]="source_error" if failures or (error and not candidates) else "not_found"
     if failures or (error and not candidates):
         entry["last_error"]="SourceLookupError"
     return {}
+
 
 def completion_document(entry,now=None):
     now=now or datetime.now(timezone.utc)
