@@ -62,7 +62,7 @@ def lead_from_row(row,registry):
     agency=src.get("name","") if is_local_scope(src.get("group",""),src.get("name",""),source) else issuer_from_document_number(number) or src.get("name","")
     return {"title":title,"doc_number":number,"doc_type":kind,"agency":agency,"link":link,
             "source_url":link,"source_group":src.get("group",""),"date_basis":"unknown",
-            "published_date":"","reason":"Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+            "published_date":"","reason":("Browser B" if row.get("worker")=="Browser B" else "Apps Script A")+" phát hiện; chưa xác minh ngày hoặc tệp.",
             "identity":document_identity(number,title,agency,link)}
 
 def manual_feedback(row,state,reviews):

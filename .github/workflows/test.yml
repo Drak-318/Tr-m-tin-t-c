@@ -26,6 +26,9 @@ jobs:
         run: |
           node --check < apps_script/Code.gs
           node --check scripts/github_scheduler.js
+          node --check browser_worker/service.js
+          node --check browser_worker/options.js
+          node scripts/test_browser_worker.js
           node scripts/test_apps_script_receiver.js
           node scripts/test_github_scheduler.js
       - name: Run regression tests

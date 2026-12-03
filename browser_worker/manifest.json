@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Trạm Tin Tức – Browser Worker B",
+  "version": "0.1.0",
+  "description": "Thu thập liên kết văn bản công khai theo danh sách GitHub, gửi vào kho chờ xác minh.",
+  "permissions": [
+    "alarms",
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.gov.vn/*",
+    "https://*.chinhphu.vn/*",
+    "https://*.thuvienphapluat.vn/*",
+    "https://*.luatvietnam.vn/*",
+    "https://*.vbpl.vn/*",
+    "https://*.edu.vn/*",
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "service.js"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Mở điều khiển Worker B"
+  }
+}
