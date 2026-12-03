@@ -158,9 +158,13 @@ const radarRows = context.buildMissingRadarRows_([
   ["https://example.gov.vn/draft","110/2026/TT-BGDĐT","Dự thảo thông tư","","Dự thảo"],
   ["https://example.gov.vn/old","100/2025/TT-BGDĐT","Thông tư 100","","Thông tư"]
 ], "2026");
-if (radarRows.length !== 1 || radarRows[0][1] !== 99 || radarRows[0][2] !== "91, 99" || !radarRows[0][3].split(", ").includes("84") || radarRows[0][3].split(", ").includes("91")) {
-  throw new Error("Radar must merge known aliases and report only current-year sequence gaps in the 15-number window");
+if (radarRows.length !== 1 || radarRows[0][1] !== 99 || radarRows[0][2] !== "91/2026/TT-BGDĐT, 99/2026/TT-BGDĐT" || !radarRows[0][3].split(", ").includes("80/2026/TT-BGDĐT") || radarRows[0][3].split(", ").includes("91/2026/TT-BGDĐT")) {
+  throw new Error("Radar must merge known aliases and report only current-year sequence gaps in the 20-number window");
 }
+const detectedRadar = context.buildMissingRadarRows_([
+  ["https://example.gov.vn/99","99/2026/TT-BGDĐT","Thông tư 99","","Thông tư"]
+], "2026", [["","Bộ Giáo dục và Đào tạo","Thông tư 101","101/2026/TT-BGDĐT"]]);
+if (detectedRadar[0][1] !== 101 || detectedRadar[0][6] !== 99 || detectedRadar[0][5] !== "101/2026/TT-BGDĐT" || !detectedRadar[0][3].includes("100/2026/TT-BGDĐT")) throw new Error("Radar must distinguish discovered frontier from delivered frontier");
 console.log("[APPS SCRIPT TEST] Radar alias and sequence window passed.");
 
 const pdfDoc={doc_number:"432/2026/NĐ-CP",doc_type:"Nghị định",link:"https://datafiles.chinhphu.vn/432.pdf",attachment_url:"https://datafiles.chinhphu.vn/432.pdf",attachment_kind:"pdf",date_source:"document_first_page",document_date:"2026-12-01",previous_link:"https://baochinhphu.vn/432.htm"};
