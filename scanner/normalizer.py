@@ -146,7 +146,10 @@ def canonicalize_url(url):
         return urlunsplit((p.scheme.lower(),p.netloc.lower(),p.path or "/",urlencode(q,doseq=True),""))
     except Exception: return str(url).strip()
 
-def clean_title(value): return re.sub(r"\s+"," ",unicodedata.normalize("NFC", str(value or ""))).strip()
+def clean_title(value):
+    text=re.sub(r"\s+"," ",unicodedata.normalize("NFC", str(value or ""))).strip()
+    # Repair only the observed lookalike in an otherwise complete decree suffix.
+    return re.sub(r"(?<=/)N[ĐD]-C[Рр](?![\w/-])","NĐ-CP",text,flags=re.I)
 
 def normalize_document_number(value):
     """Accept an identifier at the start of a dedicated number cell, never dates or menu text."""
@@ -236,7 +239,7 @@ def extract_doc_info(title):
     number_pattern=r"([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*)"
     if leading:
         after=title[len(leading):].lstrip()
-        immediate=re.match(r"(?:số\s*)?"+number_pattern,after,re.I)
+        immediate=re.match(r"(?:số\s*)?"+number_pattern+r"(?![\w/-])",after,re.I)
         if immediate:
             return leading,immediate.group(1).upper().rstrip(".,;:)")
 
@@ -257,7 +260,7 @@ def extract_doc_info(title):
     )
     matches=[]
     for pattern in patterns:
-        matches.extend(re.finditer(pattern,title,re.I))
+        matches.extend(re.finditer(pattern+r"(?![\w/-])",title,re.I))
     if matches:
         # Prefer a local administrative number if the title is a local instrument
         # and the first reference is a central document cited in its subject.

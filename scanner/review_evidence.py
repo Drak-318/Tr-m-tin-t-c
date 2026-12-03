@@ -6,8 +6,37 @@ from bs4 import BeautifulSoup
 from .attachments import allowed_host, attachment_candidates, verify_document_attachment, FILE_SUFFIXES
 from .collectors import make_session, fetch_response, extract_detail_date, SourceFetchError
 from .document_header import fetch_document_header, canonical_number
-from .normalizer import is_legal_news_article, canonicalize_url
+from .normalizer import is_legal_news_article, canonicalize_url, clean_title, extract_doc_info, document_type_from_number
 from .date_verifier import parse_date
+
+
+def matching_detail_title(soup,expected,original):
+    """Use only a matching own-number heading or explicitly labelled subject."""
+    if not expected:
+        return ""
+    original=clean_title(original)
+    for node in soup.select("h1, h2"):
+        heading=clean_title(node.get_text(" ",strip=True))
+        _,number=extract_doc_info(heading)
+        if canonical_number(number)==expected and len(heading)>max(len(original),len(expected)+12):
+            return heading[:500]
+    pairs={}
+    for tr in soup.find_all("tr"):
+        cells=tr.find_all(["th","td"],recursive=False)
+        if len(cells)==2:
+            label=clean_title(cells[0].get_text(" ",strip=True)).casefold().rstrip(":：")
+            if label in {"số ký hiệu","số hiệu","số, ký hiệu","trích yếu","trích yếu nội dung"}:
+                pairs.setdefault(label,set()).add(clean_title(cells[1].get_text(" ",strip=True)))
+    numbers={canonical_number(v) for k,vs in pairs.items() if k.startswith("số") for v in vs}
+    subjects={v for k,vs in pairs.items() if k.startswith("trích yếu") for v in vs if v}
+    if numbers=={expected} and len(subjects)==1:
+        subject=next(iter(subjects))
+        kind=document_type_from_number(expected)
+        if kind and len(subject)>8:
+            candidate=f"{kind} {expected} {subject}"
+            if len(candidate)>len(original):
+                return candidate[:500]
+    return ""
 
 
 def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
@@ -37,8 +66,13 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     return {"date":"","basis":"fetch_error","error":"Trang chuyển hướng ngoài phạm vi nguồn."}
                 result=extract_detail_date(response.text)
                 result["final_url"]=final
+                soup=BeautifulSoup(response.text,"html.parser")
+                if row.get("worker_origin")=="Browser B":
+                    title=matching_detail_title(soup,expected,row.get("title",""))
+                    if title:
+                        result["title"]=title
                 if expected and check_attachments:
-                    candidates.extend(attachment_candidates(BeautifulSoup(response.text,"html.parser"),final,domains,expected))
+                    candidates.extend(attachment_candidates(soup,final,domains,expected))
             except SourceFetchError as exc:
                 result={"date":"","basis":"fetch_error","error":f"{exc.kind}: {exc}"[:240]}
         # Prefer a matching original file over any HTML date. Never trust an

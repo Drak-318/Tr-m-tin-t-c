@@ -128,6 +128,14 @@ def enqueue_review_documents(docs):
         current=items.get(url,{})
         previous=dict(current)
         current.update({k:v for k,v in doc.items() if v not in (None,"")})
+        # Browser listing hints cannot replace richer existing verified evidence.
+        if doc.get("worker_origin")=="Browser B" and previous:
+            if len(str(previous.get("title","")))>len(str(doc.get("title",""))):
+                current["title"]=previous["title"]
+            if previous.get("date_source")=="document_first_page" or previous.get("verified_date"):
+                for field in ("title","doc_number","doc_type","agency","identity","date_source","attachment_url","attachment_kind","verified_date","date_basis","date_evidence"):
+                    if previous.get(field) not in (None,""):
+                        current[field]=previous[field]
         # A fresh scan can rediscover the same URL without a date. Do not let
         # that weaker listing data erase stronger evidence already verified
         # from the detail page in an earlier pass.

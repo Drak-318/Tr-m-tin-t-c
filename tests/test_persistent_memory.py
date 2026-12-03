@@ -90,6 +90,16 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertEqual(row["date_basis"],"issue_date_detail")
         self.assertEqual(row["date_evidence"],"Ngày ban hành: 13/11/2026")
 
+    def test_browser_hint_does_not_overwrite_verified_review(self):
+        link="https://example.gov.vn/a"
+        memory.enqueue_review_documents([{"link":link,"title":"Thông tư 101/2026/TT-BGDĐT sửa đổi chương trình giáo dục","doc_number":"101/2026/TT-BGDĐT","verified_date":"2026-11-26","date_basis":"issue_date_attachment","date_source":"document_first_page"}])
+        memory.enqueue_review_documents([{"link":link,"title":"101/2026/TT-BGD","doc_number":"101/2026/TT-BGD","worker_origin":"Browser B","worker_inbox_id":"B-example","date_basis":"unknown"}])
+        row=memory.load_review_queue()[link]
+        self.assertEqual(row["doc_number"],"101/2026/TT-BGDĐT")
+        self.assertIn("sửa đổi chương trình",row["title"])
+        self.assertEqual(row["date_basis"],"issue_date_attachment")
+        self.assertEqual(row["worker_inbox_id"],"B-example")
+
     def test_review_queue_prioritizes_flagged_official_documents(self):
         normal="https://example.gov.vn/normal"
         urgent="https://xaydungchinhsach.chinhphu.vn/urgent"

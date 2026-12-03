@@ -5,11 +5,12 @@ Acknowledge inbox rows only against state loaded at the start of a run.
 import hashlib
 from urllib.parse import urlsplit
 from .normalizer import (canonicalize_url, extract_doc_info, normalize_document_number,
-    document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope)
+    document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope, clean_title)
 from .persistent_memory import (pending_source_retries, load_review_queue, update_review_document,
     _write_json, _read_json, STATE_PATH, SOURCE_RETRY_QUEUE_PATH)
 from .sheets import _post
 from .pdf_completion import pdf_reference, schedule
+from .deduplication import document_url_key
 
 def safe_url(value):
     from urllib.parse import parse_qsl
@@ -48,11 +49,16 @@ def lead_from_row(row,registry):
     a,b=urlsplit(source).hostname,urlsplit(link).hostname
     if not (a==b or a.endswith("."+b) or b.endswith("."+a)):
         return None
-    title=str(row.get("title") or "").strip()[:500]
+    title=clean_title(row.get("title"))[:500]
     kind,number=extract_doc_info(title)
     explicit=normalize_document_number(row.get("doc_number"))
     # The supplied number is only a hint, not a verified number.
-    number=normalize_document_number(number) or explicit
+    own=normalize_document_number(number)
+    number=own or explicit
+    if own and explicit and own.startswith(explicit) and own!=explicit and (own.endswith("/NĐ-CP") or own.endswith("/TT-BGDĐT")):
+        number=own
+    if not number:
+        number=normalize_document_number(title)
     if is_draft_title(title):
         kind,number="Dự thảo",""
     kind=kind or document_type_from_number(number)
@@ -61,6 +67,7 @@ def lead_from_row(row,registry):
     src=registry[source]
     agency=src.get("name","") if is_local_scope(src.get("group",""),src.get("name",""),source) else issuer_from_document_number(number) or src.get("name","")
     return {"title":title,"doc_number":number,"doc_type":kind,"agency":agency,"link":link,
+            **({"worker_origin":"Browser B","worker_inbox_id":str(row.get("id") or ""),"verification_priority":45} if row.get("worker")=="Browser B" else {}),
             "source_url":link,"source_group":src.get("group",""),"date_basis":"unknown",
             "published_date":"","reason":("Browser B" if row.get("worker")=="Browser B" else "Apps Script A")+" phát hiện; chưa xác minh ngày hoặc tệp.",
             "identity":document_identity(number,title,agency,link)}
@@ -127,6 +134,8 @@ def exchange(registry_rows,state,pdf_queue):
         changed=True
     if changed:_write_json(SOURCE_RETRY_QUEUE_PATH,retry_state)
     leads=[];acks=[];responses=[];rejected=[]
+    delivered_urls={document_url_key(u) for u in state.get("urls",{})}
+    browser_imported=browser_acked=0
     for row in data.get("items",[])[:100]:
         lead=lead_from_row(row,registry)
         if not lead:
@@ -135,12 +144,19 @@ def exchange(registry_rows,state,pdf_queue):
             continue
         link=lead["link"];ref=pdf_reference(lead)
         existing=reviews.get(link,{})
-        if (link in state.get("urls",{}) or existing.get("exported_to_sheets")
-                or existing.get("status") in {"already_seen","excluded_old","verified_included","excluded_by_filter"}):
+        is_browser=row.get("worker")=="Browser B"
+        # Snapshot was read before processing; a matching inbox id proves durable
+        # handoff, not verification or successful final Sheets delivery.
+        durable=bool(is_browser and row.get("id") and existing.get("worker_inbox_id")==row["id"])
+        if (document_url_key(link) in delivered_urls or existing.get("exported_to_sheets")
+                or existing.get("status") in {"already_seen","excluded_old","excluded_by_filter"}
+                or durable):
             acks.append(row["id"])
+            browser_acked+=int(is_browser)
         else:
             if ref:schedule(pdf_queue,lead)
             leads.append(lead)
+            browser_imported+=int(is_browser)
     for row in data.get("manual",[])[:100]:
         link=canonicalize_url(row.get("link",""))
         choice=str(row.get("choice","")); target=canonicalize_url(row.get("target",""))
@@ -162,4 +178,17 @@ def exchange(registry_rows,state,pdf_queue):
     worker_state=str(data.get("worker_state") or "unknown")
     if worker_state not in {"missing_tables","not_started","recent","stale","invalid_timestamp"}:worker_state="unknown"
     print(f"[WORKER-A] available={data.get('available')} worker_state={worker_state} imported={len(leads)} acknowledged={len(acks)} manual={len(responses)} assigned={data.get('added',0)}")
+    print(f"[WORKER-B] assigned={len(browser_sources)} received={browser_imported} acknowledged={browser_acked} total_rejected={len(rejected)}")
     return leads
+
+def select_browser_reviews(rows,index,year,limit,watchlist=()):
+    """Reserve bounded review capacity for Browser B and other records."""
+    from .sequence_signals import review_order
+    browser=[r for r in rows if r.get("worker_origin")=="Browser B"]
+    ordinary=[r for r in rows if r.get("worker_origin")!="Browser B"]
+    reserved=min(len(browser),max(1,limit//2)) if limit>0 else 0
+    selected=review_order(browser,index,year,reserved,watchlist)
+    selected+=review_order(ordinary,index,year,limit-len(selected),watchlist)
+    used={r.get("link") for r in selected}
+    selected+=review_order([r for r in rows if r.get("link") not in used],index,year,limit-len(selected),watchlist)
+    return selected
