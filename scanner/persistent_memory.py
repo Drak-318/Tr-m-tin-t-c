@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from .normalizer import canonicalize_url
-from .deduplication import document_url_key
+from .deduplication import document_url_key, document_identity, abstract_similarity
 
 ROOT=Path(__file__).resolve().parent.parent
 DATA_DIR=ROOT/"data"
@@ -74,21 +74,49 @@ class RunSeenIndex:
         state = state or {}
         from .normalizer import is_local_central_rollout, is_local_scope
         self.identities = set()
+        self.evidence = {}
         for identity,row in (state.get("documents") or {}).items():
             if isinstance(row,dict) and is_local_scope("",row.get("agency","")) and is_local_central_rollout(row.get("title",""),row.get("doc_type",""),row.get("doc_number","")):
                 # A known rollout notice must not suppress the original central document.
                 # Keep its URL in memory; do not erase the historical record.
                 continue
+            # Legacy QH keys may represent either instrument type. Do not infer
+            # their type from a bare number or overwrite historical records.
+            if isinstance(row,dict) and "|type:" not in identity and __import__("re").search(r"/QH\d+\|",identity):
+                continue
             self.identities.add(identity)
+            if isinstance(row,dict):
+                self.evidence.setdefault(identity,[]).append(row)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
-    def contains(self, identity, url, *aliases):
-        return bool((identity and identity in self.identities)
-                    or any(document_url_key(value) in self.urls for value in (url,*aliases) if value))
+    def contains(self, identity, url, *aliases, candidate=None):
+        if any(document_url_key(value) in self.urls for value in (url,*aliases) if value):
+            return True
+        if not identity or identity not in self.identities:
+            return False
+        if candidate is None:
+            return True
+        records=self.evidence.get(identity,[])
+        if not records:
+            return True
+        for row in records:
+            a,b=row.get("doc_type"),candidate.get("doc_type")
+            if a and b and a!=b:
+                continue
+            a,b=row.get("document_date"),candidate.get("document_date")
+            if a and b and a!=b and str(row.get("date_basis","")).startswith("issue_date") and str(candidate.get("date_basis","")).startswith("issue_date"):
+                continue
+            score=abstract_similarity(row.get("title",""),candidate.get("title",""),candidate.get("doc_number",""))
+            if score is not None and score<0.60:
+                continue
+            return True
+        return False
 
-    def add(self, identity, url, *aliases):
+    def add(self, identity, url, *aliases, candidate=None):
         if identity:
             self.identities.add(identity)
+            if candidate is not None:
+                self.evidence.setdefault(identity,[]).append(candidate)
         self.urls.update(document_url_key(value) for value in (url,*aliases) if value)
 
 
