@@ -716,7 +716,7 @@
     },
     "https://baocaotaichinh.vn/thu-vien/cong-van-so-1902-ctcds-cua-cuc-thue-ve-viec-phoi-hop-ngan-chan-hanh-vi-gian-lan-thue-su-dung-song-song-hai-he-thong-so-ke-toan-tai-chinh-1178433928-198400": {
       "agency": "Báo cáo tài chính",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "1902/CT-CĐS",
@@ -724,7 +724,7 @@
       "exported_to_sheets": true,
       "first_seen": "2026-11-29T23:25:11+00:00",
       "identity": "number:1902/CT-CĐS|issuer:CT-CĐS|locality:",
-      "last_checked": "2026-11-30T04:24:45+00:00",
+      "last_checked": "2026-12-03T00:39:39+00:00",
       "last_error": "",
       "last_seen": "2026-11-29T23:25:11+00:00",
       "link": "https://baocaotaichinh.vn/thu-vien/cong-van-so-1902-ctcds-cua-cuc-thue-ve-viec-phoi-hop-ngan-chan-hanh-vi-gian-lan-thue-su-dung-song-song-hai-he-thong-so-ke-toan-tai-chinh-1178433928-198400",
@@ -736,7 +736,7 @@
     },
     "https://baocaotaichinh.vn/thu-vien/cong-van-so-218-csttn-ve-viec-ap-dung-chung-tu-thanh-toan-khong-dung-tien-mat-khi-thanh-toan-tien-luong-tien-cong-cho-nguoi-lao-dong-1602246236-349472": {
       "agency": "Báo cáo tài chính",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "218/CST-TN",
@@ -744,7 +744,7 @@
       "exported_to_sheets": true,
       "first_seen": "2026-11-29T23:25:11+00:00",
       "identity": "number:218/CST-TN|issuer:CST-TN|locality:",
-      "last_checked": "2026-11-30T04:24:45+00:00",
+      "last_checked": "2026-12-03T00:39:39+00:00",
       "last_error": "",
       "last_seen": "2026-11-29T23:25:11+00:00",
       "link": "https://baocaotaichinh.vn/thu-vien/cong-van-so-218-csttn-ve-viec-ap-dung-chung-tu-thanh-toan-khong-dung-tien-mat-khi-thanh-toan-tien-luong-tien-cong-cho-nguoi-lao-dong-1602246236-349472",
@@ -756,7 +756,7 @@
     },
     "https://baocaotaichinh.vn/thu-vien/cong-van-so-2470-ctcs-ve-su-dung-hoa-don-dien-tu-hddt-cua-ho-kinh-doanh-co-doanh-thu-tu-500tr-nam-tro-xuong-1647512103-489243": {
       "agency": "Báo cáo tài chính",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "2470/CT-CS",
@@ -764,7 +764,7 @@
       "exported_to_sheets": true,
       "first_seen": "2026-11-29T23:25:11+00:00",
       "identity": "number:2470/CT-CS|issuer:CT-CS|locality:",
-      "last_checked": "2026-11-30T04:24:45+00:00",
+      "last_checked": "2026-12-03T00:39:39+00:00",
       "last_error": "",
       "last_seen": "2026-11-29T23:25:11+00:00",
       "link": "https://baocaotaichinh.vn/thu-vien/cong-van-so-2470-ctcs-ve-su-dung-hoa-don-dien-tu-hddt-cua-ho-kinh-doanh-co-doanh-thu-tu-500tr-nam-tro-xuong-1647512103-489243",
@@ -12283,25 +12283,29 @@
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-309-2026-ND-CP-sua-doi-Nghi-dinh-118-2025-ND-CP-718199.aspx": {
       "agency": "Chính phủ",
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "doc_number": "309/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T18:44:08+00:00",
+      "last_checked": "2026-12-03T00:39:38+00:00",
+      "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-309-2026-ND-CP-sua-doi-Nghi-dinh-118-2025-ND-CP-718199.aspx",
       "last_seen": "2026-12-02T18:44:08+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-309-2026-ND-CP-sua-doi-Nghi-dinh-118-2025-ND-CP-718199.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Nghị định số 309/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 118/2025/NĐ-CP ngày 09 tháng 6 năm 2025 của Chính phủ về thực hiện thủ tục hành chính theo cơ chế một cửa, một cửa liên thông tại Bộ phận Một cửa và Cổng Dịch vụ công quốc gia, được sửa đổi, bổ sung bởi Nghị định số 367/2025/NĐ-СР",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "fetch_error"
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-383-2026-ND-CP-sua-doi-Nghi-dinh-09-2026-ND-CP-co-cau-to-chuc-Bo-Tu-phap-728504.aspx": {
       "agency": "Chính phủ",
-      "attempts": 1,
+      "attempts": 2,
       "date_evidence": "",
       "doc_number": "383/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T18:24:21+00:00",
-      "last_checked": "2026-12-02T18:44:06+00:00",
+      "last_checked": "2026-12-03T00:39:38+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-383-2026-ND-CP-sua-doi-Nghi-dinh-09-2026-ND-CP-co-cau-to-chuc-Bo-Tu-phap-728504.aspx",
       "last_seen": "2026-12-02T18:24:21+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-383-2026-ND-CP-sua-doi-Nghi-dinh-09-2026-ND-CP-co-cau-to-chuc-Bo-Tu-phap-728504.aspx",
@@ -12827,6 +12831,18 @@
       "status": "fetch_error",
       "title": "Quyết định 1874/QĐ-BXD 2026 thực hiện phát triển du lịch trở ...",
       "verification_status": "fetch_error"
+    },
+    "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-07-2026-TT-BVHTTDL-huong-dan-Chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-710600.aspx": {
+      "attempts": 0,
+      "doc_number": "07/2026/TT-BVHTTDL",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-03T00:39:39+00:00",
+      "last_seen": "2026-12-03T00:39:39+00:00",
+      "link": "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-07-2026-TT-BVHTTDL-huong-dan-Chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-710600.aspx",
+      "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
+      "status": "pending",
+      "title": "Thông tư 07/2026/TT-BVHTTDL Hướng dẫn thực hiện một số nội dung thuộc Chương trình mục tiêu quốc gia về phát triển văn hóa giai đoạn 2025 - 2035, giai đoạn I: từ năm 2025 đến năm 2030 thuộc phạm vi quản lý nhà nước của Bộ Văn hóa, Thể thao và - Cổng Pháp luật quốc gia",
+      "verification_priority": 40
     },
     "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-23-2026-TT-BVHTTDL-dinh-muc-kinh-te-ky-thuat-dich-vu-san-xuat-tac-pham-bao-chi-in-719020.aspx": {
       "agency": "Truy tìm số hiệu chưa thấy 23/2026/TT-BVHTTDL",
@@ -15541,6 +15557,6 @@
       "verified_date": "2026-12-02"
     }
   },
-  "updated_at": "2026-12-02T18:44:08+00:00",
+  "updated_at": "2026-12-03T00:39:39+00:00",
   "version": 1
 }
