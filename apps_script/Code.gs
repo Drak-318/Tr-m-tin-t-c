@@ -847,10 +847,12 @@ function workerExchange_(ss,data) {
   let items=[];
   if(inbox&&inbox.getLastRow()>1){
     const acks=new Set((Array.isArray(data.acks)?data.acks:[]).slice(0,200));
+    const rejected=new Set((Array.isArray(data.rejected)?data.rejected:[]).slice(0,100));
     const rows=inbox.getRange(2,1,inbox.getLastRow()-1,8).getDisplayValues();
     rows.forEach((r,i)=>{
       if(r[6]!=="Chờ GitHub xác minh")return;
       if(acks.has(r[7])){inbox.getRange(i+2,7).setValue("GitHub đã tiếp nhận");acked++;return;}
+      if(rejected.has(r[7])){inbox.getRange(i+2,7).setValue("Cần kiểm tra: đầu vào chưa đạt điều kiện");return;}
       if(items.length<100)items.push({id:r[7],source:r[2],title:r[3],doc_number:r[4],link:r[5]});
     });
   }
@@ -860,8 +862,10 @@ function workerExchange_(ss,data) {
     rows.forEach((r,i)=>{
       if(!r[7])return;
       const response=responses.get(normalizeUrl_(r[4]));
-      if(response&&response.choice===r[7]&&response.target===r[8]&&response.note===r[9])review.getRange(i+2,11).setValue(safeText(response.message));
-      else if(manual.length<100)manual.push({link:r[4],choice:r[7],target:r[8],note:r[9],current:r[10]});
+      const cell=review.getRange(i+2,11);
+      const signature=JSON.stringify([r[7],r[8],r[9]]);
+      if(response&&response.choice===r[7]&&response.target===r[8]&&response.note===r[9])cell.setValue(safeText(response.message)).setNote(signature);
+      else if((!r[10]||cell.getNote()!==signature)&&manual.length<100)manual.push({link:r[4],choice:r[7],target:r[8],note:r[9],current:r[10]});
     });
   }
   return {status:"worker_exchange",items,manual,added,acked,available:Boolean(jobs&&inbox)};
