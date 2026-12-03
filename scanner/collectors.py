@@ -110,6 +110,9 @@ def catalog_document_number(title, link, config):
 
 
 def parse_html_items(html,page_url,config):
+    if config.get("parser")=="vbpl_central":
+        from .vbpl_central import parse_vbpl_central
+        return parse_vbpl_central(html,page_url)
     if config.get("parser")=="dien_bien":
         from .dien_bien import parse_dien_bien_table
         return parse_dien_bien_table(html,page_url,config)

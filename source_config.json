@@ -1310,6 +1310,23 @@
       "follow_document_detail_links": true,
       "timeout_connect": 5,
       "timeout_read": 8
+    },
+    "https://vbpl.vn/van-ban/trung-uong": {
+      "mode": "html",
+      "parser": "vbpl_central",
+      "max_pages": 1,
+      "max_items": 150,
+      "timeout_connect": 6,
+      "timeout_read": 10,
+      "browser_fallback": true,
+      "browser_ready_text": "Ngày ban hành",
+      "browser_timeout_ms": 25000,
+      "browser_settle_ms": 1200,
+      "priority_deep_scan": true,
+      "detail_metadata_enrichment": false,
+      "allowed_final_domains": [
+        "vbpl.vn"
+      ]
     }
   }
 }

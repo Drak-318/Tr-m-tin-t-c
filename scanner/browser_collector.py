@@ -45,7 +45,14 @@ def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]
                     raise RuntimeError(f"Chromium nhận HTTP {status}")
                 # Wait for a configured document selector when available, bounded by the navigation timeout.
                 selector = str(settings.get("browser_ready_selector") or settings.get("item_selector") or "").strip()
-                if selector and not settings.get("browser_year_label"):
+                ready_text=str(settings.get("browser_ready_text") or "").strip()
+                if ready_text:
+                    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+                    try:
+                        page.get_by_text(ready_text,exact=False).first.wait_for(state="visible",timeout=min(timeout_ms,10000))
+                    except PlaywrightTimeout:
+                        pass
+                elif selector and not settings.get("browser_year_label"):
                     from playwright.sync_api import TimeoutError as PlaywrightTimeout
                     try:
                         page.locator(selector).first.wait_for(state="attached", timeout=min(timeout_ms, 6000))

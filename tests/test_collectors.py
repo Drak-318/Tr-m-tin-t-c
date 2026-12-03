@@ -5,6 +5,27 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+    def test_vbpl_central_title_with_number_at_end_and_labelled_issue_date(self):
+        html="""<div><a href="/van-ban/chi-tiet/fixture-32">Luật VĂN BẢN QUY PHẠM PHÁP LUẬT số 32/2026/QH16</a>
+        <span>Ngày ban hành: 20/11/2026</span><span>Ngày hiệu lực: 01/03/2027</span></div>"""
+        items,_=parse_html_items(html,"https://vbpl.vn/van-ban/trung-uong",{"parser":"vbpl_central"})
+        self.assertEqual(len(items),1)
+        self.assertEqual(items[0]["doc_type"],"Luật")
+        self.assertEqual(items[0]["doc_number"],"32/2026/QH16")
+        self.assertEqual(items[0]["issue_date"],"2026-11-20")
+        self.assertIsNone(items[0]["published_date"])
+
+    def test_vbpl_central_shell_and_neighbour_dates_are_not_documents(self):
+        html="""<div><a href="/van-ban/trung-uong">Văn bản pháp luật trung ương</a>
+        <div><a href="/van-ban/chi-tiet/a">Luật số 32/2026/QH16</a></div>
+        <div><a href="/van-ban/chi-tiet/b">Luật số 31/2026/QH16</a>Ngày ban hành: 18/11/2026</div>
+        <a href="https://elsewhere.example/a">Luật số 33/2026/QH16</a></div>"""
+        items,_=parse_html_items(html,"https://vbpl.vn/van-ban/trung-uong",{"parser":"vbpl_central"})
+        self.assertEqual(len(items),2)
+        self.assertNotIn("issue_date",items[0])
+        self.assertEqual(items[1]["issue_date"],"2026-11-18")
+        self.assertEqual(parse_html_items("<div>Ngày ban hành</div>","https://vbpl.vn/van-ban/trung-uong",{"parser":"vbpl_central"})[0],[])
+
     def test_unresolved_rss_keeps_number_lead_without_google_url(self):
         from scanner.collectors import rss_discovery_leads, scan_source
         from unittest.mock import patch, Mock
