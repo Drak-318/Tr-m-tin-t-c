@@ -377,6 +377,26 @@ class NormalizerTests(unittest.TestCase):
     def test_fingerprint_is_stable(self):
         self.assertEqual(make_fingerprint("12/2026/QĐ-UBND","Quyết định 12/2026/QĐ-UBND"),make_fingerprint("12/2026/QĐ-UBND","Quyết định 12/2026/QĐ-UBND"))
 
+    def test_central_issuer_uses_own_title_not_publisher(self):
+        from scanner.normalizer import resolve_document_agency
+        title="Thông tư 101/2026/TT-BGDĐT sửa đổi chương trình giáo dục"
+        number="101/2026/TT-BGDĐT"
+        agency,basis=resolve_document_agency(title,number,"Thông tư","Sở Giáo dục tỉnh Đồng Nai")
+        self.assertEqual((agency,basis),("Bộ Giáo dục và Đào tạo","document_number"))
+        self.assertEqual(document_identity(number,title,agency,"https://a.gov.vn/doc"),document_identity(number,title,"Bộ Giáo dục và Đào tạo","https://b.gov.vn/doc"))
+        self.assertEqual(resolve_document_agency("Triển khai "+title,number,"Thông tư","Sở Giáo dục tỉnh Đồng Nai")[1],"unverified_source_or_agency")
+
+    def test_issuer_from_header_and_structured_row_but_not_draft(self):
+        from scanner.normalizer import resolve_document_agency
+        self.assertEqual(resolve_document_agency("Quy định mới","35/2026/TT-BVHTTDL","Thông tư","Nguồn",evidence={"structured_number_evidence":True,"structured_issue_date_evidence":True})[0],"Bộ Văn hóa, Thể thao và Du lịch")
+        self.assertEqual(resolve_document_agency("Về học phí","12/2026/QĐ-UBND","Quyết định","UBND tỉnh Đồng Nai",evidence={"date_source":"document_first_page"}),("UBND tỉnh Đồng Nai","document_header"))
+        self.assertEqual(resolve_document_agency("Dự thảo Thông tư 101/2026/TT-BGDĐT","101/2026/TT-BGDĐT","Thông tư","Nguồn",evidence={"structured_number_evidence":True,"structured_issue_date_evidence":True}),("Nguồn","unverified_source_or_agency"))
+
+    def test_central_reference_does_not_cut_issuer_suffix(self):
+        from scanner.normalizer import extract_central_references
+        self.assertEqual(extract_central_references("Thông tư 101/2026/TT-BGDĐT-XYZ"),[])
+        self.assertEqual(extract_central_references("Thông tư 101/2026/TT-BGDĐT, sửa đổi"),["101/2026/TT-BGDĐT"])
+
     def test_same_number_different_issuer_not_same_key(self):
         a=document_identity("12/2026/QĐ-UBND","Quyết định 12/2026/QĐ-UBND","", "https://a.vn")
         b=document_identity("12/2026/QĐ-STC","Quyết định 12/2026/QĐ-STC","", "https://b.vn")

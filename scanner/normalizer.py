@@ -516,7 +516,7 @@ def resolve_ambiguous_dispatch_type(title, doc_number, inferred_type):
 
 
 def issuer_from_document_number(doc_number):
-    number=str(doc_number or "").strip().upper()
+    number=normalize_document_number(doc_number)
     if not number:
         return ""
     suffix=number.split("/")[-1]
@@ -542,9 +542,37 @@ def issuer_from_document_number(doc_number):
         "BTTTT":"Bộ Thông tin và Truyền thông","TCT":"Tổng cục Thuế",
         "TCHQ":"Tổng cục Hải quan","VPCP":"Văn phòng Chính phủ",
         "NHNN":"Ngân hàng Nhà nước Việt Nam","KTNN":"Kiểm toán Nhà nước",
-        "BDTTG":"Bộ Dân tộc và Tôn giáo"
+        "BDTTG":"Bộ Dân tộc và Tôn giáo",
+        "BVHTTDL":"Bộ Văn hóa, Thể thao và Du lịch",
+        "TANDTC":"Tòa án nhân dân tối cao"
     }
     return agencies.get(issuer,"")
+
+
+def resolve_document_agency(title, number, doc_type, reported_agency="", source_name="", evidence=None):
+    """Prefer a known central issuer only for evidence of the document's OWN number.
+
+    The source name remains a fallback for historical/local records; it is
+    explicitly labelled as unverified rather than asserted to be an issuer.
+    """
+    evidence=evidence or {}
+    number=normalize_document_number(number)
+    kind,own=extract_doc_info(title)
+    own=normalize_document_number(own)
+    central=issuer_from_document_number(number)
+    explicit=bool(kind==doc_type and own and own==number and re.match(
+        r"^\s*"+re.escape(kind)+r"\s+(?:số\s*)?\d",clean_title(title),re.I))
+    structured=bool(evidence.get("structured_number_evidence") and evidence.get("structured_issue_date_evidence"))
+    header=evidence.get("date_source")=="document_first_page" or evidence.get("header_evidence") is True
+    strong_series=bool(re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ0-9-]+|NQ-(?:CP|QH\d+|UBTVQH\d+)|QH\d+)",number))
+    if (central and not is_draft_title(title) and (header or explicit or (structured and strong_series))):
+        return central, "document_number"
+    reported=clean_title(reported_agency)
+    if header and reported:
+        return reported,"document_header"
+    if reported:
+        return reported,"unverified_source_or_agency"
+    return clean_title(source_name),"unverified_source_or_agency"
 
 
 def make_fingerprint(doc_number,title):

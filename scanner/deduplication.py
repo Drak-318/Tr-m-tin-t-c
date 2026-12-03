@@ -22,11 +22,16 @@ def _canonicalize_url(url):
 def document_url_key(url):
     """Compare confirmed Government document IDs across portal aliases, not listing URLs."""
     canonical=_canonicalize_url(url)
-    parsed=urlsplit(canonical)
-    if parsed.hostname in {"chinhphu.vn","vanban.chinhphu.vn","www.chinhphu.vn"}:
-        params={k.lower():v for k,v in parse_qsl(parsed.query,keep_blank_values=True)}
-        if params.get("pageid")=="27160" and re.fullmatch(r"\d+",params.get("docid","")):
-            return "https://vanban.chinhphu.vn/?pageid=27160&docid="+params["docid"]
+    try:
+        parsed=urlsplit(canonical)
+        if (parsed.scheme in {"http","https"} and parsed.hostname in {"chinhphu.vn","vanban.chinhphu.vn","www.chinhphu.vn"}
+                and not parsed.username and not parsed.password and parsed.port in (None,80,443) and parsed.path in {"","/"}):
+            values=[(k.lower(),v) for k,v in parse_qsl(parsed.query,keep_blank_values=True) if k.lower() in {"pageid","docid"}]
+            params=dict(values)
+            if len(values)==2 and params.get("pageid")=="27160" and re.fullmatch(r"\d+",params.get("docid","")):
+                return "https://vanban.chinhphu.vn/?pageid=27160&docid="+params["docid"]
+    except ValueError:
+        pass
     return canonical
 
 
@@ -97,6 +102,6 @@ CENTRAL_REFERENCE_REGEX = re.compile(
     r"CT-(?:TTg|BTC|BTP|BYT|BXD|BCT|BNV|BCA|BQP|TTCP)|KH-(?:TTg|CP|VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|BKHCN|BNNMT|BNN|BTNMT|BTTTT|TCT|TCHQ)|"
     r"VBHN-[A-Z0-9-]+|QH[0-9]+|"
     r"(?:VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|"
-    r"BKHCN|BNNMT|BNN|BTNMT|BTTTT|TCT|TCHQ)-[A-ZĐ0-9-]+))",
+    r"BKHCN|BNNMT|BNN|BTNMT|BTTTT|TCT|TCHQ)-[A-ZĐ0-9-]+))(?![\w/-])",
     re.I
 )

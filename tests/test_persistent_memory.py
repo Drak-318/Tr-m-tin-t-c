@@ -187,6 +187,16 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertTrue(index.contains("different",pdf))
         self.assertFalse(index.contains("different","https://vanban.chinhphu.vn/?pageid=27160&docid=220422"))
 
+    def test_government_alias_rejects_ambiguous_query_and_non_detail_path(self):
+        from scanner.deduplication import document_url_key
+        good="https://chinhphu.vn/?pageid=27160&docid=220421"
+        for ambiguous in (
+            "https://chinhphu.vn/?pageid=27160&docid=220422&docid=220421",
+            "https://chinhphu.vn/other?pageid=27160&docid=220421",
+            "https://chinhphu.vn:8080/?pageid=27160&docid=220421",
+        ):
+            self.assertNotEqual(document_url_key(good),document_url_key(ambiguous))
+
     def test_run_seen_index_uses_canonical_urls(self):
         index = memory.RunSeenIndex()
         index.add("id-1", "https://example.gov.vn/doc?utm_source=one")

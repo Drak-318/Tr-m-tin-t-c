@@ -17,7 +17,7 @@ from scanner.normalizer import (
     is_local_central_rollout,
     extract_doc_info, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
-    is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number,
+    is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number, resolve_document_agency,
 )
 from scanner.sheets import save_results_in_batches
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
@@ -672,6 +672,7 @@ def main():
         doc_type,_=extract_doc_info(title)
         doc_type=row.get("doc_type") or doc_type or document_type_from_number(number)
         doc_type=resolve_ambiguous_dispatch_type(title,number,doc_type)
+        agency,agency_basis=resolve_document_agency(title,number,doc_type,agency,"",row)
         if is_draft_title(title):
             doc_type="Dự thảo"
         if not doc_type:
@@ -729,7 +730,8 @@ def main():
             trace_doc={"title":title,"doc_number":number,"link":source_link,"pdf_url":item.get("pdf_url","")}
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})
-            pdf_candidate={**item,"doc_number":number,"doc_type":doc_type,"agency":item.get("agency") or issuer_from_document_number(number) or name,"source_url":source_link,"link":link}
+            agency,agency_basis=resolve_document_agency(title,number,doc_type,item.get("agency"),name,item)
+            pdf_candidate={**item,"doc_number":number,"doc_type":doc_type,"agency":agency,"source_url":source_link,"link":link}
             # Capture incomplete numbered originals before deduplication can hide them.
             ref=pdf_reference(pdf_candidate)
             if ref and ref in completed_pdf_refs and not verified_pdf(pdf_candidate):
@@ -754,11 +756,12 @@ def main():
                 record_document_trace(trace_doc,"classification","unrecognized",
                                       "Không trích xuất được loại văn bản từ tiêu đề.")
                 continue
-            agency=item.get("agency") or issuer_from_document_number(number) or name
+            agency,agency_basis=resolve_document_agency(title,number,doc_type,item.get("agency"),name,item)
             recognized+=1; totals["recognized"]+=1
             category=classify_document(title,agency,doc_type,number,source_link)
             record_document_trace({"title":title,"doc_number":number,"link":source_link,"category":category},
-                                  "classification","classified",f"Phân loại: {category}.")
+                                  "classification","classified",f"Phân loại: {category}.",
+                                  metadata={"agency":agency,"agency_basis":agency_basis,"source_name":name})
             # Reject clearly historical instruments before the undated branch.
             # Their own identifier year is reliable for years before the current
             # year, even when the listing page omits a publication/issue date.
@@ -875,7 +878,8 @@ def main():
                 elif (not number or number=="Đang cập nhật") and extracted_number:
                     number=extracted_number
                 doc_type=resolve_ambiguous_dispatch_type(title,number,doc_type)
-                update.update({"doc_type":doc_type,"verified_date":date_value,"date_basis":basis,
+                agency,agency_basis=resolve_document_agency(title,number,doc_type,agency,"",row)
+                update.update({"agency":agency,"doc_type":doc_type,"verified_date":date_value,"date_basis":basis,
                                "verification_status":"date_found"})
                 # Preserve matching first-page proof before historical seen checks.
                 if verified_pdf(row) and pdf_reference({**row,"doc_number":number,"doc_type":doc_type}):
