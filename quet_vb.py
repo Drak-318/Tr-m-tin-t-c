@@ -1043,7 +1043,7 @@ def main():
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
     flush_document_trace()
-    pdf_stats=process_pdf_queue(pdf_queue,state,limit=3 if profile=="priority" else 6,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    pdf_stats=process_pdf_queue(pdf_queue,state,limit=6 if profile=="priority" else 12,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
     review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in pending_exports)
@@ -1080,6 +1080,13 @@ def main():
         quality_warnings.append(f"{len(budget_deferred_urls)} nguồn chưa quét vì ngân sách thời gian; ưu tiên ở lượt cùng nhóm tiếp theo.")
     if supplemental_deferred:
         quality_warnings.append("Công việc bổ sung hoãn để bảo vệ thời gian đồng bộ: "+", ".join(sorted(supplemental_deferred)))
+    recent_delivery=recent_scan_history(2)
+    if (len(recent_delivery)>=2 and saved+pdf_stats.get("delivered",0)==0
+            and all(row.get("new_to_sheets")==0 and row.get("pdf_completion",{}).get("delivered",0)==0 for row in recent_delivery)
+            and pdf_stats.get("pending",0)>0):
+        quality_warnings.append(f"3 lượt liên tiếp chưa xuất văn bản mới; còn {pdf_stats['pending']} hồ sơ chờ PDF. Cần kiểm tra tắc nghẽn, không kết luận nguồn không có văn bản.")
+    if not pdf_stats.get("receiver_compatible",False) and pdf_stats.get("pending",0)>0:
+        quality_warnings.append("Chưa xác nhận Apps Script tương thích hoàn thiện PDF (yêu cầu 15.5 trở lên).")
     trace_summary=document_trace_counts()
     stage_ledger.record("quality_audit", input_count=len(stage_ledger.as_dict()),
                         output_count=len(stage_ledger.as_dict()),
