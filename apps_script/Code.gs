@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.6
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.7
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.6"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.7"});
 }
 
 function doPost(e) {
@@ -58,6 +58,7 @@ function doPost(e) {
 
     const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
     if (!ss) throw new Error("Không mở được Google Sheets đích đã cấu hình.");
+    if (data.action === "worker_exchange") return jsonOutput_(workerExchange_(ss,data));
     if (data.action === "save_results") {
       return jsonOutput_(saveResults_(ss, data));
     }
@@ -412,6 +413,7 @@ function saveReviewDocs_(ss, docs, now) {
     sheet.getRange(2, 1, rows.length, 7).setValues(rows);
   }
 
+  // New records are already newest-first; preserve manual columns with their rows.
   // Avoid rewriting the entire review sheet during a no-new-review export.
   if (rows.length) formatAndSortReviewSheet_(sheet);
   return rows.length;
@@ -499,14 +501,7 @@ function formatAndSortReviewSheet_(sheet) {
     }
   });
   body.breakApart();
-  values.sort((a, b) => {
-    const timeA = parseReviewTimestamp_(a[0]);
-    const timeB = parseReviewTimestamp_(b[0]);
-    if (!timeA && !timeB) return 0;
-    if (!timeA) return 1;
-    if (!timeB) return -1;
-    return timeB - timeA;
-  });
+  // New rows are inserted at the top. Do not reorder A:G independently of manual H:K.
   body.setValues(values);
 
   body.setFontFamily("Times New Roman").setFontSize(11).setFontWeight("normal")
@@ -815,4 +810,59 @@ function applyResultArchive_(ss,data) {
   });
   SpreadsheetApp.flush();
   return {status:"archive_applied",deleted:deleted,commit_sha:data.commit_sha};
+}
+
+const WORKER_INBOX = "Kho quét bổ sung";
+const WORKER_JOBS = "Điều phối nguồn lỗi";
+const MANUAL_CHOICES = ["Đã có văn bản – trùng","Chưa có file gốc","Đã tìm được file gốc","Không phải văn bản mới","Không đúng phạm vi","Sai số hiệu hoặc tiêu đề"];
+function ensureManualReview_(sheet) {
+  if(!sheet)return;
+  const headers=["Kết quả kiểm tra thủ công","Link đối chiếu","Ghi chú kiểm duyệt","Phản hồi GitHub"];
+  const range=sheet.getRange(1,8,1,4),old=range.getDisplayValues()[0];
+  if(old.some((v,i)=>v&&v!==headers[i]))throw Error("Cột kiểm duyệt H:K đã được sử dụng");
+  range.setValues([headers]).setFontWeight("bold").setBackground("#d9ead3").setWrap(true);
+  const rule=SpreadsheetApp.newDataValidation().requireValueInList(MANUAL_CHOICES,true).setAllowInvalid(false).build();
+  sheet.getRange(2,8,Math.max(1,sheet.getMaxRows()-1),1).setDataValidation(rule);
+  sheet.setColumnWidth(8,200);sheet.setColumnWidth(9,260);sheet.setColumnWidth(10,230);sheet.setColumnWidth(11,240);
+}
+function workerExchange_(ss,data) {
+  const jobs=ss.getSheetByName(WORKER_JOBS),inbox=ss.getSheetByName(WORKER_INBOX);
+  const review=ss.getSheetByName("Cần xác minh ngày");
+  if(review)ensureManualReview_(review);
+  const safeText=v=>{const s=String(v||"").slice(0,500);return /^[=+@-]/.test(s)?"'"+s:s;};
+  const validUrl=v=>/^https:\/\/[a-z0-9.-]+(?:[/?]|$)/i.test(v)&&!/[\s\\]/.test(v)&&!/[?&](?:token|secret|password|key|signature|sig|auth|session)=/i.test(v);
+  let added=0,acked=0,manual=[];
+  if(jobs){
+    const rows=jobs.getLastRow()>1?jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues():[];
+    const known=new Set(rows.map(r=>r[0])),pending=new Set(rows.filter(r=>r[4]==="Chờ xử lý").map(r=>r[1]));
+    const newRows=[];
+    for(const job of (Array.isArray(data.jobs)?data.jobs:[]).slice(0,15)){
+      const id=String(job.id||""),url=String(job.url||"");
+      if(!/^[a-f0-9]{64}$/.test(id)||!validUrl(url)||known.has(id)||pending.has(url))continue;
+      known.add(id);pending.add(url);
+      newRows.push([id,url,safeText(job.error),new Date(),"Chờ xử lý","","",""]);
+    }
+    if(newRows.length){jobs.getRange(jobs.getLastRow()+1,1,newRows.length,8).setValues(newRows);added=newRows.length;}
+  }
+  let items=[];
+  if(inbox&&inbox.getLastRow()>1){
+    const acks=new Set((Array.isArray(data.acks)?data.acks:[]).slice(0,200));
+    const rows=inbox.getRange(2,1,inbox.getLastRow()-1,8).getDisplayValues();
+    rows.forEach((r,i)=>{
+      if(r[6]!=="Chờ GitHub xác minh")return;
+      if(acks.has(r[7])){inbox.getRange(i+2,7).setValue("GitHub đã tiếp nhận");acked++;return;}
+      if(items.length<100)items.push({id:r[7],source:r[2],title:r[3],doc_number:r[4],link:r[5]});
+    });
+  }
+  if(review&&review.getLastRow()>1){
+    const responses=new Map((Array.isArray(data.manual_responses)?data.manual_responses:[]).slice(0,100).map(r=>[normalizeUrl_(r.link),r]));
+    const rows=review.getRange(2,1,review.getLastRow()-1,11).getDisplayValues();
+    rows.forEach((r,i)=>{
+      if(!r[7])return;
+      const response=responses.get(normalizeUrl_(r[4]));
+      if(response&&response.choice===r[7]&&response.target===r[8]&&response.note===r[9])review.getRange(i+2,11).setValue(safeText(response.message));
+      else if(manual.length<100)manual.push({link:r[4],choice:r[7],target:r[8],note:r[9],current:r[10]});
+    });
+  }
+  return {status:"worker_exchange",items,manual,added,acked,available:Boolean(jobs&&inbox)};
 }
