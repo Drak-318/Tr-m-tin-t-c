@@ -1,0 +1,128 @@
+"""Authenticated exchange with the supplemental Apps Script worker.
+Only discovery leads enter GitHub. No reported date is trusted.
+Acknowledge inbox rows only against state loaded at the start of a run.
+"""
+import hashlib
+from urllib.parse import urlsplit
+from .normalizer import (canonicalize_url, extract_doc_info, normalize_document_number,
+    document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope)
+from .persistent_memory import (pending_source_retries, load_review_queue, update_review_document,
+    record_documents)
+from .sheets import _post
+from .pdf_completion import pdf_reference, schedule
+
+def safe_url(value):
+    from urllib.parse import parse_qsl
+    try:
+        p=urlsplit(str(value or ""))
+        return (p.scheme=="https" and p.hostname and not p.username and not p.password
+                and p.port in (None,443) and not any(x.isspace() or x=="\\" for x in str(value))
+                and not any(any(t in k.lower() for t in ("token","secret","password","signature","auth","session","api_key")) or k.lower() in {"key","sig"} for k,v in parse_qsl(p.query)))
+    except ValueError:
+        return False
+
+def worker_host(url):
+    h=urlsplit(url).hostname or ""
+    return any(h==d or h.endswith("."+d) for d in ("gov.vn","chinhphu.vn","thuvienphapluat.vn","luatvietnam.vn","vbpl.vn","edu.vn"))
+
+def source_jobs(registry,fixed=()):
+    result=[]
+    for row in pending_source_retries(10000):
+        url=canonicalize_url(row.get("url",""))
+        if url not in registry or url in fixed or not safe_url(url) or not worker_host(url):
+            continue
+        error=str(row.get("last_error") or row.get("last_status") or "")
+        low=error.casefold()
+        if row.get("http_status") in (401,403,429) or any(x in low for x in ("captcha","403","401","429","access denied","forbidden")):
+            continue
+        job_id=hashlib.sha256((url+"|"+str(row.get("last_failed_at",""))[:13]).encode()).hexdigest()
+        result.append({"id":job_id,"url":url,"error":"Nguồn GitHub chưa truy cập được; thử theo quyền truy cập công khai."})
+    return result[:15]
+
+def lead_from_row(row,registry):
+    source=canonicalize_url(row.get("source",""))
+    link=canonicalize_url(row.get("link",""))
+    if source not in registry or not safe_url(source) or not safe_url(link) or not worker_host(link):
+        return None
+    # A worker may report only links from the same host or registered host family.
+    a,b=urlsplit(source).hostname,urlsplit(link).hostname
+    if not (a==b or a.endswith("."+b) or b.endswith("."+a)):
+        return None
+    title=str(row.get("title") or "").strip()[:500]
+    kind,number=extract_doc_info(title)
+    explicit=normalize_document_number(row.get("doc_number"))
+    # The supplied number is only a hint, not a verified number.
+    number=normalize_document_number(number) or explicit
+    if is_draft_title(title):
+        kind,number="Dự thảo",""
+    kind=kind or document_type_from_number(number)
+    if not kind or not title or is_too_old(title,number,60,None):
+        return None
+    src=registry[source]
+    agency=src.get("name","") if is_local_scope(src.get("group",""),src.get("name",""),source) else issuer_from_document_number(number) or src.get("name","")
+    return {"title":title,"doc_number":number,"doc_type":kind,"agency":agency,"link":link,
+            "source_url":link,"source_group":src.get("group",""),"date_basis":"unknown",
+            "published_date":"","reason":"Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+            "identity":document_identity(number,title,agency,link)}
+
+def manual_feedback(row,state,reviews):
+    link=canonicalize_url(row.get("link",""))
+    choice=str(row.get("choice",""))
+    target=canonicalize_url(row.get("target",""))
+    current=reviews.get(link)
+    if not current:
+        return "Chưa có hồ sơ tương ứng trong GitHub."
+    if choice=="Đã có văn bản – trùng":
+        identity=state.get("urls",{}).get(target)
+        known=state.get("documents",{}).get(identity)
+        if not known:
+            return "Chưa xác nhận trùng: link đối chiếu chưa có trong bộ nhớ đã đồng bộ."
+        expected=document_identity(current.get("doc_number",""),current.get("title",""),current.get("agency",""),link)
+        if not expected or expected!=identity or not normalize_document_number(current.get("doc_number")):
+            return "Chưa xác nhận trùng: cần khớp số hiệu và cơ quan ban hành."
+        if link in state.get("urls",{}) and state["urls"][link]!=identity:
+            return "Xung đột định danh; không thay đổi bộ nhớ."
+        # Only add an alias to an already delivered record, never a new document.
+        record_documents(state,[{**known,"identity":identity,"source_url":link}])
+        update_review_document(link,{"status":"already_seen","verification_status":"already_seen",
+            "manual_choice":choice,"manual_target":target})
+        return "Đã xác nhận trùng và lưu liên kết vào bộ nhớ GitHub."
+    if choice=="Chưa có file gốc":
+        update_review_document(link,{"manual_choice":choice})
+        return "Đã ghi nhận; tiếp tục xác minh, không loại bỏ hồ sơ."
+    if choice=="Đã tìm được file gốc":
+        # Never fetch arbitrary operator-supplied URLs through this bridge.
+        return "Đã ghi nhận đề xuất; cần xác minh tệp và ngày qua bộ xử lý gốc."
+    return "Đã ghi nhận ý kiến; chưa tự động loại hồ sơ khi chưa đối chiếu."
+
+def exchange(registry_rows,state,pdf_queue):
+    registry={canonicalize_url(s["url"]):s for s in registry_rows}
+    import json
+    from pathlib import Path
+    fixed={canonicalize_url(v) for v in json.loads(Path("apps_script/worker_sources.json").read_text(encoding="utf-8"))["fixed_sources"]}
+    reviews=load_review_queue()
+    # Older deployed receivers may not implement this optional action yet.
+    data=_post({"action":"worker_exchange","jobs":source_jobs(registry,fixed)},timeout=30,attempts=1)
+    if data.get("status")!="worker_exchange":
+        return []
+    leads=[];acks=[];responses=[]
+    for row in data.get("items",[])[:100]:
+        lead=lead_from_row(row,registry)
+        if not lead:
+            # Preserve rejected inputs for diagnosis; acknowledge receipt only.
+            continue
+        link=lead["link"];ref=pdf_reference(lead)
+        existing=reviews.get(link,{})
+        if (link in state.get("urls",{}) or existing.get("exported_to_sheets")
+                or existing.get("status") in {"already_seen","excluded_old","verified_included","excluded_by_filter"}):
+            acks.append(row["id"])
+        else:
+            if ref:schedule(pdf_queue,lead)
+            leads.append(lead)
+    for row in data.get("manual",[])[:100]:
+        message=manual_feedback(row,state,reviews)
+        responses.append({"link":row.get("link"),"choice":row.get("choice"),"target":row.get("target"),"note":row.get("note"),"message":message})
+    if acks or responses:
+        _post({"action":"worker_exchange","acks":acks,"manual_responses":responses},timeout=30,attempts=1)
+    print(f"[WORKER-A] available={data.get('available')} imported={len(leads)} acknowledged={len(acks)} manual={len(responses)} assigned={data.get('added',0)}")
+    return leads
