@@ -126,3 +126,28 @@ def complete_pdf(doc, *, receiver_checked=False, timeout=90, attempts=2):
     if result.get("status") not in {"pdf_updated","pdf_added","pdf_already_present"} or result.get("link")!=doc["link"] or result.get("doc_number")!=doc["doc_number"]:
         raise RuntimeError("Chưa xác nhận cập nhật PDF; giữ hồ sơ chờ.")
     return result
+
+PDF_RECEIPT_STATUSES={"pdf_updated","pdf_added","pdf_already_present"}
+PDF_ERROR_CODES={"PDF_CONFLICT","DUPLICATE_ROWS","ARCHIVED_RECORD","URL_CONFLICT","PROOF_REJECTED",
+                 "READBACK_FAILED","RECEIPT_MISMATCH","RECEIVER_BUSY","RECEIVER_UNREACHABLE",
+                 "RECEIVER_RATE_LIMIT","DELIVERY_UNCLASSIFIED"}
+
+
+def complete_pdf_batch(docs, *, receiver_checked=False, timeout=90, attempts=1):
+    """Per-item receipts are mandatory; an invalid response leaves all items retryable."""
+    assert_role_can_write("delivery","GoogleSheets")
+    if not 1<=len(docs)<=4 or len({d["doc_number"] for d in docs})!=len(docs):
+        raise ValueError("Lô PDF thiếu hoặc trùng số hiệu.")
+    if not receiver_checked:
+        check_receiver_version("15.8")
+    result=_post({"action":"complete_pdf_batch","documents":docs},timeout=timeout,attempts=attempts)
+    receipts=result.get("results")
+    if result.get("status")!="pdf_batch" or not isinstance(receipts,list) or len(receipts)!=len(docs):
+        raise RuntimeError("Chưa xác nhận cập nhật PDF; giữ hồ sơ chờ.")
+    for doc,receipt in zip(docs,receipts):
+        if (not isinstance(receipt,dict) or receipt.get("doc_number")!=doc["doc_number"]
+                or receipt.get("link")!=doc["link"]
+                or (receipt.get("status") not in PDF_RECEIPT_STATUSES
+                    and not (receipt.get("status")=="error" and receipt.get("error_code") in PDF_ERROR_CODES))):
+            raise RuntimeError("Chưa xác nhận cập nhật PDF; giữ hồ sơ chờ.")
+    return receipts

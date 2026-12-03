@@ -177,3 +177,25 @@ let pdfRejected=false;
 try{context.planPdfCompletion_([newsRow],{...pdfDoc,attachment_kind:"html"});}catch(e){pdfRejected=true;}
 if(!pdfRejected)throw new Error("Unverified attachment must not upgrade result");
 console.log("[APPS SCRIPT TEST] PDF completion plan and retry safety passed.");
+
+// Government detail aliases, missing suffix repair, and conflict safety.
+const aliasDoc={...pdfDoc,agency:"Chính phủ",previous_link:"https://vanban.chinhphu.vn/?pageid=27160&docid=432&orggroupid=4"};
+const officialRow=[...newsRow];officialRow[5]="https://chinhphu.vn/?pageid=27160&docid=432";
+const portalRow=[...officialRow];portalRow[2]="Hệ thống Văn bản Chính phủ";portalRow[5]="https://chinhphu.vn/?docid=432&pageid=27160&classid=1";
+if(context.planPdfCompletion_([officialRow,portalRow],aliasDoc).row!==2)throw Error("Unique issuer must select the same Government document ID");
+if(context.governmentDocumentKey_("https://evil.example/?pageid=27160&docid=432"))throw Error("Unrelated domain must not get a Government alias");
+if(context.governmentDocumentKey_("https://chinhphu.vn/?pageid=27160&docid=432&docid=433"))throw Error("Ambiguous IDs must not be canonicalized");
+let conflict=false;try{context.planPdfCompletion_([officialRow,portalRow],{...aliasDoc,agency:"Unknown"});}catch(e){conflict=true;}
+if(!conflict)throw Error("Ambiguous legacy rows must remain untouched");
+const education={...pdfDoc,doc_number:"101/2026/TT-BGDĐT",doc_type:"Thông tư",previous_link:"https://moet.gov.vn/doc/101"};
+const truncated=["","Thông tư","Bộ Giáo dục và Đào tạo","Thông tư số 101/2026/TT-BGDĐT sửa đổi chương trình","101/2026/TT-BGD",education.previous_link,"",""];
+if(context.planPdfCompletion_([truncated],education).status!=="pdf_updated")throw Error("Matching own-title evidence must repair truncated number");
+const mismatched=[...officialRow];mismatched[4]="431/2026/NĐ-CP";
+conflict=false;try{context.planPdfCompletion_([mismatched],aliasDoc);}catch(e){conflict=true;}
+if(!conflict)throw Error("Government ID already assigned to a different number must be rejected");
+let snapshotReads=0;
+context.readPdfSnapshot_=()=>{snapshotReads++;return {rows:[],saved:[]};};
+context.completePdf_=(_ss,d,snap)=>{if(!snap)throw Error("Missing snapshot");if(d.doc_number==="431/2026/NĐ-CP")throw Error("Nhiều dòng cùng số hiệu");return {status:"pdf_updated",doc_number:d.doc_number,link:d.link};};
+const batch=context.completePdfBatch_({},[pdfDoc,{...pdfDoc,doc_number:"431/2026/NĐ-CP"},{...pdfDoc,doc_number:"433/2026/NĐ-CP"}]);
+if(batch.results.length!==3||batch.results[0].status!=="pdf_updated"||batch.results[1].error_code!=="DUPLICATE_ROWS"||batch.results[2].status!=="pdf_updated"||snapshotReads!==2)throw Error("Batch must isolate errors and refresh snapshot after failure");
+console.log("[APPS SCRIPT TEST] Government aliases, truncated reference, partial PDF batch receipts and snapshot isolation passed.");

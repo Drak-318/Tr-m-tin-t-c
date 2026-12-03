@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.7
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.8
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.7"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.8"});
 }
 
 function doPost(e) {
@@ -65,6 +65,7 @@ function doPost(e) {
     if (data.action === "complete_pdf") {
       return jsonOutput_(completePdf_(ss, data.document || {}));
     }
+    if (data.action === "complete_pdf_batch") return jsonOutput_(completePdfBatch_(ss,data.documents));
     if (data.action === "archive_preview") {
       return jsonOutput_(previewResultArchive_(ss, data));
     }
@@ -205,6 +206,37 @@ function pdfReference_(value) {
   return m ? m[1].replace(/\/ND-CP$/, "/NĐ-CP").replace(/\/TT-BGDDT$/, "/TT-BGDĐT") : "";
 }
 
+// Only the public Government detail endpoint has a documented cross-host ID.
+// Never canonicalize arbitrary listing URLs, other domains, or ambiguous queries.
+function governmentDocumentKey_(value) {
+  const m=String(value||"").trim().match(/^https?:\/\/(?:chinhphu\.vn|www\.chinhphu\.vn|vanban\.chinhphu\.vn)\/?\?([^#]+)(?:#.*)?$/i);
+  if(!m)return "";
+  const params={};
+  try {
+    for(const entry of m[1].split("&")){
+      const i=entry.indexOf("=");
+      if(i<0)continue;
+      const k=decodeURIComponent(entry.slice(0,i)).toLowerCase();
+      if(k!=="pageid"&&k!=="docid")continue;
+      if(Object.prototype.hasOwnProperty.call(params,k))return "";
+      params[k]=decodeURIComponent(entry.slice(i+1));
+    }
+  }catch(ignored){return "";}
+  return params.pageid==="27160"&&/^\d+$/.test(params.docid||"")?"gov-doc:"+params.docid:"";
+}
+function pdfRowReference_(row) {
+  const ref=pdfReference_(row[4]);
+  const title=String(row[3]||"").trim();
+  const own=title.match(/^Thông tư\s+(?:số\s*)?(\d+\/20\d{2}\/TT-BGDĐT)(?=$|[\s,;:.(])/i);
+  if(/^\d+\/20\d{2}\/TT-BGD$/.test(ref)&&own&&own[1].toUpperCase()===ref+"ĐT")return ref+"ĐT";
+  return ref;
+}
+function choosePdfRow_(matches,d) {
+  if(matches.length===1)return matches[0];
+  const issuer=String(d.agency||"").trim().toLowerCase();
+  const official=matches.filter(x=>issuer&&x.agency===issuer);
+  return official.length===1?official[0]:null;
+}
 function planPdfCompletion_(rows, d) {
   const ref=pdfReference_(d.doc_number);
   const link=normalizeUrl_(d.link);
@@ -216,34 +248,48 @@ function planPdfCompletion_(rows, d) {
       String(d.doc_type) !== (ref.endsWith("/NĐ-CP") ? "Nghị định" : "Thông tư")) {
     throw new Error("Thiếu bằng chứng PDF khớp số hiệu.");
   }
-  const matches=[];
+  const matches=[],present=[];
+  const previousKey=governmentDocumentKey_(previous);
   for (let i=0;i<rows.length;i++) {
     const row=rows[i];
-    const sameNumber=pdfReference_(row[4])===ref && String(row[1])===String(d.doc_type);
+    const sameNumber=pdfRowReference_(row)===ref && String(row[1])===String(d.doc_type);
     const oldLink=normalizeUrl_(row[5]);
-    if (sameNumber && oldLink===link) return {status:"pdf_already_present",row:i+2};
-    if (sameNumber) matches.push({row:i+2,link:oldLink});
-    else if(oldLink===link) throw new Error("Link PDF đang gắn với văn bản khác.");
+    const item={row:i+2,link:oldLink,agency:String(row[2]||"").trim().toLowerCase()};
+    if (sameNumber && oldLink===link) present.push(item);
+    if (sameNumber) matches.push(item);
+    else if(oldLink===link || (previous&&oldLink===previous) ||
+            (previousKey&&governmentDocumentKey_(oldLink)===previousKey))
+      throw new Error("Link PDF đang gắn với văn bản khác.");
   }
+  if(present.length)return {status:"pdf_already_present",row:present[0].row};
   if (!matches.length) return {status:"pdf_added"};
-  // Never overwrite another apparent PDF. Multiple historical matches without
-  // an unambiguous prior URL require a manual decision.
+  // A different apparent PDF is never overwritten without manual evidence.
   if (matches.some(x=>/\.pdf(?:[?#]|$)/i.test(x.link))) throw new Error("Đã có PDF khác; cần đối chiếu.");
-  const exact=matches.filter(x=>previous && x.link===previous);
-  if(exact.length===1) return {status:"pdf_updated",row:exact[0].row};
-  if(matches.length===1) return {status:"pdf_updated",row:matches[0].row};
+  const exact=matches.filter(x=>previous&&x.link===previous);
+  let chosen=choosePdfRow_(exact,d);
+  if(chosen)return {status:"pdf_updated",row:chosen.row};
+  if(previousKey){
+    const aliases=matches.filter(x=>governmentDocumentKey_(x.link)===previousKey);
+    chosen=choosePdfRow_(aliases,d);
+    if(chosen)return {status:"pdf_updated",row:chosen.row};
+  }
+  if(matches.length===1)return {status:"pdf_updated",row:matches[0].row};
   throw new Error("Nhiều dòng cùng số hiệu; cần hậu kiểm trước khi cập nhật.");
 }
 
-function completePdf_(ss,d) {
+function readPdfSnapshot_(ss) {
   const result=ss.getSheetByName(CONFIG.SHEET_RESULTS);
   if(!result) throw new Error("Thiếu bảng kết quả.");
   const memory=ensureMemorySheet_(ss);
   const rows=result.getLastRow()>=2?result.getRange(2,1,result.getLastRow()-1,8).getDisplayValues():[];
+  const saved=memory.getLastRow()>=2?memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues():[];
+  return {result,memory,rows,saved};
+}
+function completePdf_(ss,d,snapshot) {
+  const {result,memory,rows,saved}=snapshot||readPdfSnapshot_(ss);
   const plan=planPdfCompletion_(rows,d);
   const ref=pdfReference_(d.doc_number);
   const link=normalizeUrl_(d.link);
-  const saved=memory.getLastRow()>=2?memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues():[];
   if(saved.some(r=>pdfReference_(r[1])===ref && /^archived:/i.test(String(r[7]||"")))) throw new Error("Bản ghi đã lưu trữ; cần khôi phục riêng.");
   const now=Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss");
   if(plan.status==="pdf_updated") {
@@ -260,14 +306,51 @@ function completePdf_(ss,d) {
     formatBatchRows_(result,2,1,0);
   }
   // The old URL remains in memory; append the verified PDF alias exactly once.
+  let newMemoryRow=null;
   if(!saved.some(r=>normalizeUrl_(r[0])===link && pdfReference_(r[1])===ref)) {
-    memory.getRange(memory.getLastRow()+1,1,1,7).setValues([[link,ref,String(d.title||ref).toLowerCase(),String(d.fingerprint||""),d.doc_type,now,String(d.identity||"")]]);
+    newMemoryRow=[link,ref,String(d.title||ref).toLowerCase(),String(d.fingerprint||""),d.doc_type,now,String(d.identity||"")];
+    memory.getRange(memory.getLastRow()+1,1,1,7).setValues([newMemoryRow]);
   }
   SpreadsheetApp.flush();
   // Read back the actual cell, including on idempotent retry.
   const target=plan.status==="pdf_added"?2:plan.row;
   if(normalizeUrl_(result.getRange(target,6).getDisplayValue())!==link || pdfReference_(result.getRange(target,5).getDisplayValue())!==ref) throw new Error("Không xác nhận được PDF trên bảng kết quả.");
+  // Update the shared snapshot only after readback; failed operations trigger
+  // a fresh read before the next item in the batch.
+  if(plan.status==="pdf_added")rows.unshift([now,d.doc_type,cleanAgency_(d.agency),String(d.title||ref),ref,link,String(d.fingerprint||""),String(d.category||"Văn bản quy phạm pháp luật")]);
+  else if(plan.status==="pdf_updated"){rows[target-2][4]=ref;rows[target-2][5]=link;}
+  if(newMemoryRow)saved.push(newMemoryRow);
   return {status:plan.status,doc_number:ref,link:String(d.link)};
+}
+function pdfErrorCode_(error) {
+  const message=String(error&&error.message||error||"").toLowerCase();
+  for(const [phrase,code] of [
+    ["đã có pdf khác","PDF_CONFLICT"],["nhiều dòng cùng số hiệu","DUPLICATE_ROWS"],
+    ["bản ghi đã lưu trữ","ARCHIVED_RECORD"],["link pdf đang gắn","URL_CONFLICT"],
+    ["thiếu bằng chứng pdf","PROOF_REJECTED"],["không xác nhận được pdf","READBACK_FAILED"]
+  ])if(message.includes(phrase))return code;
+  return "DELIVERY_UNCLASSIFIED";
+}
+function completePdfBatch_(ss,documents) {
+  if(!Array.isArray(documents)||documents.length<1||documents.length>4)
+    throw new Error("Lô PDF phải có từ 1 đến 4 hồ sơ.");
+  const keys=new Set();
+  for(const d of documents){
+    if(!d||!pdfReference_(d.doc_number)||typeof d.link!=="string"||!d.link||keys.has(pdfReference_(d.doc_number)))
+      throw new Error("Lô PDF có định danh thiếu hoặc trùng.");
+    keys.add(pdfReference_(d.doc_number));
+  }
+  let snapshot=null;const results=[];
+  for(const d of documents){
+    try{
+      if(!snapshot)snapshot=readPdfSnapshot_(ss);
+      results.push(completePdf_(ss,d,snapshot));
+    }catch(error){
+      snapshot=null;
+      results.push({status:"error",doc_number:String(d.doc_number),link:String(d.link),error_code:pdfErrorCode_(error)});
+    }
+  }
+  return {status:"pdf_batch",results};
 }
 
 function saveResults_(ss, data) {
@@ -869,5 +952,18 @@ function workerExchange_(ss,data) {
       else if((!r[10]||cell.getNote()!==signature)&&manual.length<100)manual.push({link:r[4],choice:r[7],target:r[8],note:r[9],current:r[10]});
     });
   }
-  return {status:"worker_exchange",items,manual,added,acked,job_results:jobResults,available:Boolean(jobs&&inbox)};
+  const workerLog=ss.getSheetByName("Nhật ký quét bổ sung");
+  let workerState="missing_tables",lastRun="";
+  if(jobs&&inbox&&workerLog){
+    workerState="not_started";
+    if(workerLog.getLastRow()>1){
+      const value=workerLog.getRange(workerLog.getLastRow(),1).getValue();
+      const stamp=value instanceof Date?value.getTime():NaN;
+      if(Number.isFinite(stamp)){
+        lastRun=new Date(stamp).toISOString();
+        workerState=Date.now()-stamp<=30*60000?"recent":"stale";
+      }else workerState="invalid_timestamp";
+    }
+  }
+  return {status:"worker_exchange",items,manual,added,acked,job_results:jobResults,available:Boolean(jobs&&inbox&&workerLog),worker_state:workerState,worker_last_run:lastRun};
 }

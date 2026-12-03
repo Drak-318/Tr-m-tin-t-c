@@ -394,38 +394,73 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
     receipts remain durable; a failed request never marks a document seen.
     """
     import time
-    from .sheets import complete_pdf, check_receiver_version
+    from .sheets import complete_pdf, complete_pdf_batch, check_receiver_version, _version_parts
     from .persistent_memory import STATE_PATH
     limit=max(0,int(limit))
     delivery_limit=max(0,int(delivery_limit if delivery_limit is not None else limit))
     stats={"checked":0,"verified_checked":0,"delivery_attempted":0,
            "delivered":0,"pending":0,"ready":0,"receiver_compatible":False,
-           "delivery_errors":{}}
+           "delivery_errors":{},"batch_delivery":False,"delivery_requests":0}
     try:
-        check_receiver_version("15.5",timeout=8)
+        receiver=check_receiver_version("15.5",timeout=8)
         stats["receiver_compatible"]=True
+        stats["batch_delivery"]=isinstance(receiver,dict) and _version_parts(receiver.get("version"))>=(15,8)
     except Exception:
         pass
     def remaining(until):
         return float("inf") if until is None else until-time.monotonic()
 
+    def fail_delivery(row,code,exception_name="ReceiverRejected"):
+        row["last_error"]=exception_name
+        row["delivery_error"]=code
+        stats["delivery_errors"][code]=stats["delivery_errors"].get(code,0)+1
+        row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=120 if code in {"PDF_CONFLICT","DUPLICATE_ROWS","ARCHIVED_RECORD","URL_CONFLICT","PROOF_REJECTED","DELIVERY_UNCLASSIFIED"} else 30)).isoformat(timespec="seconds")
+        save_queue(queue)
+
     def deliver_ready(until):
         if not stats["receiver_compatible"]:
             return
-        for ref,row in select_ready_delivery(queue):
-            if stats["delivery_attempted"]>=delivery_limit or remaining(until)<1:
-                break
-            stats["checked"]+=1
-            stats["delivery_attempted"]+=1
-            row["delivery_attempts"]=int(row.get("delivery_attempts",0))+1
-            row["updated_at"]=now_iso()
+        due=select_ready_delivery(queue)
+        batch_size=4 if stats["batch_delivery"] else 1
+        while due and stats["delivery_attempted"]<delivery_limit and remaining(until)>=1:
+            group=due[:min(batch_size,delivery_limit-stats["delivery_attempted"])]
+            due=due[len(group):]
+            valid=[]
+            for ref,row in group:
+                stats["checked"]+=1
+                stats["delivery_attempted"]+=1
+                row["delivery_attempts"]=int(row.get("delivery_attempts",0))+1
+                row["updated_at"]=now_iso()
+                try:
+                    doc=completion_document(row)
+                    if not doc:
+                        row["status"]="manual_review"
+                        row["last_error"]="Bằng chứng ngày/tệp không đạt bộ lọc hoặc cơ quan chưa rõ."
+                        save_queue(queue)
+                    else:
+                        valid.append((row,doc))
+                except Exception as exc:
+                    fail_delivery(row,pdf_delivery_error_code(exc),type(exc).__name__)
+            if not valid:
+                continue
             try:
-                doc=completion_document(row)
-                if not doc:
-                    row["status"]="manual_review"
-                    row["last_error"]="Bằng chứng ngày/tệp không đạt bộ lọc hoặc cơ quan chưa rõ."
+                timeout=min(40,max(1,int(remaining(until)))) if until is not None else 40
+                if remaining(until)<1:
+                    break
+                stats["delivery_requests"]+=1
+                if stats["batch_delivery"]:
+                    receipts=complete_pdf_batch([d for _,d in valid],receiver_checked=True,timeout=timeout,attempts=1)
                 else:
-                    receipt=complete_pdf(doc,receiver_checked=True,timeout=min(30,max(1,int(remaining(until)))) if until is not None else 30,attempts=1)
+                    receipts=[complete_pdf(valid[0][1],receiver_checked=True,timeout=timeout,attempts=1)]
+            except Exception as exc:
+                for row,_ in valid:
+                    fail_delivery(row,pdf_delivery_error_code(exc),type(exc).__name__)
+                continue
+            for (row,doc),receipt in zip(valid,receipts):
+                if receipt.get("status")=="error":
+                    fail_delivery(row,receipt["error_code"])
+                    continue
+                try:
                     record_documents(state,[doc])
                     state["documents"][doc["identity"]]["link"]=doc["link"]
                     _write_json(STATE_PATH,state)
@@ -435,13 +470,9 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
                     row.pop("delivery_error",None)
                     row.pop("retry_after",None)
                     stats["delivered"]+=1
-            except Exception as exc:
-                code=pdf_delivery_error_code(exc)
-                row["last_error"]=type(exc).__name__
-                row["delivery_error"]=code
-                stats["delivery_errors"][code]=stats["delivery_errors"].get(code,0)+1
-                row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=120 if code in {"PDF_CONFLICT","DUPLICATE_ROWS","ARCHIVED_RECORD","URL_CONFLICT","PROOF_REJECTED","DELIVERY_UNCLASSIFIED"} else 30)).isoformat(timespec="seconds")
-            save_queue(queue)
+                    save_queue(queue)
+                except Exception as exc:
+                    fail_delivery(row,pdf_delivery_error_code(exc),type(exc).__name__)
 
     # Reserve a bounded initial slice for already verified documents; keep most
     # of the available time for newly found evidence, even with a large backlog.

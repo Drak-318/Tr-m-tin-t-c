@@ -151,5 +151,7 @@ def exchange(registry_rows,state,pdf_queue):
             _post({"action":"worker_exchange","acks":acks,"rejected":rejected,"manual_responses":responses},timeout=20,attempts=1)
         except Exception:
             print("[WORKER-A] Chưa xác nhận phản hồi; sẽ thử lại, vẫn giữ hồ sơ vừa nhận.")
-    print(f"[WORKER-A] available={data.get('available')} imported={len(leads)} acknowledged={len(acks)} manual={len(responses)} assigned={data.get('added',0)}")
+    worker_state=str(data.get("worker_state") or "unknown")
+    if worker_state not in {"missing_tables","not_started","recent","stale","invalid_timestamp"}:worker_state="unknown"
+    print(f"[WORKER-A] available={data.get('available')} worker_state={worker_state} imported={len(leads)} acknowledged={len(acks)} manual={len(responses)} assigned={data.get('added',0)}")
     return leads

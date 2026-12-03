@@ -195,6 +195,31 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(pdf_reference(row),"101/2026/TT-BGDĐT")
         self.assertEqual(pdf_reference({**row,"date_source":"document_first_page"}),"")
 
+    def test_batch_receipts_are_per_item_and_conflicts_remain_ready(self):
+        from scanner.pdf_completion import process_queue
+        queue={"items":{"80/2026/TT-BYT":{"status":"ready"},"81/2026/TT-BYT":{"status":"ready"}}}
+        docs=[{"identity":"a","link":"https://moh.gov.vn/a.pdf","doc_number":"80/2026/TT-BYT"},
+              {"identity":"b","link":"https://moh.gov.vn/b.pdf","doc_number":"81/2026/TT-BYT"}]
+        receipts=[{"status":"pdf_updated","link":docs[0]["link"],"doc_number":docs[0]["doc_number"]},
+                  {"status":"error","error_code":"DUPLICATE_ROWS","link":docs[1]["link"],"doc_number":docs[1]["doc_number"]}]
+        state={"documents":{"a":{},"b":{}}}
+        with patch("scanner.sheets.check_receiver_version",return_value={"version":"15.8"}), patch("scanner.sheets.complete_pdf_batch",return_value=receipts) as batch, patch("scanner.pdf_completion.completion_document",side_effect=docs), patch("scanner.pdf_completion.record_documents"), patch("scanner.pdf_completion._write_json"), patch("scanner.pdf_completion.save_queue"), patch("scanner.pdf_completion.process_subjects"):
+            stats=process_queue(queue,state,limit=0,delivery_limit=2)
+        batch.assert_called_once()
+        self.assertEqual(stats["delivery_requests"],1)
+        self.assertEqual(stats["delivered"],1)
+        self.assertEqual(queue["items"]["80/2026/TT-BYT"]["status"],"delivered")
+        self.assertEqual(queue["items"]["81/2026/TT-BYT"]["status"],"ready")
+        self.assertEqual(queue["items"]["81/2026/TT-BYT"]["delivery_error"],"DUPLICATE_ROWS")
+        self.assertEqual(state["documents"]["b"],{})
+
+    def test_batch_receiver_rejects_mismatched_receipt(self):
+        from scanner.sheets import complete_pdf_batch
+        docs=[{"doc_number":"80/2026/TT-BYT","link":"https://moh.gov.vn/a.pdf"}]
+        with patch("scanner.sheets.check_receiver_version"), patch("scanner.sheets._post",return_value={"status":"pdf_batch","results":[{"status":"pdf_updated","doc_number":"81/2026/TT-BYT","link":docs[0]["link"]}]}):
+            with self.assertRaises(RuntimeError):
+                complete_pdf_batch(docs)
+
     def test_source_error_is_not_negative_lookup(self):
         from scanner.pdf_completion import find_pdf
         entry={"doc_number":"80/2026/TT-BYT","sources":["https://moh.gov.vn/doc/80"]}
