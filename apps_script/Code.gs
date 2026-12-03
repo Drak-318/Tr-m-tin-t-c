@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.5
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.6
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.5"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.6"});
 }
 
 function doPost(e) {
@@ -368,7 +368,7 @@ function saveResults_(ss, data) {
   const reviewAdded = saveReviewDocs_(ss, reviewDocs, now);
   const reviewUpdates = Array.isArray(data.review_updates) ? data.review_updates : [];
   const reviewUpdated = updateReviewDocs_(ss, reviewUpdates);
-  if (data.refresh_radar === true) updateMissingDocumentRadar_(ss);
+  if (data.refresh_radar === true || reviewAdded || reviewUpdated) updateMissingDocumentRadar_(ss);
   SpreadsheetApp.flush();
   return {status: "saved", added: fresh.filter(item => item.addResult).length,
     repaired_memory_only: fresh.filter(item => item.addMemory && !item.addResult).length,
@@ -573,7 +573,7 @@ function normalizeUrl_(value) {
   }
 }
 
-function buildMissingRadarRows_(values, yearNow) {
+function buildMissingRadarRows_(values, yearNow, discoveries = []) {
   const groups = {};
 
   values.forEach(row => {
@@ -596,19 +596,35 @@ function buildMissingRadarRows_(values, yearNow) {
     groups[symbol].add(num);
   });
 
+  const detected = {};
+  discoveries.forEach(row => {
+    const ref = String(row[3] || "").trim().toUpperCase().replace(/\/ND-CP$/, "/NĐ-CP").replace(/\/TT-BGDDT$/, "/TT-BGDĐT");
+    const m = ref.match(/^(\d+)\/(\d{4})\/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+)$/);
+    if (!m || m[2] !== yearNow || /DỰ THẢO|LẤY Ý KIẾN/i.test(String(row[2] || "")) || /TT-BCA|TT-BQP/.test(m[3])) return;
+    if (!groups[m[3]]) groups[m[3]] = new Set();
+    if (!detected[m[3]]) detected[m[3]] = new Set();
+    detected[m[3]].add(Number(m[1]));
+  });
   const output = [];
   Object.keys(groups).forEach(symbol => {
     const nums = Array.from(groups[symbol]).sort((a, b) => a - b);
-    if (!nums.length) return;
-    const maxNum = nums[nums.length - 1];
-    const start = Math.max(1, maxNum - 15);
+    const leads = detected[symbol] || new Set();
+    const maxNum = Math.max(0, ...nums, ...leads);
+    if (!maxNum) return;
+    const start = Math.max(1, maxNum - 19);
     const recent = nums.filter(n => n >= start);
     const actualStart = start;
     const missing = [];
-    for (let n = actualStart; n < maxNum; n++) if (!groups[symbol].has(n)) missing.push(n);
+    const pending = [];
+    const full = n => n + "/" + yearNow + "/" + symbol;
+    for (let n = actualStart; n <= maxNum; n++) {
+      if (groups[symbol].has(n)) continue;
+      if (leads.has(n)) pending.push(full(n));
+      else missing.push(full(n));
+    }
     const label = symbol === "NĐ-CP" ? "Nghị định Chính phủ (NĐ-CP)" : "Thông tư " + symbol.replace("TT-", "") + " (" + symbol + ")";
-    output.push([label, maxNum, recent.join(", "), missing.length ? missing.join(", ") : "Đủ liền mạch",
-      Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "dd/MM/yyyy HH:mm")]);
+    output.push([label, maxNum, recent.map(full).join(", "), missing.length ? missing.join(", ") : "Không có khoảng trống chưa phát hiện",
+      Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "dd/MM/yyyy HH:mm"), pending.join(", "), nums.length ? nums[nums.length-1] : ""]);
   });
 
   return output;
@@ -619,19 +635,21 @@ function updateMissingDocumentRadar_(ss) {
   if (!memory || memory.getLastRow() < 2) return;
   const values = memory.getRange(2, 1, memory.getLastRow() - 1, 7).getDisplayValues();
   const yearNow = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "yyyy");
-  const output = buildMissingRadarRows_(values, yearNow);
+  const review = ss.getSheetByName("Cần xác minh ngày");
+  const discoveries = review && review.getLastRow() >= 2 ? review.getRange(2, 1, review.getLastRow()-1, 7).getDisplayValues() : [];
+  const output = buildMissingRadarRows_(values, yearNow, discoveries);
 
   let warn = ss.getSheetByName(CONFIG.SHEET_RADAR);
   if (!warn) warn = ss.insertSheet(CONFIG.SHEET_RADAR);
   warn.clear();
-  warn.getRange(1, 1, 1, 5).setValues([["Cơ quan ban hành", "Số VB lớn nhất đã quét (" + yearNow + ")", "Các số đã có gần đây", "Các số chưa thấy trong bộ nhớ (cần xác minh)", "Cập nhật lúc"]])
+  warn.getRange(1, 1, 1, 7).setValues([["Cơ quan ban hành", "Số lớn nhất đã phát hiện (" + yearNow + ")", "Đã đồng bộ (20 số gần nhất)", "Chưa phát hiện (20 số gần nhất)", "Cập nhật lúc", "Đã phát hiện – chờ xác minh", "Số lớn nhất đã đồng bộ"]])
     .setFontWeight("bold").setBackground("#405f90").setFontColor("#ffffff")
     .setHorizontalAlignment("center").setVerticalAlignment("middle").setWrap(true);
   warn.getRange(1, 4).setNote("Đây là số hiệu chưa xuất hiện trong bộ nhớ quét hiện tại, không phải kết luận văn bản không tồn tại. Có thể văn bản được ban hành trước khi hệ thống bắt đầu lưu dữ liệu hoặc nguồn chưa thu thập được. Hệ thống cần truy tìm và xác minh riêng.");
   if (output.length) {
     output.sort((a, b) => a[0].localeCompare(b[0]));
     warn.getRange(2, 3, output.length, 2).setNumberFormat("@");
-    warn.getRange(2, 1, output.length, 5).setValues(output);
+    warn.getRange(2, 1, output.length, 7).setValues(output);
     warn.getRange(2, 1, output.length, 5).setVerticalAlignment("middle")
       .setBorder(true, true, true, true, true, true, "#c4c7d0", SpreadsheetApp.BorderStyle.SOLID);
     warn.getRange(2, 2, output.length, 1).setHorizontalAlignment("center").setFontWeight("bold").setFontColor("#1155cc");
