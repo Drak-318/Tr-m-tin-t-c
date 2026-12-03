@@ -17,7 +17,7 @@ from scanner.normalizer import (
     is_local_central_rollout,
     extract_doc_info, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
-    is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number,
+    is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type,
 )
 from scanner.sheets import save_results_in_batches
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
@@ -671,6 +671,7 @@ def main():
             continue
         doc_type,_=extract_doc_info(title)
         doc_type=row.get("doc_type") or doc_type or document_type_from_number(number)
+        doc_type=resolve_ambiguous_dispatch_type(title,number,doc_type)
         if is_draft_title(title):
             doc_type="Dự thảo"
         if not doc_type:
@@ -720,6 +721,7 @@ def main():
             number=structured_number or normalize_document_number(number)
             if structured_number and document_type_from_number(structured_number):
                 doc_type=document_type_from_number(structured_number)
+            doc_type=resolve_ambiguous_dispatch_type(title,number,doc_type)
             # QH identifiers alone cannot distinguish a law from a resolution.
             title_type, title_number=extract_doc_info(title)
             if title_type in {"Luật","Nghị quyết"} and normalize_document_number(title_number)==number and number and re.fullmatch(r"\d+/\d{4}/QH\d+",number,re.I):
@@ -872,7 +874,8 @@ def main():
                     number=""
                 elif (not number or number=="Đang cập nhật") and extracted_number:
                     number=extracted_number
-                update.update({"verified_date":date_value,"date_basis":basis,
+                doc_type=resolve_ambiguous_dispatch_type(title,number,doc_type)
+                update.update({"doc_type":doc_type,"verified_date":date_value,"date_basis":basis,
                                "verification_status":"date_found"})
                 # Preserve matching first-page proof before historical seen checks.
                 if verified_pdf(row) and pdf_reference({**row,"doc_number":number,"doc_type":doc_type}):

@@ -481,6 +481,22 @@ def document_type_from_number(doc_number):
     return ""
 
 
+def resolve_ambiguous_dispatch_type(title, doc_number, inferred_type):
+    """CT- can be an agency code, not necessarily the abbreviation for Chỉ thị.
+
+    A matching explicit document label is stronger than that ambiguous prefix.
+    Do not adopt a number from a cited instrument or change other document types.
+    """
+    if inferred_type != "Chỉ thị":
+        return inferred_type
+    title_type, title_number = extract_doc_info(title)
+    normalized = normalize_document_number(doc_number)
+    if (normalized and title_type == "Công văn"
+            and normalize_document_number(title_number) == normalized):
+        return "Công văn"
+    return inferred_type
+
+
 def issuer_from_document_number(doc_number):
     number=str(doc_number or "").strip().upper()
     if not number:
