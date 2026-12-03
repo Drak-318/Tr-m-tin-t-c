@@ -139,7 +139,7 @@ function run_(manual){
     const fixed=scan(CFG.fixed_sources[cursor],"fixed");
     if(fixed)p.setProperty("FIXED_CURSOR",String((cursor+1)%CFG.fixed_sources.length));
     if(jobs.getLastRow()>1&&Date.now()-start<35000){
-      const rows=jobs.getRange(2,1,Math.min(jobs.getLastRow()-1,500),8).getDisplayValues();
+      const rows=jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues();
       for(let i=0;i<rows.length;i++){
         if(rows[i][4]!=="Chờ xử lý")continue;
         const url=rows[i][1];if(!public_(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","URL ngoài phạm vi",0,new Date()]]);continue;}
