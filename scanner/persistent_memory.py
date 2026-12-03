@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """GitHub is the source of truth for scan memory, review queue and pending exports."""
 import json
+import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -82,11 +83,18 @@ class RunSeenIndex:
                 continue
             # Legacy QH keys may represent either instrument type. Do not infer
             # their type from a bare number or overwrite historical records.
-            if isinstance(row,dict) and "|type:" not in identity and __import__("re").search(r"/QH\d+\|",identity):
+            if isinstance(row,dict) and "|type:" not in identity and re.search(r"/QH\d+\|",identity):
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
                 self.evidence.setdefault(identity,[]).append(row)
+                # Conflict records stored by URL remain discoverable by their base identity.
+                if identity.startswith("url:"):
+                    year=str(row.get("document_date",""))[:4] if str(row.get("date_basis","")).startswith("issue_date") else ""
+                    base=document_identity(row.get("doc_number"),row.get("title"),row.get("agency"),row.get("link"),issue_year=year)
+                    if base.startswith("number:"):
+                        self.identities.add(base)
+                        self.evidence.setdefault(base,[]).append(row)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
     def contains(self, identity, url, *aliases, candidate=None):
@@ -117,6 +125,12 @@ class RunSeenIndex:
             self.identities.add(identity)
             if candidate is not None:
                 self.evidence.setdefault(identity,[]).append(candidate)
+                if identity.startswith("url:"):
+                    year=str(candidate.get("document_date",""))[:4] if str(candidate.get("date_basis","")).startswith("issue_date") else ""
+                    base=document_identity(candidate.get("doc_number"),candidate.get("title"),candidate.get("agency"),url,issue_year=year)
+                    if base.startswith("number:"):
+                        self.identities.add(base)
+                        self.evidence.setdefault(base,[]).append(candidate)
         self.urls.update(document_url_key(value) for value in (url,*aliases) if value)
 
 
