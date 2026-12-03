@@ -3476,12 +3476,15 @@
     },
     "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Luat-To-chuc-chinh-quyen-dia-phuong-2944": {
       "agency": "Quốc hội",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "72/2025/QH15",
       "doc_type": "Luật",
       "first_seen": "2026-12-03T01:03:18+00:00",
       "identity": "number:72/2025/QH15|issuer:QH15|locality:|authority:|type:luật",
+      "last_checked": "2026-12-03T01:16:50+00:00",
+      "last_error": "",
       "last_seen": "2026-12-03T01:03:18+00:00",
       "link": "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Luat-To-chuc-chinh-quyen-dia-phuong-2944",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
@@ -3490,8 +3493,9 @@
         "priority": 0
       },
       "source_group": "Văn Bản TW",
-      "status": "pending",
-      "title": "Luật Tổ chức chính quyền địa phương"
+      "status": "not_found",
+      "title": "Luật Tổ chức chính quyền địa phương",
+      "verification_status": "not_found"
     },
     "https://dbndhaiphong.gov.vn/van-ban-quy-pham-phap-luat/Luat-sua-doi--bo-sung-mot-so-dieu-cua-Luat-Ban-hanh-van-ban-quy-pham-phap-luat-2944": {
       "agency": "Quốc hội",
@@ -4209,7 +4213,7 @@
     },
     "https://dinre.mae.gov.vn/tai-lieu-121.htm": {
       "agency": "Cục Quản lý đất đai - Cục Chuyển đổi số",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "Đang cập nhật",
@@ -4217,19 +4221,19 @@
       "exported_to_sheets": true,
       "first_seen": "2026-11-29T23:25:11+00:00",
       "identity": "url:https://dinre.mae.gov.vn/tai-lieu-121.htm",
-      "last_checked": "2026-11-30T16:29:20+00:00",
-      "last_error": "",
+      "last_checked": "2026-12-03T01:17:16+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ khi đọc phản hồi: HTTPSConnectionPool(host='dinre.mae.gov.vn', port=443): Max retries exceeded with url: /tai-lieu-121.htm (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='dinre.mae.gov.vn', port=443): Read ",
       "last_seen": "2026-11-29T23:25:11+00:00",
       "link": "https://dinre.mae.gov.vn/tai-lieu-121.htm",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "not_found",
+      "status": "fetch_error",
       "title": "Dự thảo Thông tư Ban hành định mức kinh tế - kỹ thuật xây dựng, duy trì, vận hành hệ thống thông tin ngành tài nguyên và môi trường",
-      "verification_status": "not_found"
+      "verification_status": "fetch_error"
     },
     "https://dinre.mae.gov.vn/tai-lieu-122.htm": {
       "agency": "Cục Quản lý đất đai - Cục Chuyển đổi số",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "Đang cập nhật",
@@ -4237,15 +4241,15 @@
       "exported_to_sheets": true,
       "first_seen": "2026-11-29T23:25:11+00:00",
       "identity": "url:https://dinre.mae.gov.vn/tai-lieu-122.htm",
-      "last_checked": "2026-11-30T16:29:20+00:00",
-      "last_error": "",
+      "last_checked": "2026-12-03T01:17:16+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ khi đọc phản hồi: HTTPSConnectionPool(host='dinre.mae.gov.vn', port=443): Max retries exceeded with url: /tai-lieu-122.htm (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='dinre.mae.gov.vn', port=443): Read ",
       "last_seen": "2026-11-29T23:25:11+00:00",
       "link": "https://dinre.mae.gov.vn/tai-lieu-122.htm",
       "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
       "source_group": "Địa phương",
-      "status": "not_found",
+      "status": "fetch_error",
       "title": "Thông tư ban hành quy định kỹ thuật và định mức kinh tế - kỹ thuật về công tác thu nhận, lưu trữ, bảo quản, cung cấp thông tin, dữ liệu ngành tài nguyên và môi trường.",
-      "verification_status": "not_found"
+      "verification_status": "fetch_error"
     },
     "https://dinre.mae.gov.vn/tai-lieu-123.htm": {
       "agency": "Cục Quản lý đất đai - Cục Chuyển đổi số",
@@ -12317,20 +12321,20 @@
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-309-2026-ND-CP-sua-doi-Nghi-dinh-118-2025-ND-CP-718199.aspx": {
       "agency": "Chính phủ",
-      "attempts": 2,
+      "attempts": 3,
       "date_evidence": "",
       "doc_number": "309/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-02T18:44:08+00:00",
-      "last_checked": "2026-12-03T01:02:49+00:00",
+      "last_checked": "2026-12-03T01:16:48+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-309-2026-ND-CP-sua-doi-Nghi-dinh-118-2025-ND-CP-718199.aspx",
       "last_seen": "2026-12-02T18:44:08+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-309-2026-ND-CP-sua-doi-Nghi-dinh-118-2025-ND-CP-718199.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "fetch_error",
+      "status": "manual_review",
       "title": "Nghị định số 309/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 118/2025/NĐ-CP ngày 09 tháng 6 năm 2025 của Chính phủ về thực hiện thủ tục hành chính theo cơ chế một cửa, một cửa liên thông tại Bộ phận Một cửa và Cổng Dịch vụ công quốc gia, được sửa đổi, bổ sung bởi Nghị định số 367/2025/NĐ-СР",
       "verification_priority": 40,
-      "verification_status": "fetch_error"
+      "verification_status": "manual_review"
     },
     "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-383-2026-ND-CP-sua-doi-Nghi-dinh-09-2026-ND-CP-co-cau-to-chuc-Bo-Tu-phap-728504.aspx": {
       "agency": "Chính phủ",
@@ -12867,12 +12871,12 @@
       "verification_status": "fetch_error"
     },
     "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-07-2026-TT-BVHTTDL-huong-dan-Chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-710600.aspx": {
-      "attempts": 1,
+      "attempts": 2,
       "date_evidence": "",
       "doc_number": "07/2026/TT-BVHTTDL",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-03T00:39:39+00:00",
-      "last_checked": "2026-12-03T01:02:48+00:00",
+      "last_checked": "2026-12-03T01:16:48+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-07-2026-TT-BVHTTDL-huong-dan-Chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-710600.aspx",
       "last_seen": "2026-12-03T00:39:39+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-07-2026-TT-BVHTTDL-huong-dan-Chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-710600.aspx",
@@ -15595,6 +15599,6 @@
       "verified_date": "2026-12-02"
     }
   },
-  "updated_at": "2026-12-03T01:03:18+00:00",
+  "updated_at": "2026-12-03T01:17:16+00:00",
   "version": 1
 }
