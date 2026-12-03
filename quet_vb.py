@@ -113,8 +113,8 @@ def main():
     # Pending exports suppress repeated collection, but are not confirmed memory.
     for pending in load_sheets_export_queue():
         for doc in pending.get("new_docs",[]):
-            seen_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""))
-            pending_delivery_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""))
+            seen_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""),candidate=doc)
+            pending_delivery_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""),candidate=doc)
     output_index=RunSeenIndex()
     print(f"[INIT] Nguồn: GitHub/danh_sach_nguon.csv | Profile: {profile} | Tổng nguồn: {len(sources)} | Đồng thời: {max_workers}")
     print(f"[INIT] Bộ nhớ GitHub: {len(state['documents'])} văn bản | {len(state['urls'])} URL")
@@ -668,8 +668,11 @@ def main():
         # Do not use old imported seen-memory to suppress backfill here:
         # only prevent the same review identity/URL from being added twice
         # during this particular run.
-        if output_index.contains(identity,review_url) or pending_delivery_index.contains(identity,review_url):
+        evidence={**row,"title":title,"agency":agency,"doc_number":number,"doc_type":doc_type,"document_date":verified_date}
+        if output_index.contains(identity,review_url,candidate=evidence) or pending_delivery_index.contains(identity,review_url,candidate=evidence):
             continue
+        if identity in output_index.identities or identity in pending_delivery_index.identities or identity in seen_index.identities:
+            identity="url:"+review_url
         keep,priority=classify_and_score(title,agency,doc_type,number,"",verified_date)
         if not keep:
             continue
@@ -684,7 +687,7 @@ def main():
                          "document_date":verified_date,"date_basis":row.get("date_basis","unknown"),
                          "date_status":"Đã xác minh ngày" if verified_date else "Chưa xác minh ngày - giữ lại hậu kiểm",
                          "attachment_url":row.get("attachment_url","") if has_verified_original_attachment(row) else "", "attachment_kind":row.get("attachment_kind","") if has_verified_original_attachment(row) else "", "date_source":row.get("date_source","") if has_verified_original_attachment(row) else ""})
-        output_index.add(identity,review_url)
+        output_index.add(identity,review_url,candidate=new_docs[-1])
         backfilled_review_docs+=1
     if backfilled_review_docs:
         print(f"[BACKFILL] Đưa {backfilled_review_docs} hồ sơ chờ xác minh cũ vào bảng kết quả.")
@@ -891,19 +894,22 @@ def main():
                     category=classify_document(title,agency,doc_type,number,row.get("link",""))
                     keep,priority=classify_and_score(title,agency,doc_type,number,row.get("source_group",""),date_value)
                     identity=document_identity(number,title,agency,row.get("link",""),issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
+                    evidence={**row,"title":title,"agency":agency,"doc_number":number,"doc_type":doc_type,"document_date":date_value,"date_basis":basis}
                     if not keep:
                         detail_stats["old"]+=1
                         record_document_trace({**row,"doc_number":number,"category":category},
                                               "classification","excluded_by_filter",
                                               "Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
                         update.update({"status":"excluded_old","verification_status":"excluded_old"})
-                    elif seen_index.contains(identity,row.get("link","")) or output_index.contains(identity,row.get("link","")):
+                    elif seen_index.contains(identity,row.get("link",""),candidate=evidence) or output_index.contains(identity,row.get("link",""),candidate=evidence):
                         record_document_trace({**row,"doc_number":number,"category":category},
                                               "deduplication","duplicate",
                                               "Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
                                               {"matched_identity":identity})
                         update.update({"status":"already_seen","verification_status":"already_seen"})
                     else:
+                        if identity in seen_index.identities or identity in output_index.identities:
+                            identity="url:"+canonicalize_url(row.get("link",""))
                         doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
                              "doc_number":number,"link":canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else row.get("link","")),"source_url":row.get("link",""),
                              "fingerprint":make_fingerprint(number,title),"category":category,
@@ -914,7 +920,7 @@ def main():
                         record_document_trace(doc,"deduplication","ready_for_delivery",
                                               "Trang chi tiết đã xác minh ngày; vượt qua phân loại và chống trùng.")
                         accepted_for_memory.append(doc)
-                        output_index.add(identity,row.get("link",""))
+                        output_index.add(identity,row.get("link",""),candidate=doc)
                         detail_stats["new"]+=1
                         update.update({"status":"verified_included","verification_status":"verified_included"})
             else:
