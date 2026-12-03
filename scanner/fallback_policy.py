@@ -9,6 +9,8 @@ def should_try_browser_fallback(config, error_kind, http_status=None):
     rate limits and connection failures are not bypassed automatically.
     """
     settings = dict(config or {})
+    if error_kind == "CONNECTION" and settings.get("browser_on_connection_error") is False:
+        return False
     if http_status in {401, 403, 404, 429}:
         return False
     if http_status is not None and http_status not in {408, 500, 502, 504}:

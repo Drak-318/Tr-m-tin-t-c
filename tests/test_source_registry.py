@@ -45,6 +45,38 @@ class PrioritySourceTests(unittest.TestCase):
         self.assertTrue(config_for_source({"url":"https://vqa.moet.gov.vn/vi/news/"},cfg)["browser_fallback"])
         self.assertTrue(config_for_source({"url":"https://vqa.moet.gov.vn/vi/news"},cfg)["browser_fallback"])
 
+    def test_government_type_groups_are_independently_core_priority(self):
+        import json
+        from pathlib import Path
+        from scanner.config import config_for_source
+        urls=[f"https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid={i}" for i in (3,4,6)]
+        priority=json.loads(Path("priority_sources.json").read_text(encoding="utf-8"))
+        config=json.loads(Path("source_config.json").read_text(encoding="utf-8"))
+        sources=load_sources_from_csv()
+        selected,missing=filter_priority_sources(sources,urls)
+        self.assertEqual(missing,[])
+        self.assertEqual(len(selected),3)
+        for url in urls:
+            self.assertIn(url,priority["urls"])
+            self.assertIn(url,priority["core_urls"])
+            cfg=config_for_source({"url":url},config)
+            self.assertTrue(cfg["discover_structured_document_first"])
+            self.assertTrue(cfg["require_document_attachment"])
+            self.assertEqual(cfg["issue_date_selector"],"td:nth-child(2)")
+
+    def test_moet_connection_errors_do_not_repeat_chromium_but_timeout_can(self):
+        import json
+        from pathlib import Path
+        from scanner.fallback_policy import should_try_browser_fallback
+        config=json.loads(Path("source_config.json").read_text(encoding="utf-8"))
+        sources=[v for k,v in config["sources"].items() if k.startswith("https://moet.gov.vn/van-ban/")]
+        self.assertGreaterEqual(len(sources),3)
+        for cfg in sources:
+            self.assertFalse(should_try_browser_fallback(cfg,"CONNECTION"))
+            self.assertTrue(should_try_browser_fallback(cfg,"TIMEOUT"))
+            self.assertFalse(should_try_browser_fallback(cfg,"HTTP",403))
+        self.assertTrue(should_try_browser_fallback({"browser_fallback":True},"CONNECTION"))
+
     def test_filter_non_priority_excludes_every_priority_url(self):
         sources = [
             {"name":"Government","url":"https://chinhphu.vn/he-thong-van-ban"},

@@ -1210,19 +1210,28 @@
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
       "browser_wait_until": "domcontentloaded",
-      "priority_deep_scan": true
+      "priority_deep_scan": true,
+      "timeout_connect": 3,
+      "timeout_read": 6,
+      "browser_on_connection_error": false
     },
     "https://moet.gov.vn/van-ban/van-ban-chi-dao-dieu-hanh": {
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
       "browser_wait_until": "domcontentloaded",
-      "priority_deep_scan": true
+      "priority_deep_scan": true,
+      "timeout_connect": 3,
+      "timeout_read": 6,
+      "browser_on_connection_error": false
     },
     "https://moet.gov.vn/van-ban/gop-y-du-thao-van-ban-qppl": {
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
       "browser_wait_until": "domcontentloaded",
-      "priority_deep_scan": true
+      "priority_deep_scan": true,
+      "timeout_connect": 3,
+      "timeout_read": 6,
+      "browser_on_connection_error": false
     },
     "https://stc.lamdong.gov.vn/": {
       "browser_fallback": true,
@@ -1327,6 +1336,56 @@
       "allowed_final_domains": [
         "vbpl.vn"
       ]
+    },
+    "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=4": {
+      "mode": "html",
+      "max_pages": 5,
+      "max_items": 250,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "chinhphu.vn"
+      ],
+      "item_selector": "table tr",
+      "title_selector": "td:nth-child(3) a[href]",
+      "link_selector": "td:nth-child(3) a[href]",
+      "document_number_selector": "td:nth-child(1)",
+      "issue_date_selector": "td:nth-child(2)",
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 150,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
+      ],
+      "priority_deep_scan": true,
+      "discover_structured_document_first": true,
+      "timeout_connect": 6,
+      "timeout_read": 12
+    },
+    "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=6": {
+      "mode": "html",
+      "max_pages": 5,
+      "max_items": 250,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "chinhphu.vn"
+      ],
+      "item_selector": "table tr",
+      "title_selector": "td:nth-child(3) a[href]",
+      "link_selector": "td:nth-child(3) a[href]",
+      "document_number_selector": "td:nth-child(1)",
+      "issue_date_selector": "td:nth-child(2)",
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 150,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": [
+        "chinhphu.vn",
+        "cdnchinhphu.vn"
+      ],
+      "priority_deep_scan": true,
+      "discover_structured_document_first": true,
+      "timeout_connect": 6,
+      "timeout_read": 12
     }
   }
 }
