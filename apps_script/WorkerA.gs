@@ -103,16 +103,21 @@ function run_(manual){
   const hour=Number(Utilities.formatDate(new Date(),CFG.timezone,"HH"));
   if(!manual&&(hour<6||hour>=20))return;
   const lock=LockService.getScriptLock();if(!lock.tryLock(500))return;
-  const p=PropertiesService.getScriptProperties(),start=Date.now();let hist=[];
+  const p=PropertiesService.getScriptProperties(),start=Date.now();let hist=[],networkMs=0;
   try{
-    hist=JSON.parse(p.getProperty("WORKER_USAGE")||"[]").filter(r=>r[0]>start-86400000);
+    const buckets=new Map();
+    JSON.parse(p.getProperty("WORKER_USAGE")||"[]").filter(r=>r[0]>start-90000000).forEach(r=>{const t=Math.floor(r[0]/3600000)*3600000,k=t+"|"+r[1];if(!buckets.has(k))buckets.set(k,[t,r[1],0]);buckets.get(k)[2]+=r[2];});
+    hist=Array.from(buckets.values());
+    const reserve=(kind,delta)=>{const hour=Math.floor(Date.now()/3600000)*3600000;let bucket=hist.find(r=>r[0]===hour&&r[1]===kind);if(!bucket){bucket=[hour,kind,0];hist.push(bucket);}bucket[2]+=delta;p.setProperty("WORKER_USAGE",JSON.stringify(hist));};
+    // Count per-run bookkeeping as part of a conservative rolling budget.
+    if(hist.reduce((n,r)=>n+r[2],0)>=75*60000)return;
     const used=k=>hist.filter(r=>r[1]===k).reduce((n,r)=>n+r[2],0);
     const ss=SpreadsheetApp.openById(SHEET_ID),inbox=table_(ss,INBOX,HEAD),jobs=table_(ss,JOBS,JOB_HEAD),log=table_(ss,LOGS,LOG_HEAD);
     const known=new Set(inbox.getLastRow()>1?inbox.getRange(2,8,inbox.getLastRow()-1,1).getDisplayValues().flat():[]);
     // Reserve pessimistically before network activity so a hard timeout counts.
     function scan(url,kind){
       if(!public_(url)||Date.now()-start>35000||used(kind)+360000>CFG.budget_minutes[kind]*60000||hist.reduce((n,r)=>n+r[2],0)+360000>75*60000)return null;
-      const t=Date.now(),slot=[t,kind,360000];hist.push(slot);p.setProperty("WORKER_USAGE",JSON.stringify(hist));
+      const t=Date.now();reserve(kind,360000);
       let status="Lỗi",http="",count=0,note="";
       try{
         const response=UrlFetchApp.fetch(url,{muteHttpExceptions:true,followRedirects:false});
@@ -131,17 +136,18 @@ function run_(manual){
           }
         }
       }catch(e){note=String(e.message||e).slice(0,200);}
-      finally{slot[2]=Date.now()-t;p.setProperty("WORKER_USAGE",JSON.stringify(hist));log.appendRow([new Date(),url,status,http,count,slot[2],safe_(note)]);}
+      finally{const elapsed=Date.now()-t;networkMs+=elapsed;reserve(kind,elapsed-360000);log.appendRow([new Date(),url,status,http,count,elapsed,safe_(note)]);}
       return {status,count};
     }
     // Fixed rotation always executes first; assigned jobs never replace it.
     let cursor=Number(p.getProperty("FIXED_CURSOR")||0)%CFG.fixed_sources.length;
     const core=CFG.fixed_sources.filter(u=>/moet\.gov\.vn|thuvienphapluat\.vn|vanban\.chinhphu\.vn/.test(u));
-    const turn=Number(p.getProperty("FIXED_TURN")||0);
-    const coreCursor=Number(p.getProperty("CORE_CURSOR")||0)%core.length;
-    const useCore=turn%2===0&&core.length>0;
-    const fixed=scan(useCore?core[coreCursor]:CFG.fixed_sources[cursor],"fixed");
-    if(fixed){p.setProperty("FIXED_TURN",String(turn+1));if(useCore)p.setProperty("CORE_CURSOR",String((coreCursor+1)%core.length));else p.setProperty("FIXED_CURSOR",String((cursor+1)%CFG.fixed_sources.length));}
+    let coreCursor=Number(p.getProperty("CORE_CURSOR")||0)%core.length;
+    if(core.length&&scan(core[coreCursor],"fixed"))p.setProperty("CORE_CURSOR",String((coreCursor+1)%core.length));
+    for(let i=0;i<2;i++){
+      if(!scan(CFG.fixed_sources[cursor],"fixed"))break;
+      cursor=(cursor+1)%CFG.fixed_sources.length;p.setProperty("FIXED_CURSOR",String(cursor));
+    }
     if(jobs.getLastRow()>1&&Date.now()-start<35000){
       const rows=jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues();
       for(let i=0;i<rows.length;i++){
@@ -152,5 +158,6 @@ function run_(manual){
       }
     }
     SpreadsheetApp.flush();
+    reserve("overhead",Math.max(0,Date.now()-start-networkMs));
   }finally{lock.releaseLock();}
 }
