@@ -13,7 +13,7 @@ QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
 DOMAINS=("chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
          "mof.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
          "sbv.gov.vn","mae.gov.vn","bvhttdl.gov.vn","mst.gov.vn","mps.gov.vn",
-         "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn","thuvienphapluat.vn","luatvietnam.vn","giaoduc.net.vn","daibieunhandan.vn","dbnd.1cdn.vn")
+         "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn","thuvienphapluat.vn","luatvietnam.vn","giaoduc.net.vn","daibieunhandan.vn","dbnd.1cdn.vn","dienbien.tnu.edu.vn","tnu.edu.vn","hcm.edu.vn","hanoi.edu.vn")
 
 def pdf_reference(row):
     n=normalize_document_number(row.get("doc_number"))
@@ -272,13 +272,15 @@ def pending_original_reviews(queue,existing_reviews,new_reviews=(),limit=15,now=
     Existing Sheets rows are not re-created for historical PDF upgrades.
     """
     now=now or datetime.now(timezone.utc)
-    existing_refs={pdf_reference(row) for row in list(existing_reviews.values())+list(new_reviews)}
-    known_urls={canonicalize_url(row.get("link","")) for row in list(existing_reviews.values())+list(new_reviews)}
+    existing_refs={pdf_reference(row) for row in list(existing_reviews.values())+list(new_reviews) if row.get("exported_to_sheets") or row in new_reviews}
+    known_urls={canonicalize_url(row.get("link","")) for row in list(existing_reviews.values())+list(new_reviews) if row.get("exported_to_sheets") or row in new_reviews}
     result=[]
-    for ref,row in select_due(queue,limit=len(queue.get("items",{})),now=now,include_ready=False):
+    for ref,row in sorted(queue.get("items",{}).items(), key=lambda p: (-queue_time(p[1].get("first_discovered_at")).timestamp(), p[0])):
+        if row.get("status") not in {"pending","ready","manual_review"} or row.get("origin")!="discovery":
+            continue
         if len(result)>=limit:
             break
-        if ref in existing_refs or row.get("previous_link") or not fresh_discovery(row,now):
+        if ref in existing_refs or row.get("previous_link"):
             continue
         url=next((u for u in (public_url(v) for v in row.get("sources",[])) if u and u not in known_urls),"")
         if not url:
