@@ -629,11 +629,11 @@ def main():
     # Undated documents are tracked by identity in the review queue as well as
     # by URL, so a second portal cannot re-add the same item on later scans.
     review_identity_seen=set()
+    review_evidence_index=RunSeenIndex()
     for review_url, review_row in existing_review.items():
-        review_identity_seen.add(document_identity(
-            review_row.get("doc_number",""), review_row.get("title",""),
-            review_row.get("agency",""), review_url
-        ))
+        review_key=document_identity(review_row.get("doc_number",""),review_row.get("title",""),review_row.get("agency",""),review_url)
+        review_identity_seen.add(review_key)
+        review_evidence_index.add(review_key,review_url,candidate=review_row)
     existing_review_identity=set(review_identity_seen)
     backfilled_review_docs=0
     # Đưa các hồ sơ chưa rõ ngày đã tích lũy từ những lượt quét trước vào
@@ -765,7 +765,7 @@ def main():
                 record_document_trace({**trace_doc,"category":category},"date_verification",
                                       "pending_date_verification","Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
                 identity=document_identity(number,title,agency,source_link)
-                if source_link not in existing_review_urls and identity not in review_identity_seen:
+                if source_link not in existing_review_urls and not review_evidence_index.contains(identity,source_link,candidate={"title":title,"doc_number":number,"doc_type":doc_type,"agency":agency}):
                     review_docs.append({"agency":agency,"title":title,"doc_number":number,"link":source_link,
                                     "pdf_url":item.get("pdf_url",""),
                                     "attachment_url":item.get("attachment_url",""),
@@ -776,6 +776,7 @@ def main():
                                         "reason":"Chưa có ngày xác minh; giữ lại để hậu kiểm."+(" Ưu tiên số hiệu gần hoặc vượt mốc đã xác minh." if hint["priority"] else ""),
                                         "sequence_hint":hint,"source_group":group})
                     review_identity_seen.add(identity)
+                    review_evidence_index.add(identity,source_link,candidate=review_docs[-1])
                 # Do not export an undated item to the main results sheet.
                 # It remains visible only in the dedicated date-verification queue.
                 existing_review_urls.add(source_link)
