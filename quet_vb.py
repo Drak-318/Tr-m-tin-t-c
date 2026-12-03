@@ -35,7 +35,7 @@ from scanner.normalizer import is_draft_feedback_report, is_draft_title, is_lega
 from scanner.date_verifier import parse_date
 from scanner.gap_scheduler import select_gap_candidates
 
-MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
+MAX_WORKERS=5  # Shared workflow lock serializes scanner jobs; each scan may use five workers.
 SAVE_BATCH_SIZE=50
 MAX_AGE_DAYS=60
 
@@ -54,7 +54,7 @@ def main():
     profile=os.getenv("SCAN_PROFILE","full").strip().lower() or "full"
     if profile not in {"full","priority","remaining"}:
         raise RuntimeError(f"SCAN_PROFILE không hợp lệ: {profile}")
-    max_workers = 2 if profile == "priority" else 3
+    max_workers = MAX_WORKERS
     print("="*70); print(f"TRẠM TIN TỨC | BẮT ĐẦU: {started_at} | PROFILE: {profile} | WORKERS: {max_workers}"); print("="*70)
     config_data=load_source_config()
     sources=load_sources_from_csv()
