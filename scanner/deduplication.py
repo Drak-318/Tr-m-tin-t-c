@@ -1,5 +1,6 @@
 """Issuer-aware document identity and safe URL canonicalization."""
 import re
+import unicodedata
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 
@@ -28,6 +29,25 @@ def document_url_key(url):
         if params.get("pageid")=="27160" and re.fullmatch(r"\d+",params.get("docid","")):
             return "https://vanban.chinhphu.vn/?pageid=27160&docid="+params["docid"]
     return canonical
+
+
+def abstract_keywords(title, doc_number=""):
+    """Keep substantive Vietnamese words; ignore own number and generic wrappers."""
+    value=unicodedata.normalize("NFC",_clean_title(title)).casefold()
+    if doc_number:
+        value=value.replace(str(doc_number).casefold()," ")
+    value=re.sub(r"\b\d{1,2}[/.-]\d{1,2}[/.-]\d{4}\b"," ",value)
+    value=re.sub(r"^(?:luật|nghị quyết|nghị định|thông tư|quyết định|công văn|thông báo)\s*(?:số\b)?","",value)
+    stop={"về","việc","của","và","các","được","theo","tại","cho","trong","ngày","số","năm","ban","hành"}
+    return frozenset(w for w in re.findall(r"[^\W\d_]+",value) if w not in stop and len(w)>1)
+
+
+def abstract_similarity(left,right,doc_number=""):
+    a=abstract_keywords(left,doc_number)
+    b=abstract_keywords(right,doc_number)
+    if min(len(a),len(b))<4:
+        return None
+    return len(a & b)/len(a | b)
 
 
 def document_identity(doc_number,title,agency="",link="",issue_year=""):
