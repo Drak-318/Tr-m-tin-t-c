@@ -190,6 +190,8 @@ if(!conflict)throw Error("Ambiguous legacy rows must remain untouched");
 const education={...pdfDoc,doc_number:"101/2026/TT-BGDĐT",doc_type:"Thông tư",previous_link:"https://moet.gov.vn/doc/101"};
 const truncated=["","Thông tư","Bộ Giáo dục và Đào tạo","Thông tư số 101/2026/TT-BGDĐT sửa đổi chương trình","101/2026/TT-BGD",education.previous_link,"",""];
 if(context.planPdfCompletion_([truncated],education).status!=="pdf_updated")throw Error("Matching own-title evidence must repair truncated number");
+const truncatedAlreadyPDF=[...truncated];truncatedAlreadyPDF[5]=education.link;
+if(context.planPdfCompletion_([truncatedAlreadyPDF],education).status!=="pdf_updated")throw Error("Existing PDF with truncated reference still requires number repair");
 const mismatched=[...officialRow];mismatched[4]="431/2026/NĐ-CP";
 conflict=false;try{context.planPdfCompletion_([mismatched],aliasDoc);}catch(e){conflict=true;}
 if(!conflict)throw Error("Government ID already assigned to a different number must be rejected");

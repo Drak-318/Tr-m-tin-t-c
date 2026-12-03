@@ -261,7 +261,10 @@ function planPdfCompletion_(rows, d) {
             (previousKey&&governmentDocumentKey_(oldLink)===previousKey))
       throw new Error("Link PDF đang gắn với văn bản khác.");
   }
-  if(present.length)return {status:"pdf_already_present",row:present[0].row};
+  if(present.length){
+    const chosen=present.find(x=>pdfReference_(rows[x.row-2][4])===ref)||present[0];
+    return {status:pdfReference_(rows[chosen.row-2][4])===ref?"pdf_already_present":"pdf_updated",row:chosen.row};
+  }
   if (!matches.length) return {status:"pdf_added"};
   // A different apparent PDF is never overwritten without manual evidence.
   if (matches.some(x=>/\.pdf(?:[?#]|$)/i.test(x.link))) throw new Error("Đã có PDF khác; cần đối chiếu.");
