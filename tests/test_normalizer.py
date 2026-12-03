@@ -76,6 +76,22 @@ class NormalizerTests(unittest.TestCase):
         title="Văn bản số 10582/SGDĐT-VP V/v hưởng ứng Cuộc thi trực tuyến tìm hiểu pháp luật"
         self.assertEqual(extract_doc_info(title),("Công văn","10582/SGDĐT-VP"))
 
+    def test_explicit_dispatch_label_wins_over_ambiguous_ct_prefix(self):
+        from scanner.normalizer import resolve_ambiguous_dispatch_type
+        for number in ("9266/CT-QLNT", "9267/CT-QLNT"):
+            title=f"Công văn {number} của Cục Thuế về hóa đơn điện tử"
+            inferred=document_type_from_number(number)
+            self.assertEqual(inferred,"Chỉ thị")
+            actual=resolve_ambiguous_dispatch_type(title,number,inferred)
+            self.assertEqual(actual,"Công văn")
+            self.assertEqual(classify_document(title,"Cục Thuế",actual,number),"Công văn")
+
+    def test_real_directive_and_mismatched_numbers_remain_unchanged(self):
+        from scanner.normalizer import resolve_ambiguous_dispatch_type
+        self.assertEqual(resolve_ambiguous_dispatch_type("Chỉ thị 12/CT-TTg về nhiệm vụ", "12/CT-TTG", "Chỉ thị"), "Chỉ thị")
+        self.assertEqual(resolve_ambiguous_dispatch_type("Công văn 9266/CT-QLNT", "9267/CT-QLNT", "Chỉ thị"), "Chỉ thị")
+        self.assertEqual(resolve_ambiguous_dispatch_type("Tin mới về Công văn 9266/CT-QLNT", "9266/CT-QLNT", "Chỉ thị"), "Chỉ thị")
+
     def test_reject_menu_links(self): self.assertEqual(extract_doc_info("Trang chủ"),(None,None))
 
     def test_canonical_url_removes_tracking(self):
