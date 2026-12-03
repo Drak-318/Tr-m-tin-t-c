@@ -17,7 +17,7 @@ from scanner.normalizer import (
     is_local_central_rollout,
     extract_doc_info, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
-    is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type,
+    is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number,
 )
 from scanner.sheets import save_results_in_batches
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
@@ -717,7 +717,7 @@ def main():
             # Structured source rows may provide the official number/type in
             # separate table columns instead of embedding them in the link text.
             doc_type=item.get("doc_type") or doc_type
-            structured_number=normalize_document_number(item.get("doc_number"))
+            structured_number=(normalize_document_number(item.get("doc_number")) if item.get("date_source")=="document_first_page" else reconcile_listing_number(title,item.get("doc_number")))
             number=structured_number or normalize_document_number(number)
             if structured_number and document_type_from_number(structured_number):
                 doc_type=document_type_from_number(structured_number)
@@ -1058,7 +1058,7 @@ def main():
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
     flush_document_trace()
-    pdf_stats=process_pdf_queue(pdf_queue,state,limit=6 if profile=="priority" else 12,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    pdf_stats=process_pdf_queue(pdf_queue,state,limit=6 if profile=="priority" else 12,delivery_limit=6 if profile=="priority" else 12,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
     review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in pending_exports)

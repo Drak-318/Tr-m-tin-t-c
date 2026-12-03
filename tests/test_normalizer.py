@@ -92,6 +92,21 @@ class NormalizerTests(unittest.TestCase):
         self.assertEqual(resolve_ambiguous_dispatch_type("Công văn 9266/CT-QLNT", "9267/CT-QLNT", "Chỉ thị"), "Chỉ thị")
         self.assertEqual(resolve_ambiguous_dispatch_type("Tin mới về Công văn 9266/CT-QLNT", "9266/CT-QLNT", "Chỉ thị"), "Chỉ thị")
 
+    def test_reconcile_truncated_education_number_only_with_matching_title(self):
+        from scanner.normalizer import reconcile_listing_number, normalize_document_number
+        title="Thông tư số 101/2026/TT-BGDĐT sửa đổi chương trình giáo dục"
+        self.assertEqual(reconcile_listing_number(title,"101/2026/TT-BGD"),"101/2026/TT-BGDĐT")
+        self.assertEqual(reconcile_listing_number(title,"102/2026/TT-BGD"),"102/2026/TT-BGD")
+        self.assertEqual(reconcile_listing_number(title,"101/2026/TT-BYT"),"101/2026/TT-BYT")
+        self.assertEqual(reconcile_listing_number("Tin về "+title,"101/2026/TT-BGD"),"101/2026/TT-BGD")
+        self.assertEqual(normalize_document_number("101/2026/TT-BGDDT"),"101/2026/TT-BGDĐT")
+        self.assertEqual(normalize_document_number("101/2026/TT-BGDĐT"),"101/2026/TT-BGDĐT")
+
+    def test_unicode_nfc_preserves_document_title(self):
+        import unicodedata
+        title="Thông tư số 101/2026/TT-BGDĐT"
+        self.assertEqual(extract_doc_info(unicodedata.normalize("NFD",title)),("Thông tư","101/2026/TT-BGDĐT"))
+
     def test_reject_menu_links(self): self.assertEqual(extract_doc_info("Trang chủ"),(None,None))
 
     def test_canonical_url_removes_tracking(self):

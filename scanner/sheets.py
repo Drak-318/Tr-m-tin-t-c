@@ -117,11 +117,12 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
 
 
 
-def complete_pdf(doc):
+def complete_pdf(doc, *, receiver_checked=False, timeout=90, attempts=2):
     """Separate explicit receipt; old receivers cannot silently skip a PDF upgrade."""
     assert_role_can_write("delivery","GoogleSheets")
-    check_receiver_version("15.5")
-    result=_post({"action":"complete_pdf","document":doc},attempts=2)
+    if not receiver_checked:
+        check_receiver_version("15.5")
+    result=_post({"action":"complete_pdf","document":doc},timeout=timeout,attempts=attempts)
     if result.get("status") not in {"pdf_updated","pdf_added","pdf_already_present"} or result.get("link")!=doc["link"] or result.get("doc_number")!=doc["doc_number"]:
         raise RuntimeError("Chưa xác nhận cập nhật PDF; giữ hồ sơ chờ.")
     return result

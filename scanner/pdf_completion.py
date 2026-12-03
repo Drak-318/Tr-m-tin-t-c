@@ -6,7 +6,7 @@ from .persistent_memory import DATA_DIR, _read_json, _write_json, record_documen
 from .normalizer import (normalize_document_number, canonicalize_url,
     document_type_from_number, issuer_from_document_number, is_draft_title,
     is_local_scope, make_fingerprint, document_identity, classify_document,
-    has_verified_original_attachment)
+    has_verified_original_attachment, reconcile_listing_number)
 from .date_verifier import parse_date
 
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
@@ -16,7 +16,7 @@ DOMAINS=("chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn"
          "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn","thuvienphapluat.vn","luatvietnam.vn","giaoduc.net.vn","daibieunhandan.vn","dbnd.1cdn.vn","dienbien.tnu.edu.vn","tnu.edu.vn","hcm.edu.vn","hanoi.edu.vn")
 
 def pdf_reference(row):
-    n=normalize_document_number(row.get("doc_number"))
+    n=(normalize_document_number(row.get("doc_number")) if row.get("date_source")=="document_first_page" else reconcile_listing_number(row.get("title",""),row.get("doc_number")))
     n=re.sub(r"/TT-BGDDT$","/TT-BGDĐT",n)
     if not re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-(?:BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|TTCP|BKHCN|BNNMT|BNN|BTNMT|BTTTT|NHNN|BDTTG|BVHTTDL|KTNN|TANDTC|VPCP))",n):
         return ""
@@ -32,7 +32,7 @@ def lead_reference(title,link,number=""):
     from .normalizer import extract_doc_info
     from urllib.parse import unquote
     kind,own=extract_doc_info(title)
-    explicit=pdf_reference({"doc_number":number or own,"title":title,"doc_type":kind or ""})
+    explicit=pdf_reference({"doc_number":reconcile_listing_number(title,number or own),"title":title,"doc_type":kind or ""})
     if explicit:
         return explicit
     if is_draft_title(title):
@@ -359,52 +359,116 @@ def completion_document(entry,now=None):
         "fingerprint":make_fingerprint(ref,title),"category":classify_document(title,agency,kind,ref,url),
         "previous_link":entry.get("previous_link",""),"priority":1}
 
-def process_queue(queue,state,limit=2,deadline=None):
+def pdf_delivery_error_code(exc):
+    """Only durable allowlisted reason codes; never persist URLs/response bodies."""
+    message=str(exc).casefold()
+    for phrase,code in (
+        ("đã có pdf khác", "PDF_CONFLICT"),
+        ("nhiều dòng cùng số hiệu", "DUPLICATE_ROWS"),
+        ("bản ghi đã lưu trữ", "ARCHIVED_RECORD"),
+        ("link pdf đang gắn", "URL_CONFLICT"),
+        ("thiếu bằng chứng pdf", "PROOF_REJECTED"),
+        ("không xác nhận được pdf", "READBACK_FAILED"),
+        ("chưa xác nhận cập nhật pdf", "RECEIPT_MISMATCH"),
+        ("đang bận", "RECEIVER_BUSY"),
+        ("receiver busy", "RECEIVER_BUSY"),
+        ("không thể kết nối", "RECEIVER_UNREACHABLE"),
+        ("http 429", "RECEIVER_RATE_LIMIT"),
+    ):
+        if phrase in message:
+            return code
+    return "DELIVERY_UNCLASSIFIED"
+
+
+def select_ready_delivery(queue,now=None):
+    now=now or datetime.now(timezone.utc)
+    return sorted(((ref,row) for ref,row in queue.get("items",{}).items()
+                   if row.get("status")=="ready" and queue_time(row.get("retry_after"))<=now),
+                  key=lambda p:(p[1].get("delivery_attempts",0),p[1].get("created_at",""),p[0]))
+
+
+def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
+    """Separate search and delivery quotas; delivery cannot spend search slots.
+
+    Deadlines are soft at network-call boundaries. Verified proofs and
+    receipts remain durable; a failed request never marks a document seen.
+    """
     import time
     from .sheets import complete_pdf, check_receiver_version
-    stats={"checked":0,"delivered":0,"pending":0,"ready":0,"receiver_compatible":False}
-    # A receiver that cannot upgrade PDFs must not consume all verification slots.
-    # Keep verified proofs durable and continue locating other documents.
+    from .persistent_memory import STATE_PATH
+    limit=max(0,int(limit))
+    delivery_limit=max(0,int(delivery_limit if delivery_limit is not None else limit))
+    stats={"checked":0,"verified_checked":0,"delivery_attempted":0,
+           "delivered":0,"pending":0,"ready":0,"receiver_compatible":False,
+           "delivery_errors":{}}
     try:
         check_receiver_version("15.5",timeout=8)
         stats["receiver_compatible"]=True
     except Exception:
         pass
-    for ref,row in select_due(queue,limit,include_ready=stats["receiver_compatible"]):
-        if deadline is not None and time.monotonic()>=deadline:
+    def remaining(until):
+        return float("inf") if until is None else until-time.monotonic()
+
+    def deliver_ready(until):
+        if not stats["receiver_compatible"]:
+            return
+        for ref,row in select_ready_delivery(queue):
+            if stats["delivery_attempted"]>=delivery_limit or remaining(until)<1:
+                break
+            stats["checked"]+=1
+            stats["delivery_attempted"]+=1
+            row["delivery_attempts"]=int(row.get("delivery_attempts",0))+1
+            row["updated_at"]=now_iso()
+            try:
+                doc=completion_document(row)
+                if not doc:
+                    row["status"]="manual_review"
+                    row["last_error"]="Bằng chứng ngày/tệp không đạt bộ lọc hoặc cơ quan chưa rõ."
+                else:
+                    receipt=complete_pdf(doc,receiver_checked=True,timeout=min(30,max(1,int(remaining(until)))) if until is not None else 30,attempts=1)
+                    record_documents(state,[doc])
+                    state["documents"][doc["identity"]]["link"]=doc["link"]
+                    _write_json(STATE_PATH,state)
+                    row["status"]="delivered"
+                    row["receipt_status"]=receipt["status"]
+                    row.pop("last_error",None)
+                    row.pop("delivery_error",None)
+                    row.pop("retry_after",None)
+                    stats["delivered"]+=1
+            except Exception as exc:
+                code=pdf_delivery_error_code(exc)
+                row["last_error"]=type(exc).__name__
+                row["delivery_error"]=code
+                stats["delivery_errors"][code]=stats["delivery_errors"].get(code,0)+1
+                row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=120 if code in {"PDF_CONFLICT","DUPLICATE_ROWS","ARCHIVED_RECORD","URL_CONFLICT","PROOF_REJECTED","DELIVERY_UNCLASSIFIED"} else 30)).isoformat(timespec="seconds")
+            save_queue(queue)
+
+    # Reserve a bounded initial slice for already verified documents; keep most
+    # of the available time for newly found evidence, even with a large backlog.
+    first_delivery_deadline=None if deadline is None else time.monotonic()+max(0,min(45,remaining(deadline)/3))
+    deliver_ready(first_delivery_deadline)
+    for ref,row in select_due(queue,limit,include_ready=False):
+        if remaining(deadline)<1:
             break
         stats["checked"]+=1
+        stats["verified_checked"]+=1
         row["attempts"]=int(row.get("attempts",0))+1
         row["updated_at"]=now_iso()
         try:
             row.pop("last_error",None)
-            if row.get("status")!="ready":
-                proof=find_pdf(row)
-                if proof:
-                    row["proof"]=proof
-                    row["status"]="ready"
-                    save_queue(queue)  # persist evidence before attempting Sheets
-            if row.get("status")=="ready" and stats["receiver_compatible"]:
-                doc=completion_document(row)
-                if doc:
-                    receipt=complete_pdf(doc)
-                    # Only the explicit PDF receipt may finalize this task.
-                    record_documents(state,[doc])
-                    state["documents"][doc["identity"]]["link"]=doc["link"]
-                    from .persistent_memory import STATE_PATH
-                    _write_json(STATE_PATH,state)
-                    row["status"]="delivered"
-                    row["receipt_status"]=receipt["status"]
-                    stats["delivered"]+=1
-                else:
-                    row["status"]="manual_review"
-                    row["last_error"]="Bằng chứng ngày/tệp không đạt bộ lọc hoặc cơ quan chưa rõ."
+            proof=find_pdf(row)
+            if proof:
+                row["proof"]=proof
+                row["status"]="ready"
+                row.pop("retry_after",None)
+            else:
+                row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=retry_minutes(row,datetime.now(timezone.utc)))).isoformat(timespec="seconds")
         except Exception as exc:
-            # Don't include endpoint URLs or response bodies in durable state.
             row["last_error"]=type(exc).__name__
-        if row.get("status") in {"pending","ready"}:
-            row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=retry_minutes(row,datetime.now(timezone.utc)))).isoformat(timespec="seconds")
+            row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=120)).isoformat(timespec="seconds")
         save_queue(queue)
+    # Newly verified items can be sent in the same run, without spending search quota.
+    deliver_ready(deadline)
     process_subjects(queue,limit=1,deadline=deadline)
     stats["pending"]=sum(r.get("status") in {"pending","ready","manual_review"} for r in queue.get("items",{}).values())
     stats["ready"]=sum(r.get("status")=="ready" for r in queue.get("items",{}).values())

@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
@@ -145,7 +146,7 @@ def canonicalize_url(url):
         return urlunsplit((p.scheme.lower(),p.netloc.lower(),p.path or "/",urlencode(q,doseq=True),""))
     except Exception: return str(url).strip()
 
-def clean_title(value): return re.sub(r"\s+"," ",str(value or "")).strip()
+def clean_title(value): return re.sub(r"\s+"," ",unicodedata.normalize("NFC", str(value or ""))).strip()
 
 def normalize_document_number(value):
     """Accept an identifier at the start of a dedicated number cell, never dates or menu text."""
@@ -157,7 +158,24 @@ def normalize_document_number(value):
     number=match.group(1).upper() if match else ""
     number=re.sub(r"(?<=/)ND-CP$", "NĐ-CP",number)
     number=re.sub(r"(?<=/)QD-", "QĐ-",number)
+    number=re.sub(r"(?<=/)TT-BGDDT$", "TT-BGDĐT",number)
     return re.sub(r"(?<=/)NQ-HDND$", "NQ-HĐND",number)
+
+
+def reconcile_listing_number(title, value):
+    """Repair a known truncated education suffix only with matching own-title evidence.
+    A full but conflicting number remains untouched; this is not PDF proof.
+    """
+    supplied=normalize_document_number(value)
+    kind,own=extract_doc_info(title)
+    own=normalize_document_number(own)
+    if not supplied:
+        return own
+    if (kind=="Thông tư" and re.match(r"^\s*Thông tư\s+(?:số\s*)?\d",clean_title(title),re.I)
+            and re.fullmatch(r"\d+/20\d{2}/TT-BGD",supplied)
+            and own==supplied+"ĐT"):
+        return own
+    return supplied
 
 
 def is_legal_news_article(url):

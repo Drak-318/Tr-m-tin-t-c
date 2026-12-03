@@ -10,7 +10,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
-    document_type_from_number, issuer_from_document_number, normalize_document_number)
+    document_type_from_number, issuer_from_document_number, normalize_document_number, reconcile_listing_number)
 from .fallback_policy import should_try_browser_fallback
 from .document_header import fetch_document_header, canonical_number
 from .attachments import (FILE_SUFFIXES, IMAGE_SUFFIXES, attachment_candidates,
@@ -133,7 +133,7 @@ def parse_html_items(html,page_url,config):
             date_node=container.select_one(issue_date_selector) if issue_date_selector else None
             type_node=container.select_one(document_type_selector) if document_type_selector else None
             if number_node:
-                number=normalize_document_number(number_node.get_text(" ",strip=True))
+                number=reconcile_listing_number(title,number_node.get_text(" ",strip=True))
                 if number:
                     item["doc_number"]=number
                     item["structured_number_evidence"]=True
@@ -467,14 +467,14 @@ def enrich_items_from_detail(session, items, base_url, config):
         try:
             attachment_domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [base_host]
             if requires_attachment and urlsplit(link).path.lower().endswith(FILE_SUFFIXES) and not urlsplit(link).path.lower().endswith(IMAGE_SUFFIXES):
-                item.setdefault("attachment_candidates",[]).append({"url":link,"label":title,"number":normalize_document_number(item.get("doc_number") or extract_doc_info(title)[1]),"scan":False,"score":0})
+                item.setdefault("attachment_candidates",[]).append({"url":link,"label":title,"number":reconcile_listing_number(title,item.get("doc_number")),"scan":False,"score":0})
                 continue
             response=fetch_response(session,link,config)
             content_type=(getattr(response,"headers",{}).get("Content-Type") or "").lower()
             final_url=canonicalize_url(getattr(response,"url",link) or link)
             if requires_attachment and ("application/pdf" in content_type or "msword" in content_type or "wordprocessingml" in content_type):
                 if allowed_host(final_url,attachment_domains):
-                    item.setdefault("attachment_candidates",[]).append({"url":final_url,"label":title,"number":normalize_document_number(item.get("doc_number") or extract_doc_info(title)[1]),"scan":False,"score":0})
+                    item.setdefault("attachment_candidates",[]).append({"url":final_url,"label":title,"number":reconcile_listing_number(title,item.get("doc_number")),"scan":False,"score":0})
                 continue
             if "application/pdf" in content_type or urlsplit(final_url).path.lower().endswith(".pdf"):
                 item["pdf_url"]=final_url
@@ -482,7 +482,7 @@ def enrich_items_from_detail(session, items, base_url, config):
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
             if requires_attachment:
-                own=normalize_document_number(item.get("doc_number") or extract_doc_info(title)[1])
+                own=reconcile_listing_number(title,item.get("doc_number"))
                 if allowed_host(final_url,allowed_detail):
                     candidates=attachment_candidates(soup,final_url,attachment_domains,own)
                     if not candidates and config.get("follow_document_detail_links"):
@@ -1037,7 +1037,7 @@ def scan_source(source,config):
             attachment_domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [urlsplit(base_url).hostname]
             for item in items:
                 candidates=item.get("attachment_candidates") or []
-                own=normalize_document_number(item.get("doc_number") or extract_doc_info(item.get("title",""))[1])
+                own=reconcile_listing_number(item.get("title",""),item.get("doc_number"))
                 # A dedicated legal catalog row with its own number and issue
                 # date is evidence of discovery, even without a downloaded file.
                 # Only explicitly configured catalog sources may use this path.

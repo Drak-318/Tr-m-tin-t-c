@@ -169,6 +169,32 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertFalse(stats["receiver_compatible"])
         deliver.assert_not_called()
 
+    def test_separate_delivery_quota_preserves_search_work(self):
+        from scanner.pdf_completion import process_queue
+        queue={"items":{"80/2026/TT-BYT":{"status":"ready","attempts":0},
+                        "81/2026/TT-BYT":{"status":"pending","attempts":0}}}
+        doc={"identity":"a","link":"https://moh.gov.vn/a.pdf"}
+        with patch("scanner.sheets.check_receiver_version"), patch("scanner.sheets.complete_pdf",side_effect=RuntimeError("Nhiều dòng cùng số hiệu; cần hậu kiểm trước khi cập nhật.")), patch("scanner.pdf_completion.completion_document",return_value=doc), patch("scanner.pdf_completion.find_pdf",return_value={}) as find, patch("scanner.pdf_completion.save_queue"), patch("scanner.pdf_completion.process_subjects"):
+            stats=process_queue(queue,{},limit=1,delivery_limit=1)
+        self.assertEqual(stats["verified_checked"],1)
+        self.assertEqual(stats["delivery_attempted"],1)
+        self.assertEqual(stats["delivered"],0)
+        self.assertEqual(queue["items"]["80/2026/TT-BYT"]["delivery_error"],"DUPLICATE_ROWS")
+        self.assertEqual(queue["items"]["80/2026/TT-BYT"]["status"],"ready")
+        self.assertEqual(queue["items"]["80/2026/TT-BYT"]["attempts"],0)
+        find.assert_called_once()
+
+    def test_pdf_delivery_error_does_not_persist_raw_response(self):
+        from scanner.pdf_completion import pdf_delivery_error_code
+        self.assertEqual(pdf_delivery_error_code(RuntimeError("secret https://example.test/private")), "DELIVERY_UNCLASSIFIED")
+        self.assertEqual(pdf_delivery_error_code(RuntimeError("Đã có PDF khác; cần đối chiếu.")), "PDF_CONFLICT")
+
+    def test_pdf_reference_recovers_matching_truncated_listing_number_not_header(self):
+        from scanner.pdf_completion import pdf_reference
+        row={"title":"Thông tư 101/2026/TT-BGDĐT sửa đổi chương trình","doc_number":"101/2026/TT-BGD","doc_type":"Thông tư"}
+        self.assertEqual(pdf_reference(row),"101/2026/TT-BGDĐT")
+        self.assertEqual(pdf_reference({**row,"date_source":"document_first_page"}),"")
+
     def test_source_error_is_not_negative_lookup(self):
         from scanner.pdf_completion import find_pdf
         entry={"doc_number":"80/2026/TT-BYT","sources":["https://moh.gov.vn/doc/80"]}
