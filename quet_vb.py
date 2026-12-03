@@ -841,7 +841,11 @@ def main():
     # Recheck a small, bounded batch of previously undated documents on their detail pages.
     # This is deliberately limited per run so source collection remains the priority.
     review_limit=5 if profile == "priority" else 40
-    review_candidates=review_order(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7),sequence_index,current_year,review_limit,sequence_watchlist) if supplemental_allowed("date_review") else []
+    review_candidates=[]
+    if supplemental_allowed("date_review"):
+        eligible=pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7)
+        from scanner.worker_exchange import select_browser_reviews
+        review_candidates=select_browser_reviews(eligible,sequence_index,current_year,review_limit,sequence_watchlist)
     review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
     from scanner.review_evidence import verify_review_evidence

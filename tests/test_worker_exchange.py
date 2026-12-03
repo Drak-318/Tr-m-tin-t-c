@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from datetime import datetime
-from scanner.worker_exchange import safe_url, worker_host, source_jobs, lead_from_row, manual_feedback
+from scanner.worker_exchange import safe_url, worker_host, source_jobs, lead_from_row, manual_feedback, select_browser_reviews
 from scanner.normalizer import canonicalize_url
 
 class WorkerExchangeTests(unittest.TestCase):
@@ -32,6 +32,25 @@ class WorkerExchangeTests(unittest.TestCase):
         self.assertEqual(result["date_basis"],"unknown")
         self.assertNotIn("issue_date",result)
         self.assertIsNone(lead_from_row({**row,"link":"https://example.com/a"},self.registry))
+
+    def test_browser_repairs_observed_lookalike(self):
+        year=datetime.now().year
+        url="https://chinhphu.vn/he-thong-van-ban"
+        registry={url:{"name":"Chính phủ","group":"Văn Bản TW"}}
+        row={"source":url,"link":"https://chinhphu.vn/?pageid=27160&docid=220457","title":f"432/{year}/NĐ-CР","doc_number":f"432/{year}/NĐ-C","worker":"Browser B","id":"B-test"}
+        result=lead_from_row(row,registry)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["doc_number"],f"432/{year}/NĐ-CP")
+        self.assertEqual(result["worker_inbox_id"],"B-test")
+        self.assertEqual(result["date_basis"],"unknown")
+
+    def test_browser_review_capacity_preserves_ordinary_queue(self):
+        rows=[{"link":f"https://moet.gov.vn/{n}","worker_origin":"Browser B","attempts":0} for n in range(10)]
+        rows += [{"link":f"https://example.gov.vn/{n}","attempts":0} for n in range(10)]
+        selected=select_browser_reviews(rows,{},datetime.now().year,5,())
+        self.assertEqual(len(selected),5)
+        self.assertGreaterEqual(sum(r.get("worker_origin")=="Browser B" for r in selected),2)
+        self.assertTrue(any(not r.get("worker_origin") for r in selected))
 
     def test_worker_javascript_syntax_and_basic_parser(self):
         import shutil, subprocess
