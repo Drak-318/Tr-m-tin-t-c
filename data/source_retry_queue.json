@@ -49,7 +49,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Lai Châu - Lấy ý kiến về dự thảo văn bản QPPL",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "http://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban"
@@ -68,7 +68,7 @@
       "last_status": "Hoạt động",
       "name": "Medinet TP.HCM - Công bố cơ sở thực hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx"
@@ -92,7 +92,7 @@
       "url": "http://tthc.cema.gov.vn/home.htm"
     },
     "https://bacninh.gov.vn/van-ban-tinh-bac-ninh": {
-      "attempts": 16,
+      "attempts": 17,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -100,7 +100,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-tinh-bac-ninh (Caused by NewConnectionError(\"HTTPSConnection(host='bacninh.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://bacninh.gov.vn/van-ban-tinh-bac-ninh\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "UBND tỉnh Bắc Ninh",
@@ -110,7 +110,7 @@
       "url": "https://bacninh.gov.vn/van-ban-tinh-bac-ninh"
     },
     "https://bacninh.gov.vn/vi/van-ban-chi-dao-dieu-hanh": {
-      "attempts": 11,
+      "attempts": 12,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -118,7 +118,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='bacninh.gov.vn', port=443): Max retries exceeded with url: /vi/van-ban-chi-dao-dieu-hanh (Caused by NewConnectionError(\"HTTPSConnection(host='bacninh.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://bacninh.gov.vn/vi/van-ban-chi-dao-dieu-hanh\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "UBND tỉnh Bắc Ninh - Hệ thống văn bản chỉ đạo điều hành (đường dẫn chính thức)",
@@ -128,7 +128,7 @@
       "url": "https://bacninh.gov.vn/vi/van-ban-chi-dao-dieu-hanh"
     },
     "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx": {
-      "attempts": 217,
+      "attempts": 218,
       "browser_attempted": true,
       "browser_status": "error:Error",
       "fallback_used": false,
@@ -136,7 +136,7 @@
       "group": "Văn Bản TW",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='baohiemxahoi.gov.vn', port=443): Max retries exceeded with url: /vanban/pages/default.aspx (Caused by ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))); CHROMIUM: Error: Page.goto: net::ERR_CONNECTION_RESET at https://baohiemxahoi.gov.vn/vanban/pages/default.aspx\nCall log:\n  - navigating to \"https://baohiemxahoi.gov.vn/vanban/pages/default.aspx\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T14:07:27+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Bảo hiểm xã hội Việt Nam - Danh sách văn bản",
@@ -212,7 +212,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Văn hóa, Thể thao và Du lịch - Văn bản quản lý",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://bvhttdl.gov.vn/van-ban-quan-ly.htm"
@@ -285,7 +285,7 @@
       "last_status": "Hoạt động",
       "name": "Trường Trung - Tiểu học Pétrus Ký - Văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://cm.pek.edu.vn/vi/laws/"
@@ -303,7 +303,7 @@
       "last_status": "Hoạt động",
       "name": "Công an Cà Mau",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:49+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://congan.camau.gov.vn/ch26/td26.html"
@@ -321,7 +321,7 @@
       "last_status": "Hoạt động",
       "name": "Công an Đắk Lắk - Cảnh báo tội phạm",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://congan.daklak.gov.vn/canh-bao-toi-pham/"
@@ -357,7 +357,7 @@
       "last_status": "Hoạt động",
       "name": "Công an TP.HCM",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://congan.hochiminhcity.gov.vn/wps/portal/Home/trang-chu"
@@ -376,7 +376,7 @@
       "last_status": "Hoạt động",
       "name": "Công an Lâm Đồng - Cảnh báo tội phạm",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://congan.lamdong.gov.vn/canh-bao-toi-pham.aspx"
@@ -395,13 +395,13 @@
       "last_status": "Hoạt động",
       "name": "Công an Quảng Trị - Cảnh báo tội phạm",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://congan.quangtri.gov.vn/category/canh-bao-toi-pham/"
     },
     "https://congbao.lamdong.gov.vn/congbao/congbao.nsf/TrangChu": {
-      "attempts": 11,
+      "attempts": 12,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -409,7 +409,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='congbao.lamdong.gov.vn', port=443): Max retries exceeded with url: /congbao/congbao.nsf/TrangChu (Caused by NewConnectionError(\"HTTPSConnection(host='congbao.lamdong.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://congbao.lamdong.gov.vn/congbao/congbao.nsf/TrangChu\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Công báo điện tử tỉnh Lâm Đồng - Văn bản chính thức",
@@ -431,7 +431,7 @@
       "last_status": "Hoạt động",
       "name": "Đà Nẵng - Trang chủ tiếng Anh",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://danang.gov.vn/en/trang-chu"
@@ -449,7 +449,7 @@
       "last_status": "Hoạt động",
       "name": "Đà Nẵng - Văn bản chỉ đạo điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:49+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://danang.gov.vn/van-ban-chi-dao-dieu-hanh"
@@ -473,7 +473,7 @@
       "url": "https://danang.gov.vn/vi/web/dng/-/gop-y-du-thao-nhiem-vu-thi-tuyen-phuong-an-quy-hoach-kien-truc-khu-vuc-cau-moi-qua-song-han-va-khu-vuc-hai-dau-cau"
     },
     "https://dbnd.cantho.gov.vn/?pageid=37010&p_agency=4533": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -481,7 +481,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='dbnd.cantho.gov.vn', port=443): Max retries exceeded with url: /?pageid=37010&p_agency=4533 (Caused by NewConnectionError(\"HTTPSConnection(host='dbnd.cantho.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Văn phòng Đoàn ĐBQH và HĐND TP Cần Thơ",
@@ -503,7 +503,7 @@
       "last_status": "Hoạt động",
       "name": "HĐND tỉnh Thanh Hóa - Nghị quyết",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://dbndthanhhoa.gov.vn/portal/home/van-ban/cat.aspx?cat=Ngh%E1%BB%8B+quy%E1%BA%BFt"
@@ -521,7 +521,7 @@
       "last_status": "Hoạt động",
       "name": "HĐND tỉnh Thanh Hóa - Nghị quyết - Văn bản - tài liệu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://dbndthanhhoa.gov.vn/portal/home/van-ban/default.aspx"
@@ -539,13 +539,13 @@
       "last_status": "Hoạt động",
       "name": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://ddbqhhdnd.hungyen.gov.vn/91250-bo-nganh-trung-uong"
     },
     "https://haiphong.baohiemxahoi.gov.vn/vanban/pages/default.aspx": {
-      "attempts": 15,
+      "attempts": 16,
       "browser_attempted": true,
       "browser_status": "error:Error",
       "fallback_used": false,
@@ -553,7 +553,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='haiphong.baohiemxahoi.gov.vn', port=443): Max retries exceeded with url: /vanban/pages/default.aspx (Caused by ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))); CHROMIUM: Error: Page.goto: net::ERR_CONNECTION_RESET at https://haiphong.baohiemxahoi.gov.vn/vanban/pages/default.aspx\nCall log:\n  - navigating to \"https://haiphong.baohiemxahoi.gov.vn/vanban/pages/default.aspx\", waiting until \"domcontentloade",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "BHXH Hải Phòng",
@@ -593,7 +593,7 @@
       "last_status": "Hoạt động",
       "name": "HĐND TP Đà Nẵng - Nghị quyết",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://hdnd.danang.gov.vn/nghi-quyet-hdnd"
@@ -612,7 +612,7 @@
       "last_status": "Hoạt động",
       "name": "HĐND TP. Hồ Chí Minh",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://hdnd.hochiminhcity.gov.vn/van-ban"
@@ -630,7 +630,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Đoàn ĐBQH và HĐND tỉnh Ninh Bình",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://hdnd.ninhbinh.gov.vn/kien-nghi-cu-tri/van-ban-tra-loi-cua-cac-bo-nganh-trung-uong"
@@ -648,7 +648,7 @@
       "last_status": "Hoạt động",
       "name": "TP. Huế - Chính sách mới",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://hue.gov.vn/Trang-chu/Chinh-sach-moi"
@@ -743,7 +743,7 @@
       "last_status": "Hoạt động",
       "name": "Phòng Kiểm tra - Pháp chế TP.HCM",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0"
@@ -762,7 +762,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Phòng Kiểm tra - Pháp chế TP.HCM - Trang cuối",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0?trang=16"
@@ -781,7 +781,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Phòng Kiểm tra - Pháp chế TP.HCM - Trang sau",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0?trang=2"
@@ -800,7 +800,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Phòng Kiểm tra - Pháp chế TP.HCM - 3",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0?trang=3"
@@ -819,7 +819,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Phòng Kiểm tra - Pháp chế TP.HCM - 4",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0?trang=4"
@@ -838,7 +838,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Phòng Kiểm tra - Pháp chế TP.HCM - 5",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0?trang=5"
@@ -857,7 +857,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Phòng Kiểm tra - Pháp chế TP.HCM - Về việc hướng dẫn kiểm tra chuyên ngành trong lĩnh vực giáo dục năm học 2026 - 2027",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/ve-viec-huong-dan-kiem-tra-chuyen-nganh-trong-linh-vuc-giao-duc-nam-hoc-2026-20/vbct/41014/90724"
@@ -876,7 +876,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Phòng Kiểm tra - Pháp chế TP.HCM - Về việc hướng dẫn tổ chức Ngày Văn hóa Việt Nam gắn với triển khai xây dựng văn hóa h",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/ve-viec-huong-dan-to-chuc-ngay-van-hoa-viet-nam-gan-voi-trien-khai-xay-dung-van/vbct/41014/91038"
@@ -894,7 +894,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Lai Châu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://laichau.gov.vn/he-thong-van-ban"
@@ -946,7 +946,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Lai Châu - Văn bản pháp quy",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://laichau.gov.vn/he-thong-van-ban/van-ban-quy-pham-phap-luat"
@@ -976,14 +976,15 @@
       "first_failed_at": "2026-12-02T14:34:36+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='laichau.gov.vn', port=443): Max retries exceeded with url: /lay-y-kien-nhan-dan-ve-du-thao-van-ban (Caused by NewConnectionError(\"HTTPSConnection(host='laichau.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+      "last_error": "",
       "last_failed_at": "2026-12-02T14:34:36+00:00",
       "last_items_collected": 0,
-      "last_status": "Lỗi: CONNECTION",
+      "last_status": "Hoạt động",
       "name": "UBND tỉnh Lai Châu - Lấy ý kiến nhân dân về dự thảo văn bản",
-      "primary_access_ok": false,
-      "retrieval_method": "none",
-      "status": "retry_pending",
+      "primary_access_ok": true,
+      "recovered_at": "2026-12-03T01:00:38+00:00",
+      "retrieval_method": "direct",
+      "status": "recovered",
       "url": "https://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban"
     },
     "https://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban/lay-y-kien-tham-van-danh-gia-tac-dong-moi-truong-du-an-duong-tt-hanh-chinh-moi-nam-coong-xa-nam-cuoi.html": {
@@ -1033,7 +1034,7 @@
       "last_status": "Hoạt động",
       "name": "LuatVietnam - Văn bản mới - Tra cứu văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://luatvietnam.vn/van-ban/tim-kiem.html"
@@ -1087,7 +1088,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Nông nghiệp và Môi trường",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://mae.gov.vn/"
@@ -1105,7 +1106,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Nông nghiệp và Môi trường - Văn bản pháp luật",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://mae.gov.vn/van-ban-phap-luat.htm"
@@ -1124,7 +1125,7 @@
       "last_status": "Hoạt động",
       "name": "Medinet TP.HCM",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/Default.aspx"
@@ -1212,10 +1213,10 @@
       "last_error": "",
       "last_failed_at": "2026-12-02T01:36:16+00:00",
       "last_items_collected": 0,
-      "last_status": "Đã truy cập, chưa tìm thấy mục",
+      "last_status": "Hoạt động",
       "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh-c4664.aspx"
@@ -1234,7 +1235,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Medinet TP.HCM - Ban hành Hướng dẫn đeo khẩu trang phòng, chống dịch bệnh COVID-19 tại nơi công cộng - Văn bản QLNN về Y",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh/Contact.aspx"
@@ -1271,7 +1272,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Medinet TP.HCM - Văn bản của Sở Y tế",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-cua-so-y-te-vb4639.aspx"
@@ -1290,7 +1291,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Medinet TP.HCM - Văn bản của Sở Y tế - V/v hướng dẫn thu thập và nộp lưu hồ sơ, tài liệu về đại dịch COVID-19 - Liên hệ",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-cua-so-y-te/Contact.aspx"
@@ -1327,7 +1328,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Medinet TP.HCM - Văn bản của Sở Y tế - V/v rà soát, báo cáo thuốc, thực phẩm chức năng, thiết bị y tế giả",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-cua-so-y-te/vv-ra-soat-bao-cao-thuoc-thuc-pham-chuc-nang-thiet-bi-y-te-gia-vbct4639-73183.aspx"
@@ -1346,7 +1347,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Medinet TP.HCM - Văn bản pháp luật",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat-vb1291.aspx"
@@ -1365,7 +1366,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Medinet TP.HCM - Văn bản pháp luật - Về mức chi quà tặng chúc thọ, mừng thọ người cao tuổi trên địa bàn Thành phố Hồ Chí",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat/Contact.aspx"
@@ -2031,14 +2032,15 @@
       "first_failed_at": "2026-12-02T14:07:26+00:00",
       "group": "Văn Bản TW",
       "http_status": null,
-      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moit.gov.vn', port=443): Max retries exceeded with url: /van-ban-phap-luat (Caused by NewConnectionError(\"HTTPSConnection(host='moit.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
+      "last_error": "",
       "last_failed_at": "2026-12-02T14:07:26+00:00",
       "last_items_collected": 0,
-      "last_status": "Lỗi: CONNECTION",
+      "last_status": "Hoạt động",
       "name": "Bộ Công Thương - Văn bản pháp luật",
-      "primary_access_ok": false,
-      "retrieval_method": "none",
-      "status": "retry_pending",
+      "primary_access_ok": true,
+      "recovered_at": "2026-12-03T01:00:38+00:00",
+      "retrieval_method": "direct",
+      "status": "recovered",
       "url": "https://moit.gov.vn/van-ban-phap-luat"
     },
     "https://moit.gov.vn/van-ban-phap-luat/van-ban-dieu-hanh": {
@@ -2295,7 +2297,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Tìm kiếm bổ sung văn bản Đảng (RSS)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Adangcongsan.vn+%28%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22K%E1%BA%BFt+lu%E1%BA%ADn%22+OR+%22Quy+%C4%91%E1%BB%8Bnh%22+OR+%22Ch%E1%BB%89+th%E1%BB%8B%22+OR+%22H%C6%B0%E1%BB%9Bng+d%E1%BA%ABn%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2313,7 +2315,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Tìm kiếm văn bản trên các cổng .gov.vn - RSS tham chiếu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Agov.vn+%28%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Th%C3%B4ng+t%C6%B0%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22+OR+%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22K%E1%BA%BFt+lu%E1%BA%ADn%22+OR+%22C%C3%B4ng+v%C4%83n%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2331,7 +2333,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng TTĐT Bộ ngành - RSS PDF (URL gốc 10 ngày)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Agov.vn+%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22C%C3%B4ng+v%C4%83n%22%29+%22s%E1%BB%91%22+when%3A10d+-filetype%3Apdf&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2349,7 +2351,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng TTĐT Bộ ngành - RSS PDF (URL gốc 10 ngày, có dự thảo)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Agov.vn+%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22C%C3%B4ng+v%C4%83n%22+OR+%22D%E1%BB%B1+th%E1%BA%A3o%22%29+%22s%E1%BB%91%22+when%3A10d+-filetype%3Apdf&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2367,7 +2369,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Dò tìm chính sách địa phương có tác động rộng - Google News RSS",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Alamdong.gov.vn+%28%22%C4%91%E1%BA%A5t+%C4%91ai%22+OR+%22b%E1%BA%A3ng+gi%C3%A1+%C4%91%E1%BA%A5t%22+OR+%22h%E1%BB%8Dc+ph%C3%AD%22+OR+%22vi%E1%BB%87n+ph%C3%AD%22+OR+%22gi%C3%A1+d%E1%BB%8Bch+v%E1%BB%A5+y+t%E1%BA%BF%22+OR+%22tuy%E1%BB%83n+sinh%22+OR+%22quy+ho%E1%BA%A1ch%22+OR+%22%C4%91%E1%BA%A7u+t%C6%B0+c%C3%B4ng%22+OR+%22%C4%91%E1%BA%A5u+th%E1%BA%A7u%22+OR+%22thu%E1%BA%BF%22+OR+%22ph%C3%AD%22+OR+%22nh%C3%A0+%E1%BB%9F+x%C3%A3+h%E1%BB%99i%22+OR+%22ng%C6%B0%E1%BB%9Di+lao+%C4%91%E1%BB%99ng%22+OR+%22tr%E1%BB%A3+c%E1%BA%A5p%22+OR+%22thi%C3%AAn+tai%22+OR+%22m%C3%B4i+tr%C6%B0%E1%BB%9Dng%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2385,7 +2387,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Dò tìm văn bản các cơ quan Lâm Đồng - RSS tham chiếu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Alamdong.gov.vn+%28%22v%C4%83n+b%E1%BA%A3n%22+OR+%22quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22+OR+%22ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22c%C3%B4ng+v%C4%83n%22+OR+%22th%C3%B4ng+t%C6%B0%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2441,7 +2443,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Tìm kiếm bổ sung văn bản Quốc hội (RSS)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Aquochoi.vn+%28%22Lu%E1%BA%ADt%22+OR+%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22Ph%C3%A1p+l%E1%BB%87nh%22+OR+%22V%C4%83n+b%E1%BA%A3n%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2485,7 +2487,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Axaydungchinhsach.chinhphu.vn+%28%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Lu%E1%BA%ADt%22+OR+%22Th%C3%B4ng+t%C6%B0%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22%29+when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi"
     },
     "https://nghean.gov.vn/van-ban-chi-dao-dieu-hanh": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2493,7 +2495,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='nghean.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao-dieu-hanh (Caused by NewConnectionError(\"HTTPSConnection(host='nghean.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "UBND tỉnh Nghệ An",
@@ -2503,7 +2505,7 @@
       "url": "https://nghean.gov.vn/van-ban-chi-dao-dieu-hanh"
     },
     "https://ninhbinh.gov.vn/Default.aspx?pageid=27172": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2511,7 +2513,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='ninhbinh.gov.vn', port=443): Max retries exceeded with url: /Default.aspx?pageid=27172 (Caused by NewConnectionError(\"HTTPSConnection(host='ninhbinh.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Cổng TTĐT tỉnh Ninh Bình - Danh mục văn bản",
@@ -2528,14 +2530,15 @@
       "first_failed_at": "2026-11-30T15:42:36+00:00",
       "group": "Văn Bản TW",
       "http_status": 403,
-      "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://paknvbqppl.moj.gov.vn/danh-sach-phan-anh",
+      "last_error": "",
       "last_failed_at": "2026-12-01T17:02:40+00:00",
       "last_items_collected": 0,
-      "last_status": "Lỗi: ACCESS_RESTRICTED",
+      "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Bộ Tư pháp - Danh sách phản ánh",
-      "primary_access_ok": false,
-      "retrieval_method": "none",
-      "status": "retry_pending",
+      "primary_access_ok": true,
+      "recovered_at": "2026-12-03T01:00:38+00:00",
+      "retrieval_method": "direct",
+      "status": "recovered",
       "url": "https://paknvbqppl.moj.gov.vn/danh-sach-phan-anh"
     },
     "https://phapluat.gov.vn/danh-sach-van-ban-qppl": {
@@ -2557,7 +2560,7 @@
       "url": "https://phapluat.gov.vn/danh-sach-van-ban-qppl"
     },
     "https://phapluat.gov.vn/du-thao-vbqppl": {
-      "attempts": 5,
+      "attempts": 6,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2565,7 +2568,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://phapluat.gov.vn/du-thao-vbqppl",
-      "last_failed_at": "2026-12-01T17:02:40+00:00",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Cơ sở dữ liệu quốc gia về pháp luật - Dự thảo",
@@ -2605,7 +2608,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Quản lý đất đai",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://qldd.mae.gov.vn/"
@@ -2623,7 +2626,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Quản lý đất đai - Chỉ đạo điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://qldd.mae.gov.vn/van-ban-chi-dao-dieu-hanh.htm"
@@ -2641,21 +2644,21 @@
       "last_status": "Hoạt động",
       "name": "Cổng QPPL Điện Biên (VB Trung ương) - Tài liệu họp",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://qppl.dienbien.gov.vn/qlvb/vbpq.nsf/byLoaiTaiLieuHop?OpenView=&RestrictToCategory=T%C3%A0i+li%E1%BB%87u+h%E1%BB%8Dp"
     },
     "https://quangngai.dcs.vn/vanban/van-ban-moi": {
-      "attempts": 304,
+      "attempts": 305,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-18T09:27:37+00:00",
       "group": "Văn Bản Đảng",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='quangngai.dcs.vn', port=443): Max retries exceeded with url: /vanban/van-ban-moi (Caused by ConnectTimeoutError(<HTTPSConnection(host='quangngai.dcs.vn', port=443) at 0x78f857518710>, 'Connection to quangngai.dcs.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://quangngai.dcs.vn/vanban/van-ban-moi\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='quangngai.dcs.vn', port=443): Max retries exceeded with url: /vanban/van-ban-moi (Caused by ConnectTimeoutError(<HTTPSConnection(host='quangngai.dcs.vn', port=443) at 0x737d744b2010>, 'Connection to quangngai.dcs.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://quangngai.dcs.vn/vanban/van-ban-moi\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Đảng bộ tỉnh Quảng Ngãi - Văn bản mới",
@@ -2737,7 +2740,7 @@
       "url": "https://sbv.gov.vn/vi/l%E1%BA%A5y-%C3%BD-ki%E1%BA%BFn-d%E1%BB%B1-th%E1%BA%A3o-vbqppl1?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_cdvq&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_cdvq_redirect=%2Fvi%2Fl%25E1%25BA%25A5y-%25C3%25BD-ki%25E1%25BA%25BFn-d%25E1%25BB%25B1-th%25E1%25BA%25A3o-vbqppl1&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_cdvq_delta=20&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_cdvq_cur=2"
     },
     "https://sbv.gov.vn/vi/l%E1%BA%A5y-%C3%BD-ki%E1%BA%BFn-d%E1%BB%B1-th%E1%BA%A3o-vbqppl1?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fl%25E1%25BA%25A5y-%25C3%25BD-ki%25E1%25BA%25BFn-d%25E1%25BB%25B1-th%25E1%25BA%25A3o-vbqppl1&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=50&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_cur=2": {
-      "attempts": 2,
+      "attempts": 3,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2745,7 +2748,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: No server for url: https://sbv.gov.vn/vi/l%E1%BA%A5y-%C3%BD-ki%E1%BA%BFn-d%E1%BB%B1-th%E1%BA%A3o-vbqppl1?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fl%25E1%25BA%25A5y-%25C3%25BD-ki%25E1%25BA%25BFn-d%25E1%25BB%25B1-th%25E1%25BA%25A3o-vbqppl1&_com_liferay_asset_p",
-      "last_failed_at": "2026-12-01T23:54:27+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Ngân hàng Nhà nước - Trang chủ - Lấy ý Kiến Dự thảo VBQPPL - Tiếp theo",
@@ -2773,7 +2776,7 @@
       "url": "https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh"
     },
     "https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_cur=1": {
-      "attempts": 2,
+      "attempts": 3,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2781,7 +2784,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: No server for url: https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_",
-      "last_failed_at": "2026-12-01T17:02:40+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Ngân hàng Nhà nước - Trang chủ - Văn bản cải cách hành chính - Page 1",
@@ -2809,7 +2812,7 @@
       "url": "https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_cur=2"
     },
     "https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_cur=3": {
-      "attempts": 2,
+      "attempts": 3,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2817,7 +2820,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: No server for url: https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_",
-      "last_failed_at": "2026-12-01T17:02:40+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Ngân hàng Nhà nước - Trang chủ - Văn bản cải cách hành chính - Page 3",
@@ -2827,7 +2830,7 @@
       "url": "https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_cur=3"
     },
     "https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_cur=4": {
-      "attempts": 60,
+      "attempts": 61,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2835,7 +2838,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: No server for url: https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh?p_p_id=com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx_delta=10&p_r_p_resetCur=false&_com_liferay_",
-      "last_failed_at": "2026-12-01T17:02:40+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Ngân hàng Nhà nước - Trang chủ - Văn bản cải cách hành chính - Page 4",
@@ -2947,21 +2950,21 @@
       "last_status": "Hoạt động",
       "name": "Ngân hàng Nhà nước - Văn bản quy phạm pháp luật",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://sbv.gov.vn/webcenter/portal/vi/menu/trangchu/vbqppl"
     },
     "https://sgddt.bacninh.gov.vn/van-ban-chi-dao": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sgddt.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='sgddt.bacninh.gov.vn', port=443) at 0x78f86a926e50>, 'Connection to sgddt.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://sgddt.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sgddt.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='sgddt.bacninh.gov.vn', port=443) at 0x737d76b3b7d0>, 'Connection to sgddt.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://sgddt.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Giáo dục và Đào tạo Bắc Ninh - Văn bản chỉ đạo",
@@ -2971,15 +2974,15 @@
       "url": "https://sgddt.bacninh.gov.vn/van-ban-chi-dao"
     },
     "https://sgddt.bacninh.gov.vn/van-ban-qppl": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sgddt.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-qppl (Caused by ConnectTimeoutError(<HTTPSConnection(host='sgddt.bacninh.gov.vn', port=443) at 0x78f86a4ffc90>, 'Connection to sgddt.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://sgddt.bacninh.gov.vn/van-ban-qppl\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sgddt.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-qppl (Caused by ConnectTimeoutError(<HTTPSConnection(host='sgddt.bacninh.gov.vn', port=443) at 0x737d760c15d0>, 'Connection to sgddt.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://sgddt.bacninh.gov.vn/van-ban-qppl\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Giáo dục và Đào tạo Bắc Ninh - Văn bản QPPL",
@@ -2989,15 +2992,15 @@
       "url": "https://sgddt.bacninh.gov.vn/van-ban-qppl"
     },
     "https://snnmt.bacninh.gov.vn/vanbanchidaodieuhanh": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='snnmt.bacninh.gov.vn', port=443): Max retries exceeded with url: /vanbanchidaodieuhanh (Caused by ConnectTimeoutError(<HTTPSConnection(host='snnmt.bacninh.gov.vn', port=443) at 0x78f854f41e90>, 'Connection to snnmt.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://snnmt.bacninh.gov.vn/vanbanchidaodieuhanh\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='snnmt.bacninh.gov.vn', port=443): Max retries exceeded with url: /vanbanchidaodieuhanh (Caused by ConnectTimeoutError(<HTTPSConnection(host='snnmt.bacninh.gov.vn', port=443) at 0x737d75aa9190>, 'Connection to snnmt.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://snnmt.bacninh.gov.vn/vanbanchidaodieuhanh\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Nông nghiệp và Môi trường Bắc Ninh",
@@ -3007,7 +3010,7 @@
       "url": "https://snnmt.bacninh.gov.vn/vanbanchidaodieuhanh"
     },
     "https://snnmt.lamdong.gov.vn/he-thong-van-ban": {
-      "attempts": 18,
+      "attempts": 19,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3015,7 +3018,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='snnmt.lamdong.gov.vn', port=443): Max retries exceeded with url: /he-thong-van-ban (Caused by NewConnectionError(\"HTTPSConnection(host='snnmt.lamdong.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://snnmt.lamdong.gov.vn/he-thong-van-ban\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Sở Nông nghiệp và Môi trường Lâm Đồng",
@@ -3025,15 +3028,15 @@
       "url": "https://snnmt.lamdong.gov.vn/he-thong-van-ban"
     },
     "https://snv.bacninh.gov.vn/van-ban-chi-dao": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='snv.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='snv.bacninh.gov.vn', port=443) at 0x78f8691f04d0>, 'Connection to snv.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://snv.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='snv.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='snv.bacninh.gov.vn', port=443) at 0x737d76576dd0>, 'Connection to snv.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://snv.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Nội vụ Bắc Ninh",
@@ -3043,7 +3046,7 @@
       "url": "https://snv.bacninh.gov.vn/van-ban-chi-dao"
     },
     "https://snv.gialai.gov.vn/laws/": {
-      "attempts": 1,
+      "attempts": 2,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3051,7 +3054,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "TIMEOUT: Hết thời gian chờ khi đọc phản hồi: HTTPSConnectionPool(host='snv.gialai.gov.vn', port=443): Read timed out.; CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://snv.gialai.gov.vn/laws/\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T14:34:35+00:00",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Nội vụ Gia Lai",
@@ -3061,7 +3064,7 @@
       "url": "https://snv.gialai.gov.vn/laws/"
     },
     "https://snv.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh": {
-      "attempts": 15,
+      "attempts": 16,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3069,7 +3072,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='snv.lamdong.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao-dieu-hanh (Caused by NewConnectionError(\"HTTPSConnection(host='snv.lamdong.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://snv.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Sở Nội vụ Lâm Đồng",
@@ -3079,7 +3082,7 @@
       "url": "https://snv.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh"
     },
     "https://songoaivu.lamdong.gov.vn/": {
-      "attempts": 18,
+      "attempts": 19,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3087,7 +3090,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='songoaivu.lamdong.gov.vn', port=443): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPSConnection(host='songoaivu.lamdong.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://songoaivu.lamdong.gov.vn/\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Sở Ngoại vụ Lâm Đồng",
@@ -3097,7 +3100,7 @@
       "url": "https://songoaivu.lamdong.gov.vn/"
     },
     "https://sonla.gov.vn/Default.aspx?sid=4&pageid=33434&p_cate=9263%2C6394&p_agency=6396%2C6397": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -3105,7 +3108,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sonla.gov.vn', port=443): Max retries exceeded with url: /Default.aspx?sid=4&pageid=33434&p_cate=9263,6394&p_agency=6396,6397 (Caused by NewConnectionError(\"HTTPSConnection(host='sonla.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "UBND tỉnh Sơn La - Văn bản 1",
@@ -3115,7 +3118,7 @@
       "url": "https://sonla.gov.vn/Default.aspx?sid=4&pageid=33434&p_cate=9263%2C6394&p_agency=6396%2C6397"
     },
     "https://sonla.gov.vn/Default.aspx?sid=4&pageid=33896&p_cate=6767": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -3123,7 +3126,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sonla.gov.vn', port=443): Max retries exceeded with url: /Default.aspx?sid=4&pageid=33896&p_cate=6767 (Caused by NewConnectionError(\"HTTPSConnection(host='sonla.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "UBND tỉnh Sơn La - Văn bản 2",
@@ -3290,7 +3293,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Nội vụ TP.HCM",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://sonoivu.hochiminhcity.gov.vn/web/snv/trang-chu"
@@ -3314,7 +3317,7 @@
       "url": "https://soxaydung.haiphong.gov.vn/van-ban"
     },
     "https://soyte.caobang.gov.vn/Default.aspx?pageid=32323": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -3322,7 +3325,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='soyte.caobang.gov.vn', port=443): Max retries exceeded with url: /Default.aspx?pageid=32323 (Caused by NewConnectionError(\"HTTPSConnection(host='soyte.caobang.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Sở Y tế Cao Bằng",
@@ -3344,21 +3347,21 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Ủy ban Chứng khoán Nhà nước - Văn bản mới",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/m/vnbnmi"
     },
     "https://stc.bacninh.gov.vn/van-ban-chi-dao": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='stc.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='stc.bacninh.gov.vn', port=443) at 0x78f86af74d10>, 'Connection to stc.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://stc.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='stc.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='stc.bacninh.gov.vn', port=443) at 0x737d7549cfd0>, 'Connection to stc.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://stc.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Tài chính Bắc Ninh",
@@ -3368,7 +3371,7 @@
       "url": "https://stc.bacninh.gov.vn/van-ban-chi-dao"
     },
     "https://stc.lamdong.gov.vn/": {
-      "attempts": 14,
+      "attempts": 15,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3376,7 +3379,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='stc.lamdong.gov.vn', port=443): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPSConnection(host='stc.lamdong.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://stc.lamdong.gov.vn/\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Sở Tài chính Lâm Đồng",
@@ -3398,7 +3401,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Tư pháp An Giang - Văn bản cần biết",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet"
@@ -3416,7 +3419,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Tư pháp An Giang - Văn bản cần biết - Current page",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=0"
@@ -3434,7 +3437,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Tư pháp An Giang - Văn bản cần biết - Đi đến trang kế",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=1"
@@ -3452,7 +3455,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Tư pháp An Giang - Văn bản cần biết - Go to page 3",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=2"
@@ -3476,15 +3479,15 @@
       "url": "https://stp.angiang.gov.vn/ve-viec-trien-khai-thuc-hien-cac-van-ban-chi-dao-cua-uy-ban-nhan-dan-tinh-va-chu-tich-uy-ban-nhan-dan-tinh"
     },
     "https://stp.bacninh.gov.vn/van-ban-chi-dao": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='stp.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='stp.bacninh.gov.vn', port=443) at 0x78f8680b3510>, 'Connection to stp.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://stp.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='stp.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='stp.bacninh.gov.vn', port=443) at 0x737d74309c90>, 'Connection to stp.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://stp.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Tư pháp Bắc Ninh",
@@ -3494,7 +3497,7 @@
       "url": "https://stp.bacninh.gov.vn/van-ban-chi-dao"
     },
     "https://stp.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh": {
-      "attempts": 14,
+      "attempts": 15,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3502,7 +3505,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='stp.lamdong.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao-dieu-hanh (Caused by NewConnectionError(\"HTTPSConnection(host='stp.lamdong.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://stp.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Sở Tư pháp Lâm Đồng",
@@ -3512,15 +3515,15 @@
       "url": "https://stp.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh"
     },
     "https://sxd.bacninh.gov.vn/van-ban-chi-dao": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sxd.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='sxd.bacninh.gov.vn', port=443) at 0x78f86a8c8b10>, 'Connection to sxd.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://sxd.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='sxd.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao (Caused by ConnectTimeoutError(<HTTPSConnection(host='sxd.bacninh.gov.vn', port=443) at 0x737d7583eed0>, 'Connection to sxd.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://sxd.bacninh.gov.vn/van-ban-chi-dao\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Xây dựng Bắc Ninh",
@@ -3530,7 +3533,7 @@
       "url": "https://sxd.bacninh.gov.vn/van-ban-chi-dao"
     },
     "https://sxd.lamdong.gov.vn/van-ban": {
-      "attempts": 14,
+      "attempts": 15,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3538,7 +3541,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sxd.lamdong.gov.vn', port=443): Max retries exceeded with url: /van-ban (Caused by NewConnectionError(\"HTTPSConnection(host='sxd.lamdong.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://sxd.lamdong.gov.vn/van-ban\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Sở Xây dựng Lâm Đồng",
@@ -3548,15 +3551,15 @@
       "url": "https://sxd.lamdong.gov.vn/van-ban"
     },
     "https://syt.bacninh.gov.vn/v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='syt.bacninh.gov.vn', port=443): Max retries exceeded with url: /v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh (Caused by ConnectTimeoutError(<HTTPSConnection(host='syt.bacninh.gov.vn', port=443) at 0x78f86abba110>, 'Connection to syt.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://syt.bacninh.gov.vn/v%C4%83n-b%E1",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='syt.bacninh.gov.vn', port=443): Max retries exceeded with url: /v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh (Caused by ConnectTimeoutError(<HTTPSConnection(host='syt.bacninh.gov.vn', port=443) at 0x737d7543b850>, 'Connection to syt.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://syt.bacninh.gov.vn/v%C4%83n-b%E1",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Sở Y tế Bắc Ninh",
@@ -3566,7 +3569,7 @@
       "url": "https://syt.bacninh.gov.vn/v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh"
     },
     "https://syt.lamdong.gov.vn/van-ban-quan-ly": {
-      "attempts": 14,
+      "attempts": 15,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3574,7 +3577,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='syt.lamdong.gov.vn', port=443): Max retries exceeded with url: /van-ban-quan-ly (Caused by NewConnectionError(\"HTTPSConnection(host='syt.lamdong.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://syt.lamdong.gov.vn/van-ban-quan-ly\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Sở Y tế Lâm Đồng",
@@ -3584,7 +3587,7 @@
       "url": "https://syt.lamdong.gov.vn/van-ban-quan-ly"
     },
     "https://tayninh.gov.vn/van-ban-chi-dao-dieu-hanh": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -3592,7 +3595,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='tayninh.gov.vn', port=443): Max retries exceeded with url: /van-ban-chi-dao-dieu-hanh (Caused by NewConnectionError(\"HTTPSConnection(host='tayninh.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "UBND Tây Ninh",
@@ -3602,7 +3605,7 @@
       "url": "https://tayninh.gov.vn/van-ban-chi-dao-dieu-hanh"
     },
     "https://thuvienphapluat.vn/hoi-dap-phap-luat": {
-      "attempts": 7,
+      "attempts": 8,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -3610,7 +3613,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/hoi-dap-phap-luat",
-      "last_failed_at": "2026-12-01T17:02:40+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Thư viện Pháp luật - Hỏi đáp pháp luật",
@@ -3638,7 +3641,7 @@
       "url": "https://thuvienphapluat.vn/hoi-dap-phap-luat/hoi-dap-phap-luat-moi-nhat"
     },
     "https://thuvienphapluat.vn/lao-dong-tien-luong/": {
-      "attempts": 7,
+      "attempts": 8,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -3646,7 +3649,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/lao-dong-tien-luong/",
-      "last_failed_at": "2026-12-01T17:02:40+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Thư viện Pháp luật - Lao động tiền lương",
@@ -3674,7 +3677,7 @@
       "url": "https://thuvienphapluat.vn/lao-dong-tien-luong/lao-dong-247?rel=banner_trangchu_tvpl"
     },
     "https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue": {
-      "attempts": 7,
+      "attempts": 8,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -3682,7 +3685,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/ma-so-thue/bai-viet",
-      "last_failed_at": "2026-12-01T17:02:40+00:00",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Thư viện Pháp luật - Pháp luật thuế",
@@ -3800,15 +3803,15 @@
       "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=2"
     },
     "https://vanban.hanoi.gov.vn/": {
-      "attempts": 304,
+      "attempts": 305,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-18T09:27:37+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vanban.hanoi.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vanban.hanoi.gov.vn', port=443) at 0x78f857503850>, 'Connection to vanban.hanoi.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://vanban.hanoi.gov.vn/\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vanban.hanoi.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vanban.hanoi.gov.vn', port=443) at 0x737d749dda90>, 'Connection to vanban.hanoi.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://vanban.hanoi.gov.vn/\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Cổng văn bản UBND TP Hà Nội",
@@ -3874,19 +3877,20 @@
     "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/home": {
       "attempts": 1,
       "browser_attempted": true,
-      "browser_status": "error:TimeoutError",
+      "browser_status": "success",
       "fallback_used": false,
       "first_failed_at": "2026-12-02T07:30:04+00:00",
       "group": "Văn Bản TW",
       "http_status": null,
-      "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='vbpq.toaan.gov.vn', port=443): Max retries exceeded with url: /webcenter/portal/htvb/home (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)'))); CHROMIUM: TimeoutError: Page.goto: Timeout 25000ms exceeded.\nCall log:\n  - navigating to \"https://vbpq.toaan.gov.vn/webcenter/portal/htvb/home\", waiting until \"domcontentloaded\"",
+      "last_error": "",
       "last_failed_at": "2026-12-02T07:30:04+00:00",
       "last_items_collected": 0,
-      "last_status": "Lỗi: SSL",
+      "last_status": "Hoạt động",
       "name": "Cổng văn bản Tòa án nhân dân",
-      "primary_access_ok": false,
-      "retrieval_method": "none",
-      "status": "retry_pending",
+      "primary_access_ok": true,
+      "recovered_at": "2026-12-03T01:00:37+00:00",
+      "retrieval_method": "chromium",
+      "status": "recovered",
       "url": "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/home"
     },
     "https://vibonline.com.vn/du-thao-dang-lay-y-kien": {
@@ -3903,7 +3907,7 @@
       "last_status": "Hoạt động",
       "name": "VIB Online - Dự thảo đang lấy ý kiến",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://vibonline.com.vn/du-thao-dang-lay-y-kien"
@@ -3957,7 +3961,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh"
@@ -3975,7 +3979,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - 1",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=1"
@@ -3993,7 +3997,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=2"
@@ -4011,7 +4015,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - 3",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=3"
@@ -4029,7 +4033,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - 3 - Danh mục văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4"
@@ -4047,7 +4051,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản - 4498",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4498"
@@ -4065,7 +4069,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản - 4499",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4499"
@@ -4083,7 +4087,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4500"
@@ -4101,7 +4105,7 @@
       "last_status": "Hoạt động",
       "name": "UBND tỉnh Đồng Tháp - Văn bản chỉ đạo điều hành - Danh mục văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh?_iportal_quanlyvanban_web_HienThiDanhSachVanBanTuyChinh_INSTANCE_bsla_p=4501"
@@ -4137,13 +4141,13 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "TP.HCM - Văn bản điều hành",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.hochiminhcity.gov.vn/van-ban-dieu-hanh"
     },
     "https://www.laocai.gov.vn/Default.aspx?pageid=95221": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -4151,7 +4155,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='www.laocai.gov.vn', port=443): Max retries exceeded with url: /Default.aspx?pageid=95221 (Caused by NewConnectionError(\"HTTPSConnection(host='www.laocai.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "UBND tỉnh Lào Cai",
@@ -4161,7 +4165,7 @@
       "url": "https://www.laocai.gov.vn/Default.aspx?pageid=95221"
     },
     "https://www.laocai.gov.vn/doan-dai-bieu-quoc-hoi-tinh-lao-cai-88704": {
-      "attempts": 8,
+      "attempts": 9,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -4169,7 +4173,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='www.laocai.gov.vn', port=443): Max retries exceeded with url: /doan-dai-bieu-quoc-hoi-tinh-lao-cai-88704 (Caused by NewConnectionError(\"HTTPSConnection(host='www.laocai.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-02T14:07:26+00:00",
+      "last_failed_at": "2026-12-03T01:00:37+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Đoàn ĐBQH và HĐND tỉnh Lào Cai",
@@ -4191,7 +4195,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Thống kê - Văn bản pháp lý",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:38+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.nso.gov.vn/van-ban-phap-ly_gso/"
@@ -4210,7 +4214,7 @@
       "last_status": "Hoạt động",
       "name": "Sở Giáo dục và Đào tạo Quảng Ninh",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-02T16:52:50+00:00",
+      "recovered_at": "2026-12-03T01:00:37+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://www.quangninh.gov.vn/So/sogiaoducdaotao/Trang/Default.aspx"
@@ -4234,15 +4238,15 @@
       "url": "https://www.toaan.gov.vn/webcenter/portal/tatc/home"
     },
     "https://yentrung.bacninh.gov.vn/van-ban": {
-      "attempts": 19,
+      "attempts": 20,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-28T11:01:27+00:00",
       "group": "Địa phương",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='yentrung.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban (Caused by ConnectTimeoutError(<HTTPSConnection(host='yentrung.bacninh.gov.vn', port=443) at 0x78f8698a0350>, 'Connection to yentrung.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://yentrung.bacninh.gov.vn/van-ban\", waiting until \"domcontentloaded\"\n",
-      "last_failed_at": "2026-12-02T16:52:50+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='yentrung.bacninh.gov.vn', port=443): Max retries exceeded with url: /van-ban (Caused by ConnectTimeoutError(<HTTPSConnection(host='yentrung.bacninh.gov.vn', port=443) at 0x737d75280950>, 'Connection to yentrung.bacninh.gov.vn timed out. (connect timeout=8)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://yentrung.bacninh.gov.vn/van-ban\", waiting until \"domcontentloaded\"\n",
+      "last_failed_at": "2026-12-03T01:00:38+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Xã Yên Trung - Văn bản",
@@ -4252,6 +4256,6 @@
       "url": "https://yentrung.bacninh.gov.vn/van-ban"
     }
   },
-  "updated_at": "2026-12-03T00:39:33+00:00",
+  "updated_at": "2026-12-03T01:00:38+00:00",
   "version": 1
 }
