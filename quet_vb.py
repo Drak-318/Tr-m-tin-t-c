@@ -786,13 +786,16 @@ def main():
             own_date=parse_date(issue_date)
             identity=document_identity(number,title,agency,source_link,
                 issue_year=str(own_date.year) if own_date else "")
-            if seen_index.contains(identity,source_link,link) or output_index.contains(identity,source_link,link):
+            resolved_date,date_basis=resolve_document_date(title,pub,issue_date=issue_date)
+            evidence={"title":title,"doc_type":doc_type,"doc_number":number,"document_date":resolved_date.strftime("%Y-%m-%d") if resolved_date else "","date_basis":date_basis}
+            if seen_index.contains(identity,source_link,link,candidate=evidence) or output_index.contains(identity,source_link,link,candidate=evidence):
                 totals["duplicate"]+=1
                 record_document_trace({**trace_doc,"category":category},"deduplication",
                                       "duplicate","Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
                                       {"matched_identity":identity})
                 continue
-            resolved_date,date_basis=resolve_document_date(title,pub,issue_date=issue_date)
+            if identity in seen_index.identities or identity in output_index.identities:
+                identity="url:"+source_link  # retain conflicting evidence without overwriting old record
             doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,"doc_number":number,
                  "link":canonicalize_url(item.get("attachment_url") or item.get("pdf_url") or link),"source_url":source_link,
                  "fingerprint":make_fingerprint(number,title),"category":category,
@@ -803,7 +806,7 @@ def main():
             new_docs.append(doc); accepted_for_memory.append({**doc,"identity":identity})
             record_document_trace(doc,"deduplication","ready_for_delivery",
                                   "Vượt qua xác minh ngày, phân loại và chống trùng.")
-            output_index.add(identity,source_link,link)
+            output_index.add(identity,source_link,link,candidate=doc)
         recognized_by_source[i]=recognized
         if primary_source_failed(result): totals["failed"]+=1
         status=result["status"]
