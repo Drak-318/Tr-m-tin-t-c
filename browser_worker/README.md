@@ -1,7 +1,7 @@
 # Browser Worker B (thử nghiệm)
  
 ## Luồng dữ liệu
-GitHub quản lý `apps_script/worker_sources.json` (29 nguồn tại thời điểm viết) và giao các nguồn lỗi đủ điều kiện qua bảng Điều phối nguồn lỗi. Cổng nhận Apps Script đọc cấu hình GitHub, cache 5 phút. Tiện ích nhận danh sách nguồn qua cổng nhận; không giữ token GitHub. Mỗi lần chỉ mở một tab riêng, đọc liên kết công khai, đóng tab. Quét một nguồn rồi gửi lô ở chu kỳ sau; không phải cam kết quét mọi nguồn trong 5 phút.
+GitHub quản lý `apps_script/worker_sources.json` (29 nguồn tại thời điểm viết) và giao các nguồn lỗi đủ điều kiện qua bảng Điều phối nguồn lỗi. GitHub gửi danh sách giao việc đã lọc qua API xác thực; Apps Script chỉ lưu bản sao để chuyển cho Chrome. Cần ít nhất một lượt GitHub sau khi triển khai cổng nhận. Tiện ích nhận danh sách nguồn qua cổng nhận; không giữ token GitHub. Mỗi lần chỉ mở một tab riêng, đọc liên kết công khai, đóng tab. Quét một nguồn rồi gửi lô ở chu kỳ sau; không phải cam kết quét mọi nguồn trong 5 phút.
 
 Kho quét Chrome B là tab đệm riêng trong cùng Google Sheets; Nhật ký Chrome B ghi từng lượt. GitHub đọc tối đa 30 đầu mối B trong tổng số 100 đầu mối mỗi lượt exchange, dùng quy tắc xác minh hiện có. Không ghi vào Văn Bản Mới từ Chrome. Không xác nhận ngày chỉ từ tiêu đề. Chặn CAPTCHA/đăng nhập/giới hạn truy cập; không tự vượt rào. Một tab riêng vẫn dùng ngữ cảnh trình duyệt hiện tại: nên dùng hồ sơ Chrome chỉ dành cho nguồn công khai, không đăng nhập website nguồn.
 

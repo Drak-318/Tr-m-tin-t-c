@@ -923,6 +923,10 @@ function workerExchange_(ss,data) {
   if(review)ensureManualReview_(review);
   const safeText=v=>{const s=String(v||"").slice(0,500);return /^[=+@-]/.test(s)?"'"+s:s;};
   const validUrl=v=>/^https:\/\/[a-z0-9.-]+(?:[/?]|$)/i.test(v)&&!/[\s\\]/.test(v)&&!/[?&](?:token|secret|password|key|signature|sig|auth|session)=/i.test(v);
+  if(Array.isArray(data.browser_sources)){
+    const snapshot=JSON.stringify([...new Set(data.browser_sources.filter(browserBUrl_))].slice(0,100));
+    if(snapshot.length<=7000)PropertiesService.getScriptProperties().setProperty("BROWSER_B_ASSIGNMENTS",snapshot);
+  }
   let added=0,acked=0,manual=[],jobResults=[];
   if(jobs){
     const rows=jobs.getLastRow()>1?jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues():[];
@@ -982,7 +986,6 @@ function workerExchange_(ss,data) {
 
 /** Browser B uses a separate, append-only staging sheet and a scoped token.
  * No access to official results, memory, or GitHub credentials. */
-const BROWSER_B_CONFIG_URL = "https://raw.githubusercontent.com/Drak-318/Tr-m-tin-t-c/main/apps_script/worker_sources.json";
 const BROWSER_B_INBOX = "Kho quét Chrome B";
 const BROWSER_B_LOG = "Nhật ký Chrome B";
 function browserBUrl_(v) {
@@ -1002,21 +1005,8 @@ function browserBTable_(ss,name,head){
   return sh;
 }
 function browserBSources_(ss){
-  const cache=CacheService.getScriptCache();let raw=cache.get("BROWSER_B_SOURCES_V1");
-  if(!raw){
-    const response=UrlFetchApp.fetch(BROWSER_B_CONFIG_URL,{muteHttpExceptions:true,followRedirects:false});
-    if(response.getResponseCode()!==200)throw Error("Không đọc được danh sách nguồn GitHub");
-    raw=response.getContentText();const cfg=JSON.parse(raw);
-    if(!Array.isArray(cfg.fixed_sources))throw Error("Danh sách nguồn GitHub không hợp lệ");
-    cache.put("BROWSER_B_SOURCES_V1",raw,300);
-  }
-  const fixed=JSON.parse(raw).fixed_sources.filter(browserBUrl_);
-  const jobs=ss.getSheetByName(WORKER_JOBS);
-  const rows=jobs&&jobs.getLastRow()>1?jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues():[];
-  // Do not retry access restrictions or consume Worker A's job state.
-  const extra=rows.filter(r=>r[4]==="Chờ xử lý"&&!/403|401|429|captcha|forbidden|access denied/i.test(r[2]+" "+r[5])).map(r=>r[1]).filter(browserBUrl_).slice(0,15);
-  const blocked=new Set(rows.filter(r=>/403|401|429|captcha|forbidden|access denied/i.test(r[2]+" "+r[5])).map(r=>r[1]));
-  return [...new Set([...fixed,...extra])].filter(u=>!blocked.has(u)).slice(0,100);
+  const raw=PropertiesService.getScriptProperties().getProperty("BROWSER_B_ASSIGNMENTS")||"[]";
+  return JSON.parse(raw).filter(browserBUrl_).slice(0,100);
 }
 function browserBExchange_(ss,data){
   const props=PropertiesService.getScriptProperties();
