@@ -291,6 +291,7 @@ def record_source_scan_result(source,result):
             "browser_status":str(result.get("browser_status","unknown"))[:80],
             "primary_access_ok":bool(result.get("primary_access_ok",False)),
             "fallback_used":bool(result.get("fallback_used",False)),
+            "worker_a":previous.get("worker_a",{}),
         }
     elif url in items:
         previous=items[url]
