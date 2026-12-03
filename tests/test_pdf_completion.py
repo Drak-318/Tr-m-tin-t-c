@@ -143,7 +143,7 @@ class PdfCompletionTests(unittest.TestCase):
         rows=pending_original_reviews(queue,{},now=self.now)
         self.assertEqual([r["doc_number"] for r in rows],["88/2026/TT-BYT"])
         self.assertNotIn("issue_date",rows[0])
-        self.assertEqual(pending_original_reviews(queue,{rows[0]["link"]:rows[0]},now=self.now),[])
+        self.assertEqual(pending_original_reviews(queue,{rows[0]["link"]:dict(rows[0], exported_to_sheets=True)},now=self.now),[])
 
     def test_public_publisher_attachment_hosts_are_narrowly_scoped(self):
         from scanner.pdf_completion import public_url
