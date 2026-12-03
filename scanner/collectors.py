@@ -2,7 +2,7 @@ import time
 import re
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin, quote_plus
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 
 import requests
 from bs4 import BeautifulSoup
@@ -87,7 +87,7 @@ def _date_from_container(container,soup):
     return None
 
 def catalog_document_number(title, link, config):
-    """Trust only a direct legal-document URL with its own leading identifier."""
+    """Trust only direct document URLs with evidence of their own identifier."""
     kind=config.get("public_document_catalog")
     path=urlsplit(link).path
     host=(urlsplit(link).hostname or "").lower()
@@ -102,11 +102,25 @@ def catalog_document_number(title, link, config):
     from .normalizer import is_draft_title
     if is_draft_title(title):
         return ""
+    title=clean_title(title)
     title_type, number=extract_doc_info(title)
     number=normalize_document_number(number)
-    if not title_type or not number or not re.match(r"^\s*"+re.escape(title_type)+r"\s+(?:số\s*)?"+re.escape(number)+r"(?![\w/-])",title,re.I):
+    if not title_type or not number:
         return ""
-    return number
+    if re.match(r"^\s*"+re.escape(title_type)+r"\s+(?:số\s*)?"+re.escape(number)+r"(?![\w/-])",title,re.I):
+        return number
+    # Legal catalogues also place a law's own identifier after its name:
+    # "Luật Luật sư 2026, số 30/2026/QH16". Accept only an explicit,
+    # terminal number with a compatible series and no competing references.
+    # A bare cited number in an amendment title is not own-number evidence.
+    if title_type in {"Luật","Nghị quyết"} and re.fullmatch(r"\d+/20\d{2}/QH\d+",number):
+        tail=re.search(r"\bsố\s*[:：]?\s*"+re.escape(number)+r"\s*[.)]?\s*$",title,re.I)
+        references=re.findall(r"\d{1,7}(?:/\d{4})?/[A-ZĐ][A-ZĐ0-9-]*(?:/[A-ZĐ0-9-]+)?",title,re.I)
+        if tail and len(references)==1:
+            prefix=title[:tail.start()].rstrip()
+            if prefix.endswith(",") or not re.search(r"\b(?:sửa đổi|bổ sung|thi hành|thực hiện|hướng dẫn|theo)\b",prefix,re.I):
+                return number
+    return ""
 
 
 def parse_html_items(html,page_url,config):
@@ -604,6 +618,30 @@ def enrich_items_from_detail(session, items, base_url, config):
     return items
 
 def find_next_page(soup,page_url,config):
+    if config.get("public_document_catalog")=="luatvietnam":
+        # The public list displays numeric PageIndex links, often without
+        # rel=next. Only follow a real link to the adjacent page on the
+        # same endpoint, never an inferred URL or a different filter.
+        current=urlsplit(page_url)
+        current_query=parse_qs(current.query,keep_blank_values=True)
+        pages=current_query.get("PageIndex",["1"])
+        if len(pages)==1 and pages[0].isdigit():
+            expected=int(pages[0])+1
+            base_filter={k:v for k,v in current_query.items() if k not in {"PageIndex","PageSize"}}
+            for node in soup.find_all("a",href=True):
+                href=str(node.get("href") or "").strip()
+                target=urlsplit(urljoin(page_url,href))
+                if target.scheme not in {"http","https"} or target.netloc!=current.netloc or target.path!=current.path:
+                    continue
+                query=parse_qs(target.query,keep_blank_values=True)
+                if query.get("PageIndex")!=[str(expected)]:
+                    continue
+                if {k:v for k,v in query.items() if k not in {"PageIndex","PageSize"}}!=base_filter:
+                    continue
+                if current_query.get("PageSize") and query.get("PageSize")!=current_query.get("PageSize"):
+                    continue
+                return canonicalize_url(target.geturl())
+            return None
     selector=config.get("pagination_selector"); candidates=soup.select(selector) if selector else soup.select('a[rel~="next"]')
     if not candidates and config.get("follow_pagination"): candidates=soup.find_all("a",href=True)
     for node in candidates:

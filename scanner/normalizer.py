@@ -562,7 +562,8 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
     central=issuer_from_document_number(number)
     explicit=bool(kind==doc_type and own and own==number and re.match(
         r"^\s*"+re.escape(kind)+r"\s+(?:số\s*)?\d",clean_title(title),re.I))
-    structured=bool(evidence.get("structured_number_evidence") and evidence.get("structured_issue_date_evidence"))
+    structured=bool((evidence.get("structured_number_evidence") and evidence.get("structured_issue_date_evidence"))
+                    or (evidence.get("catalog_number_evidence") and evidence.get("issue_date") and own==number and kind==doc_type))
     header=evidence.get("date_source")=="document_first_page" or evidence.get("header_evidence") is True
     strong_series=bool(re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ0-9-]+|NQ-(?:CP|QH\d+|UBTVQH\d+)|QH\d+)",number))
     if (central and not is_draft_title(title) and (header or explicit or (structured and strong_series))):

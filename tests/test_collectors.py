@@ -26,6 +26,30 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(items[1]["issue_date"],"2026-11-18")
         self.assertEqual(parse_html_items("<div>Ngày ban hành</div>","https://vbpl.vn/van-ban/trung-uong",{"parser":"vbpl_central"})[0],[])
 
+    def test_luatvietnam_law_number_after_title_is_not_discarded(self):
+        from scanner.collectors import catalog_document_number
+        from scanner.normalizer import resolve_document_agency
+        config={"public_document_catalog":"luatvietnam"}
+        link="https://luatvietnam.vn/hanh-chinh/luat-fixture-123456-d1.html"
+        title="Luật Văn bản quy phạm pháp luật số 32/2026/QH16"
+        self.assertEqual(catalog_document_number(title,link,config),"32/2026/QH16")
+        self.assertEqual(catalog_document_number("Luật Luật sư 2026, số 30/2026/QH16",link,config),"30/2026/QH16")
+        self.assertEqual(catalog_document_number("Luật sửa đổi Luật X số 12/2025/QH15",link,config),"")
+        self.assertEqual(catalog_document_number("Luật sửa đổi Luật X số 12/2025/QH15, số 32/2026/QH16",link,config),"")
+        self.assertEqual(catalog_document_number(title,"https://luatvietnam.vn/tin-van-ban-moi/fixture-article.html",config),"")
+        html=f'<article><h3><a href="{link}">{title}</a></h3><p>Ban hành: 20/11/2026</p><p>Cập nhật: 03/12/2026</p></article>'
+        items,_=parse_html_items(html,"https://luatvietnam.vn/van-ban-moi.html",config)
+        self.assertEqual(len(items),1)
+        self.assertEqual(items[0]["issue_date"],"2026-11-20")
+        self.assertEqual(items[0]["doc_type"],"Luật")
+        self.assertEqual(resolve_document_agency(title,items[0]["doc_number"],"Luật","LuatVietnam",evidence=items[0])[0],"Quốc hội")
+
+    def test_luatvietnam_pagination_uses_adjacent_link_not_first_page(self):
+        config={"public_document_catalog":"luatvietnam","follow_pagination":True}
+        soup=BeautifulSoup('<a href="?PageIndex=1&amp;PageSize=20">1</a><a href="?PageIndex=4&amp;PageSize=20">4</a><a href="?PageIndex=3&amp;PageSize=20">3</a><a href="?PageIndex=3&amp;PageSize=100">»</a>',"html.parser")
+        self.assertEqual(find_next_page(soup,"https://luatvietnam.vn/van-ban-moi.html?PageIndex=2&PageSize=20",config),"https://luatvietnam.vn/van-ban-moi.html?PageIndex=3&PageSize=20")
+        self.assertIsNone(find_next_page(soup,"https://luatvietnam.vn/van-ban-moi.html?PageIndex=4&PageSize=20",config))
+
     def test_unresolved_rss_keeps_number_lead_without_google_url(self):
         from scanner.collectors import rss_discovery_leads, scan_source
         from unittest.mock import patch, Mock
