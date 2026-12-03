@@ -42,6 +42,17 @@ class ReviewEvidenceTests(unittest.TestCase):
         self.assertTrue(result["attachment_pending"])
         self.assertNotIn("attachment_url",result)
 
+    def test_browser_title_from_exact_labelled_detail(self):
+        page="https://chinhphu.vn/?pageid=27160&docid=220457"
+        row={"link":page,"doc_number":"432/2026/NĐ-CP","title":"432/2026/NĐ-CP","worker_origin":"Browser B"}
+        html="<table><tr><th>Số ký hiệu</th><td>432/2026/NĐ-CP</td></tr><tr><th>Trích yếu</th><td>Quy định thử nghiệm nghiệp vụ</td></tr><tr><th>Ngày ban hành</th><td>20/11/2026</td></tr></table>"
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.fetch_response",return_value=Mock(url=page,text=html)):
+            result=verify_review_evidence(row,check_attachments=False)
+            self.assertEqual(result["title"],"Nghị định 432/2026/NĐ-CP Quy định thử nghiệm nghiệp vụ")
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.fetch_response",return_value=Mock(url=page,text=html.replace("432/2026","431/2026"))):
+            result=verify_review_evidence(row,check_attachments=False)
+            self.assertNotIn("title",result)
+
     def test_deferred_attachment_is_not_downloaded(self):
         page="https://example.gov.vn/doc/12"
         row={"link":page,"doc_number":"12/2026/TT-BYT","pdf_url":"https://example.gov.vn/12.pdf"}

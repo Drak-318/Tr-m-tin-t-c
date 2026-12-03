@@ -5,7 +5,7 @@ Acknowledge inbox rows only against state loaded at the start of a run.
 import hashlib
 from urllib.parse import urlsplit
 from .normalizer import (canonicalize_url, extract_doc_info, normalize_document_number,
-    document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope, clean_title, reconcile_listing_number)
+    document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope, clean_title)
 from .persistent_memory import (pending_source_retries, load_review_queue, update_review_document,
     _write_json, _read_json, STATE_PATH, SOURCE_RETRY_QUEUE_PATH)
 from .sheets import _post
@@ -54,7 +54,7 @@ def lead_from_row(row,registry):
     explicit=normalize_document_number(row.get("doc_number"))
     # The supplied number is only a hint, not a verified number.
     own=normalize_document_number(number)
-    number=reconcile_listing_number(title,explicit) or own
+    number=own or explicit
     if own and explicit and own.startswith(explicit) and own!=explicit and (own.endswith("/NĐ-CP") or own.endswith("/TT-BGDĐT")):
         number=own
     if not number:
