@@ -136,8 +136,12 @@ function run_(manual){
     }
     // Fixed rotation always executes first; assigned jobs never replace it.
     let cursor=Number(p.getProperty("FIXED_CURSOR")||0)%CFG.fixed_sources.length;
-    const fixed=scan(CFG.fixed_sources[cursor],"fixed");
-    if(fixed)p.setProperty("FIXED_CURSOR",String((cursor+1)%CFG.fixed_sources.length));
+    const core=CFG.fixed_sources.filter(u=>/moet\.gov\.vn|thuvienphapluat\.vn|vanban\.chinhphu\.vn/.test(u));
+    const turn=Number(p.getProperty("FIXED_TURN")||0);
+    const coreCursor=Number(p.getProperty("CORE_CURSOR")||0)%core.length;
+    const useCore=turn%2===0&&core.length>0;
+    const fixed=scan(useCore?core[coreCursor]:CFG.fixed_sources[cursor],"fixed");
+    if(fixed){p.setProperty("FIXED_TURN",String(turn+1));if(useCore)p.setProperty("CORE_CURSOR",String((coreCursor+1)%core.length));else p.setProperty("FIXED_CURSOR",String((cursor+1)%CFG.fixed_sources.length));}
     if(jobs.getLastRow()>1&&Date.now()-start<35000){
       const rows=jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues();
       for(let i=0;i<rows.length;i++){
