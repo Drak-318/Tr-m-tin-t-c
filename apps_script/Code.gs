@@ -831,10 +831,11 @@ function workerExchange_(ss,data) {
   if(review)ensureManualReview_(review);
   const safeText=v=>{const s=String(v||"").slice(0,500);return /^[=+@-]/.test(s)?"'"+s:s;};
   const validUrl=v=>/^https:\/\/[a-z0-9.-]+(?:[/?]|$)/i.test(v)&&!/[\s\\]/.test(v)&&!/[?&](?:token|secret|password|key|signature|sig|auth|session)=/i.test(v);
-  let added=0,acked=0,manual=[];
+  let added=0,acked=0,manual=[],jobResults=[];
   if(jobs){
     const rows=jobs.getLastRow()>1?jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues():[];
     const known=new Set(rows.map(r=>r[0])),pending=new Set(rows.filter(r=>r[4]==="Chờ xử lý").map(r=>r[1]));
+    jobResults=rows.filter(r=>r[4]==="Đã thử"||r[4]==="Từ chối").slice(-100).map(r=>({id:r[0],url:r[1],status:r[5],count:Number(r[6])||0,updated:r[7]}));
     const newRows=[];
     for(const job of (Array.isArray(data.jobs)?data.jobs:[]).slice(0,15)){
       const id=String(job.id||""),url=String(job.url||"");
@@ -868,5 +869,5 @@ function workerExchange_(ss,data) {
       else if((!r[10]||cell.getNote()!==signature)&&manual.length<100)manual.push({link:r[4],choice:r[7],target:r[8],note:r[9],current:r[10]});
     });
   }
-  return {status:"worker_exchange",items,manual,added,acked,available:Boolean(jobs&&inbox)};
+  return {status:"worker_exchange",items,manual,added,acked,job_results:jobResults,available:Boolean(jobs&&inbox)};
 }
