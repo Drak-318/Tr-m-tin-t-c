@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from .normalizer import (canonicalize_url, extract_doc_info, normalize_document_number,
     document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope)
 from .persistent_memory import (pending_source_retries, load_review_queue, update_review_document,
-    _write_json, STATE_PATH)
+    _write_json, _read_json, STATE_PATH, SOURCE_RETRY_QUEUE_PATH)
 from .sheets import _post
 from .pdf_completion import pdf_reference, schedule
 
@@ -27,7 +27,7 @@ def worker_host(url):
 
 def source_jobs(registry,fixed=()):
     result=[]
-    for row in pending_source_retries(10000):
+    for row in sorted(pending_source_retries(10000),key=lambda r:(str(r.get("worker_a",{}).get("observed_at","")),str(r.get("last_failed_at","")))):
         url=canonicalize_url(row.get("url",""))
         if url not in registry or url in fixed or not safe_url(url) or not worker_host(url):
             continue
@@ -108,6 +108,16 @@ def exchange(registry_rows,state,pdf_queue):
     data=_post({"action":"worker_exchange","jobs":source_jobs(registry,fixed)},timeout=30,attempts=1)
     if data.get("status")!="worker_exchange":
         return []
+    # Worker observations are independent of the primary HTTP/Chromium verdict.
+    retry_state=_read_json(SOURCE_RETRY_QUEUE_PATH,{"version":1,"items":{}})
+    changed=False
+    from datetime import datetime, timezone
+    for observation in data.get("job_results",[])[:100]:
+        url=canonicalize_url(observation.get("url","")); entry=retry_state.get("items",{}).get(url)
+        if url not in registry or not entry or entry.get("worker_a",{}).get("id")==observation.get("id"):continue
+        entry["worker_a"]={"id":str(observation.get("id",""))[:64],"status":str(observation.get("status",""))[:100],"count":max(0,min(100,int(observation.get("count") or 0))),"observed_at":datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        changed=True
+    if changed:_write_json(SOURCE_RETRY_QUEUE_PATH,retry_state)
     leads=[];acks=[];responses=[];rejected=[]
     for row in data.get("items",[])[:100]:
         lead=lead_from_row(row,registry)
