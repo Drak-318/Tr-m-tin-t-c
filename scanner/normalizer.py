@@ -471,7 +471,7 @@ def document_type_from_number(doc_number):
     if suffix.startswith("KH-"): return "Kế hoạch"
     if suffix.startswith("HD-"): return "Hướng dẫn"
     if suffix.startswith(("CD-","CĐ-")): return "Công điện"
-    if re.fullmatch(r"QH[0-9]+",suffix): return "Luật"
+    if re.fullmatch(r"QH[0-9]+",suffix): return ""  # Shared by laws and resolutions; require explicit evidence.
     if suffix.split("-")[0] in {
         "VPCP","BTC","BTP","BYT","BXD","BCT","BNV","BGDĐT","BCA","BQP",
         "BHXH","TTCP","BKHCN","BNNMT","BNN","BTNMT","BTTTT","TCT","TCHQ",
