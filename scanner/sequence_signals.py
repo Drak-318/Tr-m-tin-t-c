@@ -7,7 +7,7 @@ from .normalizer import (normalize_document_number, is_draft_title, is_local_sco
                          has_verified_original_attachment)
 from .date_verifier import parse_date
 
-WINDOW=15
+WINDOW=20
 
 def sequence_key(number,year):
     number=normalize_document_number(number)
