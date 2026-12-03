@@ -1,0 +1,46 @@
+import unittest
+from unittest.mock import patch
+from datetime import datetime
+from scanner.worker_exchange import safe_url, worker_host, source_jobs, lead_from_row, manual_feedback
+from scanner.normalizer import canonicalize_url
+
+class WorkerExchangeTests(unittest.TestCase):
+    def setUp(self):
+        self.url="https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat"
+        self.registry={self.url:{"url":self.url,"name":"Bộ Giáo dục và Đào tạo","group":"Văn Bản TW"}}
+
+    def test_url_policy(self):
+        for url in ("http://moet.gov.vn/a","https://user@moet.gov.vn/a","https://moet.gov.vn/a?token=abc","https://moet.gov.vn:8080/a"):
+            self.assertFalse(safe_url(url))
+        self.assertFalse(worker_host("https://moet.gov.vn.example.com/a"))
+        self.assertTrue(worker_host(self.url))
+
+    @patch("scanner.worker_exchange.pending_source_retries")
+    def test_fixed_source_not_assigned_and_restrictions_not_retried(self, retries):
+        row={"url":self.url,"last_failed_at":"2026-12-03T10:00:00Z","last_error":"timeout"}
+        retries.return_value=[row]
+        self.assertEqual(source_jobs(self.registry,{self.url}),[])
+        self.assertEqual(len(source_jobs(self.registry)),1)
+        retries.return_value=[{**row,"http_status":403}]
+        self.assertEqual(source_jobs(self.registry),[])
+
+    def test_worker_does_not_trust_dates_or_cross_host(self):
+        year=datetime.now().year
+        row={"source":self.url,"title":f"Thông tư 101/{year}/TT-BGDĐT sửa đổi chương trình giáo dục phổ thông","doc_number":f"101/{year}/TT-BGDĐT","link":"https://moet.gov.vn/van-ban/101","issue_date":"2026-12-03"}
+        result=lead_from_row(row,self.registry)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["date_basis"],"unknown")
+        self.assertNotIn("issue_date",result)
+        self.assertIsNone(lead_from_row({**row,"link":"https://example.com/a"},self.registry))
+
+    def test_duplicate_requires_existing_delivered_link(self):
+        row={"link":"https://moet.gov.vn/a","choice":"Đã có văn bản – trùng","target":"https://moet.gov.vn/b"}
+        reviews={row["link"]:{"doc_number":"101/2026/TT-BGDĐT","agency":"Bộ Giáo dục và Đào tạo","title":"Thông tư 101/2026/TT-BGDĐT"}}
+        state={"documents":{},"urls":{}}
+        with patch("scanner.worker_exchange._write_json") as write:
+            self.assertIn("Chưa xác nhận trùng",manual_feedback(row,state,reviews))
+            write.assert_not_called()
+        self.assertEqual(state["urls"],{})
+
+if __name__=="__main__":
+    unittest.main()
