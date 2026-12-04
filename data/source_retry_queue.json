@@ -770,7 +770,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Quản lý Khám, chữa bệnh",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-04T06:29:01+00:00",
+      "recovered_at": "2026-12-04T07:16:34+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kcb.vn/tin-tuc"
@@ -2500,7 +2500,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "LuatVietnam - Google News (Luật mới)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-04T06:29:01+00:00",
+      "recovered_at": "2026-12-04T07:16:34+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Aluatvietnam.vn+%28%22Lu%E1%BA%ADt%22+OR+%22Lu%E1%BA%ADt+s%E1%BB%91%22+OR+%22QH16%22+OR+%22Ph%C3%A1p+l%E1%BB%87nh%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
@@ -2791,7 +2791,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng Thông tin điện tử Quốc hội",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-04T06:29:01+00:00",
+      "recovered_at": "2026-12-04T07:16:34+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://quochoi.vn/tintuc/Pages/tin-hoat-dong-cua-quoc-hoi.aspx",
@@ -4046,6 +4046,25 @@
       "url": "https://thuvienphapluat.vn/van-ban-moi/Cong-van",
       "worker_a": {}
     },
+    "https://thuvienphapluat.vn/van-ban-moi/Luat": {
+      "attempts": 1,
+      "browser_attempted": false,
+      "browser_status": "not_needed",
+      "fallback_used": false,
+      "first_failed_at": "2026-12-04T07:16:34+00:00",
+      "group": "Văn Bản TW",
+      "http_status": 403,
+      "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban-moi/Luat",
+      "last_failed_at": "2026-12-04T07:16:34+00:00",
+      "last_items_collected": 0,
+      "last_status": "Lỗi: ACCESS_RESTRICTED",
+      "name": "Thư viện Pháp luật - Luật mới",
+      "primary_access_ok": false,
+      "retrieval_method": "none",
+      "status": "retry_pending",
+      "url": "https://thuvienphapluat.vn/van-ban-moi/Luat",
+      "worker_a": {}
+    },
     "https://thuvienphapluat.vn/van-ban-moi/Thong-tu": {
       "attempts": 3,
       "browser_attempted": false,
@@ -4315,7 +4334,7 @@
       "last_status": "Đã truy cập, chưa xác minh được tệp văn bản",
       "name": "Trang thiết bị y tế - Văn bản pháp quy",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-04T06:29:01+00:00",
+      "recovered_at": "2026-12-04T07:16:34+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://vimda.moh.gov.vn/van-ban-phap-quy"
@@ -4663,6 +4682,6 @@
       "worker_a": {}
     }
   },
-  "updated_at": "2026-12-04T06:58:36+00:00",
+  "updated_at": "2026-12-04T07:16:34+00:00",
   "version": 1
 }
