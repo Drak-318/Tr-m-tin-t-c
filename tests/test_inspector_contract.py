@@ -16,7 +16,8 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertIn("group: tram-tin-tuc-auto-scan", workflow)
         self.assertIn("cancel-in-progress: false", workflow)
         self.assertIn("inputs.profile == 'full_only'", workflow)
-        self.assertEqual(watchdog.count("cron:"), 1)
+        self.assertEqual(watchdog.count("cron:"), 2)
+        self.assertIn('cron: "3,13,23,33,43,53 23 * * *"', watchdog)
         self.assertIn('cron: "*/5 * * * *"', watchdog)
         self.assertNotIn('cron: "2-59/5 * * * *"', watchdog)
         self.assertIn("workflow_dispatch:", watchdog)
@@ -87,7 +88,7 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertNotIn("ScriptApp.newTrigger", code)
         self.assertIn("xoaTriggerDieuPhoiCu_", code)
         self.assertIn("function quetNhanhTrungUongTuSheet()", code)
-        self.assertIn('version: "15.9"', code)
+        self.assertIn('version: "15.10"', code)
         self.assertIn("SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID)", code)
         self.assertNotIn("SpreadsheetApp.getActiveSpreadsheet()", code)
 

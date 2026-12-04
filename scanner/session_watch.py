@@ -43,7 +43,7 @@ def law_scope(title,number,kind,entries=None,year=None):
     if not re.fullmatch(r"\d+/"+str(year)+r"/QH16",n):
         return "unresolved"
     plain=_words(title)
-    if plain.startswith("nghi quyet "):
+    if not re.match(r"^(?:(?:toan van|da co|chinh thuc)\s+)?(?:bo luat|luat|sua doi bo sung)\b",plain):
         return "unresolved"
     return "allowed" if len(matching_session_ids(title,entries))==1 else "unresolved"
 

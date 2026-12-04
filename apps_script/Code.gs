@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.9
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.10
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.9"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.10"});
 }
 
 function doPost(e) {
@@ -258,8 +258,13 @@ function planPdfCompletion_(rows, d) {
   const previousKey=governmentDocumentKey_(previous);
   for (let i=0;i<rows.length;i++) {
     const row=rows[i];
-    const sameNumber=pdfRowReference_(row)===ref && String(row[1])===String(d.doc_type);
     const oldLink=normalizeUrl_(row[5]);
+    const sameRef=pdfRowReference_(row)===ref;
+    // Legacy Government rows sometimes store the first subject word as type.
+    // Repair only a verified matching Government detail ID and exact reference.
+    const genericType=/^(Quy định|Hướng dẫn|Văn bản khác)$/i.test(String(row[1]||"").trim());
+    const alias=Boolean(previousKey&&governmentDocumentKey_(oldLink)===previousKey);
+    const sameNumber=sameRef&&(String(row[1])===String(d.doc_type)||(genericType&&alias));
     const item={row:i+2,link:oldLink,agency:String(row[2]||"").trim().toLowerCase()};
     if (sameNumber && oldLink===link) present.push(item);
     if (sameNumber) matches.push(item);
@@ -269,7 +274,7 @@ function planPdfCompletion_(rows, d) {
   }
   if(present.length){
     const chosen=present.find(x=>pdfReference_(rows[x.row-2][4])===ref)||present[0];
-    return {status:pdfReference_(rows[chosen.row-2][4])===ref?"pdf_already_present":"pdf_updated",row:chosen.row};
+    return {status:pdfReference_(rows[chosen.row-2][4])===ref&&String(rows[chosen.row-2][1])===String(d.doc_type)?"pdf_already_present":"pdf_updated",row:chosen.row};
   }
   if (!matches.length) return {status:"pdf_added"};
   // A different apparent PDF is never overwritten without manual evidence.
@@ -307,6 +312,11 @@ function completePdf_(ss,d,snapshot) {
     // Preserve earlier evidence in a cell note; leave timestamp, title and other columns intact.
     const note=String(old.getNote()||"");
     old.setNote((note?note+"\n":"")+"Nguồn trước khi tìm được PDF: "+previous);
+    const existingType=String(rows[plan.row-2][1]||"");
+    if(existingType!==String(d.doc_type)) {
+      result.getRange(plan.row,2).setNote("Loại văn bản trước khi xác minh PDF: "+existingType);
+      result.getRange(plan.row,2,1,2).setValues([[d.doc_type,cleanAgency_(d.agency)]]);
+    }
     result.getRange(plan.row,5).setValue(ref);
     old.setValue(link);
   } else if(plan.status==="pdf_added") {
@@ -327,7 +337,7 @@ function completePdf_(ss,d,snapshot) {
   // Update the shared snapshot only after readback; failed operations trigger
   // a fresh read before the next item in the batch.
   if(plan.status==="pdf_added")rows.unshift([now,d.doc_type,cleanAgency_(d.agency),String(d.title||ref),ref,link,String(d.fingerprint||""),String(d.category||"Văn bản quy phạm pháp luật")]);
-  else if(plan.status==="pdf_updated"){rows[target-2][4]=ref;rows[target-2][5]=link;}
+  else if(plan.status==="pdf_updated"){if(String(rows[target-2][1])!==String(d.doc_type)){rows[target-2][1]=d.doc_type;rows[target-2][2]=cleanAgency_(d.agency);}rows[target-2][4]=ref;rows[target-2][5]=link;}
   if(newMemoryRow)saved.push(newMemoryRow);
   return {status:plan.status,doc_number:ref,link:String(d.link)};
 }
@@ -542,6 +552,8 @@ function updateReviewDocs_(ss, updates) {
       message = "Đã xác minh " + dateLabel + ": " + date + "; đã chuyển sang Văn Bản Mới.";
     } else if (status === "excluded_old") {
       message = "Đã xác minh " + dateLabel + ": " + date + "; loại do vượt bộ lọc 60 ngày.";
+    } else if (status === "excluded_by_filter") {
+      message = "Loại theo bộ lọc nội dung: " + (reason || "không thuộc phạm vi theo dõi.");
     } else if (status === "already_seen") {
       message = "Đã xác minh " + dateLabel + ": " + date + "; văn bản đã tồn tại, không ghi trùng.";
     } else if (status === "manual_review" || status === "needs_manual_review") {

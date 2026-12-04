@@ -192,6 +192,11 @@ const truncated=["","Thông tư","Bộ Giáo dục và Đào tạo","Thông tư 
 if(context.planPdfCompletion_([truncated],education).status!=="pdf_updated")throw Error("Matching own-title evidence must repair truncated number");
 const truncatedAlreadyPDF=[...truncated];truncatedAlreadyPDF[5]=education.link;
 if(context.planPdfCompletion_([truncatedAlreadyPDF],education).status!=="pdf_updated")throw Error("Existing PDF with truncated reference still requires number repair");
+const genericRow=[...portalRow];genericRow[1]="Quy định";genericRow[4]="432/2026/NĐ-CP 01/12/2026";
+if(context.planPdfCompletion_([genericRow],aliasDoc).status!=="pdf_updated")throw Error("Verified Government alias with exact number may repair generic legacy type");
+const unrelatedGeneric=[...genericRow];unrelatedGeneric[4]="431/2026/NĐ-CP";
+let genericConflict=false;try{context.planPdfCompletion_([unrelatedGeneric],aliasDoc);}catch(e){genericConflict=true;}
+if(!genericConflict)throw Error("Legacy generic type cannot override mismatched number");
 const mismatched=[...officialRow];mismatched[4]="431/2026/NĐ-CP";
 conflict=false;try{context.planPdfCompletion_([mismatched],aliasDoc);}catch(e){conflict=true;}
 if(!conflict)throw Error("Government ID already assigned to a different number must be rejected");

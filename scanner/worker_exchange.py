@@ -135,7 +135,9 @@ def exchange(registry_rows,state,pdf_queue):
         changed=True
     if changed:_write_json(SOURCE_RETRY_QUEUE_PATH,retry_state)
     leads=[];acks=[];responses=[];rejected=[]
-    delivered_urls={document_url_key(u) for u in state.get("urls",{})}
+    delivered_urls={}
+    for u,identity in state.get("urls",{}).items():
+        delivered_urls.setdefault(document_url_key(u),set()).add(identity)
     browser_imported=browser_acked=0
     for row in data.get("items",[])[:100]:
         lead=lead_from_row(row,registry)
@@ -152,8 +154,8 @@ def exchange(registry_rows,state,pdf_queue):
         same_number=bool(lead.get("doc_number") and normalize_document_number(existing.get("doc_number"))==lead["doc_number"])
         same_title=clean_title(existing.get("title")).casefold()==clean_title(lead["title"]).casefold()
         same_record=same_number or (not lead.get("doc_number") and not existing.get("doc_number") and same_title)
-        delivered_identity=state.get("urls",{}).get(link)
-        if (delivered_identity==lead["identity"] or (same_record and (existing.get("exported_to_sheets")
+        delivered_identities=delivered_urls.get(document_url_key(link),set())
+        if (delivered_identities=={lead["identity"]} or (same_record and (existing.get("exported_to_sheets")
                 or existing.get("status") in {"already_seen","excluded_old","excluded_by_filter"}))
                 or durable):
             acks.append(row["id"])
