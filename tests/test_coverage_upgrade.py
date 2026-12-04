@@ -38,7 +38,8 @@ class CoverageTests(unittest.TestCase):
             for group in groups: found.update(row["id"] for row in group)
         self.assertEqual(len(found),38)
         batch=entries[:1]
-        valid={"title":"Luật Luật sư","doc_number":"30/2026/QH16","link":"https://luatvietnam.vn/luat-luat-su-30-2026-d1.html"}
+        valid={"title":"Luật Luật sư số 30/2026/QH16","doc_number":"30/2026/QH16","link":"https://luatvietnam.vn/luat-luat-su-30-2026-d1.html"}
+        self.assertFalse(law_candidate({**valid,"title":"Luật Luật sư"},batch,2026))
         self.assertTrue(law_candidate(valid,batch,2026))
         self.assertFalse(law_candidate({**valid,"title":"Dự thảo Luật Luật sư"},batch,2026))
         self.assertFalse(law_candidate({**valid,"doc_number":"65/2006/QH11"},batch,2026))
