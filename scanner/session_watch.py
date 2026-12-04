@@ -97,3 +97,17 @@ def law_candidate(item,batch,year):
     path=urlsplit(link).path.lower()
     return bool("/van-ban/" in path or re.search(r"-d[12]\.html$",path) or "docid=" in link.lower()
                 or "itemid=" in link.lower() and host.endswith("vbpl.vn"))
+
+
+def known_law_candidates(batch,year):
+    """Catalogue links are discovery hints, not verified issuance or attachment evidence."""
+    candidates=[]
+    for row in batch:
+        for lead in row.get("public_leads",[]):
+            item={"title":lead.get("title",""),"link":lead.get("link",""),
+                  "doc_number":row.get("expected_number",""),"doc_type":"Luật",
+                  "agency":"Quốc hội","published_date":None,
+                  "date_source":"session_watch_needs_verification"}
+            if law_candidate(item,[row],year):
+                candidates.append(item)
+    return candidates

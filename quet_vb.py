@@ -281,7 +281,7 @@ def main():
                  "mae.gov.vn","moit.gov.vn","sbv.gov.vn","moha.gov.vn","moc.gov.vn"]
     # Bounded title-based session audit. The catalog is a search plan, not
     # evidence of promulgation. Final candidates still enter date verification.
-    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,numbered_law_targets,LAW_DOMAINS
+    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,numbered_law_targets,known_law_candidates,LAW_DOMAINS
     session_path=Path("session_law_watchlist.json")
     if session_path.exists():
         catalog=json.loads(session_path.read_text(encoding="utf-8"))
@@ -307,12 +307,20 @@ def main():
                     web_items,web_error=search_central_reference_web(reference,list(LAW_DOMAINS),max_results=10)
                     matched=[item for item in web_items if law_candidate(item,batch,catalog["year"])]
                     search_error=search_error or web_error
+                # Preserve publicly observed catalogue URLs even when external search
+                # is unavailable. They still require normal detail/date verification.
+                hints=known_law_candidates(batch,catalog["year"])
+                seen_links={canonicalize_url(item.get("link","")) for item in matched}
+                added_hints=[item for item in hints if canonicalize_url(item["link"]) not in seen_links]
+                if added_hints:
+                    print(f"[SESSION-LAW-LEAD] {reference}: {len(added_hints)} catalogue hints; not a live fetch or verified original.")
                 # Do not let aggregator leads bypass the law identity checks.
                 result["document_leads"]=[]
                 if reference:
                     outcome="found" if matched else "errors" if search_error else "no_result"
                     law_audit[outcome]+=1
                     print(f"[SESSION-LAW-EXACT] {reference}: {outcome}; {len(matched)} ứng viên bản gốc.")
+                matched.extend(added_hints)
                 for item in matched:
                     item["source_published_date"]=item.get("source_published_date") or item.get("published_date")
                     item["published_date"]=None

@@ -1,5 +1,5 @@
 import unittest
-from scanner.session_watch import law_scope,session_catalog,law_candidate,law_search_url,numbered_law_targets
+from scanner.session_watch import law_scope,session_catalog,law_candidate,law_search_url,numbered_law_targets,known_law_candidates
 from scanner.normalizer import extract_doc_info,clean_title,is_too_old
 from datetime import datetime
 
@@ -22,11 +22,14 @@ class SessionLawScopeTests(unittest.TestCase):
         from datetime import timezone,timedelta
         entries=session_catalog()["entries"]
         numbered=[x for x in entries if x.get("expected_number")]
-        self.assertEqual(len(numbered),9)
-        self.assertEqual(len({x["expected_number"] for x in numbered}),9)
-        self.assertTrue(all(x["status"]=="number_supplied_pending_original" for x in numbered))
+        self.assertEqual(len(numbered),13)
+        self.assertEqual(len({x["expected_number"] for x in numbered}),13)
+        self.assertEqual(sum(x["number_source"]=="operator_supplied" for x in numbered),9)
+        hints=known_law_candidates(entries,2026)
+        self.assertEqual(len(hints),4)
+        self.assertTrue(all(x["published_date"] is None and not x.get("issue_date") for x in hints))
         now=datetime(2026,12,4,4,0,tzinfo=timezone.utc)
-        covered={x["id"] for i in range(9) for x in numbered_law_targets(entries,now+timedelta(minutes=5*i))}
+        covered={x["id"] for i in range(len(numbered)) for x in numbered_law_targets(entries,now+timedelta(minutes=5*i))}
         self.assertEqual(covered,{x["id"] for x in numbered})
         row=next(x for x in entries if x["id"]==2)
         ref="50/2026/QH16"
