@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from datetime import datetime
-from scanner.worker_exchange import safe_url, worker_host, source_jobs, lead_from_row, manual_feedback, select_browser_reviews
+from scanner.worker_exchange import safe_url, worker_host, source_jobs, browser_retry_sources, lead_from_row, manual_feedback, select_browser_reviews
 from scanner.normalizer import canonicalize_url
 
 class WorkerExchangeTests(unittest.TestCase):
@@ -23,6 +23,19 @@ class WorkerExchangeTests(unittest.TestCase):
         self.assertEqual(len(source_jobs(self.registry)),1)
         retries.return_value=[{**row,"http_status":403}]
         self.assertEqual(source_jobs(self.registry),[])
+
+    @patch("scanner.worker_exchange.pending_source_retries")
+    def test_browser_prioritizes_public_sources_that_worker_a_could_not_read(self,retries):
+        a="https://moet.gov.vn/van-ban/a"
+        b="https://moet.gov.vn/van-ban/b"
+        c="https://moet.gov.vn/van-ban/c"
+        registry={url:{"url":url} for url in (a,b,c)}
+        retries.return_value=[
+            {"url":a,"last_failed_at":"2026-12-01","last_error":"TIMEOUT"},
+            {"url":b,"last_failed_at":"2026-12-03","last_error":"CONNECTION","worker_a":{"count":0}},
+            {"url":c,"last_error":"HTTP 403","http_status":403,"worker_a":{"count":0}},
+        ]
+        self.assertEqual(browser_retry_sources(registry,limit=2),[b,a])
 
     def test_worker_does_not_trust_dates_or_cross_host(self):
         year=datetime.now().year

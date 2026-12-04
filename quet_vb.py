@@ -279,6 +279,35 @@ def main():
                  "xaydungchinhsach.chinhphu.vn","vbpl.vn","phapluat.gov.vn",
                  "mof.gov.vn","moj.gov.vn","moet.gov.vn","moh.gov.vn",
                  "mae.gov.vn","moit.gov.vn","sbv.gov.vn","moha.gov.vn","moc.gov.vn"]
+    # Bounded title-based session audit. The catalog is a search plan, not
+    # evidence of promulgation. Final candidates still enter date verification.
+    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,LAW_DOMAINS
+    session_path=Path("session_law_watchlist.json")
+    if session_path.exists():
+        catalog=json.loads(session_path.read_text(encoding="utf-8"))
+        for batch in law_search_batches(catalog.get("entries",[]),max_batches=1 if profile=="priority" else 2):
+            if not supplemental_allowed("session_law_lookup"):
+                break
+            lookup={"name":"Theo dõi luật mới kỳ họp - "+",".join(str(x["id"]) for x in batch),
+                    "url":law_search_url(batch),"group":"Văn Bản TW","row":None}
+            cfg={"mode":"rss","max_items":15,"max_pages":1,"timeout_connect":5,"timeout_read":10,
+                 "allowed_final_domains":list(LAW_DOMAINS),"apps_script_fallback":False}
+            try:
+                result=scan_source(lookup,cfg)
+                matched=[item for item in result.get("items",[]) if law_candidate(item,batch,catalog["year"])]
+                for item in matched:
+                    item["source_published_date"]=item.get("source_published_date") or item.get("published_date")
+                    item["published_date"]=None
+                    item["date_source"]="session_watch_needs_verification"
+                print(f"[SESSION-LAW] {lookup['name']}: {len(matched)} ứng viên có số hiệu; cần xác minh ngày và bản gốc.")
+                if matched:
+                    result["items"]=matched
+                    results_by_index[len(sources)]=(lookup,result)
+                    sources.append(lookup)
+            except Exception as exc:
+                print(f"[SESSION-LAW] Chưa xác minh được nhóm luật: {type(exc).__name__}: {str(exc)[:180]}")
+
+    gap_deadline=min(supplement_deadline,time.monotonic()+(75 if profile=="priority" else 120))
     for _distance,gap_number,suffix,_gap_kind in gap_candidates:
         if not supplemental_allowed("gap_lookup",gap_deadline):
             break
@@ -334,34 +363,6 @@ def main():
             record_sequence_audit_result(reference,"error",retry_days=1,detail=f"{type(exc).__name__}: {exc}")
             print(f"[GAP-AUDIT] Lookup error for {reference}: {type(exc).__name__}: {exc}")
 
-    # Bounded title-based session audit. The catalog is a search plan, not
-    # evidence of promulgation. Final candidates still enter date verification.
-    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,LAW_DOMAINS
-    session_path=Path("session_law_watchlist.json")
-    if session_path.exists():
-        catalog=json.loads(session_path.read_text(encoding="utf-8"))
-        for batch in law_search_batches(catalog.get("entries",[]),max_batches=1 if profile=="priority" else 2):
-            if not supplemental_allowed("session_law_lookup"):
-                break
-            lookup={"name":"Theo dõi luật mới kỳ họp - "+",".join(str(x["id"]) for x in batch),
-                    "url":law_search_url(batch),"group":"Văn Bản TW","row":None}
-            cfg={"mode":"rss","max_items":15,"max_pages":1,"timeout_connect":5,"timeout_read":10,
-                 "allowed_final_domains":list(LAW_DOMAINS),"apps_script_fallback":False}
-            try:
-                result=scan_source(lookup,cfg)
-                matched=[item for item in result.get("items",[]) if law_candidate(item,batch,catalog["year"])]
-                for item in matched:
-                    item["source_published_date"]=item.get("source_published_date") or item.get("published_date")
-                    item["published_date"]=None
-                    item["date_source"]="session_watch_needs_verification"
-                print(f"[SESSION-LAW] {lookup['name']}: {len(matched)} ứng viên có số hiệu; cần xác minh ngày và bản gốc.")
-                if matched:
-                    result["items"]=matched
-                    results_by_index[len(sources)]=(lookup,result)
-                    sources.append(lookup)
-            except Exception as exc:
-                print(f"[SESSION-LAW] Chưa xác minh được nhóm luật: {type(exc).__name__}: {str(exc)[:180]}")
-    
     # Use local portals as reference-discovery channels: extract exact central
     # instrument numbers from local notices, then search only official central
     # domains for the original instrument. Never export the local rollout letter

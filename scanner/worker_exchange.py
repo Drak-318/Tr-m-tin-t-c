@@ -40,6 +40,22 @@ def source_jobs(registry,fixed=()):
         result.append({"id":job_id,"url":url,"error":"Nguồn GitHub chưa truy cập được; thử theo quyền truy cập công khai."})
     return result[:15]
 
+def browser_retry_sources(registry,fixed=(),limit=15):
+    """Separate browser assignments from A: prioritize public sources that A
+    already tried without finding candidates; do not retry access denials."""
+    ranked=[]
+    for row in pending_source_retries(10000):
+        url=canonicalize_url(row.get("url",""))
+        if url not in registry or url in fixed or not safe_url(url) or not worker_host(url):
+            continue
+        low=str(row.get("last_error") or row.get("last_status") or "").casefold()
+        if row.get("http_status") in (401,403,429) or any(x in low for x in ("captcha","403","401","429","access denied","forbidden")):
+            continue
+        observed=row.get("worker_a",{})
+        rank=0 if observed and not int(observed.get("count") or 0) else 1
+        ranked.append((rank,str(row.get("last_failed_at","")),url))
+    return list(dict.fromkeys(r[2] for r in sorted(ranked)))[:limit]
+
 def lead_from_row(row,registry):
     source=canonicalize_url(row.get("source",""))
     link=canonicalize_url(row.get("link",""))
@@ -118,7 +134,7 @@ def exchange(registry_rows,state,pdf_queue):
         error=str(row.get("last_error") or row.get("last_status") or "").casefold()
         if row.get("http_status") in (401,403,429) or any(x in error for x in ("captcha","403","401","429","access denied","forbidden")):
             restricted.add(canonicalize_url(row.get("url","")))
-    browser_sources=list(dict.fromkeys(u for u in fixed_order+[j["url"] for j in jobs] if u in registry and u not in restricted and safe_url(u) and worker_host(u)))
+    browser_sources=list(dict.fromkeys(u for u in fixed_order+browser_retry_sources(registry,fixed) if u in registry and u not in restricted and safe_url(u) and worker_host(u)))
     reviews=load_review_queue()
     # Older deployed receivers may not implement this optional action yet.
     data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources},timeout=30,attempts=1)
