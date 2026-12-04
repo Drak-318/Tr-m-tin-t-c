@@ -14,14 +14,26 @@ async function api(cfg,body){
 }
 function extractPublicLinks(){
   const top=(document.title+" "+(document.body?.innerText||"").slice(0,1800)).toLowerCase();
-  if(document.querySelector('input[type="password"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"]')||/captcha|verify you are human|access denied|forbidden|too many requests|403 forbidden|401 unauthorized|429 too many|truy cập bị từ chối|xác minh bạn là người/.test(top))return {status:"access_restricted",items:[]};
+  const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";
+  const challenge=[...document.querySelectorAll('iframe[src*="recaptcha"], iframe[src*="hcaptcha"]')].some(visible);
+  const login=[...document.querySelectorAll('input[type="password"]')].some(visible);
+  // Hidden site-wide login dialogs are not an access challenge. A visible
+  // login or challenge remains a stop condition; never interact with it.
+  if(challenge||login||/verify you are human|access denied|403 forbidden|401 unauthorized|429 too many|too many requests|truy cập bị từ chối|xác minh bạn là người/.test(top))return {status:"access_restricted",items:[]};
   const out=[], seen=new Set();
   for(const a of document.querySelectorAll("a[href]")){
-    const title=(a.innerText||a.getAttribute("title")||"").replace(/\s+/g," ").trim();
-    const number=(title.match(/\b\d{1,6}\/(?:20\d{2}\/)?[A-ZĐ0-9]+(?:-[A-ZĐ0-9]+)+/iu)||[])[0]||"";
-    if(title.length<12||(!number&&!/^(?:dự thảo|luật|nghị định|nghị quyết|thông tư|quyết định|chỉ thị|công văn|thông báo)(?:\s|$)/iu.test(title)))continue;
+    if(!visible(a))continue;
+    const title=(a.getAttribute("aria-label")||a.getAttribute("title")||a.innerText||"").normalize("NFC").replace(/\s+/g," ").trim();
+    const number=(title.match(/\b\d{1,7}\s*\/\s*(?:20\d{2}\s*\/\s*)?(?:QH\d+|UBTVQH\d+|[A-ZĐƯƠĂÂÊÔ0-9]+(?:-[A-ZĐƯƠĂÂÊÔ0-9]+)+)(?![\w/-])/iu)||[])[0]?.replace(/\s+/g,"")||"";
+    if(title.length<12||(!number&&!/^(?:toàn văn\s+|đã có\s+|chính thức\s+)?(?:dự thảo|bộ luật|luật|nghị định|nghị quyết|thông tư|quyết định|chỉ thị|công văn|thông báo)(?:\s|$)/iu.test(title)))continue;
     let u;try{u=new URL(a.href);u.hash="";}catch{continue;}
     if(u.protocol!=="https:"||u.hostname!==location.hostname||u.username||u.password||u.port||[...u.searchParams.keys()].some(k=>/token|secret|password|signature|credential|auth|session|api[_-]?key|^key$|^sig$/i.test(k)))continue;
+    // On TVPL document listings, accept only direct legal document pages;
+    // exclude navigation, account links and alternate download actions.
+    if(/(?:^|\.)thuvienphapluat\.vn$/i.test(u.hostname)&&/^\/van-ban-moi(?:\/|$)/i.test(location.pathname)){
+      if(!/^\/van-ban\/[^/]+\/[^/]+\.aspx$/i.test(u.pathname))continue;
+      if(u.searchParams.has("tab"))continue;
+    }
     if(seen.has(u.href))continue;seen.add(u.href);
     out.push({title:title.slice(0,500),number:number.toUpperCase(),link:u.href});
     if(out.length>=60)break;

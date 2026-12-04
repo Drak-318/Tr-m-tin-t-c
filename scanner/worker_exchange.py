@@ -134,10 +134,13 @@ def exchange(registry_rows,state,pdf_queue):
         error=str(row.get("last_error") or row.get("last_status") or "").casefold()
         if row.get("http_status") in (401,403,429) or any(x in error for x in ("captcha","403","401","429","access denied","forbidden")):
             restricted.add(canonicalize_url(row.get("url","")))
-    browser_sources=list(dict.fromkeys(u for u in fixed_order+browser_retry_sources(registry,fixed) if u in registry and u not in restricted and safe_url(u) and worker_host(u)))
+    # Public legal catalogues are explicit assignments, not an escalation of
+    # a denied URL. Any access-restricted catalogue is excluded as before.
+    browser_catalogs=["https://thuvienphapluat.vn/van-ban-moi/Luat"]
+    browser_sources=list(dict.fromkeys(u for u in browser_catalogs+fixed_order+browser_retry_sources(registry,fixed) if u in registry and u not in restricted and safe_url(u) and worker_host(u)))
     reviews=load_review_queue()
     # Older deployed receivers may not implement this optional action yet.
-    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources},timeout=30,attempts=1)
+    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources},timeout=30,attempts=2)
     if data.get("status")!="worker_exchange":
         return []
     # Worker observations are independent of the primary HTTP/Chromium verdict.

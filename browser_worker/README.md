@@ -14,3 +14,6 @@ Kho quét Chrome B là tab đệm riêng trong cùng Google Sheets; Nhật ký C
 
 ## Giới hạn v0.1
 Một máy, một tiện ích, chưa cấp lease riêng cho nhiều máy. Nguồn giao bổ sung không làm đổi trạng thái nhiệm vụ của A. Không nhận diện đầy đủ mọi cấu trúc website, không tải PDF trong browser, không xử lý toàn bộ lịch sử. Chỉ thử nguồn HTTPS thuộc phạm vi cho phép. Lô đợi xác nhận giữ tại máy và không bị xóa khi lỗi mạng. Nếu nguồn bị xóa khỏi cấu hình khi đang chờ, cần quản trị viên xử lý lô, không tự bỏ. Chưa có bảng điều hành tổng hợp và chưa có kiểm thử live deployment.
+
+## v0.1.1
+Nhận diện số hiệu QH, Bộ luật và tiêu đề luật chưa có số hiệu trên danh mục công khai; lọc liên kết menu TVPL. Hộp đăng nhập ẩn không làm mất toàn bộ danh mục; nếu cửa sổ đăng nhập hoặc CAPTCHA hiển thị thì dừng. Cập nhật thư mục tiện ích và bấm Tải lại, giữ cấu hình cũ. Không sử dụng tài khoản, cookie hoặc phiên đăng nhập để vượt giới hạn truy cập.

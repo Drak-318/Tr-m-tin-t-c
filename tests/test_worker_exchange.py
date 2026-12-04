@@ -37,6 +37,16 @@ class WorkerExchangeTests(unittest.TestCase):
         ]
         self.assertEqual(browser_retry_sources(registry,limit=2),[b,a])
 
+    def test_browser_law_without_number_is_review_lead(self):
+        url="https://thuvienphapluat.vn/van-ban-moi/Luat"
+        registry={url:{"url":url,"name":"TVPL - Luật mới","group":"Văn Bản TW"}}
+        row={"source":url,"link":"https://thuvienphapluat.vn/van-ban/Thuong-mai/Luat-sua-doi-1.aspx","title":"Luật sửa đổi Luật Thương mại","worker":"Browser B","id":"B-law"}
+        result=lead_from_row(row,registry)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["doc_type"],"Luật")
+        self.assertFalse(result["doc_number"])
+        self.assertEqual(result["date_basis"],"unknown")
+
     def test_worker_does_not_trust_dates_or_cross_host(self):
         year=datetime.now().year
         row={"source":self.url,"title":f"Thông tư 101/{year}/TT-BGDĐT sửa đổi chương trình giáo dục phổ thông","doc_number":f"101/{year}/TT-BGDĐT","link":"https://moet.gov.vn/van-ban/101","issue_date":"2026-12-03"}
