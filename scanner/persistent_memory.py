@@ -129,7 +129,10 @@ def enqueue_review_documents(docs):
         previous=dict(current)
         current.update({k:v for k,v in doc.items() if v not in (None,"")})
         # Browser listing hints cannot replace richer existing verified evidence.
-        if doc.get("worker_origin")=="Browser B" and previous:
+        if doc.get("worker_origin") in {"Browser B","Apps Script A"}:
+            inbox_ids=previous.get("worker_inbox_ids",[])+[previous.get("worker_inbox_id"),doc.get("worker_inbox_id")]
+            current["worker_inbox_ids"]=list(dict.fromkeys(v for v in inbox_ids if v))
+        if doc.get("worker_origin") in {"Browser B","Apps Script A"} and previous:
             if len(str(previous.get("title","")))>len(str(doc.get("title",""))):
                 current["title"]=previous["title"]
             if previous.get("date_source")=="document_first_page" or previous.get("verified_date"):

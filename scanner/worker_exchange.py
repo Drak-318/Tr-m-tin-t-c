@@ -67,7 +67,8 @@ def lead_from_row(row,registry):
     src=registry[source]
     agency=src.get("name","") if is_local_scope(src.get("group",""),src.get("name",""),source) else issuer_from_document_number(number) or src.get("name","")
     return {"title":title,"doc_number":number,"doc_type":kind,"agency":agency,"link":link,
-            **({"worker_origin":"Browser B","worker_inbox_id":str(row.get("id") or ""),"verification_priority":45} if row.get("worker")=="Browser B" else {}),
+            "worker_origin":"Browser B" if row.get("worker")=="Browser B" else "Apps Script A",
+            "worker_inbox_id":str(row.get("id") or ""),"verification_priority":45,
             "source_url":link,"source_group":src.get("group",""),"date_basis":"unknown",
             "published_date":"","reason":("Browser B" if row.get("worker")=="Browser B" else "Apps Script A")+" phát hiện; chưa xác minh ngày hoặc tệp.",
             "identity":document_identity(number,title,agency,link)}
@@ -147,13 +148,20 @@ def exchange(registry_rows,state,pdf_queue):
         is_browser=row.get("worker")=="Browser B"
         # Snapshot was read before processing; a matching inbox id proves durable
         # handoff, not verification or successful final Sheets delivery.
-        durable=bool(is_browser and row.get("id") and existing.get("worker_inbox_id")==row["id"])
-        if (document_url_key(link) in delivered_urls or existing.get("exported_to_sheets")
-                or existing.get("status") in {"already_seen","excluded_old","excluded_by_filter"}
+        durable=bool(row.get("id") and row["id"] in set(existing.get("worker_inbox_ids",[])+[existing.get("worker_inbox_id")]))
+        same_number=bool(lead.get("doc_number") and normalize_document_number(existing.get("doc_number"))==lead["doc_number"])
+        same_title=clean_title(existing.get("title")).casefold()==clean_title(lead["title"]).casefold()
+        same_record=same_number or (not lead.get("doc_number") and not existing.get("doc_number") and same_title)
+        delivered_identity=state.get("urls",{}).get(link)
+        if (delivered_identity==lead["identity"] or (same_record and (existing.get("exported_to_sheets")
+                or existing.get("status") in {"already_seen","excluded_old","excluded_by_filter"}))
                 or durable):
             acks.append(row["id"])
             browser_acked+=int(is_browser)
         else:
+            if existing and existing.get("doc_number") and lead.get("doc_number") and not same_number:
+                rejected.append(row.get("id"))
+                continue
             if ref:schedule(pdf_queue,lead)
             leads.append(lead)
             browser_imported+=int(is_browser)

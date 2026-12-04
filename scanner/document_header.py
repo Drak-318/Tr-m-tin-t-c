@@ -52,6 +52,10 @@ def parse_header(text):
     if len(dates)!=1: return {}
     kind=document_type_from_number(number)
     if number.endswith("/NĐ-CP"): kind="Nghị định"
+    if re.fullmatch(r"\d+/20\d{2}/QH\d+",number):
+        labels=[fold(line).strip() for line in head]
+        if "nghi quyet" in labels: kind="Nghị quyết"
+        elif "luat" in labels or "bo luat" in labels: kind="Luật"
     # A local document must retain its real authority, not the name of a website.
     agencies=[]
     for line in head[:10]:
@@ -73,8 +77,10 @@ def parse_header(text):
             kind="Công văn"
             title=" ".join(head[i:]).split("Hà Nội, ngày")[0].strip()
             break
-        if kind and fold(line).strip()==fold(kind):
+        if kind and (fold(line).strip()==fold(kind) or (kind=="Luật" and fold(line).strip()=="bo luat")):
             title=" ".join(head[i+1:]).strip()
+            if kind=="Luật" and title and not fold(title).startswith(("luat ","bo luat ")):
+                title=("Bộ luật " if fold(line).strip()=="bo luat" else "Luật ")+title
             break
     result={"doc_number":number,"issue_date":dates[0],"header_evidence":True}
     if agency: result["agency"]=agency

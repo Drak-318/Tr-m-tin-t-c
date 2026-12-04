@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from html import unescape
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
@@ -147,7 +148,7 @@ def canonicalize_url(url):
     except Exception: return str(url).strip()
 
 def clean_title(value):
-    text=re.sub(r"\s+"," ",unicodedata.normalize("NFC", str(value or ""))).strip()
+    text=re.sub(r"\s+"," ",unicodedata.normalize("NFC", unescape(str(value or "")))).strip()
     # Repair only the observed lookalike in an otherwise complete decree suffix.
     return re.sub(r"(?<=/)N[ĐD]-C[Рр](?![\w/-])","NĐ-CP",text,flags=re.I)
 
@@ -215,6 +216,7 @@ def is_draft_title(title):
 def extract_doc_info(title):
     """Extract a document's own type/number, prioritizing its own prefix over citations."""
     title=clean_title(title)
+    title=re.sub(r"^Bộ luật\b","Luật",title,flags=re.I)
     if not title:
         return None,None
     low=title.casefold()
@@ -348,11 +350,13 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
     d = _as_vietnam_naive_datetime(d)
     if d and (current-d).days > max_days:
         return True
+    if d and _basis == "issue_date":
+        return False
     number = str(doc_number or "").strip().upper()
     match = re.match(r"^\s*\d{1,7}/(20\d{2})/(?:NĐ-CP|TT-[A-ZĐƯĂÂÊÔ0-9-]+|VBHN-[A-Z0-9-]+)\s*$", number)
     if match:
         try:
-            if int(match.group(1)) < current.year:
+            if (current-datetime(int(match.group(1)),12,31)).days > max_days:
                 return True
         except (TypeError, ValueError):
             pass

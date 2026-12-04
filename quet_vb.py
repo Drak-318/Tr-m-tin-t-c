@@ -34,6 +34,7 @@ from scanner.admin_routing import assign_sources, source_route
 from scanner.normalizer import is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment
 from scanner.date_verifier import parse_date
 from scanner.gap_scheduler import select_gap_candidates
+from scanner.session_watch import law_scope
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
 SAVE_BATCH_SIZE=50
@@ -666,7 +667,7 @@ def main():
             continue
         if status in {"excluded_old","already_seen","excluded_by_filter","manual_review"}:
             continue
-        if is_too_old(title,number,MAX_AGE_DAYS,verified_date):
+        if is_too_old(title,number,MAX_AGE_DAYS,verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None):
             update_review_document(review_url,{"status":"excluded_old","verification_status":"excluded_old"})
             continue
         doc_type,_=extract_doc_info(title)
@@ -684,7 +685,7 @@ def main():
         # during this particular run.
         if output_index.contains(identity,review_url) or pending_delivery_index.contains(identity,review_url):
             continue
-        keep,priority=classify_and_score(title,agency,doc_type,number,"",verified_date)
+        keep,priority=classify_and_score(title,agency,doc_type,number,"",verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None)
         if not keep:
             continue
         record_document_trace({"title":title,"doc_number":number,"link":review_url,"category":classify_document(title,agency,doc_type,number,review_url)},
@@ -840,7 +841,7 @@ def main():
 
     # Recheck a small, bounded batch of previously undated documents on their detail pages.
     # This is deliberately limited per run so source collection remains the priority.
-    review_limit=5 if profile == "priority" else 40
+    review_limit=8 if profile == "priority" else 40
     from scanner.worker_exchange import select_browser_reviews
     review_candidates=select_browser_reviews(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7),sequence_index,current_year,review_limit,sequence_watchlist) if supplemental_allowed("date_review") else []
     review_updates=[]
@@ -889,7 +890,7 @@ def main():
                 record_document_trace({**row,"doc_number":number},"date_verification","date_verified",
                                       "Đã tìm thấy ngày trên trang chi tiết.",
                                       {"date_basis":basis})
-                if is_too_old(title,number,MAX_AGE_DAYS,date_value):
+                if is_too_old(title,number,MAX_AGE_DAYS,date_value,issue_date=date_value if str(basis).startswith("issue_date") else None):
                     detail_stats["old"]+=1
                     record_document_trace(row,"date_verification","excluded_old",
                                           f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
@@ -906,14 +907,14 @@ def main():
                     update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                 else:
                     category=classify_document(title,agency,doc_type,number,row.get("link",""))
-                    keep,priority=classify_and_score(title,agency,doc_type,number,row.get("source_group",""),date_value)
+                    keep,priority=classify_and_score(title,agency,doc_type,number,row.get("source_group",""),date_value,issue_date=date_value if str(basis).startswith("issue_date") else None)
                     identity=document_identity(number,title,agency,row.get("link",""),issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
                     if not keep:
-                        detail_stats["old"]+=1
+                        detail_stats["filtered"]=detail_stats.get("filtered",0)+1
                         record_document_trace({**row,"doc_number":number,"category":category},
                                               "classification","excluded_by_filter",
                                               "Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
-                        update.update({"status":"excluded_old","verification_status":"excluded_old"})
+                        update.update({"status":"excluded_by_filter","verification_status":"excluded_by_filter","date_evidence":"Không đạt bộ lọc nội dung/phân loại; không phải kết luận quá 60 ngày."})
                     elif seen_index.contains(identity,row.get("link","")) or output_index.contains(identity,row.get("link","")):
                         record_document_trace({**row,"doc_number":number,"category":category},
                                               "deduplication","duplicate",
@@ -969,6 +970,18 @@ def main():
     # Backfilled date-review records must also pass the PDF gate.
     eligible_docs=[]
     for doc in new_docs:
+        scope=law_scope(doc.get("title",""),doc.get("doc_number",""),doc.get("doc_type",""))
+        if scope in {"outside","unresolved"}:
+            reason=("Luật ngoài danh sách theo dõi 38 luật (số hiệu khác năm/khóa)." if scope=="outside" else "Chờ xác minh tên chính thức và số hiệu khớp một trong 38 luật.")
+            url=doc.get("source_url") or doc.get("link","")
+            record_document_trace(doc,"session_law_filter",scope,reason)
+            if scope=="unresolved":
+                review_docs.append({**doc,"link":url,"reason":reason,"status":"manual_review","verification_status":"manual_review"})
+            if url in existing_review:
+                status="excluded_by_filter" if scope=="outside" else "manual_review"
+                update_review_document(url,{"status":status,"verification_status":status,"date_evidence":reason})
+                review_updates.append({"link":url,"status":status,"verified_date":doc.get("document_date",""),"date_basis":doc.get("date_basis",""),"reason":reason})
+            continue
         ref=pdf_reference(doc)
         if ref and (not verified_pdf(doc) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
             schedule_pdf(pdf_queue,doc)

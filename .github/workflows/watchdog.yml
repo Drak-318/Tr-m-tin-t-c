@@ -15,6 +15,7 @@ on:
       - "source_config.json"
       - "danh_sach_nguon.csv"
       - "priority_document_watchlist.json"
+      - "session_law_watchlist.json"
       - "priority_sources.json"
   workflow_dispatch:
     inputs:
@@ -30,6 +31,8 @@ on:
     types: [completed]
   schedule:
     - cron: "*/5 * * * *"
+    # Stagger morning recovery away from the busiest minute.
+    - cron: "3,13,23,33,43,53 23 * * *"
 
 permissions:
   actions: write

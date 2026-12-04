@@ -67,7 +67,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 result=extract_detail_date(response.text)
                 result["final_url"]=final
                 soup=BeautifulSoup(response.text,"html.parser")
-                if row.get("worker_origin")=="Browser B":
+                if row.get("worker_origin") in {"Browser B","Apps Script A"} or expected.endswith("/QH16"):
                     title=matching_detail_title(soup,expected,row.get("title",""))
                     if title:
                         result["title"]=title
