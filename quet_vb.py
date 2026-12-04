@@ -281,20 +281,38 @@ def main():
                  "mae.gov.vn","moit.gov.vn","sbv.gov.vn","moha.gov.vn","moc.gov.vn"]
     # Bounded title-based session audit. The catalog is a search plan, not
     # evidence of promulgation. Final candidates still enter date verification.
-    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,LAW_DOMAINS
+    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,numbered_law_targets,LAW_DOMAINS
     session_path=Path("session_law_watchlist.json")
     if session_path.exists():
         catalog=json.loads(session_path.read_text(encoding="utf-8"))
-        for batch in law_search_batches(catalog.get("entries",[]),max_batches=1 if profile=="priority" else 2):
+        entries=catalog.get("entries",[])
+        exact_targets=numbered_law_targets(entries,limit=3 if profile=="priority" else 6)
+        title_entries=[row for row in entries if not row.get("expected_number")]
+        batches=[[row] for row in exact_targets]+law_search_batches(title_entries,max_batches=1 if profile=="priority" else 2)
+        law_audit={"targeted":len(exact_targets),"queried":0,"found":0,"no_result":0,"errors":0}
+        for batch in batches:
             if not supplemental_allowed("session_law_lookup"):
                 break
-            lookup={"name":"Theo dõi luật mới kỳ họp - "+",".join(str(x["id"]) for x in batch),
+            reference=batch[0].get("expected_number") if len(batch)==1 else None
+            if reference: law_audit["queried"]+=1
+            lookup={"name":"Truy tìm luật "+reference if reference else "Theo dõi luật mới kỳ họp - "+",".join(str(x["id"]) for x in batch),
                     "url":law_search_url(batch),"group":"Văn Bản TW","row":None}
             cfg={"mode":"rss","max_items":15,"max_pages":1,"timeout_connect":5,"timeout_read":10,
                  "allowed_final_domains":list(LAW_DOMAINS),"apps_script_fallback":False}
             try:
                 result=scan_source(lookup,cfg)
                 matched=[item for item in result.get("items",[]) if law_candidate(item,batch,catalog["year"])]
+                search_error=result.get("error","")
+                if reference and not matched and supplemental_allowed("session_law_exact_web"):
+                    web_items,web_error=search_central_reference_web(reference,list(LAW_DOMAINS),max_results=10)
+                    matched=[item for item in web_items if law_candidate(item,batch,catalog["year"])]
+                    search_error=search_error or web_error
+                # Do not let aggregator leads bypass the law identity checks.
+                result["document_leads"]=[]
+                if reference:
+                    outcome="found" if matched else "errors" if search_error else "no_result"
+                    law_audit[outcome]+=1
+                    print(f"[SESSION-LAW-EXACT] {reference}: {outcome}; {len(matched)} ứng viên bản gốc.")
                 for item in matched:
                     item["source_published_date"]=item.get("source_published_date") or item.get("published_date")
                     item["published_date"]=None
@@ -302,10 +320,12 @@ def main():
                 print(f"[SESSION-LAW] {lookup['name']}: {len(matched)} ứng viên có số hiệu; cần xác minh ngày và bản gốc.")
                 if matched:
                     result["items"]=matched
-                    results_by_index[len(sources)]=(lookup,result)
+                    results_by_index[max(results_by_index.keys(),default=-1)+1]=(lookup,result)
                     sources.append(lookup)
             except Exception as exc:
+                if reference: law_audit["errors"]+=1
                 print(f"[SESSION-LAW] Chưa xác minh được nhóm luật: {type(exc).__name__}: {str(exc)[:180]}")
+        print(f"[SESSION-LAW-EXACT] Tổng hợp: {json.dumps(law_audit,ensure_ascii=False)}")
 
     gap_deadline=min(supplement_deadline,time.monotonic()+(75 if profile=="priority" else 120))
     for _distance,gap_number,suffix,_gap_kind in gap_candidates:

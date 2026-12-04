@@ -45,7 +45,13 @@ def law_scope(title,number,kind,entries=None,year=None):
     plain=_words(title)
     if not re.match(r"^(?:(?:toan van|da co|chinh thuc)\s+)?(?:bo luat|luat|sua doi bo sung)\b",plain):
         return "unresolved"
-    return "allowed" if len(matching_session_ids(title,entries))==1 else "unresolved"
+    matched=[row for row in entries if row["id"] in matching_session_ids(title,entries)]
+    numbered=[row for row in entries if normalize_document_number(row.get("expected_number"))==n]
+    if numbered:
+        return "allowed" if len(numbered)==1 and numbered[0] in matched else "unresolved"
+    if len(matched)!=1 or matched[0].get("expected_number"):
+        return "unresolved"
+    return "allowed"
 
 def law_search_batches(entries,now=None,batch_size=4,max_batches=2):
     """Rotate by 30-minute slots; cover the complete catalog without long bursts."""
@@ -56,8 +62,16 @@ def law_search_batches(entries,now=None,batch_size=4,max_batches=2):
     offset=(int(now.timestamp())//1800)%len(groups)
     return [groups[(offset+i)%len(groups)] for i in range(min(max_batches,len(groups)))]
 
+def numbered_law_targets(entries,now=None,limit=3):
+    """Rotate exact references independently of the title-search catalogue."""
+    now=now or datetime.now(timezone.utc)
+    rows=[row for row in entries if re.fullmatch(r"\d+/20\d{2}/QH16",str(row.get("expected_number","")))]
+    if not rows: return []
+    offset=(int(now.timestamp())//300)%len(rows)
+    return [rows[(offset+i)%len(rows)] for i in range(min(limit,len(rows)))]
+
 def law_search_url(batch):
-    terms=" OR ".join('"'+str(x["query_title"]).replace('"',"")+'"' for x in batch)
+    terms=" OR ".join('"'+str(x.get("expected_number") or x["query_title"]).replace('"',"")+'"' for x in batch)
     query="("+terms+") (\"QH16\" OR \"Luật số\") when:60d"
     return "https://news.google.com/rss/search?"+urlencode({"q":query,"hl":"vi","gl":"VN","ceid":"VN:vi"})
 
@@ -68,11 +82,18 @@ def law_candidate(item,batch,year):
     link=item.get("source_url") or item.get("link","")
     host=(urlsplit(link).hostname or "").lower()
     if not any(host==d or host.endswith("."+d) for d in LAW_DOMAINS): return False
-    n=normalize_document_number(item.get("doc_number") or extract_doc_info(title)[1])
+    # A search hit's metadata or snippet can describe a cited law rather than the
+    # instrument itself. Require the law's own number in the title and reject a
+    # contradictory supplied identifier.
+    own_title=re.sub(r"^(?:Toàn văn|Đã có|Chính thức)\s*[:\-]?\s*","",title,flags=re.I)
+    kind,own=extract_doc_info(own_title)
+    n=normalize_document_number(own)
+    supplied=normalize_document_number(item.get("doc_number"))
+    if kind not in {"Luật","Bộ luật"} or (supplied and supplied!=n): return False
     if not re.fullmatch(r"\d{1,7}/"+str(year)+r"/QH16",n): return False
     plain=fold(title)
     if not re.match(r"^(?:(?:toan van|da co)\s*[:\-]?\s*)?(?:bo luat|luat|\d+/20\d{2}/qh16)\b",plain): return False
-    if not matching_session_ids(title,batch): return False
+    if law_scope(title,n,kind,entries=batch,year=year)!="allowed": return False
     path=urlsplit(link).path.lower()
-    return bool("/van-ban/" in path or "-d1.html" in path or "docid=" in link.lower()
+    return bool("/van-ban/" in path or re.search(r"-d[12]\.html$",path) or "docid=" in link.lower()
                 or "itemid=" in link.lower() and host.endswith("vbpl.vn"))
