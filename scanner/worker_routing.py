@@ -27,6 +27,9 @@ def defer_covered_sources(sources,priority_urls,observations,now=None,routing=No
         if not isinstance(row,dict):continue
         u=key(row.get("url",""));worker=row.get("worker")
         if fixed.get(u)!=worker or u in held or u in priority:continue
+        # Deep-discovery newspapers are supplemental; GitHub retains its own scan.
+        from urllib.parse import urlsplit
+        if (urlsplit(u).hostname or "").removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn"}:continue
         try:
             stamp=datetime.fromisoformat(str(row.get("observed_at","")).replace("Z","+00:00"))
             age=(now-stamp).total_seconds()
