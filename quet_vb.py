@@ -870,7 +870,7 @@ def main():
                  "identity":identity,"published_date":pub or "",
                  "document_date":resolved_date.strftime("%Y-%m-%d") if resolved_date else "",
                  "date_basis":date_basis,"source_published_date":item.get("source_published_date",""),
-                 "attachment_status":item.get("attachment_status",""),"attachment_url":item.get("attachment_url",""),"attachment_kind":item.get("attachment_kind",""),"date_source":item.get("date_source","")}
+                 "attachment_status":item.get("attachment_status",""),"attachment_url":item.get("attachment_url",""),"attachment_kind":item.get("attachment_kind",""),"date_source":item.get("date_source",""),"discovery_article_url":item.get("discovery_article_url","")}
             new_docs.append(doc); accepted_for_memory.append({**doc,"identity":identity})
             record_document_trace(doc,"deduplication","ready_for_delivery",
                                   "Vượt qua xác minh ngày, phân loại và chống trùng.")
