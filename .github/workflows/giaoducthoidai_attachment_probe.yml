@@ -1,0 +1,44 @@
+name: Giao duc va Thoi dai attachment probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/giaoducthoidai_attachment_probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Read-only attachment discovery test
+        run: |
+          python - <<'PY'
+          import json,time
+          from bs4 import BeautifulSoup
+          from scanner.collectors import make_session,fetch_response
+          from scanner.deep_document_discovery import is_article,discover_candidates,inspect_article
+          pages=[
+            ("08/2026/TT-BGDĐT","https://giaoducthoidai.vn/quy-dinh-ve-danh-gia-dien-rong-cap-quoc-gia-chat-luong-giao-duc-pho-thong-post768950.html"),
+            ("22/2026/TT-BGDĐT","https://giaoducthoidai.vn/ban-hanh-quy-dinh-tieu-chuan-chuyen-the-sgk-ban-in-sang-sgk-dien-tu-post773412.html"),
+            ("Dự thảo bữa ăn học đường","https://giaoducthoidai.vn/chuan-hoa-quy-trinh-to-chuc-bua-an-hoc-duong-post797582.html")
+          ]
+          with make_session() as session:
+              for label,url in pages:
+                  try:
+                      cfg={"timeout_connect":5,"timeout_read":8,"deep_attachment_domains":["cdn.giaoducthoidai.vn"],"enable_header_ocr":False}
+                      response=fetch_response(session,url,cfg)
+                      soup=BeautifulSoup(response.text,"html.parser")
+                      candidates=discover_candidates(soup,response.url,["giaoducthoidai.vn"])
+                      print("GDTD_ARTICLE",json.dumps({"label":label,"http":response.status_code,"recognized_route":is_article(url),"candidates":candidates},ensure_ascii=False))
+                      deadline=time.monotonic()+15
+                      rows,review,count=inspect_article(session,soup,response.url,cfg,lambda:time.monotonic()>=deadline)
+                      print("GDTD_RESULT",json.dumps({"label":label,"count":count,"verified":[{"number":r["doc_number"],"date":r["issue_date"]} for r in rows],"pending":review},ensure_ascii=False))
+                  except Exception as exc:
+                      print("GDTD_ERROR",label,type(exc).__name__,str(exc)[:160])
+          PY
