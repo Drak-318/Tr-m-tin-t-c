@@ -15,7 +15,7 @@ LABEL = re.compile(r"(?:văn bản|tài liệu|tệp|file)\s*(?:đính kèm|số
 
 def is_article(url):
     p = urlsplit(url)
-    if (p.hostname or "").lower().removeprefix("www.") == "nhandan.vn":
+    if (p.hostname or "").lower().removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn"}:
         return bool(re.search(r"-post\d+\.html$",p.path,re.I))
     # A listing path alone is not an article.
     return bool(ARTICLE_ROUTE.search(p.path + "?") and (re.search(r"/[^/]+-\d+(?:\.html?)?/?$", p.path, re.I) or re.search(r"/[^/]+/[^/]+", p.path) or p.query))
@@ -38,6 +38,32 @@ def label_number(label):
         return canonical_number(number)
     m = re.search(r"(?:văn bản\s+)?số\s*[:：]?\s*(\d[\w/Đ-]+)", label, re.I)
     return canonical_number(m.group(1)) if m else ""
+
+def contextual_identity(node, label, url):
+    """Use only a nearby explicit full-text link and conservative filename hints."""
+    number=label_number(label)
+    context=""
+    if re.fullmatch(r"(?:tại đây|xem|xem tại đây|chi tiết|tải về|download)[.!:\s]*",label,re.I):
+        parent=node.find_parent(["p","li","td"])
+        if parent:
+            text=clean_title(parent.get_text(" ",strip=True))
+            if len(text)<=350 and len(parent.find_all("a",href=True))==1 and re.search(r"(?:toàn văn|xem|tải|dự thảo)",text,re.I):
+                context=text
+    context_number=""
+    if context:
+        matches={canonical_number(m) for m in re.findall(r"\d{1,7}/20\d{2}/[A-ZĐƯƠĂÂÊÔ0-9-]+",context,re.I)}
+        matches.discard("")
+        if len(matches)==1:
+            context_number=next(iter(matches))
+    filename=unquote(urlsplit(url).path.rsplit("/",1)[-1])
+    match=re.match(r"^(\d{1,3})[-_](20\d{2})[-_]tt[-_]bgddt(?:[-_.]|$)",filename,re.I)
+    filename_number=canonical_number(match[1]+"/"+match[2]+"/TT-BGDĐT") if match else ""
+    hints={x for x in (number,context_number,filename_number) if x}
+    draft=bool(re.search(r"\bdự\s+thảo\b",label+" "+context,re.I) or re.search(r"(?:^|[-_])(?:du[-_]thao|dt[-_]thong[-_]tu)(?:[-_.]|$)",filename,re.I))
+    return {"number":next(iter(hints)) if len(hints)==1 and not draft else "",
+            "label":context or label,"conflict":len(hints)>1,
+            "draft_candidate":draft,
+            "number_basis":"link_label" if number else "nearby_text" if context_number else "filename_hint" if filename_number else ""}
 
 def discover_candidates(soup, page, domains, limit=12):
     """Collect each distinct file URL, including multiple attributes on one node."""
@@ -71,11 +97,12 @@ def discover_candidates(soup, page, domains, limit=12):
             # A generic viewer link is not automatically an attachment.
             if not has_file and not (hinted and (node.has_attr("download") or re.search(r"download|attachment|file", p.path, re.I) or "application/pdf" in mime)):
                 continue
-            candidate = {"url": url, "label": label, "number": number}
+            candidate = {"url":url, **contextual_identity(node,label,url)}
+            number=candidate["number"]
             old = found.get(url)
             if old and old["number"] and number and old["number"] != number:
                 old["conflict"] = True
-            elif not old or (not old["number"] and number):
+            elif not old or (not old.get("conflict") and (candidate.get("conflict") or candidate.get("draft_candidate") or (not old["number"] and number))):
                 found[url] = candidate
     return sorted(found.values(), key=lambda x: not bool(x["number"]))[:limit]
 
@@ -87,7 +114,7 @@ def inspect_article(session, soup, page, config, budget_check):
     for candidate in candidates:
         url, number = candidate["url"], candidate["number"]
         def pending(reason):
-            review.append({"title": candidate["label"][:180], "url": url, "article_url": page, "doc_number": number, "status": "attachment_unverified", "error": reason})
+            review.append({"title": candidate["label"][:180], "url": url, "article_url": page, "doc_number": number, "number_basis":candidate.get("number_basis",""), "status": "attachment_unverified", "error": reason})
         if candidate.get("conflict"):
             pending("DEEP_CONFLICTING_LABELS")
             continue
@@ -100,6 +127,12 @@ def inspect_article(session, soup, page, config, budget_check):
         verified, kind, error = verify_document_attachment(session, url, domains, config)
         if not verified:
             pending(error)
+            continue
+        if candidate.get("draft_candidate"):
+            pending("DEEP_DRAFT_REVIEW_REQUIRED")
+            review[-1]["doc_type"]="Dự thảo"
+            review[-1]["attachment_kind"]=kind
+            review[-1]["attachment_url"]=verified
             continue
         if budget_check():
             pending("DEEP_HEADER_DEFERRED")
