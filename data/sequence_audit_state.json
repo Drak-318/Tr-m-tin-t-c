@@ -85,10 +85,10 @@
       "status": "no_result"
     },
     "103/2026/TT-BGD": {
-      "attempts": 30,
+      "attempts": 31,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:49:57+00:00",
-      "retry_after": "2026-12-06T12:49:57+00:00",
+      "last_checked_at": "2026-12-05T13:38:22+00:00",
+      "retry_after": "2026-12-06T13:38:22+00:00",
       "status": "no_result"
     },
     "103/2026/TT-BGDDT": {
@@ -470,11 +470,11 @@
       "status": "error"
     },
     "159/2026/TT-BTC": {
-      "attempts": 3,
-      "detail": "Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.",
-      "last_checked_at": "2026-12-04T12:23:36+00:00",
-      "retry_after": "2026-12-05T12:23:36+00:00",
-      "status": "found"
+      "attempts": 4,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-05T13:38:42+00:00",
+      "retry_after": "2026-12-06T13:38:42+00:00",
+      "status": "no_result"
     },
     "16/2026/TT-BTP": {
       "attempts": 2,
@@ -610,10 +610,10 @@
       "status": "found"
     },
     "19/2026/TT-TANDTC": {
-      "attempts": 39,
+      "attempts": 40,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:50:12+00:00",
-      "retry_after": "2026-12-06T12:50:12+00:00",
+      "last_checked_at": "2026-12-05T13:38:35+00:00",
+      "retry_after": "2026-12-06T13:38:35+00:00",
       "status": "no_result"
     },
     "2/2026/TT-VPCP": {
@@ -701,10 +701,10 @@
       "status": "no_result"
     },
     "21/2026/TT-BTP": {
-      "attempts": 57,
+      "attempts": 58,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:50:05+00:00",
-      "retry_after": "2026-12-06T12:50:05+00:00",
+      "last_checked_at": "2026-12-05T13:38:31+00:00",
+      "retry_after": "2026-12-06T13:38:31+00:00",
       "status": "no_result"
     },
     "21/2026/TT-BVHTTDL": {
@@ -722,10 +722,10 @@
       "status": "no_result"
     },
     "210/2026/TT-BQP": {
-      "attempts": 42,
+      "attempts": 43,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:50:04+00:00",
-      "retry_after": "2026-12-06T12:50:04+00:00",
+      "last_checked_at": "2026-12-05T13:38:29+00:00",
+      "retry_after": "2026-12-06T13:38:29+00:00",
       "status": "no_result"
     },
     "211/2026/TT-BQP": {
@@ -981,10 +981,10 @@
       "status": "no_result"
     },
     "29/2026/TT-BVHTTDL": {
-      "attempts": 42,
+      "attempts": 43,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:50:07+00:00",
-      "retry_after": "2026-12-06T12:50:07+00:00",
+      "last_checked_at": "2026-12-05T13:38:33+00:00",
+      "retry_after": "2026-12-06T13:38:33+00:00",
       "status": "no_result"
     },
     "29/2026/TT-TANDTC": {
@@ -1072,10 +1072,10 @@
       "status": "no_result"
     },
     "35/2026/TT-BNV": {
-      "attempts": 56,
+      "attempts": 57,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:50:02+00:00",
-      "retry_after": "2026-12-06T12:50:02+00:00",
+      "last_checked_at": "2026-12-05T13:38:27+00:00",
+      "retry_after": "2026-12-06T13:38:27+00:00",
       "status": "no_result"
     },
     "35/2026/TT-BVHTTDL": {
@@ -1140,6 +1140,13 @@
       "last_checked_at": "2026-12-01T05:17:15+00:00",
       "retry_after": "2026-12-02T05:17:15+00:00",
       "status": "no_result"
+    },
+    "39/2026/TT-NHNN": {
+      "attempts": 1,
+      "detail": "Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.",
+      "last_checked_at": "2026-12-05T13:38:44+00:00",
+      "retry_after": "2026-12-06T13:38:44+00:00",
+      "status": "found"
     },
     "4/2026/TT-VPCP": {
       "attempts": 94,
@@ -1352,10 +1359,10 @@
       "status": "found"
     },
     "440/2026/NĐ-CP": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-04T13:14:11+00:00",
-      "retry_after": "2026-12-05T13:14:11+00:00",
+      "last_checked_at": "2026-12-05T13:38:48+00:00",
+      "retry_after": "2026-12-06T13:38:48+00:00",
       "status": "no_result"
     },
     "441/2026/NĐ-CP": {
@@ -1478,10 +1485,10 @@
       "status": "found"
     },
     "5/2026/TT-VPCP": {
-      "attempts": 50,
+      "attempts": 51,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:50:14+00:00",
-      "retry_after": "2026-12-06T12:50:14+00:00",
+      "last_checked_at": "2026-12-05T13:38:37+00:00",
+      "retry_after": "2026-12-06T13:38:37+00:00",
       "status": "no_result"
     },
     "50/2026/TT-BKHCN": {
@@ -1569,10 +1576,10 @@
       "status": "found"
     },
     "57/2026/QH16": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-04T10:28:36+00:00",
-      "retry_after": "2026-12-05T10:28:36+00:00",
+      "last_checked_at": "2026-12-05T13:38:40+00:00",
+      "retry_after": "2026-12-06T13:38:40+00:00",
       "status": "no_result"
     },
     "57/2026/TT-BKHCN": {
@@ -1933,10 +1940,10 @@
       "status": "no_result"
     },
     "69/2026/TT-BKHCN": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-04T11:54:29+00:00",
-      "retry_after": "2026-12-05T11:54:29+00:00",
+      "last_checked_at": "2026-12-05T13:38:51+00:00",
+      "retry_after": "2026-12-06T13:38:51+00:00",
       "status": "no_result"
     },
     "69/2026/TT-BNNMT": {
@@ -2017,10 +2024,10 @@
       "status": "found"
     },
     "72/2026/TT-BNNMT": {
-      "attempts": 43,
+      "attempts": 44,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-04T11:54:31+00:00",
-      "retry_after": "2026-12-05T11:54:31+00:00",
+      "last_checked_at": "2026-12-05T13:38:52+00:00",
+      "retry_after": "2026-12-06T13:38:52+00:00",
       "status": "no_result"
     },
     "72/2026/TT-BYT": {
@@ -2115,17 +2122,17 @@
       "status": "no_result"
     },
     "76/2026/TT-BKHCN": {
-      "attempts": 18,
+      "attempts": 19,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:49:59+00:00",
-      "retry_after": "2026-12-06T12:49:59+00:00",
+      "last_checked_at": "2026-12-05T13:38:24+00:00",
+      "retry_after": "2026-12-06T13:38:24+00:00",
       "status": "no_result"
     },
     "76/2026/TT-BNNMT": {
-      "attempts": 27,
+      "attempts": 28,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:50:00+00:00",
-      "retry_after": "2026-12-06T12:50:00+00:00",
+      "last_checked_at": "2026-12-05T13:38:26+00:00",
+      "retry_after": "2026-12-06T13:38:26+00:00",
       "status": "no_result"
     },
     "76/2026/TT-BXD": {
@@ -2353,10 +2360,10 @@
       "status": "no_result"
     },
     "83/2026/TT-BCT": {
-      "attempts": 2,
+      "attempts": 3,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-02T13:38:29+00:00",
-      "retry_after": "2026-12-03T13:38:29+00:00",
+      "last_checked_at": "2026-12-05T13:38:45+00:00",
+      "retry_after": "2026-12-06T13:38:45+00:00",
       "status": "no_result"
     },
     "83/2026/TT-BKHCN": {
@@ -2444,10 +2451,10 @@
       "status": "no_result"
     },
     "86/2026/TT-BXD": {
-      "attempts": 41,
+      "attempts": 42,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-05T12:50:09+00:00",
-      "retry_after": "2026-12-06T12:50:09+00:00",
+      "last_checked_at": "2026-12-05T13:38:34+00:00",
+      "retry_after": "2026-12-06T13:38:34+00:00",
       "status": "no_result"
     },
     "87/2026/TT-BCT": {
@@ -2724,10 +2731,10 @@
       "status": "found"
     },
     "98/2026/TT-BGD": {
-      "attempts": 2,
+      "attempts": 3,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-04T11:54:27+00:00",
-      "retry_after": "2026-12-05T11:54:27+00:00",
+      "last_checked_at": "2026-12-05T13:38:49+00:00",
+      "retry_after": "2026-12-06T13:38:49+00:00",
       "status": "no_result"
     },
     "98/2026/TT-BGDDT": {
