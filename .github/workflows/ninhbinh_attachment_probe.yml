@@ -40,6 +40,17 @@ jobs:
               print("ARTICLE_TITLE",soup.title.get_text(" ",strip=True)[:250] if soup.title else "")
               domains=["ninhbinh.gov.vn","chinhphu.vn","cdnchinhphu.vn","vbpl.vn"]
               print("EXISTING_ATTACHMENT_PARSER",json.dumps(attachment_candidates(soup,response.url,domains),ensure_ascii=False))
+              from scanner.deep_document_discovery import discover_candidates, inspect_article, PUBLIC_STORAGE
+              import time
+              deep_candidates=discover_candidates(soup,response.url,domains+list(PUBLIC_STORAGE))
+              print("DEEP_CANDIDATES",json.dumps(deep_candidates,ensure_ascii=False))
+              expected={"13701/BNNMT-MT","7449/VPUBND-VP3"}
+              assert expected.issubset({c["number"] for c in deep_candidates}), "Expected two independent attachments not found"
+              deadline=time.monotonic()+60
+              deep_rows,deep_review,deep_count=inspect_article(session,soup,response.url,{"deep_attachment_domains":domains,"timeout_connect":6,"timeout_read":12},lambda:time.monotonic()>=deadline)
+              print("DEEP_VERIFIED",json.dumps([{"number":x["doc_number"],"date":x["issue_date"],"agency":x.get("agency"),"url":x["link"]} for x in deep_rows],ensure_ascii=False))
+              print("DEEP_PENDING",json.dumps(deep_review,ensure_ascii=False))
+              print("DEEP_RESULT",deep_count,len(deep_rows),len(deep_review))
               print("EXISTING_LINKED_REFERENCES",json.dumps(linked_document_references(soup,response.url,domains),ensure_ascii=False))
               from scanner.normalizer import extract_doc_info
               items,_=parse_html_items(response.text,response.url,{})
