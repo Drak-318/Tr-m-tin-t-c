@@ -1216,6 +1216,8 @@ def scan_source(source,config):
             # Deep rows already passed individual signature and header checks.
             items=deep_rows+items
             access_review.extend(deep_review)
+            header_verified_count+=len(deep_rows)
+            attachment_missing_count+=len(deep_review)
             if deep_review:
                 errors.append(f"DEEP_PENDING: {len(deep_review)} tệp cần hậu kiểm")
             print(f"[DEEP-SOURCE] {source.get('name',base_url)}: {config.get('_deep_count',0)} ứng viên | {len(deep_rows)} xác minh | {len(deep_review)} chờ.")
@@ -1243,7 +1245,7 @@ def scan_source(source,config):
                     "retrieval_method":(
                         "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else retrieval_method)
                     ),"browser_attempted":browser_attempted,"browser_status":browser_status}
-        if attachment_missing_count:
+        if attachment_missing_count or config.get("_deep_review"):
             return {"items":[],"status":"Đã truy cập, chưa xác minh được tệp văn bản","http_status":http_status,
                     "pages":page_count,"duration":round(time.monotonic()-started,2),
                     "error":"; ".join(errors)[:500],"fallback_used":fallback_used,
