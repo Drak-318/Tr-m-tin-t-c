@@ -1,0 +1,61 @@
+name: Ninh Binh public article attachment probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ninhbinh_attachment_probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Read-only receiver and public article probe
+        env:
+          SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
+        run: |
+          python - <<'PY'
+          import json
+          from bs4 import BeautifulSoup
+          from scanner.collectors import make_session, fetch_response, SourceFetchError, linked_document_references, parse_html_items
+          from scanner.attachments import attachment_candidates
+          from scanner.sheets import check_receiver_version
+          url = "https://ninhbinh.gov.vn/thong-tin-chi-dao-dieu-hanh/trien-khai-quy-dinh-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-bao-ve-moi-truong-401245"
+          try:
+              check_receiver_version("15.12", timeout=10)
+          except Exception as exc:
+              print("RECEIVER_NOT_CONFIRMED", type(exc).__name__)
+          session=make_session()
+          try:
+              response=fetch_response(session,url,{"timeout_connect":6,"timeout_read":12})
+              print("ARTICLE_HTTP",response.status_code)
+              soup=BeautifulSoup(response.text,"html.parser")
+              print("ARTICLE_TITLE",soup.title.get_text(" ",strip=True)[:250] if soup.title else "")
+              domains=["ninhbinh.gov.vn","chinhphu.vn","cdnchinhphu.vn","vbpl.vn"]
+              print("EXISTING_ATTACHMENT_PARSER",json.dumps(attachment_candidates(soup,response.url,domains),ensure_ascii=False))
+              print("EXISTING_LINKED_REFERENCES",json.dumps(linked_document_references(soup,response.url,domains),ensure_ascii=False))
+              from scanner.normalizer import extract_doc_info
+              items,_=parse_html_items(response.text,response.url,{})
+              print("EXISTING_NUMBERED_LINKS",json.dumps([{"title":x["title"],"link":x["link"]} for x in items if extract_doc_info(x["title"])[1]][:15],ensure_ascii=False))
+              from urllib.parse import urljoin,urlsplit
+              for node in soup.find_all(["a","iframe","embed","object","button"]):
+                  for key in ["href","src","data","data-download-url","data-file-url","data-href","data-url","data-src"]:
+                      raw=node.get(key)
+                      if not raw or not any(s in str(raw).lower() for s in (".pdf",".docx",".doc","download","attachment")): continue
+                      link=urljoin(response.url,raw)
+                      p=urlsplit(link)
+                      if p.scheme not in {"http","https"} or p.username or p.password: continue
+                      if any(s in p.query.lower() for s in ("token=","signature=","key=","auth=","session=")): continue
+                      print("PUBLIC_FILE_MARKUP",node.name,key,link,node.get_text(" ",strip=True)[:180])
+          except SourceFetchError as exc:
+              print("ARTICLE_NOT_READ",exc.kind,exc.http_status)
+          finally:
+              session.close()
+          PY
