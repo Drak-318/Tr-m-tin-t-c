@@ -9,7 +9,22 @@ async function patch(v){await chrome.storage.local.set({[KEY]:{...await read(),.
 async function api(cfg,body){
   if(!endpointOk(cfg.endpoint)||typeof cfg.token!=="string"||cfg.token.length<32)throw Error("Chưa cấu hình kết nối");
   const response=await fetch(cfg.endpoint,{method:"POST",body:JSON.stringify({action:"browser_b_exchange",token:cfg.token,...body}),headers:{"Content-Type":"text/plain;charset=UTF-8"},credentials:"omit",signal:AbortSignal.timeout(20000)});
-  const data=await response.json();if(!response.ok||data.status!=="browser_b")throw Error("Cổng nhận chưa xác nhận");
+  let data;
+  try{data=await response.json();}catch{throw Error("Web App không trả JSON (HTTP "+response.status+"). Kiểm tra triển khai.");}
+  if(!response.ok)throw Error("Web App HTTP "+response.status);
+  if(data.status!=="browser_b"){
+    // Never display arbitrary server strings or credentials in diagnostics.
+    const reasons={
+      "Worker B chưa được cấp quyền.":"Mã Worker B không khớp hoặc chưa được cấp quyền.",
+      "Nguồn không thuộc nhiệm vụ hiện tại":"Nguồn của lô chờ đã không còn được giao.",
+      "Mã lô không hợp lệ":"Mã lô không hợp lệ; cần kiểm tra.",
+      "Kho đang bận.":"Kho đang bận; sẽ thử lại.",
+      "Giới hạn tần suất Worker B":"Giới hạn tần suất; sẽ thử lại."
+    };
+    const e=Error(reasons[data.message]||"Web App từ chối lô; kiểm tra nhật ký Apps Script.");
+    if(data.message==="Nguồn không thuộc nhiệm vụ hiện tại")e.code="assignment_changed";
+    throw e;
+  }
   return data;
 }
 function extractPublicLinks(){
@@ -49,7 +64,17 @@ async function tick(){
     let cfg=await read();
     if(!cfg.enabled)return;
     if(cfg.pending){
-      const ack=await api(cfg,{mode:"submit",...cfg.pending});
+      let ack;
+      try{ack=await api(cfg,{mode:"submit",...cfg.pending});}
+      catch(e){
+        if(e.code!=="assignment_changed")throw e;
+        // Retain the entire rejected batch locally; never bypass assignment checks.
+        const parked=Array.isArray(cfg.parked)?cfg.parked:[];
+        if(parked.length>=50)throw Error("Kho lô tạm giữ đã đầy; cần kiểm tra thủ công.");
+        const next=parked.some(p=>p.batch===cfg.pending.batch)?parked:[...parked,cfg.pending];
+        await patch({pending:null,parked:next,last:"Lô cũ được giữ an toàn; nguồn không còn được giao",lastAt:new Date().toISOString()});
+        return;
+      }
       if(ack.batch!==cfg.pending.batch)throw Error("Sai mã xác nhận");
       await patch({pending:null,last:"Đã chuyển lô vào kho",lastAt:new Date().toISOString()});
       return;
@@ -58,6 +83,9 @@ async function tick(){
     if(hour<6||hour>=20)return;
     const data=await api(cfg,{mode:"sources"});
     const sources=(data.sources||[]).filter(allowed);if(!sources.length)throw Error("Không có nguồn hợp lệ");
+    const parked=Array.isArray(cfg.parked)?cfg.parked:[];
+    const due=parked.find(p=>sources.includes(p.source));
+    if(due){await patch({pending:due,parked:parked.filter(p=>p.batch!==due.batch),last:"Khôi phục lô cũ đã được giao lại",lastAt:new Date().toISOString()});return;}
     const cooldown=cfg.cooldown||{};const cursor=Number(cfg.cursor||0)%sources.length;
     let source,index;
     for(let i=0;i<sources.length;i++){index=(cursor+i)%sources.length;if((cooldown[sources[index]]||0)<Date.now()){source=sources[index];break;}}
@@ -92,3 +120,8 @@ chrome.runtime.onInstalled.addListener(ensureAlarm);
 chrome.runtime.onStartup.addListener(ensureAlarm);
 chrome.alarms.onAlarm.addListener(a=>{if(a.name===ALARM)void tick();});
 chrome.action.onClicked.addListener(()=>chrome.runtime.openOptionsPage());
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if(msg?.action!=="workerB_retry"||sender.id!==chrome.runtime.id)return;
+  ensureAlarm().then(()=>tick()).then(()=>reply({ok:true})).catch(()=>reply({ok:false}));
+  return true;
+});
