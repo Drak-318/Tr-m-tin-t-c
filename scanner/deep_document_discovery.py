@@ -10,11 +10,13 @@ from .normalizer import clean_title, canonicalize_url, extract_doc_info, documen
 PUBLIC_STORAGE = ("storage-vnportal.vnpt.vn",)
 ARTICLE_ROUTE = re.compile(r"(?:thong-tin-chi-dao-dieu-hanh|tin-tuc|tin-hoat-dong|chi-dao-dieu-hanh|tin-chi-tiet|news|article|detail)(?:/|[.?]|$)", re.I)
 ATTRS = ("href", "src", "data", "data-download-url", "data-file-url", "data-href", "data-url", "data-src")
-FILE = re.compile(r"\.(?:pdf|docx?)(?:$|[?&#;])", re.I)
+FILE = re.compile(r"\.(?:pdf|docx?|zip|rar)(?:$|[?&#;])", re.I)
 LABEL = re.compile(r"(?:văn bản|tài liệu|tệp|file)\s*(?:đính kèm|số)|tải\s*(?:về|file|văn bản)|download|toàn văn", re.I)
 
 def is_article(url):
     p = urlsplit(url)
+    if (p.hostname or "").lower().removeprefix("www.") == "nhandan.vn":
+        return bool(re.search(r"-post\d+\.html$",p.path,re.I))
     # A listing path alone is not an article.
     return bool(ARTICLE_ROUTE.search(p.path + "?") and (re.search(r"/[^/]+-\d+(?:\.html?)?/?$", p.path, re.I) or re.search(r"/[^/]+/[^/]+", p.path) or p.query))
 
@@ -55,6 +57,15 @@ def discover_candidates(soup, page, domains, limit=12):
             if not url:
                 continue
             p = urlsplit(url)
+            # Unwrap only an explicitly published file URL in a PDF viewer.
+            for name,value in parse_qsl(p.query):
+                if name.lower() not in {"file","url","pdf","src","document"} or not FILE.search(value):
+                    continue
+                target=safe_public_url(value,page,domains)
+                if target:
+                    url=target
+                    p=urlsplit(url)
+                    break
             has_file = bool(FILE.search(unquote(p.path + "?" + p.query)) or FILE.search(str(node.get("download") or "")))
             hinted = bool("application/pdf" in mime or "msword" in mime or "wordprocessingml" in mime or LABEL.search(label))
             # A generic viewer link is not automatically an attachment.
@@ -79,6 +90,9 @@ def inspect_article(session, soup, page, config, budget_check):
             review.append({"title": candidate["label"][:180], "url": url, "article_url": page, "doc_number": number, "status": "attachment_unverified", "error": reason})
         if candidate.get("conflict"):
             pending("DEEP_CONFLICTING_LABELS")
+            continue
+        if re.search(r"\.(?:zip|rar)$",unquote(urlsplit(url).path),re.I):
+            pending("DEEP_ARCHIVE_REVIEW_REQUIRED")
             continue
         if budget_check():
             pending("DEEP_BUDGET_DEFERRED")
