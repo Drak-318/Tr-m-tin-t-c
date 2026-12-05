@@ -145,7 +145,7 @@ def exchange(registry_rows,state,pdf_queue):
     jobs=source_jobs(registry,fixed|held|set(browser_fixed)|set(browser_sources))
     reviews=load_review_queue()
     # Older deployed receivers may not implement this optional action yet.
-    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources},timeout=30,attempts=2)
+    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources,"a_excluded":sorted(fixed|held|set(browser_fixed)|set(browser_sources))},timeout=30,attempts=2)
     if data.get("status")!="worker_exchange":
         return []
     # Worker observations are independent of the primary HTTP/Chromium verdict.

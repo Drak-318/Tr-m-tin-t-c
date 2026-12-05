@@ -92,6 +92,12 @@ def main():
             "[RETRY-BACKOFF] Không có nguồn đến hạn trong lượt này. "
             "Không ghi nhận lượt quét rỗng là thành công; giữ nguyên danh sách và bộ nhớ."
         )
+    worker_deferred=[]
+    if WEB_APP_URL and profile != "priority":
+        from scanner.worker_routing import get_worker_coverage, defer_covered_sources
+        sources,worker_deferred=defer_covered_sources(sources,priority_urls,get_worker_coverage())
+        deferred_sources.extend(worker_deferred)
+        print(f"[WORKER-COVERAGE] Hoãn {len(worker_deferred)} nguồn đã có bộ phụ trách quét gần đây; không hoãn nguồn ưu tiên.")
     sources=list(assign_sources(sources))
     from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget
     previous_profile=next((row for row in reversed(recent_scan_history(100)) if row.get("scan_profile")==profile),{})
@@ -116,6 +122,11 @@ def main():
             save_pdf_queue(pdf_queue)
         except Exception as exc:
             print(f"[WORKER-A] Trao đổi chưa thành công ({type(exc).__name__}); giữ dữ liệu tại kho bổ sung.")
+    from scanner.early_alerts import publish_early_reviews
+    early_review_saved=0
+    early_urls=set()
+    if WEB_APP_URL and worker_leads:
+        early_review_saved+=publish_early_reviews(worker_leads,state,early_urls)
     # GitHub persistent memory is the sole source of truth for deduplication.
     from scanner.persistent_memory import acknowledge_sheets_exports
     seen_index=RunSeenIndex(state)
@@ -186,6 +197,11 @@ def main():
                                  "sources_with_fallback":sum(1 for _s,r in results_by_index.values() if r.get("fallback_used")),
                                  "source_outcome_audit":source_audit["counts"]})
 
+    # Deliver bounded discovery notices before slower lookup/verification work.
+    if WEB_APP_URL:
+        from scanner.pdf_completion import pending_original_reviews
+        early=pending_original_reviews(pdf_queue,load_review_queue(),worker_leads,limit=20)
+        early_review_saved+=publish_early_reviews(early,state,early_urls)
     # Reserve time after collection for classification, Sheets delivery and memory.
     # Never mark a deferred lookup as a failed or completed lookup.
     supplement_deadline=started+(420 if profile=="priority" else 1500)
@@ -327,6 +343,9 @@ def main():
                     item["date_source"]="session_watch_needs_verification"
                 print(f"[SESSION-LAW] {lookup['name']}: {len(matched)} ứng viên có số hiệu; cần xác minh ngày và bản gốc.")
                 if matched:
+                    if WEB_APP_URL:
+                        from scanner.early_alerts import law_review_leads
+                        early_review_saved+=publish_early_reviews(law_review_leads(matched),state,early_urls)
                     result["items"]=matched
                     results_by_index[max(results_by_index.keys(),default=-1)+1]=(lookup,result)
                     sources.append(lookup)
@@ -1065,7 +1084,7 @@ def main():
     if new_docs or source_status or review_docs or review_updates:
         enqueue_sheets_export(export_payload)
     saved=0
-    review_saved=0
+    review_saved=early_review_saved
     review_updated=0
     pending_exports=load_sheets_export_queue()
     if WEB_APP_URL and pending_exports:
@@ -1200,7 +1219,8 @@ def main():
              "subject_deduplication":subject_stats,"pdf_completion":pdf_stats,
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
-             "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls),
+             "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls)-len(worker_deferred),
+             "worker_coverage_deferred":len(worker_deferred),"early_review_to_sheets":early_review_saved,
              "budget_deferred_urls":budget_deferred_urls,"budget_deferred_count":len(budget_deferred_urls),
              "supplemental_deferred":sorted(supplemental_deferred),
              "failed_sources":source_audit["counts"]["failed"],
@@ -1224,7 +1244,9 @@ def main():
              f"- Bắt đầu: **{started_at}**",f"- Hoàn tất: **{utc_now()}**",
               f"- Nguồn trong danh mục: **{source_counts['registered_sources']}**",
               f"- Nguồn danh mục được quét lượt này: **{source_counts['scanned_registry_sources']}**",
-              f"- Nguồn hoãn theo lịch thử lại: **{len(deferred_sources)-len(budget_deferred_urls)}**",
+              f"- Nguồn hoãn theo lịch thử lại: **{len(deferred_sources)-len(budget_deferred_urls)-len(worker_deferred)}**",
+              f"- Nguồn đã được bộ phụ trách quét gần đây: **{len(worker_deferred)}**",
+              f"- Hồ sơ thông báo sớm đã được Sheets xác nhận: **{early_review_saved}**",
               f"- Nguồn hoãn do ngân sách thời gian: **{len(budget_deferred_urls)}**",
               f"- Lượt tra cứu bổ sung theo số hiệu/dẫn chiếu: **{source_counts['supplemental_lookup_sources']}**",
             f"- Tổng mục thu thập: **{totals['items']}**",f"- Nhận diện văn bản: **{totals['recognized']}**",

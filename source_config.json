@@ -1335,6 +1335,9 @@
       "detail_metadata_enrichment": false,
       "allowed_final_domains": [
         "vbpl.vn"
+      ],
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Avbpl.vn%20(%22Lu%E1%BA%ADt%22%20OR%20%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22)%20when%3A7d&hl=vi&gl=VN&ceid=VN%3Avi"
       ]
     },
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=4": {
@@ -1408,7 +1411,10 @@
       "browser_timeout_ms": 20000,
       "allow_document_page_without_attachment": true,
       "public_document_catalog": "tvpl",
-      "priority_deep_scan": true
+      "priority_deep_scan": true,
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%2Fvan-ban%2F%20(%22Lu%E1%BA%ADt%20s%E1%BB%91%22%20OR%20%22QH16%22)%20when%3A14d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ]
     }
   }
 }

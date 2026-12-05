@@ -1,6 +1,6 @@
 /** Trạm Tin Tức - worker A. No official results are written here. */
 const CFG = {
-  "version": 2,
+  "version": 3,
   "timezone": "Asia/Ho_Chi_Minh",
   "hours": [
     6,
@@ -97,7 +97,7 @@ const CFG = {
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=3",
     "https://thuvienphapluat.vn/van-ban-moi/Thong-tu"
   ],
-  "routing_note": "2026-12-05: evidence-based supplemental ownership. Hold means no automatic A/B assignment; primary registry retained. Public catalog experiments remain subject to access restrictions."
+  "routing_note": "2026-12-05: evidence-based supplemental ownership. Hold means no automatic A/B assignment; primary registry retained. Public catalog experiments remain subject to access restrictions.; v3: fresh per-source coverage, fallback when unavailable, no automatic access-denial escalation."
 };
 const SHEET_ID = "1hP8ODp5Y3QbRvN8Gt5M4OuvbWH7nkP3pOPk8TdJtfMI";
 const INBOX = "Kho quét bổ sung", JOBS = "Điều phối nguồn lỗi", LOGS = "Nhật ký quét bổ sung";
@@ -192,7 +192,7 @@ function run_(manual){
           }
         }
       }catch(e){note=String(e.message||e).slice(0,200);}
-      finally{const elapsed=Date.now()-t;networkMs+=elapsed;reserve(kind,elapsed-360000);log.appendRow([new Date(),url,status,http,count,elapsed,safe_(note)]);}
+      finally{const elapsed=Date.now()-t;networkMs+=elapsed;reserve(kind,elapsed-360000);log.appendRow([new Date(),url,status,http,count,elapsed,safe_("routing=v"+CFG.version+"; "+note)]);}
       return {status,count};
     }
     // Fixed rotation always executes first; assigned jobs never replace it.
@@ -208,7 +208,7 @@ function run_(manual){
       const rows=jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues();
       for(let i=0;i<rows.length;i++){
         if(rows[i][4]!=="Chờ xử lý")continue;
-        const url=rows[i][1];if(CFG.browser_fixed_sources.includes(url)||CFG.hold_sources.includes(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","Chuyển bộ phụ trách hoặc chờ kiểm tra nguồn",0,new Date()]]);continue;}if(!public_(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","URL ngoài phạm vi",0,new Date()]]);continue;}
+        const url=rows[i][1];if(CFG.fixed_sources.includes(url)||CFG.browser_fixed_sources.includes(url)||CFG.hold_sources.includes(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","Chuyển bộ phụ trách hoặc chờ kiểm tra nguồn",0,new Date()]]);continue;}if(!public_(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","URL ngoài phạm vi",0,new Date()]]);continue;}
         const result=scan(url,"assigned");if(result)jobs.getRange(i+2,5,1,4).setValues([["Đã thử",result.status,result.count,new Date()]]);
         break;
       }

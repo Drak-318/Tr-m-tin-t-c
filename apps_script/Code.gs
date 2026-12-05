@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.10
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.11
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.10"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.11"});
 }
 
 function doPost(e) {
@@ -64,6 +64,7 @@ function doPost(e) {
 
     const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
     if (!ss) throw new Error("Không mở được Google Sheets đích đã cấu hình.");
+    if (data.action === "worker_coverage") return jsonOutput_(workerCoverage_(ss));
     if (data.action === "worker_exchange") return jsonOutput_(workerExchange_(ss,data));
     if (data.action === "save_results") {
       return jsonOutput_(saveResults_(ss, data));
@@ -939,15 +940,17 @@ function workerExchange_(ss,data) {
     const snapshot=JSON.stringify([...new Set(data.browser_sources.filter(browserBUrl_))].slice(0,100));
     if(snapshot.length<=7000)PropertiesService.getScriptProperties().setProperty("BROWSER_B_ASSIGNMENTS",snapshot);
   }
+  const excludeA=new Set((Array.isArray(data.a_excluded)?data.a_excluded:[]).concat(browserBSources_(ss)).filter(browserBUrl_));
   let added=0,acked=0,manual=[],jobResults=[];
   if(jobs){
     const rows=jobs.getLastRow()>1?jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues():[];
+    if(Array.isArray(data.browser_sources)||Array.isArray(data.a_excluded)) rows.forEach((r,i)=>{if(r[4]==="Chờ xử lý"&&excludeA.has(r[1])){jobs.getRange(i+2,5,1,4).setValues([["Đã chuyển bộ quét","Không giao trùng",0,new Date()]]);r[4]="Đã chuyển bộ quét";}});
     const known=new Set(rows.map(r=>r[0])),pending=new Set(rows.filter(r=>r[4]==="Chờ xử lý").map(r=>r[1]));
     jobResults=rows.filter(r=>r[4]==="Đã thử"||r[4]==="Từ chối").slice(-100).map(r=>({id:r[0],url:r[1],status:r[5],count:Number(r[6])||0,updated:r[7]}));
     const newRows=[];
     for(const job of (Array.isArray(data.jobs)?data.jobs:[]).slice(0,15)){
       const id=String(job.id||""),url=String(job.url||"");
-      if(!/^[a-f0-9]{64}$/.test(id)||!validUrl(url)||known.has(id)||pending.has(url))continue;
+      if(!/^[a-f0-9]{64}$/.test(id)||!validUrl(url)||excludeA.has(url)||known.has(id)||pending.has(url))continue;
       known.add(id);pending.add(url);
       newRows.push([id,url,safeText(job.error),new Date(),"Chờ xử lý","","",""]);
     }
@@ -1050,4 +1053,27 @@ function browserBExchange_(ss,data){
   log.appendRow([new Date(),data.source,status,Array.isArray(data.items)?Math.min(60,data.items.length):0,rows.length,data.batch]);
   SpreadsheetApp.flush();
   return {status:"browser_b",batch:data.batch,accepted:rows.length};
+}
+
+
+/** Read-only source observations. No credentials or document content are returned. */
+function workerCoverage_(ss){
+  const now=Date.now(), assigned=new Set(browserBSources_(ss));
+  function latest(name,worker){
+    const sh=ss.getSheetByName(name);
+    if(!sh||sh.getLastRow()<2)return [];
+    const n=Math.min(600,sh.getLastRow()-1), width=worker==="A"?7:6;
+    const rows=sh.getRange(sh.getLastRow()-n+1,1,n,width).getValues(),seen=new Set(),out=[];
+    for(let i=rows.length-1;i>=0;i--){
+      const r=rows[i],url=String(r[1]||"");
+      if(!browserBUrl_(url)||seen.has(url))continue;
+      seen.add(url);
+      const stamp=r[0] instanceof Date?r[0].getTime():NaN;
+      if(!Number.isFinite(stamp)||stamp>now||now-stamp>120*60000)continue;
+      const ok=worker==="A"?r[2]==="Có mục nhận diện"&&Number(r[3])===200&&Number(r[4])>0&&/^routing=v3;/.test(String(r[6]||"")):r[2]==="detected"&&Number(r[3])>0&&assigned.has(url);
+      out.push({url,worker,ok,observed_at:new Date(stamp).toISOString()});
+    }
+    return out;
+  }
+  return {status:"worker_coverage",version:1,observations:latest("Nhật ký quét bổ sung","A").concat(latest("Nhật ký Chrome B","B"))};
 }

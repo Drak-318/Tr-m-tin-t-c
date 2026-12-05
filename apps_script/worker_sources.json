@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "timezone": "Asia/Ho_Chi_Minh",
   "hours": [
     6,
@@ -96,5 +96,5 @@
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=3",
     "https://thuvienphapluat.vn/van-ban-moi/Thong-tu"
   ],
-  "routing_note": "2026-12-05: evidence-based supplemental ownership. Hold means no automatic A/B assignment; primary registry retained. Public catalog experiments remain subject to access restrictions."
+  "routing_note": "2026-12-05: evidence-based supplemental ownership. Hold means no automatic A/B assignment; primary registry retained. Public catalog experiments remain subject to access restrictions.; v3: fresh per-source coverage, fallback when unavailable, no automatic access-denial escalation."
 }
