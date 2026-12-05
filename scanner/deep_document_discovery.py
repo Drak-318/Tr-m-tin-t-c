@@ -1,0 +1,118 @@
+"""Bounded discovery of independent public documents embedded in local articles."""
+import re
+from urllib.parse import urljoin, urlsplit, unquote, parse_qsl
+
+from .attachments import allowed_host, verify_document_attachment
+from .document_header import canonical_number, fetch_document_header
+from .normalizer import clean_title, canonicalize_url, extract_doc_info, document_type_from_number
+
+# Explicit public storage provider observed in official provincial portals.
+PUBLIC_STORAGE = ("storage-vnportal.vnpt.vn",)
+ARTICLE_ROUTE = re.compile(r"(?:thong-tin-chi-dao-dieu-hanh|tin-tuc|tin-hoat-dong|chi-dao-dieu-hanh|tin-chi-tiet|news|article|detail)(?:/|[.?]|$)", re.I)
+ATTRS = ("href", "src", "data", "data-download-url", "data-file-url", "data-href", "data-url", "data-src")
+FILE = re.compile(r"\.(?:pdf|docx?)(?:$|[?&#;])", re.I)
+LABEL = re.compile(r"(?:văn bản|tài liệu|tệp|file)\s*(?:đính kèm|số)|tải\s*(?:về|file|văn bản)|download|toàn văn", re.I)
+
+def is_article(url):
+    p = urlsplit(url)
+    # A listing path alone is not an article.
+    return bool(ARTICLE_ROUTE.search(p.path + "?") and (re.search(r"/[^/]+-\d+(?:\.html?)?/?$", p.path, re.I) or re.search(r"/[^/]+/[^/]+", p.path) or p.query))
+
+def safe_public_url(raw, page, domains):
+    try:
+        url = urljoin(page, raw.strip())
+        p = urlsplit(url)
+        if p.username or p.password or p.port not in (None, 80, 443):
+            return ""
+        if any(re.search(r"token|signature|credential|authorization|session|password|^key$|^auth$|^sig$", k, re.I) for k, _ in parse_qsl(p.query)):
+            return ""
+        return canonicalize_url(url) if allowed_host(url, domains) else ""
+    except (ValueError, TypeError):
+        return ""
+
+def label_number(label):
+    _, number = extract_doc_info(label)
+    if number:
+        return canonical_number(number)
+    m = re.search(r"(?:văn bản\s+)?số\s*[:：]?\s*(\d[\w/Đ-]+)", label, re.I)
+    return canonical_number(m.group(1)) if m else ""
+
+def discover_candidates(soup, page, domains, limit=12):
+    """Collect each distinct file URL, including multiple attributes on one node."""
+    root = soup.select_one("article, .article-content, .article__body, .content-detail, .news-content") or soup
+    found = {}
+    for node in root.find_all(["a", "iframe", "embed", "object", "button"]):
+        if node.find_parent(["nav", "footer", "header", "aside"]):
+            continue
+        label = clean_title(node.get_text(" ", strip=True) or node.get("title") or node.get("aria-label") or "")
+        number = label_number(label)
+        mime = str(node.get("type") or "").lower()
+        for attr in ATTRS:
+            raw = node.get(attr)
+            if not isinstance(raw, str) or not raw.strip() or raw.strip().startswith("#"):
+                continue
+            url = safe_public_url(raw, page, domains)
+            if not url:
+                continue
+            p = urlsplit(url)
+            has_file = bool(FILE.search(unquote(p.path + "?" + p.query)) or FILE.search(str(node.get("download") or "")))
+            hinted = bool("application/pdf" in mime or "msword" in mime or "wordprocessingml" in mime or LABEL.search(label))
+            # A generic viewer link is not automatically an attachment.
+            if not has_file and not (hinted and (node.has_attr("download") or re.search(r"download|attachment|file", p.path, re.I) or "application/pdf" in mime)):
+                continue
+            candidate = {"url": url, "label": label, "number": number}
+            old = found.get(url)
+            if old and old["number"] and number and old["number"] != number:
+                old["conflict"] = True
+            elif not old or (not old["number"] and number):
+                found[url] = candidate
+    return sorted(found.values(), key=lambda x: not bool(x["number"]))[:limit]
+
+def inspect_article(session, soup, page, config, budget_check):
+    host = (urlsplit(page).hostname or "").lower().removeprefix("www.")
+    domains = list(dict.fromkeys([host, *PUBLIC_STORAGE, *(config.get("deep_attachment_domains") or []), *(config.get("attachment_allowed_domains") or [])]))
+    candidates = discover_candidates(soup, page, domains, max(1, min(20, int(config.get("deep_max_files_per_article", 6)))))
+    rows, review = [], []
+    for candidate in candidates:
+        url, number = candidate["url"], candidate["number"]
+        def pending(reason):
+            review.append({"title": candidate["label"][:180], "url": url, "article_url": page, "doc_number": number, "status": "attachment_unverified", "error": reason})
+        if candidate.get("conflict"):
+            pending("DEEP_CONFLICTING_LABELS")
+            continue
+        if budget_check():
+            pending("DEEP_BUDGET_DEFERRED")
+            continue
+        verified, kind, error = verify_document_attachment(session, url, domains, config)
+        if not verified:
+            pending(error)
+            continue
+        if budget_check():
+            pending("DEEP_HEADER_DEFERRED")
+            continue
+        header = fetch_document_header(session, verified, kind, domains, config)
+        actual = canonical_number(header.get("doc_number", ""))
+        if not actual or not header.get("issue_date"):
+            pending("DEEP_HEADER_UNVERIFIED")
+            continue
+        if number and actual != number:
+            pending("DEEP_NUMBER_MISMATCH")
+            continue
+        doc_type = header.get("doc_type") or document_type_from_number(actual)
+        if not doc_type:
+            pending("DEEP_TYPE_UNVERIFIED")
+            continue
+        title = clean_title(header.get("title") or candidate["label"])
+        if not title or len(title) < 18:
+            title = doc_type + " số " + actual
+        # Never use the article publication date or shared article URL as the
+        # document identity. Two siblings have independent file URLs.
+        row = {**header, "title": title, "doc_number": actual, "doc_type": doc_type,
+               "link": verified, "source_url": verified, "discovery_article_url": page,
+               "attachment_url": verified, "attachment_kind": kind,
+               "date_source": "document_first_page", "published_date": None,
+               "metadata_extracted_from": "deep_document_discovery"}
+        if kind == "pdf":
+            row["pdf_url"] = verified
+        rows.append(row)
+    return rows, review, len(candidates)
