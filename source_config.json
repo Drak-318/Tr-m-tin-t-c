@@ -442,7 +442,20 @@
     "https://nhandan.vn": {
       "max_pages": 2,
       "max_items": 120,
-      "follow_pagination": false
+      "follow_pagination": false,
+      "deep_document_discovery": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "deep_max_articles": 10,
+      "max_detail_enrichment": 15,
+      "deep_budget_seconds": 40,
+      "deep_attachment_domains": [
+        "cdn.nhandan.vn"
+      ],
+      "allowed_final_domains": [
+        "nhandan.vn"
+      ]
     },
     "https://news.google.com/rss/search?q=(%22Lu%E1%BA%ADt%22%20OR%20%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22Ch%E1%BB%89%20th%E1%BB%8B%22%20OR%20%22K%E1%BA%BFt%20lu%E1%BA%ADn%22%20OR%20%22C%C3%B4ng%20%C4%91i%E1%BB%87n%22%20OR%20%22D%E1%BB%B1%20th%E1%BA%A3o%22)%20(site%3Aquochoi.vn%20OR%20site%3Avanban.chinhphu.vn%20OR%20site%3Achinhphu.vn%20OR%20site%3Avbpl.vn%20OR%20site%3Aphapluat.gov.vn%20OR%20site%3Amoj.gov.vn%20OR%20site%3Amof.gov.vn%20OR%20site%3Amoet.gov.vn%20OR%20site%3Amoh.gov.vn%20OR%20site%3Amae.gov.vn%20OR%20site%3Amoit.gov.vn%20OR%20site%3Asbv.gov.vn%20OR%20site%3Amoha.gov.vn%20OR%20site%3Amoc.gov.vn%20OR%20site%3Amps.gov.vn%20OR%20site%3Abaochinhphu.vn)%20when%3A60d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
@@ -1482,6 +1495,63 @@
       "allowed_final_domains": [
         "vbpl.moj.gov.vn"
       ]
+    },
+    "https://nhandan.vn/van-ban-tu-lieu/": {
+      "deep_document_discovery": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "deep_max_articles": 10,
+      "max_detail_enrichment": 15,
+      "deep_budget_seconds": 40,
+      "deep_attachment_domains": [
+        "cdn.nhandan.vn"
+      ],
+      "allowed_final_domains": [
+        "nhandan.vn"
+      ],
+      "mode": "html",
+      "max_items": 80,
+      "max_pages": 1,
+      "follow_pagination": false
+    },
+    "https://nhandan.vn/nghi-quyet-tag817.html": {
+      "deep_document_discovery": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "deep_max_articles": 10,
+      "max_detail_enrichment": 15,
+      "deep_budget_seconds": 40,
+      "deep_attachment_domains": [
+        "cdn.nhandan.vn"
+      ],
+      "allowed_final_domains": [
+        "nhandan.vn"
+      ],
+      "mode": "html",
+      "max_items": 80,
+      "max_pages": 1,
+      "follow_pagination": false
+    },
+    "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html": {
+      "deep_document_discovery": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "deep_max_articles": 10,
+      "max_detail_enrichment": 15,
+      "deep_budget_seconds": 40,
+      "deep_attachment_domains": [
+        "cdn.nhandan.vn"
+      ],
+      "allowed_final_domains": [
+        "nhandan.vn"
+      ],
+      "mode": "html",
+      "max_items": 80,
+      "max_pages": 1,
+      "follow_pagination": false
     }
   }
 }
