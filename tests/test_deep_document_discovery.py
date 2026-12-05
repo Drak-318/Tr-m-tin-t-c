@@ -81,3 +81,37 @@ class DeepMemoryTest(unittest.TestCase):
             memory.record(source,PAGE,"Công bố văn bản",[{"link":A}],[],1)
             self.assertEqual(memory.cached(source,PAGE)["rows"],[{"link":A}])
             self.assertEqual(memory.stats(source)["checked"],1)
+
+
+class EducationDeepDiscoveryTest(unittest.TestCase):
+    page="https://giaoducthoidai.vn/quy-dinh-post768950.html"
+    def test_generic_link_number_from_context(self):
+        html='<article><p>Xem toàn văn Thông tư 08/2026/TT-BGDĐT <a href="https://cdn.giaoducthoidai.vn/files/08-2026-tt-bgddt-signed.pdf">TẠI ĐÂY.</a></p></article>'
+        candidates=discover_candidates(BeautifulSoup(html,"html.parser"),self.page,["giaoducthoidai.vn"])
+        self.assertTrue(is_article(self.page))
+        self.assertFalse(is_article("https://giaoducthoidai.vn/chinh-sach/"))
+        self.assertEqual(candidates[0]["number"],"08/2026/TT-BGDĐT")
+        self.assertEqual(candidates[0]["number_basis"],"nearby_text")
+    def test_filename_hint_not_verified(self):
+        html='<article><a href="https://cdn.giaoducthoidai.vn/files/22-2026-tt-bgddt-signed.pdf">TẠI ĐÂY.</a></article>'
+        c=discover_candidates(BeautifulSoup(html,"html.parser"),self.page,["giaoducthoidai.vn"])[0]
+        self.assertEqual(c["number"],"22/2026/TT-BGDĐT")
+        self.assertEqual(c["number_basis"],"filename_hint")
+    @patch("scanner.deep_document_discovery.verify_document_attachment")
+    def test_conflicting_number_not_exported(self,verify):
+        html='<article><p>Xem toàn văn Thông tư 08/2026/TT-BGDĐT <a href="/22-2026-tt-bgddt-signed.pdf">TẠI ĐÂY.</a></p></article>'
+        rows,review,count=inspect_article(None,BeautifulSoup(html,"html.parser"),self.page,{},lambda:False)
+        self.assertFalse(rows)
+        self.assertEqual(review[0]["error"],"DEEP_CONFLICTING_LABELS")
+        verify.assert_not_called()
+    @patch("scanner.deep_document_discovery.fetch_document_header")
+    @patch("scanner.deep_document_discovery.verify_document_attachment")
+    def test_draft_kept_separately_without_fake_number(self,verify,header):
+        html='<article><p>Xem toàn văn dự thảo Thông tư về bữa ăn học đường <a href="/28102026-dt-thong-tu-du-thao.docx">TẠI ĐÂY.</a></p></article>'
+        verify.side_effect=lambda session,url,*args:(url,"docx","")
+        rows,review,count=inspect_article(None,BeautifulSoup(html,"html.parser"),self.page,{},lambda:False)
+        self.assertFalse(rows)
+        self.assertEqual(review[0]["error"],"DEEP_DRAFT_REVIEW_REQUIRED")
+        self.assertEqual(review[0]["doc_number"],"")
+        self.assertEqual(review[0]["doc_type"],"Dự thảo")
+        header.assert_not_called()
