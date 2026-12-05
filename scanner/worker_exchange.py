@@ -61,6 +61,9 @@ def browser_retry_sources(registry,fixed=(),limit=15,require_observation=False):
 def lead_from_row(row,registry):
     source=canonicalize_url(row.get("source",""))
     link=canonicalize_url(row.get("link",""))
+    if row.get("worker")=="Manual" and safe_url(link) and worker_host(link):
+        # Match the exact registered host, not a similar name or another locality.
+        source=next((u for u in registry if urlsplit(u).hostname==urlsplit(link).hostname and safe_url(u)),"")
     if source not in registry or not safe_url(source) or not safe_url(link) or not worker_host(link):
         return None
     # A worker may report only links from the same host or registered host family.
@@ -84,11 +87,12 @@ def lead_from_row(row,registry):
         return None
     src=registry[source]
     agency=src.get("name","") if is_local_scope(src.get("group",""),src.get("name",""),source) else issuer_from_document_number(number) or src.get("name","")
+    origin="Browser B" if row.get("worker")=="Browser B" else "Manual" if row.get("worker")=="Manual" else "Apps Script A"
     return {"title":title,"doc_number":number,"doc_type":kind,"agency":agency,"link":link,
-            "worker_origin":"Browser B" if row.get("worker")=="Browser B" else "Apps Script A",
+            "worker_origin":origin,
             "worker_inbox_id":str(row.get("id") or ""),"verification_priority":45,
             "source_url":link,"source_group":src.get("group",""),"date_basis":"unknown",
-            "published_date":"","reason":("Browser B" if row.get("worker")=="Browser B" else "Apps Script A")+" phát hiện; chưa xác minh ngày hoặc tệp.",
+            "published_date":"","reason":origin+" phát hiện; chưa xác minh ngày hoặc tệp.",
             "identity":document_identity(number,title,agency,link)}
 
 def manual_feedback(row,state,reviews):
@@ -163,7 +167,7 @@ def exchange(registry_rows,state,pdf_queue):
     for u,identity in state.get("urls",{}).items():
         delivered_urls.setdefault(document_url_key(u),set()).add(identity)
     browser_imported=browser_acked=0
-    for row in data.get("items",[])[:100]:
+    for row in data.get("items",[])[:110]:
         lead=lead_from_row(row,registry)
         if not lead:
             # Preserve rejected inputs visibly; never label as accepted.

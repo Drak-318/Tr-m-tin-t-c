@@ -58,6 +58,14 @@ class WorkerExchangeTests(unittest.TestCase):
         self.assertFalse(result["doc_number"])
         self.assertEqual(result["date_basis"],"unknown")
 
+    def test_manual_public_link_is_unverified_and_requires_registered_host(self):
+        row={"worker":"Manual","id":"M-test","title":"Thông tư 101/2026/TT-BGDĐT","link":"https://moet.gov.vn/van-ban/101"}
+        lead=lead_from_row(row,self.registry)
+        self.assertIsNotNone(lead)
+        self.assertEqual(lead["worker_origin"],"Manual")
+        self.assertEqual(lead["date_basis"],"unknown")
+        self.assertIsNone(lead_from_row({**row,"link":"https://other.gov.vn/van-ban/101"},self.registry))
+
     def test_worker_does_not_trust_dates_or_cross_host(self):
         year=datetime.now().year
         row={"source":self.url,"title":f"Thông tư 101/{year}/TT-BGDĐT sửa đổi chương trình giáo dục phổ thông","doc_number":f"101/{year}/TT-BGDĐT","link":"https://moet.gov.vn/van-ban/101","issue_date":"2026-12-03"}

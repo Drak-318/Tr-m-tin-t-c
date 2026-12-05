@@ -64,6 +64,7 @@ function doPost(e) {
 
     const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
     if (!ss) throw new Error("Không mở được Google Sheets đích đã cấu hình.");
+    if (data.action === "operations_summary") return jsonOutput_(operationsSummary_(ss,data));
     if (data.action === "early_review") return jsonOutput_(earlyReview_(ss,data));
     if (data.action === "worker_coverage") return jsonOutput_(workerCoverage_(ss));
     if (data.action === "worker_exchange") return jsonOutput_(workerExchange_(ss,data));
@@ -975,6 +976,8 @@ function workerExchange_(ss,data) {
     });
   }
   }
+  const submitted=manualSubmissionExchange_(ss,data);
+  items.push(...submitted);
   if(review&&review.getLastRow()>1){
     const responses=new Map((Array.isArray(data.manual_responses)?data.manual_responses:[]).slice(0,100).map(r=>[normalizeUrl_(r.link),r]));
     const rows=review.getRange(2,1,review.getLastRow()-1,11).getDisplayValues();
@@ -1129,4 +1132,43 @@ function saveRoutingSnapshot_(ss,data,browser){
   sh.getRange(2,1,rows.length,3).setValues(rows);
   if(sh.getLastRow()>rows.length+1)sh.getRange(rows.length+2,1,sh.getLastRow()-rows.length-1,3).clearContent();
   sh.setFrozenRows(1);
+}
+
+
+// Operator-supplied public links are leads only. Never fetch from Apps Script.
+function manualSubmissionExchange_(ss,data){
+  const name="Hồ sơ gửi kiểm tra";
+  const head=["Liên kết công khai","Tên văn bản","Số hiệu (nếu có)","Trạng thái","Mã hồ sơ"];
+  let sh=ss.getSheetByName(name);
+  if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,head.length).setValues([head]).setFontWeight("bold");sh.setFrozenRows(1);return [];}
+  if(JSON.stringify(sh.getRange(1,1,1,5).getDisplayValues()[0])!==JSON.stringify(head))return [];
+  if(sh.getLastRow()<2)return [];
+  const ack=new Set(Array.isArray(data.acks)?data.acks:[]),reject=new Set(Array.isArray(data.rejected)?data.rejected:[]);
+  const rows=sh.getRange(2,1,sh.getLastRow()-1,5).getDisplayValues(),out=[];
+  for(let i=0;i<rows.length;i++){
+    const [url,title,number,status,oldId]=rows[i];
+    if(!url||!title||!browserBUrl_(url))continue;
+    const id="M-"+Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,url+"|"+title+"|"+number,Utilities.Charset.UTF_8).map(b=>("0"+((b+256)%256).toString(16)).slice(-2)).join("");
+    if(ack.has(id)){sh.getRange(i+2,4,1,2).setValues([["GitHub đã tiếp nhận",id]]);continue;}
+    if(reject.has(id)){sh.getRange(i+2,4,1,2).setValues([["Cần kiểm tra lại liên kết hoặc tiêu đề",id]]);continue;}
+    if(oldId===id&&["GitHub đã tiếp nhận","Cần kiểm tra lại liên kết hoặc tiêu đề"].includes(status))continue;
+    if(out.length<10)out.push({id,link:url,title:String(title).slice(0,500),doc_number:String(number).slice(0,80),worker:"Manual"});
+  }
+  return out;
+}
+function operationsSummary_(ss,data){
+  const values=data.metrics||{};
+  const rows=[["Chỉ số","Giá trị"],["Lần báo cáo",Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss")]];
+  const labels={scanned:"Nguồn GitHub đã quét",failed:"Nguồn lỗi",deferred:"Nguồn nhường lượt cho A/B",early:"Hồ sơ cảnh báo sớm",saved:"Văn bản mới đã ghi",review:"Hồ sơ xác minh mới",pdf_pending:"PDF còn xử lý",pdf_ready:"PDF sẵn sàng ghi",pdf_conflicts:"PDF xung đột",pdf_delivered:"PDF ghi thành công",export_pending:"Gói dữ liệu chưa xác nhận"};
+  for(const k of Object.keys(labels)){
+    const v=values[k];if(typeof v==="number"&&Number.isFinite(v)&&v>=0)rows.push([labels[k],v]);
+  }
+  const name="Tổng quan điều hành";
+  const sh=ss.getSheetByName(name)||ss.insertSheet(name);
+  if(sh.getLastRow()&&JSON.stringify(sh.getRange(1,1,1,2).getDisplayValues()[0])!==JSON.stringify(rows[0]))throw Error("Sai cấu trúc tổng quan");
+  sh.getRange(1,1,rows.length,2).setValues(rows);
+  sh.getRange(1,1,1,2).setFontWeight("bold").setBackground("#d9ead3");
+  sh.setFrozenRows(1);
+  SpreadsheetApp.flush();
+  return {status:"operations_summary_saved",rows:rows.length-1};
 }

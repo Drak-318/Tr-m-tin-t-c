@@ -1131,6 +1131,13 @@ def main():
     flush_document_trace()
     pdf_stats=process_pdf_queue(pdf_queue,state,limit=6 if profile=="priority" else 12,delivery_limit=6 if profile=="priority" else 12,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
+    if WEB_APP_URL:
+        try:
+            from scanner.sheets import _post
+            report=_post({"action":"operations_summary","metrics":{"scanned":registry_scanned_count,"failed":source_audit["counts"]["failed"],"deferred":len(worker_deferred),"early":early_review_saved,"saved":saved,"review":review_saved,"pdf_pending":pdf_stats.get("pending",0),"pdf_ready":pdf_stats.get("ready",0),"pdf_conflicts":pdf_stats.get("delivery_conflicts",0),"pdf_delivered":pdf_stats.get("delivered",0),"export_pending":len(load_sheets_export_queue())}},timeout=12,attempts=1)
+            print("[OPERATIONS-SUMMARY] "+str(report.get("status","unknown")))
+        except Exception as exc:
+            print(f"[OPERATIONS-SUMMARY] Chưa xác nhận bảng tổng quan ({type(exc).__name__}); không ảnh hưởng đồng bộ chính.")
     delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
     review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in pending_exports)
     stage_ledger.record("delivery", input_count=delivery_inputs+review_update_inputs,
