@@ -1,6 +1,6 @@
 const fs=require("fs"),vm=require("vm"),assert=require("assert");
 const event={addListener(){}};
-const ctx={URL,chrome:{storage:{local:{setAccessLevel(){}}},runtime:{onInstalled:event,onStartup:event},alarms:{onAlarm:event},action:{onClicked:event}}};
+const ctx={URL,chrome:{storage:{local:{setAccessLevel(){}}},runtime:{onInstalled:event,onStartup:event,onMessage:event},alarms:{onAlarm:event},action:{onClicked:event}}};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync("browser_worker/service.js","utf8"),ctx);
 for(const u of ["https://moet.gov.vn/van-ban","https://vanban.chinhphu.vn/?mode=1"])assert(ctx.allowed(u));
 for(const u of ["http://moet.gov.vn","https://gov.vn.evil.test","https://user@moet.gov.vn","https://moet.gov.vn/?access_token=abc","https://moet.gov.vn/?%74oken=abc","https://moet.gov.vn/#x"])assert(!ctx.allowed(u));
