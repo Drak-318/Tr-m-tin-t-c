@@ -142,6 +142,7 @@ def main():
 
     def scan_one(source):
         source_config=config_for_source(source,config_data)
+        source_config["_deep_memory_source"]=source["url"]
         if source.get("owner_group","").startswith("Địa phương/"):
             source_config.setdefault("collect_linked_references",True)
             source_config.setdefault("detail_metadata_enrichment",True)
