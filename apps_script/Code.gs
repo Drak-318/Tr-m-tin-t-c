@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.12
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.13
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.12"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.13"});
 }
 
 function doPost(e) {
@@ -967,7 +967,16 @@ function workerExchange_(ss,data) {
     const acks=new Set((Array.isArray(data.acks)?data.acks:[]).slice(0,200));
     const rejected=new Set((Array.isArray(data.rejected)?data.rejected:[]).slice(0,100));
     const rows=activeInbox.getRange(2,1,activeInbox.getLastRow()-1,8).getDisplayValues();
-    rows.forEach((r,i)=>{
+    const ordered=rows.map((r,i)=>({r,i}));
+    if(activeInbox===browserInbox){
+      // Display newest first, but process oldest pending records first.
+      const times=activeInbox.getRange(2,1,rows.length,1).getValues();
+      ordered.sort((a,b)=>{
+        const stamp=i=>times[i][0] instanceof Date?times[i][0].getTime():0;
+        return stamp(a.i)-stamp(b.i)||a.i-b.i;
+      });
+    }
+    ordered.forEach(({r,i})=>{
       if(r[6]!=="Chờ GitHub xác minh")return;
       if(acks.has(r[7])){activeInbox.getRange(i+2,7).setValue("GitHub đã tiếp nhận");acked++;return;}
       if(rejected.has(r[7])){activeInbox.getRange(i+2,7).setValue("Cần kiểm tra: đầu vào chưa đạt điều kiện");return;}
@@ -1003,10 +1012,20 @@ function workerExchange_(ss,data) {
       }else workerState="invalid_timestamp";
     }
   }
-  return {status:"worker_exchange",items,manual,added,acked,job_results:jobResults,available:Boolean(jobs&&inbox&&workerLog),worker_state:workerState,worker_last_run:lastRun};
+  const browserLog=ss.getSheetByName("Nhật ký Chrome B");
+  let browserState=browserLog?"not_started":"missing_tables",browserLastRun="";
+  if(browserLog&&browserLog.getLastRow()>1){
+    const value=browserLog.getRange(browserLog.getLastRow(),1).getValue();
+    const stamp=value instanceof Date?value.getTime():NaN;
+    if(Number.isFinite(stamp)){
+      browserLastRun=new Date(stamp).toISOString();
+      browserState=Date.now()-stamp<=30*60000?"recent":"stale";
+    }else browserState="invalid_timestamp";
+  }
+  return {status:"worker_exchange",items,manual,added,acked,job_results:jobResults,available:Boolean(jobs&&inbox&&workerLog),worker_state:workerState,worker_last_run:lastRun,browser_state:browserState,browser_last_run:browserLastRun};
 }
 
-/** Browser B uses a separate, append-only staging sheet and a scoped token.
+/** Browser B uses a separate, newest-first staging sheet and a scoped token.
  * No access to official results, memory, or GitHub credentials. */
 const BROWSER_B_INBOX = "Kho quét Chrome B";
 const BROWSER_B_LOG = "Nhật ký Chrome B";
@@ -1055,7 +1074,13 @@ function browserBExchange_(ss,data){
     if(known.has(id))continue;known.add(id);
     rows.push([new Date(),"Browser B",data.source,safe(title),safe(number),it.link,"Chờ GitHub xác minh",id]);
   }
-  if(rows.length)inbox.getRange(inbox.getLastRow()+1,1,rows.length,8).setValues(rows);
+  if(rows.length){
+    // New rows belong below the header. Preserve existing IDs and statuses.
+    inbox.insertRowsAfter(1,rows.length);
+    inbox.getRange(2,1,rows.length,8).setValues(rows);
+    inbox.getRange(2,1,rows.length,1).setNumberFormat("dd/MM/yyyy HH:mm:ss");
+    inbox.getRange(2,1,inbox.getLastRow()-1,8).sort({column:1,ascending:false});
+  }
   const status=["detected","no_candidates","access_restricted","navigation_error","timeout"].includes(data.scan_status)?data.scan_status:"unknown";
   log.appendRow([new Date(),data.source,status,Array.isArray(data.items)?Math.min(60,data.items.length):0,rows.length,data.batch]);
   SpreadsheetApp.flush();
