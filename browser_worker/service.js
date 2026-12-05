@@ -162,7 +162,7 @@ async function tick(){
         if(deepQueue.length<20&&!deepQueue.some(x=>x.url===url))deepQueue.push({source,url});
       }
     }
-    const pending={batch:crypto.randomUUID(),source,scan_status:result.status,items:result.items.filter(x=>x.deep_file||allowed(x.link))};
+    const pending={batch:crypto.randomUUID(),source,scan_status:result.status,deep_scan:Boolean(deepTask),items:result.items.filter(x=>x.deep_file||allowed(x.link))};
     await patch({pending,deepQueue,deepSeen,lastDeep:Boolean(deepTask),cursor:deepTask?cursor:(index+1)%sources.length,cooldown,last:(deepTask?"Quét sâu ":"Đã quét ")+target+" · "+result.status,lastAt:new Date().toISOString()});
     // Persist first, send next alarm: no result lost on a network failure.
   }catch(e){await patch({last:String(e.message||e).slice(0,180),lastAt:new Date().toISOString()});}
