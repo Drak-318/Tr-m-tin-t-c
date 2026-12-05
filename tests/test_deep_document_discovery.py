@@ -41,3 +41,43 @@ class DeepDiscoveryTest(unittest.TestCase):
         self.assertEqual(rows,[])
         self.assertEqual(len(review),2)
         verify.assert_not_called()
+
+
+    def test_nhan_dan_multi_number_and_viewer(self):
+        page="https://nhandan.vn/cong-bo-nghi-quyet-post1007495.html"
+        html="""<article>
+        <a href="https://cdn.nhandan.vn/files/54.pdf">Nghị quyết số 54/2026/QH16</a>
+        <a href="https://cdn.nhandan.vn/files/63.pdf">Nghị quyết số 63/2026/QH16</a>
+        <iframe src="/viewer.html?file=https%3A%2F%2Fcdn.nhandan.vn%2Ffiles%2F24.pdf" title="Nghị quyết số 24/2026/UBTVQH16"></iframe>
+        <a href="https://cdn.nhandan.vn/files/25.pdf">Nghị quyết số 25/2026/UBTVQH16</a>
+        </article>"""
+        rows=discover_candidates(BeautifulSoup(html,"html.parser"),page,["nhandan.vn"])
+        self.assertTrue(is_article(page))
+        self.assertEqual(len(rows),4)
+        self.assertEqual({r["number"] for r in rows},{"54/2026/QH16","63/2026/QH16","24/2026/UBTVQH16","25/2026/UBTVQH16"})
+        self.assertIn("https://cdn.nhandan.vn/files/24.pdf",{r["url"] for r in rows})
+
+    def test_archive_is_reviewed_not_exported(self):
+        page="https://nhandan.vn/cong-bo-nghi-quyet-post1007495.html"
+        soup=BeautifulSoup('<article><a href="/files/document.zip">Tải về</a><a href="/files/document.rar">Tải về</a></article>',"html.parser")
+        rows,review,count=inspect_article(None,soup,page,{},lambda:False)
+        self.assertEqual(count,2)
+        self.assertFalse(rows)
+        self.assertTrue(all(x["error"]=="DEEP_ARCHIVE_REVIEW_REQUIRED" for x in review))
+
+class DeepMemoryTest(unittest.TestCase):
+    def test_persistent_retry_and_cache(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from scanner import deep_article_memory as memory
+        with TemporaryDirectory() as d, patch.object(memory,"PATH",Path(d)/"memory.json"):
+            source="https://ninhbinh.gov.vn/"
+            memory.register(source,[{"link":PAGE,"title":"Công bố văn bản"}])
+            self.assertEqual(len(memory.due(source)),1)
+            memory.record(source,PAGE,"Công bố văn bản",[],[{"url":A}],1)
+            self.assertEqual(len(memory.due(source)),0)
+            self.assertEqual(memory.lookup(source,PAGE)["attempts"],1)
+            self.assertEqual(memory.stats(source)["pending"],1)
+            memory.record(source,PAGE,"Công bố văn bản",[{"link":A}],[],1)
+            self.assertEqual(memory.cached(source,PAGE)["rows"],[{"link":A}])
+            self.assertEqual(memory.stats(source)["checked"],1)
