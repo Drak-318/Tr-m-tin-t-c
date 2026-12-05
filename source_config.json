@@ -1552,6 +1552,54 @@
       "max_items": 80,
       "max_pages": 1,
       "follow_pagination": false
+    },
+    "https://giaoducthoidai.vn/chinh-sach/": {
+      "mode": "html",
+      "max_pages": 1,
+      "max_items": 65,
+      "follow_pagination": false,
+      "deep_document_discovery": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "deep_max_articles": 8,
+      "max_detail_enrichment": 12,
+      "deep_budget_seconds": 28,
+      "optional_work_budget_seconds": 35,
+      "deep_attachment_domains": [
+        "cdn.giaoducthoidai.vn"
+      ],
+      "allowed_final_domains": [
+        "giaoducthoidai.vn"
+      ],
+      "attachment_allowed_domains": [
+        "giaoducthoidai.vn",
+        "cdn.giaoducthoidai.vn"
+      ]
+    },
+    "https://giaoducthoidai.vn/giao-duc/": {
+      "mode": "html",
+      "max_pages": 1,
+      "max_items": 65,
+      "follow_pagination": false,
+      "deep_document_discovery": true,
+      "detail_metadata_enrichment": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "deep_max_articles": 5,
+      "max_detail_enrichment": 12,
+      "deep_budget_seconds": 28,
+      "optional_work_budget_seconds": 35,
+      "deep_attachment_domains": [
+        "cdn.giaoducthoidai.vn"
+      ],
+      "allowed_final_domains": [
+        "giaoducthoidai.vn"
+      ],
+      "attachment_allowed_domains": [
+        "giaoducthoidai.vn",
+        "cdn.giaoducthoidai.vn"
+      ]
     }
   }
 }
