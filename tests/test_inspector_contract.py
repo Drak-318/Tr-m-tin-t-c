@@ -88,7 +88,8 @@ class GitHubControllerContractTests(unittest.TestCase):
         self.assertNotIn("ScriptApp.newTrigger", code)
         self.assertIn("xoaTriggerDieuPhoiCu_", code)
         self.assertIn("function quetNhanhTrungUongTuSheet()", code)
-        self.assertIn('version: "15.10"', code)
+        self.assertIn('version: "15.11"', code)
+        self.assertIn('data.action === "worker_coverage"', code)
         self.assertIn("SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID)", code)
         self.assertNotIn("SpreadsheetApp.getActiveSpreadsheet()", code)
 
