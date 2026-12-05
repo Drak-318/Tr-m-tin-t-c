@@ -11916,7 +11916,7 @@
       "first_seen": "2026-12-04T09:28:11+00:00",
       "last_checked": "2026-12-04T09:44:54+00:00",
       "last_error": "",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://luatvietnam.vn/hanh-chinh/thong-tu-13-2026-tt-btp-huong-dan-thu-tuc-hanh-chinh-mot-cua-lien-thong-hieu-qua-449698-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -11933,7 +11933,7 @@
       "first_seen": "2026-12-04T09:28:11+00:00",
       "last_checked": "2026-12-04T09:44:54+00:00",
       "last_error": "",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://luatvietnam.vn/hanh-chinh/thong-tu-14-2026-tt-btp-huong-dan-thu-tuc-hanh-chinh-dien-tu-tu-bo-tu-phap-449697-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -11950,10 +11950,10 @@
       "first_seen": "2026-12-04T10:14:58+00:00",
       "last_checked": "2026-12-04T12:59:49+00:00",
       "last_error": "",
-      "last_seen": "2026-12-04T10:51:19+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://luatvietnam.vn/hanh-chinh/thong-tu-24-2026-tt-bnv-noi-quy-va-quy-che-thi-tuyen-xet-tuyen-cong-chuc-vien-chuc-456220-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "not_found",
+      "status": "pending",
       "title": "Thông tư 24/2026/TT-BNV Nội quy và Quy chế thi tuyển xét ...",
       "verification_priority": 40,
       "verification_status": "not_found"
@@ -12511,10 +12511,10 @@
       "first_seen": "2026-12-04T10:14:58+00:00",
       "last_checked": "2026-12-04T13:14:48+00:00",
       "last_error": "",
-      "last_seen": "2026-12-04T12:28:17+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://luatvietnam.vn/tai-chinh/thong-tu-48-2026-tt-nhnn-sua-doi-giao-dich-ngoai-te-giua-ngan-hang-nha-nuoc-va-to-chuc-tin-dung-448863-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "not_found",
+      "status": "pending",
       "title": "Thông tư 48/2026/TT-NHNN sửa đổi Thông tư 26/2021/TT-NHNN ...",
       "verification_priority": 40,
       "verification_status": "not_found"
@@ -21603,6 +21603,27 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=6397": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=6397",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=6397",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=6397",
+      "status": "pending",
+      "title": "Quyết định (20)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-fdf6cbbd149d6df150243080caa4be9e37eaac5c89b624c6a3bbc7bbf47a4cb7",
+      "worker_inbox_ids": [
+        "B-fdf6cbbd149d6df150243080caa4be9e37eaac5c89b624c6a3bbc7bbf47a4cb7"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=6398": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
       "attempts": 1,
@@ -21753,42 +21774,92 @@
       ],
       "worker_origin": "Browser B"
     },
-    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22213": {
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22212": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
       "attempts": 0,
       "date_basis": "unknown",
       "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22212",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22212",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22212",
+      "status": "pending",
+      "title": "Nghị quyết (1)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-2667e0eda259fab481db1a91351e83c25c8f77fd6af305d38163fa11954f309a",
+      "worker_inbox_ids": [
+        "B-2667e0eda259fab481db1a91351e83c25c8f77fd6af305d38163fa11954f309a"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22213": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 1,
+      "date_basis": "unknown",
+      "date_evidence": "",
+      "doc_type": "Nghị quyết",
       "first_seen": "2026-12-04T17:59:59+00:00",
       "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22213",
+      "last_checked": "2026-12-05T00:44:35+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sonla.gov.vn', port=443): Max retries exceeded with url: /?pageid=33434&p_cate=6392&p_agency=22213 (Caused by NewConnectionError(\"HTTPSConnection(host='sonla.gov.vn', port=443): Failed to e",
       "last_seen": "2026-12-04T17:59:59+00:00",
       "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22213",
       "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22213",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Nghị quyết (1)",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "B-e04bc622605867bf68e440fcf0d6f05ee209b38b1ce2be16a218a6e5fcdb1b5c",
       "worker_inbox_ids": [
         "B-e04bc622605867bf68e440fcf0d6f05ee209b38b1ce2be16a218a6e5fcdb1b5c"
       ],
       "worker_origin": "Browser B"
     },
-    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22219": {
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22215": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
       "attempts": 0,
       "date_basis": "unknown",
       "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22215",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22215",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22215",
+      "status": "pending",
+      "title": "Nghị quyết (2)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-0b54eefda7d22797747f51868dc9aba5a7c4a71d88652259686b4d70260bd714",
+      "worker_inbox_ids": [
+        "B-0b54eefda7d22797747f51868dc9aba5a7c4a71d88652259686b4d70260bd714"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22219": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 1,
+      "date_basis": "unknown",
+      "date_evidence": "",
+      "doc_type": "Nghị quyết",
       "first_seen": "2026-12-04T17:59:59+00:00",
       "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22219",
+      "last_checked": "2026-12-05T00:44:36+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sonla.gov.vn', port=443): Max retries exceeded with url: /?pageid=33434&p_cate=6392&p_agency=22219 (Caused by NewConnectionError(\"HTTPSConnection(host='sonla.gov.vn', port=443): Failed to e",
       "last_seen": "2026-12-04T17:59:59+00:00",
       "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22219",
       "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22219",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Nghị quyết (4)",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "B-2759440af11c916e46145618dd316c6faf2cec92206cce4ba2b30549ca0d1092",
       "worker_inbox_ids": [
         "B-2759440af11c916e46145618dd316c6faf2cec92206cce4ba2b30549ca0d1092"
@@ -21797,19 +21868,23 @@
     },
     "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22220": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_type": "Nghị quyết",
       "first_seen": "2026-12-04T17:59:59+00:00",
       "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22220",
+      "last_checked": "2026-12-05T00:44:36+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sonla.gov.vn', port=443): Max retries exceeded with url: /?pageid=33434&p_cate=6392&p_agency=22220 (Caused by NewConnectionError(\"HTTPSConnection(host='sonla.gov.vn', port=443): Failed to e",
       "last_seen": "2026-12-04T17:59:59+00:00",
       "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22220",
       "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22220",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Nghị quyết (16)",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "B-4da18c3ceb147cd7cec0d03b7d98476abcd6903422dd6abd1f05b91413c19c29",
       "worker_inbox_ids": [
         "B-4da18c3ceb147cd7cec0d03b7d98476abcd6903422dd6abd1f05b91413c19c29"
@@ -21818,19 +21893,23 @@
     },
     "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22221": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_type": "Nghị quyết",
       "first_seen": "2026-12-04T17:59:59+00:00",
       "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22221",
+      "last_checked": "2026-12-05T00:44:36+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sonla.gov.vn', port=443): Max retries exceeded with url: /?pageid=33434&p_cate=6392&p_agency=22221 (Caused by NewConnectionError(\"HTTPSConnection(host='sonla.gov.vn', port=443): Failed to e",
       "last_seen": "2026-12-04T17:59:59+00:00",
       "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22221",
       "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22221",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Nghị quyết (5)",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "B-b67f1f8ff0c02870796da2db0934003aeddc15c26a7a3d11a583a70dcae4c551",
       "worker_inbox_ids": [
         "B-b67f1f8ff0c02870796da2db0934003aeddc15c26a7a3d11a583a70dcae4c551"
@@ -21887,6 +21966,27 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22229": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22229",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22229",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22229",
+      "status": "pending",
+      "title": "Nghị quyết (5)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-9076dfe4357281f679fb9c9bb8857c41dc56aa490cc9ba23b6fea802c8f07723",
+      "worker_inbox_ids": [
+        "B-9076dfe4357281f679fb9c9bb8857c41dc56aa490cc9ba23b6fea802c8f07723"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22235": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
       "attempts": 1,
@@ -21912,6 +22012,27 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22237": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22237",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22237",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22237",
+      "status": "pending",
+      "title": "Nghị quyết (2)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-ad22d9dee6dfa97ca137024d7880011516ce81a07abc4bff297699e0564bd872",
+      "worker_inbox_ids": [
+        "B-ad22d9dee6dfa97ca137024d7880011516ce81a07abc4bff297699e0564bd872"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22243": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
       "attempts": 1,
@@ -21934,6 +22055,27 @@
       "worker_inbox_id": "B-06551a37385aeb2a62cfae1f2d0a91bea2325447ef38a16b6086cae4858bcb50",
       "worker_inbox_ids": [
         "B-06551a37385aeb2a62cfae1f2d0a91bea2325447ef38a16b6086cae4858bcb50"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22251": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22251",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22251",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22251",
+      "status": "pending",
+      "title": "Nghị quyết (3)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-f3d06e86caf745c3e3ad1a57c6cb8399d12a073c0af1e054ec801a13e36ac33e",
+      "worker_inbox_ids": [
+        "B-f3d06e86caf745c3e3ad1a57c6cb8399d12a073c0af1e054ec801a13e36ac33e"
       ],
       "worker_origin": "Browser B"
     },
@@ -22288,6 +22430,27 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=6397": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=6397",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=6397",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=6397",
+      "status": "pending",
+      "title": "Nghị quyết (1032)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-274c25c729f7108fa3f7a82077ad9fe0cf57852d9483d0a4d791f579bff9b14d",
+      "worker_inbox_ids": [
+        "B-274c25c729f7108fa3f7a82077ad9fe0cf57852d9483d0a4d791f579bff9b14d"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=6398": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
       "attempts": 1,
@@ -22310,6 +22473,27 @@
       "worker_inbox_id": "B-96cc5c24ca66805a9d6691a20c35207a4f0101b64871c8fb764feb7e4fe72a8f",
       "worker_inbox_ids": [
         "B-96cc5c24ca66805a9d6691a20c35207a4f0101b64871c8fb764feb7e4fe72a8f"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9318": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9318",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9318",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9318",
+      "status": "pending",
+      "title": "Nghị quyết (29)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-fb700b0d474b21e17d545787ca514244a5279a5047d1a6d9a80f0089c9e4b548",
+      "worker_inbox_ids": [
+        "B-fb700b0d474b21e17d545787ca514244a5279a5047d1a6d9a80f0089c9e4b548"
       ],
       "worker_origin": "Browser B"
     },
@@ -22381,6 +22565,27 @@
       "worker_inbox_id": "B-b10195c940c43fe1f8adc5d757c7a02c4e4561a626c9568089c9971cd040840f",
       "worker_inbox_ids": [
         "B-b10195c940c43fe1f8adc5d757c7a02c4e4561a626c9568089c9971cd040840f"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9325": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9325",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9325",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9325",
+      "status": "pending",
+      "title": "Nghị quyết (105)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-3551332f2a37c9802e1a8ad542f75229e786561afb003ee72572d438f855a199",
+      "worker_inbox_ids": [
+        "B-3551332f2a37c9802e1a8ad542f75229e786561afb003ee72572d438f855a199"
       ],
       "worker_origin": "Browser B"
     },
@@ -23402,6 +23607,90 @@
       "title": "Kế hoạch về công tác tư tưởng thực hiện sửa đổi, bổ sung Hiến pháp năm 1992",
       "verification_status": "fetch_error"
     },
+    "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11801": {
+      "agency": "Sở Y tế Cao Bằng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11801",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11801",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11801",
+      "status": "pending",
+      "title": "Quyết định (1483)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-4259c315afdc21a28ae1748dccfa7a25de3d9fb798b46f2ec7f11c334c12f3f5",
+      "worker_inbox_ids": [
+        "B-4259c315afdc21a28ae1748dccfa7a25de3d9fb798b46f2ec7f11c334c12f3f5"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11805": {
+      "agency": "Sở Y tế Cao Bằng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông báo",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11805",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11805",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11805",
+      "status": "pending",
+      "title": "Thông Báo (181)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-59a5466d96db23521533b64b6cee8f03cd9049b9a35fd159cfb885f4ab9c4cd1",
+      "worker_inbox_ids": [
+        "B-59a5466d96db23521533b64b6cee8f03cd9049b9a35fd159cfb885f4ab9c4cd1"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11807": {
+      "agency": "Sở Y tế Cao Bằng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11807",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11807",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11807",
+      "status": "pending",
+      "title": "Thông Tư (408)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-0f278fc45f8dfa09660fe43c9713a660ef2699cb2324164f9f06092e74b1a2ea",
+      "worker_inbox_ids": [
+        "B-0f278fc45f8dfa09660fe43c9713a660ef2699cb2324164f9f06092e74b1a2ea"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11808": {
+      "agency": "Sở Y tế Cao Bằng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Chỉ thị",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11808",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11808",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://soyte.caobang.gov.vn/?pageid=32323&p_cate=11808",
+      "status": "pending",
+      "title": "Chỉ Thị (101)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-97761a93f4667ee2a3435eea152f775fb48aac93604e0f93ddb3a6a5f9f37342",
+      "worker_inbox_ids": [
+        "B-97761a93f4667ee2a3435eea152f775fb48aac93604e0f93ddb3a6a5f9f37342"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://static3.luatvietnam.vn/uploaded/vietlawfile/2026/10/19/26-2026-tt-bnv-112830.docx": {
       "agency": "Bộ Nội vụ",
       "attempts": 1,
@@ -23548,20 +23837,24 @@
     },
     "https://stc.lamdong.gov.vn/?pageid=52487&p_steering=672882": {
       "agency": "Sở Tài chính Lâm Đồng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "871/UBND-HCC",
       "doc_type": "Công văn",
       "first_seen": "2026-12-04T13:53:31+00:00",
       "identity": "url:https://stc.lamdong.gov.vn/?pageid=52487&p_steering=672882",
+      "last_checked": "2026-12-05T00:44:36+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='stc.lamdong.gov.vn', port=443): Max retries exceeded with url: /?pageid=52487&p_steering=672882 (Caused by NewConnectionError(\"HTTPSConnection(host='stc.lamdong.gov.vn', port=443): Failed t",
       "last_seen": "2026-12-04T13:53:31+00:00",
       "link": "https://stc.lamdong.gov.vn/?pageid=52487&p_steering=672882",
       "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://stc.lamdong.gov.vn/?pageid=52487&p_steering=672882",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "VB báo cáo định kỳ triển khai Hệ thống thông tin giải quyết thủ tục hành chính theo mô hình tập trung - Tuần cuối tháng 11/2026 - VB số 871/UBND-HCC và VB số 22/HCC",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "a488b1dbd4722b952371fbfc19e81c72a82937a3d495d8a53921761b411ebf5d",
       "worker_inbox_ids": [
         "a488b1dbd4722b952371fbfc19e81c72a82937a3d495d8a53921761b411ebf5d"
@@ -23570,20 +23863,24 @@
     },
     "https://stc.lamdong.gov.vn/?pageid=52487&p_steering=674093": {
       "agency": "Sở Tài chính Lâm Đồng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "20903/UBND-HCC",
       "doc_type": "Công văn",
       "first_seen": "2026-12-04T13:53:31+00:00",
       "identity": "url:https://stc.lamdong.gov.vn/?pageid=52487&p_steering=674093",
+      "last_checked": "2026-12-05T00:44:52+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='stc.lamdong.gov.vn', port=443): Max retries exceeded with url: /?pageid=52487&p_steering=674093 (Caused by NewConnectionError(\"HTTPSConnection(host='stc.lamdong.gov.vn', port=443): Failed t",
       "last_seen": "2026-12-04T13:53:31+00:00",
       "link": "https://stc.lamdong.gov.vn/?pageid=52487&p_steering=674093",
       "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://stc.lamdong.gov.vn/?pageid=52487&p_steering=674093",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "VB đề nghị Cục Phát triển DNTN và Kinh tế tập thể - Bộ Tài chính hỗ trợ rà soát, đồng bộ dữ liệu hồ sơ TTHC theo CV số 5070/TTDLQG-P4 của Trung tâm Dữ liệu quốc gia - CV số 20903/UBND-HCC ngày 25/11/2026",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "790ebbde6a6fcf6bde49c8f801ddbd740e7cff0e520603379406a93d4fdbcabc",
       "worker_inbox_ids": [
         "790ebbde6a6fcf6bde49c8f801ddbd740e7cff0e520603379406a93d4fdbcabc"
@@ -24933,6 +25230,92 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=672829": {
+      "agency": "Sở Xây dựng Lâm Đồng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=672829",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=672829",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=672829",
+      "status": "pending",
+      "title": "Quyết định về việc thu hồi Giấy phép xe tập lái (ĐN)",
+      "verification_priority": 45,
+      "worker_inbox_id": "3804a449fe1c7178d4f8eb57de284aa109a80a0e3cea79be284f3f380b7d1664",
+      "worker_inbox_ids": [
+        "3804a449fe1c7178d4f8eb57de284aa109a80a0e3cea79be284f3f380b7d1664"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=673256": {
+      "agency": "Sở Xây dựng Lâm Đồng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "405/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=673256",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=673256",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=673256",
+      "status": "pending",
+      "title": "Triển khai thực hiện Nghị định số 405/2026/NĐ-CP và 406/2026/NĐ-CP",
+      "verification_priority": 45,
+      "worker_inbox_id": "5717b4f58c8d3b685a6ccf6ff4cc702b792112ccdcfc0d6d82d5a036a600388f",
+      "worker_inbox_ids": [
+        "5717b4f58c8d3b685a6ccf6ff4cc702b792112ccdcfc0d6d82d5a036a600388f"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=674037": {
+      "agency": "Sở Xây dựng Lâm Đồng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông báo",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=674037",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=674037",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=674037",
+      "status": "pending",
+      "title": "Thông báo ngừng khai thác tuyến VT hành khách cố định BX Nam Phan Thiết-BX Đức Linh( Cty Út Vàng)",
+      "verification_priority": 45,
+      "worker_inbox_id": "dbba6c0deb224069337928acc26d69ac7005c5ea0e735b9fe636f00ecc72e59b",
+      "worker_inbox_ids": [
+        "dbba6c0deb224069337928acc26d69ac7005c5ea0e735b9fe636f00ecc72e59b"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=674662": {
+      "agency": "Sở Xây dựng Lâm Đồng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "1790/TB-UBND",
+      "doc_type": "Thông báo",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "identity": "url:https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=674662",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=674662",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=674662",
+      "status": "pending",
+      "title": "V/v triển khai thực hiện Thông báo kết luận số 1790/TB-UBND ngày 01/12/2026 của UBND tỉnh Lâm Đồng",
+      "verification_priority": 45,
+      "worker_inbox_id": "a60a3afe4354a49442cc36118bc5ed12e08d6021c2fe6cb79d19f217d1f609ac",
+      "worker_inbox_ids": [
+        "a60a3afe4354a49442cc36118bc5ed12e08d6021c2fe6cb79d19f217d1f609ac"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/bao-cao-cua-so-xay-dung": {
       "agency": "Sở Xây dựng Quảng Ngãi - Văn bản hướng dẫn",
       "attempts": 1,
@@ -25407,19 +25790,23 @@
     },
     "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=673800": {
       "agency": "Sở Y tế Lâm Đồng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_type": "Dự thảo",
       "first_seen": "2026-12-04T13:53:31+00:00",
       "identity": "url:https://syt.lamdong.gov.vn/?pageid=52444&p_steering=673800",
+      "last_checked": "2026-12-05T00:44:52+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='syt.lamdong.gov.vn', port=443): Max retries exceeded with url: /?pageid=52444&p_steering=673800 (Caused by NewConnectionError(\"HTTPSConnection(host='syt.lamdong.gov.vn', port=443): Failed t",
       "last_seen": "2026-12-04T13:53:31+00:00",
       "link": "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=673800",
       "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=673800",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "V/v góp ý dự thảo Thông tư thay thế Thông tư liên tịch số 11/2008/TTLT-BYT-BKHCN",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "5b286b370fd592109f138eb6ff215e972f867836ff22e43a2493591d90627b7d",
       "worker_inbox_ids": [
         "5b286b370fd592109f138eb6ff215e972f867836ff22e43a2493591d90627b7d"
@@ -25720,7 +26107,7 @@
       "doc_number": "18/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-04T13:53:31+00:00",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-18-2026-ND-CP-sua-doi-Nghi-dinh-cat-giam-thu-tuc-hanh-chinh-thuoc-Bo-Tu-phap-689723.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -25830,7 +26217,7 @@
       "first_seen": "2026-12-04T07:46:52+00:00",
       "last_checked": "2026-12-04T08:11:40+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-10-2026-TT-BTP-huong-dan-su-dung-kinh-phi-ho-tro-Quy-ho-tro-xay-dung-chinh-sach-phap-luat-720540.asp",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-10-2026-TT-BTP-huong-dan-su-dung-kinh-phi-ho-tro-Quy-ho-tro-xay-dung-chinh-sach-phap-luat-720540.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -26900,7 +27287,7 @@
       "doc_number": "32/2023/TT-BYT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T19:56:01+00:00",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-32-2023-TT-BYT-huong-dan-Luat-Kham-benh-chua-benh-593360.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -27032,6 +27419,19 @@
       "verification_priority": 40,
       "verification_status": "manual_review"
     },
+    "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-63-2026-TT-BCT-quy-dinh-ve-co-so-du-lieu-thuc-pham-727892.aspx": {
+      "agency": "Bộ Công Thương",
+      "attempts": 0,
+      "doc_number": "63/2026/TT-BCT",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-05T00:44:53+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
+      "link": "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-63-2026-TT-BCT-quy-dinh-ve-co-so-du-lieu-thuc-pham-727892.aspx",
+      "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
+      "status": "pending",
+      "title": "Thông tư 63/2026/TT-BCT quy định về cơ sở dữ liệu thực phẩm ...",
+      "verification_priority": 40
+    },
     "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-93-2026-TT-BTC-in-phat-hanh-quan-ly-va-su-dung-tem-dien-tu-ruou-va-tem-dien-tu-thuoc-la-714912.aspx": {
       "agency": "Bộ Tài chính",
       "attempts": 1,
@@ -27083,7 +27483,7 @@
       "identity": "number:46/2026/TT-NHNN|issuer:TT-NHNN|locality:|authority:",
       "last_checked": "2026-12-03T08:26:09+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-46-2026-TT-NHNN-sua-doi-Thong-tu-15-2023-TT-NHNN-hoat-dong-thong-tin-tin-dung-724515.aspx",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-46-2026-TT-NHNN-sua-doi-Thong-tu-15-2023-TT-NHNN-hoat-dong-thong-tin-tin-dung-724515.aspx",
       "manual_message": "Chưa xác nhận trùng: link đối chiếu chưa có trong bộ nhớ đã đồng bộ.",
       "manual_note": "",
@@ -27297,7 +27697,7 @@
       "first_seen": "2026-12-04T10:51:19+00:00",
       "last_checked": "2026-12-04T13:34:06+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Vi-pham-hanh-chinh/Nghi-dinh-79-2026-ND-CP-xu-phat-vi-pham-hanh-chinh-linh-vuc-quan-ly-bao-ve-bien-gioi-quoc-gia-698325.aspx",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Vi-pham-hanh-chinh/Nghi-dinh-79-2026-ND-CP-xu-phat-vi-pham-hanh-chinh-linh-vuc-quan-ly-bao-ve-bien-gioi-quoc-gia-698325.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -28314,7 +28714,7 @@
       "first_seen": "2026-12-04T12:10:25+00:00",
       "last_checked": "2026-12-04T18:26:45+00:00",
       "last_error": "",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=216764",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -28638,16 +29038,22 @@
     },
     "https://vanban.chinhphu.vn/?pageid=27160&docid=218204&classid=1": {
       "agency": "Bộ Tài chính",
-      "attempts": 0,
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Ngày ban hành 21-05-2026",
       "doc_number": "57/2026/TT-BTC",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T12:28:17+00:00",
+      "last_checked": "2026-12-05T00:44:52+00:00",
+      "last_error": "",
       "last_seen": "2026-12-04T12:28:17+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=218204&classid=1",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "excluded_old",
       "title": "57/2026/TT-BTC",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "excluded_old",
+      "verified_date": "2026-05-21"
     },
     "https://vanban.chinhphu.vn/?pageid=27160&docid=218204&classid=1&typegroupid=6": {
       "agency": "Bộ Tài chính",
@@ -29289,7 +29695,7 @@
       "doc_number": "22/2026/TT-BNV",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T13:14:49+00:00",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=219660",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -29302,7 +29708,7 @@
       "doc_number": "23/2026/TT-BNV",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T17:59:59+00:00",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=219680&classid=1",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -29583,7 +29989,7 @@
       "doc_number": "28/2026/TT-BNV",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T19:56:01+00:00",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220091",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -31865,7 +32271,7 @@
       "doc_number": "77/2026/TT-BCT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T13:14:49+00:00",
-      "last_seen": "2026-12-04T20:05:07+00:00",
+      "last_seen": "2026-12-05T00:44:53+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220503&classid=1&typegroupid=6",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -35699,6 +36105,6 @@
       "verification_status": "not_found"
     }
   },
-  "updated_at": "2026-12-04T20:05:07+00:00",
+  "updated_at": "2026-12-05T00:44:53+00:00",
   "version": 1
 }
