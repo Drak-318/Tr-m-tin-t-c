@@ -40,7 +40,7 @@ def source_jobs(registry,fixed=()):
         result.append({"id":job_id,"url":url,"error":"Nguồn GitHub chưa truy cập được; thử theo quyền truy cập công khai."})
     return result[:15]
 
-def browser_retry_sources(registry,fixed=(),limit=15):
+def browser_retry_sources(registry,fixed=(),limit=15,require_observation=False):
     """Separate browser assignments from A: prioritize public sources that A
     already tried without finding candidates; do not retry access denials."""
     ranked=[]
@@ -52,6 +52,8 @@ def browser_retry_sources(registry,fixed=(),limit=15):
         if row.get("http_status") in (401,403,429) or any(x in low for x in ("captcha","403","401","429","access denied","forbidden")):
             continue
         observed=row.get("worker_a",{})
+        if require_observation and (not observed or int(observed.get("count") or 0)):
+            continue
         rank=0 if observed and not int(observed.get("count") or 0) else 1
         ranked.append((rank,str(row.get("last_failed_at","")),url))
     return list(dict.fromkeys(r[2] for r in sorted(ranked)))[:limit]
@@ -126,9 +128,11 @@ def exchange(registry_rows,state,pdf_queue):
     registry={canonicalize_url(s["url"]):s for s in registry_rows}
     import json
     from pathlib import Path
-    fixed_order=[canonicalize_url(v) for v in json.loads(Path("apps_script/worker_sources.json").read_text(encoding="utf-8"))["fixed_sources"]]
+    routing=json.loads(Path("apps_script/worker_sources.json").read_text(encoding="utf-8"))
+    fixed_order=[canonicalize_url(v) for v in routing["fixed_sources"]]
     fixed=set(fixed_order)
-    jobs=source_jobs(registry,fixed)
+    browser_fixed=[canonicalize_url(v) for v in routing.get("browser_fixed_sources",fixed_order)]
+    held={canonicalize_url(v) for v in routing.get("hold_sources",[])}
     restricted=set()
     for row in pending_source_retries(10000):
         error=str(row.get("last_error") or row.get("last_status") or "").casefold()
@@ -137,7 +141,8 @@ def exchange(registry_rows,state,pdf_queue):
     # Public legal catalogues are explicit assignments, not an escalation of
     # a denied URL. Any access-restricted catalogue is excluded as before.
     browser_catalogs=["https://thuvienphapluat.vn/van-ban-moi/Luat"]
-    browser_sources=list(dict.fromkeys(u for u in browser_catalogs+fixed_order+browser_retry_sources(registry,fixed) if u in registry and u not in restricted and safe_url(u) and worker_host(u)))
+    browser_sources=list(dict.fromkeys(u for u in browser_catalogs+browser_fixed+browser_retry_sources(registry,fixed|held,require_observation=True) if u in registry and u not in restricted|held|fixed and safe_url(u) and worker_host(u)))
+    jobs=source_jobs(registry,fixed|held|set(browser_fixed)|set(browser_sources))
     reviews=load_review_queue()
     # Older deployed receivers may not implement this optional action yet.
     data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources},timeout=30,attempts=2)

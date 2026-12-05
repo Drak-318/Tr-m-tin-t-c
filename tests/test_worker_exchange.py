@@ -37,6 +37,17 @@ class WorkerExchangeTests(unittest.TestCase):
         ]
         self.assertEqual(browser_retry_sources(registry,limit=2),[b,a])
 
+    def test_observed_failure_only_and_explicit_partition(self):
+        import json
+        from pathlib import Path
+        routing=json.loads(Path("apps_script/worker_sources.json").read_text(encoding="utf-8"))
+        a,b,h=(set(routing[k]) for k in ("fixed_sources","browser_fixed_sources","hold_sources"))
+        self.assertFalse(a & b or a & h or b & h)
+        self.assertTrue(set(routing["previous_fixed_sources"]) <= a | b | h)
+        self.assertIn(self.url,b)
+        with patch("scanner.worker_exchange.pending_source_retries",return_value=[{"url":self.url,"last_error":"TIMEOUT"}]):
+            self.assertEqual(browser_retry_sources(self.registry,require_observation=True),[])
+
     def test_browser_law_without_number_is_review_lead(self):
         url="https://thuvienphapluat.vn/van-ban-moi/Luat"
         registry={url:{"url":url,"name":"TVPL - Luật mới","group":"Văn Bản TW"}}
