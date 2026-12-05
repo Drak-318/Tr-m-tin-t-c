@@ -17,6 +17,7 @@ STATE_FILES = (
     "data/sequence_audit_state.json",
     "data/document_trace.json",
     "data/pdf_completion_queue.json",
+    "data/deep_article_memory.json",
 )
 
 
@@ -185,6 +186,15 @@ def merge_state_files(local_dir, repo_root="."):
     local_pdf_path = local_root / "data/pdf_completion_queue.json"
     if local_pdf_path.exists():
         _write(pdf_path,_read(local_pdf_path,{"version":1,"items":{}}))
+
+    deep_path = root / "data/deep_article_memory.json"
+    local_deep_path = local_root / "data/deep_article_memory.json"
+    if local_deep_path.exists():
+        entries=dict(_read(deep_path,{"items":{}}).get("items",{}))
+        for key,row in _read(local_deep_path,{"items":{}}).get("items",{}).items():
+            if key not in entries or row.get("updated_at","")>=entries[key].get("updated_at",""):
+                entries[key]=row
+        _write(deep_path,{"version":1,"items":entries})
 
     bootstrap_path = root / "data/sheets_bootstrap.json"
     local_bootstrap_path = local_root / "data/sheets_bootstrap.json"
