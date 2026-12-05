@@ -117,6 +117,7 @@ async function tick(){
         return;
       }
       if(ack.batch!==cfg.pending.batch)throw Error("Sai mã xác nhận");
+      if(cfg.pending.items.some(x=>x.deep_file)&&ack.deep_protocol!==1)throw Error("Cần triển khai Apps Script 15.14 để xác nhận tệp quét sâu; giữ nguyên lô.");
       await patch({pending:null,last:"Đã chuyển lô vào kho",lastAt:new Date().toISOString()});
       return;
     }
@@ -133,7 +134,8 @@ async function tick(){
     if(!source){await patch({last:"Các nguồn đang trong thời gian nghỉ"});return;}
     const deepQueue=(Array.isArray(cfg.deepQueue)?cfg.deepQueue:[]).filter(x=>sources.includes(x.source)&&allowed(x.url));
     const deepSeen=Object.fromEntries(Object.entries(cfg.deepSeen||{}).filter(([_,v])=>Number(v)>Date.now()-6*3600000).slice(-500));
-    const deepTask=deepQueue.shift();
+    const taskIndex=data.deep_protocol===1&&!cfg.lastDeep?deepQueue.findIndex(x=>(cooldown[x.source]||0)<Date.now()):-1;
+    const deepTask=taskIndex>=0?deepQueue.splice(taskIndex,1)[0]:null;
     if(deepTask){source=deepTask.source;}
     const target=deepTask?deepTask.url:source;
     let result={status:"timeout",items:[]};
@@ -154,14 +156,14 @@ async function tick(){
     }catch{result={status:"navigation_error",items:[]};}
     finally{if(owned!==undefined){await chrome.tabs.remove(owned).catch(()=>{});owned=undefined;}}
     if(result.status==="access_restricted")cooldown[source]=Date.now()+24*3600000;
-    if(deepTask){deepSeen[target]=Date.now();}
-    else if(result.status==="detected"||result.status==="no_candidates"){
+    if(deepTask){deepSeen[target]=Date.now()-(["timeout","navigation_error"].includes(result.status)?5.5*3600000:0); }
+    else if(data.deep_protocol===1&&(result.status==="detected"||result.status==="no_candidates")){
       for(const url of (result.deepLinks||[]).filter(u=>allowed(u)&&!deepSeen[u]).slice(0,2)){
         if(deepQueue.length<20&&!deepQueue.some(x=>x.url===url))deepQueue.push({source,url});
       }
     }
     const pending={batch:crypto.randomUUID(),source,scan_status:result.status,items:result.items.filter(x=>x.deep_file||allowed(x.link))};
-    await patch({pending,deepQueue,deepSeen,cursor:deepTask?cursor:(index+1)%sources.length,cooldown,last:(deepTask?"Quét sâu ":"Đã quét ")+target+" · "+result.status,lastAt:new Date().toISOString()});
+    await patch({pending,deepQueue,deepSeen,lastDeep:Boolean(deepTask),cursor:deepTask?cursor:(index+1)%sources.length,cooldown,last:(deepTask?"Quét sâu ":"Đã quét ")+target+" · "+result.status,lastAt:new Date().toISOString()});
     // Persist first, send next alarm: no result lost on a network failure.
   }catch(e){await patch({last:String(e.message||e).slice(0,180),lastAt:new Date().toISOString()});}
   finally{if(owned!==undefined)await chrome.tabs.remove(owned).catch(()=>{});running=false;}
