@@ -2,7 +2,7 @@
 const KEY="workerB", ALARM="workerB";
 const endpointOk=v=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(v);
 function allowed(v){
-  try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&!u.hash&&/(?:^|\.)(?:gov\.vn|chinhphu\.vn|thuvienphapluat\.vn|luatvietnam\.vn|vbpl\.vn|edu\.vn)$/.test(u.hostname)&&![...u.searchParams.keys()].some(k=>/token|secret|password|signature|credential|auth|session|api[_-]?key|^key$|^sig$/i.test(k));}catch{return false;}
+  try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&!u.hash&&/(?:^|\.)(?:gov\.vn|chinhphu\.vn|thuvienphapluat\.vn|luatvietnam\.vn|vbpl\.vn|edu\.vn|nhandan\.vn|giaoducthoidai\.vn)$/.test(u.hostname)&&![...u.searchParams.keys()].some(k=>/token|secret|password|signature|credential|auth|session|api[_-]?key|^key$|^sig$/i.test(k));}catch{return false;}
 }
 async function read(){return (await chrome.storage.local.get(KEY))[KEY]||{};}
 async function patch(v){await chrome.storage.local.set({[KEY]:{...await read(),...v}});}
@@ -27,7 +27,7 @@ async function api(cfg,body){
   }
   return data;
 }
-function extractPublicLinks(){
+function extractPublicLinks(deepMode=false){
   const top=(document.title+" "+(document.body?.innerText||"").slice(0,1800)).toLowerCase();
   const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";
   const challenge=[...document.querySelectorAll('iframe[src*="recaptcha"], iframe[src*="hcaptcha"]')].some(visible);
@@ -36,9 +36,50 @@ function extractPublicLinks(){
   // login or challenge remains a stop condition; never interact with it.
   if(challenge||login||/verify you are human|access denied|403 forbidden|401 unauthorized|429 too many|too many requests|truy cập bị từ chối|xác minh bạn là người/.test(top))return {status:"access_restricted",items:[]};
   const out=[], seen=new Set();
+  const deepLinks=[], files=[], fileSeen=new Set();
+  const filePattern=/\.(?:pdf|docx?|zip|rar)$/i;
+  const host=location.hostname.toLowerCase().replace(/^www\./,"");
+  const allowedFile=u=>u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&![...u.searchParams.keys()].some(k=>/token|secret|password|signature|credential|auth|session|api[_-]?key|^key$|^sig$/i.test(k))&&
+    (u.hostname===location.hostname||u.hostname==="cdn."+host&&["nhandan.vn","giaoducthoidai.vn"].includes(host)||host==="ninhbinh.gov.vn"&&u.hostname==="storage-vnportal.vnpt.vn");
+  const articleRoute=u=>/-post\d+\.html$/i.test(u.pathname)||/(?:thong-tin-chi-dao-dieu-hanh|tin-chi-tiet|chi-dao-dieu-hanh|news|van-ban\/van-ban-quy-pham-phap-luat|van-ban\/van-ban-chi-dao-dieu-hanh|van-ban\/gop-y-du-thao-van-ban-qppl)\/.+/i.test(u.pathname);
+  const legalWords=/thông tư|nghị quyết|nghị định|quyết định|công văn|chỉ thị|dự thảo|bộ luật|luật|văn bản/i;
+  if(deepMode){
+    const root=document.querySelector("article, .article-content, .article__body, .content-detail, .news-content")||document.body;
+    for(const node of root.querySelectorAll("a[href],iframe[src],embed[src],object[data],[data-download-url],[data-file-url],[data-src],[data-href],[data-url]")){
+      if(node.closest("nav,footer,header,aside")||!visible(node))continue;
+      const label=(node.innerText||node.getAttribute("title")||node.getAttribute("aria-label")||"").replace(/\s+/g," ").trim();
+      const parent=node.closest("p,li,td");
+      const context=parent&&parent.querySelectorAll("a[href]").length===1?(parent.innerText||"").replace(/\s+/g," ").trim().slice(0,350):"";
+      const near=/^(?:tại đây|xem|xem tại đây|tải về|chi tiết)[.!\s]*$/i.test(label)&&/toàn văn|xem|tải|dự thảo/i.test(context)?context:label;
+      for(const attr of ["href","src","data","data-file-url","data-download-url","data-href","data-url","data-src"]){
+        const raw=node.getAttribute(attr);if(!raw)continue;
+        let u;try{u=new URL(raw,location.href);u.hash="";}catch{continue;}
+        if(!allowedFile(u))continue;
+        for(const key of ["file","url","pdf","src","document"]){
+          const value=u.searchParams.get(key);if(!value)continue;
+          try{const target=new URL(value,location.href);target.hash="";if(allowedFile(target)&&filePattern.test(target.pathname)){u=target;break;}}catch{}
+        }
+        if(!filePattern.test(u.pathname)||fileSeen.has(u.href))continue;
+        let filename;try{filename=decodeURIComponent(u.pathname.split("/").pop()||"");}catch{continue;}
+        const numbers=[...new Set((near.match(/\d{1,7}\s*\/\s*(?:20\d{2}\s*\/\s*)?(?:QH\d+|UBTVQH\d+|[A-ZĐƯƠĂÂÊÔ0-9]+(?:-[A-ZĐƯƠĂÂÊÔ0-9]+)+)(?![\w/-])/giu)||[]).map(n=>n.replace(/\s+/g,"").toUpperCase()))];
+        const hint=filename.match(/^(\d{1,3})[-_](20\d{2})[-_]tt[-_]bgddt(?:[-_.]|$)/i);
+        if(hint&&!numbers.includes(hint[1]+"/"+hint[2]+"/TT-BGDĐT"))numbers.push(hint[1]+"/"+hint[2]+"/TT-BGDĐT");
+        const draft=/dự thảo/i.test(near)||/(?:du[-_]thao|dt[-_]thong[-_]tu)/i.test(filename);
+        const number=!draft&&numbers.length===1?numbers[0]:"";
+        const title=(draft?"Dự thảo – ":"Văn bản đính kèm – ")+(near.length>=12?near:filename);
+        fileSeen.add(u.href);files.push({title:title.slice(0,500),number,link:u.href,article_url:location.href.split("#")[0],deep_file:true,conflict:numbers.length>1});
+        if(files.length>=12)break;
+      }
+      if(files.length>=12)break;
+    }
+    return {status:files.length?"detected":"no_candidates",items:files};
+  }
   for(const a of document.querySelectorAll("a[href]")){
     if(!visible(a))continue;
     const title=(a.getAttribute("aria-label")||a.getAttribute("title")||a.innerText||"").normalize("NFC").replace(/\s+/g," ").trim();
+    if(title.length>=12&&legalWords.test(title)&&deepLinks.length<8){
+      try{const u=new URL(a.href);u.hash="";if(u.hostname===location.hostname&&u.href!==location.href&&allowedFile(u)&&articleRoute(u)&&!filePattern.test(u.pathname)&&!deepLinks.includes(u.href))deepLinks.push(u.href);}catch{}
+    }
     const number=(title.match(/\b\d{1,7}\s*\/\s*(?:20\d{2}\s*\/\s*)?(?:QH\d+|UBTVQH\d+|[A-ZĐƯƠĂÂÊÔ0-9]+(?:-[A-ZĐƯƠĂÂÊÔ0-9]+)+)(?![\w/-])/iu)||[])[0]?.replace(/\s+/g,"")||"";
     if(title.length<12||(!number&&!/^(?:toàn văn\s+|đã có\s+|chính thức\s+)?(?:dự thảo|bộ luật|luật|nghị định|nghị quyết|thông tư|quyết định|chỉ thị|công văn|thông báo)(?:\s|$)/iu.test(title)))continue;
     let u;try{u=new URL(a.href);u.hash="";}catch{continue;}
@@ -53,7 +94,7 @@ function extractPublicLinks(){
     out.push({title:title.slice(0,500),number:number.toUpperCase(),link:u.href});
     if(out.length>=60)break;
   }
-  return {status:out.length?"detected":"no_candidates",items:out};
+  return {status:out.length?"detected":"no_candidates",items:out,deepLinks};
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let running=false;
@@ -90,17 +131,22 @@ async function tick(){
     let source,index;
     for(let i=0;i<sources.length;i++){index=(cursor+i)%sources.length;if((cooldown[sources[index]]||0)<Date.now()){source=sources[index];break;}}
     if(!source){await patch({last:"Các nguồn đang trong thời gian nghỉ"});return;}
+    const deepQueue=(Array.isArray(cfg.deepQueue)?cfg.deepQueue:[]).filter(x=>sources.includes(x.source)&&allowed(x.url));
+    const deepSeen=Object.fromEntries(Object.entries(cfg.deepSeen||{}).filter(([_,v])=>Number(v)>Date.now()-6*3600000).slice(-500));
+    const deepTask=deepQueue.shift();
+    if(deepTask){source=deepTask.source;}
+    const target=deepTask?deepTask.url:source;
     let result={status:"timeout",items:[]};
     try{
-      owned=(await chrome.tabs.create({url:source,active:false})).id;
+      owned=(await chrome.tabs.create({url:target,active:false})).id;
       const deadline=Date.now()+16000;
       while(Date.now()<deadline){
         const tab=await chrome.tabs.get(owned);
         if(tab.status==="complete"){
           await sleep(1200);
           const current=await chrome.tabs.get(owned);
-          if(!allowed(current.url)||new URL(current.url).hostname!==new URL(source).hostname){result={status:"navigation_error",items:[]};break;}
-          result=(await chrome.scripting.executeScript({target:{tabId:owned},func:extractPublicLinks}))[0].result||{status:"navigation_error",items:[]};
+          if(!allowed(current.url)||new URL(current.url).hostname!==new URL(target).hostname){result={status:"navigation_error",items:[]};break;}
+          result=(await chrome.scripting.executeScript({target:{tabId:owned},func:extractPublicLinks,args:[Boolean(deepTask)]}))[0].result||{status:"navigation_error",items:[]};
           break;
         }
         await sleep(500);
@@ -108,8 +154,14 @@ async function tick(){
     }catch{result={status:"navigation_error",items:[]};}
     finally{if(owned!==undefined){await chrome.tabs.remove(owned).catch(()=>{});owned=undefined;}}
     if(result.status==="access_restricted")cooldown[source]=Date.now()+24*3600000;
-    const pending={batch:crypto.randomUUID(),source,scan_status:result.status,items:result.items.filter(x=>allowed(x.link))};
-    await patch({pending,cursor:(index+1)%sources.length,cooldown,last:"Đã quét "+source+" · "+result.status,lastAt:new Date().toISOString()});
+    if(deepTask){deepSeen[target]=Date.now();}
+    else if(result.status==="detected"||result.status==="no_candidates"){
+      for(const url of (result.deepLinks||[]).filter(u=>allowed(u)&&!deepSeen[u]).slice(0,2)){
+        if(deepQueue.length<20&&!deepQueue.some(x=>x.url===url))deepQueue.push({source,url});
+      }
+    }
+    const pending={batch:crypto.randomUUID(),source,scan_status:result.status,items:result.items.filter(x=>x.deep_file||allowed(x.link))};
+    await patch({pending,deepQueue,deepSeen,cursor:deepTask?cursor:(index+1)%sources.length,cooldown,last:(deepTask?"Quét sâu ":"Đã quét ")+target+" · "+result.status,lastAt:new Date().toISOString()});
     // Persist first, send next alarm: no result lost on a network failure.
   }catch(e){await patch({last:String(e.message||e).slice(0,180),lastAt:new Date().toISOString()});}
   finally{if(owned!==undefined)await chrome.tabs.remove(owned).catch(()=>{});running=false;}
