@@ -49,6 +49,28 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
         return {"date":"","basis":"fetch_error","error":"Nguồn ngoài phạm vi được duyệt."}
     expected=canonical_number(row.get("doc_number",""))
     settings={"timeout_connect":5,"timeout_read":8,"enable_header_ocr":True}
+    if row.get("deep_file"):
+        # Discovery hints are not issuance evidence. A direct file must pass the
+        # same first-page checks even when the browser could not read its number.
+        if row.get("deep_number_conflict"):
+            return {"date":"","basis":"unknown","error":"Số hiệu gợi ý xung đột; cần đối chiếu thủ công."}
+        if urlsplit(page).path.lower().endswith((".zip",".rar")) or str(row.get("doc_type"))=="Dự thảo":
+            return {"date":"","basis":"unknown","error":"Tệp nén hoặc dự thảo cần hậu kiểm riêng."}
+        if not check_attachments:
+            return {"date":"","basis":"unknown","error":"Chờ lượt xác minh tệp gốc."}
+        with make_session() as session:
+            verified,kind,error=verify_document_attachment(session,page,domains,settings)
+            if not verified:
+                return {"date":"","basis":"unknown","error":error}
+            header=fetch_document_header(session,verified,kind,domains,settings)
+            actual=canonical_number(header.get("doc_number"))
+            date=parse_date(header.get("issue_date"))
+            if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
+                return {"date":"","basis":"unknown","error":"Chưa xác minh được số hiệu và ngày trên trang đầu."}
+            doc_type=header.get("doc_type") or document_type_from_number(actual)
+            if not doc_type:
+                return {"date":"","basis":"unknown","error":"Chưa xác minh loại văn bản."}
+            return {"date":date.strftime("%Y-%m-%d"),"basis":"issue_date_attachment","evidence":"Trang đầu tệp công khai do Chrome B phát hiện","attachment_url":verified,"attachment_kind":kind,"date_source":"document_first_page","doc_number":actual,"doc_type":doc_type,"title":header.get("title") or doc_type+" số "+actual,**({"agency":header["agency"]} if header.get("agency") else {})}
     candidates=[]
     result={"date":"","basis":"unknown","evidence":""}
     session=make_session()
