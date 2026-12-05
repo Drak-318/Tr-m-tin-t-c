@@ -3,6 +3,7 @@ Only discovery leads enter GitHub. No reported date is trusted.
 Acknowledge inbox rows only against state loaded at the start of a run.
 """
 import hashlib
+import re
 from urllib.parse import urlsplit
 from .normalizer import (canonicalize_url, extract_doc_info, normalize_document_number,
     document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope, clean_title)
@@ -24,7 +25,7 @@ def safe_url(value):
 
 def worker_host(url):
     h=urlsplit(url).hostname or ""
-    return any(h==d or h.endswith("."+d) for d in ("gov.vn","chinhphu.vn","thuvienphapluat.vn","luatvietnam.vn","vbpl.vn","edu.vn"))
+    return any(h==d or h.endswith("."+d) for d in ("gov.vn","chinhphu.vn","thuvienphapluat.vn","luatvietnam.vn","vbpl.vn","edu.vn","nhandan.vn","giaoducthoidai.vn"))
 
 def source_jobs(registry,fixed=()):
     result=[]
@@ -58,17 +59,35 @@ def browser_retry_sources(registry,fixed=(),limit=15,require_observation=False):
         ranked.append((rank,str(row.get("last_failed_at","")),url))
     return list(dict.fromkeys(r[2] for r in sorted(ranked)))[:limit]
 
+def deep_file_allowed(source,article,link):
+    if not all(safe_url(v) for v in (source,article,link)) or not worker_host(source) or not worker_host(article):
+        return False
+    a,b,h=(urlsplit(v).hostname for v in (source,article,link))
+    if not (a==b or a.endswith("."+b) or b.endswith("."+a)):
+        return False
+    base=b.removeprefix("www.")
+    allowed={b}
+    if base in {"nhandan.vn","giaoducthoidai.vn"}:
+        allowed.add("cdn."+base)
+    if base=="ninhbinh.gov.vn":
+        allowed.add("storage-vnportal.vnpt.vn")
+    return h in allowed and bool(re.search(r"\.(?:pdf|docx?|zip|rar)$",urlsplit(link).path,re.I))
+
 def lead_from_row(row,registry):
     source=canonicalize_url(row.get("source",""))
     link=canonicalize_url(row.get("link",""))
     if row.get("worker")=="Manual" and safe_url(link) and worker_host(link):
         # Match the exact registered host, not a similar name or another locality.
         source=next((u for u in registry if urlsplit(u).hostname==urlsplit(link).hostname and safe_url(u)),"")
-    if source not in registry or not safe_url(source) or not safe_url(link) or not worker_host(link):
+    deep=row.get("worker")=="Browser B" and row.get("deep_file") is True
+    article=canonicalize_url(row.get("article_url","")) if deep else ""
+    if source not in registry or not safe_url(source) or not safe_url(link) or (not deep and not worker_host(link)):
+        return None
+    if deep and not deep_file_allowed(source,article,link):
         return None
     # A worker may report only links from the same host or registered host family.
     a,b=urlsplit(source).hostname,urlsplit(link).hostname
-    if not (a==b or a.endswith("."+b) or b.endswith("."+a)):
+    if not deep and not (a==b or a.endswith("."+b) or b.endswith("."+a)):
         return None
     title=clean_title(row.get("title"))[:500]
     kind,number=extract_doc_info(title)
@@ -83,7 +102,12 @@ def lead_from_row(row,registry):
     if is_draft_title(title):
         kind,number="Dự thảo",""
     kind=kind or document_type_from_number(number)
-    if not kind or not title or is_too_old(title,number,60,None):
+    if deep and row.get("conflict"):
+        number=""
+        kind="Văn bản khác"
+    if deep and not kind:
+        kind="Văn bản khác"
+    if not kind or not title or (not deep and is_too_old(title,number,60,None)):
         return None
     src=registry[source]
     agency=src.get("name","") if is_local_scope(src.get("group",""),src.get("name",""),source) else issuer_from_document_number(number) or src.get("name","")
@@ -93,7 +117,8 @@ def lead_from_row(row,registry):
             "worker_inbox_id":str(row.get("id") or ""),"verification_priority":45,
             "source_url":link,"source_group":src.get("group",""),"date_basis":"unknown",
             "published_date":"","reason":origin+" phát hiện; chưa xác minh ngày hoặc tệp.",
-            "identity":document_identity(number,title,agency,link)}
+            "identity":document_identity(number,title,agency,link),
+            **({"deep_file":True,"discovery_article_url":article,"deep_number_conflict":bool(row.get("conflict")),"attachment_status":"pending_header"} if deep else {})}
 
 def manual_feedback(row,state,reviews):
     link=canonicalize_url(row.get("link",""))
@@ -192,7 +217,7 @@ def exchange(registry_rows,state,pdf_queue):
             if existing and existing.get("doc_number") and lead.get("doc_number") and not same_number:
                 rejected.append(row.get("id"))
                 continue
-            if ref:schedule(pdf_queue,lead)
+            if ref and not lead.get("deep_file"):schedule(pdf_queue,lead)
             leads.append(lead)
             browser_imported+=int(is_browser)
     for row in data.get("manual",[])[:100]:
@@ -217,7 +242,7 @@ def exchange(registry_rows,state,pdf_queue):
     if worker_state not in {"missing_tables","not_started","recent","stale","invalid_timestamp"}:worker_state="unknown"
     print(f"[WORKER-A] available={data.get('available')} worker_state={worker_state} imported={len(leads)} acknowledged={len(acks)} manual={len(responses)} assigned={data.get('added',0)}")
     print(f"[WORKER-ROUTING] restricted={len(restricted)} held={len(held)} fixed_A={len(fixed-restricted)} assigned_B={len(browser_sources)}")
-    print(f"[WORKER-B] assigned={len(browser_sources)} received={browser_imported} acknowledged={browser_acked} total_rejected={len(rejected)}")
+    print(f"[WORKER-B] assigned={len(browser_sources)} received={browser_imported} acknowledged={browser_acked} total_rejected={len(rejected)} deep_files={sum(bool(x.get('deep_file')) for x in leads)} state={data.get('browser_state','unknown')}")
     return leads
 
 def select_browser_reviews(rows,index,year,limit,watchlist=()):
