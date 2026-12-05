@@ -2248,7 +2248,7 @@
       "first_seen": "2026-12-04T09:28:11+00:00",
       "last_checked": "2026-12-04T09:44:54+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:45:38+00:00",
       "link": "https://chinhphu.vn/?pageid=27160&docid=219259",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -2321,6 +2321,19 @@
       "title": "Thông tư số 67/2026/TT-BCT của Bộ Công thương: Sửa đổi, bổ ...",
       "verification_status": "verified_included",
       "verified_date": "2026-10-20"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220091": {
+      "agency": "Bộ Nội vụ",
+      "attempts": 0,
+      "doc_number": "28/2026/TT-BNV",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-05T01:45:38+00:00",
+      "last_seen": "2026-12-05T01:45:38+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220091",
+      "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
+      "status": "pending",
+      "title": "Thông tư 28/2026/TT-BNV hướng dẫn xác định lập danh sách đối ...",
+      "verification_priority": 40
     },
     "https://chinhphu.vn/?pageid=27160&docid=220162": {
       "agency": "Bộ Xây dựng",
@@ -4920,7 +4933,7 @@
       "doc_number": "238/2025/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-05T01:24:54+00:00",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-238-2025-nd-cp-46152/58861.htm",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -5111,7 +5124,7 @@
       "first_seen": "2026-12-04T07:01:40+00:00",
       "last_checked": "2026-12-04T07:16:54+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:45:38+00:00",
       "link": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-148-2026-tt-btc-470779.htm",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "already_seen",
@@ -6161,6 +6174,27 @@
       "verification_priority": 40,
       "verification_status": "manual_review"
     },
+    "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4529": {
+      "agency": "Văn phòng Đoàn ĐBQH và HĐND TP Cần Thơ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4529",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4529",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4529",
+      "status": "pending",
+      "title": "Thông tư (10)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-aff13412ef1ddf71d5e6a41fa0fb0b95ce69480f5db4f7a3c0e5c1b5542e24c9",
+      "worker_inbox_ids": [
+        "B-aff13412ef1ddf71d5e6a41fa0fb0b95ce69480f5db4f7a3c0e5c1b5542e24c9"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4530": {
       "agency": "Văn phòng Đoàn ĐBQH và HĐND TP Cần Thơ",
       "attempts": 1,
@@ -6171,20 +6205,21 @@
       "identity": "url:https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4530",
       "last_checked": "2026-12-04T18:26:44+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='dbnd.cantho.gov.vn', port=443): Max retries exceeded with url: /?pageid=37010&p_cate=4530 (Caused by NewConnectionError(\"HTTPSConnection(host='dbnd.cantho.gov.vn', port=443): Failed to esta",
-      "last_seen": "2026-12-04T13:53:31+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4530",
-      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4530",
-      "status": "fetch_error",
+      "status": "pending",
       "title": "Quyết định (2)",
       "verification_priority": 45,
       "verification_status": "fetch_error",
-      "worker_inbox_id": "b23183083a2804c245e499efd0b6311d18884988c323c752d50959987b32ad4a",
+      "worker_inbox_id": "B-b23183083a2804c245e499efd0b6311d18884988c323c752d50959987b32ad4a",
       "worker_inbox_ids": [
-        "b23183083a2804c245e499efd0b6311d18884988c323c752d50959987b32ad4a"
+        "b23183083a2804c245e499efd0b6311d18884988c323c752d50959987b32ad4a",
+        "B-b23183083a2804c245e499efd0b6311d18884988c323c752d50959987b32ad4a"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
     },
     "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4531": {
       "agency": "Văn phòng Đoàn ĐBQH và HĐND TP Cần Thơ",
@@ -6196,20 +6231,21 @@
       "identity": "url:https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4531",
       "last_checked": "2026-12-04T18:26:45+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='dbnd.cantho.gov.vn', port=443): Max retries exceeded with url: /?pageid=37010&p_cate=4531 (Caused by NewConnectionError(\"HTTPSConnection(host='dbnd.cantho.gov.vn', port=443): Failed to esta",
-      "last_seen": "2026-12-04T13:53:31+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4531",
-      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4531",
-      "status": "fetch_error",
+      "status": "pending",
       "title": "Công văn (0)",
       "verification_priority": 45,
       "verification_status": "fetch_error",
-      "worker_inbox_id": "40268fc6c061427fbee0483fcd5ed130ad7382a7c1f54756997b14eb82647d26",
+      "worker_inbox_id": "B-40268fc6c061427fbee0483fcd5ed130ad7382a7c1f54756997b14eb82647d26",
       "worker_inbox_ids": [
-        "40268fc6c061427fbee0483fcd5ed130ad7382a7c1f54756997b14eb82647d26"
+        "40268fc6c061427fbee0483fcd5ed130ad7382a7c1f54756997b14eb82647d26",
+        "B-40268fc6c061427fbee0483fcd5ed130ad7382a7c1f54756997b14eb82647d26"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
     },
     "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4564": {
       "agency": "Văn phòng Đoàn ĐBQH và HĐND TP Cần Thơ",
@@ -6221,20 +6257,21 @@
       "identity": "url:https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4564",
       "last_checked": "2026-12-04T19:55:45+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='dbnd.cantho.gov.vn', port=443): Max retries exceeded with url: /?pageid=37010&p_cate=4564 (Caused by NewConnectionError(\"HTTPSConnection(host='dbnd.cantho.gov.vn', port=443): Failed to esta",
-      "last_seen": "2026-12-04T13:53:31+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4564",
-      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://dbnd.cantho.gov.vn/?pageid=37010&p_cate=4564",
-      "status": "fetch_error",
+      "status": "pending",
       "title": "Nghị quyết (253)",
       "verification_priority": 45,
       "verification_status": "fetch_error",
-      "worker_inbox_id": "ea670ba01ac4a70b9228056c7ebe5f1b8f4d0fa2f193ec1e6676de0aa200e3e3",
+      "worker_inbox_id": "B-ea670ba01ac4a70b9228056c7ebe5f1b8f4d0fa2f193ec1e6676de0aa200e3e3",
       "worker_inbox_ids": [
-        "ea670ba01ac4a70b9228056c7ebe5f1b8f4d0fa2f193ec1e6676de0aa200e3e3"
+        "ea670ba01ac4a70b9228056c7ebe5f1b8f4d0fa2f193ec1e6676de0aa200e3e3",
+        "B-ea670ba01ac4a70b9228056c7ebe5f1b8f4d0fa2f193ec1e6676de0aa200e3e3"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
     },
     "https://dbndhaiphong.gov.vn/2997/gopyduthaoluat?type=chude&chudeid=1023": {
       "agency": "Hải Phòng - Văn bản quy phạm pháp luật - Ý kiến các cơ quan Trung ương trả lời cử tri TP. Hải Phòng",
@@ -10819,7 +10856,7 @@
     },
     "https://luatvietnam.vn/chinh-sach/luat-trung-mua-trung-dung-tai-san-2026-so-49-2026-qh16-458959-d1.html": {
       "agency": "Quốc hội",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "date_source": "session_watch_needs_verification",
@@ -10827,11 +10864,11 @@
       "doc_type": "Luật",
       "first_seen": "2026-12-04T06:29:30+00:00",
       "identity": "number:49/2026/QH16|issuer:QH16|locality:|authority:|type:luật",
-      "last_checked": "2026-12-04T11:44:44+00:00",
+      "last_checked": "2026-12-05T01:46:57+00:00",
       "last_error": "",
-      "last_seen": "2026-12-04T06:29:30+00:00",
+      "last_seen": "2026-12-05T01:46:03+00:00",
       "link": "https://luatvietnam.vn/chinh-sach/luat-trung-mua-trung-dung-tai-san-2026-so-49-2026-qh16-458959-d1.html",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Phát hiện luật qua nguồn công khai; chưa xác minh ngày hoặc bản gốc.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
@@ -10839,6 +10876,7 @@
       "source_group": "Văn Bản TW",
       "status": "not_found",
       "title": "Luật Trưng mua, trưng dụng tài sản 2026, số 49/2026/QH16",
+      "verification_priority": 45,
       "verification_status": "not_found"
     },
     "https://luatvietnam.vn/chinh-sach/nghi-quyet-1796-nq-ubtvqh15-2025-giam-sat-chinh-sach-phat-trien-va-su-dung-nguon-nhan-luc-414674-d1.html": {
@@ -11937,7 +11975,7 @@
       "first_seen": "2026-12-04T09:28:11+00:00",
       "last_checked": "2026-12-04T09:44:54+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://luatvietnam.vn/hanh-chinh/thong-tu-13-2026-tt-btp-huong-dan-thu-tuc-hanh-chinh-mot-cua-lien-thong-hieu-qua-449698-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -11954,7 +11992,7 @@
       "first_seen": "2026-12-04T09:28:11+00:00",
       "last_checked": "2026-12-04T09:44:54+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://luatvietnam.vn/hanh-chinh/thong-tu-14-2026-tt-btp-huong-dan-thu-tuc-hanh-chinh-dien-tu-tu-bo-tu-phap-449697-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -11971,7 +12009,7 @@
       "first_seen": "2026-12-04T10:14:58+00:00",
       "last_checked": "2026-12-04T12:59:49+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://luatvietnam.vn/hanh-chinh/thong-tu-24-2026-tt-bnv-noi-quy-va-quy-che-thi-tuyen-xet-tuyen-cong-chuc-vien-chuc-456220-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -12186,6 +12224,19 @@
       "verification_priority": 40,
       "verification_status": "already_seen",
       "verified_date": "2026-11-28"
+    },
+    "https://luatvietnam.vn/lao-dong/thong-tu-77-2026-tt-bct-sua-doi-thong-tu-09-2017-tt-bct-459137-d1.html": {
+      "agency": "Bộ Công Thương",
+      "attempts": 0,
+      "doc_number": "77/2026/TT-BCT",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-05T01:45:38+00:00",
+      "last_seen": "2026-12-05T01:45:38+00:00",
+      "link": "https://luatvietnam.vn/lao-dong/thong-tu-77-2026-tt-bct-sua-doi-thong-tu-09-2017-tt-bct-459137-d1.html",
+      "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
+      "status": "pending",
+      "title": "Sửa đổi, bổ sung một số điều của Thông tư số 09/2017/TT-BCT của Bộ trưởng Bộ Công Thương quy định hoạt động kiểm định kỹ thuật an toàn lao động thuộc thẩm quyền quản lý của Bộ Công Thương",
+      "verification_priority": 40
     },
     "https://luatvietnam.vn/linh-vuc-khac/5-diem-moi-tai-nghi-dinh-347-2026-nd-cp-ve-phong-chay-chua-chay-danh-cho-doanh-nghiep-883-112498-article.html": {
       "agency": "Chính phủ",
@@ -12523,7 +12574,7 @@
       "first_seen": "2026-12-04T13:14:49+00:00",
       "last_checked": "2026-12-05T01:30:34+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://luatvietnam.vn/tai-chinh/thong-tu-46-2026-tt-nhnn-sua-doi-thong-tu-15-2023-ve-thong-tin-tin-dung-447145-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -12540,7 +12591,7 @@
       "first_seen": "2026-12-04T10:14:58+00:00",
       "last_checked": "2026-12-04T13:14:48+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://luatvietnam.vn/tai-chinh/thong-tu-48-2026-tt-nhnn-sua-doi-giao-dich-ngoai-te-giua-ngan-hang-nha-nuoc-va-to-chuc-tin-dung-448863-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -18146,14 +18197,14 @@
     },
     "https://nghean.gov.vn/?pageid=71897&p_steering=164453": {
       "agency": "UBND tỉnh Nghệ An",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "78/2026/TT-BCT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T11:44:45+00:00",
       "identity": "number:78/2026/TT-BCT|issuer:TT-BCT|locality:nghệ an|authority:ubnd",
-      "last_checked": "2026-12-04T12:28:16+00:00",
+      "last_checked": "2026-12-05T01:47:14+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='nghean.gov.vn', port=443): Max retries exceeded with url: /?pageid=71897&p_steering=164453 (Caused by NewConnectionError(\"HTTPSConnection(host='nghean.gov.vn', port=443): Failed to establis",
       "last_seen": "2026-12-04T11:44:45+00:00",
       "link": "https://nghean.gov.vn/?pageid=71897&p_steering=164453",
@@ -21500,6 +21551,27 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=17477": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=17477",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=17477",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=17477",
+      "status": "pending",
+      "title": "Quyết định (1)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-e6c574306e5492d7a3edbae69b28ab6497ee942f59544d093b664d2a33bccb77",
+      "worker_inbox_ids": [
+        "B-e6c574306e5492d7a3edbae69b28ab6497ee942f59544d093b664d2a33bccb77"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://sonla.gov.vn/?pageid=33434&p_cate=6390&p_agency=22224": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
       "attempts": 2,
@@ -22125,6 +22197,27 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22245": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22245",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22245",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22245",
+      "status": "pending",
+      "title": "Nghị quyết (8)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-5457b8b76c165aa5d5f64b9c7ecd3f18bde162e3f5e66937b8665b010a1a1269",
+      "worker_inbox_ids": [
+        "B-5457b8b76c165aa5d5f64b9c7ecd3f18bde162e3f5e66937b8665b010a1a1269"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=22251": {
       "agency": "UBND tỉnh Sơn La - Văn bản 1",
       "attempts": 1,
@@ -22697,6 +22790,27 @@
       "worker_inbox_id": "B-3551332f2a37c9802e1a8ad542f75229e786561afb003ee72572d438f855a199",
       "worker_inbox_ids": [
         "B-3551332f2a37c9802e1a8ad542f75229e786561afb003ee72572d438f855a199"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9327": {
+      "agency": "UBND tỉnh Sơn La - Văn bản 1",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9327",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9327",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://sonla.gov.vn/?pageid=33434&p_cate=6392&p_agency=9327",
+      "status": "pending",
+      "title": "Nghị quyết (3)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-1a211da98e9e7954d2f7b5a2b8b4aa4d5c2e6200a1e9e8a0905bd49791b84feb",
+      "worker_inbox_ids": [
+        "B-1a211da98e9e7954d2f7b5a2b8b4aa4d5c2e6200a1e9e8a0905bd49791b84feb"
       ],
       "worker_origin": "Browser B"
     },
@@ -23778,19 +23892,23 @@
     },
     "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237904": {
       "agency": "Sở Y tế Cao Bằng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_type": "Quyết định",
       "first_seen": "2026-12-05T01:01:53+00:00",
       "identity": "url:https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237904",
+      "last_checked": "2026-12-05T01:46:57+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='soyte.caobang.gov.vn', port=443): Max retries exceeded with url: /?pageid=32322&p_steering=237904 (Caused by NewConnectionError(\"HTTPSConnection(host='soyte.caobang.gov.vn', port=443): Fail",
       "last_seen": "2026-12-05T01:01:53+00:00",
       "link": "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237904",
       "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237904",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Quyết định ban hành Hướng dẫn các biện pháp dự phòng vô sinh tại cộng đồng",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "B-417382d3a1ddf7793aa9c8311ab956458b083a0497710f342e05b34522ff2f0f",
       "worker_inbox_ids": [
         "B-417382d3a1ddf7793aa9c8311ab956458b083a0497710f342e05b34522ff2f0f"
@@ -23799,19 +23917,23 @@
     },
     "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237905": {
       "agency": "Sở Y tế Cao Bằng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-05T01:01:53+00:00",
       "identity": "url:https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237905",
+      "last_checked": "2026-12-05T01:46:57+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='soyte.caobang.gov.vn', port=443): Max retries exceeded with url: /?pageid=32322&p_steering=237905 (Caused by NewConnectionError(\"HTTPSConnection(host='soyte.caobang.gov.vn', port=443): Fail",
       "last_seen": "2026-12-05T01:01:53+00:00",
       "link": "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237905",
       "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237905",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Thông tư hướng dẫn quản lý vệ sinh lao động và sức khỏe người lao động",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "B-1bb70fd9ea871731a01866a8d232e567358e5772a63f8891948d546f5ecec484",
       "worker_inbox_ids": [
         "B-1bb70fd9ea871731a01866a8d232e567358e5772a63f8891948d546f5ecec484"
@@ -23820,19 +23942,23 @@
     },
     "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237906": {
       "agency": "Sở Y tế Cao Bằng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-05T01:01:53+00:00",
       "identity": "url:https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237906",
+      "last_checked": "2026-12-05T01:46:57+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='soyte.caobang.gov.vn', port=443): Max retries exceeded with url: /?pageid=32322&p_steering=237906 (Caused by NewConnectionError(\"HTTPSConnection(host='soyte.caobang.gov.vn', port=443): Fail",
       "last_seen": "2026-12-05T01:01:53+00:00",
       "link": "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237906",
       "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237906",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Thông tư hướng dẫn quản lý vệ sinh lao động và sức khỏe người lao động",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "B-b7ea1aa0403b6bcb1403002acb199beb8a34bcfcd5f2e396494bdd917d87c755",
       "worker_inbox_ids": [
         "B-b7ea1aa0403b6bcb1403002acb199beb8a34bcfcd5f2e396494bdd917d87c755"
@@ -23841,20 +23967,24 @@
     },
     "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237928": {
       "agency": "Sở Y tế Cao Bằng",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "",
       "doc_number": "2071/QĐ-TTG",
       "doc_type": "Quyết định",
       "first_seen": "2026-12-05T01:01:53+00:00",
       "identity": "url:https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237928",
+      "last_checked": "2026-12-05T01:46:57+00:00",
+      "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='soyte.caobang.gov.vn', port=443): Max retries exceeded with url: /?pageid=32322&p_steering=237928 (Caused by NewConnectionError(\"HTTPSConnection(host='soyte.caobang.gov.vn', port=443): Fail",
       "last_seen": "2026-12-05T01:01:53+00:00",
       "link": "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237928",
       "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://soyte.caobang.gov.vn/?pageid=32322&p_steering=237928",
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Quyết định ban hành Kế hoạch triển khai thực hiện Quyết định số 2071/QĐ-TTg ngày 30 tháng 10 năm 2026 của Thủ tướng Chính phủ ban hành Kế hoạch triển khai thực hiện Chỉ thị số 14-CT/TW ngày 22 tháng 9 năm 2026 của Ban Bí thư về tăng cường sự lãnh đạo của Đảng đối với công tác người khuyết tật trong tình hình mới",
       "verification_priority": 45,
+      "verification_status": "fetch_error",
       "worker_inbox_id": "B-4255c334248d42060d0dede8e4740ec5f5e89e5338608f432ee32c48f3a43667",
       "worker_inbox_ids": [
         "B-4255c334248d42060d0dede8e4740ec5f5e89e5338608f432ee32c48f3a43667"
@@ -25169,6 +25299,27 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://stp.lamdong.gov.vn/?pageid=52186&p_steering=671886": {
+      "agency": "Sở Tư pháp Lâm Đồng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông báo",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://stp.lamdong.gov.vn/?pageid=52186&p_steering=671886",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://stp.lamdong.gov.vn/?pageid=52186&p_steering=671886",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://stp.lamdong.gov.vn/?pageid=52186&p_steering=671886",
+      "status": "pending",
+      "title": "Thông báo danh sách tổ chức hành nghề công chứng đăng ký hoạt động và công chứng viên đăng ký hành nghề trên địa bàn tỉnh Lâm Đồng (Cập nhật đến ngày 01 tháng 12 năm 2026)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-67ebca9bb1f8122ebcac5c30424b8a3e9e44b1285cbe13c11c74784ab6205956",
+      "worker_inbox_ids": [
+        "B-67ebca9bb1f8122ebcac5c30424b8a3e9e44b1285cbe13c11c74784ab6205956"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://sxd.angiang.gov.vn/du-thao-van-ban": {
       "agency": "Sở Tư pháp An Giang - Sở Xây dựng",
       "attempts": 1,
@@ -25586,45 +25737,47 @@
       "identity": "url:https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=671949",
       "last_checked": "2026-12-05T01:30:34+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sxd.lamdong.gov.vn', port=443): Max retries exceeded with url: /?pageid=51627&p_steering=671949 (Caused by NewConnectionError(\"HTTPSConnection(host='sxd.lamdong.gov.vn', port=443): Failed t",
-      "last_seen": "2026-12-04T10:14:58+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=671949",
-      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=671949",
-      "status": "fetch_error",
+      "status": "pending",
       "title": "QUYẾT ĐỊNH Về việc cấp chứng chỉ hành nghề hoạt động xây dựng đợt VIII-2026",
       "verification_priority": 45,
       "verification_status": "fetch_error",
-      "worker_inbox_id": "8f8f22acf07c38bcbfad26385af90d85b3b9a653d819a66f424bf3f6f1e180c2",
+      "worker_inbox_id": "B-8f8f22acf07c38bcbfad26385af90d85b3b9a653d819a66f424bf3f6f1e180c2",
       "worker_inbox_ids": [
-        "8f8f22acf07c38bcbfad26385af90d85b3b9a653d819a66f424bf3f6f1e180c2"
+        "8f8f22acf07c38bcbfad26385af90d85b3b9a653d819a66f424bf3f6f1e180c2",
+        "B-8f8f22acf07c38bcbfad26385af90d85b3b9a653d819a66f424bf3f6f1e180c2"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
     },
     "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=671951": {
       "agency": "Sở Xây dựng Lâm Đồng",
-      "attempts": 1,
+      "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_type": "Thông báo",
       "first_seen": "2026-12-04T10:14:58+00:00",
       "identity": "url:https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=671951",
-      "last_checked": "2026-12-04T10:51:09+00:00",
+      "last_checked": "2026-12-05T01:46:58+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='sxd.lamdong.gov.vn', port=443): Max retries exceeded with url: /?pageid=51627&p_steering=671951 (Caused by NewConnectionError(\"HTTPSConnection(host='sxd.lamdong.gov.vn', port=443): Failed t",
-      "last_seen": "2026-12-04T10:14:58+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=671951",
-      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=671951",
-      "status": "fetch_error",
+      "status": "pending",
       "title": "Thông báo ngừng khai thác tuyến vận tải tuyến vận tải từ BX Quảng Khê BX Đại Lộc",
       "verification_priority": 45,
       "verification_status": "fetch_error",
-      "worker_inbox_id": "0726ec4b79dec33c760c30846d8e9c8825a3b87e7c43aca0c1787664a6c834bf",
+      "worker_inbox_id": "B-0726ec4b79dec33c760c30846d8e9c8825a3b87e7c43aca0c1787664a6c834bf",
       "worker_inbox_ids": [
-        "0726ec4b79dec33c760c30846d8e9c8825a3b87e7c43aca0c1787664a6c834bf"
+        "0726ec4b79dec33c760c30846d8e9c8825a3b87e7c43aca0c1787664a6c834bf",
+        "B-0726ec4b79dec33c760c30846d8e9c8825a3b87e7c43aca0c1787664a6c834bf"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
     },
     "https://sxd.lamdong.gov.vn/?pageid=51627&p_steering=672829": {
       "agency": "Sở Xây dựng Lâm Đồng",
@@ -26200,6 +26353,28 @@
       "worker_inbox_id": "B-8a713516453625938c4cabaff02f41071cb7ad17985d441e75ca2af3a37c6530",
       "worker_origin": "Browser B"
     },
+    "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=671902": {
+      "agency": "Sở Y tế Lâm Đồng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "21627/KH-UBND",
+      "doc_type": "Kế hoạch",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://syt.lamdong.gov.vn/?pageid=52444&p_steering=671902",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=671902",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=671902",
+      "status": "pending",
+      "title": "V/v sao gửi Kế hoạch số 21627/KH-UBND ngày 02/12/2026 của Ủy ban nhân dân tỉnh Lâm Đồng",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-1f6b128f8e3054450afb7b98ccc7556832b8aca27c9297c3aebcb9232826d7de",
+      "worker_inbox_ids": [
+        "B-1f6b128f8e3054450afb7b98ccc7556832b8aca27c9297c3aebcb9232826d7de"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=673800": {
       "agency": "Sở Y tế Lâm Đồng",
       "attempts": 1,
@@ -26523,7 +26698,7 @@
       "doc_number": "18/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-04T13:53:31+00:00",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-18-2026-ND-CP-sua-doi-Nghi-dinh-cat-giam-thu-tuc-hanh-chinh-thuoc-Bo-Tu-phap-689723.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -26633,7 +26808,7 @@
       "first_seen": "2026-12-04T07:46:52+00:00",
       "last_checked": "2026-12-04T08:11:40+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-10-2026-TT-BTP-huong-dan-su-dung-kinh-phi-ho-tro-Quy-ho-tro-xay-dung-chinh-sach-phap-luat-720540.asp",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-10-2026-TT-BTP-huong-dan-su-dung-kinh-phi-ho-tro-Quy-ho-tro-xay-dung-chinh-sach-phap-luat-720540.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -27374,6 +27549,19 @@
       "verification_priority": 40,
       "verification_status": "manual_review"
     },
+    "https://thuvienphapluat.vn/van-ban/EN/Xuat-nhap-khau/Circular-85-2026-TT-BTC-goods-classification-for-the-classification-of-exported-and-imported-goods/719044/tieng-anh.aspx": {
+      "agency": "Bộ Tài chính",
+      "attempts": 0,
+      "doc_number": "85/2026/TT-BTC",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-05T01:45:38+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://thuvienphapluat.vn/van-ban/EN/Xuat-nhap-khau/Circular-85-2026-TT-BTC-goods-classification-for-the-classification-of-exported-and-imported-goods/719044/tieng-anh.aspx",
+      "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
+      "status": "pending",
+      "title": "Thông tư 85/2026/TT-BTC quy định về phân loại hàng hóa xuất khẩu, nhập khẩu như thế nào? - LuatVietnam",
+      "verification_priority": 40
+    },
     "https://thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-06-2026-TT-BGDDT-Quy-che-tuyen-sinh-cac-nganh-dao-tao-trinh-do-dai-hoc-695596.aspx": {
       "agency": "Bộ Giáo dục và Đào tạo",
       "attempts": 1,
@@ -27578,7 +27766,7 @@
       "doc_number": "10/2026/TT-BCT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-05T01:00:20+00:00",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Linh-vuc-khac/Thong-tu-10-2026-TT-BCT-Quy-chuan-ky-thuat-quoc-gia-ve-dau-thuc-vat-tinh-che-696298.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -27720,7 +27908,7 @@
       "doc_number": "32/2023/TT-BYT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T19:56:01+00:00",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-32-2023-TT-BYT-huong-dan-Luat-Kham-benh-chua-benh-593360.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -27858,7 +28046,7 @@
       "doc_number": "63/2026/TT-BCT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-05T00:44:53+00:00",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-63-2026-TT-BCT-quy-dinh-ve-co-so-du-lieu-thuc-pham-727892.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -28130,7 +28318,7 @@
       "first_seen": "2026-12-04T10:51:19+00:00",
       "last_checked": "2026-12-04T13:34:06+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Vi-pham-hanh-chinh/Nghi-dinh-79-2026-ND-CP-xu-phat-vi-pham-hanh-chinh-linh-vuc-quan-ly-bao-ve-bien-gioi-quoc-gia-698325.aspx",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Vi-pham-hanh-chinh/Nghi-dinh-79-2026-ND-CP-xu-phat-vi-pham-hanh-chinh-linh-vuc-quan-ly-bao-ve-bien-gioi-quoc-gia-698325.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -29190,7 +29378,7 @@
       "first_seen": "2026-12-04T12:10:25+00:00",
       "last_checked": "2026-12-04T18:26:45+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:45:38+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=216764",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -30175,7 +30363,7 @@
       "first_seen": "2026-12-04T13:14:49+00:00",
       "last_checked": "2026-12-05T01:30:34+00:00",
       "last_error": "",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=219660",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -30190,7 +30378,7 @@
       "doc_number": "23/2026/TT-BNV",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T17:59:59+00:00",
-      "last_seen": "2026-12-05T01:30:35+00:00",
+      "last_seen": "2026-12-05T01:47:15+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=219680&classid=1",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -32756,16 +32944,22 @@
     },
     "https://vanban.chinhphu.vn/?pageid=27160&docid=220503&classid=1&typegroupid=6": {
       "agency": "Bộ Công Thương",
-      "attempts": 0,
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Ngày ban hành 30-11-2026",
       "doc_number": "77/2026/TT-BCT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-04T13:14:49+00:00",
+      "last_checked": "2026-12-05T01:47:14+00:00",
+      "last_error": "",
       "last_seen": "2026-12-05T01:30:35+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220503&classid=1&typegroupid=6",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "already_seen",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 09/2017/TT-BCT của Bộ trưởng Bộ Công Thương quy định hoạt động kiểm định kỹ thuật an toàn lao động thuộc thẩm quyền quản lý của Bộ Công Thương",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "already_seen",
+      "verified_date": "2026-11-30"
     },
     "https://vanban.chinhphu.vn/?pageid=27160&docid=220505": {
       "agency": "Ngân hàng Nhà nước Việt Nam",
@@ -33389,6 +33583,380 @@
         "d575a428787cae2ebde1351ce34f4dfeb624b225a546a04a9b5f32e311f79459"
       ],
       "worker_origin": "Apps Script A"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ban-hanh-gia-san-pham-dich-vu-cong-ich-thuy-loi-doi-voi-dien-tich-do-cong-trinh-thuy-loi-thuoc-ubnd-292758": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6432/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ban-hanh-gia-san-pham-dich-vu-cong-ich-thuy-loi-doi-voi-dien-tich-do-cong-trinh-thuy-loi-thuoc-ubnd-292758",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ban-hanh-gia-san-pham-dich-vu-cong-ich-thuy-loi-doi-voi-dien-tich-do-cong-trinh-thuy-loi-thuoc-ubnd-292758",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ban-hanh-gia-san-pham-dich-vu-cong-ich-thuy-loi-doi-voi-dien-tich-do-cong-trinh-thuy-loi-thuoc-ubnd-292758",
+      "status": "pending",
+      "title": "6432/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-7b4fb60e81b59f4b2451100dd859bd0e51f6080e52d33ef6165b1385cd086cd1",
+      "worker_inbox_ids": [
+        "B-7b4fb60e81b59f4b2451100dd859bd0e51f6080e52d33ef6165b1385cd086cd1"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ke-hoach-trien-khai-thuc-hien-chi-thi-so-36-ct-ttg-ngay-12-10-2026-cua-thu-tuong-chinh-phu-ve-viec--293201": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "36/CT-TTG",
+      "doc_type": "Kế hoạch",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "number:36/CT-TTG|issuer:CT-TTG|locality:|authority:",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ke-hoach-trien-khai-thuc-hien-chi-thi-so-36-ct-ttg-ngay-12-10-2026-cua-thu-tuong-chinh-phu-ve-viec--293201",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ke-hoach-trien-khai-thuc-hien-chi-thi-so-36-ct-ttg-ngay-12-10-2026-cua-thu-tuong-chinh-phu-ve-viec--293201",
+      "status": "pending",
+      "title": "Kế hoạch triển khai thực hiện Chỉ thị số 36/CT-TTg ngày 12/10/2026 của Thủ tướng Chính phủ về việc tăng cường công tác thi hành án dân sự trong tình hình mới trên địa bàn thành phố Hà Nội",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-c9d8f478b37fd1727124eafc88e85cde4ec9b7083451e5b2b92ef2ff656ec6a8",
+      "worker_inbox_ids": [
+        "B-c9d8f478b37fd1727124eafc88e85cde4ec9b7083451e5b2b92ef2ff656ec6a8"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-hinh-thuc-su-dung-dat-cho-cong-ty-co-phan-cang-son-tay-292398": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6416/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-hinh-thuc-su-dung-dat-cho-cong-ty-co-phan-cang-son-tay-292398",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-hinh-thuc-su-dung-dat-cho-cong-ty-co-phan-cang-son-tay-292398",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-hinh-thuc-su-dung-dat-cho-cong-ty-co-phan-cang-son-tay-292398",
+      "status": "pending",
+      "title": "6416/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-169205d16b554dc985c03d4f3fcd77e0b9dc7b5ac113ec9a9fa21d97f5b38083",
+      "worker_inbox_ids": [
+        "B-169205d16b554dc985c03d4f3fcd77e0b9dc7b5ac113ec9a9fa21d97f5b38083"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-cong-bo-thu-tuc-hanh-chinh-linh-vuc-nong-nghiep-thuoc-pham-vi-chuc-nang-quan-ly-nha-nuoc-cu-293432": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "1351/QĐ-TTPVHCC",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "number:1351/QĐ-TTPVHCC|issuer:QĐ-TTPVHCC|locality:|authority:",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-cong-bo-thu-tuc-hanh-chinh-linh-vuc-nong-nghiep-thuoc-pham-vi-chuc-nang-quan-ly-nha-nuoc-cu-293432",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-cong-bo-thu-tuc-hanh-chinh-linh-vuc-nong-nghiep-thuoc-pham-vi-chuc-nang-quan-ly-nha-nuoc-cu-293432",
+      "status": "pending",
+      "title": "1351/QĐ-TTPVHCC",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-f9479dfa2f425bc6aa02eb385cf217da2ff8caffa000aeca5d32f34225ce4bb6",
+      "worker_inbox_ids": [
+        "B-f9479dfa2f425bc6aa02eb385cf217da2ff8caffa000aeca5d32f34225ce4bb6"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-cong-bo-thu-tuc-hanh-chinh-moi-ban-hanh-linh-vuc-hoat-dong-khoa-hoc-va-cong-nghe-thuoc-pham-292782": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "1346/QĐ-TTPVHCC",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "number:1346/QĐ-TTPVHCC|issuer:QĐ-TTPVHCC|locality:|authority:",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-cong-bo-thu-tuc-hanh-chinh-moi-ban-hanh-linh-vuc-hoat-dong-khoa-hoc-va-cong-nghe-thuoc-pham-292782",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-cong-bo-thu-tuc-hanh-chinh-moi-ban-hanh-linh-vuc-hoat-dong-khoa-hoc-va-cong-nghe-thuoc-pham-292782",
+      "status": "pending",
+      "title": "1346/QĐ-TTPVHCC",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-782092c4c1af06718cff5848d4964346ad761e1bbd69debb540d4c8973339c4d",
+      "worker_inbox_ids": [
+        "B-782092c4c1af06718cff5848d4964346ad761e1bbd69debb540d4c8973339c4d"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-dieu-chinh-dieu-1-quyet-dinh-so-1521-qd-ub-ngay-01-04-2005-cua-ubnd-thanh-pho-ha-noi-294031": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6526/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-dieu-chinh-dieu-1-quyet-dinh-so-1521-qd-ub-ngay-01-04-2005-cua-ubnd-thanh-pho-ha-noi-294031",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-dieu-chinh-dieu-1-quyet-dinh-so-1521-qd-ub-ngay-01-04-2005-cua-ubnd-thanh-pho-ha-noi-294031",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-dieu-chinh-dieu-1-quyet-dinh-so-1521-qd-ub-ngay-01-04-2005-cua-ubnd-thanh-pho-ha-noi-294031",
+      "status": "pending",
+      "title": "6526/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-72ea38b7e6facad8da905054ee2d60882406cd03708a878560098e05fa8e3cd9",
+      "worker_inbox_ids": [
+        "B-72ea38b7e6facad8da905054ee2d60882406cd03708a878560098e05fa8e3cd9"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-gia-han-su-dung-dat-khi-het-thoi-han-su-dung-dat-293689": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6510/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-gia-han-su-dung-dat-khi-het-thoi-han-su-dung-dat-293689",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-gia-han-su-dung-dat-khi-het-thoi-han-su-dung-dat-293689",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-gia-han-su-dung-dat-khi-het-thoi-han-su-dung-dat-293689",
+      "status": "pending",
+      "title": "6510/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-57e365515664e9eedae0b689f8605d617f56dbb0e5e5a04958943eaddf211f6f",
+      "worker_inbox_ids": [
+        "B-57e365515664e9eedae0b689f8605d617f56dbb0e5e5a04958943eaddf211f6f"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-khen-thuong-cac-tap-the-ca-nhan-da-co-thanh-tich-trong-trien-khai-dot-cao-diem-100-ngay-thu-292823": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6446/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-khen-thuong-cac-tap-the-ca-nhan-da-co-thanh-tich-trong-trien-khai-dot-cao-diem-100-ngay-thu-292823",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-khen-thuong-cac-tap-the-ca-nhan-da-co-thanh-tich-trong-trien-khai-dot-cao-diem-100-ngay-thu-292823",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-khen-thuong-cac-tap-the-ca-nhan-da-co-thanh-tich-trong-trien-khai-dot-cao-diem-100-ngay-thu-292823",
+      "status": "pending",
+      "title": "6446/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-62a0c11a71861b027603ac4652d9daa45523affdd678553005ab955116b243c4",
+      "worker_inbox_ids": [
+        "B-62a0c11a71861b027603ac4652d9daa45523affdd678553005ab955116b243c4"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-danh-sach-can-bo-thuc-hien-cong-tac-kiem-soat-thu-tuc-hanh-chinh-tai-cac-so-ban-n-292757": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6441/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-danh-sach-can-bo-thuc-hien-cong-tac-kiem-soat-thu-tuc-hanh-chinh-tai-cac-so-ban-n-292757",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-danh-sach-can-bo-thuc-hien-cong-tac-kiem-soat-thu-tuc-hanh-chinh-tai-cac-so-ban-n-292757",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-danh-sach-can-bo-thuc-hien-cong-tac-kiem-soat-thu-tuc-hanh-chinh-tai-cac-so-ban-n-292757",
+      "status": "pending",
+      "title": "6441/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-07c20a8f2be7b8fa7a7910b0d131752554f7a1522348fc86829fed0a0f626e4b",
+      "worker_inbox_ids": [
+        "B-07c20a8f2be7b8fa7a7910b0d131752554f7a1522348fc86829fed0a0f626e4b"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-quy-trinh-noi-bo-quy-trinh-dien-tu-giai-quyet-thu-tuc-hanh-chinh-linh-vuc-thuy-sa-292777": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "1347/QĐ-TTPVHCC",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "number:1347/QĐ-TTPVHCC|issuer:QĐ-TTPVHCC|locality:|authority:",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-quy-trinh-noi-bo-quy-trinh-dien-tu-giai-quyet-thu-tuc-hanh-chinh-linh-vuc-thuy-sa-292777",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-quy-trinh-noi-bo-quy-trinh-dien-tu-giai-quyet-thu-tuc-hanh-chinh-linh-vuc-thuy-sa-292777",
+      "status": "pending",
+      "title": "1347/QĐ-TTPVHCC",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-17ec61f9e7ab3d90c06bd3c134d793decb63389a7b28dea39e4d90b3572aa48f",
+      "worker_inbox_ids": [
+        "B-17ec61f9e7ab3d90c06bd3c134d793decb63389a7b28dea39e4d90b3572aa48f"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-quy-trinh-noi-bo-quy-trinh-dien-tu-giai-quyet-thu-tuc-hanh-chinh-trong-linh-vuc-h-293429": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "1352/QĐ-TTPVHCC",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "number:1352/QĐ-TTPVHCC|issuer:QĐ-TTPVHCC|locality:|authority:",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-quy-trinh-noi-bo-quy-trinh-dien-tu-giai-quyet-thu-tuc-hanh-chinh-trong-linh-vuc-h-293429",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-phe-duyet-quy-trinh-noi-bo-quy-trinh-dien-tu-giai-quyet-thu-tuc-hanh-chinh-trong-linh-vuc-h-293429",
+      "status": "pending",
+      "title": "1352/QĐ-TTPVHCC",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-3d1e632a623c499220f591b358d035d70450ab4139ae93344fdcb58f655469bd",
+      "worker_inbox_ids": [
+        "B-3d1e632a623c499220f591b358d035d70450ab4139ae93344fdcb58f655469bd"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-tam-giao-khoang-48-612m2-dat-tai-phuong-bo-de-de-phuc-vu-khoi-cong-du-an-dau-tu-xay-dung-kh-292983": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6450/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-tam-giao-khoang-48-612m2-dat-tai-phuong-bo-de-de-phuc-vu-khoi-cong-du-an-dau-tu-xay-dung-kh-292983",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-tam-giao-khoang-48-612m2-dat-tai-phuong-bo-de-de-phuc-vu-khoi-cong-du-an-dau-tu-xay-dung-kh-292983",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-tam-giao-khoang-48-612m2-dat-tai-phuong-bo-de-de-phuc-vu-khoi-cong-du-an-dau-tu-xay-dung-kh-292983",
+      "status": "pending",
+      "title": "6450/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-8e379235f50456d622e605dafb8882e35f4686a2dcbc4955ae88cc65c3d3d316",
+      "worker_inbox_ids": [
+        "B-8e379235f50456d622e605dafb8882e35f4686a2dcbc4955ae88cc65c3d3d316"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-uy-quyen-cho-giam-doc-so-van-hoa-the-thao-va-du-lich-thanh-pho-ha-noi-giai-quyet-cac-thu-tu-292980": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6453/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-uy-quyen-cho-giam-doc-so-van-hoa-the-thao-va-du-lich-thanh-pho-ha-noi-giai-quyet-cac-thu-tu-292980",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-uy-quyen-cho-giam-doc-so-van-hoa-the-thao-va-du-lich-thanh-pho-ha-noi-giai-quyet-cac-thu-tu-292980",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-uy-quyen-cho-giam-doc-so-van-hoa-the-thao-va-du-lich-thanh-pho-ha-noi-giai-quyet-cac-thu-tu-292980",
+      "status": "pending",
+      "title": "6453/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-2aee5be686fd07a9b93a908392d171b788b0ae2ad735e8acbef86e7f372a8dfa",
+      "worker_inbox_ids": [
+        "B-2aee5be686fd07a9b93a908392d171b788b0ae2ad735e8acbef86e7f372a8dfa"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-uy-quyen-cho-giam-doc-so-van-hoa-the-thao-va-du-lich-thanh-pho-ha-noi-giai-quyet-cac-thu-tu-293051": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "6468/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-uy-quyen-cho-giam-doc-so-van-hoa-the-thao-va-du-lich-thanh-pho-ha-noi-giai-quyet-cac-thu-tu-293051",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-uy-quyen-cho-giam-doc-so-van-hoa-the-thao-va-du-lich-thanh-pho-ha-noi-giai-quyet-cac-thu-tu-293051",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-chi-dao-dieu-hanh/ve-viec-uy-quyen-cho-giam-doc-so-van-hoa-the-thao-va-du-lich-thanh-pho-ha-noi-giai-quyet-cac-thu-tu-293051",
+      "status": "pending",
+      "title": "6468/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-ec15f3063f06c9383c88ee5b795f9823063d37109c902605d304e29deff5681d",
+      "worker_inbox_ids": [
+        "B-ec15f3063f06c9383c88ee5b795f9823063d37109c902605d304e29deff5681d"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-ban-hanh-quy-che-lam-viec-cua-uy-ban-nhan-dan-thanh-pho-ha-no-293576": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "166/2026/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-ban-hanh-quy-che-lam-viec-cua-uy-ban-nhan-dan-thanh-pho-ha-no-293576",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-ban-hanh-quy-che-lam-viec-cua-uy-ban-nhan-dan-thanh-pho-ha-no-293576",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-ban-hanh-quy-che-lam-viec-cua-uy-ban-nhan-dan-thanh-pho-ha-no-293576",
+      "status": "pending",
+      "title": "166/2026/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-fc5cee54c5f00a9ed974751a5a742ffae7faa5e721dab0f23df879b33b3f8336",
+      "worker_inbox_ids": [
+        "B-fc5cee54c5f00a9ed974751a5a742ffae7faa5e721dab0f23df879b33b3f8336"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-ban-hanh-quy-dinh-ve-thu-gom-van-chuyen-va-xu-ly-chat-thai-ran-y-te-tren-dia-ban-thanh-pho--293723": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "165/2026/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-ban-hanh-quy-dinh-ve-thu-gom-van-chuyen-va-xu-ly-chat-thai-ran-y-te-tren-dia-ban-thanh-pho--293723",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-ban-hanh-quy-dinh-ve-thu-gom-van-chuyen-va-xu-ly-chat-thai-ran-y-te-tren-dia-ban-thanh-pho--293723",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-ban-hanh-quy-dinh-ve-thu-gom-van-chuyen-va-xu-ly-chat-thai-ran-y-te-tren-dia-ban-thanh-pho--293723",
+      "status": "pending",
+      "title": "165/2026/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-5ac2c52168f24c9e611dd26f3ae44f8f22a4d99395e703dbe8bc56921ddef13a",
+      "worker_inbox_ids": [
+        "B-5ac2c52168f24c9e611dd26f3ae44f8f22a4d99395e703dbe8bc56921ddef13a"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-sua-doi-dinh-muc-nhan-cong-truc-tiep-tu-phu-luc-so-01-den-phu-luc-so-22-cua-quyet-dinh-so-4-293725": {
+      "agency": "Cổng văn bản UBND TP Hà Nội",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "167/2026/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-sua-doi-dinh-muc-nhan-cong-truc-tiep-tu-phu-luc-so-01-den-phu-luc-so-22-cua-quyet-dinh-so-4-293725",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-sua-doi-dinh-muc-nhan-cong-truc-tiep-tu-phu-luc-so-01-den-phu-luc-so-22-cua-quyet-dinh-so-4-293725",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://vanban.hanoi.gov.vn/van-ban-quy-pham-phap-luat/ve-viec-sua-doi-dinh-muc-nhan-cong-truc-tiep-tu-phu-luc-so-01-den-phu-luc-so-22-cua-quyet-dinh-so-4-293725",
+      "status": "pending",
+      "title": "167/2026/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-ac50ae48ba6a1ae647b489e5048cba18d2e5a911aaa1c29d7e06fb2b336bf8d3",
+      "worker_inbox_ids": [
+        "B-ac50ae48ba6a1ae647b489e5048cba18d2e5a911aaa1c29d7e06fb2b336bf8d3"
+      ],
+      "worker_origin": "Browser B"
     },
     "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-147-2024-nd-cp-quan-ly-cung-cap-su-dung-dich-vu-internet-va-thong-tin-tren-mang--171689": {
       "agency": "Chính phủ",
@@ -35025,6 +35593,48 @@
       "title": "THÔNG BÁO TỚI CÔNG DÂN",
       "verification_status": "not_found"
     },
+    "https://www.laocai.gov.vn/?pageid=95221&p_cate=11357": {
+      "agency": "UBND tỉnh Lào Cai",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://www.laocai.gov.vn/?pageid=95221&p_cate=11357",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://www.laocai.gov.vn/?pageid=95221&p_cate=11357",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://www.laocai.gov.vn/?pageid=95221&p_cate=11357",
+      "status": "pending",
+      "title": "Nghị định (266)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-ad84a9c80b6026d9fc140fc9abb46cdb61d4e9ba73438446096ddb424195918b",
+      "worker_inbox_ids": [
+        "B-ad84a9c80b6026d9fc140fc9abb46cdb61d4e9ba73438446096ddb424195918b"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://www.laocai.gov.vn/?pageid=95221&p_cate=11358": {
+      "agency": "UBND tỉnh Lào Cai",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://www.laocai.gov.vn/?pageid=95221&p_cate=11358",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://www.laocai.gov.vn/?pageid=95221&p_cate=11358",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://www.laocai.gov.vn/?pageid=95221&p_cate=11358",
+      "status": "pending",
+      "title": "Quyết định (3852)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-caa4ca832a1d6a05597a2ad7dbae8db1a4077ef88a2cb56abda0de6141958a10",
+      "worker_inbox_ids": [
+        "B-caa4ca832a1d6a05597a2ad7dbae8db1a4077ef88a2cb56abda0de6141958a10"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://www.laocai.gov.vn/?pageid=95221&p_cate=11359": {
       "agency": "UBND tỉnh Lào Cai",
       "attempts": 0,
@@ -35088,6 +35698,27 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://www.laocai.gov.vn/?pageid=95221&p_cate=11371": {
+      "agency": "UBND tỉnh Lào Cai",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "url:https://www.laocai.gov.vn/?pageid=95221&p_cate=11371",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://www.laocai.gov.vn/?pageid=95221&p_cate=11371",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://www.laocai.gov.vn/?pageid=95221&p_cate=11371",
+      "status": "pending",
+      "title": "Công văn (2652)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-d106e264d39324961afe0301692f3d7dba35ffb35951bd4b3ac30e9c3f45b279",
+      "worker_inbox_ids": [
+        "B-d106e264d39324961afe0301692f3d7dba35ffb35951bd4b3ac30e9c3f45b279"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://www.laocai.gov.vn/?pageid=95221&p_cate=11373": {
       "agency": "UBND tỉnh Lào Cai",
       "attempts": 0,
@@ -35127,6 +35758,27 @@
       "worker_inbox_id": "B-3903b725ed1545e19825614373f258e1b452ec5b998824cc520cb8222c10d5bf",
       "worker_inbox_ids": [
         "B-3903b725ed1545e19825614373f258e1b452ec5b998824cc520cb8222c10d5bf"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://www.laocai.gov.vn/?pageid=95221&p_cate=18790": {
+      "agency": "UBND tỉnh Lào Cai",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Dự thảo",
+      "first_seen": "2026-12-05T01:47:15+00:00",
+      "identity": "draft-url:https://www.laocai.gov.vn/?pageid=95221&p_cate=18790",
+      "last_seen": "2026-12-05T01:47:15+00:00",
+      "link": "https://www.laocai.gov.vn/?pageid=95221&p_cate=18790",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://www.laocai.gov.vn/?pageid=95221&p_cate=18790",
+      "status": "pending",
+      "title": "Dự thảo văn kiện đại hội 1 (0)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-c5459b0b158e72e85afb1741773d5b8ffb04129e2cf9c89c1da8c9223fcfde4a",
+      "worker_inbox_ids": [
+        "B-c5459b0b158e72e85afb1741773d5b8ffb04129e2cf9c89c1da8c9223fcfde4a"
       ],
       "worker_origin": "Browser B"
     },
@@ -36714,6 +37366,6 @@
       "verification_status": "not_found"
     }
   },
-  "updated_at": "2026-12-05T01:30:35+00:00",
+  "updated_at": "2026-12-05T01:47:15+00:00",
   "version": 1
 }
