@@ -195,20 +195,30 @@ function run_(manual){
       finally{const elapsed=Date.now()-t;networkMs+=elapsed;reserve(kind,elapsed-360000);log.appendRow([new Date(),url,status,http,count,elapsed,safe_("routing=v"+CFG.version+"; "+note)]);}
       return {status,count};
     }
+    // Use the current GitHub routing snapshot when present; retain legacy defaults only if no snapshot exists.
+    const routing=ss.getSheetByName("Phân công bộ quét");
+    let fixed=CFG.fixed_sources,blocked=new Set([...CFG.browser_fixed_sources,...CFG.hold_sources]);
+    if(routing&&routing.getLastRow()>1){
+      const snapshot=routing.getRange(2,1,routing.getLastRow()-1,3).getValues();
+      const latest=snapshot[0][2];
+      if(!(latest instanceof Date)||Date.now()-latest.getTime()>120*60000)return;
+      fixed=snapshot.filter(r=>r[1]==="A"&&public_(r[0])).map(r=>r[0]);
+      blocked=new Set(snapshot.filter(r=>r[1]!=="A").map(r=>r[0]));
+    }
     // Fixed rotation always executes first; assigned jobs never replace it.
-    let cursor=Number(p.getProperty("FIXED_CURSOR")||0)%CFG.fixed_sources.length;
-    const core=CFG.fixed_sources.filter(u=>/moet\.gov\.vn|thuvienphapluat\.vn|vanban\.chinhphu\.vn/.test(u));
+    let cursor=Number(p.getProperty("FIXED_CURSOR")||0)%Math.max(1,fixed.length);
+    const core=fixed.filter(u=>/moet\.gov\.vn|thuvienphapluat\.vn|vanban\.chinhphu\.vn/.test(u));
     let coreCursor=Number(p.getProperty("CORE_CURSOR")||0)%core.length;
     if(core.length&&scan(core[coreCursor],"fixed"))p.setProperty("CORE_CURSOR",String((coreCursor+1)%core.length));
-    for(let i=0;i<2;i++){
-      if(!scan(CFG.fixed_sources[cursor],"fixed"))break;
-      cursor=(cursor+1)%CFG.fixed_sources.length;p.setProperty("FIXED_CURSOR",String(cursor));
+    for(let i=0;i<Math.min(2,fixed.length);i++){
+      if(!scan(fixed[cursor],"fixed"))break;
+      cursor=(cursor+1)%fixed.length;p.setProperty("FIXED_CURSOR",String(cursor));
     }
     if(jobs.getLastRow()>1&&Date.now()-start<35000){
       const rows=jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues();
       for(let i=0;i<rows.length;i++){
         if(rows[i][4]!=="Chờ xử lý")continue;
-        const url=rows[i][1];if(CFG.fixed_sources.includes(url)||CFG.browser_fixed_sources.includes(url)||CFG.hold_sources.includes(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","Chuyển bộ phụ trách hoặc chờ kiểm tra nguồn",0,new Date()]]);continue;}if(!public_(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","URL ngoài phạm vi",0,new Date()]]);continue;}
+        const url=rows[i][1];if(fixed.includes(url)||blocked.has(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","Chuyển bộ phụ trách hoặc chờ kiểm tra nguồn",0,new Date()]]);continue;}if(!public_(url)){jobs.getRange(i+2,5,1,4).setValues([["Từ chối","URL ngoài phạm vi",0,new Date()]]);continue;}
         const result=scan(url,"assigned");if(result)jobs.getRange(i+2,5,1,4).setValues([["Đã thử",result.status,result.count,new Date()]]);
         break;
       }

@@ -1171,6 +1171,8 @@ def main():
             and all(row.get("new_to_sheets")==0 and row.get("pdf_completion",{}).get("delivered",0)==0 for row in recent_delivery)
             and pdf_stats.get("pending",0)>0):
         quality_warnings.append(f"3 lượt liên tiếp chưa xuất văn bản mới; còn {pdf_stats['pending']} hồ sơ chờ PDF. Cần kiểm tra tắc nghẽn, không kết luận nguồn không có văn bản.")
+    if pdf_stats.get("delivery_conflicts",0):
+        quality_warnings.append(f"{pdf_stats['delivery_conflicts']} PDF đã có bằng chứng nhưng xung đột dữ liệu Sheets; cần đối chiếu, không ghi đè tự động.")
     if not pdf_stats.get("receiver_compatible",False) and pdf_stats.get("pending",0)>0:
         quality_warnings.append("Chưa xác nhận Apps Script tương thích hoàn thiện PDF (yêu cầu 15.5 trở lên).")
     trace_summary=document_trace_counts()

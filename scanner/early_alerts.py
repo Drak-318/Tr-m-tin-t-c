@@ -42,9 +42,11 @@ def publish_early_reviews(rows,state,seen,limit=20):
         # Persist first. Ordinary delivery retries and clears the queue only on confirmation.
         enqueue_review_documents(batch)
         enqueue_sheets_export({"new_docs":[],"source_status":[],"review_docs":batch,"review_updates":[]})
-        result=_post({"action":"save_results","new_docs":[],"source_status":[],"review_docs":batch,"review_updates":[],"refresh_radar":False},timeout=15,attempts=1)
-        count=result.get("sent_to_date_review")
-        if result.get("status")!="saved" or type(count) is not int or not 0<=count<=len(batch):
+        result=_post({"action":"early_review","review_docs":batch},timeout=30,attempts=1)
+        count=result.get("added")
+        if (result.get("status")!="early_review_saved" or result.get("received")!=len(batch)
+                or result.get("links")!=[row["link"] for row in batch]
+                or type(count) is not int or not 0<=count<=len(batch)):
             raise RuntimeError("No valid early review receipt")
         print(f"[EARLY-ALERT] Sheets xác nhận {count}/{len(batch)} hồ sơ mới; chưa xác minh bản gốc.")
         return count

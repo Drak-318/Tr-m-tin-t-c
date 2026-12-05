@@ -145,7 +145,7 @@ def exchange(registry_rows,state,pdf_queue):
     jobs=source_jobs(registry,fixed|held|set(browser_fixed)|set(browser_sources))
     reviews=load_review_queue()
     # Older deployed receivers may not implement this optional action yet.
-    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources,"a_excluded":sorted(fixed|held|set(browser_fixed)|set(browser_sources))},timeout=30,attempts=2)
+    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources,"a_fixed":sorted(fixed-restricted),"a_excluded":sorted(fixed|held|restricted|set(browser_fixed)|set(browser_sources))},timeout=30,attempts=2)
     if data.get("status")!="worker_exchange":
         return []
     # Worker observations are independent of the primary HTTP/Chromium verdict.
@@ -212,6 +212,7 @@ def exchange(registry_rows,state,pdf_queue):
     worker_state=str(data.get("worker_state") or "unknown")
     if worker_state not in {"missing_tables","not_started","recent","stale","invalid_timestamp"}:worker_state="unknown"
     print(f"[WORKER-A] available={data.get('available')} worker_state={worker_state} imported={len(leads)} acknowledged={len(acks)} manual={len(responses)} assigned={data.get('added',0)}")
+    print(f"[WORKER-ROUTING] restricted={len(restricted)} held={len(held)} fixed_A={len(fixed-restricted)} assigned_B={len(browser_sources)}")
     print(f"[WORKER-B] assigned={len(browser_sources)} received={browser_imported} acknowledged={browser_acked} total_rejected={len(rejected)}")
     return leads
 

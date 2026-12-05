@@ -380,11 +380,13 @@ def pdf_delivery_error_code(exc):
     return "DELIVERY_UNCLASSIFIED"
 
 
+MANUAL_CONFLICT_CODES={"PDF_CONFLICT","DUPLICATE_ROWS","ARCHIVED_RECORD","URL_CONFLICT","PROOF_REJECTED"}
+
 def select_ready_delivery(queue,now=None):
     now=now or datetime.now(timezone.utc)
     return sorted(((ref,row) for ref,row in queue.get("items",{}).items()
                    if row.get("status")=="ready" and queue_time(row.get("retry_after"))<=now),
-                  key=lambda p:(p[1].get("delivery_attempts",0),p[1].get("created_at",""),p[0]))
+                  key=lambda p:(not fresh_discovery(p[1],now),p[1].get("delivery_attempts",0),p[1].get("created_at",""),p[0]))
 
 
 def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
@@ -414,7 +416,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
         row["last_error"]=exception_name
         row["delivery_error"]=code
         stats["delivery_errors"][code]=stats["delivery_errors"].get(code,0)+1
-        row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=120 if code in {"PDF_CONFLICT","DUPLICATE_ROWS","ARCHIVED_RECORD","URL_CONFLICT","PROOF_REJECTED","DELIVERY_UNCLASSIFIED"} else 30)).isoformat(timespec="seconds")
+        row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=360 if code in MANUAL_CONFLICT_CODES else 120 if code=="DELIVERY_UNCLASSIFIED" else 30)).isoformat(timespec="seconds")
         save_queue(queue)
 
     def deliver_ready(until):
@@ -422,6 +424,8 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
             return
         due=select_ready_delivery(queue)
         batch_size=4 if stats["batch_delivery"] else 1
+        if stats["batch_delivery"] and isinstance(receiver,dict) and _version_parts(receiver.get("version"))>=(15,12):
+            batch_size=2  # limit lock contention on the faster receiver
         while due and stats["delivery_attempted"]<delivery_limit and remaining(until)>=1:
             group=due[:min(batch_size,delivery_limit-stats["delivery_attempted"])]
             due=due[len(group):]
@@ -503,5 +507,6 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
     process_subjects(queue,limit=1,deadline=deadline)
     stats["pending"]=sum(r.get("status") in {"pending","ready","manual_review"} for r in queue.get("items",{}).values())
     stats["ready"]=sum(r.get("status")=="ready" for r in queue.get("items",{}).values())
+    stats["delivery_conflicts"]=sum(r.get("status")=="ready" and r.get("delivery_error") in MANUAL_CONFLICT_CODES for r in queue.get("items",{}).values())
     stats["subjects_pending"]=sum(r.get("status")=="pending" for r in queue.get("subjects",{}).values())
     return stats

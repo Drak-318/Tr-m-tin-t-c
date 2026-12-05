@@ -41,3 +41,13 @@ class WorkerRoutingTests(unittest.TestCase):
             self.assertEqual(publish_early_reviews([row],state,set()),0)
             review.assert_called_once();queued.assert_called_once()
             self.assertEqual(queued.call_args.args[0]["new_docs"],[])
+
+    def test_fast_notice_receipt_is_per_link(self):
+        u="https://chinhphu.vn/?docid=123"
+        row={"link":u,"title":"Nghị định 432/2026/NĐ-CP","doc_number":"432/2026/NĐ-CP"}
+        state={"urls":{},"documents":{}}
+        with patch("scanner.early_alerts.load_review_queue",return_value={}),patch("scanner.early_alerts.enqueue_review_documents"),patch("scanner.early_alerts.enqueue_sheets_export"),patch("scanner.early_alerts._post",return_value={"status":"early_review_saved","added":1,"received":1,"links":[u]}) as post:
+            self.assertEqual(publish_early_reviews([row],state,set()),1)
+            self.assertEqual(post.call_args.args[0]["action"],"early_review")
+            post.return_value["links"]=["https://chinhphu.vn/?docid=999"]
+            self.assertEqual(publish_early_reviews([row],state,set()),0)

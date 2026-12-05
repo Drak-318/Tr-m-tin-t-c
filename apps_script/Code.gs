@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.11
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.12
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.11"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.12"});
 }
 
 function doPost(e) {
@@ -64,6 +64,7 @@ function doPost(e) {
 
     const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
     if (!ss) throw new Error("Không mở được Google Sheets đích đã cấu hình.");
+    if (data.action === "early_review") return jsonOutput_(earlyReview_(ss,data));
     if (data.action === "worker_coverage") return jsonOutput_(workerCoverage_(ss));
     if (data.action === "worker_exchange") return jsonOutput_(workerExchange_(ss,data));
     if (data.action === "save_results") {
@@ -472,7 +473,7 @@ function saveResults_(ss, data) {
   const reviewAdded = saveReviewDocs_(ss, reviewDocs, now);
   const reviewUpdates = Array.isArray(data.review_updates) ? data.review_updates : [];
   const reviewUpdated = updateReviewDocs_(ss, reviewUpdates);
-  if (data.refresh_radar === true || reviewAdded || reviewUpdated) updateMissingDocumentRadar_(ss);
+  if (data.refresh_radar === true || reviewUpdated) updateMissingDocumentRadar_(ss);
   SpreadsheetApp.flush();
   return {status: "saved", added: fresh.filter(item => item.addResult).length,
     repaired_memory_only: fresh.filter(item => item.addMemory && !item.addResult).length,
@@ -482,7 +483,7 @@ function saveResults_(ss, data) {
 }
 
 
-function saveReviewDocs_(ss, docs, now) {
+function saveReviewDocs_(ss, docs, now, fast) {
   const name = "Cần xác minh ngày";
   let sheet = ss.getSheetByName(name);
   if (!sheet) sheet = ss.insertSheet(name);
@@ -505,9 +506,9 @@ function saveReviewDocs_(ss, docs, now) {
     const link = normalizeUrl_(d.link || "");
     if (!link || seen.has(link)) return;
     seen.add(link);
-    rows.push([now, String(d.agency || ""), String(d.title || ""),
-      String(d.doc_number || ""), String(d.link || ""),
-      String(d.published_date || ""), String(d.reason || "Không xác định được ngày.")]);
+    rows.push([now, reviewSafeText_(d.agency), reviewSafeText_(d.title),
+      reviewSafeText_(d.doc_number), String(d.link || ""),
+      reviewSafeText_(d.published_date), reviewSafeText_(d.reason || "Không xác định được ngày.")]);
   });
 
   if (rows.length) {
@@ -518,7 +519,7 @@ function saveReviewDocs_(ss, docs, now) {
 
   // New records are already newest-first; preserve manual columns with their rows.
   // Avoid rewriting the entire review sheet during a no-new-review export.
-  if (rows.length) formatAndSortReviewSheet_(sheet);
+  if (rows.length) formatNewReviewRows_(sheet,rows.length);
   return rows.length;
 }
 
@@ -933,14 +934,16 @@ function ensureManualReview_(sheet) {
 function workerExchange_(ss,data) {
   const jobs=ss.getSheetByName(WORKER_JOBS),inbox=ss.getSheetByName(WORKER_INBOX);
   const review=ss.getSheetByName("Cần xác minh ngày");
-  if(review)ensureManualReview_(review);
+  if(review&&review.getRange(1,8).getDisplayValue()!=="Kết quả kiểm tra thủ công")ensureManualReview_(review);
   const safeText=v=>{const s=String(v||"").slice(0,500);return /^[=+@-]/.test(s)?"'"+s:s;};
   const validUrl=v=>/^https:\/\/[a-z0-9.-]+(?:[/?]|$)/i.test(v)&&!/[\s\\]/.test(v)&&!/[?&](?:token|secret|password|key|signature|sig|auth|session)=/i.test(v);
   if(Array.isArray(data.browser_sources)){
     const snapshot=JSON.stringify([...new Set(data.browser_sources.filter(browserBUrl_))].slice(0,100));
     if(snapshot.length<=7000)PropertiesService.getScriptProperties().setProperty("BROWSER_B_ASSIGNMENTS",snapshot);
   }
-  const excludeA=new Set((Array.isArray(data.a_excluded)?data.a_excluded:[]).concat(browserBSources_(ss)).filter(browserBUrl_));
+  const browser=browserBSources_(ss);
+  saveRoutingSnapshot_(ss,data,browser);
+  const excludeA=new Set((Array.isArray(data.a_excluded)?data.a_excluded:[]).concat(browser).filter(browserBUrl_));
   let added=0,acked=0,manual=[],jobResults=[];
   if(jobs){
     const rows=jobs.getLastRow()>1?jobs.getRange(2,1,jobs.getLastRow()-1,8).getDisplayValues():[];
@@ -967,7 +970,8 @@ function workerExchange_(ss,data) {
       if(r[6]!=="Chờ GitHub xác minh")return;
       if(acks.has(r[7])){activeInbox.getRange(i+2,7).setValue("GitHub đã tiếp nhận");acked++;return;}
       if(rejected.has(r[7])){activeInbox.getRange(i+2,7).setValue("Cần kiểm tra: đầu vào chưa đạt điều kiện");return;}
-      if(items.length<(activeInbox===browserInbox?30:100))items.push({id:r[7],source:r[2],title:r[3],doc_number:r[4],link:r[5],...(activeInbox===browserInbox?{worker:"Browser B"}:{})});
+      const quota=activeInbox===browserInbox?50:100;
+      if(items.length<quota)items.push({id:r[7],source:r[2],title:r[3],doc_number:r[4],link:r[5],...(activeInbox===browserInbox?{worker:"Browser B"}:{})});
     });
   }
   }
@@ -1076,4 +1080,53 @@ function workerCoverage_(ss){
     return out;
   }
   return {status:"worker_coverage",version:1,observations:latest("Nhật ký quét bổ sung","A").concat(latest("Nhật ký Chrome B","B"))};
+}
+
+
+// Fast, bounded review-only delivery. Never touches official results or memory.
+function reviewSafeText_(v){
+  const s=String(v||"").slice(0,1000);
+  return /^[=+@-]/.test(s)?"'"+s:s;
+}
+function formatNewReviewRows_(sheet,count){
+  sheet.setFrozenRows(1);
+  sheet.getRange(2,1,count,7).setFontFamily("Times New Roman").setFontSize(11).setWrap(true).setVerticalAlignment("middle");
+  sheet.getRange(2,1,count,1).setBackground("#d9ead3");
+  sheet.getRange(2,5,count,1).setFontColor("#1155cc");
+}
+function earlyReview_(ss,data){
+  const docs=data.review_docs;
+  if(!Array.isArray(docs)||docs.length<1||docs.length>20)throw Error("Lô cảnh báo phải có 1–20 hồ sơ.");
+  const unique=new Set();
+  for(const d of docs){
+    if(!d||!browserBUrl_(d.link)||!String(d.title||"").trim())throw Error("Hồ sơ cảnh báo không hợp lệ.");
+    const key=normalizeUrl_(d.link);
+    if(unique.has(key))throw Error("Lô cảnh báo trùng URL.");
+    unique.add(key);
+  }
+  const now=Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss");
+  const added=saveReviewDocs_(ss,docs,now,true);
+  SpreadsheetApp.flush();
+  const sheet=ss.getSheetByName("Cần xác minh ngày");
+  const present=new Set(sheet.getLastRow()>1?sheet.getRange(2,5,sheet.getLastRow()-1,1).getDisplayValues().map(r=>normalizeUrl_(r[0])):[]);
+  if([...unique].some(u=>!present.has(u)))throw Error("Chưa xác nhận đủ hồ sơ cảnh báo trên Sheets.");
+  return {status:"early_review_saved",added,received:docs.length,links:docs.map(d=>d.link)};
+}
+// A single current routing snapshot is shared through the same spreadsheet.
+// A stale or absent snapshot cannot cause automatic escalation of blocked URLs.
+function saveRoutingSnapshot_(ss,data,browser){
+  if(!Array.isArray(data.a_fixed)||!Array.isArray(data.a_excluded)||!Array.isArray(data.browser_sources))return;
+  const name="Phân công bộ quét";
+  const sh=ss.getSheetByName(name)||ss.insertSheet(name);
+  const fixed=[...new Set(data.a_fixed.filter(browserBUrl_))].filter(u=>!browser.includes(u)).slice(0,100);
+  const denied=[...new Set(data.a_excluded.filter(browserBUrl_))].filter(u=>!fixed.includes(u)&&!browser.includes(u)).slice(0,500);
+  const now=new Date();
+  const rows=[...fixed.map(u=>[u,"A",now]),...browser.map(u=>[u,"B",now]),...denied.map(u=>[u,"HOLD",now])];
+  if(!rows.length)return;
+  const header=["URL","Bộ phụ trách","Cập nhật"];
+  if(sh.getLastRow()&&JSON.stringify(sh.getRange(1,1,1,3).getDisplayValues()[0])!==JSON.stringify(header))throw Error("Sai cấu trúc bảng phân công.");
+  sh.getRange(1,1,1,3).setValues([header]);
+  sh.getRange(2,1,rows.length,3).setValues(rows);
+  if(sh.getLastRow()>rows.length+1)sh.getRange(rows.length+2,1,sh.getLastRow()-rows.length-1,3).clearContent();
+  sh.setFrozenRows(1);
 }

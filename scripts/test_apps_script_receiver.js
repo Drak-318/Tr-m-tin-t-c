@@ -206,3 +206,10 @@ context.completePdf_=(_ss,d,snap)=>{if(!snap)throw Error("Missing snapshot");if(
 const batch=context.completePdfBatch_({},[pdfDoc,{...pdfDoc,doc_number:"431/2026/NĐ-CP"},{...pdfDoc,doc_number:"433/2026/NĐ-CP"}]);
 if(batch.results.length!==3||batch.results[0].status!=="pdf_updated"||batch.results[1].error_code!=="DUPLICATE_ROWS"||batch.results[2].status!=="pdf_updated"||snapshotReads!==2)throw Error("Batch must isolate errors and refresh snapshot after failure");
 console.log("[APPS SCRIPT TEST] Government aliases, truncated reference, partial PDF batch receipts and snapshot isolation passed.");
+
+lockAvailable=true;
+context.earlyReview_=(ss,data)=>({status:"early_review_saved",added:1,received:1,links:data.review_docs.map(d=>d.link)});
+const early=JSON.parse(context.doPost({postData:{contents:JSON.stringify({token:"test-token",action:"early_review",review_docs:[{title:"Test",link:"https://chinhphu.vn/?docid=1"}]})}}).text);
+if(early.status!=="early_review_saved"||early.links.length!==1)throw Error("Fast review action failed");
+const noAuth=JSON.parse(context.doPost({postData:{contents:JSON.stringify({action:"early_review"})}}).text);
+if(noAuth.status!=="error")throw Error("Early review must require receiver token");
