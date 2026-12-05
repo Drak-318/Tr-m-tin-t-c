@@ -43,7 +43,7 @@ class GitHubOnlyCollectionTests(unittest.TestCase):
         self.assertNotIn('data.action === "fetch_source"', code)
         self.assertNotIn('data.action === "get_sources"', code)
         self.assertNotIn("UrlFetchApp.fetch", code)
-        self.assertIn('version: "15.13"', code)
+        self.assertIn('version: "15.14"', code)
         self.assertIn('data.action === "worker_coverage"', code)
         self.assertIn("SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID)", code)
         self.assertNotIn("SpreadsheetApp.getActiveSpreadsheet()", code)
