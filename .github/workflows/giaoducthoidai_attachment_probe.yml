@@ -16,6 +16,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
+      - name: Install production OCR support
+        run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
       - name: Read-only attachment discovery test
         run: |
           python - <<'PY'
@@ -28,17 +30,22 @@ jobs:
             ("22/2026/TT-BGDĐT","https://giaoducthoidai.vn/ban-hanh-quy-dinh-tieu-chuan-chuyen-the-sgk-ban-in-sang-sgk-dien-tu-post773412.html"),
             ("Dự thảo bữa ăn học đường","https://giaoducthoidai.vn/chuan-hoa-quy-trinh-to-chuc-bua-an-hoc-duong-post797582.html")
           ]
+          failures=[]
           with make_session() as session:
               for label,url in pages:
                   try:
-                      cfg={"timeout_connect":5,"timeout_read":8,"deep_attachment_domains":["cdn.giaoducthoidai.vn"],"enable_header_ocr":False}
+                      cfg={"timeout_connect":5,"timeout_read":8,"deep_attachment_domains":["cdn.giaoducthoidai.vn"],"enable_header_ocr":True}
                       response=fetch_response(session,url,cfg)
                       soup=BeautifulSoup(response.text,"html.parser")
                       candidates=discover_candidates(soup,response.url,["giaoducthoidai.vn"])
                       print("GDTD_ARTICLE",json.dumps({"label":label,"http":response.status_code,"recognized_route":is_article(url),"candidates":candidates},ensure_ascii=False))
-                      deadline=time.monotonic()+15
+                      if not is_article(url) or not candidates or (label.startswith(("08/","22/")) and label not in {x["number"] for x in candidates}) or (label.startswith("Dự thảo") and not any(x.get("draft_candidate") for x in candidates)):
+                          failures.append(label)
+                      deadline=time.monotonic()+40
                       rows,review,count=inspect_article(session,soup,response.url,cfg,lambda:time.monotonic()>=deadline)
                       print("GDTD_RESULT",json.dumps({"label":label,"count":count,"verified":[{"number":r["doc_number"],"date":r["issue_date"]} for r in rows],"pending":review},ensure_ascii=False))
                   except Exception as exc:
                       print("GDTD_ERROR",label,type(exc).__name__,str(exc)[:160])
+                      failures.append(label)
+          assert not failures, "Discovery regression failed: "+str(failures)
           PY
