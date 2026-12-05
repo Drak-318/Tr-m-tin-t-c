@@ -1079,7 +1079,7 @@ function browserBExchange_(ss,data){
   if(data.mode!=="submit" || !sources.includes(data.source))return {status:"error",message:"Nguồn không thuộc nhiệm vụ hiện tại"};
   if(!/^[a-f0-9-]{36}$/.test(String(data.batch||"")))return {status:"error",message:"Mã lô không hợp lệ"};
   const recent=log.getLastRow()>1?log.getRange(Math.max(2,log.getLastRow()-499),6,Math.min(500,log.getLastRow()-1),1).getDisplayValues().flat():[];
-  if(recent.includes(data.batch))return {status:"browser_b",batch:data.batch,duplicate:true};
+  if(recent.includes(data.batch))return {status:"browser_b",batch:data.batch,duplicate:true,deep_protocol:1};
   const known=new Set(inbox.getLastRow()>1?inbox.getRange(2,8,inbox.getLastRow()-1,1).getDisplayValues().flat():[]);
   const safe=s=>/^[=+@-]/.test(s)?"'"+s:s;
   let rows=[],notes=[];
@@ -1102,10 +1102,10 @@ function browserBExchange_(ss,data){
     inbox.getRange(2,1,rows.length,1).setNumberFormat("dd/MM/yyyy HH:mm:ss");
     inbox.getRange(2,1,inbox.getLastRow()-1,8).sort({column:1,ascending:false});
   }
-  const status=["detected","no_candidates","access_restricted","navigation_error","timeout"].includes(data.scan_status)?data.scan_status:"unknown";
+  const status=(data.deep_scan===true?"deep_":"")+(["detected","no_candidates","access_restricted","navigation_error","timeout"].includes(data.scan_status)?data.scan_status:"unknown");
   log.appendRow([new Date(),data.source,status,Array.isArray(data.items)?Math.min(60,data.items.length):0,rows.length,data.batch]);
   SpreadsheetApp.flush();
-  return {status:"browser_b",batch:data.batch,accepted:rows.length};
+  return {status:"browser_b",batch:data.batch,accepted:rows.length,deep_protocol:1};
 }
 
 
