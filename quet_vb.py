@@ -547,6 +547,9 @@ def main():
         discovered_candidates=[]
         for _source, _result in results_by_index.values():
             discovered_candidates.extend(_result.get("discovered_candidates", []))
+        operator_path=Path("operator_source_candidates.json")
+        if operator_path.exists():
+            discovered_candidates.extend(json.loads(operator_path.read_text(encoding="utf-8")).get("sources",[]))
         discovered_added=record_candidates(discovered_candidates)
         discovery_activated=0
         candidates_to_check=pending_candidates(limit=5) if supplemental_allowed("source_discovery") else []
@@ -559,7 +562,7 @@ def main():
                 "group":candidate.get("group","Văn Bản TW"),
             }
             candidate_config=config_for_source(candidate_source,config_data)
-            candidate_config.update({"max_pages":2,"max_items":80,"follow_pagination":True})
+            candidate_config.update({"max_pages":1,"max_items":40,"follow_pagination":False,"fallback_feed_urls":[],"source_validation_only":True,"optional_work_budget_seconds":20})
             validation=scan_source(candidate_source,candidate_config)
             recognized_items=[]
             for candidate_item in validation.get("items",[]):
@@ -576,7 +579,8 @@ def main():
             for candidate,validation,recognized_items in pool.map(validate_source_candidate,candidates_to_check):
                 attempts=int(candidate.get("attempts",0))+1
                 child_candidates = validation.get("discovered_candidates", [])
-                if len(recognized_items)>=3:
+                unique_links={canonicalize_url(x.get("link","")) for x in recognized_items if x.get("link")}
+                if validation.get("primary_access_ok") is True and len(unique_links)>=3:
                     update_candidate(candidate["url"],{
                         "status":"active","attempts":attempts,
                         "validated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -585,7 +589,7 @@ def main():
                         "last_error":"",
                     })
                     discovery_activated+=1
-                elif candidate.get("candidate_kind") == "portal_hub" and child_candidates:
+                elif validation.get("primary_access_ok") is True and candidate.get("candidate_kind") == "portal_hub" and child_candidates:
                     # A directory/homepage is a discovery bridge, not a scan source.
                     # Extract its same-site document-listing links and queue those.
                     children_added = record_candidates(child_candidates)
@@ -603,6 +607,7 @@ def main():
                     update_candidate(candidate["url"],{
                         "attempts":attempts,"last_error":str(reason)[:350],
                         "last_validation_status":validation.get("status",""),
+                        **({"status":"rejected"} if candidate.get("operator_candidate") and attempts>=3 else {}),
                     })
         if discovered_added or discovery_checked:
             print(f"[SOURCE-DISCOVERY] Phát hiện {discovered_added} link danh mục mới | "

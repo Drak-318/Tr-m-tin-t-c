@@ -192,7 +192,7 @@ def record_candidates(candidates, path=DISCOVERY_PATH, max_total=500):
     if len(items) > max_total:
         active = {u: row for u, row in items.items() if row.get("status") == "active"}
         pending = [(u, row) for u, row in items.items() if row.get("status") != "active"]
-        pending.sort(key=lambda pair: str(pair[1].get("last_seen", "")), reverse=True)
+        pending.sort(key=lambda pair: (bool(pair[1].get("operator_candidate")), str(pair[1].get("last_seen", ""))), reverse=True)
         items = {**active, **dict(pending[:max(0, max_total - len(active))])}
         data["items"] = items
     data["updated_at"] = now
@@ -204,7 +204,7 @@ def pending_candidates(limit=3, path=DISCOVERY_PATH):
     items = _read(path).get("items", {})
     rows = [dict(row, url=url) for url, row in items.items()
             if row.get("status") == "pending" and int(row.get("attempts", 0)) < 3]
-    rows.sort(key=lambda row: (int(row.get("attempts", 0)), str(row.get("first_seen", ""))))
+    rows.sort(key=lambda row: (not bool(row.get("operator_candidate")), int(row.get("attempts", 0)), str(row.get("first_seen", ""))))
     return rows[:max(0, int(limit))]
 
 

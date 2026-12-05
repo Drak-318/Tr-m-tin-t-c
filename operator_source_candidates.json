@@ -1,0 +1,50 @@
+{
+  "description": "Only public listing pages observed in the official navigation, not verified live. Activate only after direct live validation; no inaccessible regional URLs admitted.",
+  "sources": [
+    {
+      "name": "BHXH Việt Nam - Văn bản chỉ đạo của ngành",
+      "url": "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx?DanhMucBanHanh=3",
+      "group": "Văn Bản TW",
+      "candidate_kind": "listing",
+      "status": "pending",
+      "operator_candidate": true,
+      "origin_url": "https://baohiemxahoi.gov.vn/lienket/Pages/web-thuoc-he-thong-bhxh.aspx"
+    },
+    {
+      "name": "BHXH Việt Nam - Văn bản ngoài ngành",
+      "url": "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx?DanhMucBanHanh=4",
+      "group": "Văn Bản TW",
+      "candidate_kind": "listing",
+      "status": "pending",
+      "operator_candidate": true,
+      "origin_url": "https://baohiemxahoi.gov.vn/lienket/Pages/web-thuoc-he-thong-bhxh.aspx"
+    },
+    {
+      "name": "BHXH Việt Nam - Luật BHXH, Luật BHYT",
+      "url": "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx?DanhMucBanHanh=11",
+      "group": "Văn Bản TW",
+      "candidate_kind": "listing",
+      "status": "pending",
+      "operator_candidate": true,
+      "origin_url": "https://baohiemxahoi.gov.vn/lienket/Pages/web-thuoc-he-thong-bhxh.aspx"
+    },
+    {
+      "name": "BHXH Việt Nam - Các văn bản khác liên quan",
+      "url": "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx?DanhMucBanHanh=12",
+      "group": "Văn Bản TW",
+      "candidate_kind": "listing",
+      "status": "pending",
+      "operator_candidate": true,
+      "origin_url": "https://baohiemxahoi.gov.vn/lienket/Pages/web-thuoc-he-thong-bhxh.aspx"
+    },
+    {
+      "name": "Cơ sở dữ liệu quốc gia về pháp luật - Trung ương (cổng Bộ Tư pháp)",
+      "url": "https://vbpl.moj.gov.vn/tw/Pages/home.aspx",
+      "group": "Văn Bản TW",
+      "candidate_kind": "listing",
+      "status": "pending",
+      "operator_candidate": true,
+      "origin_url": "https://vbpl.moj.gov.vn/pages/portal.aspx"
+    }
+  ]
+}

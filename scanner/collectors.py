@@ -124,6 +124,9 @@ def catalog_document_number(title, link, config):
 
 
 def parse_html_items(html,page_url,config):
+    if config.get("parser") in {"bhxh_catalog","vbpl_legacy"}:
+        from .official_catalogs import parse_official_catalog
+        return parse_official_catalog(html,page_url,config["parser"])
     if config.get("parser")=="vbpl_central":
         from .vbpl_central import parse_vbpl_central
         return parse_vbpl_central(html,page_url)
@@ -992,7 +995,7 @@ def scan_source(source,config):
         # listing, try one host-restricted discovery feed automatically. This
         # avoids repeatedly retrying the same dead URL without changing the
         # source registry or treating Google News as the document publisher.
-        if (not items or not primary_access_ok) and str(config.get("mode","auto")).lower() != "rss":
+        if not config.get("source_validation_only") and (not items or not primary_access_ok) and str(config.get("mode","auto")).lower() != "rss":
             automatic_feed=_automatic_official_feed_url(base_url)
             if automatic_feed and automatic_feed not in feed_urls and len(feed_urls)<3:
                 feed_urls.append(automatic_feed)

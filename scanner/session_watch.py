@@ -8,7 +8,7 @@ from urllib.parse import urlencode,urlsplit
 from .normalizer import clean_title,normalize_document_number,is_draft_title,extract_doc_info
 from .document_header import fold
 
-LAW_DOMAINS=("quochoi.vn","chinhphu.vn","vbpl.vn","phapluat.gov.vn","luatvietnam.vn","thuvienphapluat.vn")
+LAW_DOMAINS=("quochoi.vn","chinhphu.vn","vbpl.vn","vbpl.moj.gov.vn","phapluat.gov.vn","luatvietnam.vn","thuvienphapluat.vn")
 
 def _words(value):
     return " ".join(re.findall(r"[a-z0-9]+",fold(clean_title(value))))
@@ -96,7 +96,7 @@ def law_candidate(item,batch,year):
     if law_scope(title,n,kind,entries=batch,year=year)!="allowed": return False
     path=urlsplit(link).path.lower()
     return bool("/van-ban/" in path or re.search(r"-d[12]\.html$",path) or "docid=" in link.lower()
-                or "itemid=" in link.lower() and host.endswith("vbpl.vn"))
+                or "itemid=" in link.lower() and host in {"vbpl.vn","www.vbpl.vn","vbpl.moj.gov.vn"})
 
 
 def known_law_candidates(batch,year):

@@ -324,7 +324,8 @@
       "timeout_read": 18,
       "follow_pagination": true,
       "browser_fallback": true,
-      "browser_timeout_ms": 25000
+      "browser_timeout_ms": 25000,
+      "parser": "bhxh_catalog"
     },
     "https://www.nso.gov.vn/van-ban-phap-ly_gso": {
       "mode": "auto",
@@ -740,7 +741,8 @@
       "timeout_read": 18,
       "follow_pagination": true,
       "browser_fallback": true,
-      "browser_timeout_ms": 25000
+      "browser_timeout_ms": 25000,
+      "parser": "bhxh_catalog"
     },
     "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat": {
       "mode": "auto",
@@ -1414,6 +1416,71 @@
       "priority_deep_scan": true,
       "fallback_feed_urls": [
         "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%2Fvan-ban%2F%20(%22Lu%E1%BA%ADt%20s%E1%BB%91%22%20OR%20%22QH16%22)%20when%3A14d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ]
+    },
+    "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx?DanhMucBanHanh=3": {
+      "mode": "html",
+      "parser": "bhxh_catalog",
+      "max_pages": 1,
+      "max_items": 100,
+      "timeout_connect": 6,
+      "timeout_read": 12,
+      "browser_fallback": false,
+      "follow_pagination": false,
+      "allowed_final_domains": [
+        "baohiemxahoi.gov.vn"
+      ]
+    },
+    "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx?DanhMucBanHanh=4": {
+      "mode": "html",
+      "parser": "bhxh_catalog",
+      "max_pages": 1,
+      "max_items": 100,
+      "timeout_connect": 6,
+      "timeout_read": 12,
+      "browser_fallback": false,
+      "follow_pagination": false,
+      "allowed_final_domains": [
+        "baohiemxahoi.gov.vn"
+      ]
+    },
+    "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx?DanhMucBanHanh=11": {
+      "mode": "html",
+      "parser": "bhxh_catalog",
+      "max_pages": 1,
+      "max_items": 100,
+      "timeout_connect": 6,
+      "timeout_read": 12,
+      "browser_fallback": false,
+      "follow_pagination": false,
+      "allowed_final_domains": [
+        "baohiemxahoi.gov.vn"
+      ]
+    },
+    "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx?DanhMucBanHanh=12": {
+      "mode": "html",
+      "parser": "bhxh_catalog",
+      "max_pages": 1,
+      "max_items": 100,
+      "timeout_connect": 6,
+      "timeout_read": 12,
+      "browser_fallback": false,
+      "follow_pagination": false,
+      "allowed_final_domains": [
+        "baohiemxahoi.gov.vn"
+      ]
+    },
+    "https://vbpl.moj.gov.vn/tw/Pages/home.aspx": {
+      "mode": "html",
+      "parser": "vbpl_legacy",
+      "max_pages": 1,
+      "max_items": 100,
+      "timeout_connect": 6,
+      "timeout_read": 12,
+      "browser_fallback": false,
+      "follow_pagination": false,
+      "allowed_final_domains": [
+        "vbpl.moj.gov.vn"
       ]
     }
   }
