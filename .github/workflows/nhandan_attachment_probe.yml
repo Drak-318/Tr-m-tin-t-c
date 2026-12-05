@@ -1,0 +1,41 @@
+name: Nhan Dan public attachment probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/nhandan_attachment_probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Verify public article discovery without exporting
+        run: |
+          python - <<'PY'
+          import json,time
+          from bs4 import BeautifulSoup
+          from scanner.collectors import make_session,fetch_response
+          from scanner.deep_document_discovery import discover_candidates,inspect_article
+          url="https://nhandan.vn/cong-bo-nghi-quyet-cua-quoc-hoi-va-uy-ban-thuong-vu-quoc-hoi-khoa-xvi-post1007495.html"
+          expected={"54/2026/QH16","63/2026/QH16","24/2026/UBTVQH16","25/2026/UBTVQH16"}
+          with make_session() as session:
+              response=fetch_response(session,url,{"timeout_connect":6,"timeout_read":12})
+              soup=BeautifulSoup(response.text,"html.parser")
+              candidates=discover_candidates(soup,response.url,["nhandan.vn"])
+              print("NHANDAN_HTTP",response.status_code)
+              print("NHANDAN_CANDIDATES",json.dumps(candidates,ensure_ascii=False))
+              assert expected.issubset({c["number"] for c in candidates}),"Missing published document links"
+              deadline=time.monotonic()+55
+              rows,review,count=inspect_article(session,soup,response.url,{"deep_attachment_domains":["cdn.nhandan.vn"],"timeout_connect":6,"timeout_read":12},lambda:time.monotonic()>=deadline)
+              print("NHANDAN_VERIFIED",json.dumps([{"number":r["doc_number"],"date":r["issue_date"],"agency":r.get("agency","")} for r in rows],ensure_ascii=False))
+              print("NHANDAN_PENDING",json.dumps(review,ensure_ascii=False))
+              print("NHANDAN_RESULT",count,len(rows),len(review))
+          PY
