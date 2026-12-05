@@ -67,6 +67,7 @@ jobs:
                       print("PUBLIC_FILE_MARKUP",node.name,key,link,node.get_text(" ",strip=True)[:180])
           except SourceFetchError as exc:
               print("ARTICLE_NOT_READ",exc.kind,exc.http_status)
+              raise SystemExit("Live article access failed; discovery not verified") from exc
           finally:
               session.close()
           PY
