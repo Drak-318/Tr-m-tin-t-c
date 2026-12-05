@@ -459,6 +459,13 @@ def enrich_items_from_detail(session, items, base_url, config):
     allowed_detail=config.get("allowed_final_domains") or [base_host]
     limit=max(1,min(int(config.get("max_detail_enrichment",80)),200))
     checked=0
+    deep_enabled=bool(config.get("deep_document_discovery"))
+    if deep_enabled:
+        from .deep_document_discovery import is_article, inspect_article
+        deep_deadline=time.monotonic()+max(1,min(90,float(config.get("deep_budget_seconds",30))))
+        deep_articles=0
+        # Prioritize actual article detail URLs, not menu links.
+        items=sorted(items,key=lambda item: not is_article(item.get("link","")))
     for item in items:
         if optional_budget_exhausted(config):
             break
@@ -470,6 +477,7 @@ def enrich_items_from_detail(session, items, base_url, config):
         item_host=(parsed.hostname or "").lower()
         if parsed.scheme not in {"http","https"} or not _allowed_document_host(item_host,allowed_detail):
             continue
+        deep_article=deep_enabled and is_article(link)
         needs_number=not item.get("doc_number") or str(item.get("doc_number")).strip().casefold()=="đang cập nhật"
         needs_type=not item.get("doc_type")
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
@@ -481,7 +489,7 @@ def enrich_items_from_detail(session, items, base_url, config):
             continue
         # A known number/type does not establish the actual issuance date.
         needs_issue_date = not item.get("issue_date")
-        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not needs_issue_date and not config.get("collect_linked_references"):
+        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not needs_issue_date and not config.get("collect_linked_references") and not deep_article:
             continue
         checked+=1
         try:
@@ -501,6 +509,17 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["source_url"]=link
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            if deep_article and allowed_host(final_url,allowed_detail) and deep_articles<max(1,min(20,int(config.get("deep_max_articles",8)))) and time.monotonic()<deep_deadline:
+                deep_articles+=1
+                rows,review,count=inspect_article(session,soup,final_url,config,lambda: time.monotonic()>=deep_deadline or optional_budget_exhausted(config))
+                config.setdefault("_deep_items",[]).extend(rows)
+                config.setdefault("_deep_review",[]).extend(review)
+                config["_deep_count"]=config.get("_deep_count",0)+count
+                print(f"[DEEP-DOCUMENT] {final_url}: {count} ứng viên, {len(rows)} xác minh, {len(review)} cần kiểm tra.")
+                if count:
+                    # Parent article is discovery context, never a separate instrument.
+                    item["_deep_parent"]=True
+                    continue
             if requires_attachment:
                 own=reconcile_listing_number(title,item.get("doc_number"))
                 if allowed_host(final_url,allowed_detail):
@@ -908,6 +927,10 @@ def scan_source(source,config):
         config["_optional_deadline"]=started+budget
     config["_source_name"]=source.get("name","")
     config["_source_group"]=source.get("group","Văn Bản TW")
+    if str(source.get("owner_group","")).startswith("Địa phương/"):
+        config.setdefault("deep_document_discovery",True)
+    if config.get("deep_document_discovery"):
+        config.setdefault("detail_metadata_enrichment",True)
     max_items=max(1,int(config.get("max_items",200))); max_pages=max(1,min(int(config.get("max_pages",1)),10))
     items=[]; page_count=0; errors=[]; primary_errors=[]; fallback_used=False; http_status=None
     primary_access_ok=False
@@ -1043,6 +1066,7 @@ def scan_source(source,config):
         if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment") or config.get("require_document_attachment")):
             before=len(items)
             items=enrich_items_from_detail(session,items,base_url,config)
+            items=[item for item in items if not item.get("_deep_parent")]
             enriched=sum(1 for item in items if item.get("metadata_extracted_from")=="detail_page")
             pdf_found=sum(1 for item in items if item.get("pdf_url"))
             if enriched or config.get("require_pdf_attachment"):
@@ -1186,6 +1210,15 @@ def scan_source(source,config):
             items=eligible
             print(f"[PDF-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có PDF; loại {pdf_missing_count} bài không có tệp PDF.")
 
+        if config.get("deep_document_discovery"):
+            deep_rows=config.get("_deep_items",[])
+            deep_review=config.get("_deep_review",[])
+            # Deep rows already passed individual signature and header checks.
+            items=deep_rows+items
+            access_review.extend(deep_review)
+            if deep_review:
+                errors.append(f"DEEP_PENDING: {len(deep_review)} tệp cần hậu kiểm")
+            print(f"[DEEP-SOURCE] {source.get('name',base_url)}: {config.get('_deep_count',0)} ứng viên | {len(deep_rows)} xác minh | {len(deep_review)} chờ.")
         if access_review:
             print(f"[ACCESS-REVIEW] {source.get('name',base_url)}: {len(access_review)} mục cần kiểm tra quyền tải hoặc lỗi tệp.")
         if header_verified_count:
