@@ -462,10 +462,12 @@ def enrich_items_from_detail(session, items, base_url, config):
     deep_enabled=bool(config.get("deep_document_discovery"))
     if deep_enabled:
         from .deep_document_discovery import is_article, inspect_article
+        from . import deep_article_memory as deep_memory
+        memory_source=config.get("_deep_memory_source")
         deep_deadline=time.monotonic()+max(1,min(90,float(config.get("deep_budget_seconds",30))))
         deep_articles=0
         # Prioritize actual article detail URLs, not menu links.
-        items=sorted(items,key=lambda item: not is_article(item.get("link","")))
+        items=sorted(items,key=lambda item: (not item.get("_deep_retry"),not is_article(item.get("link",""))))
     for item in items:
         if optional_budget_exhausted(config):
             break
@@ -478,6 +480,15 @@ def enrich_items_from_detail(session, items, base_url, config):
         if parsed.scheme not in {"http","https"} or not _allowed_document_host(item_host,allowed_detail):
             continue
         deep_article=deep_enabled and is_article(link)
+        if deep_article and memory_source:
+            previous=deep_memory.lookup(memory_source,link)
+            if previous and previous.get("next_at","")>deep_memory.now().isoformat():
+                config.setdefault("_deep_items",[]).extend(previous.get("rows",[]))
+                config.setdefault("_deep_review",[]).extend(previous.get("review",[]))
+                config["_deep_cache_hits"]=config.get("_deep_cache_hits",0)+1
+                if previous.get("count") or previous.get("status")=="pending":
+                    item["_deep_parent"]=True
+                    continue
         needs_number=not item.get("doc_number") or str(item.get("doc_number")).strip().casefold()=="đang cập nhật"
         needs_type=not item.get("doc_type")
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
@@ -515,6 +526,8 @@ def enrich_items_from_detail(session, items, base_url, config):
                 config.setdefault("_deep_items",[]).extend(rows)
                 config.setdefault("_deep_review",[]).extend(review)
                 config["_deep_count"]=config.get("_deep_count",0)+count
+                if memory_source:
+                    deep_memory.record(memory_source,link,title,rows,review,count)
                 print(f"[DEEP-DOCUMENT] {final_url}: {count} ứng viên, {len(rows)} xác minh, {len(review)} cần kiểm tra.")
                 if count:
                     # Parent article is discovery context, never a separate instrument.
@@ -633,6 +646,9 @@ def enrich_items_from_detail(session, items, base_url, config):
                     item["issue_date"]=issue_date.strftime("%Y-%m-%d")
                     item["date_source"]="issue_date_detail"
         except Exception as exc:
+            if deep_enabled and deep_article and memory_source:
+                prior=deep_memory.lookup(memory_source,link) or {}
+                deep_memory.record(memory_source,link,title,prior.get("rows",[]),prior.get("review",[]),prior.get("count",0),type(exc).__name__)
             if isinstance(exc,SourceFetchError):
                 item["detail_access_status"]=("access_restricted" if exc.http_status in {401,403,407,429} else "retryable_error")
                 item["detail_access_error"]=str(exc)[:180]
@@ -1063,6 +1079,16 @@ def scan_source(source,config):
                                 break
                 except SourceFetchError as exc:
                     errors.append(f"Fallback {exc.kind}: {exc}")
+        if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
+            from . import deep_article_memory as deep_memory
+            from .deep_document_discovery import is_article
+            memory_source=config["_deep_memory_source"]
+            allowed=config.get("allowed_final_domains") or [urlsplit(base_url).hostname]
+            leads=[x for x in items if is_article(x.get("link","")) and allowed_host(x.get("link",""),allowed)]
+            deep_memory.register(memory_source,leads)
+            retries=deep_memory.due(memory_source,limit=3)
+            retry_urls={x["link"] for x in retries}
+            items=retries+[x for x in items if x.get("link") not in retry_urls]
         if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment") or config.get("require_document_attachment")):
             before=len(items)
             items=enrich_items_from_detail(session,items,base_url,config)
@@ -1220,7 +1246,10 @@ def scan_source(source,config):
             attachment_missing_count+=len(deep_review)
             if deep_review:
                 errors.append(f"DEEP_PENDING: {len(deep_review)} tệp cần hậu kiểm")
-            print(f"[DEEP-SOURCE] {source.get('name',base_url)}: {config.get('_deep_count',0)} ứng viên | {len(deep_rows)} xác minh | {len(deep_review)} chờ.")
+            print(f"[DEEP-SOURCE] {source.get('name',base_url)}: {config.get('_deep_count',0)} ứng viên | {len(deep_rows)} xác minh | {len(deep_review)} chờ | {config.get('_deep_cache_hits',0)} cache.")
+            if config.get("_deep_memory_source"):
+                from .deep_article_memory import stats
+                print(f"[DEEP-QUEUE] {source.get('name',base_url)}: {stats(config['_deep_memory_source'])}")
         if access_review:
             print(f"[ACCESS-REVIEW] {source.get('name',base_url)}: {len(access_review)} mục cần kiểm tra quyền tải hoặc lỗi tệp.")
         if header_verified_count:
