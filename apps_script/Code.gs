@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.13
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.14
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.13"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.14"});
 }
 
 function doPost(e) {
@@ -967,6 +967,7 @@ function workerExchange_(ss,data) {
     const acks=new Set((Array.isArray(data.acks)?data.acks:[]).slice(0,200));
     const rejected=new Set((Array.isArray(data.rejected)?data.rejected:[]).slice(0,100));
     const rows=activeInbox.getRange(2,1,activeInbox.getLastRow()-1,8).getDisplayValues();
+    const notes=activeInbox===browserInbox?activeInbox.getRange(2,6,rows.length,1).getNotes():[];
     const ordered=rows.map((r,i)=>({r,i}));
     if(activeInbox===browserInbox){
       // Display newest first, but process oldest pending records first.
@@ -981,7 +982,13 @@ function workerExchange_(ss,data) {
       if(acks.has(r[7])){activeInbox.getRange(i+2,7).setValue("GitHub đã tiếp nhận");acked++;return;}
       if(rejected.has(r[7])){activeInbox.getRange(i+2,7).setValue("Cần kiểm tra: đầu vào chưa đạt điều kiện");return;}
       const quota=activeInbox===browserInbox?50:100;
-      if(items.length<quota)items.push({id:r[7],source:r[2],title:r[3],doc_number:r[4],link:r[5],...(activeInbox===browserInbox?{worker:"Browser B"}:{})});
+      if(items.length<quota){
+        let meta={};
+        if(activeInbox===browserInbox&&notes[i]&&notes[i][0]){
+          try{const n=JSON.parse(notes[i][0]);if(browserBDeepFile_(r[2],{...n,link:r[5]}))meta={deep_file:true,article_url:n.article_url,conflict:n.conflict===true};}catch(e){}
+        }
+        items.push({id:r[7],source:r[2],title:r[3],doc_number:r[4],link:r[5],...(activeInbox===browserInbox?{worker:"Browser B",...meta}:{})});
+      }
     });
   }
   }
@@ -1032,12 +1039,23 @@ const BROWSER_B_LOG = "Nhật ký Chrome B";
 function browserBUrl_(v) {
   if(typeof v!=="string" || v.length>2000 || /[\s\\#]/.test(v))return false;
   const m=v.match(/^https:\/\/([a-z0-9.-]+)(?:[/?]|$)/i);
-  if(!m || !/(?:^|\.)(?:gov\.vn|chinhphu\.vn|thuvienphapluat\.vn|luatvietnam\.vn|vbpl\.vn|edu\.vn)$/i.test(m[1]))return false;
+  if(!m || !/(?:^|\.)(?:gov\.vn|chinhphu\.vn|thuvienphapluat\.vn|luatvietnam\.vn|vbpl\.vn|edu\.vn|nhandan\.vn|giaoducthoidai\.vn)$/i.test(m[1]))return false;
   try{return !(v.split("?")[1]||"").split("&").some(p=>/token|secret|password|signature|credential|auth|session|api[_-]?key|^key$|^sig$/i.test(decodeURIComponent(p.split("=")[0])));}catch(e){return false;}
 }
 function browserBSameHost_(a,b){
   const h=v=>v.match(/^https:\/\/([^/?]+)/i)[1].toLowerCase();
   const x=h(a),y=h(b);return x===y||x.endsWith("."+y)||y.endsWith("."+x);
+}
+function browserBDeepFile_(source,it){
+  if(!it||it.deep_file!==true||!browserBUrl_(source)||!browserBUrl_(it.article_url)||!browserBSameHost_(source,it.article_url))return false;
+  const v=it.link;
+  if(typeof v!=="string"||v.length>2000||/[\s\\#]/.test(v))return false;
+  const m=v.match(/^https:\/\/([a-z0-9.-]+)(\/[^?#]*\.(?:pdf|docx?|zip|rar))(?:\?[^#]*)?$/i);
+  if(!m)return false;
+  try{if((v.split("?")[1]||"").split("&").some(p=>/token|secret|password|signature|credential|auth|session|api[_-]?key|^key$|^sig$/i.test(decodeURIComponent(p.split("=")[0]))))return false;}catch(e){return false;}
+  const articleHost=it.article_url.match(/^https:\/\/([^/?]+)/i)[1].toLowerCase();
+  const h=m[1].toLowerCase(),base=articleHost.replace(/^www\./,"");
+  return h===articleHost||(base==="nhandan.vn"&&h==="cdn.nhandan.vn")||(base==="giaoducthoidai.vn"&&h==="cdn.giaoducthoidai.vn")||(base==="ninhbinh.gov.vn"&&h==="storage-vnportal.vnpt.vn");
 }
 function browserBTable_(ss,name,head){
   let sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name);
@@ -1057,27 +1075,30 @@ function browserBExchange_(ss,data){
   const sources=browserBSources_(ss);
   const inbox=browserBTable_(ss,BROWSER_B_INBOX,["Thời điểm phát hiện","Bộ quét","Nguồn","Tiêu đề","Số hiệu","Liên kết","Trạng thái","Mã nhận diện"]);
   const log=browserBTable_(ss,BROWSER_B_LOG,["Thời điểm","Nguồn","Trạng thái","Số mục nhận diện","Số mục mới","Ghi chú"]);
-  if(data.mode==="sources")return {status:"browser_b",sources};
+  if(data.mode==="sources")return {status:"browser_b",sources,deep_protocol:1};
   if(data.mode!=="submit" || !sources.includes(data.source))return {status:"error",message:"Nguồn không thuộc nhiệm vụ hiện tại"};
   if(!/^[a-f0-9-]{36}$/.test(String(data.batch||"")))return {status:"error",message:"Mã lô không hợp lệ"};
   const recent=log.getLastRow()>1?log.getRange(Math.max(2,log.getLastRow()-499),6,Math.min(500,log.getLastRow()-1),1).getDisplayValues().flat():[];
   if(recent.includes(data.batch))return {status:"browser_b",batch:data.batch,duplicate:true};
   const known=new Set(inbox.getLastRow()>1?inbox.getRange(2,8,inbox.getLastRow()-1,1).getDisplayValues().flat():[]);
   const safe=s=>/^[=+@-]/.test(s)?"'"+s:s;
-  let rows=[];
+  let rows=[],notes=[];
   for(const it of (Array.isArray(data.items)?data.items:[]).slice(0,60)){
-    if(!it||!browserBUrl_(it.link)||!browserBSameHost_(data.source,it.link))continue;
+    const deep=browserBDeepFile_(data.source,it);
+    if(!it||(it.deep_file===true?!deep:!browserBUrl_(it.link)||!browserBSameHost_(data.source,it.link)))continue;
     const title=String(it.title||"").trim().slice(0,500);
-    const number=String(it.number||"").trim().slice(0,80);
+    const number=deep&&it.conflict?"":String(it.number||"").trim().slice(0,80);
     if(title.length<12||/[\r\n]/.test(number))continue;
     const id="B-"+Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,it.link+"|"+number,Utilities.Charset.UTF_8).map(b=>("0"+((b+256)%256).toString(16)).slice(-2)).join("");
     if(known.has(id))continue;known.add(id);
     rows.push([new Date(),"Browser B",data.source,safe(title),safe(number),it.link,"Chờ GitHub xác minh",id]);
+    notes.push([deep?JSON.stringify({deep_file:true,article_url:it.article_url,conflict:it.conflict===true}):""]);
   }
   if(rows.length){
     // New rows belong below the header. Preserve existing IDs and statuses.
     inbox.insertRowsAfter(1,rows.length);
     inbox.getRange(2,1,rows.length,8).setValues(rows);
+    inbox.getRange(2,6,rows.length,1).setNotes(notes);
     inbox.getRange(2,1,rows.length,1).setNumberFormat("dd/MM/yyyy HH:mm:ss");
     inbox.getRange(2,1,inbox.getLastRow()-1,8).sort({column:1,ascending:false});
   }
