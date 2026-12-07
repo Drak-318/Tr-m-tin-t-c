@@ -274,3 +274,15 @@ class PdfRepairRetryTests(unittest.TestCase):
         self.assertEqual(document_delivery_link({"link":"https://datafiles.chinhphu.vn/a.pdf"}),"")
         self.assertEqual(document_delivery_link({"link":"https://news.google.com/rss/articles/x"}),"")
         self.assertTrue(document_delivery_link({"link":"https://thuvienphapluat.vn/phap-luat/news.html","attachment_url":"https://datafiles.chinhphu.vn/a.pdf","date_source":"document_first_page","doc_number":"80/2026/TT-BYT"}))
+
+    def test_citations_and_news_do_not_become_original_documents(self):
+        from scanner.pdf_completion import document_delivery_link
+        for link in (
+            "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=12337616",
+            "https://congan.cantho.gov.vn/phong-chong-toi-pham/hang-tram-chim-en-duoc-giai-cuu-5-nguoi-bi-xu-phat-12431.html",
+            "https://baochinhphu.vn/sua-doi-dieu-kien-thuc-hien-viec-thu-phi-su-dung-duong-bo-cao-toc-102261205181928643.htm",
+            "https://moh.gov.vn/tin-noi-bat/-/asset_publisher/a/content/thong-tu"
+        ):
+            self.assertEqual(document_delivery_link({"link":link,"doc_number":"435/2026/NĐ-CP"}),"")
+        self.assertTrue(document_delivery_link({"link":"https://thuvienphapluat.vn/van-ban/example.aspx","doc_number":"80/2026/TT-BYT"}))
+        self.assertTrue(document_delivery_link({"link":"https://luatvietnam.vn/y-te/example-123-d1.html","doc_number":"80/2026/TT-BYT"}))

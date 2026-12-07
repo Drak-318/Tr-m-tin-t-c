@@ -1,6 +1,6 @@
 """Independent, bounded completion of original public PDFs for central NĐ/TT."""
 from datetime import datetime, timezone, timedelta
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 import re
 from pathlib import Path
 import json
@@ -71,7 +71,21 @@ def document_delivery_link(row):
     page=public_url(row.get("source_url") or row.get("link"))
     if not page or is_legal_news_article(page) or urlsplit(page).path.lower().endswith((".pdf",".doc",".docx",".zip",".rar")):
         return ""
-    return page
+    # A public page is not necessarily an original instrument. Only known
+    # catalog/detail routes are eligible before first-page attachment proof.
+    parts=urlsplit(page)
+    host=(parts.hostname or "").lower().removeprefix("www.")
+    path=parts.path.lower()
+    params={k.lower():v for k,v in parse_qs(parts.query).items()}
+    if host in {"chinhphu.vn","vanban.chinhphu.vn"} and path in {"","/"}:
+        return page if params.get("pageid")==["27160"] and len(params.get("docid",[]))==1 and params["docid"][0].isdigit() else ""
+    if host=="thuvienphapluat.vn" and path.startswith("/van-ban/") and path.endswith(".aspx"):
+        return page
+    if host=="luatvietnam.vn" and re.search(r"-d[12]\.html$",path):
+        return page
+    if (host=="vbpl.vn" or host=="vbpl.moj.gov.vn") and "vbpq" in path and len(params.get("itemid",[]))==1 and params["itemid"][0].isdigit():
+        return page
+    return ""
 
 
 def reverse_subject_key(title,kind,number=""):
