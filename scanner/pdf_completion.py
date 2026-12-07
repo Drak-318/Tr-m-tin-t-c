@@ -2,6 +2,8 @@
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 import re
+from pathlib import Path
+import json
 from .persistent_memory import DATA_DIR, _read_json, _write_json, record_documents
 from .normalizer import (normalize_document_number, canonicalize_url,
     document_type_from_number, issuer_from_document_number, is_draft_title,
@@ -266,7 +268,7 @@ def select_due(queue,limit=2,now=None,include_ready=True):
                 if not groups[key]: del groups[key]
         return result
     limit=max(0,int(limit))
-    reserve=1 if limit>=3 and backlog else 0
+    reserve=min(len(backlog),max(1,limit//3)) if limit>=3 and backlog else 0
     fresh_order=spread(fresh)
     # A large delivery backlog must not block every fresh verification slot.
     fresh_reserve=1 if fresh_order and ready and limit-reserve>=2 else 0
@@ -382,10 +384,29 @@ def pdf_delivery_error_code(exc):
 
 MANUAL_CONFLICT_CODES={"PDF_CONFLICT","DUPLICATE_ROWS","ARCHIVED_RECORD","URL_CONFLICT","PROOF_REJECTED"}
 
-def select_ready_delivery(queue,now=None):
+def repair_receipts():
+    """Operator fixes authorize one fresh receiver retry, never a delivery acknowledgement."""
+    path=Path(__file__).resolve().parents[1]/"pdf_repair_receipts.json"
+    try:
+        data=json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data,dict) else {}
+    except (OSError,ValueError):
+        return {}
+
+def repair_retry_token(ref,row,receipts):
+    repair=receipts.get(ref,{})
+    token=repair.get("revision","")
+    if (token and row.get("operator_repair_revision")!=token
+            and row.get("delivery_error") in MANUAL_CONFLICT_CODES
+            and repair.get("url")==row.get("proof",{}).get("attachment_url")):
+        return token
+    return ""
+
+def select_ready_delivery(queue,now=None,receipts=None):
     now=now or datetime.now(timezone.utc)
+    receipts=repair_receipts() if receipts is None else receipts
     return sorted(((ref,row) for ref,row in queue.get("items",{}).items()
-                   if row.get("status")=="ready" and queue_time(row.get("retry_after"))<=now),
+                   if row.get("status")=="ready" and (queue_time(row.get("retry_after"))<=now or repair_retry_token(ref,row,receipts))),
                   key=lambda p:(not fresh_discovery(p[1],now),p[1].get("delivery_attempts",0),p[1].get("created_at",""),p[0]))
 
 
@@ -422,7 +443,8 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
     def deliver_ready(until):
         if not stats["receiver_compatible"]:
             return
-        due=select_ready_delivery(queue)
+        receipts_for_retry=repair_receipts()
+        due=select_ready_delivery(queue,receipts=receipts_for_retry)
         batch_size=4 if stats["batch_delivery"] else 1
         if stats["batch_delivery"] and isinstance(receiver,dict) and _version_parts(receiver.get("version"))>=(15,12):
             batch_size=2  # limit lock contention on the faster receiver
@@ -433,6 +455,9 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
             for ref,row in group:
                 stats["checked"]+=1
                 stats["delivery_attempted"]+=1
+                token=repair_retry_token(ref,row,receipts_for_retry)
+                if token:
+                    row["operator_repair_revision"]=token
                 row["delivery_attempts"]=int(row.get("delivery_attempts",0))+1
                 row["updated_at"]=now_iso()
                 try:

@@ -51,3 +51,11 @@ class WorkerRoutingTests(unittest.TestCase):
             self.assertEqual(post.call_args.args[0]["action"],"early_review")
             post.return_value["links"]=["https://chinhphu.vn/?docid=999"]
             self.assertEqual(publish_early_reviews([row],state,set()),0)
+
+    def test_worker_metrics_deduplicate_and_distinguish_stale(self):
+        from scanner.worker_routing import summarize_worker_observations
+        rows=[self.obs(self.a,"A",5,False),self.obs(self.a,"A",10),self.obs(self.b,"B",70)]
+        m=summarize_worker_observations(self.src,rows,self.now)
+        self.assertEqual(m["A"]["fresh_failure"],1)
+        self.assertEqual(m["A"]["fresh_success"],0)
+        self.assertEqual(m["B"]["stale"],1)

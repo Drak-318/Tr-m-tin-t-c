@@ -124,7 +124,7 @@ def extract_source_candidates(html, page_url, source_name="", source_group="Văn
         )
         if not is_listing and not is_agency_link:
             continue
-        if is_listing and (looks_like_document_detail_url(url, label) or re.search(r"(?:^|[?&])(?:docid|itemid|documentid)=\d+", parsed.query, re.I)) :
+        if looks_like_document_detail_url(url, label) or re.search(r"(?:^|[?&])(?:docid|itemid|documentid)=\d+", parsed.query, re.I):
             continue
         if is_listing and (extract_doc_info(label)[0] or re.search(r"\b(?:số|so)\s*\d", label_low)):
             continue
@@ -144,9 +144,13 @@ def extract_source_candidates(html, page_url, source_name="", source_group="Văn
             "candidate_kind": kind,
             "status": "pending",
         }
-        if len(found) >= max(0, int(limit)):
-            break
-    return list(found.values())
+    # Prioritize actual listing pages but reserve a share for cross-agency hubs.
+    listings=[v for v in found.values() if v["candidate_kind"]=="listing"]
+    hubs=[v for v in found.values() if v["candidate_kind"]=="portal_hub"]
+    cap=max(0,int(limit))
+    reserve=min(len(hubs),cap//3)
+    chosen=listings[:cap-reserve]+hubs[:reserve]
+    return (chosen+listings[cap-reserve:]+hubs[reserve:])[:cap]
 
 
 def _read(path=DISCOVERY_PATH):

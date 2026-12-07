@@ -73,7 +73,7 @@ def numbered_law_targets(entries,now=None,limit=3):
     return (urgent+[row for row in rotated if row not in urgent])[:min(limit,len(rows))]
 
 def law_search_url(batch):
-    terms=" OR ".join('"'+str(x.get("expected_number") or x["query_title"]).replace('"',"")+'"' for x in batch)
+    terms=" OR ".join(('("'+str(x["expected_number"]).replace('"',"")+'" "'+str(x["query_title"]).replace('"',"")+'")') if x.get("expected_number") else ('"'+str(x["query_title"]).replace('"',"")+'"') for x in batch)
     query="("+terms+") (\"QH16\" OR \"Luật số\") when:60d"
     return "https://news.google.com/rss/search?"+urlencode({"q":query,"hl":"vi","gl":"VN","ceid":"VN:vi"})
 
@@ -98,7 +98,8 @@ def law_candidate(item,batch,year):
     if law_scope(title,n,kind,entries=batch,year=year)!="allowed": return False
     path=urlsplit(link).path.lower()
     return bool("/van-ban/" in path or re.search(r"-d[12]\.html$",path) or "docid=" in link.lower()
-                or "itemid=" in link.lower() and host in {"vbpl.vn","www.vbpl.vn","vbpl.moj.gov.vn"})
+                or "itemid=" in link.lower() and host in {"vbpl.vn","www.vbpl.vn","vbpl.moj.gov.vn"}
+                or path.endswith(".pdf") and (host.endswith(".luatvietnam.vn") or host.endswith(".thuvienphapluat.vn") or host.endswith(".chinhphu.vn")))
 
 
 def known_law_candidates(batch,year):

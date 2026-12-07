@@ -248,3 +248,20 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertFalse(public_url("https://unrelated.1cdn.vn/docs/123.pdf"))
         self.assertFalse(public_url("https://dbnd.1cdn.vn.example.com/docs/123.pdf"))
         self.assertFalse(public_url("https://dbnd.1cdn.vn/docs/123.pdf?token=private"))
+
+
+class PdfRepairRetryTests(unittest.TestCase):
+    def test_sheet_repair_allows_only_one_matching_conflict_retry(self):
+        from scanner.pdf_completion import select_ready_delivery, repair_retry_token
+        from datetime import datetime,timezone,timedelta
+        now=datetime(2026,12,7,tzinfo=timezone.utc)
+        ref="80/2026/TT-BYT"
+        row={"status":"ready","delivery_error":"URL_CONFLICT","retry_after":(now+timedelta(hours=6)).isoformat(),"proof":{"attachment_url":"https://moh.gov.vn/a.pdf"}}
+        queue={"items":{ref:row}}
+        receipts={ref:{"revision":"repair1","url":"https://moh.gov.vn/a.pdf"}}
+        self.assertEqual(len(select_ready_delivery(queue,now,receipts)),1)
+        row["operator_repair_revision"]=repair_retry_token(ref,row,receipts)
+        self.assertEqual(select_ready_delivery(queue,now,receipts),[])
+        row.pop("operator_repair_revision")
+        receipts[ref]["url"]="https://moh.gov.vn/b.pdf"
+        self.assertEqual(select_ready_delivery(queue,now,receipts),[])

@@ -45,3 +45,36 @@ def defer_covered_sources(sources,priority_urls,observations,now=None,routing=No
         else:keep.append(src)
     # Never turn a full/remaining run into an empty successful scan.
     return (keep,deferred) if keep else (sources,[])
+
+
+def summarize_worker_observations(registry, observations, now=None):
+    """Summarize latest observation per worker/source, never claim yield or delivery from a status alone."""
+    now=now or datetime.now(timezone.utc)
+    known={canonicalize_url(r.get("url","")) for r in registry}
+    latest={}
+    for row in observations or []:
+        if not isinstance(row,dict):
+            continue
+        worker=row.get("worker")
+        url=canonicalize_url(row.get("url",""))
+        if worker not in {"A","B"} or url not in known:
+            continue
+        try:
+            stamp=datetime.fromisoformat(str(row.get("observed_at","")).replace("Z","+00:00"))
+            age=(now-stamp).total_seconds()
+        except (ValueError,TypeError):
+            continue
+        if age<0:
+            continue
+        key=(worker,url)
+        if key not in latest or age<latest[key][0]:
+            latest[key]=(age,row.get("ok") is True)
+    metrics={w:{"observed_sources":0,"fresh_success":0,"fresh_failure":0,"stale":0} for w in ("A","B")}
+    for (w,_), (age,ok) in latest.items():
+        m=metrics[w]
+        m["observed_sources"]+=1
+        if age>(90 if w=="A" else 60)*60:
+            m["stale"]+=1
+        else:
+            m["fresh_success" if ok else "fresh_failure"]+=1
+    return metrics

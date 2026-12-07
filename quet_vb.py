@@ -93,9 +93,14 @@ def main():
             "Không ghi nhận lượt quét rỗng là thành công; giữ nguyên danh sách và bộ nhớ."
         )
     worker_deferred=[]
+    worker_metrics={}
+    if WEB_APP_URL:
+        from scanner.worker_routing import get_worker_coverage, defer_covered_sources, summarize_worker_observations
+        worker_observations=get_worker_coverage()
+        worker_metrics=summarize_worker_observations(worker_registry,worker_observations)
+        print("[WORKER-METRICS] "+json.dumps(worker_metrics,ensure_ascii=False))
     if WEB_APP_URL and profile != "priority":
-        from scanner.worker_routing import get_worker_coverage, defer_covered_sources
-        sources,worker_deferred=defer_covered_sources(sources,priority_urls,get_worker_coverage())
+        sources,worker_deferred=defer_covered_sources(sources,priority_urls,worker_observations)
         deferred_sources.extend(worker_deferred)
         print(f"[WORKER-COVERAGE] Hoãn {len(worker_deferred)} nguồn đã có bộ phụ trách quét gần đây; không hoãn nguồn ưu tiên.")
     sources=list(assign_sources(sources))
@@ -305,7 +310,12 @@ def main():
         entries=catalog.get("entries",[])
         exact_targets=numbered_law_targets(entries,limit=5 if profile=="priority" else 8)
         title_entries=[row for row in entries if not row.get("expected_number")]
-        batches=[[row] for row in exact_targets]+law_search_batches(title_entries,max_batches=1 if profile=="priority" else 2)
+        title_batches=law_search_batches(title_entries,batch_size=2,max_batches=2 if profile=="priority" else 3)
+        # Reserve a search for unknown numbers before repetitive exact-reference searches.
+        batches=title_batches[:1]+[[row] for row in exact_targets]+title_batches[1:]
+        if WEB_APP_URL:
+            from scanner.early_alerts import law_review_leads
+            early_review_saved+=publish_early_reviews(law_review_leads(known_law_candidates(entries,catalog["year"])),state,early_urls)
         law_audit={"targeted":len(exact_targets),"queried":0,"found":0,"no_result":0,"errors":0}
         for batch in batches:
             if not supplemental_allowed("session_law_lookup"):
@@ -551,7 +561,8 @@ def main():
         operator_path=Path("operator_source_candidates.json")
         if operator_path.exists():
             discovered_candidates.extend(json.loads(operator_path.read_text(encoding="utf-8")).get("sources",[]))
-        discovered_added=record_candidates(discovered_candidates)
+        registered_urls={canonicalize_url(s["url"]) for s in worker_registry}
+        discovered_added=record_candidates([c for c in discovered_candidates if canonicalize_url(c.get("url","")) not in registered_urls])
         discovery_activated=0
         candidates_to_check=pending_candidates(limit=10 if profile!="priority" else 5) if supplemental_allowed("source_discovery") else []
         discovery_checked=len(candidates_to_check)
@@ -795,9 +806,9 @@ def main():
                 if schedule_pdf(pdf_queue,pdf_candidate):
                     record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; tiếp tục hậu kiểm PDF.")
                 # Verified catalog pages may be delivered before PDF completion.
-                if is_legal_news_article(source_link):
+                if is_legal_news_article(source_link) and not has_verified_original_attachment(item):
                     continue
-                if not verified_pdf(pdf_candidate):
+                if not verified_pdf(pdf_candidate) and not has_verified_original_attachment(item):
                     item["attachment_status"]="Chưa xác minh PDF - hậu kiểm"
                     for field in ("pdf_url","attachment_url","attachment_kind"):
                         item.pop(field,None)
@@ -1046,9 +1057,9 @@ def main():
         ref=pdf_reference(doc)
         if ref and (not verified_pdf(doc) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
             schedule_pdf(pdf_queue,doc)
-            if is_legal_news_article(doc.get("source_url") or doc.get("link","")):
+            if is_legal_news_article(doc.get("source_url") or doc.get("link","")) and not has_verified_original_attachment(doc):
                 continue
-            if not verified_pdf(doc):
+            if not verified_pdf(doc) and not has_verified_original_attachment(doc):
                 doc["link"]=canonicalize_url(doc.get("source_url") or doc.get("link",""))
                 doc["attachment_status"]="Chưa xác minh PDF - hậu kiểm"
         eligible_docs.append(doc)
@@ -1141,7 +1152,8 @@ def main():
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
     flush_document_trace()
-    pdf_stats=process_pdf_queue(pdf_queue,state,limit=6 if profile=="priority" else 12,delivery_limit=6 if profile=="priority" else 12,deadline=started+(510 if profile=="priority" else 1800)) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    pdf_deadline=min(started+(650 if profile=="priority" else 2050),max(started+(510 if profile=="priority" else 1800),time.monotonic()+90))
+    pdf_stats=process_pdf_queue(pdf_queue,state,limit=8 if profile=="priority" else 18,delivery_limit=8 if profile=="priority" else 16,deadline=pdf_deadline) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     if WEB_APP_URL:
         try:
@@ -1246,7 +1258,7 @@ def main():
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
              "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls)-len(worker_deferred),
-             "worker_coverage_deferred":len(worker_deferred),"early_review_to_sheets":early_review_saved,
+             "worker_coverage_deferred":len(worker_deferred),"worker_observation_metrics":worker_metrics,"early_review_to_sheets":early_review_saved,
              "budget_deferred_urls":budget_deferred_urls,"budget_deferred_count":len(budget_deferred_urls),
              "supplemental_deferred":sorted(supplemental_deferred),
              "failed_sources":source_audit["counts"]["failed"],
