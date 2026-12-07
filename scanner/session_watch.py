@@ -68,7 +68,9 @@ def numbered_law_targets(entries,now=None,limit=3):
     rows=[row for row in entries if re.fullmatch(r"\d+/20\d{2}/QH16",str(row.get("expected_number","")))]
     if not rows: return []
     offset=(int(now.timestamp())//300)%len(rows)
-    return [rows[(offset+i)%len(rows)] for i in range(min(limit,len(rows)))]
+    urgent=[row for row in rows if row.get("id") in {10,12}]
+    rotated=[rows[(offset+i)%len(rows)] for i in range(len(rows))]
+    return (urgent+[row for row in rotated if row not in urgent])[:min(limit,len(rows))]
 
 def law_search_url(batch):
     terms=" OR ".join('"'+str(x.get("expected_number") or x["query_title"]).replace('"',"")+'"' for x in batch)
