@@ -303,7 +303,7 @@ def main():
                  "mae.gov.vn","moit.gov.vn","sbv.gov.vn","moha.gov.vn","moc.gov.vn"]
     # Bounded title-based session audit. The catalog is a search plan, not
     # evidence of promulgation. Final candidates still enter date verification.
-    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,numbered_law_targets,known_law_candidates,LAW_DOMAINS
+    from scanner.session_watch import law_search_batches,law_search_url,law_candidate,numbered_law_targets,known_law_candidates,search_session_law_web,LAW_DOMAINS
     session_path=Path("session_law_watchlist.json")
     if session_path.exists():
         catalog=json.loads(session_path.read_text(encoding="utf-8"))
@@ -330,6 +330,10 @@ def main():
                 result=scan_source(lookup,cfg)
                 matched=[item for item in result.get("items",[]) if law_candidate(item,batch,catalog["year"])]
                 search_error=result.get("error","")
+                if not matched and supplemental_allowed("session_law_title_web"):
+                    web_items,web_error=search_session_law_web(batch,catalog["year"])
+                    matched=web_items
+                    search_error=search_error or web_error
                 if reference and not matched and supplemental_allowed("session_law_exact_web"):
                     web_items,web_error=search_central_reference_web(reference,list(LAW_DOMAINS),max_results=10)
                     matched=[item for item in web_items if law_candidate(item,batch,catalog["year"])]

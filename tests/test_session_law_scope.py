@@ -45,3 +45,19 @@ class SessionLawScopeTests(unittest.TestCase):
         self.assertEqual(law_scope("Luật Đất đai","56/2026/QH16","Luật"),"unresolved")
         self.assertEqual(law_scope("Luật Đất đai","47/2026/QH16","Luật"),"allowed")
         self.assertEqual(law_scope("Luật Nhà ở","57/2026/QH16","Luật"),"unresolved")
+
+    def test_public_index_fallback_requires_own_title_and_number(self):
+        from scanner.session_watch import search_session_law_web
+        from unittest.mock import patch
+        row={"id":1,"title":"Bộ luật Hình sự","query_title":"Bộ luật Hình sự","expected_number":"36/2026/QH16"}
+        with patch("ddgs.DDGS") as ddgs:
+            ddgs.return_value.text.return_value=[
+                {"title":"Nghị quyết 54/2026/QH16 về thi hành Bộ luật Hình sự số 36/2026/QH16","href":"https://chinhphu.vn/?docid=111"},
+                {"title":"Bộ luật Hình sự số 36/2026/QH16","href":"https://thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/bo-luat-36.aspx"},
+                {"title":"Bộ luật Hình sự số 36/2026/QH16","href":"https://example.com/van-ban/bo-luat"}
+            ]
+            hits,error=search_session_law_web([row],2026)
+        self.assertEqual(error,"")
+        self.assertEqual(len(hits),1)
+        self.assertEqual(hits[0]["doc_number"],"36/2026/QH16")
+        self.assertIsNone(hits[0]["published_date"])

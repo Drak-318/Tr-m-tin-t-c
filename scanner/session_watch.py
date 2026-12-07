@@ -114,3 +114,33 @@ def known_law_candidates(batch,year):
             if law_candidate(item,[row],year):
                 candidates.append(item)
     return candidates
+
+
+def search_session_law_web(batch, year, max_results=6):
+    """Independent public-index fallback for missing numbers; no page-access bypass."""
+    try:
+        from ddgs import DDGS
+    except ImportError:
+        return [], "DDGS_NOT_INSTALLED"
+    hits=[]
+    seen=set()
+    errors=[]
+    for target in batch[:2]:
+        title=str(target.get("query_title","")).replace('"',"").strip()
+        if not title:
+            continue
+        number=str(target.get("expected_number","")).replace('"',"")
+        query=f'"{title}" "{number}"' if number else f'"{title}" "{year}" "QH16"'
+        try:
+            rows=DDGS(timeout=8).text(query,region="vn-vi",safesearch="moderate",max_results=max(1,min(8,int(max_results))),backend="auto")
+            for row in rows or []:
+                candidate={"title":clean_title(row.get("title","")),"link":str(row.get("href") or row.get("url") or ""),"published_date":None,"source_published_date":row.get("date") or "","date_source":"session_watch_needs_verification"}
+                if candidate["link"] in seen or not law_candidate(candidate,[target],year):
+                    continue
+                kind,own=extract_doc_info(re.sub(r"^(?:Toàn văn|Đã có|Chính thức)\s*[:\-]?\s*","",candidate["title"],flags=re.I))
+                candidate.update({"doc_number":normalize_document_number(own),"doc_type":kind,"agency":"Quốc hội"})
+                hits.append(candidate)
+                seen.add(candidate["link"])
+        except Exception as exc:
+            errors.append(type(exc).__name__)
+    return hits, ";".join(errors)
