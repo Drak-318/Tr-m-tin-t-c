@@ -25,7 +25,7 @@ def canonical_number(value):
     # Only normalize known instrument codes, not arbitrary issuer abbreviations.
     return re.sub(r"(?<=/)ND-CP$", "NĐ-CP", re.sub(r"(?<=/)QD-", "QĐ-", re.sub(r"(?<=/)NQ-HDND$", "NQ-HĐND", n)))
 
-def parse_header(text):
+def parse_header(text, allow_undated_law=False):
     lines=[" ".join(x.split()) for x in unicodedata.normalize("NFC",text or "").splitlines() if x.strip()]
     head=[]
     for line in lines[:65]:
@@ -49,13 +49,13 @@ def parse_header(text):
         try: dates.append(date(int(m[3]),int(m[2]),int(m[1])).isoformat())
         except ValueError: pass
     dates=list(dict.fromkeys(dates))
-    if len(dates)!=1: return {}
+    if len(dates)>1 or (not dates and not allow_undated_law): return {}
     kind=document_type_from_number(number)
     if number.endswith("/NĐ-CP"): kind="Nghị định"
     if re.fullmatch(r"\d+/20\d{2}/QH\d+",number):
         labels=[fold(line).strip() for line in head]
-        if "nghi quyet" in labels: kind="Nghị quyết"
-        elif "luat" in labels or "bo luat" in labels: kind="Luật"
+        if any(re.fullmatch(r"nghi quyet(?:\s+(?!so\b).+)?",x) for x in labels): kind="Nghị quyết"
+        elif any(re.fullmatch(r"(?:bo luat|luat)(?:\s+(?!so\b).+)?",x) for x in labels): kind="Luật"
     # A local document must retain its real authority, not the name of a website.
     agencies=[]
     for line in head[:10]:
@@ -77,16 +77,37 @@ def parse_header(text):
             kind="Công văn"
             title=" ".join(head[i:]).split("Hà Nội, ngày")[0].strip()
             break
-        if kind and (fold(line).strip()==fold(kind) or (kind=="Luật" and fold(line).strip()=="bo luat")):
+        label=fold(line).strip()
+        if kind=="Luật" and re.fullmatch(r"(?:bo luat|luat)\s+(?!so\b).+",label):
+            title=" ".join(head[i:]).strip()
+            break
+        if kind and (label==fold(kind) or (kind=="Luật" and label=="bo luat")):
             title=" ".join(head[i+1:]).strip()
             if kind=="Luật" and title and not fold(title).startswith(("luat ","bo luat ")):
                 title=("Bộ luật " if fold(line).strip()=="bo luat" else "Luật ")+title
             break
-    result={"doc_number":number,"issue_date":dates[0],"header_evidence":True}
+    # A law often has no date in its first-page heading.  Never treat this
+    # identity-only result as date evidence; the explicit vote clause must be
+    # read separately from the end of the same document.
+    if not dates and (kind!="Luật" or not re.fullmatch(r"\d+/20\d{2}/QH\d+",number) or not title):
+        return {}
+    result={"doc_number":number,"header_evidence":bool(dates)}
+    if dates: result["issue_date"]=dates[0]
+    else: result["header_identity"]=True
     if agency: result["agency"]=agency
     if kind: result["doc_type"]=kind
     if title and len(title)<=800: result["title"]=title
     return result
+
+def law_vote_date(text):
+    """Only the law's own adoption clause, never a cited date or an update."""
+    pattern=r"\b(?:bo\s+luat|luat)\s+nay\s+duoc\s+quoc\s+hoi\s+(?:nuoc\s+cong\s+hoa\s+xa\s+hoi\s+chu\s+nghia\s+viet\s+nam\s+)?khoa\s+[ivxlc\d]+\s*,?\s*(?:ky\s+hop\s+thu\s+(?:\d+|hai)\s*,?\s*)?thong\s+qua\s+ngay\s+(\d{1,2})\s*(?:thang\s+|/)\s*(\d{1,2})\s*(?:nam\s+|/)\s*(20\d{2})"
+    matches=[]
+    for m in re.finditer(pattern," ".join(fold(text or "").split()),re.I):
+        try: matches.append(date(int(m[3]),int(m[2]),int(m[1])).isoformat())
+        except ValueError: pass
+    return matches[0] if matches and len(set(matches))==1 else ""
+
 
 def _ocr(data):
     if not shutil.which("tesseract"): return ""
@@ -103,14 +124,28 @@ def extract_header_bytes(data,kind,enable_ocr=True):
             with pymupdf.open(stream=data,filetype="pdf") as doc:
                 if not len(doc): return {}
                 page=doc[0]
-                # Reading the first page is sufficient; no need to parse the whole law.
+                # Inspect the first page for identity; only undated laws need the closing pages.
                 text=page.get_text("text",sort=True)
                 result=parse_header(text)
                 if result: return result
-                if enable_ocr:
-                    # Limit render resolution to keep memory bounded.
+                identity=parse_header(text,allow_undated_law=True)
+                if not identity and enable_ocr:
                     scale=min(2.0,1800/max(page.rect.width,page.rect.height,1))
                     text=_ocr(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False).tobytes("png"))
+                    result=parse_header(text)
+                    if result: return result
+                    identity=parse_header(text,allow_undated_law=True)
+                if identity.get("header_identity"):
+                    tail_pages=[doc[i] for i in range(max(0,len(doc)-2),len(doc))]
+                    tail="\n".join(p.get_text("text",sort=True) for p in tail_pages)
+                    vote=law_vote_date(tail)
+                    if not vote and enable_ocr:
+                        tail="\n".join(_ocr(p.get_pixmap(matrix=pymupdf.Matrix(min(2.0,1800/max(p.rect.width,p.rect.height,1)),min(2.0,1800/max(p.rect.width,p.rect.height,1))),alpha=False).tobytes("png")) for p in tail_pages)
+                        vote=law_vote_date(tail)
+                    if vote and vote[:4]==identity["doc_number"].split("/")[1]:
+                        return {**identity,"header_evidence":True,"session_vote_date":vote,"date_source":"document_law_vote"}
+                    return {}
+                # The OCR fallback above already checked the first page.
         elif kind=="docx":
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 info=z.getinfo("word/document.xml")
@@ -129,7 +164,7 @@ def extract_header_bytes(data,kind,enable_ocr=True):
 _CACHE_LOCK=RLock()
 _CONTENT_CACHE={}
 _VALIDATOR_CACHE={}
-_CACHE_VERSION=1
+_CACHE_VERSION=2
 _CACHE_LOADED=False
 
 def _load_header_cache():

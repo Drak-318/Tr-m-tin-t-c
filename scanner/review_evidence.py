@@ -5,9 +5,45 @@ from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 from .attachments import allowed_host, attachment_candidates, verify_document_attachment, FILE_SUFFIXES
 from .collectors import make_session, fetch_response, extract_detail_date, SourceFetchError
-from .document_header import fetch_document_header, canonical_number
+from .document_header import fetch_document_header, canonical_number, law_vote_date
 from .normalizer import is_legal_news_article, canonicalize_url, clean_title, extract_doc_info, document_type_from_number
 from .date_verifier import parse_date
+
+
+import re
+
+def law_detail_vote(soup,row,page):
+    """Require a public catalogue heading and the law's own title/number."""
+    from .session_watch import law_candidate,session_catalog,law_scope
+    catalog=session_catalog()
+    number=canonical_number(row.get("doc_number"))
+    if not number or law_scope(row.get("title",""),number,"Luật")!="allowed":
+        return ""
+    for h in soup.select("h1"):
+        title=clean_title(h.get_text(" ",strip=True))
+        if not law_candidate({"title":title,"link":page,"doc_number":number},catalog["entries"],catalog["year"]):
+            continue
+        # A full law explicitly states its number in the text. A catalogue
+        # teaser, a cited law or a generic publication timestamp is not enough.
+        text=soup.get_text(" ",strip=True)
+        if not re.search(r"\bLuật\s+số\s*[:：]?\s*"+re.escape(number)+r"(?![\w/])",text,re.I):
+            continue
+        vote=law_vote_date(text)
+        if vote and vote[:4]==number.split("/")[1]:
+            return vote
+    return ""
+
+
+def law_attachment_vote(header,row):
+    """Require matching tracked law identity, not merely a shared QH number."""
+    from .session_watch import law_scope
+    number=canonical_number(row.get("doc_number"))
+    if (header.get("doc_type")=="Luật" and header.get("date_source")=="document_law_vote"
+            and canonical_number(header.get("doc_number"))==number
+            and law_scope(row.get("title",""),number,"Luật")=="allowed"
+            and law_scope(header.get("title",""),number,"Luật")=="allowed"):
+        return parse_date(header.get("session_vote_date"))
+    return None
 
 
 def matching_detail_title(soup,expected,original):
@@ -93,6 +129,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     title=matching_detail_title(soup,expected,row.get("title",""))
                     if title:
                         result["title"]=title
+                if expected.endswith("/QH16") and result.get("basis")!="issue_date_detail":
+                    vote=law_detail_vote(soup,row,final)
+                    if vote:
+                        result.update({"date":vote,"basis":"session_vote_date_detail","evidence":"Ngày Quốc hội thông qua ghi trong toàn văn luật, không phải ngày đăng."})
                 if expected and check_attachments:
                     candidates.extend(attachment_candidates(soup,final,domains,expected))
             except SourceFetchError as exc:
@@ -115,12 +155,21 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     continue
                 header=fetch_document_header(session,verified,kind,domains,settings)
                 date=parse_date(header.get("issue_date"))
+                vote=None
+                if not date:
+                    vote=law_attachment_vote(header,row)
+                    date=vote
                 if not header.get("header_evidence") or canonical_number(header.get("doc_number"))!=expected or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
                     continue
-                return {"date":date.strftime("%Y-%m-%d"),"basis":"issue_date_attachment",
-                        "evidence":"Trang đầu tệp công khai: số hiệu trùng khớp",
+                # QH numbers can belong to both a law and a resolution.
+                if row.get("doc_type") in {"Luật","Bộ luật"}:
+                    from .session_watch import law_scope
+                    if header.get("doc_type")!="Luật" or law_scope(header.get("title",""),expected,"Luật")!="allowed":
+                        continue
+                return {"date":date.strftime("%Y-%m-%d"),"basis":"session_vote_date_attachment" if vote else "issue_date_attachment",
+                        "evidence":"Trang đầu khớp số hiệu; ngày thông qua ở cuối tệp luật công khai" if vote else "Trang đầu tệp công khai: số hiệu trùng khớp",
                         "attachment_url":verified,"attachment_kind":kind,
-                        "date_source":"document_first_page","doc_number":expected,
+                        "date_source":"document_law_vote" if vote else "document_first_page","doc_number":expected,
                         **{k:header[k] for k in ("doc_type","agency","title") if header.get(k)}}
         if is_legal_news_article(page):
             return {"date":"","basis":"unknown","evidence":"Bài tin chưa có bản gốc khớp số hiệu.","attachment_pending":True}

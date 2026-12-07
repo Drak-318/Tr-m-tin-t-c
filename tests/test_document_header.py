@@ -63,5 +63,40 @@ Căn cứ Luật số 30/2025/QH15"""
         self.assertEqual(len(refs),1)
         self.assertEqual(refs[0]["doc_number"],"424/2026/NĐ-CP")
 
+    def test_undated_law_identity_and_adoption_clause(self):
+        from scanner.document_header import law_vote_date
+        text="QUỐC HỘI\nCỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nLuật số: 56/2026/QH16\nLUẬT\nNHÀ Ở\nCăn cứ Hiến pháp..."
+        self.assertEqual(parse_header(text),{})
+        identity=parse_header(text,allow_undated_law=True)
+        self.assertTrue(identity["header_identity"])
+        self.assertFalse(identity["header_evidence"])
+        self.assertEqual(identity["doc_type"],"Luật")
+        self.assertNotIn("issue_date",identity)
+        footer="Luật này được Quốc hội nước Cộng hòa xã hội chủ nghĩa Việt Nam khóa XVI, Kỳ họp thứ 2 thông qua ngày 21 tháng 11 năm 2026."
+        self.assertEqual(law_vote_date(footer),"2026-11-21")
+        self.assertFalse(law_vote_date("Ngày cập nhật: 05/12/2026"))
+        self.assertFalse(law_vote_date(footer+" "+footer.replace("21 tháng","22 tháng")))
+
+    def test_pdf_reads_only_first_and_last_two_pages_for_undated_law(self):
+        from unittest.mock import MagicMock
+        first=MagicMock()
+        first.get_text.return_value="QUỐC HỘI\nCỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nLuật số: 56/2026/QH16\nLUẬT\nNHÀ Ở\nCăn cứ Hiến pháp..."
+        middle=MagicMock()
+        middle.get_text.return_value=""
+        last=MagicMock()
+        last.get_text.return_value="Luật này được Quốc hội nước Cộng hòa xã hội chủ nghĩa Việt Nam khóa XVI, Kỳ họp thứ 2 thông qua ngày 21 tháng 11 năm 2026."
+        pages=[first,middle,middle,middle,last]
+        document=MagicMock()
+        document.__enter__.return_value=document
+        document.__len__.return_value=len(pages)
+        document.__getitem__.side_effect=pages.__getitem__
+        with patch("pymupdf.open",return_value=document):
+            result=extract_header_bytes(b"mock","pdf",enable_ocr=False)
+        self.assertEqual(result["session_vote_date"],"2026-11-21")
+        self.assertEqual(result["date_source"],"document_law_vote")
+        self.assertTrue(result["header_evidence"])
+        self.assertNotIn("issue_date",result)
+        self.assertEqual(middle.get_text.call_count,1)
+
 if __name__=="__main__":
     unittest.main()

@@ -1051,7 +1051,7 @@ def main():
     for doc in new_docs:
         scope=law_scope(doc.get("title",""),doc.get("doc_number",""),doc.get("doc_type",""))
         if scope in {"outside","unresolved"}:
-            reason=("Luật ngoài danh sách theo dõi 38 luật (số hiệu khác năm/khóa)." if scope=="outside" else "Chờ xác minh tên chính thức và số hiệu khớp một trong 38 luật.")
+            reason=("Luật ngoài danh sách kỳ họp theo dõi: khác năm/khóa hoặc số hiệu đã thuộc văn bản cũ." if scope=="outside" else "Chờ xác minh tên chính thức và số hiệu khớp một trong 38 luật.")
             url=doc.get("source_url") or doc.get("link","")
             record_document_trace(doc,"session_law_filter",scope,reason)
             if scope=="unresolved":

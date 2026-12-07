@@ -8,7 +8,7 @@ from urllib.parse import urlencode,urlsplit
 from .normalizer import clean_title,normalize_document_number,is_draft_title,extract_doc_info
 from .document_header import fold
 
-LAW_DOMAINS=("quochoi.vn","chinhphu.vn","vbpl.vn","vbpl.moj.gov.vn","phapluat.gov.vn","luatvietnam.vn","thuvienphapluat.vn")
+LAW_DOMAINS=("quochoi.vn","chinhphu.vn","vbpl.vn","vbpl.moj.gov.vn","phapluat.gov.vn","luatvietnam.vn","thuvienphapluat.vn","bcy.gov.vn")
 
 def _words(value):
     return " ".join(re.findall(r"[a-z0-9]+",fold(clean_title(value))))
@@ -46,6 +46,8 @@ def law_scope(title,number,kind,entries=None,year=None):
     if not re.match(r"^(?:(?:toan van|da co|chinh thuc)\s+)?(?:bo luat|luat|sua doi bo sung)\b",plain):
         return "unresolved"
     matched=[row for row in entries if row["id"] in matching_session_ids(title,entries)]
+    if any(n in {normalize_document_number(x.get("number")) for x in row.get("historical_references",[])} for row in matched):
+        return "outside"
     numbered=[row for row in entries if normalize_document_number(row.get("expected_number"))==n]
     if numbered:
         return "allowed" if len(numbered)==1 and numbered[0] in matched else "unresolved"
@@ -99,7 +101,8 @@ def law_candidate(item,batch,year):
     path=urlsplit(link).path.lower()
     return bool("/van-ban/" in path or re.search(r"-d[12]\.html$",path) or "docid=" in link.lower()
                 or "itemid=" in link.lower() and host in {"vbpl.vn","www.vbpl.vn","vbpl.moj.gov.vn"}
-                or path.endswith(".pdf") and (host.endswith(".luatvietnam.vn") or host.endswith(".thuvienphapluat.vn") or host.endswith(".chinhphu.vn")))
+                or (host=="bcy.gov.vn" and "p_steering=" in link.lower())
+                or path.endswith(".pdf") and (host.endswith(".luatvietnam.vn") or host.endswith(".thuvienphapluat.vn") or host.endswith(".chinhphu.vn") or host=="media.bcy.gov.vn"))
 
 
 def known_law_candidates(batch,year):

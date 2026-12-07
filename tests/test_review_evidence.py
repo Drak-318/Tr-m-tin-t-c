@@ -61,3 +61,25 @@ class ReviewEvidenceTests(unittest.TestCase):
             result=verify_review_evidence(row,check_attachments=False)
         verify.assert_not_called()
         self.assertEqual(result["date"],"2026-11-20")
+
+    def test_law_adoption_from_full_public_text_not_update_date(self):
+        page="https://luatvietnam.vn/dat-dai/luat-nha-o-2026-so-56-2026-qh16-459284-d1.html"
+        row={"link":page,"doc_number":"56/2026/QH16","doc_type":"Luật","title":"Luật Nhà ở 2026, số 56/2026/QH16"}
+        html="<h1>Luật Nhà ở 2026, số 56/2026/QH16</h1><p>Ngày cập nhật: 05/12/2026</p><p>Luật số: 56/2026/QH16</p><p>Luật này được Quốc hội nước Cộng hòa xã hội chủ nghĩa Việt Nam khóa XVI, Kỳ họp thứ 2 thông qua ngày 21 tháng 11 năm 2026.</p>"
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.fetch_response",return_value=Mock(url=page,text=html)):
+            result=verify_review_evidence(row,check_attachments=False)
+            self.assertEqual(result["date"],"2026-11-21")
+            self.assertEqual(result["basis"],"session_vote_date_detail")
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.fetch_response",return_value=Mock(url=page,text=html.replace("Luật số: 56","Luật số: 55"))):
+            self.assertFalse(verify_review_evidence(row,check_attachments=False)["date"])
+
+    def test_law_attachment_vote_rejects_resolution_with_same_number(self):
+        page="https://static3.luatvietnam.vn/law.pdf"
+        row={"link":page,"doc_number":"56/2026/QH16","doc_type":"Luật","title":"Luật Nhà ở số 56/2026/QH16"}
+        proof={"header_evidence":True,"doc_number":"56/2026/QH16","doc_type":"Luật","title":"Luật Nhà ở","date_source":"document_law_vote","session_vote_date":"2026-11-21"}
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.verify_document_attachment",return_value=(page,"pdf","")), patch("scanner.review_evidence.fetch_document_header",return_value=proof):
+            result=verify_review_evidence(row)
+            self.assertEqual(result["basis"],"session_vote_date_attachment")
+            self.assertEqual(result["date_source"],"document_law_vote")
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.verify_document_attachment",return_value=(page,"pdf","")), patch("scanner.review_evidence.fetch_document_header",return_value={**proof,"doc_type":"Nghị quyết","issue_date":"2026-11-21"}):
+            self.assertFalse(verify_review_evidence(row)["date"])

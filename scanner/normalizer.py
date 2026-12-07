@@ -199,8 +199,10 @@ def is_legal_news_article(url):
 
 def has_verified_original_attachment(item):
     """A news article needs matching document-header evidence, not just a PDF URL."""
-    return bool(item.get("attachment_url") and item.get("date_source")=="document_first_page"
-                and normalize_document_number(item.get("doc_number")))
+    return bool(item.get("attachment_url") and normalize_document_number(item.get("doc_number"))
+                and (item.get("date_source")=="document_first_page" or
+                     (item.get("date_source")=="document_law_vote" and item.get("doc_type") in {"Luật","Bộ luật"}
+                      and re.fullmatch(r"\d+/20\d{2}/QH\d+",normalize_document_number(item.get("doc_number"))))))
 
 
 def is_draft_feedback_report(title):
