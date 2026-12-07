@@ -36,7 +36,7 @@ CENTRAL_HOSTS = {
 }
 EXCLUDED_HOSTS = {"news.google.com", "news.googleusercontent.com"}
 ALLOWED_OFFICIAL_SUFFIXES = (".gov.vn", ".gov", ".edu.vn", ".mil.vn")
-MAX_CANDIDATES_PER_SOURCE = 12
+MAX_CANDIDATES_PER_SOURCE = 24
 
 
 def _same_site(candidate_url, origin_url):
@@ -124,7 +124,7 @@ def extract_source_candidates(html, page_url, source_name="", source_group="Văn
         )
         if not is_listing and not is_agency_link:
             continue
-        if is_listing and looks_like_document_detail_url(url, label):
+        if is_listing and (looks_like_document_detail_url(url, label) or re.search(r"(?:^|[?&])(?:docid|itemid|documentid)=\d+", parsed.query, re.I)) :
             continue
         if is_listing and (extract_doc_info(label)[0] or re.search(r"\b(?:số|so)\s*\d", label_low)):
             continue
