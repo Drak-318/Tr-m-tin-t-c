@@ -26,11 +26,13 @@ class SessionLawScopeTests(unittest.TestCase):
         self.assertEqual(len({x["expected_number"] for x in numbered}),16)
         self.assertEqual(sum(x["number_source"]=="operator_supplied" for x in numbered),9)
         hints=known_law_candidates(entries,2026)
-        self.assertEqual(len(hints),7)
+        self.assertEqual(len(hints),8)
+        self.assertTrue(any(x["doc_number"]=="56/2026/QH16" for x in hints))
         self.assertTrue(all(x["published_date"] is None and not x.get("issue_date") for x in hints))
         now=datetime(2026,12,4,4,0,tzinfo=timezone.utc)
         covered={x["id"] for i in range(len(numbered)) for x in numbered_law_targets(entries,now+timedelta(minutes=5*i))}
         self.assertEqual(covered,{x["id"] for x in numbered})
+        self.assertTrue({10,12}.issubset({x["id"] for x in numbered_law_targets(entries,now,limit=5)}))
         row=next(x for x in entries if x["id"]==2)
         ref="50/2026/QH16"
         url="https://vanban.chinhphu.vn/?docid=999"
