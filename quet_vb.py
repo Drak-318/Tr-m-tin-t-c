@@ -303,7 +303,7 @@ def main():
     if session_path.exists():
         catalog=json.loads(session_path.read_text(encoding="utf-8"))
         entries=catalog.get("entries",[])
-        exact_targets=numbered_law_targets(entries,limit=3 if profile=="priority" else 6)
+        exact_targets=numbered_law_targets(entries,limit=5 if profile=="priority" else 8)
         title_entries=[row for row in entries if not row.get("expected_number")]
         batches=[[row] for row in exact_targets]+law_search_batches(title_entries,max_batches=1 if profile=="priority" else 2)
         law_audit={"targeted":len(exact_targets),"queried":0,"found":0,"no_result":0,"errors":0}
@@ -553,7 +553,7 @@ def main():
             discovered_candidates.extend(json.loads(operator_path.read_text(encoding="utf-8")).get("sources",[]))
         discovered_added=record_candidates(discovered_candidates)
         discovery_activated=0
-        candidates_to_check=pending_candidates(limit=5) if supplemental_allowed("source_discovery") else []
+        candidates_to_check=pending_candidates(limit=10 if profile!="priority" else 5) if supplemental_allowed("source_discovery") else []
         discovery_checked=len(candidates_to_check)
     
         def validate_source_candidate(candidate):
@@ -576,7 +576,7 @@ def main():
         # Validate candidates concurrently, but never exceed the scanner's global
         # five-worker limit. This drains the discovery queue faster without
         # creating an unbounded burst of requests to public portals.
-        with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
             for candidate,validation,recognized_items in pool.map(validate_source_candidate,candidates_to_check):
                 attempts=int(candidate.get("attempts",0))+1
                 child_candidates = validation.get("discovered_candidates", [])
@@ -793,8 +793,15 @@ def main():
                 continue
             if ref and not is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date) and (not verified_pdf(pdf_candidate) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
                 if schedule_pdf(pdf_queue,pdf_candidate):
-                    record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; chưa hoàn tất bản PDF gốc.")
-                continue
+                    record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; tiếp tục hậu kiểm PDF.")
+                # Verified catalog pages may be delivered before PDF completion.
+                if is_legal_news_article(source_link):
+                    continue
+                if not verified_pdf(pdf_candidate):
+                    item["attachment_status"]="Chưa xác minh PDF - hậu kiểm"
+                    for field in ("pdf_url","attachment_url","attachment_kind"):
+                        item.pop(field,None)
+                    link=source_link
             if is_legal_news_article(source_link) and not has_verified_original_attachment(item):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Bài tin pháp luật chưa có bằng chứng tệp văn bản gốc.")
                 continue
@@ -1039,8 +1046,12 @@ def main():
         ref=pdf_reference(doc)
         if ref and (not verified_pdf(doc) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
             schedule_pdf(pdf_queue,doc)
-        else:
-            eligible_docs.append(doc)
+            if is_legal_news_article(doc.get("source_url") or doc.get("link","")):
+                continue
+            if not verified_pdf(doc):
+                doc["link"]=canonicalize_url(doc.get("source_url") or doc.get("link",""))
+                doc["attachment_status"]="Chưa xác minh PDF - hậu kiểm"
+        eligible_docs.append(doc)
     new_docs=eligible_docs
     # Publish independent pending-original discoveries, including leads captured
     # before the attachment gate. Use real public source links only.
