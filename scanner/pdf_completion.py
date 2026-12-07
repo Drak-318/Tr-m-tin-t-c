@@ -8,7 +8,7 @@ from .persistent_memory import DATA_DIR, _read_json, _write_json, record_documen
 from .normalizer import (normalize_document_number, canonicalize_url,
     document_type_from_number, issuer_from_document_number, is_draft_title,
     is_local_scope, make_fingerprint, document_identity, classify_document,
-    has_verified_original_attachment, reconcile_listing_number)
+    has_verified_original_attachment, reconcile_listing_number, is_legal_news_article)
 from .date_verifier import parse_date
 
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
@@ -63,6 +63,16 @@ def public_url(value):
         return canonicalize_url(value) if allowed_host(value,DOMAINS) else ""
     except ValueError:
         return ""
+
+def document_delivery_link(row):
+    """Select a safe provisional page link without treating it as original-file proof."""
+    if has_verified_original_attachment(row):
+        return public_url(row.get("attachment_url"))
+    page=public_url(row.get("source_url") or row.get("link"))
+    if not page or is_legal_news_article(page) or urlsplit(page).path.lower().endswith((".pdf",".doc",".docx",".zip",".rar")):
+        return ""
+    return page
+
 
 def reverse_subject_key(title,kind,number=""):
     from .subject_dedup import subject_text

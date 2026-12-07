@@ -111,7 +111,7 @@ def main():
     registry_deferred_count = len(deferred_sources)
 
     state=load_state()
-    from scanner.pdf_completion import load_queue as load_pdf_queue, save_queue as save_pdf_queue, seed_existing, schedule as schedule_pdf, pdf_reference, verified_pdf, process_queue as process_pdf_queue
+    from scanner.pdf_completion import load_queue as load_pdf_queue, save_queue as save_pdf_queue, seed_existing, schedule as schedule_pdf, pdf_reference, verified_pdf, document_delivery_link, process_queue as process_pdf_queue
     pdf_queue=load_pdf_queue()
     seed_existing(pdf_queue,state.get("documents",{}).values())
     # A user-reported public article is a lead, not a verified instrument.
@@ -810,13 +810,14 @@ def main():
                 if schedule_pdf(pdf_queue,pdf_candidate):
                     record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; tiếp tục hậu kiểm PDF.")
                 # Verified catalog pages may be delivered before PDF completion.
-                if is_legal_news_article(source_link) and not has_verified_original_attachment(item):
+                provisional=document_delivery_link(pdf_candidate)
+                if not provisional:
                     continue
                 if not verified_pdf(pdf_candidate) and not has_verified_original_attachment(item):
                     item["attachment_status"]="Chưa xác minh PDF - hậu kiểm"
                     for field in ("pdf_url","attachment_url","attachment_kind"):
                         item.pop(field,None)
-                    link=source_link
+                    link=provisional
             if is_legal_news_article(source_link) and not has_verified_original_attachment(item):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Bài tin pháp luật chưa có bằng chứng tệp văn bản gốc.")
                 continue
@@ -1061,10 +1062,11 @@ def main():
         ref=pdf_reference(doc)
         if ref and (not verified_pdf(doc) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
             schedule_pdf(pdf_queue,doc)
-            if is_legal_news_article(doc.get("source_url") or doc.get("link","")) and not has_verified_original_attachment(doc):
+            provisional=document_delivery_link(doc)
+            if not provisional:
                 continue
             if not verified_pdf(doc) and not has_verified_original_attachment(doc):
-                doc["link"]=canonicalize_url(doc.get("source_url") or doc.get("link",""))
+                doc["link"]=provisional
                 doc["attachment_status"]="Chưa xác minh PDF - hậu kiểm"
         eligible_docs.append(doc)
     new_docs=eligible_docs

@@ -265,3 +265,12 @@ class PdfRepairRetryTests(unittest.TestCase):
         row.pop("operator_repair_revision")
         receipts[ref]["url"]="https://moh.gov.vn/b.pdf"
         self.assertEqual(select_ready_delivery(queue,now,receipts),[])
+
+    def test_public_catalog_can_deliver_before_pdf_but_not_editorial_or_unverified_file(self):
+        from scanner.pdf_completion import document_delivery_link
+        page="https://vanban.chinhphu.vn/?pageid=27160&docid=220123"
+        self.assertTrue(document_delivery_link({"link":page,"doc_number":"80/2026/TT-BYT"}))
+        self.assertEqual(document_delivery_link({"link":"https://thuvienphapluat.vn/phap-luat/news.html"}),"")
+        self.assertEqual(document_delivery_link({"link":"https://datafiles.chinhphu.vn/a.pdf"}),"")
+        self.assertEqual(document_delivery_link({"link":"https://news.google.com/rss/articles/x"}),"")
+        self.assertTrue(document_delivery_link({"link":"https://thuvienphapluat.vn/phap-luat/news.html","attachment_url":"https://datafiles.chinhphu.vn/a.pdf","date_source":"document_first_page","doc_number":"80/2026/TT-BYT"}))
