@@ -246,12 +246,21 @@ def exchange(registry_rows,state,pdf_queue):
     return leads
 
 def select_browser_reviews(rows,index,year,limit,watchlist=()):
-    """Reserve bounded review capacity for Browser B and other records."""
+    """Reserve bounded verification capacity for session laws, B and other records."""
     from .sequence_signals import review_order
-    browser=[r for r in rows if r.get("worker_origin")=="Browser B"]
-    ordinary=[r for r in rows if r.get("worker_origin")!="Browser B"]
-    reserved=min(len(browser),max(1,limit//2)) if limit>0 else 0
-    selected=review_order(browser,index,year,reserved,watchlist)
+    from .session_watch import law_scope
+    if limit<=0:
+        return []
+    laws=[r for r in rows if law_scope(r.get("title",""),r.get("doc_number",""),r.get("doc_type",""))=="allowed"]
+    # Use the oldest attempt first to avoid repeatedly selecting the same laws.
+    laws.sort(key=lambda r:(int(r.get("attempts") or 0),str(r.get("last_checked") or ""),str(r.get("link") or "")))
+    selected=laws[:max(1,limit//3)]
+    used={r.get("link") for r in selected}
+    browser=[r for r in rows if r.get("worker_origin")=="Browser B" and r.get("link") not in used]
+    ordinary=[r for r in rows if r.get("worker_origin")!="Browser B" and r.get("link") not in used]
+    remaining=limit-len(selected)
+    reserved=min(len(browser),max(1,remaining//2)) if remaining>0 else 0
+    selected+=review_order(browser,index,year,reserved,watchlist)
     selected+=review_order(ordinary,index,year,limit-len(selected),watchlist)
     used={r.get("link") for r in selected}
     selected+=review_order([r for r in rows if r.get("link") not in used],index,year,limit-len(selected),watchlist)

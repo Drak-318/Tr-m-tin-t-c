@@ -94,6 +94,28 @@ class WorkerExchangeTests(unittest.TestCase):
         self.assertGreaterEqual(sum(r.get("worker_origin")=="Browser B" for r in selected),2)
         self.assertTrue(any(not r.get("worker_origin") for r in selected))
 
+    def test_session_laws_receive_reserved_review_capacity(self):
+        rows=[{"link":f"https://moet.gov.vn/{n}","worker_origin":"Browser B","attempts":0} for n in range(10)]
+        rows += [{"link":f"https://example.gov.vn/{n}","attempts":0} for n in range(10)]
+        law={"link":"https://thuvienphapluat.vn/van-ban/luat.aspx","title":"Luật Nhà ở 2026","doc_number":"56/2026/QH16","doc_type":"Luật","attempts":0}
+        selected=select_browser_reviews(rows+[law],{},2026,8,())
+        self.assertEqual(len(selected),8)
+        self.assertIn(law,selected)
+        self.assertTrue(any(r.get("worker_origin")=="Browser B" for r in selected))
+        self.assertTrue(any(r in rows and not r.get("worker_origin") for r in selected))
+        self.assertEqual(select_browser_reviews(rows+[law],{},2026,0,()),[])
+
+    def test_retry_stalled_session_law_no_date_only(self):
+        from unittest.mock import patch
+        from datetime import timezone, timedelta
+        from scanner.persistent_memory import pending_review_documents
+        old=(datetime.now(timezone.utc)-timedelta(hours=7)).isoformat()
+        law={"title":"Luật Nhà ở 2026","doc_number":"56/2026/QH16","doc_type":"Luật","status":"manual_review","verification_status":"manual_review","attempts":3,"last_checked":old}
+        with patch("scanner.persistent_memory.load_review_queue",return_value={"https://luatvietnam.vn/law":law,"https://thuvienphapluat.vn/law":{**law,"last_error":"ACCESS_RESTRICTED: HTTP 403"},"https://example.gov.vn/other":{**law,"doc_type":"Nghị quyết"}}):
+            rows=pending_review_documents(session_law_retry_hours=6)
+            self.assertEqual([r["link"] for r in rows],["https://luatvietnam.vn/law"])
+            self.assertEqual(pending_review_documents(),[])
+
     def test_worker_javascript_syntax_and_basic_parser(self):
         import shutil, subprocess
         node=shutil.which("node")

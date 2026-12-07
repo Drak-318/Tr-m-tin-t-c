@@ -920,7 +920,7 @@ def main():
     # This is deliberately limited per run so source collection remains the priority.
     review_limit=8 if profile == "priority" else 40
     from scanner.worker_exchange import select_browser_reviews
-    review_candidates=select_browser_reviews(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7),sequence_index,current_year,review_limit,sequence_watchlist) if supplemental_allowed("date_review") else []
+    review_candidates=select_browser_reviews(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=6),sequence_index,current_year,review_limit,sequence_watchlist) if supplemental_allowed("date_review") else []
     review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
     from scanner.review_evidence import verify_review_evidence
@@ -1019,6 +1019,8 @@ def main():
                 record_document_trace(row,"date_verification","pending_date_verification",
                                       result.get("error") or "Trang chi tiết chưa cung cấp ngày xác minh.")
                 update.update({"status":final_status,"verification_status":"manual_review" if attempts>=3 else state_name})
+                if not update["date_evidence"] and not update["last_error"]:
+                    update["date_evidence"]="Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết."
             update_review_document(row.get("link",""),update)
             review_updates.append({
                 "link":row.get("link",""),

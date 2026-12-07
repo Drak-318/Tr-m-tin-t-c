@@ -180,13 +180,13 @@ def update_review_document(link,updates):
     return True
 
 
-def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7):
+def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=None):
     """Select undated records, including failed records after a retry cooldown."""
     items=load_review_queue()
     eligible=[]
     retry_cutoff=datetime.now(timezone.utc)-timedelta(days=max(1,int(retry_manual_after_days)))
 
-    def is_stale(row):
+    def is_stale(row,cutoff=retry_cutoff):
         raw=row.get("last_checked") or row.get("last_seen") or row.get("first_seen")
         if not raw:
             return True
@@ -194,15 +194,27 @@ def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7):
             checked=datetime.fromisoformat(str(raw).replace("Z","+00:00"))
             if checked.tzinfo is None:
                 checked=checked.replace(tzinfo=timezone.utc)
-            return checked < retry_cutoff
+            return checked < cutoff
         except (TypeError,ValueError):
             return True
+
+    def retry_session_law(row):
+        if not session_law_retry_hours or row.get("status")!="manual_review" or row.get("verification_status")!="manual_review" or row.get("last_error"):
+            return False
+        if not is_stale(row,datetime.now(timezone.utc)-timedelta(hours=max(6,int(session_law_retry_hours)))):
+            return False
+        from .session_watch import law_scope
+        return law_scope(row.get("title",""),row.get("doc_number",""),row.get("doc_type",""))=="allowed"
 
     for url,row in items.items():
         status=row.get("status","pending")
         attempts=int(row.get("attempts",0))
         if status in {"pending","fetch_error","not_found"} and attempts<max_attempts:
             eligible.append({**row,"link":url})
+        elif retry_session_law(row):
+            # Earlier no-date results only; explicit access errors and
+            # ambiguous types retain the ordinary cooldown/manual workflow.
+            eligible.append({**row,"link":url,"retry_after_cooldown":True})
         elif status in {"fetch_error","not_found","manual_review"} and is_stale(row):
             # A manual_review caused by a failed fetch is retried after cooldown.
             # needs_manual_review means the page was fetched but its document type

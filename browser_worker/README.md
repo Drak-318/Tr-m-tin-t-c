@@ -17,3 +17,6 @@ Một máy, một tiện ích, chưa cấp lease riêng cho nhiều máy. Nguồ
 
 ## v0.1.1
 Nhận diện số hiệu QH, Bộ luật và tiêu đề luật chưa có số hiệu trên danh mục công khai; lọc liên kết menu TVPL. Hộp đăng nhập ẩn không làm mất toàn bộ danh mục; nếu cửa sổ đăng nhập hoặc CAPTCHA hiển thị thì dừng. Cập nhật thư mục tiện ích và bấm Tải lại, giữ cấu hình cũ. Không sử dụng tài khoản, cookie hoặc phiên đăng nhập để vượt giới hạn truy cập.
+
+## v0.1.4
+Khởi động ngay khi tải lại hoặc mở Chrome; lưu thông tin lần thử, kết nối, gửi thành công và số nguồn được giao. Lô quét sâu gặp cổng nhận chưa hỗ trợ được tạm giữ, không chặn các lượt quét thường; chỉ phục hồi khi cổng nhận báo hỗ trợ. Không thay đổi giới hạn truy cập, nguồn HOLD hay quy tắc xác minh. Tải lại cùng thư mục tiện ích để giữ cấu hình và lô đang chờ.

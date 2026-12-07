@@ -76,7 +76,8 @@ function extractPublicLinks(deepMode=false){
   }
   for(const a of document.querySelectorAll("a[href]")){
     if(!visible(a))continue;
-    const title=(a.getAttribute("aria-label")||a.getAttribute("title")||a.innerText||"").normalize("NFC").replace(/\s+/g," ").trim();
+    const labels=[a.innerText,a.getAttribute("title"),a.getAttribute("aria-label")].map(v=>(v||"").normalize("NFC").replace(/\s+/g," ").trim()).filter(Boolean);
+    const title=labels.find(v=>legalWords.test(v)&&v.length>=12)||labels.find(v=>/\d+\s*\/\s*20\d{2}\s*\//.test(v))||labels[0]||"";
     if(title.length>=12&&legalWords.test(title)&&deepLinks.length<8){
       try{const u=new URL(a.href);u.hash="";if(u.hostname===location.hostname&&u.href!==location.href&&allowedFile(u)&&articleRoute(u)&&!filePattern.test(u.pathname)&&!deepLinks.includes(u.href))deepLinks.push(u.href);}catch{}
     }
@@ -104,6 +105,7 @@ async function tick(){
   try{
     let cfg=await read();
     if(!cfg.enabled)return;
+    await patch({lastAttemptAt:new Date().toISOString()});
     if(cfg.pending){
       let ack;
       try{ack=await api(cfg,{mode:"submit",...cfg.pending});}
@@ -117,18 +119,26 @@ async function tick(){
         return;
       }
       if(ack.batch!==cfg.pending.batch)throw Error("Sai mã xác nhận");
-      if(cfg.pending.items.some(x=>x.deep_file)&&ack.deep_protocol!==1)throw Error("Cần triển khai Apps Script 15.14 để xác nhận tệp quét sâu; giữ nguyên lô.");
-      await patch({pending:null,last:"Đã chuyển lô vào kho",lastAt:new Date().toISOString()});
+      if(cfg.pending.items.some(x=>x.deep_file)&&ack.deep_protocol!==1){
+        const parked=Array.isArray(cfg.parked)?cfg.parked:[];
+        if(parked.length>=50)throw Error("Kho lô tạm giữ đã đầy; cần kiểm tra thủ công.");
+        const next=parked.some(p=>p.batch===cfg.pending.batch)?parked:[...parked,{...cfg.pending,requiresDeep:true}];
+        await patch({pending:null,parked:next,last:"Cổng nhận chưa hỗ trợ quét sâu; giữ lô và tiếp tục quét thường",lastAt:new Date().toISOString()});
+        return;
+      }
+      await patch({pending:null,last:"Đã chuyển lô vào kho",lastAt:new Date().toISOString(),lastSuccessAt:new Date().toISOString(),lastAccepted:ack.accepted??null});
       return;
     }
     const hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
-    if(hour<6||hour>=20)return;
+    if(hour<6||hour>=20){await patch({last:"Ngoài giờ quét tự động (06:00–20:00)",lastAt:new Date().toISOString()});return;}
     const data=await api(cfg,{mode:"sources"});
-    const sources=(data.sources||[]).filter(allowed);if(!sources.length)throw Error("Không có nguồn hợp lệ");
+    const sources=[...new Set((Array.isArray(data.sources)?data.sources:[]).filter(allowed))];
+    await patch({sourceCount:sources.length,lastConnectionAt:new Date().toISOString(),deepProtocol:data.deep_protocol===1?1:0});
+    if(!sources.length)throw Error("GitHub chưa giao nguồn hợp lệ");
     const parked=Array.isArray(cfg.parked)?cfg.parked:[];
-    const due=parked.find(p=>sources.includes(p.source));
+    const due=parked.find(p=>sources.includes(p.source)&&(!p.requiresDeep||data.deep_protocol===1)&&(!p.items?.some(x=>x.deep_file)||data.deep_protocol===1));
     if(due){await patch({pending:due,parked:parked.filter(p=>p.batch!==due.batch),last:"Khôi phục lô cũ đã được giao lại",lastAt:new Date().toISOString()});return;}
-    const cooldown=cfg.cooldown||{};const cursor=Number(cfg.cursor||0)%sources.length;
+    const cooldown=cfg.cooldown||{};const cursor=Math.max(0,Math.floor(Number(cfg.cursor)||0))%sources.length;
     let source,index;
     for(let i=0;i<sources.length;i++){index=(cursor+i)%sources.length;if((cooldown[sources[index]]||0)<Date.now()){source=sources[index];break;}}
     if(!source){await patch({last:"Các nguồn đang trong thời gian nghỉ"});return;}
@@ -138,6 +148,7 @@ async function tick(){
     const deepTask=taskIndex>=0?deepQueue.splice(taskIndex,1)[0]:null;
     if(deepTask){source=deepTask.source;}
     const target=deepTask?deepTask.url:source;
+    await patch({lastSource:source,last:"Đang quét "+target,lastAt:new Date().toISOString()});
     let result={status:"timeout",items:[]};
     try{
       owned=(await chrome.tabs.create({url:target,active:false})).id;
@@ -147,7 +158,7 @@ async function tick(){
         if(tab.status==="complete"){
           await sleep(1200);
           const current=await chrome.tabs.get(owned);
-          if(!allowed(current.url)||new URL(current.url).hostname!==new URL(target).hostname){result={status:"navigation_error",items:[]};break;}
+          if(!allowed(current.url)||new URL(current.url).hostname.replace(/^www\./,"")!==new URL(target).hostname.replace(/^www\./,"")){result={status:"navigation_error",items:[]};break;}
           result=(await chrome.scripting.executeScript({target:{tabId:owned},func:extractPublicLinks,args:[Boolean(deepTask)]}))[0].result||{status:"navigation_error",items:[]};
           break;
         }
@@ -170,8 +181,9 @@ async function tick(){
 }
 chrome.storage.local.setAccessLevel({accessLevel:"TRUSTED_CONTEXTS"});
 async function ensureAlarm(){if(!await chrome.alarms.get(ALARM))await chrome.alarms.create(ALARM,{periodInMinutes:1});}
-chrome.runtime.onInstalled.addListener(ensureAlarm);
-chrome.runtime.onStartup.addListener(ensureAlarm);
+async function resume(){await ensureAlarm();await tick();}
+chrome.runtime.onInstalled.addListener(()=>void resume());
+chrome.runtime.onStartup.addListener(()=>void resume());
 chrome.alarms.onAlarm.addListener(a=>{if(a.name===ALARM)void tick();});
 chrome.action.onClicked.addListener(()=>chrome.runtime.openOptionsPage());
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
