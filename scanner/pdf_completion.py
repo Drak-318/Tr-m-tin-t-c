@@ -581,11 +581,13 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
     # of the available time for newly found evidence, even with a large backlog.
     first_delivery_deadline=None if deadline is None else time.monotonic()+max(0,min(45,remaining(deadline)/3))
     deliver_ready(first_delivery_deadline)
-    for ref,row in select_due(queue,limit,include_ready=False):
-        if remaining(deadline)<1:
-            break
-        stats["checked"]+=1
-        stats["verified_checked"]+=1
+    # Read-only PDF checks run in small parallel batches; only the coordinator
+    # merges results and writes persistent queue state. No concurrent Sheets writes.
+    from concurrent.futures import ThreadPoolExecutor
+    def verify_one(pair):
+        ref,original=pair
+        import copy
+        row=copy.deepcopy(original)
         row["attempts"]=int(row.get("attempts",0))+1
         row["updated_at"]=now_iso()
         try:
@@ -600,7 +602,18 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
         except Exception as exc:
             row["last_error"]=type(exc).__name__
             row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=120)).isoformat(timespec="seconds")
-        save_queue(queue)
+        return ref,row
+    due=select_due(queue,limit,include_ready=False)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for offset in range(0,len(due),3):
+            if remaining(deadline)<1:
+                break
+            batch=due[offset:offset+3]
+            for ref,row in pool.map(verify_one,batch):
+                queue["items"][ref]=row
+                stats["checked"]+=1
+                stats["verified_checked"]+=1
+                save_queue(queue)
     # Newly verified items can be sent in the same run, without spending search quota.
     deliver_ready(deadline)
     process_subjects(queue,limit=1,deadline=deadline)
