@@ -1043,6 +1043,12 @@ def scan_source(source,config):
             if automatic_feed and automatic_feed not in feed_urls and len(feed_urls)<3:
                 feed_urls.append(automatic_feed)
         if feed_urls and len(items)<max_items:
+            # Give a failed portal a separate, bounded discovery budget rather
+            # than letting HTTP/Chromium consume every fallback opportunity.
+            reserve=max(0,min(20,int(config.get("fallback_reserved_seconds",0))))
+            if not primary_access_ok and reserve and optional_budget_exhausted(config):
+                config["_optional_deadline"]=time.monotonic()+reserve
+                feed_urls=feed_urls[:1]
             feed_budget=min(60,max_items-len(items))
             for feed_url in feed_urls:
                 if optional_budget_exhausted(config):
