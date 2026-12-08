@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.14
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.15
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.14"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.15"});
 }
 
 function doPost(e) {
@@ -996,14 +996,19 @@ function workerExchange_(ss,data) {
   items.push(...submitted);
   if(review&&review.getLastRow()>1){
     const responses=new Map((Array.isArray(data.manual_responses)?data.manual_responses:[]).slice(0,100).map(r=>[normalizeUrl_(r.link),r]));
-    const rows=review.getRange(2,1,review.getLastRow()-1,11).getDisplayValues();
+    const count=review.getLastRow()-1;
+    const rows=review.getRange(2,1,count,11).getDisplayValues();
+    // Read notes once, not one network call per reviewed row.
+    const feedbackNotes=review.getRange(2,11,count,1).getNotes();
     rows.forEach((r,i)=>{
       if(!r[7])return;
       const response=responses.get(normalizeUrl_(r[4]));
-      const cell=review.getRange(i+2,11);
       const signature=JSON.stringify([r[7],r[8],r[9]]);
-      if(response&&response.choice===r[7]&&response.target===r[8]&&response.note===r[9])cell.setValue(safeText(response.message)).setNote(signature);
-      else if((!r[10]||cell.getNote()!==signature)&&manual.length<100)manual.push({link:r[4],choice:r[7],target:r[8],note:r[9],current:r[10]});
+      if(response&&response.choice===r[7]&&response.target===r[8]&&response.note===r[9]){
+        if(r[10]!==safeText(response.message)||feedbackNotes[i][0]!==signature)
+          review.getRange(i+2,11).setValue(safeText(response.message)).setNote(signature);
+      }
+      else if(manual.length<100&&(!r[10]||feedbackNotes[i][0]!==signature))manual.push({link:r[4],choice:r[7],target:r[8],note:r[9],current:r[10]});
     });
   }
   const workerLog=ss.getSheetByName("Nhật ký quét bổ sung");
