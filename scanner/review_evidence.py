@@ -81,6 +81,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
     if not host or host in {"news.google.com","news.googleusercontent.com"} or urlsplit(page).scheme not in {"http","https"}:
         return {"date":"","basis":"fetch_error","error":"Chưa có trang nguồn công khai hợp lệ."}
     domains=list(allowed_domains or [host])
+    # The Government catalogue and its official file CDN are one publication
+    # family. Exact number and first-page proof remain mandatory.
+    if allowed_domains is None and (host=="chinhphu.vn" or host.endswith(".chinhphu.vn") or host=="baochinhphu.vn"):
+        domains=list(dict.fromkeys([*domains,"chinhphu.vn","cdnchinhphu.vn"]))
     if not allowed_host(page,domains):
         return {"date":"","basis":"fetch_error","error":"Nguồn ngoài phạm vi được duyệt."}
     expected=canonical_number(row.get("doc_number",""))
