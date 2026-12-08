@@ -774,7 +774,13 @@
       "follow_pagination": true,
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Asnnmt.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "snnmt.bacninh.gov.vn"
+      ]
     },
     "https://thuvienphapluat.vn/van-ban-moi": {
       "mode": "html",
@@ -831,7 +837,13 @@
       "follow_pagination": true,
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Abacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "bacninh.gov.vn"
+      ]
     },
     "https://snv.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -842,7 +854,13 @@
       "follow_pagination": true,
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Asnv.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "snv.bacninh.gov.vn"
+      ]
     },
     "https://stp.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -853,7 +871,13 @@
       "follow_pagination": true,
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Astp.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "stp.bacninh.gov.vn"
+      ]
     },
     "https://stc.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -864,7 +888,13 @@
       "follow_pagination": true,
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Astc.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "stc.bacninh.gov.vn"
+      ]
     },
     "https://syt.bacninh.gov.vn/v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh": {
       "mode": "auto",
@@ -875,7 +905,13 @@
       "follow_pagination": true,
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Asyt.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "syt.bacninh.gov.vn"
+      ]
     },
     "https://sxd.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -886,7 +922,13 @@
       "follow_pagination": true,
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Asxd.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "sxd.bacninh.gov.vn"
+      ]
     },
     "https://sgddt.bacninh.gov.vn/van-ban-qppl": {
       "mode": "auto",
@@ -898,7 +940,13 @@
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
       "browser_wait_until": "domcontentloaded",
-      "browser_settle_ms": 1500
+      "browser_settle_ms": 1500,
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Asgddt.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "sgddt.bacninh.gov.vn"
+      ]
     },
     "https://sgddt.bacninh.gov.vn/van-ban-chi-dao": {
       "mode": "auto",
@@ -910,7 +958,13 @@
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
       "browser_wait_until": "domcontentloaded",
-      "browser_settle_ms": 1500
+      "browser_settle_ms": 1500,
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Asgddt.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "sgddt.bacninh.gov.vn"
+      ]
     },
     "https://yentrung.bacninh.gov.vn/van-ban": {
       "mode": "auto",
@@ -921,7 +975,13 @@
       "follow_pagination": true,
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "fallback_feed_urls": [
+        "https://news.google.com/rss/search?q=site%3Ayentrung.bacninh.gov.vn%20(%22v%C4%83n%20b%E1%BA%A3n%22%20OR%20%22quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh%22%20OR%20%22ngh%E1%BB%8B%20quy%E1%BA%BFt%22%20OR%20%22c%C3%B4ng%20v%C4%83n%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
+      ],
+      "allowed_final_domains": [
+        "yentrung.bacninh.gov.vn"
+      ]
     },
     "https://bacninh.gov.vn/vi/van-ban-chi-dao-dieu-hanh": {
       "mode": "auto",
@@ -935,7 +995,10 @@
       ],
       "browser_fallback": true,
       "browser_timeout_ms": 20000,
-      "browser_wait_until": "domcontentloaded"
+      "browser_wait_until": "domcontentloaded",
+      "allowed_final_domains": [
+        "bacninh.gov.vn"
+      ]
     },
     "https://congbao.lamdong.gov.vn/congbao/congbao.nsf/TrangChu": {
       "mode": "auto",
