@@ -24,3 +24,16 @@ class PDFBacklogTriageTests(unittest.TestCase):
         self.assertEqual(result["number_conflict"],1)
         self.assertEqual(row["status"],"manual_review")
         self.assertIn("396/2026/NĐ-CP",q["items"])
+
+    def test_known_pdf_does_not_depend_on_search_provider(self):
+        from unittest.mock import patch
+        from scanner.pdf_completion import find_pdf
+        ref="434/2026/NĐ-CP"
+        url="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/434.pdf"
+        proof={"doc_number":ref,"date":"2026-12-04","attachment_kind":"pdf",
+               "date_source":"document_first_page","attachment_url":url}
+        entry={"doc_number":ref,"sources":[url]}
+        with patch("scanner.collectors.search_central_reference_web",side_effect=RuntimeError("offline")) as search:
+            with patch("scanner.review_evidence.verify_review_evidence",return_value=proof):
+                self.assertEqual(find_pdf(entry),proof)
+                search.assert_not_called()
