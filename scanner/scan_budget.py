@@ -1,5 +1,6 @@
 """Soft collection deadline: stop scheduling, drain in-flight sources, then deliver."""
 import time
+from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 
 
@@ -21,6 +22,10 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
             if next_index>=len(sources) or (next_index and clock()>=deadline):
                 return False
             i=next_index
+            # A slow/restricted host must not receive a burst from all workers.
+            host=(urlsplit(sources[i].get("url","")).hostname or "").lower()
+            if host and sum(1 for j in active.values() if (urlsplit(sources[j].get("url","")).hostname or "").lower()==host)>=2:
+                return False
             next_index+=1
             active[pool.submit(scan_one,sources[i])]=i
             return True
