@@ -1178,8 +1178,9 @@ def main():
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
     flush_document_trace()
-    pdf_deadline=min(started+(650 if profile=="priority" else 2050),max(started+(510 if profile=="priority" else 1800),time.monotonic()+90))
-    pdf_stats=process_pdf_queue(pdf_queue,state,limit=8 if profile=="priority" else 18,delivery_limit=8 if profile=="priority" else 16,deadline=pdf_deadline) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    # Guarantee a PDF delivery window even when earlier source work overruns the soft budget.
+    pdf_deadline=min(started+(1000 if profile=="priority" else 2250),max(started+(700 if profile=="priority" else 1850),time.monotonic()+150))
+    pdf_stats=process_pdf_queue(pdf_queue,state,limit=16 if profile=="priority" else 30,delivery_limit=12 if profile=="priority" else 24,deadline=pdf_deadline) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     if WEB_APP_URL:
         try:
