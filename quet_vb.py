@@ -125,6 +125,9 @@ def main():
             from scanner.worker_exchange import exchange
             worker_leads=exchange(worker_registry,state,pdf_queue)
             save_pdf_queue(pdf_queue)
+            # Persist incoming leads before source collection or optional searches.
+            if worker_leads:
+                enqueue_review_documents(worker_leads)
         except Exception as exc:
             print(f"[WORKER-A] Trao đổi chưa thành công ({type(exc).__name__}); giữ dữ liệu tại kho bổ sung.")
     from scanner.early_alerts import publish_early_reviews
@@ -210,7 +213,9 @@ def main():
         early_review_saved+=publish_early_reviews(early,state,early_urls)
     # Reserve time after collection for classification, Sheets delivery and memory.
     # Never mark a deferred lookup as a failed or completed lookup.
-    supplement_deadline=started+(420 if profile=="priority" else 1500)
+    # Reserve a protected window for old review work; optional searches cannot consume it.
+    review_deadline=started+(475 if profile=="priority" else 1650)
+    supplement_deadline=started+(360 if profile=="priority" else 1350)
     gap_deadline=min(supplement_deadline,time.monotonic()+(75 if profile=="priority" else 120))
     supplemental_deferred={}
 
@@ -918,15 +923,15 @@ def main():
 
     # Recheck a small, bounded batch of previously undated documents on their detail pages.
     # This is deliberately limited per run so source collection remains the priority.
-    review_limit=8 if profile == "priority" else 40
+    review_limit=16 if profile == "priority" else 50
     from scanner.worker_exchange import select_browser_reviews
-    review_candidates=select_browser_reviews(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=6),sequence_index,current_year,review_limit,sequence_watchlist) if supplemental_allowed("date_review") else []
+    review_candidates=select_browser_reviews(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=6,worker_retry_hours=12),sequence_index,current_year,review_limit,sequence_watchlist) if time.monotonic()<review_deadline else []
     review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
     from scanner.review_evidence import verify_review_evidence
     # Every candidate gets date verification; only a small rotating batch
     # receives the heavier public PDF/Word header validation this run.
-    deep_review_limit=2 if profile=="priority" else 8
+    deep_review_limit=4 if profile=="priority" else 10
     deep_urls={row.get("link") for row in review_candidates[:deep_review_limit]}
     def check_review_item(row):
         return row,verify_review_evidence(row,check_attachments=row.get("link") in deep_urls)
