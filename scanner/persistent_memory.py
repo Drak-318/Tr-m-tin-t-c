@@ -180,7 +180,7 @@ def update_review_document(link,updates):
     return True
 
 
-def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=None):
+def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=None,worker_retry_hours=None):
     """Select undated records, including failed records after a retry cooldown."""
     items=load_review_queue()
     eligible=[]
@@ -211,6 +211,11 @@ def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7,s
         attempts=int(row.get("attempts",0))
         if status in {"pending","fetch_error","not_found"} and attempts<max_attempts:
             eligible.append({**row,"link":url})
+        elif (worker_retry_hours and row.get("worker_origin") in {"Browser B","Apps Script A","Manual"}
+              and status in {"fetch_error","not_found","manual_review"}
+              and (status!="manual_review" or row.get("verification_status")=="manual_review")
+              and is_stale(row,datetime.now(timezone.utc)-timedelta(hours=max(6,int(worker_retry_hours))))):
+            eligible.append({**row,"link":url,"retry_after_cooldown":True})
         elif retry_session_law(row):
             # Earlier no-date results only; explicit access errors and
             # ambiguous types retain the ordinary cooldown/manual workflow.
