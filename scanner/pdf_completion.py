@@ -343,19 +343,38 @@ def find_pdf(entry):
     from .collectors import search_central_reference_web
     from .review_evidence import verify_review_evidence
     ref=entry["doc_number"]
-    hits,error=search_central_reference_web(ref,DOMAINS,max_results=5)
-    merge_pdf_candidates(entry, (hit.get("link") for hit in hits))
     checked=entry.setdefault("candidate_checks",{})
-    candidates=sorted(entry["sources"],key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
     failures=[]
-    for url in candidates[:2]:
+    attempted=set()
+    def check(url):
+        attempted.add(url)
         checked[url]=int(checked.get(url,0))+1
-        evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
+        try:
+            evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
+        except Exception:
+            failures.append(url)
+            return None
         if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")):
             entry["lookup_status"]="verified"
             return evidence
         if evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
             failures.append(url)
+        return None
+    # Try a known candidate before external search; a broken search provider
+    # must not block a usable original link already held in the queue.
+    known=sorted(entry["sources"],key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
+    if known:
+        evidence=check(known[0])
+        if evidence:return evidence
+    try:
+        hits,error=search_central_reference_web(ref,DOMAINS,max_results=5)
+        merge_pdf_candidates(entry, (hit.get("link") for hit in hits))
+    except Exception:
+        error="lookup_failed"
+    candidates=sorted((u for u in entry["sources"] if u not in attempted),key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
+    for url in candidates[:max(0,2-len(attempted))]:
+        evidence=check(url)
+        if evidence:return evidence
     # Search-provider errors and access restrictions are not evidence of absence.
     entry["lookup_status"]="source_error" if failures or error else "not_found"
     if failures or error:
