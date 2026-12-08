@@ -1,0 +1,36 @@
+name: Bac Ninh source diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/bac_ninh_diagnostic.yml"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Check public source and indexed fallback without writing Sheets
+        run: |
+          python - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from scanner.source_registry import load_sources_from_csv
+          from scanner.config import load_source_config,config_for_source
+          from scanner.collectors import scan_source
+          config=load_source_config()
+          sources=[s for s in load_sources_from_csv() if "bacninh.gov.vn" in s["url"]]
+          def check(source):
+              cfg=config_for_source(source,config)
+              cfg.update({"max_pages":1,"max_items":20,"timeout_connect":5,"timeout_read":8,
+                          "browser_fallback":False,"optional_work_budget_seconds":15})
+              result=scan_source(source,cfg)
+              print("BN_PROBE",source["url"],"status",result.get("status"),"items",len(result.get("items",[])),"fallback",result.get("fallback_used"),"primary",result.get("primary_access_ok"),flush=True)
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              list(pool.map(check,sources))
+          PY
