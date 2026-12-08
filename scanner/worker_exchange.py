@@ -174,7 +174,7 @@ def exchange(registry_rows,state,pdf_queue):
     jobs=source_jobs(registry,fixed|held|set(browser_fixed)|set(browser_sources))
     reviews=load_review_queue()
     # Older deployed receivers may not implement this optional action yet.
-    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources,"a_fixed":sorted(fixed-restricted),"a_excluded":sorted(fixed|held|restricted|set(browser_fixed)|set(browser_sources))},timeout=30,attempts=2)
+    data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources,"a_fixed":sorted(fixed-restricted),"a_excluded":sorted(fixed|held|restricted|set(browser_fixed)|set(browser_sources))},timeout=75,attempts=1)
     if data.get("status")!="worker_exchange":
         return []
     # Worker observations are independent of the primary HTTP/Chromium verdict.
@@ -235,7 +235,7 @@ def exchange(registry_rows,state,pdf_queue):
         responses.append({"link":row.get("link"),"choice":row.get("choice"),"target":row.get("target"),"note":row.get("note"),"message":message})
     if acks or responses or rejected:
         try:
-            _post({"action":"worker_exchange","acks":acks,"rejected":rejected,"manual_responses":responses},timeout=20,attempts=1)
+            _post({"action":"worker_exchange","acks":acks,"rejected":rejected,"manual_responses":responses},timeout=35,attempts=1)
         except Exception:
             print("[WORKER-A] Chưa xác nhận phản hồi; sẽ thử lại, vẫn giữ hồ sơ vừa nhận.")
     worker_state=str(data.get("worker_state") or "unknown")
