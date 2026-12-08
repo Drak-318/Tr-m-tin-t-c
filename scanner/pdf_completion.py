@@ -197,7 +197,7 @@ def schedule(queue,row,existing=False):
         return False
     entries=queue.setdefault("items",{})
     entry=entries.setdefault(ref,{"status":"pending","attempts":0,"created_at":now_iso(),"sources":[]})
-    if entry.get("status")=="delivered":
+    if entry.get("status") in {"delivered","excluded_old"}:
         return False
     # Regression examples are not a production priority signal.
     entry.pop("operator_reported",None)
@@ -434,6 +434,35 @@ def select_ready_delivery(queue,now=None,receipts=None):
                   key=lambda p:(not fresh_discovery(p[1],now),p[1].get("delivery_attempts",0),p[1].get("created_at",""),p[0]))
 
 
+def triage_pdf_backlog(queue,now=None):
+    """Close only proven out-of-window records; preserve mismatched hints for review."""
+    now=now or datetime.now(timezone.utc)
+    stats={"excluded_old":0,"number_conflict":0}
+    for ref,row in list(queue.get("items",{}).items()):
+        if row.get("status") not in {"manual_review","ready"}:
+            continue
+        proof=row.get("proof") or {}
+        day=parse_date(proof.get("date"))
+        if not day or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf" or normalize_document_number(proof.get("doc_number"))!=ref or not public_url(proof.get("attachment_url")):
+            continue
+        if (now.date()-day.date()).days<=60:
+            continue
+        # A conflicting title/number may be a misidentified newer instrument.
+        # Preserve the original evidence and independently schedule the explicit reference.
+        from .normalizer import extract_doc_info
+        kind,number=extract_doc_info(row.get("title",""))
+        hinted=pdf_reference({"title":row.get("title",""),"doc_number":number,"doc_type":kind or ""})
+        if hinted and hinted!=ref:
+            if row.get("status")=="manual_review":
+                stats["number_conflict"]+=1
+                row["triage_reason"]="Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng"
+                schedule(queue,{"title":row.get("title",""),"doc_number":hinted,"doc_type":document_type_from_number(hinted)})
+            continue
+        row.update({"status":"excluded_old","triage_reason":"Ngày ban hành trên trang đầu PDF vượt 60 ngày","updated_at":now.isoformat(timespec="seconds")})
+        row.pop("retry_after",None)
+        stats["excluded_old"]+=1
+    return stats
+
 def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
     """Separate search and delivery quotas; delivery cannot spend search slots.
 
@@ -445,7 +474,9 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
     from .persistent_memory import STATE_PATH
     limit=max(0,int(limit))
     delivery_limit=max(0,int(delivery_limit if delivery_limit is not None else limit))
-    stats={"checked":0,"verified_checked":0,"delivery_attempted":0,
+    triage=triage_pdf_backlog(queue)
+    if triage["excluded_old"] or triage["number_conflict"]: save_queue(queue)
+    stats={"triage_excluded_old":triage["excluded_old"],"triage_number_conflict":triage["number_conflict"],"checked":0,"verified_checked":0,"delivery_attempted":0,
            "delivered":0,"pending":0,"ready":0,"receiver_compatible":False,
            "delivery_errors":{},"batch_delivery":False,"delivery_requests":0}
     try:
