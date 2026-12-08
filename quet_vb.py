@@ -927,16 +927,27 @@ def main():
 
     # Recheck a small, bounded batch of previously undated documents on their detail pages.
     # This is deliberately limited per run so source collection remains the priority.
-    review_limit=16 if profile == "priority" else 50
+    # Newly collected undated records must enter verification in this same run,
+    # not wait behind yesterday's backlog. Persist first so interruption is safe.
+    if review_docs:
+        enqueue_review_documents(review_docs)
+    review_limit=20 if profile == "priority" else 60
     from scanner.worker_exchange import select_browser_reviews
-    review_candidates=select_browser_reviews(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=6,worker_retry_hours=12),sequence_index,current_year,review_limit,sequence_watchlist) if supplemental_allowed("date_review") else []
+    due_reviews=pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=6,worker_retry_hours=12)
+    fresh_links={d.get("link") for d in review_docs}
+    fresh_reviews=[r for r in due_reviews if r.get("link") in fresh_links and int(r.get("attempts") or 0)==0]
+    fresh_selected=select_browser_reviews(fresh_reviews,sequence_index,current_year,review_limit//2,sequence_watchlist)
+    fresh_used={r.get("link") for r in fresh_selected}
+    review_candidates=(fresh_selected+select_browser_reviews([r for r in due_reviews if r.get("link") not in fresh_used],sequence_index,current_year,review_limit-len(fresh_selected),sequence_watchlist)) if supplemental_allowed("date_review") else []
     review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
     from scanner.review_evidence import verify_review_evidence
     # Every candidate gets date verification; only a small rotating batch
     # receives the heavier public PDF/Word header validation this run.
     deep_review_limit=4 if profile=="priority" else 10
-    deep_urls={row.get("link") for row in review_candidates[:deep_review_limit]}
+    deep_candidates=sorted(review_candidates,key=lambda row:not bool(row.get("deep_file")))
+    deep_urls={row.get("link") for row in deep_candidates[:deep_review_limit]}
+    review_candidates=[row for row in review_candidates if not row.get("deep_file") or row.get("link") in deep_urls]
     def check_review_item(row):
         return row,verify_review_evidence(row,check_attachments=row.get("link") in deep_urls)
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
