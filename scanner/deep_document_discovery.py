@@ -100,6 +100,9 @@ def discover_candidates(soup, page, domains, limit=12):
             # Extensionless public download routes may be linked via a number
             # or a single nearby explicit reference. Require actual file proof later.
             explicit_link=bool(candidate["number"] and (number or re.search(r"tại đây|tải|xem|toàn văn",label,re.I)))
+            # A single explicit download/full-text context can be a lead even
+            # without a number; the file header must supply its own identity.
+            explicit_link=explicit_link or bool(candidate["label"]!=label and re.search(r"toàn văn|tải về|văn bản đính kèm|tệp đính kèm",candidate["label"],re.I))
             if not has_file and not explicit_link and not (hinted and (node.has_attr("download") or re.search(r"download|attachment|file", p.path, re.I) or "application/pdf" in mime)):
                 continue
             if url==canonicalize_url(page):
