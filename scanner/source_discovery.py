@@ -6,6 +6,7 @@ discover same-site listings and clearly labelled cross-agency portal hubs. Only 
 """
 import json
 import re
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -37,6 +38,10 @@ CENTRAL_HOSTS = {
 EXCLUDED_HOSTS = {"news.google.com", "news.googleusercontent.com"}
 ALLOWED_OFFICIAL_SUFFIXES = (".gov.vn", ".gov", ".edu.vn", ".mil.vn")
 MAX_CANDIDATES_PER_SOURCE = 24
+ARTICLE_MENU_TERMS = ("chi dao dieu hanh", "tuyen truyen", "pho bien phap luat", "chinh sach moi", "tin phap luat")
+
+def _menu_text(value):
+    return " ".join(re.sub(r"[^a-z0-9]+"," ",unicodedata.normalize("NFKD",value.casefold().replace("đ","d")).encode("ascii","ignore").decode()).split())
 
 
 def _same_site(candidate_url, origin_url):
@@ -111,11 +116,17 @@ def extract_source_candidates(html, page_url, source_name="", source_group="Văn
         same_site = _same_site(url, page_url)
         path = (parsed.path or "").lower()
         label_low = label.casefold()
+        menu = _menu_text(label)
+        route = _menu_text(path)
+        is_article_menu = same_site and any(term in menu or term in route for term in ARTICLE_MENU_TERMS) and len(label)<=90
+        if is_article_menu and re.search(r"/(?:newsid|articleid|id)/\d+|-(?:post)?\d+\.html?$",path,re.I):
+            is_article_menu=False
         is_listing = (
             (same_site or _official_host(host))
             and (
                 any(term in path for term in LISTING_TERMS)
-                or any(term.replace("-", " ") in label_low for term in LISTING_TERMS)
+                or any(term.replace("-", " ") in menu for term in LISTING_TERMS)
+                or is_article_menu
             )
         )
         is_agency_link = (
@@ -126,7 +137,7 @@ def extract_source_candidates(html, page_url, source_name="", source_group="Văn
             continue
         if looks_like_document_detail_url(url, label) or re.search(r"(?:^|[?&])(?:docid|itemid|documentid)=\d+", parsed.query, re.I):
             continue
-        if is_listing and (extract_doc_info(label)[0] or re.search(r"\b(?:số|so)\s*\d", label_low)):
+        if is_listing and (extract_doc_info(label)[1] not in (None,"","Đang cập nhật") or re.search(r"\b(?:số|so)\s*\d", label_low)):
             continue
         if len(label) > 160:
             continue
