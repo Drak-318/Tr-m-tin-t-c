@@ -220,7 +220,8 @@ def main():
     supplemental_deferred={}
 
     def supplemental_allowed(stage,deadline=None):
-        limit=supplement_deadline if deadline is None else min(supplement_deadline,deadline)
+        base_deadline=review_deadline if stage=="date_review" else supplement_deadline
+        limit=base_deadline if deadline is None else min(base_deadline,deadline)
         if time.monotonic()<limit:
             return True
         supplemental_deferred[stage]=True
@@ -925,7 +926,7 @@ def main():
     # This is deliberately limited per run so source collection remains the priority.
     review_limit=16 if profile == "priority" else 50
     from scanner.worker_exchange import select_browser_reviews
-    review_candidates=select_browser_reviews(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=6,worker_retry_hours=12),sequence_index,current_year,review_limit,sequence_watchlist) if time.monotonic()<review_deadline else []
+    review_candidates=select_browser_reviews(pending_review_documents(limit=100000,max_attempts=3,retry_manual_after_days=7,session_law_retry_hours=6,worker_retry_hours=12),sequence_index,current_year,review_limit,sequence_watchlist) if supplemental_allowed("date_review") else []
     review_updates=[]
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
     from scanner.review_evidence import verify_review_evidence
