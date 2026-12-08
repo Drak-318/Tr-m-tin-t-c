@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.15"});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.15", delivery_audit: 1});
 }
 
 function doPost(e) {
@@ -65,6 +65,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
     if (!ss) throw new Error("Không mở được Google Sheets đích đã cấu hình.");
     if (data.action === "operations_summary") return jsonOutput_(operationsSummary_(ss,data));
+    if (data.action === "delivery_audit") return jsonOutput_(deliveryAudit_(ss,data));
     if (data.action === "early_review") return jsonOutput_(earlyReview_(ss,data));
     if (data.action === "worker_coverage") return jsonOutput_(workerCoverage_(ss));
     if (data.action === "worker_exchange") return jsonOutput_(workerExchange_(ss,data));
@@ -397,11 +398,18 @@ function saveResults_(ss, data) {
     });
   }
 
-  const resultLinks = new Set();
+  const resultLinks = new Set(), visibleIdentities = new Set(), archivedIdentities = new Set();
   if (resultSheet.getLastRow() >= 2) {
-    resultSheet.getRange(2, 6, resultSheet.getLastRow() - 1, 1).getDisplayValues().forEach(row => {
-      const link = normalizeUrl_(row[0]);
-      if (link) resultLinks.add(link);
+    resultSheet.getRange(2, 1, resultSheet.getLastRow() - 1, 8).getDisplayValues().forEach(row => {
+      const link = normalizeUrl_(row[5]);
+      if (link){resultLinks.add(link);visibleIdentities.add(legacyDocumentIdentity_(row[4],row[3],row[2],link));}
+    });
+  }
+  if(memory.getLastRow()>=2){
+    memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues().forEach(row=>{
+      const key=String(row[6]||"").trim();
+      if(key&&resultLinks.has(normalizeUrl_(row[0])))visibleIdentities.add(key);
+      if(key&&/^archived:[a-f0-9]{40}$/i.test(String(row[7]||"")))archivedIdentities.add(key);
     });
   }
 
@@ -412,9 +420,9 @@ function saveResults_(ss, data) {
   incoming.forEach(doc => {
     const link = normalizeUrl_(doc.link || "");
     const identity = String(doc.identity || "").trim() || ("url:" + link);
-    if (!link || archivedLinks.has(link)) return;
+    if (!link || archivedLinks.has(link) || archivedIdentities.has(identity)) return;
     const memoryHasLink = existingLinks.has(link);
-    const identityExistsElsewhere = existing.has(identity) && !memoryHasLink;
+    const identityExistsElsewhere = visibleIdentities.has(identity) && !resultLinks.has(link);
     const addMemory = !memoryHasLink && !existing.has(identity);
     const addResult = !resultLinks.has(link) && !identityExistsElsewhere;
     if (!addMemory && !addResult) return;
@@ -423,7 +431,7 @@ function saveResults_(ss, data) {
       existingLinks.add(link);
       existing.add(identity);
     }
-    if (addResult) resultLinks.add(link);
+    if (addResult) {resultLinks.add(link);visibleIdentities.add(identity);}
   });
 
   if (fresh.length) {
@@ -1222,4 +1230,41 @@ function operationsSummary_(ss,data){
   sh.setFrozenRows(1);
   SpreadsheetApp.flush();
   return {status:"operations_summary_saved",rows:rows.length-1};
+}
+
+// Readback reconciliation: exact URL first; issuer-aware identity only if
+// supported by an actual visible row. Archive markers never trigger restoration.
+function deliveryAudit_(ss,data){
+  const requested=Array.isArray(data.documents)?data.documents:[];
+  if(requested.length>200)throw Error("Lô đối soát tối đa 200 hồ sơ.");
+  const sh=ss.getSheetByName(CONFIG.SHEET_RESULTS);
+  if(!sh)throw Error("Không tìm thấy bảng kết quả.");
+  const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,8).getDisplayValues():[];
+  const links=new Set(), identities=new Set();
+  for(const row of rows){
+    const link=normalizeUrl_(row[5]);
+    if(!link)continue;
+    links.add(link);
+    identities.add(legacyDocumentIdentity_(row[4],row[3],row[2],link));
+  }
+  const archived=new Set(), aliases=new Map();
+  const memory=ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  if(memory&&memory.getLastRow()>1){
+    const records=memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues();
+    for(const row of records){
+      const link=normalizeUrl_(row[0]);
+      const key=String(row[6]||"").trim();
+      if(/^archived:[a-f0-9]{40}$/i.test(String(row[7]||""))){archived.add(link);if(key)archived.add(key);}
+      if(key&&links.has(link))aliases.set(key,link);
+    }
+  }
+  const results=requested.map(d=>{
+    const link=normalizeUrl_(d.link||""), key=String(d.identity||"");
+    if(!link||!key)throw Error("Thiếu định danh đối soát.");
+    const legacy=legacyDocumentIdentity_(d.doc_number,d.title,d.agency,link);
+    const status=links.has(link)?"visible":archived.has(link)||archived.has(key)?"archived":
+      aliases.has(key)||identities.has(legacy)?"alias_visible":"missing";
+    return {link,identity:key,status};
+  });
+  return {status:"delivery_audit",results};
 }
