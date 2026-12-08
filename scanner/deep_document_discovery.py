@@ -17,6 +17,8 @@ def is_article(url):
     p = urlsplit(url)
     if (p.hostname or "").lower().removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn"}:
         return bool(re.search(r"-post\d+\.html$",p.path,re.I))
+    if re.search(r"/(?:newsid|articleid)/\d+(?:/|$)",p.path,re.I):
+        return True
     # A listing path alone is not an article.
     return bool(ARTICLE_ROUTE.search(p.path + "?") and (re.search(r"/[^/]+-\d+(?:\.html?)?/?$", p.path, re.I) or re.search(r"/[^/]+/[^/]+", p.path) or p.query))
 
@@ -43,7 +45,7 @@ def contextual_identity(node, label, url):
     """Use only a nearby explicit full-text link and conservative filename hints."""
     number=label_number(label)
     context=""
-    if re.fullmatch(r"(?:tại đây|xem|xem tại đây|chi tiết|tải về|download)[.!:\s]*",label,re.I):
+    if re.fullmatch(r"(?:tại đây|xem|xem tại đây|xem thêm tại đây|xem chi tiết|chi tiết|tải về|tải về tại đây|download)[.!:\s]*",label,re.I):
         parent=node.find_parent(["p","li","td"])
         if parent:
             text=clean_title(parent.get_text(" ",strip=True))
@@ -51,7 +53,7 @@ def contextual_identity(node, label, url):
                 context=text
     context_number=""
     if context:
-        matches={canonical_number(m) for m in re.findall(r"\d{1,7}/20\d{2}/[A-ZĐƯƠĂÂÊÔ0-9-]+",context,re.I)}
+        matches={canonical_number(m) for m in re.findall(r"\d{1,7}/(?:20\d{2}/)?[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]+",context,re.I)}
         matches.discard("")
         if len(matches)==1:
             context_number=next(iter(matches))
@@ -94,10 +96,14 @@ def discover_candidates(soup, page, domains, limit=12):
                     break
             has_file = bool(FILE.search(unquote(p.path + "?" + p.query)) or FILE.search(str(node.get("download") or "")))
             hinted = bool("application/pdf" in mime or "msword" in mime or "wordprocessingml" in mime or LABEL.search(label))
-            # A generic viewer link is not automatically an attachment.
-            if not has_file and not (hinted and (node.has_attr("download") or re.search(r"download|attachment|file", p.path, re.I) or "application/pdf" in mime)):
-                continue
             candidate = {"url":url, **contextual_identity(node,label,url)}
+            # Extensionless public download routes may be linked via a number
+            # or a single nearby explicit reference. Require actual file proof later.
+            explicit_link=bool(candidate["number"] and (number or re.search(r"tại đây|tải|xem|toàn văn",label,re.I)))
+            if not has_file and not explicit_link and not (hinted and (node.has_attr("download") or re.search(r"download|attachment|file", p.path, re.I) or "application/pdf" in mime)):
+                continue
+            if url==canonicalize_url(page):
+                continue
             number=candidate["number"]
             old = found.get(url)
             if old and old["number"] and number and old["number"] != number:
