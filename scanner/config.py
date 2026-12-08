@@ -33,6 +33,16 @@ def config_for_source(source, config_data):
     raw_url = (source.get("url") or "").strip()
     url_key = raw_url.rstrip("/")
     name_key = (source.get("name") or "").strip()
+    from urllib.parse import urlsplit
+    # Host defaults apply to newly discovered descendant URLs as well.
+    host=urlsplit(raw_url).hostname or ""
+    if host=="hdnd.hue.gov.vn":
+        merged.update({"mode":"html","max_pages":4,"max_items":160,"browser_fallback":True,
+                       "browser_timeout_ms":25000,"detail_metadata_enrichment":True,
+                       "collect_linked_references":True,"deep_document_discovery":True,
+                       "max_detail_enrichment":16,"deep_max_articles":8,"deep_budget_seconds":40,
+                       "optional_work_budget_seconds":55,"allowed_final_domains":[host],
+                       "attachment_allowed_domains":[host,"hue.gov.vn"]})
     # Exact keys win; preserve case/query variants, but accept a trailing
     # slash mismatch on ordinary paths. Otherwise VQA's configuration is ignored.
     merged.update(source_map.get(raw_url) or source_map.get(url_key)
