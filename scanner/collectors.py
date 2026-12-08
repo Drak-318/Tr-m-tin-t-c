@@ -972,6 +972,8 @@ def scan_source(source,config):
                     browser_status="attempted"
                     rendered_html, rendered_url = fetch_rendered_html(base_url, config)
                     browser_items, _ = parse_html_items(rendered_html, rendered_url, config)
+                    from .source_discovery import extract_source_candidates
+                    discovered_candidates.extend(extract_source_candidates(rendered_html,rendered_url,config.get("_source_name",""),config.get("_source_group","Văn Bản TW")))
                     if browser_items:
                         items = browser_items[:max_items]
                         page_count = max(1, page_count)
@@ -999,6 +1001,8 @@ def scan_source(source,config):
                     browser_status="attempted"
                     rendered_html, rendered_url = fetch_rendered_html(base_url, config)
                     browser_items, browser_soup = parse_html_items(rendered_html, rendered_url, config)
+                    from .source_discovery import extract_source_candidates
+                    discovered_candidates.extend(extract_source_candidates(rendered_html,rendered_url,config.get("_source_name",""),config.get("_source_group","Văn Bản TW")))
                     if browser_items:
                         items = browser_items[:max_items]
                         page_count = max(1, page_count)
