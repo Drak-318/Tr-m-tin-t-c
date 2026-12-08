@@ -42,6 +42,27 @@ def parse_feed(content,max_items=200):
     try:
         root=ET.fromstring(content)
     except ET.ParseError as exc:
+        # A malformed but recognizable feed can still expose useful leads.
+        # Parse the already-fetched bytes only; never fetch URLs from the parser.
+        try:
+            import feedparser
+            raw=content.encode("utf-8") if isinstance(content,str) else content
+            if not isinstance(raw,bytes) or len(raw)>5_000_000:
+                raise ValueError("feed size")
+            feed=feedparser.parse(raw)
+            version=str(feed.get("version",""))
+            recovered=[]
+            if version.startswith(("rss","atom")):
+                for entry in feed.get("entries",[])[:max_items]:
+                    title=clean_title(entry.get("title",""))
+                    link=entry.get("link","")
+                    if title and urlsplit(link).scheme in {"http","https"}:
+                        recovered.append({"title":title,"link":canonicalize_url(link),
+                                          "published_date":entry.get("published") or None})
+            if recovered:
+                return recovered
+        except Exception:
+            pass
         raise SourceFetchError("PARSER",f"RSS/Atom không đúng định dạng XML: {exc}") from exc
     if local_name(root.tag) not in {"rss", "feed", "rdf"}:
         raise SourceFetchError("PARSER", "XML không phải RSS/Atom/RDF feed")
