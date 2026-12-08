@@ -1124,6 +1124,18 @@ def main():
                     "review_updates":review_updates}
     if new_docs or source_status or review_docs or review_updates:
         enqueue_sheets_export(export_payload)
+    # Reconcile historical, verified records against the actual visible table.
+    # Never overwrite the normal queue or clear it on a failed readback.
+    if WEB_APP_URL and profile=="priority":
+        try:
+            from scanner.delivery_reconciliation import reconcile
+            repair_docs=reconcile(state)
+            queued={d.get("identity") for p in load_sheets_export_queue() for d in p.get("new_docs",[])}
+            repair_docs=[d for d in repair_docs if d["identity"] not in queued]
+            if repair_docs:
+                enqueue_sheets_export({"new_docs":repair_docs,"source_status":[],"review_docs":[],"review_updates":[]})
+        except Exception as exc:
+            print(f"[DELIVERY-AUDIT] Chưa đối soát được; giữ nguyên dữ liệu ({type(exc).__name__}).")
     saved=0
     review_saved=early_review_saved
     review_updated=0
