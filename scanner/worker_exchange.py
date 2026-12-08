@@ -79,6 +79,9 @@ def lead_from_row(row,registry):
     if row.get("worker")=="Manual" and safe_url(link) and worker_host(link):
         # Match the exact registered host, not a similar name or another locality.
         source=next((u for u in registry if urlsplit(u).hostname==urlsplit(link).hostname and safe_url(u)),"")
+        # Official signed files use a dedicated public CDN, not a list page.
+        if not source and urlsplit(link).hostname=="datafiles.chinhphu.vn" and urlsplit(link).path.startswith("/cpp/files/vbpq/"):
+            source=next((u for u in registry if urlsplit(u).hostname=="chinhphu.vn" and safe_url(u)),"")
     deep=row.get("worker")=="Browser B" and row.get("deep_file") is True
     article=canonicalize_url(row.get("article_url","")) if deep else ""
     if source not in registry or not safe_url(source) or not safe_url(link) or (not deep and not worker_host(link)):
