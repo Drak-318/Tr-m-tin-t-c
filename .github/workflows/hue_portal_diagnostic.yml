@@ -1,0 +1,32 @@
+name: Hue portal discovery diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/hue_portal_diagnostic.yml"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Probe supplied public URLs without writing data
+        run: |
+          python - <<'PY'
+          from scanner.config import load_source_config,config_for_source
+          from scanner.collectors import scan_source
+          urls=["https://hdnd.hue.gov.vn/","https://hdnd.hue.gov.vn/Van-ban/Nghi-quyet/Nghi-quyet-H%C4%90ND/tid/Kho%CC%81a-IX-2026-2031-Ky-hop-lan-thu-nhat-ngay-3132026/cid/928"]
+          for url in urls:
+              source={"url":url,"name":"HĐND TP Huế","group":"Địa phương"}
+              cfg=config_for_source(source,load_source_config())
+              cfg.update({"max_pages":1,"max_items":30,"max_detail_enrichment":4,"optional_work_budget_seconds":25,"source_validation_only":True})
+              result=scan_source(source,cfg)
+              print("HUE_PROBE",url,"status",result.get("status"),"items",len(result.get("items",[])),"discovered",len(result.get("discovered_candidates",[])),"browser",result.get("browser_status"),"error",str(result.get("error",""))[:160])
+          PY
