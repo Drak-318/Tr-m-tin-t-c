@@ -82,7 +82,7 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
     assert_role_can_write("delivery", "GoogleSheets")
     review_docs=review_docs or []
     review_updates=review_updates or []
-    check_receiver_version()
+    receiver=check_receiver_version() or {}
     batches=[new_docs[i:i+batch_size] for i in range(0,len(new_docs),batch_size)]
     if not batches:
         result=_post({"action":"save_results","new_docs":[],"source_status":source_status,"refresh_radar":False,
@@ -107,6 +107,11 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
             raise RuntimeError("Apps Script thiếu số liệu xác nhận lô; giữ hàng đợi để đối chiếu.")
         if result["added"] < 0 or result["skipped_duplicates"] < 0 or result["added"] + result["skipped_duplicates"] != len(batch):
             raise RuntimeError("Apps Script trả số lượng xác nhận không khớp lô; giữ hàng đợi để đối chiếu.")
+        if receiver.get("delivery_audit")==1:
+            from .delivery_reconciliation import audit
+            receipts=audit(batch)
+            if any(status=="missing" for status in receipts.values()):
+                raise RuntimeError("Có văn bản chưa xuất hiện tại bảng chính; giữ nguyên hàng đợi để thử lại.")
         added+=result["added"]
         review_added+=int(result.get("sent_to_date_review",0))
         review_updated+=int(result.get("review_updated",0))
