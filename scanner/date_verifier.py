@@ -26,7 +26,13 @@ def extract_issue_date(title):
     text = _clean_title(title)
     pattern = re.compile(r"\b(?:ngày|ngay)\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", re.I)
     for match in pattern.finditer(text):
-        prefix = text[max(0, match.start() - 40):match.start()].casefold()
+        prefix = text[max(0, match.start() - 90):match.start()].casefold()
+        # Dates attached to cited/amended instruments or implementation
+        # events are not the issuance date of the instrument being indexed.
+        if re.search(r"\b(?:sửa đổi|bổ sung|thay thế|bãi bỏ|hướng dẫn|thực hiện|triển khai|căn cứ|theo|quy định tại)\b",prefix):
+            continue
+        if re.search(r"(?:kỳ họp|hội nghị|cuộc họp|tổ chức|diễn ra)(?:\s+\w+){0,5}\s*$",prefix):
+            continue
         # A future or past effective date is not the instrument's issuance date.
         if re.search(r"(?:hiệu lực|áp dụng|thi hành)(?:\s+\w+){0,3}\s*$", prefix):
             continue
