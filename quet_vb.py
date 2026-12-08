@@ -153,6 +153,9 @@ def main():
         source_config["_deep_memory_source"]=source["url"]
         if source.get("owner_group","").startswith("Địa phương/"):
             source_config.setdefault("collect_linked_references",True)
+            source_config.setdefault("deep_document_discovery",True)
+            source_config.setdefault("deep_max_articles",5)
+            source_config.setdefault("deep_budget_seconds",25)
             source_config.setdefault("detail_metadata_enrichment",True)
             source_config.setdefault("max_detail_enrichment",12)
         if profile == "priority":
@@ -611,7 +614,7 @@ def main():
                         "last_error":"",
                     })
                     discovery_activated+=1
-                elif validation.get("primary_access_ok") is True and candidate.get("candidate_kind") == "portal_hub" and child_candidates:
+                elif validation.get("primary_access_ok") is True and child_candidates:
                     # A directory/homepage is a discovery bridge, not a scan source.
                     # Extract its same-site document-listing links and queue those.
                     children_added = record_candidates(child_candidates)
