@@ -55,7 +55,9 @@ def main():
     profile=os.getenv("SCAN_PROFILE","full").strip().lower() or "full"
     if profile not in {"full","priority","remaining"}:
         raise RuntimeError(f"SCAN_PROFILE không hợp lệ: {profile}")
-    max_workers = 2 if profile == "priority" else 3
+    # Both scanner jobs share a global workflow lock; use the full configured
+    # five-worker budget inside the currently active job.
+    max_workers = MAX_WORKERS
     print("="*70); print(f"TRẠM TIN TỨC | BẮT ĐẦU: {started_at} | PROFILE: {profile} | WORKERS: {max_workers}"); print("="*70)
     config_data=load_source_config()
     sources=load_sources_from_csv()
