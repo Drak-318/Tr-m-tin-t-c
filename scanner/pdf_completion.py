@@ -362,7 +362,7 @@ def find_pdf(entry):
         return None
     # Try a known candidate before external search; a broken search provider
     # must not block a usable original link already held in the queue.
-    known=sorted(entry["sources"],key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
+    known=sorted((url for url in entry["sources"] if urlsplit(url).path.lower().endswith(".pdf")),key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
     if known:
         evidence=check(known[0])
         if evidence:return evidence
