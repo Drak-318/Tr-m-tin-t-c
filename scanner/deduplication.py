@@ -32,6 +32,15 @@ def document_url_key(url):
                 return "https://vanban.chinhphu.vn/?pageid=27160&docid="+params["docid"]
     except ValueError:
         pass
+    # Query order is immaterial for distinct parameter names. Preserve order
+    # for repeated keys where the server may interpret the first/last value.
+    try:
+        p=urlsplit(canonical)
+        pairs=parse_qsl(p.query,keep_blank_values=True)
+        if len({k for k,_ in pairs})==len(pairs):
+            return urlunsplit((p.scheme,p.netloc,p.path,urlencode(sorted(pairs),doseq=True),""))
+    except ValueError:
+        pass
     return canonical
 
 
