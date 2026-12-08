@@ -36,3 +36,9 @@ class PortalCoverageTests(unittest.TestCase):
         cfg=config_for_source({"url":"https://hdnd.hue.gov.vn/van-ban/new"},{"defaults":{},"sources":{}})
         self.assertTrue(cfg["browser_fallback"])
         self.assertTrue(cfg["deep_document_discovery"])
+
+    def test_unnumbered_full_text_link_is_only_a_lead(self):
+        soup=BeautifulSoup('<article><p>Tải về văn bản đính kèm <a href="/download/42">tại đây</a>.</p><p><a href="/contact">tại đây</a></p></article>',"html.parser")
+        rows=discover_candidates(soup,"https://hdnd.hue.gov.vn/tin-tuc/newsid/12",["hdnd.hue.gov.vn"])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["number"],"")
