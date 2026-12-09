@@ -152,7 +152,7 @@
       ],
       "status": "pending",
       "title": "Từ 15/12/2026, bãi bỏ Thông tư 04/2021/TT-BTC về bảo hiểm bắt buộc trách nhiệm dân sự của chủ xe cơ giới",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "04/2024/TT-BCA": {
       "attempts": 14,
@@ -209,7 +209,7 @@
       "status": "manual_review",
       "title": "17/2026/TT-BTP 16/11/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "06/2022/NĐ-CP": {
       "attempts": 2,
@@ -246,7 +246,7 @@
       "status": "manual_review",
       "title": "396/2026/NĐ-CP 26/10/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "06/2026/TT-BGDĐT": {
       "attempts": 2,
@@ -557,7 +557,7 @@
       "created_at": "2026-12-03T21:58:03+00:00",
       "doc_number": "08/2026/TT-TANDTC",
       "first_discovered_at": "2026-12-03T21:58:03+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -569,7 +569,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 08/2026/TT-TANDTC Quy định danh mục nhiệm vụ, hoạt động và định mức khoán chi cho từng nhiệm vụ, hoạt động xây dựng văn bản quy phạm pháp luật của Tòa án nhân dân tối cao - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-09T06:09:57+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "09/2016/TT-BVHTTDL": {
       "attempts": 10,
@@ -689,7 +689,7 @@
       "status": "manual_review",
       "title": "383/2026/NĐ-CP 08/10/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "09/2026/TT-BNNMT": {
       "attempts": 8,
@@ -724,10 +724,10 @@
       "updated_at": "2026-12-09T04:54:46+00:00"
     },
     "09/2026/TT-BNV": {
-      "attempts": 14,
+      "attempts": 15,
       "candidate_checks": {
-        "https://chinhphu.vn/?pageid=27160&docid=218201": 7,
-        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-09-2026-tt-bnv-469696.htm": 7,
+        "https://chinhphu.vn/?pageid=27160&docid=218201": 8,
+        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-09-2026-tt-bnv-469696.htm": 8,
         "https://thuvienphapluat.vn/van-ban/EN/Lao-dong-Tien-luong/Circular-09-2026-TT-BNV-amendments-to-Circular-21-2021-TT-BLDTBXH/712728/tieng-anh.aspx": 7,
         "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-09-2026-TT-BNV-sua-doi-Thong-tu-21-2021-TT-BLDTBXH-706073.aspx": 7
       },
@@ -735,9 +735,10 @@
       "doc_number": "09/2026/TT-BNV",
       "first_discovered_at": "2026-12-05T08:42:43+00:00",
       "last_discovered_at": "2026-12-07T04:29:02+00:00",
-      "lookup_status": "not_found",
+      "last_error": "SourceLookupError",
+      "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-09T06:39:17+00:00",
+      "retry_after": "2026-12-09T08:50:50+00:00",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=218201",
         "https://congbao.chinhphu.vn/van-ban/thong-tu-so-09-2026-tt-bnv-469696.htm",
@@ -746,7 +747,7 @@
       ],
       "status": "pending",
       "title": "Mẫu hợp đồng xuất khẩu lao động theo Thông tư 09/2026/TT-BNV là mẫu nào? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-09T04:38:59+00:00"
+      "updated_at": "2026-12-09T06:50:34+00:00"
     },
     "09/2026/TT-TANDTC": {
       "attempts": 7,
@@ -944,12 +945,12 @@
       "created_at": "2026-12-02T02:40:06+00:00",
       "doc_number": "100/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-1002026tt-bgddt-quy-dinh-dinh-muc-so-luong-nguoi-lam-viec-trong-co-so/vbct/41014/91258",
       "retry_after": "2026-12-09T07:24:02+00:00",
-      "source_posted_day": "2026-12-03",
+      "source_posted_day": "2026-12-09",
       "sources": [
         "https://kiemtra-phapche.hcm.edu.vn/tai/9D8H5RDeivn6AMN5yCBFWSMB8msz7zNpWe8bQyK_3bFAk3c36XzwByEtO-hoH7BJF9DCoMJfUlrioIs9nlClmyleHGRIy1AMxsHGU4DYYJPmcqxQWzChdS05_2Uxzjd71a3J_B74VsS-olx8kDZjdzHxkW_9VL5FRDzTjVjnAcBXDD9VIbN-I-sMQ1h0o3ibtThoZwVN/7EP7e6puzecasDDl_E9KguL8-cbwXIZuFtsh3bldH6pzNetJNRpBEEsRAJq7aCsQjCyPDuJ-o4X4nSwRhPVXZYl9x8sMB0onFVIFgA/tt-100-quy-dinh-dinh-muc-so-luong-nguoi-lam-viec.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/2PwMe-i5u4I0UcJdBE6PX_KsZB4CIWhJKF8foB5-3n-M3KTsIpKqr8y2RAF4HFPzR_vWyj-Fnrw5XYErR6RXIrzw8sto8Rig4vklIBJO965JlLhWutSvWberVFHDhNEs3aZpu1BBZ7t5ChwjARYpK53OOEr6zLQAX2J4LPF79RbuCIfwSpg7q_lutpp4I0tyh1UvtBSb/ENbDw5_fQQa9k0-QteLbiRioQDlD3eNN1wZrTcKtDoXvmIMym2IVUp3DQBubpOdaGVEsgVlgyQLE2xzLr0avmSzZkp5JctkUpXpGjQ/tt-100-quy-dinh-dinh-muc-so-luong-nguoi-lam-viec.pdf",
@@ -970,7 +971,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 100/2026/TT-BGDĐT của Bộ Giáo dục và Đào tạo quy định định mức số lượng người làm việc trong cơ sở giáo dục mầm non, phổ thông công lập, dự bị đại học",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "101/2022/NĐ-CP": {
       "attempts": 4,
@@ -1010,7 +1011,7 @@
       "status": "manual_review",
       "title": "397/2026/NĐ-CP 26/10/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "101/2026/TT-BGDĐT": {
       "attempts": 12,
@@ -1041,12 +1042,12 @@
       "created_at": "2026-12-02T18:19:45+00:00",
       "doc_number": "101/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-02T18:19:45+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-1012026tt-bgddt-sua-doi-bo-sung-mot-so-noi-dung-trong-chuong-trinh/vbct/41014/91259",
       "retry_after": "2026-12-09T08:10:49+00:00",
-      "source_posted_day": "2026-11-30",
+      "source_posted_day": "2026-12-09",
       "sources": [
         "https://kiemtra-phapche.hcm.edu.vn/tai/Vgw8Ubwa4VLEYtM4G2hNqImFMxMJ_fQGt_n64NpOZIui-2dFNT1u2Z-nPMQKx0heVJ5nolcU2LZChj_VDVXYXZ2ZSkLVYFy08UFzoaNr3ltBrmJ4ca2DYzC_iGhdwjjdo4jv2K2M3eMEZ0r21e2y-r30lSTTvkxRFir0K-ZAj3mFb4yK-DdALAtTqWm3J7Y6OfpmV5oD/il1ySlYT0_lFOS23WR7VlOzuiIgEPh9EVGLSTMIhc5znqXYelL0/1012026ttbgddtsignedc8cf975fb.pdf",
         "https://luatvietnam.vn/giao-duc/thong-tu-101-2026-tt-bgddt-sua-doi-chuong-trinh-giao-duc-pho-thong-458783-d1.html",
@@ -1067,7 +1068,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 101/2026/TT-BGDĐT sửa đổi Chương trình giáo dục phổ thông theo Thông tư 32/2018/TT-BGDĐT như thế nào? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "103/2026/NĐ-CP": {
       "attempts": 5,
@@ -1145,7 +1146,7 @@
       "status": "manual_review",
       "title": "413/2026/NĐ-CP 16/11/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "104/2026/TT-BCA": {
       "attempts": 14,
@@ -1195,7 +1196,7 @@
       ],
       "status": "pending",
       "title": "Xem chi tiết văn bản 66/2026/TT-BKHCN",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "11/2026/TT-BVHTTDL": {
       "attempts": 1,
@@ -1340,7 +1341,7 @@
       "status": "manual_review",
       "title": "388/2026/NĐ-CP 13/10/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "112/2026/NĐ-CP": {
       "attempts": 2,
@@ -1416,7 +1417,7 @@
       "status": "manual_review",
       "title": "410/2026/NĐ-CP 12/11/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "113/2026/TT-BTC": {
       "attempts": 11,
@@ -1494,7 +1495,7 @@
       "status": "manual_review",
       "title": "402/2026/NĐ-CP 06/11/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "115/2026/TT-BTC": {
       "attempts": 3,
@@ -1734,7 +1735,7 @@
       "created_at": "2026-12-02T07:05:37+00:00",
       "doc_number": "128/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:37+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -1747,7 +1748,7 @@
       ],
       "status": "pending",
       "title": "Nghị định số 128/2026/NĐ-CP sửa đổi, bổ sung một số điều của Nghị định 85/2024/NĐ-CP ngày 10 tháng 7 năm 2024 của Chính phủ quy định chi tiết một số điều của Luật Giá số 16/2023/QH15 được sửa đổi, bổ sung bởi Luật số 44/2024/QH15, Luật số 61/2 - Cổng Thông tin điện tử Chính phủ",
-      "updated_at": "2026-12-09T06:09:57+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "13/2026/TT-BNNMT": {
       "attempts": 2,
@@ -2002,7 +2003,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 140/2026/TT-BTC dated September 28, 2026 of the Ministry of Finance amending and supplementing a number of articles of Circular No. 23/2022/TT-BTC dated April 6, 2022, of the Ministry of Finance, guiding state financial management of foreign non-refundable aid constituting state budget revenues",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "141/2026/NĐ-CP": {
       "attempts": 12,
@@ -2063,7 +2064,7 @@
       "status": "manual_review",
       "title": "204/2026/TT-BQP 23/11/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "142/2026/NĐ-CP": {
       "attempts": 5,
@@ -2132,7 +2133,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 142/2026/TT-BTC dated September 29, 2026 of the Ministry of Finance amending and supplementing a number of articles of Circulars providing customs procedures for exported, imported and transited goods sent via postal services of designated enterprises and international express delivery services",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "146/2026/NĐ-CP": {
       "attempts": 3,
@@ -2368,7 +2369,7 @@
       ],
       "status": "pending",
       "title": "Nghị định 15/2016/NĐ-CP",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "15/2026/TT-BGDĐT": {
       "attempts": 8,
@@ -2550,7 +2551,7 @@
       "created_at": "2026-12-02T07:05:37+00:00",
       "doc_number": "151/2026/TT-BCA",
       "first_discovered_at": "2026-12-02T07:05:37+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -2558,7 +2559,7 @@
       "sources": [],
       "status": "pending",
       "title": "Thông tư số 151/2026/TT-BCA Quy định chế độ, chính sách đối với huấn luyện viên, vận động viên các đội thể thao Bộ Công an tham gia tập trung tập huấn, thi đấu - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-09T06:30:56+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "151/2026/TT-BTC": {
       "attempts": 12,
@@ -2582,7 +2583,7 @@
       ],
       "status": "pending",
       "title": "Chấp thuận thí điểm 2 dự án nhà ở thương mại với tổng vốn đầu tư 7.359 tỷ đồng",
-      "updated_at": "2026-12-09T06:24:26+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "152/2026/TT-BTC": {
       "attempts": 2,
@@ -2679,7 +2680,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 154/2026/TT-BTC dated October 15, 2026 of the Ministry of Finance amending and supplementing a number of articles of the Minister of Finance's Circular No. 80/2019/TT-BTC dated November 15, 2019, guiding customs procedures, and management of taxes, charges and fees for exports and imports under the Government’ Decree No. 14/2018/ND-CP of January 23, 2018, prescribing in detail border trade activities",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "155/2026/TT-BQP": {
       "attempts": 2,
@@ -2801,10 +2802,10 @@
       "updated_at": "2026-12-07T09:21:01+00:00"
     },
     "157/2026/TT-BTC": {
-      "attempts": 11,
+      "attempts": 12,
       "candidate_checks": {
-        "https://luatvietnam.vn/tai-chinh/thong-tu-157-2026-tt-btc-quy-dinh-che-do-bao-cao-thong-ke-quoc-gia-gdp-grdp-453259-d1.html": 5,
-        "https://static3.luatvietnam.vn/uploaded/vietlawfile/2026/10/29/s-157-2026-tt-btc-sh-112150.docx": 5,
+        "https://luatvietnam.vn/tai-chinh/thong-tu-157-2026-tt-btc-quy-dinh-che-do-bao-cao-thong-ke-quoc-gia-gdp-grdp-453259-d1.html": 6,
+        "https://static3.luatvietnam.vn/uploaded/vietlawfile/2026/10/29/s-157-2026-tt-btc-sh-112150.docx": 6,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-157-2026-TT-BTC-che-do-bao-cao-thong-ke-phuc-vu-bien-soan-chi-tieu-thong-ke-quoc-gia-730927.aspx": 6,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220123": 6
       },
@@ -2812,19 +2813,18 @@
       "doc_number": "157/2026/TT-BTC",
       "first_discovered_at": "2026-12-03T13:39:26+00:00",
       "last_discovered_at": "2026-12-03T13:39:26+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "not_found",
       "origin": "discovery",
-      "retry_after": "2026-12-09T06:20:55+00:00",
+      "retry_after": "2026-12-09T08:48:37+00:00",
       "sources": [
-        "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-157-2026-TT-BTC-che-do-bao-cao-thong-ke-phuc-vu-bien-soan-chi-tieu-thong-ke-quoc-gia-730927.aspx",
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=220123",
         "https://static3.luatvietnam.vn/uploaded/vietlawfile/2026/10/29/s-157-2026-tt-btc-sh-112150.docx",
-        "https://luatvietnam.vn/tai-chinh/thong-tu-157-2026-tt-btc-quy-dinh-che-do-bao-cao-thong-ke-quoc-gia-gdp-grdp-453259-d1.html"
+        "https://luatvietnam.vn/tai-chinh/thong-tu-157-2026-tt-btc-quy-dinh-che-do-bao-cao-thong-ke-quoc-gia-gdp-grdp-453259-d1.html",
+        "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-157-2026-TT-BTC-che-do-bao-cao-thong-ke-phuc-vu-bien-soan-chi-tieu-thong-ke-quoc-gia-730927.aspx",
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220123"
       ],
       "status": "pending",
       "title": "Thông tư số 157/2026/TT-BTC của Bộ Tài chính: Quy định chế độ ...",
-      "updated_at": "2026-12-09T04:20:31+00:00"
+      "updated_at": "2026-12-09T06:48:32+00:00"
     },
     "158/2026/TT-BTC": {
       "attempts": 9,
@@ -2893,7 +2893,7 @@
       ],
       "status": "pending",
       "title": "10 ngành khoa học và công nghệ trong lĩnh vực công nghiệp quốc phòng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "159/2026/TT-BTC": {
       "attempts": 12,
@@ -3099,7 +3099,7 @@
       ],
       "status": "ready",
       "title": "Từ 2027, áp dụng 60 biểu mẫu mới khi đăng ký tổ hợp tác, hợp tác xã",
-      "updated_at": "2026-12-09T06:30:06+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "163/2026/NĐ-CP": {
       "attempts": 2,
@@ -3232,7 +3232,7 @@
       ],
       "status": "pending",
       "title": "Hướng dẫn một số nội dung về chế độ báo cáo, công bố thông tin trên thị trường tài sản mã hóa ngày 31/10/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "166/2026/TT-BTC": {
       "attempts": 10,
@@ -3333,7 +3333,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "168/2026/TT-BTC",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -3352,7 +3352,7 @@
       ],
       "status": "pending",
       "title": "Quy định chi tiết về lập hồ sơ đấu thầu đối với gói thầu thuộc phạm vi điều chỉnh của Hiệp định Đối tác Toàn diện và Tiến bộ xuyên Thái Bình Dương, Hiệp định Thương mại tự do giữa Cộng hòa xã hội chủ nghĩa Việt Nam và Liên minh Châu Âu, Hiệp định Thương mại tự do giữa Cộng hòa xã hội chủ nghĩa Việt Nam và Liên hiệp Vương quốc Anh và Bắc Ai-len ngày 14/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "169/2026/NĐ-CP": {
       "attempts": 1,
@@ -3430,7 +3430,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "17/2026/TT-BTP",
       "first_discovered_at": "2026-12-02T07:06:52+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220321&classid=1&orggroupid=4",
@@ -3449,7 +3449,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 05/2025/TT-BTP ngày 15 tháng 5 năm 2025 của Bộ trưởng Bộ Tư pháp quy định chi tiết một số điều và biện pháp thi hành Luật Công chứng được sửa đổi, bổ sung bởi Thông tư số 11/2025/TT-BTP và Thông tư số 06/2025/TT-BTP ngày 15 tháng 5 năm 2025 của Bộ trưởng Bộ Tư pháp quy định về tập sự hành nghề công chứng ngày 16/11/2026",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "17/2026/TT-TANDTC": {
       "attempts": 9,
@@ -3514,7 +3514,7 @@
       "created_at": "2026-12-03T08:42:57+00:00",
       "doc_number": "170/2026/TT-BTC",
       "first_discovered_at": "2026-12-03T08:42:57+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -3522,7 +3522,6 @@
       "retry_after": "2026-12-09T08:32:01+00:00",
       "source_posted_day": "2026-11-30",
       "sources": [
-        "https://chinhphu.vn/?pageid=27160&docid=220492&classid=0",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220492&classid=1&orggroupid=4",
         "https://chinhphu.vn/?pageid=27160&docid=220492&classid=1&orggroupid=4",
         "https://chinhphu.vn/?pageid=27160&docid=220492&classid=1",
@@ -3530,6 +3529,7 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220492",
         "https://luatvietnam.vn/tai-chinh/thong-tu-170-2026-tt-btc-quan-tri-va-khai-thac-du-lieu-nganh-tai-chinh-458922-d1.html",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220492&classid=1",
+        "https://chinhphu.vn/?pageid=27160&docid=220492&classid=0",
         "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-170-2026-TT-BTC-quan-tri-He-thong-Du-lieu-chu-va-Danh-muc-dung-chung-nganh-Tai-chinh-736534.aspx",
         "https://chinhphu.vn/?pageid=27160&docid=220492&classid=1&typegroupid=6",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220492&classid=1&typegroupid=6",
@@ -3538,7 +3538,7 @@
       ],
       "status": "pending",
       "title": "Quy định quản trị, kết nối, chia sẻ và khai thác Hệ thống Dữ liệu chủ và Danh mục dùng chung ngành Tài chính",
-      "updated_at": "2026-12-09T06:31:47+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "171/2026/TT-BTC": {
       "attempts": 8,
@@ -3602,7 +3602,7 @@
       "created_at": "2026-12-03T08:47:43+00:00",
       "doc_number": "172/2026/TT-BTC",
       "first_discovered_at": "2026-12-03T08:47:43+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -3610,7 +3610,6 @@
       "retry_after": "2026-12-09T08:32:23+00:00",
       "source_posted_day": "2026-11-30",
       "sources": [
-        "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-172-2026-TT-BTC-huong-dan-dang-ky-cap-va-su-dung-ma-so-don-vi-co-quan-he-voi-ngan-sach-736536.aspx",
         "https://xaydungchinhsach.chinhphu.vn/thong-tu-so-172-2026-tt-btc.html",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220493&classid=1&orggroupid=4",
         "https://luatvietnam.vn/tai-chinh/thong-tu-172-2026-tt-btc-ve-ma-so-don-vi-ngan-sach-458923-d1.html",
@@ -3622,6 +3621,7 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220493&classid=1",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220493&classid=0",
         "https://chinhphu.vn/?pageid=27160&docid=220493",
+        "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-172-2026-TT-BTC-huong-dan-dang-ky-cap-va-su-dung-ma-so-don-vi-co-quan-he-voi-ngan-sach-736536.aspx",
         "https://xaydungchinhsach.chinhphu.vn/thong-tu-so-172-2026-tt-btc-huong-dan-dang-ky-cap-va-su-dung-ma-so-don-vi-co-quan-he-voi-ngan-sach-119261204100036887.htm",
         "https://chinhphu.vn/?pageid=27160&docid=220493&classid=1&typegroupid=6",
         "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/4/172-btc-signed-1796353189721140305593.pdf",
@@ -3629,7 +3629,7 @@
       ],
       "status": "pending",
       "title": "Hướng dẫn đăng ký, cấp và sử dụng mã số đơn vị có quan hệ với ngân sách",
-      "updated_at": "2026-12-09T06:32:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "174/2026/NĐ-CP": {
       "attempts": 5,
@@ -3656,7 +3656,7 @@
       "updated_at": "2026-12-04T18:26:45+00:00"
     },
     "174/2026/TT-BTC": {
-      "attempts": 11,
+      "attempts": 12,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220536": 1,
         "https://chinhphu.vn/?pageid=27160&docid=220536&classid=0": 1,
@@ -3665,17 +3665,18 @@
         "https://chinhphu.vn/?pageid=27160&docid=220536&classid=1&typegroupid=6": 1,
         "https://luatvietnam.vn/doanh-nghiep/thong-tu-174-2026-tt-btc-ve-co-che-quan-ly-tai-chinh-xo-so-458925-d1.html": 7,
         "https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Thong-tu-174-2026-TT-BTC-huong-dan-Nghi-dinh-394-2026-ND-CP-doanh-nghiep-kinh-doanh-xo-so-736537.aspx": 1,
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=220536": 1,
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220536": 2,
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220536&classid=1&orggroupid=4": 1,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220536&classid=1&typegroupid=6": 1
       },
       "created_at": "2026-12-03T09:35:04+00:00",
       "doc_number": "174/2026/TT-BTC",
       "first_discovered_at": "2026-12-03T09:35:04+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:17+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220536",
-      "retry_after": "2026-12-09T06:03:44+00:00",
+      "retry_after": "2026-12-09T08:47:36+00:00",
       "source_posted_day": "2026-11-30",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220536&classid=1&orggroupid=4",
@@ -3691,7 +3692,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 174/2026/TT-BTC của Bộ Tài chính hướng dẫn một số quy định của Nghị định 394/2026/NĐ-CP ngày 23/10/2026 của Chính phủ quy định một số nội dung đặc thù về cơ chế quản lý tài chính đối với doanh nghiệp kinh doanh xổ số",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:47:11+00:00"
     },
     "176/2025/NĐ-CP": {
       "attempts": 1,
@@ -3853,7 +3854,7 @@
       "status": "manual_review",
       "title": "Xem chi tiết văn bản 62/2026/TT-BKHCN",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "18/2025/TT-BVHTTDL": {
       "attempts": 7,
@@ -4104,7 +4105,7 @@
       "status": "manual_review",
       "title": "421/2026/NĐ-CP 26/11/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "181/2026/TT-BCA": {
       "attempts": 16,
@@ -4207,7 +4208,7 @@
       ],
       "status": "pending",
       "title": "Nghị định 187/2025/NĐ-CP",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "19/2026/TT-BNNMT": {
       "attempts": 11,
@@ -4365,7 +4366,7 @@
       "status": "manual_review",
       "title": "24/2026/TT-BVHTTDL",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:38+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "20/2026/TT-BNV": {
       "attempts": 2,
@@ -4419,7 +4420,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "204/2026/TT-BQP",
       "first_discovered_at": "2026-12-02T07:06:52+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220373&classid=1&orggroupid=4",
@@ -4438,7 +4439,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 142/2020/TT-BQP ngày 20 tháng 11 năm 2020 của Bộ trưởng Bộ Quốc phòng quy định nội dung và phương pháp tổ chức kiểm tra, đánh giá nâng bậc trình độ kỹ năng nghề; cấp chứng chỉ kỹ năng nghề, điều kiện miễn kiểm tra đánh giá trình độ kỹ năng nghề đối với công nhân quốc phòng ngày 23/11/2026",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "205/2026/TT-BQP": {
       "attempts": 12,
@@ -4561,7 +4562,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "208/2026/TT-BQP",
       "first_discovered_at": "2026-12-02T07:03:19+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220417&classid=1&orggroupid=4",
@@ -4585,7 +4586,7 @@
       ],
       "status": "pending",
       "title": "Quy định chế độ báo cáo, công tác kiểm tra và quản lý, sử dụng biểu mẫu nghiệp vụ về thi hành án dân sự trong Quân đội ngày 26/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "21/2026/TT-BTP": {
       "attempts": 9,
@@ -4603,7 +4604,7 @@
       "created_at": "2026-12-08T03:07:54+00:00",
       "doc_number": "21/2026/TT-BTP",
       "first_discovered_at": "2026-12-08T03:07:54+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -4625,7 +4626,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 07/2025/TT-BTP ngày 10 tháng 6 năm 2025 của Bộ trưởng Bộ Tư pháp quy định thời hạn lưu trữ hồ sơ, tài liệu ngành Tư pháp",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "21/2026/TT-BXD": {
       "attempts": 6,
@@ -4718,7 +4719,7 @@
       "created_at": "2026-12-07T07:48:19+00:00",
       "doc_number": "216/2026/TT-BQP",
       "first_discovered_at": "2026-12-07T07:48:19+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -4740,7 +4741,7 @@
       ],
       "status": "pending",
       "title": "216/2026/TT-BQP 02/12/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "217/2026/NĐ-CP": {
       "attempts": 1,
@@ -5081,7 +5082,7 @@
       ],
       "status": "pending",
       "title": "XÃ THẦN KHÊ GẶP MẶT, ĐỘNG VIÊN GIÁO VIÊN VÀ HỌC SINH CÁC ĐỘI TUYỂN THAM DỰ KỲ THI HỌC SINH GIỎI LỚP 9 CẤP TỈNH NĂM HỌC 2026–2027",
-      "updated_at": "2026-12-09T06:24:08+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "24/2012/NĐ-CP": {
       "attempts": 6,
@@ -5123,7 +5124,7 @@
       "status": "manual_review",
       "title": "390/2026/NĐ-CP 16/10/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "24/2026/TT-BNV": {
       "attempts": 10,
@@ -5171,7 +5172,7 @@
       "created_at": "2026-12-08T09:44:35+00:00",
       "doc_number": "24/2026/TT-BVHTTDL",
       "first_discovered_at": "2026-12-08T09:44:35+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -5182,7 +5183,7 @@
       ],
       "status": "pending",
       "title": "24/2026/TT-BVHTTDL",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "25/2026/TT-BNV": {
       "attempts": 15,
@@ -5200,14 +5201,14 @@
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-252026tt-bnv-ve-quy-dinh-bien-phap-de-to-chuc-huong-dan-thi-hanh-lu/vbct/41014/90769",
       "retry_after": "2026-12-09T08:30:39+00:00",
       "sources": [
-        "https://thuvienphapluat.vn/van-ban/EN/Bo-may-hanh-chinh/Circular-25-2026-TT-BNV-guiding-implementation-of-Law-Emulation-and-Commendation/735248/tieng-anh.aspx",
-        "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-252026tt-bnv-ve-quy-dinh-bien-phap-de-to-chuc-huong-dan-thi-hanh-lu/vbct/41014/90769",
         "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-25-2026-TT-BNV-huong-dan-Luat-Thi-dua-khen-thuong-Nghi-dinh-368-2026-ND-CP-727532.aspx",
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=219729"
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=219729",
+        "https://thuvienphapluat.vn/van-ban/EN/Bo-may-hanh-chinh/Circular-25-2026-TT-BNV-guiding-implementation-of-Law-Emulation-and-Commendation/735248/tieng-anh.aspx",
+        "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-252026tt-bnv-ve-quy-dinh-bien-phap-de-to-chuc-huong-dan-thi-hanh-lu/vbct/41014/90769"
       ],
       "status": "pending",
       "title": "Thông tư số 25/2026/TT-BNV về Quy định biện pháp để tổ chức, hướng dẫn thi hành Luật Thi đua, khen thưởng và Nghị định số 368/2026/NĐ-CP ngày 25 tháng 9 năm 2026 của Chính phủ quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Thi đua, khen thưởng",
-      "updated_at": "2026-12-09T06:30:32+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "252/2026/NĐ-CP": {
       "attempts": 2,
@@ -5322,13 +5323,13 @@
       "updated_at": "2026-12-08T15:38:37+00:00"
     },
     "26/2026/TT-BNV": {
-      "attempts": 14,
+      "attempts": 15,
       "candidate_checks": {
         "https://bvhttdl.gov.vn/uploads/pdf/2026/12/07/cv-gui-cac-co-quan-hanh-chinh-don-vi-su-nghiep-cong-lap-thuoc-bo.pdf": 4,
-        "https://bvhttdl.gov.vn/uploads/pdf/2026/12/07/thong-tu-so-26.pdf": 4,
+        "https://bvhttdl.gov.vn/uploads/pdf/2026/12/07/thong-tu-so-26.pdf": 5,
         "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=123084": 3,
         "https://luatvietnam.vn/goi-dich-vu/goi-tra-cuu-tieu-chuan.html": 3,
-        "https://luatvietnam.vn/hanh-chinh/cong-van-13845-bnv-cncc-2026-trien-khai-thi-hanh-thong-tu-26-2026-tt-bnv-458628-d6.html": 2,
+        "https://luatvietnam.vn/hanh-chinh/cong-van-13845-bnv-cncc-2026-trien-khai-thi-hanh-thong-tu-26-2026-tt-bnv-458628-d6.html": 3,
         "https://luatvietnam.vn/hanh-chinh/thong-tu-26-2026-tt-bnv-quy-dinh-tao-lap-va-quan-ly-du-lieu-nguoi-co-cong-voi-cach-mang-451545-d1.html": 2,
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-262026ttbnv-ve-tao-lap-du-lieu-va-su-dung-co-so-du-lieu-ve-nguoi-co-cong-voi-cach-mang-cu--66975.html": 2,
         "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-26-2026-TT-BNV-tao-lap-du-lieu-va-quan-ly-su-dung-co-so-du-lieu-ve-nguoi-co-cong-voi-cach-mang-729505.aspx": 2,
@@ -5343,10 +5344,9 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-09T06:38:37+00:00",
+      "retry_after": "2026-12-09T08:49:55+00:00",
       "source_posted_day": "2026-12-02",
       "sources": [
-        "https://luatvietnam.vn/goi-dich-vu/goi-tra-cuu-tieu-chuan.html",
         "https://luatvietnam.vn/hanh-chinh/cong-van-13845-bnv-cncc-2026-trien-khai-thi-hanh-thong-tu-26-2026-tt-bnv-458628-d6.html",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220027",
         "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-26-2026-TT-BNV-tao-lap-du-lieu-va-quan-ly-su-dung-co-so-du-lieu-ve-nguoi-co-cong-voi-cach-mang-729505.aspx",
@@ -5354,13 +5354,14 @@
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-26-2026-tt-bnv-quy-dinh-ve-tao-lap-du-lieu-va-quan-ly-su-dung-co-so-du-lieu-ve-nguoi-co-cong-voi-cach-mang--6d7d6980-ccf7-11f1-ad10-95d088b4d468",
         "https://luatvietnam.vn/hanh-chinh/thong-tu-26-2026-tt-bnv-quy-dinh-tao-lap-va-quan-ly-du-lieu-nguoi-co-cong-voi-cach-mang-451545-d1.html",
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-262026ttbnv-ve-tao-lap-du-lieu-va-su-dung-co-so-du-lieu-ve-nguoi-co-cong-voi-cach-mang-cu--66975.html",
+        "https://luatvietnam.vn/goi-dich-vu/goi-tra-cuu-tieu-chuan.html",
         "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=123084",
-        "https://bvhttdl.gov.vn/uploads/pdf/2026/12/07/thong-tu-so-26.pdf",
-        "https://bvhttdl.gov.vn/uploads/pdf/2026/12/07/cv-gui-cac-co-quan-hanh-chinh-don-vi-su-nghiep-cong-lap-thuoc-bo.pdf"
+        "https://bvhttdl.gov.vn/uploads/pdf/2026/12/07/cv-gui-cac-co-quan-hanh-chinh-don-vi-su-nghiep-cong-lap-thuoc-bo.pdf",
+        "https://bvhttdl.gov.vn/uploads/pdf/2026/12/07/thong-tu-so-26.pdf"
       ],
       "status": "pending",
       "title": "Tra cứu tiêu chuẩn",
-      "updated_at": "2026-12-09T04:38:18+00:00"
+      "updated_at": "2026-12-09T06:49:23+00:00"
     },
     "26/2026/TT-BVHTTDL": {
       "attempts": 16,
@@ -5389,7 +5390,7 @@
       ],
       "status": "pending",
       "title": "Quy định Bộ chỉ tiêu thống kê về đóng góp của các ngành công nghiệp văn hóa đối với phát triển kinh tế ngày 30/10/2026",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "27/2026/TT-BNNMT": {
       "attempts": 1,
@@ -5532,7 +5533,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 28/2026/TT-BNV hướng dẫn xác định lập danh sách đối ...",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "28/2026/TT-BTC": {
       "attempts": 1,
@@ -5919,7 +5920,7 @@
       ],
       "status": "pending",
       "title": "Nghị định số 309/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 118/2025/NĐ-CP ngày 09 tháng 6 năm 2025 của Chính phủ về thực hiện thủ tục hành chính theo cơ chế một cửa, một cửa liên thông tại Bộ phận Một cửa và Cổng Dịch vụ công quốc gia, được sửa đổi, bổ sung bởi Nghị định số 367/2025/NĐ-СР",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "31/2026/TT-BGDĐT": {
       "attempts": 8,
@@ -5978,7 +5979,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "31/2026/TT-BNV",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -5986,19 +5987,19 @@
       "retry_after": "2026-12-09T08:31:31+00:00",
       "source_posted_day": "2026-11-20",
       "sources": [
-        "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/chu-de/thong-tu-312026tt-bnv",
-        "https://chinhphu.vn/?pageid=27160&docid=220339&classid=1&orggroupid=4",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220339",
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-31-2026-TT-BNV-bai-bo-mot-so-van-ban-quy-pham-phap-luat-735100.aspx",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220339&classid=1&typegroupid=6",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220339&classid=1&orggroupid=4",
         "https://chinhphu.vn/?pageid=27160&docid=220339",
         "https://chinhphu.vn/?pageid=27160&docid=220339&classid=1",
+        "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/chu-de/thong-tu-312026tt-bnv",
+        "https://chinhphu.vn/?pageid=27160&docid=220339&classid=1&orggroupid=4",
         "https://luatvietnam.vn/lao-dong/thong-tu-31-2026-tt-bnv-bai-bo-van-ban-quy-pham-phap-luat-cua-bo-noi-vu-457489-d1.html"
       ],
       "status": "pending",
       "title": "31/2026/TT-BNV 20/11/2026",
-      "updated_at": "2026-12-09T06:31:17+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "310/2026/NĐ-CP": {
       "attempts": 6,
@@ -6043,7 +6044,7 @@
       ],
       "status": "pending",
       "title": "Nghị định số 310/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 45/2020/NĐ-CP ngày 08 tháng 4 năm 2020 của Chính phủ về thực hiện thủ tục hành chính trên môi trường điện tử, được sửa đổi, bổ sung bởi Nghị định số 68/2024/NĐ-CP, Nghị định số 69/2024/NĐ-CP và Nghị định số 118/2025/NĐ-СР",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "311/2026/NĐ-CP": {
       "attempts": 6,
@@ -6070,7 +6071,7 @@
       ],
       "status": "pending",
       "title": "Nghị định số 311/2026/NĐ-CP về Sửa đổi, bổ sung một số điều của Nghị định số 189/2025/NĐ-CР ngày 01 tháng 7 năm 2025 của Chính phủ quy định chi tiết Luật Xử lý vi phạm hành chính về thẩm quyền xử phạt vi phạm hành chính",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "312/2026/NĐ-CP": {
       "attempts": 1,
@@ -6161,12 +6162,12 @@
       "retry_after": "2026-12-09T08:30:35+00:00",
       "sources": [
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-32-2023-tt-byt-huong-dan-luat-kham-benh-chua-benh-do-bo-truong-bo-y-te-ban-hanh--167907",
-        "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-32-2023-TT-BYT-huong-dan-Luat-Kham-benh-chua-benh-593360.aspx",
-        "https://luatvietnam.vn/y-te/thong-tu-32-2023-tt-byt-huong-dan-luat-kham-benh-chua-benh-286855-d1.html"
+        "https://luatvietnam.vn/y-te/thong-tu-32-2023-tt-byt-huong-dan-luat-kham-benh-chua-benh-286855-d1.html",
+        "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-32-2023-TT-BYT-huong-dan-Luat-Kham-benh-chua-benh-593360.aspx"
       ],
       "status": "pending",
       "title": "DANH SÁCH CƠ SỞ ĐỦ ĐIỀU KIỆN THAM GIA CẬP NHẬT KIẾN THỨC Y KHOA LIÊN TỤC TRONG KHÁM BỆNH, CHỮA BỆNH THEO THÔNG TƯ SỐ 32/2023/TT-BYT NGÀY 31 THÁNG 12 NĂM 2023 CỦA BỘ Y TẾ (Áp dụng đối với cơ sở tổ chức các khóa đào tạo, bồi dưỡng ngắn hạn, ngày công bố: ngày 03 tháng 11 năm 2026)",
-      "updated_at": "2026-12-09T06:30:32+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "32/2026/TT-BGDĐT": {
       "attempts": 3,
@@ -6265,16 +6266,14 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "32/2026/TT-BNV",
       "first_discovered_at": "2026-12-02T07:02:36+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220385&classid=1&orggroupid=4",
       "retry_after": "2026-12-09T08:32:03+00:00",
-      "source_posted_day": "2026-11-27",
+      "source_posted_day": "2026-12-07",
       "sources": [
-        "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-322026tt-bnv-huong-dan-xep-luong-doi-voi-nguoi-duoc-tuyen-dung-tiep-nhan-vao-cong-chuc-va-69279.html",
-        "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-32-2026-TT-BNV-xep-luong-nguoi-duoc-tuyen-dung-vao-cong-chuc-khi-thay-doi-vi-tri-viec-lam-735613.aspx",
         "https://m.thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-32-2026-TT-BNV-xep-luong-nguoi-duoc-tuyen-dung-khi-thay-doi-vi-tri-viec-lam-735613.aspx",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220385&classid=1&typegroupid=6",
         "https://chinhphu.vn/?pageid=27160&docid=220385&classid=1&typegroupid=6",
@@ -6286,11 +6285,13 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220385",
         "https://chinhphu.vn/?pageid=27160&docid=220385&classid=1&orggroupid=4",
         "https://chinhphu.vn/?pageid=27160&docid=220385&classid=1",
-        "https://chinhphu.vn/?pageid=27160&docid=220385&classid=0"
+        "https://chinhphu.vn/?pageid=27160&docid=220385&classid=0",
+        "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-322026tt-bnv-huong-dan-xep-luong-doi-voi-nguoi-duoc-tuyen-dung-tiep-nhan-vao-cong-chuc-va-69279.html",
+        "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-32-2026-TT-BNV-xep-luong-nguoi-duoc-tuyen-dung-vao-cong-chuc-khi-thay-doi-vi-tri-viec-lam-735613.aspx"
       ],
       "status": "pending",
       "title": "Hướng dẫn việc xếp lương đối với người được tuyển dụng, tiếp nhận vào công chức và khi thay đổi vị trí việc làm đối với công chức ngày 27/11/2026",
-      "updated_at": "2026-12-09T06:32:01+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "320/2026/NĐ-CP": {
       "attempts": 5,
@@ -6426,31 +6427,30 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "33/2026/TT-BNV": {
-      "attempts": 14,
+      "attempts": 15,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220408": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220408&classid=0": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220408&classid=1": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220408&classid=1&orggroupid=4": 2,
-        "https://chinhphu.vn/?pageid=27160&docid=220408&classid=1&typegroupid=6": 2,
+        "https://chinhphu.vn/?pageid=27160&docid=220408&classid=1&typegroupid=6": 3,
         "https://luatvietnam.vn/lao-dong/thong-tu-33-2026-tt-bnv-quy-dinh-phan-cap-tham-quyen-kiem-tra-chuyen-nganh-458382-d1.html": 2,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-33-2026-TT-BNV-phan-cap-tham-quyen-kiem-tra-chuyen-nganh-linh-vuc-Bo-Noi-vu-735913.aspx": 3,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-33-2026-TT-BNV-phan-cap-tham-quyen-kiem-tra-chuyen-nganh-mot-so-linh-vuc-Bo-Noi-vu-735913.aspx": 3,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220408": 2,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220408&classid=0": 2,
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=220408&classid=1": 2,
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220408&classid=1": 3,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220408&classid=1&orggroupid=4": 2,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220408&classid=1&typegroupid=6": 2
       },
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "33/2026/TT-BNV",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
+      "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220408&classid=1&orggroupid=4",
-      "retry_after": "2026-12-09T06:37:09+00:00",
+      "retry_after": "2026-12-09T08:48:30+00:00",
       "source_posted_day": "2026-11-29",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=220408&classid=1&typegroupid=6",
@@ -6469,7 +6469,7 @@
       ],
       "status": "pending",
       "title": "Quy định về phân cấp thẩm quyền kiểm tra chuyên ngành một số lĩnh vực thuộc phạm vi quản lý nhà nước của Bộ Nội vụ ngày 29/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:47:45+00:00"
     },
     "330/2026/NĐ-CP": {
       "attempts": 6,
@@ -6516,7 +6516,7 @@
       ],
       "status": "pending",
       "title": "Nghị định số 330/2026/NĐ-CP Quy định xử phạt vi phạm hành chính trong lĩnh vực an ninh mạng và bảo vệ dữ liệu cá nhân",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "331/2026/NĐ-CP": {
       "attempts": 5,
@@ -6854,7 +6854,7 @@
       ],
       "status": "pending",
       "title": "2521/QĐ-NHNN 20/11/2026",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "35/2026/TT-BNNMT": {
       "attempts": 1,
@@ -7348,7 +7348,7 @@
       ],
       "status": "pending",
       "title": "372/2026/NĐ-CP 29/09/2026",
-      "updated_at": "2026-12-09T06:26:17+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "373/2026/NĐ-CP": {
       "attempts": 4,
@@ -7420,7 +7420,7 @@
       ],
       "status": "pending",
       "title": "374/2026/NĐ-CP 30/09/2026",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "375/2026/NĐ-CP": {
       "attempts": 7,
@@ -7448,7 +7448,7 @@
       ],
       "status": "pending",
       "title": "Nghị định số 375/2026/NĐ-CP sửa đổi, bổ sung một số điều của Nghị định số 86/2023/NĐ-CP ngày 7.12.2023 quy định về khung tiêu chuẩn và trình tự, thủ tục, hồ sơ xét tặng danh hiệu “Gia đình văn hóa”, “Thôn, tổ dân phố văn hóa”, “Xã, phường, thị trấn tiêu biểu”.",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "377/2026/NĐ-CP": {
       "attempts": 6,
@@ -7535,7 +7535,7 @@
       ],
       "status": "pending",
       "title": "378/2026/NĐ-CP 01/10/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "379/2026/NĐ-CP": {
       "attempts": 3,
@@ -7797,7 +7797,7 @@
       "created_at": "2026-12-02T14:28:58+00:00",
       "doc_number": "383/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T14:28:58+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -7811,7 +7811,7 @@
       ],
       "status": "pending",
       "title": "Chính phủ ban hành Nghị định số 383/2026/NĐ-CP: Bổ sung chức năng bảo vệ, bảo đảm quyền con người và kiện toàn cơ cấu tổ chức Bộ Tư pháp - laichau.gov.vn",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "384/2026/NĐ-CP": {
       "attempts": 1,
@@ -7994,7 +7994,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "388/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220012&classid=1&orggroupid=2",
@@ -8014,7 +8014,7 @@
       ],
       "status": "pending",
       "title": "388/2026/NĐ-CP 13/10/2026",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "389/2026/NĐ-CP": {
       "attempts": 1,
@@ -8133,7 +8133,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "390/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -8152,7 +8152,7 @@
       ],
       "status": "pending",
       "title": "390/2026/NĐ-CP 16/10/2026",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "391/2026/NĐ-CP": {
       "attempts": 6,
@@ -8170,7 +8170,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "391/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220058&classid=1&orggroupid=2",
@@ -8189,7 +8189,7 @@
       ],
       "status": "pending",
       "title": "Quy định xử phạt vi phạm hành chính trong lĩnh vực kinh doanh đặt cược và trò chơi có thưởng ngày 20/10/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "392/2026/NĐ-CP": {
       "attempts": 5,
@@ -8256,7 +8256,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "393/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220059&classid=1&orggroupid=2",
@@ -8264,18 +8264,18 @@
       "source_posted_day": "2026-10-20",
       "sources": [
         "https://m.thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Nghi-dinh-393-2026-ND-CP-quy-dinh-nguoi-lao-dong-nuoc-ngoai-lam-viec-tai-Viet-Nam-729893.aspx",
-        "https://chinhphu.vn/?pageid=27160&docid=220059&classid=1&typegroupid=4",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220059&classid=1&orggroupid=2",
         "https://thuvienphapluat.vn/van-ban/lao-dong-tien-luong/Nghi-dinh-393-2026-ND-CP-quy-dinh-ve-nguoi-lao-dong-nuoc-ngoai-lam-viec-tai-Viet-Nam-729893.aspx",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220059",
         "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-393-2026-nd-cp-470855.htm",
         "https://luatvietnam.vn/lao-dong/nghi-dinh-393-2026-nd-cp-quy-dinh-ve-lao-dong-nuoc-ngoai-tai-viet-nam-452099-d1.html",
+        "https://chinhphu.vn/?pageid=27160&docid=220059&classid=1&typegroupid=4",
         "https://chinhphu.vn/?pageid=27160&docid=220059&classid=1&orggroupid=2",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220059&classid=1&typegroupid=4"
       ],
       "status": "pending",
       "title": "393/2026/NĐ-CP 20/10/2026",
-      "updated_at": "2026-12-09T06:30:12+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "394/2026/NĐ-CP": {
       "attempts": 1,
@@ -8376,7 +8376,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "396/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -8384,18 +8384,18 @@
       "retry_after": "2026-12-09T08:31:16+00:00",
       "source_posted_day": "2026-10-26",
       "sources": [
-        "https://chinhphu.vn/?pageid=27160&docid=220100&classid=1&typegroupid=4",
-        "https://luatvietnam.vn/tai-nguyen/nghi-dinh-396-2026-nd-cp-sua-doi-quy-dinh-giam-phat-thai-khi-nha-kinh-va-bao-ve-tang-o-don-452797-d1.html",
         "https://thuvienphapluat.vn/van-ban/Tai-nguyen-Moi-truong/Nghi-dinh-396-2026-ND-CP-phat-thai-khi-nha-kinh-va-bao-ve-tang-o-don-730657.aspx",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220100",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220100&classid=1&orggroupid=2",
         "https://chinhphu.vn/?pageid=27160&docid=220100&classid=1&orggroupid=2",
+        "https://chinhphu.vn/?pageid=27160&docid=220100&classid=1&typegroupid=4",
+        "https://luatvietnam.vn/tai-nguyen/nghi-dinh-396-2026-nd-cp-sua-doi-quy-dinh-giam-phat-thai-khi-nha-kinh-va-bao-ve-tang-o-don-452797-d1.html",
         "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-396-2026-nd-cp-470874.htm",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220100&classid=1&typegroupid=4"
       ],
       "status": "pending",
       "title": "396/2026/NĐ-CP 26/10/2026",
-      "updated_at": "2026-12-09T06:31:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "397/2026/NĐ-CP": {
       "attempts": 6,
@@ -8411,7 +8411,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "397/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -8419,17 +8419,17 @@
       "retry_after": "2026-12-09T08:32:01+00:00",
       "source_posted_day": "2026-10-26",
       "sources": [
-        "https://chinhphu.vn/?pageid=27160&docid=220099&classid=1&typegroupid=4",
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=220099&classid=1&typegroupid=4",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220099",
         "https://thuvienphapluat.vn/van-ban/Thuong-mai/Nghi-dinh-397-2026-ND-CP-dieu-kien-dau-tu-kinh-doanh-quan-trang-quan-dung-363749.aspx",
+        "https://chinhphu.vn/?pageid=27160&docid=220099&classid=1&typegroupid=4",
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220099&classid=1&typegroupid=4",
         "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-397-2026-nd-cp-470875.htm",
         "https://chinhphu.vn/?pageid=27160&docid=220099&classid=1&orggroupid=2",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220099&classid=1&orggroupid=2"
       ],
       "status": "pending",
       "title": "397/2026/NĐ-CP 26/10/2026",
-      "updated_at": "2026-12-09T06:31:47+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "398/2026/NĐ-CP": {
       "attempts": 5,
@@ -8447,7 +8447,7 @@
       "created_at": "2026-12-02T02:25:37+00:00",
       "doc_number": "398/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:09:12+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "retry_after": "2026-12-09T05:05:48+00:00",
@@ -8465,7 +8465,7 @@
       ],
       "status": "pending",
       "title": "Quy định chi tiết Nghị quyết số 43/2026/QH16 về giảm thuế thu nhập cá nhân, thuế thu nhập doanh nghiệp đối với cá nhân và doanh nghiệp",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "399/2026/NĐ-CP": {
       "attempts": 1,
@@ -8677,7 +8677,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "401/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -8685,18 +8685,18 @@
       "retry_after": "2026-12-09T08:32:31+00:00",
       "source_posted_day": "2026-11-04",
       "sources": [
-        "https://chinhphu.vn/?pageid=27160&docid=220209&classid=1&typegroupid=4",
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=220209&classid=1&orggroupid=2",
         "https://luatvietnam.vn/cong-nghiep/nghi-dinh-401-2026-nd-cp-xu-phat-vi-pham-hanh-chinh-trong-cong-nghiep-cong-nghe-so-454988-d1.html",
         "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-401-2026-nd-cp-470923.htm",
         "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Nghi-dinh-401-2026-ND-CP-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-cong-nghiep-cong-nghe-so-732115.aspx",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220209",
+        "https://chinhphu.vn/?pageid=27160&docid=220209&classid=1&typegroupid=4",
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220209&classid=1&orggroupid=2",
         "https://chinhphu.vn/?pageid=27160&docid=220209&classid=1&orggroupid=2",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220209&classid=1&typegroupid=4"
       ],
       "status": "pending",
       "title": "401/2026/NĐ-CP 04/11/2026",
-      "updated_at": "2026-12-09T06:32:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "402/2026/NĐ-CP": {
       "attempts": 1,
@@ -8739,11 +8739,11 @@
       "updated_at": "2026-12-07T02:41:25+00:00"
     },
     "403/2026/NĐ-CP": {
-      "attempts": 5,
+      "attempts": 6,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220263&classid=1&orggroupid=2": 2,
-        "https://chinhphu.vn/?pageid=27160&docid=220263&classid=1&typegroupid=4": 1,
-        "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-403-2026-nd-cp-470951.htm": 1,
+        "https://chinhphu.vn/?pageid=27160&docid=220263&classid=1&typegroupid=4": 2,
+        "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-403-2026-nd-cp-470951.htm": 2,
         "https://luatvietnam.vn/tin-van-ban-moi/nghi-dinh-403-2025-np-cp-co-quan-duoc-tiep-tuc-quan-ly-su-dung-tai-san-hien-co-sau-khi-chuyen-doi-mo-hinh-186-115901-article.html": 1,
         "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Nghi-dinh-403-2026-ND-CP-sua-doi-Nghi-dinh-52-2026-ND-CP-quan-ly-su-dung-tai-san-tai-co-quan-Dang-734080.aspx": 1,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220263": 1,
@@ -8753,11 +8753,11 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "403/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/tin-van-ban-moi/nghi-dinh-403-2025-np-cp-co-quan-duoc-tiep-tuc-quan-ly-su-dung-tai-san-hien-co-sau-khi-chuyen-doi-mo-hinh-186-115901-article.html",
-      "retry_after": "2026-12-09T04:09:03+00:00",
+      "retry_after": "2026-12-09T08:47:31+00:00",
       "source_posted_day": "2026-11-11",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=220263&classid=1&typegroupid=4",
@@ -8771,7 +8771,7 @@
       ],
       "status": "pending",
       "title": "Nghị định 403/2026/NĐ-CP: 5 cơ quan được tiếp tục quản lý, sử dụng tài sản hiện có sau khi chuyển đổi mô hình",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:47:11+00:00"
     },
     "404/2026/NĐ-CP": {
       "attempts": 1,
@@ -8848,15 +8848,17 @@
       "updated_at": "2026-12-04T03:24:24+00:00"
     },
     "406/2026/NĐ-CP": {
-      "attempts": 5,
+      "attempts": 6,
       "candidate_checks": {
         "https://kiemtra-phapche.hcm.edu.vn/tai/90PpzADahczfjrvd2rTa8WfKzxxllt-SRvyAHiqibKZ71DPm-BNcz96R5Lf3e0sJkY37RN8WH22kk2SeZ6hkQwXtHQbeW6YcKccQahBSwkH0D0m39hoqdqIqQqf9ZRAX2k8Fa26jdMigSc1ln0vuNlxfWioTivEvJqcFHrn-qqW8A-6-wMW_O7D5ErObeECXyAJ6tGee/-7alXXAk2zjm1A8ARrLzzRailWlDXTnthWj5OYYjmlmx2aErHOkIilE2LS1DgMaDulWetZyWFubxLCMpKLGCnXTT8y4pJjT9xu6Zh5Z3hqi-qavXLt89-8g/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/MhOkRm4moFKbxivueUGkl6XNy1lDZTq1r0DzCVMl-lI1CnXo5txcMrdRLPJkY64vacwYBrSalYQ3bAA6oscDTDa4Nk54yrb9nbvLRAhJU-L3_G5GMpvO4WuAPhJhpZ-NTRXT-9SodIh5PGqtvcFQzrJnfPqCY-Nlgm8hzWHNsoFiStsXqu2FLHl4IfMrMR_-hcp4_HM0/00AP1uDhvW1Ruhu8LZqorjka4RlWKFa8TxZsApckUHrF3Xpe8SAJs9qqvyNmUTfpxgFSxqJUIrmqG7Bhv0jvn8qMte80yxfRr2yBmAwQabtHsdib0Q70CHE/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
+        "https://kiemtra-phapche.hcm.edu.vn/tai/Ovm0fZWwJUOgMAeuh08nSjDjSNjEPbm2z9ssnnJ80OfHXHJcaAC0ieeUAyRNi0atC1GKeXf8RX6pJUSXGMQJDENFcxb1l84yLdoxZiQ0Jac1NKek0bfmfdGXDocCBNa-7ZxPVpd3LRNUm3QXg151bqpAfeYjFh493FcZbcSA3XTy4pYl804Z-iJKkj6oV1UlfyiGDBGd/cLaaCrghq_tpkIiXlEZ1ET0Aq0u3tcq0nT83TSL-yQd5SlL3Nhnyj0w8VdIjYTXjU90VfEAvrK5FLbkWz4aYzzXwWPFIOIlRTfqRb2PdWiYnO7NEMHGQ4pc/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/V4bqvyEXNln154DegxEV9BsW_BzPwAe49mzlMqkc9KxOCgXm5CPz6Ae35K0yba9YRBEGwsmz-IvAQqsGGtYTBWpkNwdr2DLyGGrSqBAaIkPJ3QN0sgPRiCtQYzc9S6jYklZex-Vy3h4K7CnWlxetlt4TwiBzykUQZ5Di8yYbyiDEVxbdxoJKKNMxokLoVVfN3a0TFQgZ/462-BEQRlyzQVEXTG3Szbc57sVuVTjE3fKgmt845LKwhlQCTsSlUxl1GCC1a9g86nHPOD46Ffm2aMef8gAisD0biltWN8OZG7LI26wh0bTBQnxQcqnpwKB4/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/i7H5t3WT4_mll4rdoMw4O5eRn1eQHi7aqpA8U5FAROoCJ3v_SBpSi9w4OnvwzuSEXYNwJRrmQ7l2aXnGsN2ZphhvMydUcs7l36WhOc3HjszoPgLs_zDZ8BkmO53iEqrEaM9qI9HgiYsZZYoJxehIXA3oUMSzgIPCZoiJeyXFRz8dqLCuKMPD258HfijrTtqgcbj9HOok/ou_BG5T4mpmUnJChiBbg3_yQHTA-POqeFEtN6OLoWKdmTR2ixFo_fwGFfTSs9okD85bGCmgY-74Gb0ruxagkTxQE7ZpkjTOdbWi_GTtGjwrJFzcmowcQ8dY/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/jDHoNntqlM68NkDs5yYVKp9i3358RC40nwN9-If-PSZ7D6H-FUknUe6uwNT0UuAnWgPwKqaxR-lL5meBF2eWQnuEvEgrASjC7TSnSSXcY5R804APZxjVtm5yAAWiEVEozncdBiMUd3RE3OaOo3zaiDxu55eVlIQ64V54CyCa2ApPZt_eVzDVXgi84CKTvMA6fPuGJW1F/g_hr-tFVp2jFFqb0wMvH1NWQzdtLZ6UuWbV-PDWMgnARIrEZmZY661ftKu-MR0Aw3GowqbSNWo1yBhMyNwFVlGrtwU6JmodFKMb6_PSFJuwJELCp1QGIomY/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/mJRv-jokA14QwKN755Y7qkCvRcpu6-Wl3eT0z-frLNdJSe3STH4WEjCU7pMVSr-drJoYSaNhitTG0F4lN3_n_iZxxMlUuYtIkrTjh2OJJMpeKDfpfmPKJVO2GZhVVrQIh31dUFYN_umvviE59dQv4i8Kwv21uCn451Qju8yYGye7wEarQEEaEnPVjEmDBqS9TEK-WxkU/gUCeZ8IFbz6YRWkSTGmya0OazGLkKzMpjpobBHYPa2ZBr8aU1CKXNuzaIaGZINlrPeeEV8uCUWxHIunfap7rBzqA3Sbhe0J6W_re-vHNnSXzZjNVaKEy3l0/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/o3v021n9Rrhqyec8tHpX2Jle5LDagahjdiORzCSggpToZOd9nPEN7ZqwNbAUEfgIe4SAIqrelgZg9K4SMo4z9Ij8hlmiteJo5cH3TWKdVpf5uBgpQqWYSXOdX5cYRsycb3IU-77AHtSSLsoxkRMiSAlGCV5M057szqE3SKnGGwibTR12UNI6l2_2J77Fi7dBq-e1Unp-/g9uRRrXdrQN7Bj4IJqo0-wHCFyhxfb6rR2VopqDkkpvxFX0hNmc4GxOIQDwKRKibC1xMonnDgxbpKfrwpuIkqd4XRPvvFsqulqqBxBF4D5ix_g0xaHhIBXs/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
+        "https://kiemtra-phapche.hcm.edu.vn/tai/pqM-3ZLq7XrCKC5urVdayz-TE4Zn5HrawGsS4hqjDRIzte90edCLgPRseBVSAGdyA-tIJ7wv8hI8OyhkzmCB5mRRyutf8eq4Lhp-McDj2b3VkxyJj1Vk48rZ-x4cWzfZyoxt4s8ubFVJKPo3sON5vXenUg3qxPAqZtTHfh0GGppvqoL7F2uscAEYOxl9FRKXOeNeG6-r/8apIKt9ctLehPD6ozzxmAZ--LP31U9Zd5BBB3zuSOKdqziAUf9hKJqtVLnOwjjZr5UMd0vLdyAJ6FaLDVmAe10mV_Oti0NBIvtMdNj8PPeGK-5W65DQAOrw/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf": 1,
         "https://luatvietnam.vn/co-cau-to-chuc/nghi-dinh-406-2026-nd-cp-ve-quan-ly-su-dung-nhan-su-trong-don-vi-su-nghiep-cong-lap-456548-d1.html": 1,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220300": 1,
         "https://xaydungchinhsach.chinhphu.vn/quy-dinh-ve-quan-ly-su-dung-so-luong-nguoi-lam-viec-trong-don-vi-su-nghiep-cong-lap-119261116152826619.htm": 1
@@ -8864,15 +8866,14 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "406/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:02:36+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220300",
-      "retry_after": "2026-12-09T04:16:48+00:00",
+      "retry_after": "2026-12-09T08:49:23+00:00",
       "source_posted_day": "2026-11-11",
       "sources": [
-        "https://kiemtra-phapche.hcm.edu.vn/tai/pqM-3ZLq7XrCKC5urVdayz-TE4Zn5HrawGsS4hqjDRIzte90edCLgPRseBVSAGdyA-tIJ7wv8hI8OyhkzmCB5mRRyutf8eq4Lhp-McDj2b3VkxyJj1Vk48rZ-x4cWzfZyoxt4s8ubFVJKPo3sON5vXenUg3qxPAqZtTHfh0GGppvqoL7F2uscAEYOxl9FRKXOeNeG6-r/8apIKt9ctLehPD6ozzxmAZ--LP31U9Zd5BBB3zuSOKdqziAUf9hKJqtVLnOwjjZr5UMd0vLdyAJ6FaLDVmAe10mV_Oti0NBIvtMdNj8PPeGK-5W65DQAOrw/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/Ovm0fZWwJUOgMAeuh08nSjDjSNjEPbm2z9ssnnJ80OfHXHJcaAC0ieeUAyRNi0atC1GKeXf8RX6pJUSXGMQJDENFcxb1l84yLdoxZiQ0Jac1NKek0bfmfdGXDocCBNa-7ZxPVpd3LRNUm3QXg151bqpAfeYjFh493FcZbcSA3XTy4pYl804Z-iJKkj6oV1UlfyiGDBGd/cLaaCrghq_tpkIiXlEZ1ET0Aq0u3tcq0nT83TSL-yQd5SlL3Nhnyj0w8VdIjYTXjU90VfEAvrK5FLbkWz4aYzzXwWPFIOIlRTfqRb2PdWiYnO7NEMHGQ4pc/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/kSpMdWdlJGnRXsK8iT7psqAxB6JtGLSO1jw3ggxjMQ0yqlaXnzJkkRSnyCbWdoRHdgeXGTSFJKi6PwLzWTv2fKbGSjGkx1ATxUU27Yd7_P9y_8G8e67WM_wTrkDHuWsRDueA94YOOkhLer2xY40tlE1nD_8ZT8jXj5dfiIi38GMEmyIIHp5nP70Ys6U0jEne7ja3TY8D/yRTp5Oti9nrQ9RNixtZ-2Vpt68Dct_aVZZ9biHbumM0nUwjELxDpausqDXuBvsRvtWoec2tL2mBNqCoP12oOd1V3lapo6qzLD8Hc0GCDV0m_r8aiKptgHBI/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220300&classid=1&orggroupid=2",
@@ -8887,11 +8888,12 @@
         "https://chinhphu.vn/?pageid=27160&docid=220300",
         "https://chinhphu.vn/?pageid=27160&docid=220300&classid=1&orggroupid=2",
         "https://kiemtra-phapche.hcm.edu.vn/van-ban/nghi-dinh-so-4062026nd-cp-ve-quan-ly-su-dung-so-luong-nguoi-lam-viec-trong-don/vbct/41014/91130",
-        "https://kiemtra-phapche.hcm.edu.vn/tai/1EDyI7acLvziI06S-8aCpN0G87dZyc7NZHeTCx1RV8JFoBZl80GXAVF0KlbP3v26Gz7KVigF_BKyzUDp3VtzxFPqOXU7FBDHvSRajY672iQU7Bt4xZMIitDb0S_iMvdl7_PpCVcN7rZlR5KhOkqT90cqKHE70p_3euDYhqaxLeyIRFk_H2ikYHXWucCupfzvKjJvVf2m/yqhfXhIDyiintUb5OQ6d9hW7azREQNCUS8su4Z9ptsxVAn6o7jVhGJIk1mOGJA4F2hvSQkJDf3IR8gJe9eMq8hly3uXo1quOeEvXm7-BVOJ3W_6LG4zb5dQ/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf"
+        "https://kiemtra-phapche.hcm.edu.vn/tai/1EDyI7acLvziI06S-8aCpN0G87dZyc7NZHeTCx1RV8JFoBZl80GXAVF0KlbP3v26Gz7KVigF_BKyzUDp3VtzxFPqOXU7FBDHvSRajY672iQU7Bt4xZMIitDb0S_iMvdl7_PpCVcN7rZlR5KhOkqT90cqKHE70p_3euDYhqaxLeyIRFk_H2ikYHXWucCupfzvKjJvVf2m/yqhfXhIDyiintUb5OQ6d9hW7azREQNCUS8su4Z9ptsxVAn6o7jVhGJIk1mOGJA4F2hvSQkJDf3IR8gJe9eMq8hly3uXo1quOeEvXm7-BVOJ3W_6LG4zb5dQ/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf",
+        "https://kiemtra-phapche.hcm.edu.vn/tai/pqM-3ZLq7XrCKC5urVdayz-TE4Zn5HrawGsS4hqjDRIzte90edCLgPRseBVSAGdyA-tIJ7wv8hI8OyhkzmCB5mRRyutf8eq4Lhp-McDj2b3VkxyJj1Vk48rZ-x4cWzfZyoxt4s8ubFVJKPo3sON5vXenUg3qxPAqZtTHfh0GGppvqoL7F2uscAEYOxl9FRKXOeNeG6-r/8apIKt9ctLehPD6ozzxmAZ--LP31U9Zd5BBB3zuSOKdqziAUf9hKJqtVLnOwjjZr5UMd0vLdyAJ6FaLDVmAe10mV_Oti0NBIvtMdNj8PPeGK-5W65DQAOrw/406nd-cp-ql-sd-sl-nguoi-lam-viec-trong-dv-su-nghiep-cl.pdf"
       ],
       "status": "pending",
       "title": "406/2026/NĐ-CP 11/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:48:32+00:00"
     },
     "407/2026/NĐ-CP": {
       "attempts": 3,
@@ -9083,10 +9085,11 @@
       "updated_at": "2026-12-09T05:39:42+00:00"
     },
     "410/2026/NĐ-CP": {
-      "attempts": 5,
+      "attempts": 6,
       "candidate_checks": {
-        "https://bvhttdl.gov.vn/uploads/pdf/2026/11/19/410-2026-ndcp-12112026-signed-signed.pdf": 2,
+        "https://bvhttdl.gov.vn/uploads/pdf/2026/11/19/410-2026-ndcp-12112026-signed-signed.pdf": 3,
         "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=123070": 1,
+        "https://chinhphu.vn/?pageid=27160&docid=220280": 1,
         "https://chinhphu.vn/?pageid=27160&docid=220280&classid=1&orggroupid=2": 1,
         "https://chinhphu.vn/?pageid=27160&docid=220280&classid=1&typegroupid=4": 1,
         "https://luatvietnam.vn/van-hoa/nghi-dinh-410-2026-nd-cp-sua-doi-nghi-dinh-113-2013-ve-hoat-dong-my-thuat-456525-d1.html": 1,
@@ -9098,14 +9101,14 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "410/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
+      "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=123070",
-      "retry_after": "2026-12-09T04:25:01+00:00",
+      "retry_after": "2026-12-09T08:50:22+00:00",
       "source_posted_day": "2026-11-12",
       "sources": [
+        "https://chinhphu.vn/?pageid=27160&docid=220280",
         "https://chinhphu.vn/?pageid=27160&docid=220280&classid=1&typegroupid=4",
         "https://chinhphu.vn/?pageid=27160&docid=220280&classid=1&orggroupid=2",
         "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=123070",
@@ -9118,7 +9121,7 @@
       ],
       "status": "pending",
       "title": "Nghị định số 410/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 113/2013/NĐ-CP ngày 02 tháng 10 năm 2013 của Chính phủ về hoạt động mỹ thuật",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:49:55+00:00"
     },
     "411/2026/NĐ-CP": {
       "attempts": 5,
@@ -9180,7 +9183,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "412/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -9199,7 +9202,7 @@
       ],
       "status": "pending",
       "title": "Quy định về xử phạt vi phạm hành chính trong lĩnh vực bảo vệ môi trường ngày 14/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "413/2026/NĐ-CP": {
       "attempts": 5,
@@ -9218,7 +9221,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "413/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:02:36+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -9241,7 +9244,7 @@
       ],
       "status": "pending",
       "title": "413/2026/NĐ-CP 16/11/2026",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "414/2026/NĐ-CP": {
       "attempts": 5,
@@ -9259,7 +9262,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "414/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:02:36+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -9281,7 +9284,7 @@
       ],
       "status": "pending",
       "title": "Quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Tín ngưỡng, tôn giáo ngày 17/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "415/2026/NĐ-CP": {
       "attempts": 1,
@@ -9380,13 +9383,13 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "417/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220347&classid=1&orggroupid=2",
       "retry_after": "2026-12-09T04:47:53+00:00",
-      "source_posted_day": "2026-11-20",
+      "source_posted_day": "2027-03-01",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=220347&classid=1&orggroupid=2",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220347&classid=1",
@@ -9404,7 +9407,7 @@
       ],
       "status": "pending",
       "title": "Quy định về quản lý hải quan đối với hàng hóa xuất khẩu, nhập khẩu qua nền tảng thương mại điện tử ngày 20/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "418/2026/NĐ-CP": {
       "attempts": 5,
@@ -9423,7 +9426,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "418/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -9448,7 +9451,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Nghị định số 143/2024/NĐ-CР ngày 01 tháng 11 năm 2024 của Chính phủ quy định về bảo hiểm tai nạn lao động theo hình thức tự nguyện đối với người lao động làm việc không theo hợp đồng lao động ngày 20/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "419/2026/NĐ-CP": {
       "attempts": 4,
@@ -9621,7 +9624,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "420/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:02:36+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -9647,7 +9650,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Nghị định số 61/2023/NĐ-CP ngày 16 tháng 8 năm 2023 của Chính phủ về xây dựng và thực hiện hương ước, quy ước của cộng đồng dân cư ngày 23/11/2026",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "421/2026/NĐ-CP": {
       "attempts": 5,
@@ -9666,7 +9669,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "421/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220382&classid=1&orggroupid=2",
@@ -9688,7 +9691,7 @@
       ],
       "status": "pending",
       "title": "Thay thế Phụ lục II ban hành kèm theo Nghị định số 181/2025/NĐ-CP ngày 01 tháng 7 năm 2025 của Chính phủ quy định chi tiết thi hành một số điều của Luật Thuế giá trị gia tăng được sửa đổi, bổ sung bởi Nghị định số 359/2025/NĐ-CP và Nghị định số 144/2026/NĐ-CP ngày 26/11/2026",
-      "updated_at": "2026-12-09T06:30:05+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "422/2026/NĐ-CP": {
       "attempts": 3,
@@ -9883,7 +9886,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "426/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:03:19+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/lao-dong/nghi-dinh-426-2026-nd-cp-sua-doi-nghi-dinh-49-2019-nd-cp-ve-luat-cong-an-nhan-dan-458342-d1.html",
@@ -9909,7 +9912,7 @@
       ],
       "status": "pending",
       "title": "Nghị định 426/2026/NĐ-CP sửa đổi Nghị định 49/2019/NĐ-CP về Luật Công an nhân dân",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "427/2026/NĐ-CP": {
       "attempts": 5,
@@ -9928,7 +9931,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "427/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220440&classid=0",
@@ -9953,7 +9956,7 @@
       ],
       "status": "pending",
       "title": "427/2026/NĐ-CP 30/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "428/2026/NĐ-CP": {
       "attempts": 4,
@@ -10027,7 +10030,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "429/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -10054,7 +10057,7 @@
       ],
       "status": "pending",
       "title": "429/2026/NĐ-CP 30/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "43/2025/NĐ-CP": {
       "attempts": 3,
@@ -10116,7 +10119,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 43/2025/TT-BTC",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "43/2026/TT-BCT": {
       "attempts": 10,
@@ -10266,7 +10269,7 @@
       "created_at": "2026-12-02T09:39:12+00:00",
       "doc_number": "431/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T09:39:12+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220456",
@@ -10291,7 +10294,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Nghị định số 49/2024/NĐ-CР ngày 10 tháng 5 năm 2024 của Chính phủ quy định về hoạt động thông tin cơ sở",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "432/2026/NĐ-CP": {
       "attempts": 5,
@@ -10310,7 +10313,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "432/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:19:08+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://baochinhphu.vn/quy-dinh-moi-ve-quy-du-tru-phat-hanh-tien-trong-he-thong-ngan-hang-nha-nuoc-102261201190747923.htm",
@@ -10336,7 +10339,7 @@
       ],
       "status": "pending",
       "title": "Quy định mới về Quỹ dự trữ phát hành tiền trong hệ thống Ngân hàng Nhà nước (Chinhphu.vn) - Thay mặt Chính phủ, Phó Thủ tướng Chính phủ Nguyễn Văn Thắng ký Nghị định số 432/2026/NĐ-CP ngày 01/12/2026 sửa đổi, bổ sung một số điều của Nghị định số 40/2012/NĐ-CP về nghiệp vụ phát hành tiền; bảo quản, vận chuyển...",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "433/2026/NĐ-CP": {
       "attempts": 9,
@@ -10352,7 +10355,7 @@
       "created_at": "2026-12-08T08:49:40+00:00",
       "doc_number": "433/2026/NĐ-CP",
       "first_discovered_at": "2026-12-08T08:49:40+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220540",
@@ -10370,7 +10373,7 @@
       ],
       "status": "pending",
       "title": "Quy định việc quản lý, sử dụng và khai thác tài sản kết cấu hạ tầng cấp nước sạch",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "434/2026/NĐ-CP": {
       "attempts": 9,
@@ -10390,13 +10393,13 @@
       "created_at": "2026-12-08T08:49:40+00:00",
       "doc_number": "434/2026/NĐ-CP",
       "first_discovered_at": "2026-12-08T08:49:40+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220541",
       "retry_after": "2026-12-09T07:19:40+00:00",
-      "source_posted_day": "2026-12-04",
+      "source_posted_day": "2026-12-08",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220541&classid=1&orggroupid=2",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220541&classid=1&typegroupid=4",
@@ -10416,7 +10419,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của 06 Nghị định trong lĩnh vực quân sự, quốc phòng",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "435/2026/NĐ-CP": {
       "attempts": 10,
@@ -10426,13 +10429,13 @@
       "created_at": "2026-12-05T13:05:10+00:00",
       "doc_number": "435/2026/NĐ-CP",
       "first_discovered_at": "2026-12-05T13:05:10+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://baochinhphu.vn/sua-doi-dieu-kien-thuc-hien-viec-thu-phi-su-dung-duong-bo-cao-toc-102261205181928643.htm",
       "retry_after": "2026-12-06T13:47:20+00:00",
-      "source_posted_day": "2026-12-05",
+      "source_posted_day": "2026-12-07",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220529",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220529&classid=1&orggroupid=2",
@@ -10451,7 +10454,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi điều kiện thực hiện việc thu phí sử dụng đường bộ cao tốc (Chinhphu.vn) - Nghị định số 435/2026/NĐ-CP của Chính phủ đã sửa đổi điều kiện thực hiện việc thu phí sử dụng đường bộ cao tốc.",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "436/2026/NĐ-CP": {
       "attempts": 10,
@@ -10472,12 +10475,12 @@
       "created_at": "2026-12-08T09:35:29+00:00",
       "doc_number": "436/2026/NĐ-CP",
       "first_discovered_at": "2026-12-08T09:35:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220546",
       "retry_after": "2026-12-09T07:19:30+00:00",
-      "source_posted_day": "2026-12-05",
+      "source_posted_day": "2026-12-08",
       "sources": [
         "https://luatvietnam.vn/tin-van-ban-moi/to-chuc-cung-ung-dich-vu-vi-dien-tu-khong-phai-ngan-hang-chi-nhanh-ngan-hang-nuoc-ngoai-phai-co-von-dieu-le-toi-thieu-ty-dong-186-116917-article.html",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220546",
@@ -10498,7 +10501,7 @@
       ],
       "status": "pending",
       "title": "436/2026/NĐ-CP 05/12/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "437/2026/NĐ-CP": {
       "attempts": 6,
@@ -10508,7 +10511,7 @@
       "created_at": "2026-12-08T16:40:47+00:00",
       "doc_number": "437/2026/NĐ-CP",
       "first_discovered_at": "2026-12-08T16:40:47+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "retry_after": "2026-12-09T07:38:54+00:00",
@@ -10518,7 +10521,7 @@
       ],
       "status": "pending",
       "title": "Quy định mới về quản lý tài khoản người sử dụng Hệ thống quá cảnh hải quan ASEAN (Chinhphu.vn) - Thay mặt Chính phủ, Phó Thủ tướng Chính phủ Nguyễn Văn Thắng ký Nghị định số 437/2026/NĐ-CP ngày 08/12/2026 sửa đổi, bổ sung một số điều của Nghị định số 46/2020/NĐ-CP ngày 09/4/2020 của Chính phủ quy định thủ tục hải...",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "44/2026/TT-BNNMT": {
       "attempts": 16,
@@ -10548,7 +10551,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 44/2026/TT-BNNMT dated October 09, 2026 of the Ministry of Agriculture and Environment amending and supplementing a number of articles of Circular No. 27/2026/TT-BNNMT dated June 30, 2026, of the Minister of Agriculture and Environment, promulgating the Lists of medium-risk and high-risk products and goods under the management of the Ministry of Agriculture and Environment",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "44/2026/TT-BYT": {
       "attempts": 15,
@@ -10569,22 +10572,22 @@
       "retry_after": "2026-12-09T08:31:33+00:00",
       "source_posted_day": "2026-11-01",
       "sources": [
-        "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-44-2026-TT-BYT-sua-doi-Thong-tu-07-2022-TT-BYT-thuoc-phai-thu-tuong-duong-sinh-hoc-731407.aspx",
-        "https://chinhphu.vn/?pageid=27160&docid=220147",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220147&classid=1&orggroupid=4",
-        "https://luatvietnam.vn/y-te/thong-tu-44-2026-tt-byt-sua-doi-thong-tu-07-2022-tt-byt-ve-thuoc-tuong-duong-sinh-hoc-453996-d1.html"
+        "https://luatvietnam.vn/y-te/thong-tu-44-2026-tt-byt-sua-doi-thong-tu-07-2022-tt-byt-ve-thuoc-tuong-duong-sinh-hoc-453996-d1.html",
+        "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-44-2026-TT-BYT-sua-doi-Thong-tu-07-2022-TT-BYT-thuoc-phai-thu-tuong-duong-sinh-hoc-731407.aspx",
+        "https://chinhphu.vn/?pageid=27160&docid=220147"
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 07/2022/TT-BYT của Bộ trưởng Bộ Y tế quy định thuốc phải thử tương đương sinh học và các yêu cầu đối với hồ sơ báo cáo số liệu nghiên cứu tương đương sinh học trong đăng ký lưu hành thuốc tại Việt Nam ngày 01/11/2026",
-      "updated_at": "2026-12-09T06:31:17+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "44/2026/TT-NHNN": {
-      "attempts": 14,
+      "attempts": 15,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=219311": 6,
-        "https://luatvietnam.vn/dau-tu/thong-tu-44-2026-tt-nhnn-sua-doi-quan-ly-ngoai-hoi-dau-tu-dau-khi-445960-d1.html": 5,
+        "https://luatvietnam.vn/dau-tu/thong-tu-44-2026-tt-nhnn-sua-doi-quan-ly-ngoai-hoi-dau-tu-dau-khi-445960-d1.html": 6,
         "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-44-2026-TT-NHNN-sua-doi-Thong-tu-40-2025-TT-NHNN-722642.aspx": 6,
-        "https://thuvienphapluat.vn/van-ban/EN/Dau-tu/Circular-44-2026-TT-NHNN-amendment-to-Circular-40-2025-TT-NHNN/726692/tieng-anh.aspx": 5,
+        "https://thuvienphapluat.vn/van-ban/EN/Dau-tu/Circular-44-2026-TT-NHNN-amendment-to-Circular-40-2025-TT-NHNN/726692/tieng-anh.aspx": 6,
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-44-2026-tt-nhnn-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-40-2025-tt-nhnn-huong-dan-ve-quan-ly-ngoai-hoi-doi-voi-dau-tu-ra-nuoc-ngoai-trong-hoat-dong-dau-khi--fcaba150-a2b6-11f1-9f89-79b56451cc37": 6
       },
       "created_at": "2026-12-05T02:16:55+00:00",
@@ -10594,17 +10597,17 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-09T06:38:22+00:00",
+      "retry_after": "2026-12-09T08:49:25+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/EN/Dau-tu/Circular-44-2026-TT-NHNN-amendment-to-Circular-40-2025-TT-NHNN/726692/tieng-anh.aspx",
-        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-44-2026-tt-nhnn-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-40-2025-tt-nhnn-huong-dan-ve-quan-ly-ngoai-hoi-doi-voi-dau-tu-ra-nuoc-ngoai-trong-hoat-dong-dau-khi--fcaba150-a2b6-11f1-9f89-79b56451cc37",
         "https://luatvietnam.vn/dau-tu/thong-tu-44-2026-tt-nhnn-sua-doi-quan-ly-ngoai-hoi-dau-tu-dau-khi-445960-d1.html",
+        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-44-2026-tt-nhnn-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-40-2025-tt-nhnn-huong-dan-ve-quan-ly-ngoai-hoi-doi-voi-dau-tu-ra-nuoc-ngoai-trong-hoat-dong-dau-khi--fcaba150-a2b6-11f1-9f89-79b56451cc37",
         "https://chinhphu.vn/?pageid=27160&docid=219311",
         "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-44-2026-TT-NHNN-sua-doi-Thong-tu-40-2025-TT-NHNN-722642.aspx"
       ],
       "status": "pending",
       "title": "Thông tư 44/2026/TT-NHNN sửa đổi Thông tư 40/2025/TT-NHNN mới ...",
-      "updated_at": "2026-12-09T04:38:18+00:00"
+      "updated_at": "2026-12-09T06:49:23+00:00"
     },
     "45/2026/TT-BYT": {
       "attempts": 15,
@@ -10627,17 +10630,17 @@
       "retry_after": "2026-12-09T08:32:15+00:00",
       "source_posted_day": "2026-11-01",
       "sources": [
-        "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=220160&orggroupid=4",
-        "https://luatvietnam.vn/y-te/thong-tu-45-2026-tt-byt-sua-doi-thuc-hanh-tot-san-xuat-thuoc-nguyen-lieu-lam-thuoc-454237-d1.html",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220160&classid=1&orggroupid=4",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220160&classid=1&typegroupid=6",
         "https://chinhphu.vn/?pageid=27160&docid=220160",
         "https://thuvienphapluat.vn/van-ban/EN/The-thao-Y-te/Circular-45-2026-TT-BYT-amending-28-2025-TT-BYT-good-manufacturing-practices-pharmaceutical-products/734805/tieng-anh.aspx",
-        "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-45-2026-TT-BYT-sua-doi-Thong-tu-28-2025-TT-BYT-Thuc-hanh-tot-san-xuat-thuoc-731633.aspx"
+        "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-45-2026-TT-BYT-sua-doi-Thong-tu-28-2025-TT-BYT-Thuc-hanh-tot-san-xuat-thuoc-731633.aspx",
+        "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=220160&orggroupid=4",
+        "https://luatvietnam.vn/y-te/thong-tu-45-2026-tt-byt-sua-doi-thuc-hanh-tot-san-xuat-thuoc-nguyen-lieu-lam-thuoc-454237-d1.html"
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều tại Thông tư số 28/2025/TT-BYT ngày 01/7/2025 của Bộ trưởng Bộ Y tế quy định về Thực hành tốt sản xuất thuốc, nguyên liệu làm thuốc",
-      "updated_at": "2026-12-09T06:32:01+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "46/2026/TT-BNNMT": {
       "attempts": 1,
@@ -10711,13 +10714,13 @@
       "updated_at": "2026-12-04T03:53:30+00:00"
     },
     "46/2026/TT-NHNN": {
-      "attempts": 14,
+      "attempts": 15,
       "candidate_checks": {
         "https://congbao.chinhphu.vn/van-ban/thong-tu-so-46-2026-tt-nhnn-470428.htm": 5,
-        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-46-2026-tt-nhnn-470428/68445.htm": 1,
+        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-46-2026-tt-nhnn-470428/68445.htm": 2,
         "https://luatvietnam.vn/tai-chinh/thong-tu-46-2026-tt-nhnn-sua-doi-thong-tu-15-2023-ve-thong-tin-tin-dung-447145-d1.html": 5,
         "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-46-2026-TT-NHNN-sua-doi-Thong-tu-15-2023-TT-NHNN-hoat-dong-thong-tin-tin-dung-724515.aspx": 4,
-        "https://vanban.chinhphu.vn/?classid=0&docid=219435&pageid=27160": 1,
+        "https://vanban.chinhphu.vn/?classid=0&docid=219435&pageid=27160": 2,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=219435": 5,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=219435&classid=0": 5,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=219435&classid=1": 2
@@ -10726,14 +10729,13 @@
       "doc_number": "46/2026/TT-NHNN",
       "first_discovered_at": "2026-12-04T13:14:20+00:00",
       "last_discovered_at": "2026-12-06T08:36:57+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "not_found",
       "origin": "discovery",
-      "retry_after": "2026-12-09T06:37:34+00:00",
+      "retry_after": "2026-12-09T08:48:32+00:00",
       "sources": [
         "https://vanban.chinhphu.vn/?classid=0&docid=219435&pageid=27160",
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=219435&classid=1",
         "https://congbao.chinhphu.vn/van-ban/thong-tu-so-46-2026-tt-nhnn-470428/68445.htm",
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=219435&classid=1",
         "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-46-2026-TT-NHNN-sua-doi-Thong-tu-15-2023-TT-NHNN-hoat-dong-thong-tin-tin-dung-724515.aspx",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=219435&classid=0",
         "https://congbao.chinhphu.vn/van-ban/thong-tu-so-46-2026-tt-nhnn-470428.htm",
@@ -10742,7 +10744,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 46/2026/TT-NHNN sửa đổi Thông tư 15/2023/TT-NHNN ...",
-      "updated_at": "2026-12-09T04:37:07+00:00"
+      "updated_at": "2026-12-09T06:47:45+00:00"
     },
     "47/2026/TT-BGDĐT": {
       "attempts": 7,
@@ -10900,7 +10902,7 @@
       "sources": [],
       "status": "pending",
       "title": "Quy định Kiến trúc dữ liệu, Khung quản trị, quản lý dữ liệu và Từ điển dữ liệu lĩnh vực giảm nghèo",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "48/2026/TT-BNNMT": {
       "attempts": 15,
@@ -10926,7 +10928,7 @@
       ],
       "status": "pending",
       "title": "Sao y Thông tư số 48/2026/TT-BNNMT ngày 30/10/2026 của Bộ Nông nghiệp và Môi trường quy định chi tiết và hướng dẫn thực hiện Nghị định số 268/2026/NĐ-CP ngày 01/7/2026 của Chính phủ về khuyến nông - Cổng thông tin điện tử tỉnh Lào Cai",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "48/2026/TT-BYT": {
       "attempts": 1,
@@ -11129,7 +11131,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 49/2026/TT-NHNN dated September 30, 2026 of the State Bank of Vietnam amending and supplementing a number of articles of Circular No. 38/2024/TT-NHNN on consultancy services of credit institutions and foreign bank branches",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "50/2026/NĐ-CP": {
       "attempts": 5,
@@ -11143,7 +11145,7 @@
       "created_at": "2026-12-02T09:42:08+00:00",
       "doc_number": "50/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T09:42:08+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -11157,7 +11159,7 @@
       ],
       "status": "pending",
       "title": "Thủ tục tính hoặc tính lại tiền sử dụng đất theo quy định tại Nghị định số 50/2026/NĐ-CP - xaydungchinhsach.chinhphu.vn",
-      "updated_at": "2026-12-09T06:09:57+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "50/2026/TT-BNNMT": {
       "attempts": 1,
@@ -11213,7 +11215,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 50/2026/TT-BYT của Bộ Y tế sửa đổi, bổ sung một số điều của Thông tư 07/2023/TT-BYT hướng dẫn quy trình, phương pháp giám sát dịch tễ học HIV/AIDS và giám sát các bệnh lây truyền qua đường tình dục và Thông tư 04/2023/TT-BYT quy định hình thức, quy trình thông báo kết quả xét nghiệm HIV dương tính và tiếp cận thông tin người nhiễm HIV",
-      "updated_at": "2026-12-09T06:32:31+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "50/2026/TT-NHNN": {
       "attempts": 7,
@@ -11416,7 +11418,7 @@
       ],
       "status": "pending",
       "title": "403/2026/NĐ-CP 11/11/2026",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "52/2026/TT-BNNMT": {
       "attempts": 1,
@@ -11451,30 +11453,30 @@
       "updated_at": "2026-12-03T03:37:53+00:00"
     },
     "52/2026/TT-BYT": {
-      "attempts": 14,
+      "attempts": 15,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220411": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220411&classid=0": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220411&classid=1": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220411&classid=1&orggroupid=4": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220411&classid=1&typegroupid=6": 3,
-        "https://luatvietnam.vn/an-ninh-trat-tu/thong-tu-52-2026-tt-byt-huong-dan-nghi-dinh-162-2025-nd-cp-ve-luat-phong-chong-mua-ban-nguoi-458305-d1.html": 2,
+        "https://luatvietnam.vn/an-ninh-trat-tu/thong-tu-52-2026-tt-byt-huong-dan-nghi-dinh-162-2025-nd-cp-ve-luat-phong-chong-mua-ban-nguoi-458305-d1.html": 3,
         "https://thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-52-2026-TT-BYT-huong-dan-Nghi-dinh-162-2025-ND-CP-huong-dan-Luat-Phong-chong-mua-ban-nguoi-735800.aspx": 3,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220411": 2,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=0": 2,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=1": 3,
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=1&orggroupid=4": 2,
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=1&orggroupid=4": 3,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=1&typegroupid=6": 3
       },
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "52/2026/TT-BYT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:13+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=1&orggroupid=4",
-      "retry_after": "2026-12-09T06:37:31+00:00",
+      "retry_after": "2026-12-09T08:48:16+00:00",
       "source_posted_day": "2026-11-29",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=1&orggroupid=4",
@@ -11492,7 +11494,7 @@
       ],
       "status": "pending",
       "title": "Hướng dẫn một số điều của Nghị định số 162/2025/NĐ-CP của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Phòng, chống mua bán người ngày 29/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:47:45+00:00"
     },
     "52/2026/TT-NHNN": {
       "attempts": 15,
@@ -11509,14 +11511,14 @@
       "previous_link": "https://luatvietnam.vn/tai-chinh/thong-tu-52-2026-tt-nhnn-dieu-kien-va-thu-tuc-mo-phong-giao-dich-ngan-hang-nuoc-ngoai-449408-d1.html",
       "retry_after": "2026-12-09T08:30:56+00:00",
       "sources": [
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=219751",
-        "https://luatvietnam.vn/tai-chinh/thong-tu-52-2026-tt-nhnn-dieu-kien-va-thu-tuc-mo-phong-giao-dich-ngan-hang-nuoc-ngoai-449408-d1.html",
         "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-52-2026-TT-NHNN-thu-tuc-mo-phong-giao-dich-chi-nhanh-ngan-hang-nuoc-ngoai-trong-khu-thuong-mai-tu-do-727615.aspx",
-        "https://thuvienphapluat.vn/van-ban/EN/Tien-te-Ngan-hang/Circular-52-2026-TT-NHNN-conditions-establishment-transaction-offices-of-foreign-bank-branches-in-free-trade-zones/728254/tieng-anh.aspx"
+        "https://thuvienphapluat.vn/van-ban/EN/Tien-te-Ngan-hang/Circular-52-2026-TT-NHNN-conditions-establishment-transaction-offices-of-foreign-bank-branches-in-free-trade-zones/728254/tieng-anh.aspx",
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=219751",
+        "https://luatvietnam.vn/tai-chinh/thong-tu-52-2026-tt-nhnn-dieu-kien-va-thu-tuc-mo-phong-giao-dich-ngan-hang-nuoc-ngoai-449408-d1.html"
       ],
       "status": "pending",
       "title": "Circular No. 52/2026/TT-NHNN dated September 30, 2026 of the State Bank of Vietnam on conditions, dossiers and procedures for opening, and operational contents of, transaction offices of foreign bank branches in free trade zones and non-tariff zones",
-      "updated_at": "2026-12-09T06:30:32+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "53/2026/TT-BGDĐT": {
       "attempts": 6,
@@ -11768,14 +11770,14 @@
       "updated_at": "2026-12-09T05:20:59+00:00"
     },
     "54/2026/TT-BYT": {
-      "attempts": 14,
+      "attempts": 15,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220413": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220413&classid=0": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220413&classid=1": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220413&classid=1&orggroupid=4": 2,
-        "https://chinhphu.vn/?pageid=27160&docid=220413&classid=1&typegroupid=6": 2,
-        "https://luatvietnam.vn/y-te/thong-tu-54-2026-tt-byt-sua-doi-quy-dinh-cap-giay-chung-nhan-luong-y-va-bai-thuoc-gia-truyen-458306-d1.html": 2,
+        "https://chinhphu.vn/?pageid=27160&docid=220413&classid=1&typegroupid=6": 3,
+        "https://luatvietnam.vn/y-te/thong-tu-54-2026-tt-byt-sua-doi-quy-dinh-cap-giay-chung-nhan-luong-y-va-bai-thuoc-gia-truyen-458306-d1.html": 3,
         "https://m.thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-54-2026-TT-BYT-sua-doi-Thong-tu-02-2024-TT-BYT-cap-giay-chung-nhan-luong-y-735810.aspx": 2,
         "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-54-2026-TT-BYT-sua-doi-Thong-tu-02-2024-TT-BYT-cap-giay-chung-nhan-luong-y-735810.aspx": 3,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220413": 2,
@@ -11787,12 +11789,12 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "54/2026/TT-BYT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/y-te/thong-tu-54-2026-tt-byt-sua-doi-quy-dinh-cap-giay-chung-nhan-luong-y-va-bai-thuoc-gia-truyen-458306-d1.html",
-      "retry_after": "2026-12-09T06:38:33+00:00",
+      "retry_after": "2026-12-09T08:49:51+00:00",
       "source_posted_day": "2026-11-29",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=220413&classid=1&typegroupid=6",
@@ -11811,7 +11813,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 54/2026/TT-BYT sửa đổi bổ sung Thông tư 02/2024/TT-BYT về cấp giấy chứng nhận lương y và bài thuốc gia truyền",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:49:23+00:00"
     },
     "54/2026/TT-NHNN": {
       "attempts": 7,
@@ -11956,7 +11958,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "55/2026/TT-BYT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220432",
@@ -11978,7 +11980,7 @@
       ],
       "status": "pending",
       "title": "55/2026/TT-BYT 29/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "55/2026/TT-NHNN": {
       "attempts": 15,
@@ -12001,16 +12003,16 @@
       "retry_after": "2026-12-09T08:31:37+00:00",
       "source_posted_day": "2026-10-12",
       "sources": [
-        "https://thuvienphapluat.vn/van-ban/EN/Tien-te-Ngan-hang/Circular-55-2026-TT-NHNN-providing-amendments-to-Circular-18-2025-TT-NHNN/730149/tieng-anh.aspx",
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=220019",
         "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-55-2026-TT-NHNN-sua-doi-Thong-tu-18-2025-TT-NHNN-729122.aspx",
         "https://luatvietnam.vn/tai-chinh/thong-tu-55-2026-tt-nhnn-sua-doi-thong-tu-18-2025-ve-giam-sat-quy-tin-dung-va-tai-chinh-vi-mo-451109-d1.html",
+        "https://thuvienphapluat.vn/van-ban/EN/Tien-te-Ngan-hang/Circular-55-2026-TT-NHNN-providing-amendments-to-Circular-18-2025-TT-NHNN/730149/tieng-anh.aspx",
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220019",
         "https://chinhphu.vn/?pageid=27160&docid=220019&classid=1",
         "https://chinhphu.vn/?pageid=27160&docid=220019"
       ],
       "status": "pending",
       "title": "Circular No. 55/2026/TT-NHNN dated October 12, 2026 of the State Bank of Vietnam amending and supplementing a number of articles of Circular No. 18/2025/TT-NHNN providing for collection, exploitation and sharing of information and reports of the Information System serving the supervision of operations of people's credit funds and microfinance institutions",
-      "updated_at": "2026-12-09T06:31:17+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "56/2026/TT-BGDĐT": {
       "attempts": 12,
@@ -12192,7 +12194,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 56/2026/TT-NHNN dated October 19, 2026 of the State Bank of Vietnam amending and supplementing a number of articles of Circular No. 34/2025/TT-NHNN guiding a number of articles of the Government’s Decree No. 24/2012/ND-CP dated April 03, 2012, on management of gold business activities, which was amended and supplemented under Decree No. 232/2025/ND-CP",
-      "updated_at": "2026-12-09T06:32:01+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "57/2026/TT-BGDĐT": {
       "attempts": 12,
@@ -12601,15 +12603,13 @@
       "created_at": "2026-12-03T03:40:51+00:00",
       "doc_number": "58/2026/TT-NHNN",
       "first_discovered_at": "2026-12-03T03:40:51+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220505",
       "retry_after": "2026-12-09T08:32:55+00:00",
       "source_posted_day": "2026-11-30",
       "sources": [
-        "https://chinhphu.vn/?pageid=27160&docid=220505&classid=1",
-        "https://chinhphu.vn/?pageid=27160&docid=220505&classid=0",
         "https://chinhphu.vn/?pageid=27160&docid=220505&classid=1&typegroupid=6",
         "https://chinhphu.vn/?pageid=27160&docid=220505&classid=1&orggroupid=4",
         "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-58-2026-TT-NHNN-sua-doi-Thong-tu-27-2025-TT-NHNN-huong-dan-thuc-hien-Luat-Phong-chong-rua-tien-736688.aspx",
@@ -12618,13 +12618,15 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220505&classid=0",
         "https://chinhphu.vn/?pageid=27160&docid=220505",
         "https://luatvietnam.vn/tai-nguyen/thong-tu-58-2026-tt-nhnn-sua-doi-thong-tu-27-2025-tt-nhnn-459125-d1.html",
+        "https://chinhphu.vn/?pageid=27160&docid=220505&classid=1",
+        "https://chinhphu.vn/?pageid=27160&docid=220505&classid=0",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220505&classid=1&typegroupid=6",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220505&classid=1&orggroupid=4",
         "https://sbv.gov.vn/w/th%C3%B4ng-c%C3%A1o-b%C3%A1o-ch%C3%AD-v%E1%BB%81-vi%E1%BB%87c-ban-h%C3%A0nh-th%C3%B4ng-t%C6%B0-s%E1%BB%91-58/2026/tt-nhnn-1"
       ],
       "status": "pending",
       "title": "Thông cáo báo chí về việc ban hành Thông tư số 58/2026/TT-NHNN (02/12/2026)",
-      "updated_at": "2026-12-09T06:32:31+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "59/2026/TT-BCT": {
       "attempts": 12,
@@ -13110,7 +13112,7 @@
       "status": "manual_review",
       "title": "420/2026/NĐ-CP 23/11/2026",
       "triage_reason": "Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "61/2026/TT-BCT": {
       "attempts": 14,
@@ -13245,7 +13247,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "61/2026/TT-BYT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:24:26+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -13264,7 +13266,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 61/2026/TT-BYT hướng dẫn về định mức số lượng người làm việc tại Trạm Y tế xã, phường, đặc khu",
-      "updated_at": "2026-12-09T06:24:26+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "62/2026/TT-BCT": {
       "attempts": 6,
@@ -13319,7 +13321,7 @@
       "created_at": "2026-12-02T02:21:15+00:00",
       "doc_number": "62/2026/TT-BKHCN",
       "first_discovered_at": "2026-12-02T07:06:57+00:00",
-      "last_discovered_at": "2026-12-09T06:30:05+00:00",
+      "last_discovered_at": "2026-12-09T06:47:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -13334,7 +13336,7 @@
       ],
       "status": "pending",
       "title": "Xem chi tiết văn bản 62/2026/TT-BKHCN",
-      "updated_at": "2026-12-09T06:30:56+00:00"
+      "updated_at": "2026-12-09T06:47:10+00:00"
     },
     "62/2026/TT-BNNMT": {
       "attempts": 1,
@@ -13552,12 +13554,12 @@
       "updated_at": "2026-12-03T08:19:40+00:00"
     },
     "63/2026/TT-BTC": {
-      "attempts": 11,
+      "attempts": 12,
       "candidate_checks": {
-        "https://luatvietnam.vn/giao-duc/thong-tu-63-2026-tt-btc-quy-dinh-noi-dung-va-muc-chi-hoat-dong-thi-ky-nang-nghe-437238-d1.html": 4,
+        "https://luatvietnam.vn/giao-duc/thong-tu-63-2026-tt-btc-quy-dinh-noi-dung-va-muc-chi-hoat-dong-thi-ky-nang-nghe-437238-d1.html": 5,
         "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-63-2026-TT-BTC-noi-dung-va-muc-chi-hoat-dong-thi-ky-nang-nghe-710207.aspx": 5,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=218416": 5,
-        "https://vbpq.mof.gov.vn/DKC.FileManagement/FileStorage/File/556392": 4,
+        "https://vbpq.mof.gov.vn/DKC.FileManagement/FileStorage/File/556392": 5,
         "https://vbpq.mof.gov.vn/Detail?contentType=LegalDocument&id=556393&tab=99": 4
       },
       "created_at": "2026-12-03T15:24:10+00:00",
@@ -13567,17 +13569,17 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-09T06:22:04+00:00",
+      "retry_after": "2026-12-09T08:50:15+00:00",
       "sources": [
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=218416",
-        "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-63-2026-TT-BTC-noi-dung-va-muc-chi-hoat-dong-thi-ky-nang-nghe-710207.aspx",
         "https://luatvietnam.vn/giao-duc/thong-tu-63-2026-tt-btc-quy-dinh-noi-dung-va-muc-chi-hoat-dong-thi-ky-nang-nghe-437238-d1.html",
         "https://vbpq.mof.gov.vn/DKC.FileManagement/FileStorage/File/556392",
-        "https://vbpq.mof.gov.vn/Detail?contentType=LegalDocument&id=556393&tab=99"
+        "https://vbpq.mof.gov.vn/Detail?contentType=LegalDocument&id=556393&tab=99",
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=218416",
+        "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-63-2026-TT-BTC-noi-dung-va-muc-chi-hoat-dong-thi-ky-nang-nghe-710207.aspx"
       ],
       "status": "pending",
       "title": "63/2026/TT-BTC",
-      "updated_at": "2026-12-09T04:21:54+00:00"
+      "updated_at": "2026-12-09T06:49:55+00:00"
     },
     "64/2026/TT-BCT": {
       "attempts": 8,
@@ -13762,7 +13764,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 65/2026/TT-BCT dated October 01, 2026 of the Ministry of Industry and Trade detailing a number of articles of, and providing measures for implementation of, the Government’s Decree No. 365/2026/ND-CP dated September 23, 2026 on rice export and import business",
-      "updated_at": "2026-12-09T06:30:56+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "65/2026/TT-BKHCN": {
       "attempts": 1,
@@ -13965,7 +13967,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "66/2026/TT-BKHCN",
       "first_discovered_at": "2026-12-02T07:06:57+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220228&classid=1&orggroupid=4",
@@ -13981,7 +13983,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 11/2015/TT-BKHCN ngày 26 tháng 6 năm 2015 của Bộ trưởng Bộ Khoa học và Công nghệ ngày 31/10/2026",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "66/2026/TT-BNNMT": {
       "attempts": 1,
@@ -14030,7 +14032,7 @@
       "created_at": "2026-12-08T10:11:28+00:00",
       "doc_number": "66/2026/TT-BTC",
       "first_discovered_at": "2026-12-08T10:11:28+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -14042,7 +14044,7 @@
       ],
       "status": "pending",
       "title": "Xác định nhu cầu kinh phí thực hiện mức lương cơ sở và chế độ tiền thưởng theo Nghị định 161 thế nào theo Thông tư 66/2026/TT-BTC? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-09T06:09:57+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "66/2026/TT-BXD": {
       "attempts": 7,
@@ -14108,7 +14110,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 67/2026/TT-BCT sửa đổi Thông tư 19/2026/TT-BCT tạm ...",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "67/2026/TT-BGDĐT": {
       "attempts": 9,
@@ -14314,7 +14316,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "68/2026/TT-BKHCN",
       "first_discovered_at": "2026-12-02T07:06:52+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220322&classid=1&orggroupid=4",
@@ -14331,7 +14333,7 @@
       ],
       "status": "pending",
       "title": "Quy định tiêu chí, hồ sơ và trình tự, thủ tục đánh giá, lựa chọn đề xuất phát triển trung tâm nghiên cứu, thử nghiệm quốc gia, phòng thí nghiệm trọng điểm quốc gia, tập trung cho công nghệ chiến lược ngày 06/11/2026",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "68/2026/TT-BNNMT": {
       "attempts": 16,
@@ -14353,7 +14355,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "68/2026/TT-BNNMT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "retry_after": "2026-12-09T08:11:58+00:00",
@@ -14375,7 +14377,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 68/2026/TT-BNNMT ngày 28/11/2026 của Bộ Nông nghiệp và Môi trường Bãi bỏ một số quy định của Thông tư số 48/2012/TT-BNNPTNT ngày 26 tháng 9 năm 2012 của Bộ trưởng Bộ Nông nghiệp và Phát triển nông thôn quy định về chứng nhận sản phẩm thủy sản, trồng trọt, chăn nuôi được sản xuất, sơ chế phù hợp với Quy trình thực hành sản xuất nông nghiệp tốt được sửa đổi, bổ sung bởi Thông tư số 06/2018/TT-BNNPTNT",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "68/2026/TT-BXD": {
       "attempts": 15,
@@ -14426,7 +14428,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "69/2026/TT-BCT",
       "first_discovered_at": "2026-12-02T07:26:34+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220149&classid=1&orggroupid=4",
@@ -14441,7 +14443,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 14/2024/TT-BCT ngày 15 tháng 8 năm 2024 của Bộ trưởng Bộ Công Thương quy định chế độ báo cáo định kỳ về cụm công nghiệp, cơ sở dữ liệu cụm công nghiệp cả nước và một số mẫu văn bản về quản lý, phát triển cụm công nghiệp ngày 30/10/2026",
-      "updated_at": "2026-12-09T06:31:37+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "69/2026/TT-BNNMT": {
       "attempts": 2,
@@ -14816,7 +14818,7 @@
       "delivery_error": "PDF_CONFLICT",
       "doc_number": "72/2026/TT-BCT",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "ReceiverRejected",
       "lookup_status": "verified",
       "origin": "discovery",
@@ -14836,8 +14838,8 @@
       "retry_after": "2026-12-09T12:33:09+00:00",
       "source_posted_day": "2026-11-19",
       "sources": [
-        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-72-2026-tt-bct-471993.htm",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220394&classid=1&typegroupid=6",
+        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-72-2026-tt-bct-471993.htm",
         "https://g7.cdnchinhphu.vn/api/download/stream?Url=tm-8mq6BhNw0NbrKRhTDAaHMpvrqWaeHuYm7lW3HNfzTzww8Myg35dDL_fJB4izw7tUlP_H81MJqcWMawNx9OKk80uLwSnlU64dlSkwvS9F32mHLFwmHb1NpQ8C7TRjGwNw6ONR7G7sN5iSjVTxbVw~~&file_name=2026_595_72%2F2026%2FTT-BCT.docx",
         "https://thuvienphapluat.vn/van-ban/Linh-vuc-khac/Thong-tu-72-2026-TT-BCT-Quy-chuan-ky-thuat-quoc-gia-doi-voi-bun-pho-tuoi-735591.aspx",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220394&classid=1&orggroupid=4",
@@ -14849,7 +14851,7 @@
       ],
       "status": "ready",
       "title": "Thông tư số 72/2026/TT-BCT về Quy chuẩn kỹ thuật quốc gia đối với bún, phở tươi",
-      "updated_at": "2026-12-09T06:33:05+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "72/2026/TT-BKHCN": {
       "attempts": 14,
@@ -14870,7 +14872,7 @@
       "created_at": "2026-12-03T08:41:48+00:00",
       "doc_number": "72/2026/TT-BKHCN",
       "first_discovered_at": "2026-12-03T08:41:48+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -14893,7 +14895,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 03/2024/TT-BTTTT ngày 30 tháng 4 năm 2024 của Bộ trưởng Bộ Thông tin và Truyền thông quy hoạch băng tần 1710-1785 MHz và 1805-1880 MHz cho hệ thống thông tin di động mặt đất công cộng IMT của Việt Nam",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "72/2026/TT-BXD": {
       "attempts": 8,
@@ -14956,7 +14958,7 @@
       "delivery_error": "PDF_CONFLICT",
       "doc_number": "73/2026/TT-BCT",
       "first_discovered_at": "2026-12-02T07:05:37+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "ReceiverRejected",
       "lookup_status": "verified",
       "origin": "discovery",
@@ -14990,7 +14992,7 @@
       ],
       "status": "ready",
       "title": "Thông tư số 73/2026/TT-BCT về Quy chuẩn kỹ thuật quốc gia đối với bánh snack",
-      "updated_at": "2026-12-09T06:30:06+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "73/2026/TT-BKHCN": {
       "attempts": 2,
@@ -15091,7 +15093,7 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "74/2026/TT-BCT",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -15115,7 +15117,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 09/2026/ТТ-ВСТ ngày 26 tháng 02 năm 2026 của Bộ trưởng Bộ Công Thương ban hành Quy chuẩn kỹ thuật Quốc gia đối với các sản phẩm sữa dạng lỏng và một số điều của Thông tư số 10/2026/TT-BCT ngày 26 tháng 02 năm 2026 của Bộ trưởng Bộ Công Thương ban hành Quy chuẩn kỹ thuật Quốc gia về dầu thực vật tinh chế ngày 26/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "74/2026/TT-BKHCN": {
       "attempts": 1,
@@ -15403,7 +15405,7 @@
       "created_at": "2026-12-08T03:07:54+00:00",
       "doc_number": "76/2026/TT-BNNMT",
       "first_discovered_at": "2026-12-08T03:07:54+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220531",
@@ -15426,7 +15428,7 @@
       ],
       "status": "pending",
       "title": "Quy định Kiến trúc dữ liệu, Khung quản trị, quản lý dữ liệu và Từ điển dữ liệu lĩnh vực tài nguyên, môi trường biển và hải đảo",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "77/2026/TT-BCT": {
       "attempts": 14,
@@ -15447,7 +15449,7 @@
       "created_at": "2026-12-04T07:28:27+00:00",
       "doc_number": "77/2026/TT-BCT",
       "first_discovered_at": "2026-12-04T07:28:27+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -15470,7 +15472,7 @@
       ],
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 09/2017/TT-BCT của Bộ trưởng Bộ Công Thương quy định hoạt động kiểm định kỹ thuật an toàn lao động thuộc thẩm quyền quản lý của Bộ Công Thương",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "77/2026/TT-BXD": {
       "attempts": 1,
@@ -15566,7 +15568,7 @@
       "created_at": "2026-12-02T02:39:46+00:00",
       "doc_number": "78/2026/TT-BCT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220476",
@@ -15591,7 +15593,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 78/2026/TT-BCT của Bộ Công Thương ban hành Quy chuẩn kỹ thuật quốc gia về an toàn sản phẩm vật liệu nổ công nghiệp - thuốc nổ hỗn hợp của các loại thuốc nổ mạnh đơn chất",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "78/2026/TT-BXD": {
       "attempts": 11,
@@ -15832,7 +15834,7 @@
       "created_at": "2026-12-08T08:48:23+00:00",
       "doc_number": "80/2026/TT-BCT",
       "first_discovered_at": "2026-12-08T08:48:23+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220537",
@@ -15850,7 +15852,7 @@
       ],
       "status": "pending",
       "title": "80/2026/TT-BCT 30/11/2026",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "80/2026/TT-BGDĐT": {
       "attempts": 12,
@@ -16255,7 +16257,6 @@
       "retry_after": "2026-12-09T08:33:05+00:00",
       "source_posted_day": "2026-10-09",
       "sources": [
-        "https://kiemtra-phapche.hcm.edu.vn/tai/D_h5QhLxxJT4hFdrR_RDfjwx0u8QevXqaD-RzhOF4LfWI6kVkp7OCTjSSTn16tdwiYQiPFcOr3oxhvE8IlysH-AdE_AsVmSQWHSF9JUAoseeC2UtZD6mPh0EFvm3M4zQ0DVgArnmWji-qjDVfEnxDLHy4QX26Gjz2ZfJVSLrZ2UDibzzs8IlyfAAKtLBs-Dzu2lLGrD6/XuD9EUvIY2Asz7bjwLqRDExcQiAZ1N2HX-_cQzl7497M4p-HEiKyYUrTV7GxlNC5t_A0ssC66lWqwSXpk-aRnScatiacbh-VAQ/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/V8lTb8lWDMFm0gO4r4L4yt8JFfvNSem2bgVy1W2wcSN82mk2kaIwe7WVrKdxAYqpxWTEzSkL_Hu-hf8XDnmx9kn7kiLACEWoDp4MjShIBvMzPzc5UXHL9AOrSG2WhEqpIZft2WHc5bIMAAGdylFX96buDFngWQCn6e-C_Yx-UogkJrrXi8O6l-1NStUpJtRNRZoOQmxH/JHwPmi5SKLTT4P5P-OlK8zxLRuNGCoBbkSRZktKrLvfpMHXlhjdj1F_Ex2p6Guk2Incbbuv3H7_mZ-xenfWwZV4NUOhrqf9ODQ/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/tD8AsqnafLCwEMykPTZQNvA2SzQHkg61SHcevXzsUbeks-wpMZgs6bhHT0kb3Sm3AcYxDMEt1T0YoO9n3IcEt41b6hdnDXmvJ8KxkcKmf9JW2Cz_QfS7VPIqLYLtRNR_FgCPfbgYq1pDA5fhcBL5uOsbT1Mpg0XyQ7mANJ9oBQbJFTH_cLQvfFK0VylkGN6BvKIJJaPw/PzTP3iBXFCaa_bidtL21so-192M6tbV37QmmDMeWwLFtypYPDOhva2YI7ynjBLFqjQ8CKd5BvsDbTIygbePAXFN15rHrT60UMQ/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/88WyglVPhn7y_pNNLfZ-UrN1D4ZaKbljqE-49Ljd_Z4HA_Ehh3pEhJFeWxPamkv_FbZ2qJrDyHXUDXsPDp27Pq-w1zXUhrVjAR64chwbHP7aca66JOkC7-dcNr1I3-eRj1o0pHVF5qShRqR7W_B2FuhJG5JgwiMbhaYQY3UpaPe3d2biDlr1CkR_q_-KPAWvh-O0UIA4/1ezPPKYOl3htAUEgYDXcgZZHVU6KfmsRDIeyXb415QQL7k4ffa-XfMXzfVGaLtmbBXr--WSTtGgY2_MiZXJnEvT6Q7aP3NPxpQ/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
@@ -16267,6 +16268,7 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/06ExEuGO-7gIAv67eDm4-YCctp8JNV8JDesYPATlvo2GpH3h9IF9428Y2jEw7mk4PMzcW0ZTui8DiXaSzjxw1z09mY1oRbrBY_5Q5-j8PqMcgq1fnKFYTaq5Lv1ujFWvqvQJiHeWMwN1ItORKi70bin7CyYGOQxseGyneO80k_3pGylVzaTdfMrdOiEcPjBdsYpHdkI3/9R9sYoMG8yrykUrpFHOeViK4oUjJ-MRmN9hSZwEBvXGvq00L_3BP7inm1t97FYaPD5vMB6_fEmDe8vu-dHu9MSP_ja_iXuPcDQ/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/s6flaw0H6byztvTRD6fGZN3YBUSqAE806FQSrolBPnEL1fHcx9eNJgThsbhnW1ClnWOgrYxClkkDGcCSCdL27-zJhrm2uA9tWHM4M6bxHNg_XCQTcyR01AXW6h7Sdf9cPM34Vvb9iglROI8XP8twH3MV1jTSl7y_q0E5bykjqLubO4fL676298KCd2guYwVhEPfvwQ40/M1WV9ikKVA7DYI8uYaoUfN8EoiyZ-FbpbY055UgBtz1rkUImr7hZzEIo13x8OYCXR8GHFshDfBCh0nlBxxXg5NDLo3w8TfF2Kw/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/Z8CHDGGrPOB5WiLGgaMoAxipzRJT_7803w48qq9WcZohq7vyp1HHhu51VtHu7BjKArYslH4ZKuJZz1iGXWBo12DkWAPRu2aXDNlPyMp2ZhtL-ilSC1z4DnvVDUSIujZBkgGs6Zyfx-aMPOJNMRUSR6huj-4x7Q-giyv9jQSJHL_y3AJJfgNN215oGzAjBWCWLE91kh9a/g_fv0WlJM5_Uv0l969-ZmbfO1i3MHaRoAKqR4gfMi6PiTE8CUKGM12K2mA5lO14u6REN9wrPerUCEYes2_OxhFRp6crUS4fUbw/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
+        "https://kiemtra-phapche.hcm.edu.vn/tai/D_h5QhLxxJT4hFdrR_RDfjwx0u8QevXqaD-RzhOF4LfWI6kVkp7OCTjSSTn16tdwiYQiPFcOr3oxhvE8IlysH-AdE_AsVmSQWHSF9JUAoseeC2UtZD6mPh0EFvm3M4zQ0DVgArnmWji-qjDVfEnxDLHy4QX26Gjz2ZfJVSLrZ2UDibzzs8IlyfAAKtLBs-Dzu2lLGrD6/XuD9EUvIY2Asz7bjwLqRDExcQiAZ1N2HX-_cQzl7497M4p-HEiKyYUrTV7GxlNC5t_A0ssC66lWqwSXpk-aRnScatiacbh-VAQ/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
         "https://chinhphu.vn/?pageid=27160&docid=219901&classid=1",
         "https://kiemtra-phapche.hcm.edu.vn/tai/eeuNFngZjTJW_0tEaN0qOZmmTPEqDCNEQhf89bOKyDxs7ENNIPAvdpbFCKpl1MB89qL5uS6-GEuuqqiIucVUyRedMM8HQj8RPos6JeYZ0_TWaZ6049dGqY9ur0S8AKOqa8P7invonhUD602EEXtpbhbiSGCpp9IwVmTSDBD-G0r9YJEx7f5P5Yf8_3AOVp8JIMIHfgXA/OUnIir3DcW3Mfn90Z681-DYDtag9Ob778Bt8dmuTLd3seTREpYu0G12YVPjwe39b5yM_TguKwabei2SLzPyVog9Q9bWeY4hS5Q/85-2026-tt-bgddt-signed-c6b53-17914622171201043858501.pdf",
         "https://chinhphu.vn/?pageid=27160&docid=219901&classid=1&orggroupid=4",
@@ -16274,7 +16276,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 85/2026/TT-BGDDT dated September 30, 2026 of the Ministry of Education and Training providing for the organization of enhanced education activities and learners' needs-based education activities at general education institutions",
-      "updated_at": "2026-12-09T06:32:31+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "85/2026/TT-BTC": {
       "attempts": 1,
@@ -16329,10 +16331,10 @@
       ],
       "status": "pending",
       "title": "375/2026/NĐ-CP 30/09/2026",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:14+00:00"
     },
     "86/2026/TT-BGDĐT": {
-      "attempts": 12,
+      "attempts": 13,
       "candidate_checks": {
         "https://congbao.chinhphu.vn/van-ban/thong-tu-so-86-2026-tt-bgddt-470886.htm": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/-6jaq3QLyUMsU3HZPyIt4yCDUgTne9GT4BGl2BSkzC2wZ35cWTmmQn0jVtxjsjX98pAZ5QtgiOHOFgA_XwgqN_50SV6f7oEm7niuxj9cFdzyTJDDT44v_9l48y0vW5rFVlSn-W1bW33YoIfxBc9mfMhed9v4E0W_lw4olXwO6Bbt7-WMUmbZ5th-B46vL25WxTf7S14Z/D57IMV_t5ZVtl0J-kGsxJKK-ZwCuk9EdFp_AtkQd-ZlDdpG1X1_QquP5PJHWj8bgvV5WWzznVGk7VRpx6snVww1HSTFho0WXeRgGr7C78g__3tZVn14wtD2Jp1MK5zAGqTA/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
@@ -16341,6 +16343,7 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/JNem25gqYIm3o01zc29Mdavt77pYsXwZhEORRrLPg0QjpOZmWp05pJfEqB2buZ6qaMF0kCf7n7XA4hIE4F-Qf6U1S3DLZjEYCSlk7Wh0tiwyKOlD4PGGQgA5GC1PlP7LlYt2X0_FIXfyR1cnspPMaKalxoVfx98LORm95BC1gm3EOSfKkatgXK_La5yXmSD_CLCy4vDZ/pj7fTzU78HgXkdoNDfjpu0lwenF-pEEePeGVrfGbpiXdbvPrLJXYY2R7zXofBycpoHl6SSrxbofzEiA7mURPJP7rocPr9V0PSVroDhNKtsCbTKS0xtEV5cS6sHp0S-ch2uU/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/N6XfNSD2_T4QFUOfDeZni5TcjaoZZsgTOGE4rVUPeIoKkTuJqbgNk1FarD9qwC_blXnWDLXDr_YM3pXcNNrKbtTQn267NF8wna6QtTcSFpHUra6wpsIwL3tOVed_v6cxjmEORK_mAiSDDWFIVIk-Q1X3h0R-FEE8m8XimqQJY26KCmKTLjEujLXbiw6a_nj-353dmdrC/uOCQJupt6tyMkg-UOyuQXG9tIurBkw0_KJkkq01N3K48dUHQU6RJQE4t9ZiPy5MQRBb6hOTYz9pYUk9kRWfn_bUbc_utCFv8vMsRDggB0MsXmlhu76VbWegYC3fc8NUGJIk/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/O-OxYkit9gEJh3h5j-pVqcp73sQC03uLjFmDww8AeGZizrk_DUJR7Gox7PYuBA2xmlPGKxtzzUIkBI0QWQm1eV5HkUMbOn3K01USz65CSrrCDyqpDYFaZUJjmqEEW5cyMAMClixxPvuwIyqVRFyK5oe5HkrHkaQwDPywf-bU875W-bW-PEO3ivnDY-BUct1-eJQANPVM/AWUCGS_64W0vZ6odeBqCm9_2eSVVJL-he0ODA-uI38El7wEwLiyTPfU_0or3jBpz87zRk75nK3Wx9TsKn-OmYan2Bhv4rPrSlTqQ-Qauc0ms4Zqd3Baw92u_0b2d_toSRTI/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
+        "https://kiemtra-phapche.hcm.edu.vn/tai/RYUHn6_TCYsKr_zIFsctCN4cFN-jilZfUD2I2g1MbAXAu0TPheqvbq5uJMrgPznhHkqIbWuQ7JEB6N_l0zqM25cU5qLh-e0Y10OcrQv10i0pTQ6tYYLHhi0hQjt_aIWpINYyPyEgquUKQxo2eO8NaUmsnBXJ0HipCcqD66fL8SQ1nl2NQQA5d6w9zCFiE32UARoLl1yF/XPjucrtwtgKpRC5C0ZyvbM1J_d9SJScX0wQ38AjB_TwHDMFwEg--qA6QaOTjgH67VFo9zpswjDLU7n3nE2DJJL_OzYDLrDh-mpNKQX5-kqb9VSzVQ4yQ5wjy1bpCoyGUuKg/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/S9sj881YKNSpPZD3RqvvPfyZuKzU6qnBOCkU5E-jt92MFNtDFPHwVjdiaPbpj4GGUWGdwx-byp2MCqb04pJu5djrwBZuIhFiGQlTHN8_zwnKL9Lsnh-Q72fyx976WtiWVw3BQFjGn_MkikWtIpYw30IEAZV34ziOfxkPu_DstBrCE3Dj6XdznARQ2f-S0qYtrhcwRcVe/NRort-WkKz2nfTbOX5I9WdpGU01SPECaZBiWFlgVJndOerPhpA4rjC0MAeb3QXal7ng15mlcvkhRuP9wmK6RJlkdHsku1XzLQ6jUedBcZ0-D5DrQwRsKCRL3J4E9bpKFbuo/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/TPdy8nq1iU-BDb4eJi_g6IFA62JEeoWpmplnJ5_pu_DTLpkJUWfLB9i9xCtPgjaqXRsNJGzJuoFE4-wcfuU2bTrHVuJ9ovssJr57p3aalARDIdTHNXIDHdgRqksAQf6ht7dr2tn_Nf9qgqwpQvJ4E4P-H3g5fZ2niwsCu_9P4AFKZbQrNHPANYSCTsB6wQ42cDR1iegR/x6eVUKF8rKdRv-4N4KozoMzHTNXJe6qGbJCETfGOkF0civ3lTfPa_UHr9ukuTZH7QgxR8_vB5UWl3FH4uuOM70lqdsjIXMTt2d6IxECWCaqutuVc-6RJZ05BTzRcBvoPJNo/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/UK2Z_44hLntKA4qxkFCEMbuQJ4sWwPaNbCadPoOy_EFbmKVFfRyWnGjfGW08htSSXcYTVkQJcxPa-8CXoms2UlrwRu6Mgm4EblyiLOc3LilJu3PnBUFxnNGpU7QqvbF8qwtQGcDTlRtdf9r5_JSGPrPhWxfG74oTTNz17oh_Djlqo0YZBQ2Q698eqemWnUxRVyv0nE24/scvy5_4tL43GmHRlAHE3T65SuxkkWNiMFglJESHsxLiDgbFvLZ23RY9zEqRNdLup6Qu2lBGdyYg41Oxk-Zt-TnmikRevuq6y-3_DvXniuMm8RjDg3bO0P_Q-AizwrZifPvU/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
@@ -16351,6 +16354,7 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/n4XfA5LWUSoesgm2vXwrJ8xVzSqI8XLsVrfgSs2UhsqTdNCQKV1Km7J8KVFocy-VmOZS_qx7wCyElbUrfy_ApqnNJYAIhKUzMIT30cmTdVi6nzPose67PEw9kbwQr3ePjGE4qI12QQJCEX3aQQKQaF_CH5fQEBsq6gpSI6f3kgFz9uRETXBhB-5hLga9B3yoVUmbebkf/540hD4p5VXAD0vKr9PisBuGH9o1Rr5UKcJco4k9HYOwz_PoQeDDz1tyy3k_tMsOwyUc5kCukpac83OS1v1zmibdd9nBvFcDzqwYpvLmfttv_LOo25zPJq3dNSV_SoMjjrfw/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/nRdw8XgN2ppm--WXMR0xUs7SyB2r7XnqhSg8N6jXoonUdAq2SPXI793JfRPQl55rSdt-cXjAlh_RtO9ZgP5uTfhHz4U7zBj6Oc4yP5jJsLei89pXbuP8nNYQLGryI1HY3XOrWLEoa3NbHQg_nBCeOrK-h8RLAOzIY4attw5_DSq7wwn3i_N20Uk6d3GwRTQc7DxDfYk1/lSBnm1pU-lJEurJAfAMFPWDHGeVo67UcBSq_E-LRB8QOo-6MveTZEMlAYsMu8M71az5sU6qera9NEVvoDqsBblSUm95wjGBGHGvU15rMpRRW30WDw1i9Y03UnWErfkjJ8Js/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/nr9xMdOxS3PxQsxXr8SX23rUM6gv15gdtvge2EE8moKvsG8CQyVbkVZzMcUxqCQd1AneGU6lVEzVmpcaUCOc16cbgCi9p6SpQoW443hSVHUMMpqyIHhy1SMPJoOCgRgTz1mxq5ywaOeEiuKd4UkHkCCYr3KmwUZPK3f7DCXBLWYMIHuz_G_ZAAPdGfpZE4Y9cCItLIss/uYT7UXTjqIEAOmKkWOIgJUmJpQlwzzzkZrS0_Q-SQcRdngMTKxDvhLPlLrXheTrxgsWYu6KTzBb_ak16MzbukiEMVY3b-W3aMrujVMXIvP8_XzDf1R57hRld4l2QUeF91So/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
+        "https://kiemtra-phapche.hcm.edu.vn/tai/rRjo4oG5J9PYCehOFL5Hx8CTn2lokIipcHGQ8yRkx0pSXqihv4ES3eh56V9oRnRGLoqAPAoKG-bgGJitb36uTnRwhZgzmipihj5IAfx4BzVYq6D6vm9puaTHFziieL59MDtlVGOrbLiwGdlbYoHe1qL2cwDky4-iHCv1UQUq9w4AntPjo27tehxkEMFSK67C-Tlg_36w/fWuRN1DQKeL27foKE0BYWYNj8op3Bql8ICN-OfL0FW1Uy80woRgI3mqDfg5VK2uor7cFWdXU4D4MKIeKXLEp5dXJ3-q8s_zxPeCYPp4PFQgzOJJWC2WSQY-0sowwdQck6uQ/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/vZ_vdWT2siRnHTFOivbjIVXBvR-F0XYL9sMXhtcTEjJ_IDGaKc7FP-fjfMNW38FcZzmx9YGjS3mwo42b68ejDsBb-y6mKktrGEgZaxFQ6EJbrFLqvET5APVSR6OHx7ikKN0N1mYjQGqTNX9H55YSo5-Q_V25S-eyPitGbfd9peaXJZVjz7qCHycmZgbgpElCTp4exTqW/VTmIs8dHFHNWvCHx3QhpXAMe3m5W2v0gCpl5XYQovzYXgGtx9xLQUsl4p_MX9juQm2trid45TD69Bgetz9YJ9L1pRIb-HW2eIV16k4xH0feQ_oGNSMjo76nTcFgLMOSN684/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/wZck4oBUQYBLHGyT9-6jZ3uPmlXCUBxkNs_ontdfhTdlxXlaigsQlkUNddBhWgDy-JvLVi0IL7s01qjD_aatT08ZA-uIk7SbXE5ov1YXGCfEoL2cKXSN922onDPuZCh145D__iBf7qzcIhCvrvRWYK50F-oyz1DDuPXtPSEp4uStaayKy2_8o6OGxXHCk4e5R_lD1mTs/xYALAotxI45RaIm5jURIM0qJ_7iT885bypr3XmbdnzQVzKGFT8ot96vhZqrh7aKtGocGXzXdR4MPZHxlalOfgvFwb9g7COMEIlJ81hno32m98wha-wztOSpYJkSUR5feK-w/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-862026tt-bgddt-quy-dinh-ve-to-chuc-hoat-dong-giao-duc-tich-hop-khoa/vbct/41014/90828": 1,
@@ -16362,14 +16366,13 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "86/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-03T07:00:37+00:00",
-      "last_discovered_at": "2026-12-09T06:09:57+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-862026tt-bgddt-quy-dinh-ve-to-chuc-hoat-dong-giao-duc-tich-hop-khoa/vbct/41014/90828",
-      "retry_after": "2026-12-09T06:22:32+00:00",
+      "retry_after": "2026-12-09T08:47:45+00:00",
       "source_posted_day": "2026-10-09",
       "sources": [
-        "https://kiemtra-phapche.hcm.edu.vn/tai/rRjo4oG5J9PYCehOFL5Hx8CTn2lokIipcHGQ8yRkx0pSXqihv4ES3eh56V9oRnRGLoqAPAoKG-bgGJitb36uTnRwhZgzmipihj5IAfx4BzVYq6D6vm9puaTHFziieL59MDtlVGOrbLiwGdlbYoHe1qL2cwDky4-iHCv1UQUq9w4AntPjo27tehxkEMFSK67C-Tlg_36w/fWuRN1DQKeL27foKE0BYWYNj8op3Bql8ICN-OfL0FW1Uy80woRgI3mqDfg5VK2uor7cFWdXU4D4MKIeKXLEp5dXJ3-q8s_zxPeCYPp4PFQgzOJJWC2WSQY-0sowwdQck6uQ/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/RYUHn6_TCYsKr_zIFsctCN4cFN-jilZfUD2I2g1MbAXAu0TPheqvbq5uJMrgPznhHkqIbWuQ7JEB6N_l0zqM25cU5qLh-e0Y10OcrQv10i0pTQ6tYYLHhi0hQjt_aIWpINYyPyEgquUKQxo2eO8NaUmsnBXJ0HipCcqD66fL8SQ1nl2NQQA5d6w9zCFiE32UARoLl1yF/XPjucrtwtgKpRC5C0ZyvbM1J_d9SJScX0wQ38AjB_TwHDMFwEg--qA6QaOTjgH67VFo9zpswjDLU7n3nE2DJJL_OzYDLrDh-mpNKQX5-kqb9VSzVQ4yQ5wjy1bpCoyGUuKg/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/GI8dWnx5_SriGlowUO39OQFNl6B-P_NyV1SwpvFdQH6gjDhSOB-Rlu-8nC9ogqr5ml6MwJ3agymQo9NYtetdmjyMcPVCa9cy-js5lmoSKsSZ5bCs3IugZUw7huypZaAgUxxQD5oe2ErS9kwqaobtgaBpI56QT6vLSvHKCp14Tsyub1axSTshwvp0duRTx_uOy1kMqP9e/XfZeajo5aBh7fb844reJpZ_Hduuab5Cm_UIyIqgziYw9SVlA7BAQ2YdGKgJUTpla9ZX5ANa2-cl5WK2Z14iV6DaIuaJlUJZNlieECU6isAtbAfSQsPazTSoz75yt-NnLtwc/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/GWtIwyNAWDkALVwH4wq-7F_o_52GF4rzCcjBmrbltLk8-AsKYRwF199qElI6ZlPkXGaQ-pzV3UgyDhtYPpa5-KivxKfNdtK7KMVn1zN8rEkbuD9UzTXd9kxTPw2-Bc9Q6aes5GghmRZGb-4nOeedLn6WRNj0lbTT1Z6Oxvf7pVj6COsXFulKCJiIn-Ic43Z9uNt5tB-L/sTzmmPm0AoxfQRc-1y-cwx_J7IzRPSmK-LVmEQgtmlx7Z03UWkKpMrwA4ZMG1sMyhxKTJuChs_rRkSMeuYgBu92N_oxO8aRmQv2RGqB8ikc-BBZxebsm73CBgzPLsvZ31Jo/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
@@ -16380,6 +16383,7 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/yPgF4BybdAQSyo0HsMIgKJ-GOuYHfDYLTx7MQYCmmCTP6m0tdp34mpOMPfWoCfRcoD1NzogUphIZ-zjNvKX7IKrkk3X3R9DmxZCTr1c0zq0vq1ZlyEGLQLyiiV4myXcBUsaOFPQ1CYUE3nI0n5yn60KBQYVhJlo4Igq569WvaIufJG_FqTCo_4_L9OW6kqMK3Z0J2JGp/vMlrDoszxF9MxTiwzhh9EqqaHkWdZwIucjn-1pNAbGvc3vK5svWPrPWk5Aq1U0b5PLa8Dsk6EypiQSZ9M09q2kcVKnAmyw_Ll8gvfxOjGLAMRjxqqQ0CTb4qPqSi01QvFWA/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/H7LlDhyZqd2Wq3hB7_weE_zeT-O-dpXLISHwiAICsdTwtrWRCa6xqETprJrGtPwRRNkUtLO-NLlGx47FJKNJhdyk1JknvOuYV5bJdsO85rsB5i_4fSTCqv00FukHIaCRNy-OFH343hqa5MO7QtWrTmNQxNcfpwhw3nDEosSmJ7MhzqeTKS4YnPSuIPEu7tlvJaTMBUBt/6O3qe38Ji3zuCBGYB0yY0GvYvkLB2ytf3upHeY_zGLs8pZETgj558--jKo0z-XfHGQpXTUu93WNNKaS1aBd8JsvhRnBbx4NVLuTfkyCv01McSFDR6JzVgAboHYDMS1E3jR4/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/lBBI_wIwgbjlpg-66LQE9catKOhG0xbWXsvoiK2wSDVoXHqI7TcgrThyxpXpaCGtnZqJodKh_9PyCwFP5mvD10pv2QULYTq_7wL5NWL70jmfbjaqlY-Ph2xChSboU3B7Emd2DiehfA7dZ7MmfkE11SOPftPkr5FWTgBPL2GhHJqFhS5xhFpbZZjf8y9lvas0XpdMFpPI/42E7vj4X9vsLBj8rItX_1h8To5TmU_Al21e9xo0rykqTy3lWpp_7nWox0v8G-SGgLz1CnENCziO808-Kr4MtyiD9vR0yPePjGUOn4rrfJqSqCv5lhsej9tzrEWq_hoK70Cs/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
+        "https://kiemtra-phapche.hcm.edu.vn/tai/rRjo4oG5J9PYCehOFL5Hx8CTn2lokIipcHGQ8yRkx0pSXqihv4ES3eh56V9oRnRGLoqAPAoKG-bgGJitb36uTnRwhZgzmipihj5IAfx4BzVYq6D6vm9puaTHFziieL59MDtlVGOrbLiwGdlbYoHe1qL2cwDky4-iHCv1UQUq9w4AntPjo27tehxkEMFSK67C-Tlg_36w/fWuRN1DQKeL27foKE0BYWYNj8op3Bql8ICN-OfL0FW1Uy80woRgI3mqDfg5VK2uor7cFWdXU4D4MKIeKXLEp5dXJ3-q8s_zxPeCYPp4PFQgzOJJWC2WSQY-0sowwdQck6uQ/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-862026tt-bgddt-quy-dinh-ve-to-chuc-hoat-dong-giao-duc-tich-hop-khoa/vbct/41014/90828",
         "https://kiemtra-phapche.hcm.edu.vn/tai/8xWV-yjilRp25HtzB06qZ00XcYKkxeNdJuM38Owk3YYrxiFV-V8HO7IUpsUckyzZ58ubdYVQ215ozMlD2X_awt83COAmzFWAYSuLmWNxe84-ZJk9K1AYRfp_Sof9TRaEaR0LdxAFTzAk16X8m_BQ8aI3-k_xtHdAWLwzFhfkEOceyaESrEAZlACE24wGw9TIlEGQ5exV/inNZtQoT4hFhoe9B8kT6HPAmLVJbRgnxIBencKacnpIWCrAA0FKSKVAvZ1SfXzzfYfItKhthCCavvi4Dec-Po4w_R9_I_rOPdGMhiixORe_Xx6oTboqQLlNUV5opVkoX8t4/86-tt-quy-dinh-hd-tich-hop-cong-nghe-ki-thuat-toan-hoc-trong-gdpt.pdf",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=219902&classid=1",
@@ -16388,10 +16392,10 @@
       ],
       "status": "pending",
       "title": "Thông tư số 86/2026/TT-BGDĐT quy định về tổ chức hoạt động giáo dục tích hợp khoa học, công nghệ, kĩ thuật và toán học trong giáo dục phổ thông (STEM)",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:47:11+00:00"
     },
     "87/2026/TT-BGDĐT": {
-      "attempts": 12,
+      "attempts": 13,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220034&classid=1": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/-mi2qgwhIvtB4Ly5R6-eeRcK1YE4F6JFrCEI9H9zjSbPpkG-ZgcHpntcUz_d84S21OzljWg5OW7vTDPpDrMMLdcXYpVyAh44r48bWTYmfbyiRALkQviXonlNoiM2z5AnJLv_T6vY7fhvJoOZfTAnFJvEJqAk2xj28-T_jvjxWd_0ij-PWq5LR3xIOmQP0QDUuPmTBgkJ/QtDkEE9UY0RoUksXAF67qSXff-JwECEkW4A/872026ttbgddtsigned5e2785e94.pdf": 1,
@@ -16402,8 +16406,10 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/6ji298cCzTRpWN-XtdpZLAF6vV47R1nRc0skPiWVb7c_YcFnV83hmyuHm4vu10MBwEcm6IlO66pkC-Ho5736l6cB_wY_1_Gqna3tmUIGJ2fv0bsjszbJYc8PxJvEXf15j6jhqmC72wRWkYPMK59-kbKh-rPiDBcE6BRPOjTL7qIIZ5co8zAnmojHs-62WBexPlENqRrB/OcW4-djoQwBnhJjOokbvWVxFZde9OE-q_N4/872026ttbgddtsigned5e2785e94.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/8RjH2VxwqdL87dOg_mxwMFyrDarDjpFxc7BO8Rc6GT0AyeL8TopEiZiklgfHm8qFcIyEET1EwC9shUAOMIF1LWYrqV7Z45vN4f4N7EHKqFlDrMPR8ifHdCXFFEmE_ZWDAUteUfMr9LJo-TbMCB_xuYDCqePkHSsKxr2jBFcLLjo3pPcRkYUwypP4U-GcJ4R375nqYz8I/fvA1B_Z2BiAuVB615h_wM60ydolWEaFEfJo/872026ttbgddtsigned5e2785e94.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/8mPDN_CibvNhbM0nz4xdYotVOkY1bLU_vUE72J71Bp7183VstoAj4BOxVd21bk4gpQSv5fbXvmuOkGjbr7V-5zy60TtGfaveBKyNHQ-zZh4jhsrupYywrIGO1FDfiqPx5ETEbs5IyiXG9cyFshzkTzW03tpcadw5pkW48IlSgie8zj0njmwmzjnIBjeXUM80jo0Ta-M3/kJJPVoRF77gpVU3EVSEEK6vzr_aoX60li5I/872026ttbgddtsigned5e2785e94.pdf": 1,
+        "https://kiemtra-phapche.hcm.edu.vn/tai/AMPC2vZ8OIxD1DTQ1_g3YIQ5eLiAUIofqbuF9wbfACKRAD5GZqEKa__XLJ22zn9-uxOP9KQGrmjmbETkR78ng4DZjunXwZblxaVWjzoYsTPWAZ7vOejCrprrTkYo-E6xWGHbMO3d6s1i4vTYn_UbxvrjqPrezgvKrSSI1aHFmdA590xlq1sq7olliAHVuPx1ZRqhcsre/dI0c7OTNrDDmgg1Z9SAhQdzBsi5RF3rz8cs/872026ttbgddtsigned5e2785e94.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/IA3b8HBc53yAyH_4exvdQd3ZMdQOzCNTbP33n5Rtytkx5vcFkT6nNSaP8PzE98AxM8-e8TBUBNH_Tq0CsystpfSSeogU9BghpewPsnEnpjcg-et3Dt99cUr5W16I5GVc4w0ZwGhgIZeOejDgweMQUVp3hTSC6Do-tLEaP6DW0XpxrnGvXxrMfjIji4X5iQD-zSXWaAnF/4peWYTybBnvOitcSqUoT2shcyJr7k1Vnc2M/872026ttbgddtsigned5e2785e94.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/RUHy6j1E0Ysr8Lebdu5ZVWCvlLtWw2Q-wN_3scgujDyRmYVL-0zA2NFyZ6kcMcxrSUXwAYt6k8Pq0vDJKyuGAgvfzZpknL6rBRxwflP24MphsqKtzPzYXsD0qr0_6xy9cKvJqwVDgNbboiZBe0gm1sUPR8a8Zdf79OMkH_YeOxvBbvlJuAketgUVmvlWKBwSRfgVwDoS/b0LNvfyNODjVL1Kfz8258vP9i23UR60O6FA/872026ttbgddtsigned5e2785e94.pdf": 1,
+        "https://kiemtra-phapche.hcm.edu.vn/tai/S0IAgjF2hGdmPRtmk6Ji78Nnz-liUCNGVRtxMo9PXJCTVBiYwaUl9ufaDbeF4BEFNPP4nKY1-BcQYZHaaq8-3bpXNncY_3qyiPj0WvDNyVeNFaG8WTswWZqXY3RUinFMaJ_MB8u3tWsMzla9PDl_IOJ6irF6AO_HcHZmLXdQ4xrGy0Prbvrhy9J1B_TZ95BvRmlvZ9O6/NBbPtUkpmjDkH2EkepqXS-jtoRS3So4b9v8/872026ttbgddtsigned5e2785e94.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/STFFUTwl1SUMUV6XkM2_ED026FnMPU-VEtmi81eJUsqyUShbofY56bpgCWsgeEw-YWAJcWqy-5g8B30BGYThdR1VepAPgvDZG8Tv7VEIa02VIP7SSHgWI3g87s9YbxNRfjqQZDIluQvCCrHgwYWLz8k5TRudiGQeVcBOfZtTirDxxx_gVzXGLymmwqrWnLne1GgBUc6W/hkRQItbX61R7y1aS0MI0YuJe5YhIyuEwqMk/872026ttbgddtsigned5e2785e94.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/T-JSgYo5tDlznijomC7TwGUWvWK_Y74iXlI843P7PldlZMWXbDbf02XvhRfV6FVE-DgdnFF7AIpHdUaYZuauh-nxEmia4nfXxx8Bela5jHshOWPAnEjUHvwHGz9kiD6-7UWp6FePWazrR1phKPw7iMmB0un587D-Qz3vl_cnPVzoRuw9_IrXeMVl8tyYCkZhB6w5Sr-t/PruVFFfIFjuehCVEupMfFdOJzi2c7qL3KUk/872026ttbgddtsigned5e2785e94.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/Wx-Xzqoo1xJrdmH0yqhtB1HodMOjdyELhMEQdJc_QtnjfHBGcQ8NUF-FgQ9UXaEM-rxBkCeDck8gJ_EsLNI3J66lpU5y2cy-E28PgiJ5eAX0mySGHuBAkjMl749gwOFdTEnSMJlkrV2UXyh_Iy9Z6vlEuMgqRFfxRAm322T5iFVTvTzqufu4zJfR9CHv-smQKmAuY9pv/zOAg_BKmhQTmfXVBMTZN2nd_AoH8snfs65c/872026ttbgddtsigned5e2785e94.pdf": 1,
@@ -16422,13 +16428,13 @@
       "doc_number": "87/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-03T07:00:37+00:00",
       "last_discovered_at": "2026-12-09T06:28:15+00:00",
-      "lookup_status": "not_found",
+      "last_error": "SourceLookupError",
+      "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-872026tt-bgddt-quy-dinh-khung-chuong-trinh-boi-duong-nang-luc-thuc/vbct/41014/90896",
-      "retry_after": "2026-12-09T06:37:07+00:00",
+      "retry_after": "2026-12-09T08:49:10+00:00",
       "source_posted_day": "2026-10-19",
       "sources": [
-        "https://kiemtra-phapche.hcm.edu.vn/tai/S0IAgjF2hGdmPRtmk6Ji78Nnz-liUCNGVRtxMo9PXJCTVBiYwaUl9ufaDbeF4BEFNPP4nKY1-BcQYZHaaq8-3bpXNncY_3qyiPj0WvDNyVeNFaG8WTswWZqXY3RUinFMaJ_MB8u3tWsMzla9PDl_IOJ6irF6AO_HcHZmLXdQ4xrGy0Prbvrhy9J1B_TZ95BvRmlvZ9O6/NBbPtUkpmjDkH2EkepqXS-jtoRS3So4b9v8/872026ttbgddtsigned5e2785e94.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/AMPC2vZ8OIxD1DTQ1_g3YIQ5eLiAUIofqbuF9wbfACKRAD5GZqEKa__XLJ22zn9-uxOP9KQGrmjmbETkR78ng4DZjunXwZblxaVWjzoYsTPWAZ7vOejCrprrTkYo-E6xWGHbMO3d6s1i4vTYn_UbxvrjqPrezgvKrSSI1aHFmdA590xlq1sq7olliAHVuPx1ZRqhcsre/dI0c7OTNrDDmgg1Z9SAhQdzBsi5RF3rz8cs/872026ttbgddtsigned5e2785e94.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/1fAnHAQ5obpfDQszXaKZ_OQL_R7X2T3LHstSOF4jJgxch6Rvw5ABJlSOAwDyu6-vsnCpQpQkhcnw00hJOv7oeRIQ_Ghbaum3NiE_6iy_-_3fZLMc-sxLaSEd7eA9O3l-fPP-0qxNtJS844ivyUkoKDmYGD0-OqS3tDP8-VBED5lOoL9xxmtxfW56GHrycfsG3w19OUz5/HHGPn6FdfOTD60cMEAt-wrXcRNnQo4epCOk/872026ttbgddtsigned5e2785e94.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/GIXuoiX5NHNu7VYsDTtnMmR0WTZnoIcJ2nPUwT_gZNfLS7zelCFHgO5nyKHYYgKhw7oKGwRQRICIAwBRO4MdZDET6PQBEq1EcnYbuK6NClZrzWgMFlothAifR4quOQk63QP3cGSWYGEwtbqnjV1cIXNxLGfOvbqqtPw57fmaenDnoRF_pW-4cLRcNKKoG5J4PS9R1Nyy/Tz6hgW1OdyIwU7E1vaCUdm3G8r_lDL_dCko/872026ttbgddtsigned5e2785e94.pdf",
@@ -16443,14 +16449,15 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/x3yXRd9EZo6eu6YdnVs3NbKnTIuGGMgixd7xHIKM2Z_5sFvSirUa612dYS-ka9uWbbKjzac3UtS9lihCUr6_5e4bJ3hX-_CgVFD7gHMnly0ZzhcFrEbQiUA6qwrNR0G0mU3iVAVAtHJVCvJFyTe-iNCkIsZFGxQTmVitMprKukKrzeN6mi_nqKLIBT4oLNuqY4cXFs1T/6NvhHzUFN3_7diofArUY1jTEcC9vgGG7FOk/872026ttbgddtsigned5e2785e94.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/a0bLFpcQTgfBi3lUGZeETyQsdP7vfYtRRpTaaCzEOiYHYJ__6mSSxR8DWr42YvgIacxSCEZyHQCGS4MWpXceh_6ZkRqZgdolOIOsdTVzewcUMF2L6970e7yYi8voZQ5asPg2WewMeXycszXeOzPRzmYZI71s4XD8fONwITdJcH9_ApleU4HSTUJ1hIhgdzC3Dkja0G7l/9OZ-BAQxsAke6j89uen1mOOvH8IlIAPBlP0/872026ttbgddtsigned5e2785e94.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/6Mqte-8dAD_EatXI0frDQGrflsR1nrMyMRWewtNzylxHYHtWwyCbK7DEF4khgz9XdQhdVGLaDHz0z5Xh1OiysAaqy9FX6W9nKxZOlf0XChQFH99N8Y3jESlGs_Wi_3Y2gwnSFOAZrxOfkTxUUmwWI7gVIJLYbwS1Mgywtg8oHtt_MyM-zE6s-DITUi6N4oipSjXv0sY2/91FnkNqjevJD3ssJ30AcR-mQ0NqZxcj1s2Q/872026ttbgddtsigned5e2785e94.pdf",
-        "https://kiemtra-phapche.hcm.edu.vn/tai/hNGn0gWwZLQun3HbAkcyb57j5DZKKHj-LYwB32enccP0fDOdiWmvIwRpWP2EdTvv_1MdoASB6DcMo9Uk9oieaJlEybVLYsWl8qlxgM_IsuJLswoS8zBoOrIQsabjDqvVL5FbSanXc7BLMD5nNiFcjay5JS21tLdZz0gR3QaqDc6zCXgJHKaQdJcZKBr6zt_scRVNopLb/Eg2NVDTNemsQB_wrAwMaRsmWzSKClezSH6g/872026ttbgddtsigned5e2785e94.pdf"
+        "https://kiemtra-phapche.hcm.edu.vn/tai/hNGn0gWwZLQun3HbAkcyb57j5DZKKHj-LYwB32enccP0fDOdiWmvIwRpWP2EdTvv_1MdoASB6DcMo9Uk9oieaJlEybVLYsWl8qlxgM_IsuJLswoS8zBoOrIQsabjDqvVL5FbSanXc7BLMD5nNiFcjay5JS21tLdZz0gR3QaqDc6zCXgJHKaQdJcZKBr6zt_scRVNopLb/Eg2NVDTNemsQB_wrAwMaRsmWzSKClezSH6g/872026ttbgddtsigned5e2785e94.pdf",
+        "https://kiemtra-phapche.hcm.edu.vn/tai/S0IAgjF2hGdmPRtmk6Ji78Nnz-liUCNGVRtxMo9PXJCTVBiYwaUl9ufaDbeF4BEFNPP4nKY1-BcQYZHaaq8-3bpXNncY_3qyiPj0WvDNyVeNFaG8WTswWZqXY3RUinFMaJ_MB8u3tWsMzla9PDl_IOJ6irF6AO_HcHZmLXdQ4xrGy0Prbvrhy9J1B_TZ95BvRmlvZ9O6/NBbPtUkpmjDkH2EkepqXS-jtoRS3So4b9v8/872026ttbgddtsigned5e2785e94.pdf"
       ],
       "status": "pending",
       "title": "Thông tư số 87/2026/TT-BGDĐT Quy định khung chương trình bồi dưỡng năng lực thực hành nghề cho giảng viên, giáo viên giáo dục nghề nghiệp dạy thực hành",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:48:32+00:00"
     },
     "88/2026/TT-BGDĐT": {
-      "attempts": 12,
+      "attempts": 13,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220069&classid=1": 1,
         "https://hcm.edu.vn/van-ban/thong-tu-882026tt-bgddt-sua-doi-bo-sung-mot-so-dieu-cua-quy-che-thi-chon-hoc-si/vbct/41014/90912": 1,
@@ -16458,6 +16465,7 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/1AK7DpXp9DqWxS8ULxs4oLsMoV_JqNV3WxyZ9NK6URvD66QC0CjnCdn8Pf0QdRl6_lR36kcKds6v7K7iRClyjOFemxKHYAoqvF_k-oCn9e6NyeWPuFvv8QueVccaZ5l65E_o6XyWBjvTrhCliJdy0zWroxivX3FQmVUiCCo9mau7GmKgazFjTpUwfoh8lH50zHiNHd1j/KbOJ5CY-dL9eg-3f7mz92itmAtzbbNfb52w/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/5MjIeTihhkndhs0iLNBt0JHx4D-VM8HtNWpYt-V3QicvE3Qr7d-oMe0r-RtTqzPizSCkTHFFUd_hdmC5hWNuUbBfUqqx5MVL5aXvDUIJmOy0rH_C-YSR41PtHTeg4fDNVXEC_5wzwOcxiK_AXCiGc0924EyB3KCaM_OaNGfk-zqFTkhro4OrEU3Cfk--OHFrVItnX4tG/nrqvuyLCu8hSt-uzVSwFgzVXXAfKB0BUBI4/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/8Vz4s9KCsdA6nEOAU73XOuTcVnjgSTPwOOyZVcGAWYx8SAIB7g2uKZZoWz2B-1lkQQdVs-jR3xM43zwx4d77O0kVF7aFBi_TYz4G7wJKyyoXpVRW2-485wFp_cyBkMGaV1C22-FKaRb-uyKAtZGYRQ4rjOxCBkeQ5vvTDx3tcOn4yAxzetcMay_58ioFzgb9uqWPA5hH/oJKpYtKRd2gyeDrEKboGBKG-NES2JRgtcZo/882026ttbgddtsignedbe4979bbd.pdf": 1,
+        "https://kiemtra-phapche.hcm.edu.vn/tai/8dM-RTF1g3cggsLZAfnJPiM19gu6xFobqeOh3BuRDZ-jVr2b0GpmZ_rXscpTg4WNoq51E4-z74F0vSuLgspIr1VRE5X1-Cto9Hgpg-MOAdnP78TssWClhBEuMMeWr8paETZfx7DD-AWNVsKvAwbK9yDmruq8YAK2cPI_Eh_FTLpbT3rkmIehUNZN3ZB7N5heaURhuexk/VeXBQcU8lXX7iqpUF62dBq02dFqc_iEHo3s/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/Fzogf85i1YKI7M82fwKFHpm4a7K0dNxACdkySq7ewrR4byqMfvh_lBFYSaqI5iidWy0fXrT47V_XuEPQS6Bm94DjeKL3RxWTbx7PyDPJD4w2z9eV92Svj2BLZ_9-Q8C1ZJoBbUJ96wXGchyp_FSzzsXtQogNCsVjlKjBVnJXvhFbxEHJCpkY11xFF24eZbBOgFjd7L8l/kv63jfU4rwD9xtT-TKDm9j7RlWLvjn0wBTo/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/HMK03i8hiESVYx2xJpykMACzBwDw0mmwu69e6TOOnRtxd0x_EErUkqGSHrQw3mdGJyBXHuqYB0w2VCMaF5hl3P3s8hwENUoD9Mcacj2uuPDb6mkVHLHXZGTqzp4CR8c1xUmJVyXHyzMr7GXLkJbFKbKN2tn_jlWrRnlzwWAFqEDRscmq3MLHNyUuT0FZkfDY7zyE9fSz/nnaTg6jZ2fp8dDSsCf-XVSRZk_mfbftjCa8/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/IyqY56KjorV0dv-xUbGNqTIt70HjsP90pioXogXQBzwuVUPiMymj0elDOn-WVClXITAbIydefIxmb-D4WwFSyI4q82fB0esCCyy_ISmAUdHVMZYOHu4vb7g6Dav3Zhllz-xlFA5XObk2DgqqudoVpxkXpapJBjb-6OTrYZk99Bll-5P0yd8OPVz-GfthCuPNZs0ee_aS/_WPDbH49LBqrObzuwNiiiaU_DiRHlB4Jxns/882026ttbgddtsignedbe4979bbd.pdf": 1,
@@ -16468,6 +16476,7 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/Z7y3RmSD0hD7lF8Cyor7O5zLe54J0ejWJ773rS7HzaEJzzHWtWOEeJ9ipy0KVp3S-6yZuUt_-2J7hDEJvSYdaP4YIMIQkynnYgEpXwyNK18yAsIuaa1PDuMwsjDFIR_mBRaKoxJs0l8I9IktI6tZGPYbMPf19gtLiz1bOLohjyaAPqQsIePz_bEinc_4grjjTKwD07QR/-7Hg_v6dKS5sygje-p_7k3eaisk0rJmiCgo/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/ceNhYIB4X04L4Kl90rZAXAMZ6Z-T3fcYNmlp9gSD7X8bmhXChKjskEpwoD0g8YjdHfG8X6kbcFDJjyE-3HuJBCox0z5vgBVFVsSmtfoKQZQJb9IVPxBZ1e9acuPIGzEKQgFmG9XrMGIvk43xLjaL8yK60kDqJ68FIY4DITMbyQxNJTIT6oPA8TVSI5PR1xNecJs83tEY/D3HTjEuIpSA5OPHPPvajW3X3If_VDZd3CO8/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/dddXBsrzTIRoTt0HqqglpCV1hRIV8pVGrD5K9q_GNQp-57g2VeC0uRhN_WFLk8595KyrTBhgBu4-RqPQs80x-SCoUvqqi1EUjrZLzTjM8lEANNwVTrjB3qMyMBBf8FzbYbbw3LDdCIScXRHjlDXW_RLlupxCl1jnTAlfGBEYTWe2DlQaa2-sqacvIWOnsyEhEYwLp7kx/8IZ9BzeKq-EkNKd7hvwHim-DblRbQPE8Qts/882026ttbgddtsignedbe4979bbd.pdf": 1,
+        "https://kiemtra-phapche.hcm.edu.vn/tai/fUDJghkSWx_yxGgt9SEhV6b2mjZ_2LZLwQmyzRAXQwj0Xj5DLg2_1I4m8JfP2tzIcT2gLRkxVCqdRaLtrf0jIDeCVHz4d91Miw3_OXkq_IGVDSyq-8hhM6H6crrLRf5J7vssplmNIwr3e41D6oPnF5vsBOMofZiYFz_ceg_s-caRYlLrpyY7bAIGGqlE5yCFjOYvJQiI/kHfTkzxFMLsIOsCH7SDJAJFtt-s-Zc6NvkE/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/gvqsSFKaI5mlUpcWkExGySu1S0qch0HE_nnHoNniOLcrpKdUt25sRlelCFxhVQ0icE2OyfERJ-1IYgqBPOrtuyxKnKZXjXAsIJqFDtbG6BMSLw_NqcjTZUuOrg_Lg9TExYGGdO1tIxAEZi5sYQTRQz_mIW89aKwcv3w9ehGk6yrH6xN8Pt6hftfWsY5CPCbfab9R6QHV/NrITm41jUYnlwGLzwWo7gsZrlNBBGeRgVr0/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/pjZOV5EUBmH9TSBRQZMRpNbIN3TAxPbBS8EHVkMzwniYW6RzDZuqaKIqKvm5aLoarOT5D5gTV_n8yBjvYkdxWIRgOR3Ltd49eo4IAjhr3xFeuk4jB5bbMf5tL_hvUrkrkTu41Xo3aRYPh2xF2wGPuh40p2AbgPpJOMdFOJnyANRdoGWqbF851iRg0i7SQwKVe_j-Qatv/Elecs8iRZKGAJukHq2KD6ZNeofa5Sz4kZ4I/882026ttbgddtsignedbe4979bbd.pdf": 1,
         "https://kiemtra-phapche.hcm.edu.vn/tai/rPJJtYk13LLm4o3OCiFufOmEPk4x_YrtojJYQNBkSNKbrT1aB7vn52uroy7xzpVK3ERRJkroxveCFV5HuTKPRtUolU-kybpB1Jwiu9PFevkxSlhy0eFk8dcOTcLejrXsf8C5i7chIRUY4TQoFrqOMsqjFBPgH7SMKxPjPIZ7KlH2P6M5FM6pJFYruaw9fvM5zve9Vov7/0yOyNWQTrIdas0jaja5WbcpDDFsVm0lmBow/882026ttbgddtsignedbe4979bbd.pdf": 1,
@@ -16484,10 +16493,9 @@
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-882026tt-bgddt-sua-doi-bo-sung-mot-so-dieu-cua-quy-che-thi-chon-hoc-si/vbct/41014/90912",
-      "retry_after": "2026-12-09T06:38:18+00:00",
+      "retry_after": "2026-12-09T08:50:34+00:00",
       "source_posted_day": "2026-10-21",
       "sources": [
-        "https://kiemtra-phapche.hcm.edu.vn/tai/8dM-RTF1g3cggsLZAfnJPiM19gu6xFobqeOh3BuRDZ-jVr2b0GpmZ_rXscpTg4WNoq51E4-z74F0vSuLgspIr1VRE5X1-Cto9Hgpg-MOAdnP78TssWClhBEuMMeWr8paETZfx7DD-AWNVsKvAwbK9yDmruq8YAK2cPI_Eh_FTLpbT3rkmIehUNZN3ZB7N5heaURhuexk/VeXBQcU8lXX7iqpUF62dBq02dFqc_iEHo3s/882026ttbgddtsignedbe4979bbd.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/fUDJghkSWx_yxGgt9SEhV6b2mjZ_2LZLwQmyzRAXQwj0Xj5DLg2_1I4m8JfP2tzIcT2gLRkxVCqdRaLtrf0jIDeCVHz4d91Miw3_OXkq_IGVDSyq-8hhM6H6crrLRf5J7vssplmNIwr3e41D6oPnF5vsBOMofZiYFz_ceg_s-caRYlLrpyY7bAIGGqlE5yCFjOYvJQiI/kHfTkzxFMLsIOsCH7SDJAJFtt-s-Zc6NvkE/882026ttbgddtsignedbe4979bbd.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/6YyRqgkLVYIImZtHzhl0XfKJw6Ex2L55tT2JVAdT8o8Zu0sk00slbDpGMZxOMpevZQ-zExn5aq_ea20Zu2SAG9eT837YBmteLBSYR2FZvOcr7hHx2GwoOZbdKM8OQCT3PuWKA9SOKk7jnholEldp2M01lUK_UKez9HvsxvtIWOTm4sz-ncLbS_3j7nPva2bADJ_XpYlb/LuG-coqyHe7XsCXwi1ZbHICdIKqyrzRF8oc/882026ttbgddtsignedbe4979bbd.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/c1WSCS4myd9lNC9K_SVN4TuR6BXbmBuiviQfRz0V3lGIxycQNnAkvB66BbaCvqrd25x7X_IRSnSINn1t-PP1dzw_y88UCuMoax7yoNLHSmDLMkg6_vJ5-Lm_SxNEzJ3vLoZC2LkUicIUf8aCD0vS-XzYG126kRa5utNxZduBkfEpqxyhA-B7jnvpnTyoSoJyYPXmTNYJ/uuKopwx1tt_zJVr813kJkgN_n10bEIKg6mI/882026ttbgddtsignedbe4979bbd.pdf",
@@ -16502,11 +16510,12 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/PdNtaw1SyqiV59jfyj-_cRcStNfzIOWwFF2vHMDXWjUiNkB7LHUl_NXjeOojVww65Hj6uOFrRMcTox7rMIoq9WuON-ZQTozYVMiiA4hktZvhdYuFWBT2zdNEEz19YWacqdBdPjwpeFBcVtCzPFDZsewDfFgqO3I3xUJRLebcU92Rb0FR00IolbY71orDQJaE0SY8KA3G/VCW8N-8a8DiqCcbmxkRC4rBvK6tqa-aYcnY/882026ttbgddtsignedbe4979bbd.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/3CdYx15JBP96Y5g847Bwb7JEzl3Vbifb0rXaL-GEgJu7Rga4qvqFdwEvTeo88v8F_jynfPaArzfuo6E94tKi3ib_qj2GxfFiD0JYLFy5P1I33W7Tu-uS1fpbfbEBU0c_GaAn6y_hQSv1I_C07Po2z9PdNe3tjgYWfTtJlglbBfubBAd5G0qWq0KYA1vtte7SVz845zDk/9t_iq7Apx5CRLJLWWp2fqwOt4ommF3z8jzs/882026ttbgddtsignedbe4979bbd.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/RTaJkz5P1_zDeqbq87gcs15q-HojHEnDHOgnToDxtLi1gOOgO-PgKL4ObktYt3BTnF0XcOnl4ZvszCnpY5BUYZ0QWrn3nb6MqAHr311ITZKVqRuE7NrifUMD8JunqkVGz-yWkiR8grsa9HnUK1zdpkqnR-N5J-1G73chb9n_8lf4ILM6FsXfx2EdZCFETi_GWzPBzWiy/9Y33ZQ3dtqt_VD0mduJsjT4YfsKUqHXLPOo/882026ttbgddtsignedbe4979bbd.pdf",
-        "https://kiemtra-phapche.hcm.edu.vn/tai/5diQPtub9WvkFJFPgV_1m8ttp9TLplsFctXShrPQh8yLrzLgn7_NkbHjtkNNfrOXWcDiTmblqp7sUguq4Ar5jvgPuG8gUl37PHUTJtiVa2rbttlfbVZr_4_6bbbSCtwEIKnEsmJkmBUNsSENm9ayPjIqTLH-vOi5TAS4Y3jnRGNwrE1igGU-pM-nQlXHG1HuxzsoxnaC/Yg8EykPNLGHxCF-IyOUn54bRrVfGJuC_j74/882026ttbgddtsignedbe4979bbd.pdf"
+        "https://kiemtra-phapche.hcm.edu.vn/tai/5diQPtub9WvkFJFPgV_1m8ttp9TLplsFctXShrPQh8yLrzLgn7_NkbHjtkNNfrOXWcDiTmblqp7sUguq4Ar5jvgPuG8gUl37PHUTJtiVa2rbttlfbVZr_4_6bbbSCtwEIKnEsmJkmBUNsSENm9ayPjIqTLH-vOi5TAS4Y3jnRGNwrE1igGU-pM-nQlXHG1HuxzsoxnaC/Yg8EykPNLGHxCF-IyOUn54bRrVfGJuC_j74/882026ttbgddtsignedbe4979bbd.pdf",
+        "https://chinhphu.vn/?pageid=27160&docid=220069&classid=1"
       ],
       "status": "pending",
       "title": "Thông tư 88/2026/TT-BGDĐT Sửa đổi, bổ sung một số điều của Quy chế thi chọn học sinh giỏi cấp quốc gia ban hành kèm theo Thông tư số 17/2023/TT-BGDĐT ngày 10 tháng 10 năm 2023 được sửa đổi, bổ sung bởi Thông tư số 23/2025/TT-BGDĐT ngày 24 tháng 10 năm 2025 của Bộ trưởng Bộ Giáo dục và Đào tạo",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:49:55+00:00"
     },
     "89/2026/TT-BGDĐT": {
       "attempts": 12,
@@ -16543,7 +16552,7 @@
       ],
       "status": "pending",
       "title": "Từ hôm nay, 01/12/2026, áp dụng đề kiểm tra chung cho học sinh lớp 5, 9 và 12",
-      "updated_at": "2026-12-09T06:13:39+00:00"
+      "updated_at": "2026-12-09T06:40:15+00:00"
     },
     "89/2026/TT-BTC": {
       "attempts": 12,
@@ -16699,7 +16708,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 91/2026/TT-BGDĐT về Ban hành Chương trình bồi dưỡng nghiệp vụ sư phạm cho người có nguyện vọng trở thành giáo viên cơ sở giáo dục phổ thông",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:15+00:00"
     },
     "92/2017/NĐ-CP": {
       "attempts": 2,
@@ -16792,11 +16801,11 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/seGBTWLy6WUOGWRB7QpkdqoZwuY3qYlqWwnVLGYG9IFftUUjhkt8XiDL-vDRcU0oe5mx0qCB1bUjysXPUQj9Fx86E5t-jTWWf_J5SU4PmdbeZ3N0IOCaBUH0hW21zn3s-b5J_gykId1UhqrobPMEE-DUBt1gsTew4rUVKPOPQMPD4zub9rLYJya0pM7cyuzX-dQ5hwbf/kQuJq7kYMXpJ5yr1C5wAjNgM51kib_E6U_mWS0fBij_fNJ4/922026ttbgddtsignedf008bbd0a.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/4DE55Vaj68cryuhmQ2F9fPOq6adrQFpatF2CvcOBEPnv6XijcCVQF3Ds2PsVvTLxofj_kKt1mC3tnylYvAxNURaIMBSinZWjf3POza-UAKEstqLhtVHMFG37azv6Z5GAJb1VZg99gtXJet96KV6KOA2GjOpXwoHEjHxEgE7JPW5BwN0e8xEPqIiOCYsbCY67rrCkk64Y/itTmlmHTjT0CgyYfjmfx-XqRJq9bjRRRke6CpNW8_0rnn6A/922026ttbgddtsignedf008bbd0a.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/t25Pyp0RLZwaQueQ4EPAW1leFbLIORJAnOoLWMbN_2M5CyWKPahSnKeR9n1c2gfyDKRQSCCe9P9EJXdn7gOFcBf3-zCePXkC5old8xXofsjn8osz2dFRTZO_DJ5DL5kERJPFDkhjZi2oYWAoks2dYH9fg64yLylDsb0D4S9aQR4n5tbr1mo4CGrcbykm_1MJPXvO9HHo/Ziu-W7v_AFBVr2iYtgdhLUYTNupTvqeJB0q8jb6x1hHWV7Y/922026ttbgddtsignedf008bbd0a.pdf",
-        "https://luatvietnam.vn/giao-duc/thong-tu-92-2026-tt-bgddt-quy-dinh-cong-nhan-chung-chi-trong-giao-duc-quoc-dan-454373-d1.html"
+        "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-922026tt-bgddt-quy-dinh-viec-cong-nhan-chung-chi-de-su-dung-trong-h/vbct/41014/91031"
       ],
       "status": "pending",
       "title": "Circular No. 92/2026/TT-BGDDT dated October 30, 2026 of the Ministry of Education and Training on recognition of certificates for use in the national education system",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:15+00:00"
     },
     "93/2020/NĐ-CP": {
       "attempts": 3,
@@ -16865,13 +16874,13 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "93/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-02T07:08:39+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-932026tt-bgddt-ve-sua-doi-bo-sung-mot-so-dieu-cua-cac-thong-tu-quy/vbct/41014/91049",
       "retry_after": "2026-12-09T07:21:32+00:00",
-      "source_posted_day": "2026-12-07",
+      "source_posted_day": "2026-12-09",
       "sources": [
         "https://kiemtra-phapche.hcm.edu.vn/tai/6U9SXR7ZZLTGt4bLim3nkCRIFx1PWSMPOOaKrkWb5SpVBBoHIvwW0Sp_oT5Bk33KKQowBqimZHa--O9AokzfVn2dmGnBIlAbEnJWR24x0P9LS-bkW279vV_FjqcqWm0mnzxHlbQUIEUmZqeW07CVNTUMdKKskY3a1pNSWoy9HdEr3dYeFrOw7O3TFd7Aa3Ky1PVG4PUg/fVxLKOmXhg/93-bgddtsigned.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/MBm6VwB_zypZY_-Au2PVCytS-9f2_KUs8a6me0PrSy4MhM-pz9izF6pt2C6d-3NJm2UzFM0iat-UafLsPQmhmzMU33z78kEVaPGTdEEar6Exx2HMICN6GuTfoxLjlMFOeVQ_q-7J8iJJbGK5Bpg6dyfgvttv2deuLJyOiwMJAPvubXQ4t069CyQmyCZ3eaoH6kDYssSI/bvSHwvgXjQ/93-bgddtsigned.pdf",
@@ -16888,11 +16897,11 @@
         "https://kiemtra-phapche.hcm.edu.vn/tai/JnOuzyNtUEwky9FvqLFkLOLuTvohhOb_P5nsM4YkxhfXJROoYHJsUWUnrnyeuCT7Uroj0Kx8dFbUBbixRcC7lbv2VC6UJ8LNpaogy7MkAcJavpSl64k3THUkYTRugFf7MrvIKix_d8UXuB0yGf3Ju1nh2P2vCJByOtec7KwHE-99Ek8enXQYxYb28o7e-xv7EHAXpR3W/-7Raz28mQw/93-bgddtsigned.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/fhxLq5zYR6yh5p_em2WBJvg4RL3KC5E8T18UNRHCPpdbpgEotIGhcLW3aoD0k-sKHVdTPGhXGG23an22TcrJKEb6VzgIweoBywvllAwObLrv5Q6zPlGfgjk2-A992uAMP3uZkd7CpPDry4hzzIGd6-Hgc1Yii8fWXimNUaNrEuCD-V8_o_DkzyZmxo3PK_mV772FJWtM/V3f-RVccfA/93-bgddtsigned.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/2EJRyCP-Hsxkeg2i0nMMYohH9QpMgOHDOVx1rtFYj6fGAisxYRLzdPhsG242C5n3znIPFjI2iQGkMiDlWNFCrgSU4pwXtK5mdjpk_YCHMlDQDvpdEJjJaf2EqkMjEYEmTtiv8bD5kLtvzcWhuCc30LkZ488-i3jyKnPPBbHtUUWFYqNA64Vy9d5mPWK-OV4lE3z0qVWM/DOZfPYTIxA/93-bgddtsigned.pdf",
-        "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-932026tt-bgddt-ve-sua-doi-bo-sung-mot-so-dieu-cua-cac-thong-tu-quy/vbct/41014/91049"
+        "https://xaydungchinhsach.chinhphu.vn/toan-van-thong-tu-93-2026-tt-bgddt-sua-quy-dinh-chuan-nghe-nghiep-bo-nhiem-chuc-danh-va-xep-luong-voi-nha-giao-11926110515235074.htm"
       ],
       "status": "pending",
       "title": "Thông tư số 93/2026/TT-BGDĐT về Sửa đổi, bổ sung một số điều của các Thông tư quy định chuẩn nghề nghiệp, bổ nhiệm chức danh và xếp lương đối với nhà giáo trong cơ sở giáo dục",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "93/2026/TT-BTC": {
       "attempts": 3,
@@ -17024,7 +17033,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 94/2026/TT-BGDĐT về Quy định tiêu chuẩn, tiêu chí và việc đánh giá mức độ triển khai thực hiện Đề án \"Đưa tiếng Anh thành ngôn ngữ thứ hai trong trường học\"",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:15+00:00"
     },
     "95/2024/NĐ-CP": {
       "attempts": 1,
@@ -17141,7 +17150,7 @@
       "created_at": "2026-12-02T10:34:35+00:00",
       "doc_number": "96/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-02T10:34:35+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-962026tt-bgddt-quy-dinh-ve-kiem-dinh-vien-giao-duc-dai-hoc-va-giao-duc/vbct/41014/91255",
@@ -17167,7 +17176,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 96/2026/TT-BGDĐT về kiểm định viên giáo dục - LuatVietnam",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "97/2026/TT-BGDĐT": {
       "attempts": 12,
@@ -17224,7 +17233,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 97/2026/TT-BGDĐT giám sát, đánh giá tổ chức kiểm định chất lượng giáo dục ra sao? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:40:15+00:00"
     },
     "98/2026/TT-BGDĐT": {
       "attempts": 12,
@@ -17245,7 +17254,7 @@
       "created_at": "2026-12-02T10:30:37+00:00",
       "doc_number": "98/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-02T10:30:37+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220490&classid=1",
@@ -17267,7 +17276,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 98/2026/TT-BGDĐT sửa đổi quy định kiểm tra chất lượng chương trình đào tạo đại học ra sao? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     },
     "99/2026/TT-BGDĐT": {
       "attempts": 12,
@@ -17300,13 +17309,13 @@
       "created_at": "2026-12-02T02:19:06+00:00",
       "doc_number": "99/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
-      "last_discovered_at": "2026-12-09T06:28:15+00:00",
+      "last_discovered_at": "2026-12-09T06:46:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/giao-duc/thong-tu-99-2026-tt-bgddt-quy-dinh-che-do-lam-viec-giao-vien-458627-d1.html",
       "retry_after": "2026-12-09T07:23:25+00:00",
-      "source_posted_day": "2026-11-30",
+      "source_posted_day": "2026-12-09",
       "sources": [
         "https://kiemtra-phapche.hcm.edu.vn/tai/G18UWxxUQ5mP-lb9qcennJ3o3zHkvUwMxgADlBKaesHoHZ8kO3D4uCW_9PGcGn7kV7nN4jYo5T584tTuSRLh43oSItW7_1kp82AwHxLic541J1_EK49LjylUqq7s0bIEIrHZXqxfKZ9U7i8i88hrfGaT5AO1Celrit50TGvJnUJXb8rR3Qgw-zOylqqCdspp1wltNdyE/kl9CvobRzWUz3sl7uROvIo8yY9QxEUJtpt3pw4JoI1PHdfZBe7H264_stNXy94NCyTuBZA24X4mvM7Qun-gKffaJT6mA_nQSVcCg3UVI1g5ZZdf0/99-2026-tt-bgddt-signed-1e01d-1796207369581998782587.pdf",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220491&classid=1&typegroupid=6",
@@ -17323,11 +17332,11 @@
         "https://chinhphu.vn/?pageid=27160&docid=220491&classid=0",
         "https://kiemtra-phapche.hcm.edu.vn/tai/ga9p4PoWLrk839m3DG9dgIU92QRwX5mg8mDbGHDviB2SLhxotXWTogCTJCCFgxcqiqF7hX0jQcTBa3lylIWDSaQvpZ1PaBG5mq3L4cz8u03UHztwl_zQbtBjLhJ1LfqynfBowDLpEd9-vyCcK0yrbeQQvVVhDkvu3LUCKYDvace--RO9xDHSkFM3GyN-YcumT8ZhTGX5/-UHvy2RzA7xiyVcYPfW9rCJ4pYk2r7QpaRAqQUiDdIHKc3I_hud1URPpQmBVU8-7zLYwD-fLzAU6L8ZcwfZrFIBOS26l1C9rwEbMhw3R3pDYo358/99-2026-tt-bgddt-signed-1e01d-1796207369581998782587.pdf",
         "https://kiemtra-phapche.hcm.edu.vn/tai/x5m15_yKIJXnEIHJ5bzWP-YUedaMNypw_N7DsUUGn7rVtNOLwcjgmCzyr_06OCCv3m2vcUoAY95V2NfRqpSu9-44bg1ScOi92RLvgNJRMLNB8-JX1K8Yisn9_ce2vRDEjlExtSgDz9sJ8fAytN_oNLXc6N9DjJBz69us3D7Hcw29xwX7eJhJBRHf7T5kN9SssAI3IA84/Flej7zUxqYRV5cnLN6HTq5PRniLHUInlSuolFfmUwPSbfvDbv2qgLURGul1iL0sGOlWN0W18lV0xF9RYUplcZnJMh4zgU3aTZavL2QsBG1TKD5sQ/99-2026-tt-bgddt-signed-1e01d-1796207369581998782587.pdf",
-        "https://chinhphu.vn/?pageid=27160&docid=220491&classid=1&orggroupid=4"
+        "https://xaydungchinhsach.chinhphu.vn/toan-van-thong-tu-99-2026-tt-bgddt-quy-dinh-che-do-lam-viec-voi-giao-vien-pho-thong-du-bi-dai-hoc-119261202173200586.htm"
       ],
       "status": "pending",
       "title": "Thông tư 99/2026/TT-BGDĐT của Bộ Giáo dục và Đào tạo quy định chế độ làm việc đối với giáo viên phổ thông, dự bị đại học",
-      "updated_at": "2026-12-09T06:28:15+00:00"
+      "updated_at": "2026-12-09T06:46:37+00:00"
     }
   },
   "subjects": {
@@ -17432,12 +17441,12 @@
       "title": "Về giải pháp tháo gỡ khó khăn trong triển khai hợp đồng lao động điện tử theo quy định tại Nghị định số 337/2025/NĐ-CP ngày 24 tháng 12 năm 2025 của Chính phủ"
     },
     "dfed8b1491424cc09e772629b2c6f13982c551f9a288a9baf262383ae2542378": {
-      "attempts": 32,
+      "attempts": 33,
       "created_at": "2026-12-02T02:36:38+00:00",
       "doc_type": "Thông tư",
       "last_error": "DDGSException",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220432",
-      "retry_after": "2026-12-09T03:45:34+00:00",
+      "retry_after": "2026-12-09T08:50:50+00:00",
       "status": "pending",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 09/2018/TT-BLĐTBXH hướng dẫn quy trình trợ giúp trẻ em bị ảnh hưởng bởi HIV/AIDS; Thông tư số 28/2019/TT- ... 29/11/2026"
     },
