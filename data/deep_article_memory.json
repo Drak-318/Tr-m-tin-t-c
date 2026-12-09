@@ -5,39 +5,94 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T02:36:02.378780+00:00",
+      "next_at": "2026-12-09T10:43:03.604127+00:00",
       "review": [],
       "rows": [],
       "source": "http://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban",
       "status": "checked",
       "title": "Thông tin chỉ đạo,điều hành",
-      "updated_at": "2026-12-09T00:36:02.378780+00:00"
+      "updated_at": "2026-12-09T08:43:03.604127+00:00"
     },
     "http://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban|https://laichau.gov.vn/tin-tuc-su-kien/thong-tin-chi-dao-dieu-hanh/tap-trung-nang-cao-nang-luc-hieu-qua-hoat-dong-cua-khau-quoc-te-ma-lu-thang.html": {
       "article": "https://laichau.gov.vn/tin-tuc-su-kien/thong-tin-chi-dao-dieu-hanh/tap-trung-nang-cao-nang-luc-hieu-qua-hoat-dong-cua-khau-quoc-te-ma-lu-thang.html",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T02:36:02.832212+00:00",
+      "next_at": "2026-12-09T10:43:04.238093+00:00",
       "review": [],
       "rows": [],
       "source": "http://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban",
       "status": "checked",
       "title": "Tập trung nâng cao năng lực, hiệu quả hoạt động cửa khẩu quốc tế Ma Lù Thàng",
-      "updated_at": "2026-12-09T00:36:02.832212+00:00"
+      "updated_at": "2026-12-09T08:43:04.238093+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-chan-chinh-cong-tac-dao-tao-lien-tuc-cua-so-y-te-vbct4576-61207.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-chan-chinh-cong-tac-dao-tao-lien-tuc-cua-so-y-te-vbct4576-61207.aspx",
-      "attempts": 1,
-      "count": 0,
-      "error": "SourceFetchError",
-      "next_at": "2026-12-09T07:50:21.467246+00:00",
-      "review": [],
+      "attempts": 2,
+      "count": 6,
+      "error": "",
+      "next_at": "2026-12-09T09:14:38.289728+00:00",
+      "review": [
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-chan-chinh-cong-tac-dao-tao-lien-tuc-cua-so-y-te-vbct4576-61207.aspx",
+          "doc_number": "111/2017/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Danh sách các Cơ sở thực hành theo Nghị định 111/2017/NĐ-CP",
+          "url": "http://tochuccanbo.medinet.gov.vn/danh-sach-cac-co-so-thuc-hanh-theo-nghi-dinh-1112017nd-cp-c14541.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-chan-chinh-cong-tac-dao-tao-lien-tuc-cua-so-y-te-vbct4576-61207.aspx",
+          "doc_number": "29/2025/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quyết định số 29/2025/QĐ-UBND ngày 28 tháng 02 năm 2025 của Ủy ban nhân dân Thành phố Hồ Chí Minh quy định về chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Y tế Thành phố",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-292025qd-ubnd-ngay-28-thang-02-nam-2025-cua-uy-ban-nhan-dan-thanh-vbct4578-72865.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-chan-chinh-cong-tac-dao-tao-lien-tuc-cua-so-y-te-vbct4576-61207.aspx",
+          "doc_number": "657/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quyết định số 657/QĐ-UBND ngày 02/3/2023 của Chủ tịch UBND TPHCM về ban hành Quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Trung tâm Y tế quận Phú Nhuận trực thuộc ",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-657qd-ubnd-ngay-0232023-cua-chu-tich-ubnd-tphcm-ve-ban-hanh-quy-d-vbct4576-67299.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-chan-chinh-cong-tac-dao-tao-lien-tuc-cua-so-y-te-vbct4576-61207.aspx",
+          "doc_number": "3359/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Ngày 04/10/2022, Ủy ban nhân dân Thành phố Hồ Chí Minh ban hành Quyết định số 3359/QĐ-UBND ngày 04/10/2022 về Kế hoạch triển khai thực hiện Chương trình phát triển công tác xã hội ",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ngay-04102022-uy-ban-nhan-dan-thanh-pho-ho-chi-minh-ban-hanh-quyet-dinh-so-3359-vbct4576-66894.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-chan-chinh-cong-tac-dao-tao-lien-tuc-cua-so-y-te-vbct4576-61207.aspx",
+          "doc_number": "31/2022/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quyết định số 31/2022/QĐ-UBND ngày 20 tháng 9 năm 2022 của Ủy ban nhân dân Thành phố Hồ Chí Minh về Quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Nội vụ Thành ph",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-312022qd-ubnd-ngay-20-thang-9-nam-2022-cua-uy-ban-nhan-dan-thanh-vbct4578-66845.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-chan-chinh-cong-tac-dao-tao-lien-tuc-cua-so-y-te-vbct4576-61207.aspx",
+          "doc_number": "29/2022/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quyết định số 29/2022/QĐ-UBND ngày 29 tháng 8 năm 2022 của Ủy ban nhân dân Thành phố Hồ Chí Minh quy định về chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Y tế Thành phố ",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-292022qd-ubnd-ngay-29-thang-8-nam-2022-cua-uy-ban-nhan-dan-thanh-vbct4578-66802.aspx"
+        }
+      ],
       "rows": [],
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
       "status": "pending",
       "title": "Công văn chấn chỉnh công tác đào tạo liên tục của Sở Y tế",
-      "updated_at": "2026-12-09T07:35:21.467246+00:00"
+      "updated_at": "2026-12-09T08:44:38.289728+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-so-306syt-tccb-ngay-20012020-cua-so-y-te-ve-trien-khai-chuyen-doi-vi-t-vbct4576-61328.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-so-306syt-tccb-ngay-20012020-cua-so-y-te-ve-trien-khai-chuyen-doi-vi-t-vbct4576-61328.aspx",
@@ -109,10 +164,10 @@
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-so-4567syt-tccb-ngay-21-thang-8-nam-2019-cua-so-y-te-ve-chan-chinh-tha-vbct4576-61255.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-so-4567syt-tccb-ngay-21-thang-8-nam-2019-cua-so-y-te-ve-chan-chinh-tha-vbct4576-61255.aspx",
-      "attempts": 4,
+      "attempts": 5,
       "count": 6,
-      "error": "",
-      "next_at": "2026-12-09T08:18:29.264400+00:00",
+      "error": "SourceFetchError",
+      "next_at": "2026-12-09T12:45:31.406004+00:00",
       "review": [
         {
           "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/cong-van-so-4567syt-tccb-ngay-21-thang-8-nam-2019-cua-so-y-te-ve-chan-chinh-tha-vbct4576-61255.aspx",
@@ -173,14 +228,14 @@
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
       "status": "pending",
       "title": "Công văn số 4567/SYT-TCCB ngày 21 tháng 8 năm 2019 của Sở Y tế về chấn chỉnh thái độ, ứng xử của cán bộ, công chức, viên chức trong thi hành công vụ",
-      "updated_at": "2026-12-09T06:18:29.264400+00:00"
+      "updated_at": "2026-12-09T08:45:31.406004+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/huong-dan-thuc-hien-phu-cap-chuc-vu-lanh-dao-quan-ly-do-sap-xep-nhan-su-trung-t-vbct4576-61234.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/huong-dan-thuc-hien-phu-cap-chuc-vu-lanh-dao-quan-ly-do-sap-xep-nhan-su-trung-t-vbct4576-61234.aspx",
-      "attempts": 4,
+      "attempts": 5,
       "count": 6,
       "error": "SourceFetchError",
-      "next_at": "2026-12-09T08:18:55.472995+00:00",
+      "next_at": "2026-12-09T12:45:57.275897+00:00",
       "review": [
         {
           "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/huong-dan-thuc-hien-phu-cap-chuc-vu-lanh-dao-quan-ly-do-sap-xep-nhan-su-trung-t-vbct4576-61234.aspx",
@@ -241,33 +296,33 @@
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
       "status": "pending",
       "title": "Hướng dẫn thực hiện phụ cấp chức vụ lãnh đạo, quản lý do sắp xếp nhân sự Trung tâm Kiểm soát bệnh tật Thành phố",
-      "updated_at": "2026-12-09T06:18:55.472995+00:00"
+      "updated_at": "2026-12-09T08:45:57.275897+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/huong-dan-xet-tang-danh-hieu-anh-hung-lao-dong-thoi-ky-doi-moi-vbct4576-61187.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/huong-dan-xet-tang-danh-hieu-anh-hung-lao-dong-thoi-ky-doi-moi-vbct4576-61187.aspx",
-      "attempts": 0,
-      "count": 0,
-      "error": "",
-      "next_at": "2026-12-05T06:43:27.446598+00:00",
-      "review": [],
-      "rows": [],
-      "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
-      "status": "checked",
-      "title": "Hướng dẫn xét tặng danh hiệu",
-      "updated_at": "2026-12-05T04:43:27.446598+00:00"
-    },
-    "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ngay-04102022-uy-ban-nhan-dan-thanh-pho-ho-chi-minh-ban-hanh-quyet-dinh-so-3359-vbct4576-66894.aspx": {
-      "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ngay-04102022-uy-ban-nhan-dan-thanh-pho-ho-chi-minh-ban-hanh-quyet-dinh-so-3359-vbct4576-66894.aspx",
-      "attempts": 2,
+      "attempts": 1,
       "count": 0,
       "error": "SourceFetchError",
-      "next_at": "2026-12-09T08:02:16.515933+00:00",
+      "next_at": "2026-12-09T09:01:48.611728+00:00",
       "review": [],
       "rows": [],
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
       "status": "pending",
+      "title": "Hướng dẫn xét tặng danh hiệu",
+      "updated_at": "2026-12-09T08:46:48.611728+00:00"
+    },
+    "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ngay-04102022-uy-ban-nhan-dan-thanh-pho-ho-chi-minh-ban-hanh-quyet-dinh-so-3359-vbct4576-66894.aspx": {
+      "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ngay-04102022-uy-ban-nhan-dan-thanh-pho-ho-chi-minh-ban-hanh-quyet-dinh-so-3359-vbct4576-66894.aspx",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:44:40.132580+00:00",
+      "review": [],
+      "rows": [],
+      "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
+      "status": "checked",
       "title": "Ngày 04/10/2022, Ủy ban nhân dân Thành phố Hồ Chí Minh ban hành Quyết định số 3359/QĐ-UBND ngày 04/10/2022 về Kế hoạch triển khai thực hiện Chương trình phát triển công tác xã hội trên địa bàn Thành phố Hồ Chí Minh giai đoạn đến năm 2030",
-      "updated_at": "2026-12-09T07:32:16.515933+00:00"
+      "updated_at": "2026-12-09T08:44:40.132580+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-1312qd-ubnd-ngay-0542019-cua-chu-tich-uy-ban-nhan-dan-thanh-pho-ve-p-vbct4576-61153.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-1312qd-ubnd-ngay-0542019-cua-chu-tich-uy-ban-nhan-dan-thanh-pho-ve-p-vbct4576-61153.aspx",
@@ -446,16 +501,71 @@
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2659qd-ubnd-ngay-2462019-cua-uy-ban-nhan-dan-thanh-pho-ve-ban-han-vbct4576-61229.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2659qd-ubnd-ngay-2462019-cua-uy-ban-nhan-dan-thanh-pho-ve-ban-han-vbct4576-61229.aspx",
-      "attempts": 1,
-      "count": 0,
-      "error": "SourceFetchError",
-      "next_at": "2026-12-09T07:49:29.686223+00:00",
-      "review": [],
+      "attempts": 2,
+      "count": 6,
+      "error": "",
+      "next_at": "2026-12-09T09:14:33.967472+00:00",
+      "review": [
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2659qd-ubnd-ngay-2462019-cua-uy-ban-nhan-dan-thanh-pho-ve-ban-han-vbct4576-61229.aspx",
+          "doc_number": "111/2017/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Danh sách các Cơ sở thực hành theo Nghị định 111/2017/NĐ-CP",
+          "url": "http://tochuccanbo.medinet.gov.vn/danh-sach-cac-co-so-thuc-hanh-theo-nghi-dinh-1112017nd-cp-c14541.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2659qd-ubnd-ngay-2462019-cua-uy-ban-nhan-dan-thanh-pho-ve-ban-han-vbct4576-61229.aspx",
+          "doc_number": "29/2025/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quyết định số 29/2025/QĐ-UBND ngày 28 tháng 02 năm 2025 của Ủy ban nhân dân Thành phố Hồ Chí Minh quy định về chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Y tế Thành phố",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-292025qd-ubnd-ngay-28-thang-02-nam-2025-cua-uy-ban-nhan-dan-thanh-vbct4578-72865.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2659qd-ubnd-ngay-2462019-cua-uy-ban-nhan-dan-thanh-pho-ve-ban-han-vbct4576-61229.aspx",
+          "doc_number": "657/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quyết định số 657/QĐ-UBND ngày 02/3/2023 của Chủ tịch UBND TPHCM về ban hành Quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Trung tâm Y tế quận Phú Nhuận trực thuộc ",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-657qd-ubnd-ngay-0232023-cua-chu-tich-ubnd-tphcm-ve-ban-hanh-quy-d-vbct4576-67299.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2659qd-ubnd-ngay-2462019-cua-uy-ban-nhan-dan-thanh-pho-ve-ban-han-vbct4576-61229.aspx",
+          "doc_number": "3359/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Ngày 04/10/2022, Ủy ban nhân dân Thành phố Hồ Chí Minh ban hành Quyết định số 3359/QĐ-UBND ngày 04/10/2022 về Kế hoạch triển khai thực hiện Chương trình phát triển công tác xã hội ",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ngay-04102022-uy-ban-nhan-dan-thanh-pho-ho-chi-minh-ban-hanh-quyet-dinh-so-3359-vbct4576-66894.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2659qd-ubnd-ngay-2462019-cua-uy-ban-nhan-dan-thanh-pho-ve-ban-han-vbct4576-61229.aspx",
+          "doc_number": "31/2022/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quyết định số 31/2022/QĐ-UBND ngày 20 tháng 9 năm 2022 của Ủy ban nhân dân Thành phố Hồ Chí Minh về Quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Nội vụ Thành ph",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-312022qd-ubnd-ngay-20-thang-9-nam-2022-cua-uy-ban-nhan-dan-thanh-vbct4578-66845.aspx"
+        },
+        {
+          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2659qd-ubnd-ngay-2462019-cua-uy-ban-nhan-dan-thanh-pho-ve-ban-han-vbct4576-61229.aspx",
+          "doc_number": "29/2022/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quyết định số 29/2022/QĐ-UBND ngày 29 tháng 8 năm 2022 của Ủy ban nhân dân Thành phố Hồ Chí Minh quy định về chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Y tế Thành phố ",
+          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-292022qd-ubnd-ngay-29-thang-8-nam-2022-cua-uy-ban-nhan-dan-thanh-vbct4578-66802.aspx"
+        }
+      ],
       "rows": [],
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
       "status": "pending",
-      "title": "Quyết định số 2659/QĐ-UBND ngày 24/6/2019 của Ủy ban nhân dân thành phố về ban hành Kế hoạch thực hiện Nghị quyết số 19-NQ/TW ngày 25/10/2017 của Hội nghị lần thứ 6 BCH Trung ương Đảng khóa XII về tiếp tục đổi mới hệ thống tổ chức và quản lý, nâng cao chất lượng và hiệu quả hoạt động của các đơn vị ",
-      "updated_at": "2026-12-09T07:34:29.686223+00:00"
+      "title": "Quyết định số 2659/QĐ-UBND ngày 24/6/2019 của Ủy ban nhân dân thành phố về ban hành Kế hoạch thực hiện Nghị quyết số 19-NQ/TW ngày 25/10/2017 của Hội nghị lần thứ 6 BCH Trung ương Đảng khóa XII về tiếp tục đổi mới hệ thống tổ chức và quản lý, nâng cao chất lượng và hiệu quả hoạt động của các đơn vị",
+      "updated_at": "2026-12-09T08:44:33.967472+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2942qd-ubnd-ngay-11-thang-7-nam-2019-cua-uy-ban-nhan-dan-thanh-ph-vbct4576-61230.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-2942qd-ubnd-ngay-11-thang-7-nam-2019-cua-uy-ban-nhan-dan-thanh-ph-vbct4576-61230.aspx",
@@ -634,91 +744,36 @@
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-657qd-ubnd-ngay-0232023-cua-chu-tich-ubnd-tphcm-ve-ban-hanh-quy-d-vbct4576-67299.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-657qd-ubnd-ngay-0232023-cua-chu-tich-ubnd-tphcm-ve-ban-hanh-quy-d-vbct4576-67299.aspx",
-      "attempts": 2,
+      "attempts": 0,
       "count": 0,
-      "error": "SourceFetchError",
-      "next_at": "2026-12-09T08:01:50.763121+00:00",
+      "error": "",
+      "next_at": "2026-12-09T10:44:39.509246+00:00",
       "review": [],
       "rows": [],
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
-      "status": "pending",
+      "status": "checked",
       "title": "Quyết định số 657/QĐ-UBND ngày 02/3/2023 của Chủ tịch UBND TPHCM về ban hành Quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Trung tâm Y tế quận Phú Nhuận trực thuộc Ủy ban nhân dân quận Phú Nhuận",
-      "updated_at": "2026-12-09T07:31:50.763121+00:00"
+      "updated_at": "2026-12-09T08:44:39.509246+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-quyet-dinh-bo-nhiem-giam-dinh-vien-chuyen-khoa-noi-tong-hop-va-vbct4576-61351.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-quyet-dinh-bo-nhiem-giam-dinh-vien-chuyen-khoa-noi-tong-hop-va-vbct4576-61351.aspx",
-      "attempts": 2,
-      "count": 6,
+      "attempts": 0,
+      "count": 0,
       "error": "",
-      "next_at": "2026-12-09T08:00:58.135859+00:00",
-      "review": [
-        {
-          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-quyet-dinh-bo-nhiem-giam-dinh-vien-chuyen-khoa-noi-tong-hop-va-vbct4576-61351.aspx",
-          "doc_number": "111/2017/NĐ-CP",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
-          "number_basis": "link_label",
-          "status": "attachment_unverified",
-          "title": "Danh sách các Cơ sở thực hành theo Nghị định 111/2017/NĐ-CP",
-          "url": "http://tochuccanbo.medinet.gov.vn/danh-sach-cac-co-so-thuc-hanh-theo-nghi-dinh-1112017nd-cp-c14541.aspx"
-        },
-        {
-          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-quyet-dinh-bo-nhiem-giam-dinh-vien-chuyen-khoa-noi-tong-hop-va-vbct4576-61351.aspx",
-          "doc_number": "29/2025/QĐ-UBND",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
-          "number_basis": "link_label",
-          "status": "attachment_unverified",
-          "title": "Quyết định số 29/2025/QĐ-UBND ngày 28 tháng 02 năm 2025 của Ủy ban nhân dân Thành phố Hồ Chí Minh quy định về chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Y tế Thành phố",
-          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-292025qd-ubnd-ngay-28-thang-02-nam-2025-cua-uy-ban-nhan-dan-thanh-vbct4578-72865.aspx"
-        },
-        {
-          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-quyet-dinh-bo-nhiem-giam-dinh-vien-chuyen-khoa-noi-tong-hop-va-vbct4576-61351.aspx",
-          "doc_number": "657/QĐ-UBND",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
-          "number_basis": "link_label",
-          "status": "attachment_unverified",
-          "title": "Quyết định số 657/QĐ-UBND ngày 02/3/2023 của Chủ tịch UBND TPHCM về ban hành Quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Trung tâm Y tế quận Phú Nhuận trực thuộc ",
-          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/quyet-dinh-so-657qd-ubnd-ngay-0232023-cua-chu-tich-ubnd-tphcm-ve-ban-hanh-quy-d-vbct4576-67299.aspx"
-        },
-        {
-          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-quyet-dinh-bo-nhiem-giam-dinh-vien-chuyen-khoa-noi-tong-hop-va-vbct4576-61351.aspx",
-          "doc_number": "3359/QĐ-UBND",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
-          "number_basis": "link_label",
-          "status": "attachment_unverified",
-          "title": "Ngày 04/10/2022, Ủy ban nhân dân Thành phố Hồ Chí Minh ban hành Quyết định số 3359/QĐ-UBND ngày 04/10/2022 về Kế hoạch triển khai thực hiện Chương trình phát triển công tác xã hội ",
-          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ngay-04102022-uy-ban-nhan-dan-thanh-pho-ho-chi-minh-ban-hanh-quyet-dinh-so-3359-vbct4576-66894.aspx"
-        },
-        {
-          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-quyet-dinh-bo-nhiem-giam-dinh-vien-chuyen-khoa-noi-tong-hop-va-vbct4576-61351.aspx",
-          "doc_number": "31/2022/QĐ-UBND",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
-          "number_basis": "link_label",
-          "status": "attachment_unverified",
-          "title": "Quyết định số 31/2022/QĐ-UBND ngày 20 tháng 9 năm 2022 của Ủy ban nhân dân Thành phố Hồ Chí Minh về Quy định chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Nội vụ Thành ph",
-          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-312022qd-ubnd-ngay-20-thang-9-nam-2022-cua-uy-ban-nhan-dan-thanh-vbct4578-66845.aspx"
-        },
-        {
-          "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-quyet-dinh-bo-nhiem-giam-dinh-vien-chuyen-khoa-noi-tong-hop-va-vbct4576-61351.aspx",
-          "doc_number": "29/2022/QĐ-UBND",
-          "error": "ATTACHMENT_ConnectTimeout",
-          "number_basis": "link_label",
-          "status": "attachment_unverified",
-          "title": "Quyết định số 29/2022/QĐ-UBND ngày 29 tháng 8 năm 2022 của Ủy ban nhân dân Thành phố Hồ Chí Minh quy định về chức năng, nhiệm vụ, quyền hạn và cơ cấu tổ chức của Sở Y tế Thành phố ",
-          "url": "http://tochuccanbo.medinet.gov.vn/van-ban-quy-pham-phap-luat/quyet-dinh-so-292022qd-ubnd-ngay-29-thang-8-nam-2022-cua-uy-ban-nhan-dan-thanh-vbct4578-66802.aspx"
-        }
-      ],
+      "next_at": "2026-12-09T10:44:38.952683+00:00",
+      "review": [],
       "rows": [],
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
-      "status": "pending",
+      "status": "checked",
       "title": "Sở Y tế ban hành Quyết định bổ nhiệm Giám định viên chuyên khoa Nội tổng hợp và Giám định viên chuyên khoa Tâm Thần",
-      "updated_at": "2026-12-09T07:30:58.135859+00:00"
+      "updated_at": "2026-12-09T08:44:38.952683+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-van-ban-trien-khai-thuc-hien-thong-tu-so-112019tt-byt-ngay-176-vbct4576-61216.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-van-ban-trien-khai-thuc-hien-thong-tu-so-112019tt-byt-ngay-176-vbct4576-61216.aspx",
-      "attempts": 3,
+      "attempts": 4,
       "count": 6,
       "error": "SourceFetchError",
-      "next_at": "2026-12-09T08:31:24.563134+00:00",
+      "next_at": "2026-12-09T10:46:22.692113+00:00",
       "review": [
         {
           "article_url": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-ban-hanh-van-ban-trien-khai-thuc-hien-thong-tu-so-112019tt-byt-ngay-176-vbct4576-61216.aspx",
@@ -779,7 +834,7 @@
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
       "status": "pending",
       "title": "Sở Y tế ban hành văn bản triển khai thực hiện Thông tư số 11/2019/TT-BYT ngày 17/6/2019 của Bộ trưởng Bộ Y tế quy định về bồi dưỡng phương pháp giảng dạy - học lâm sàng cho người giảng dạy thực hành trong đào tạo khối ngành sức khỏe",
-      "updated_at": "2026-12-09T07:31:24.563134+00:00"
+      "updated_at": "2026-12-09T08:46:22.692113+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-phe-duyet-de-an-to-chuc-lai-to-cong-tac-xa-hoi-thuoc-phong-dieu-duong-t-vbct4576-61350.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/so-y-te-phe-duyet-de-an-to-chuc-lai-to-cong-tac-xa-hoi-thuoc-phong-dieu-duong-t-vbct4576-61350.aspx",
@@ -919,29 +974,29 @@
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ve-trien-khai-thong-tu-so-062019tt-byt-ngay-2832019-cua-bo-truong-bo-y-te-quy-d-vbct4576-61182.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/ve-trien-khai-thong-tu-so-062019tt-byt-ngay-2832019-cua-bo-truong-bo-y-te-quy-d-vbct4576-61182.aspx",
-      "attempts": 0,
+      "attempts": 1,
       "count": 0,
-      "error": "",
-      "next_at": "2026-12-05T12:36:25.138548+00:00",
+      "error": "SourceFetchError",
+      "next_at": "2026-12-09T09:02:14.475034+00:00",
       "review": [],
       "rows": [],
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
-      "status": "checked",
+      "status": "pending",
       "title": "Về triển khai Thông tư số 06/2019/TT-BYT ngày 28/3/2019 của Bộ trưởng Bộ Y tế quy định cơ quan, tổ chức thực hiện nội dung, thời gian đào tạo để cấp chứng chỉ đào tạo nghiệp vụ giám định pháp y, pháp y tâm thần",
-      "updated_at": "2026-12-05T10:36:25.138548+00:00"
+      "updated_at": "2026-12-09T08:47:14.475034+00:00"
     },
     "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx|http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/vv-tang-cuong-ky-luat-ky-cuong-hanh-chinh-thuc-hien-quy-tac-ung-xu-theo-quyet-d-vbct4576-61450.aspx": {
       "article": "http://tochuccanbo.medinet.gov.vn/van-ban-chi-dao-dieu-hanh/vv-tang-cuong-ky-luat-ky-cuong-hanh-chinh-thuc-hien-quy-tac-ung-xu-theo-quyet-d-vbct4576-61450.aspx",
-      "attempts": 3,
+      "attempts": 4,
       "count": 0,
       "error": "SourceFetchError",
-      "next_at": "2026-12-09T08:33:09.701782+00:00",
+      "next_at": "2026-12-09T10:45:05.889090+00:00",
       "review": [],
       "rows": [],
       "source": "http://tochuccanbo.medinet.gov.vn/cong-bo-co-so-thuc-hanh-c14539.aspx",
       "status": "pending",
       "title": "V/v tăng cường kỷ luật, kỷ cương hành chính; thực hiện quy tắc ứng xử theo Quyết định số 67/2017/QĐ-UBND và các biện pháp phòng, chống dịch COVID-19",
-      "updated_at": "2026-12-09T07:33:09.701782+00:00"
+      "updated_at": "2026-12-09T08:45:05.889090+00:00"
     },
     "https://congan.quangtri.gov.vn/category/canh-bao-toi-pham/|https://congan.quangtri.gov.vn/category/tin-hoat-dong/hoat-dong-hoi-phu-nu/": {
       "article": "https://congan.quangtri.gov.vn/category/tin-hoat-dong/hoat-dong-hoi-phu-nu/",
@@ -1000,13 +1055,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:28:00.096711+00:00",
+      "next_at": "2026-12-09T10:42:49.977332+00:00",
       "review": [],
       "rows": [],
       "source": "https://danang.gov.vn/en/trang-chu",
       "status": "checked",
       "title": "VĂN BẢN CHỈ ĐẠO ĐIỀU HÀNH",
-      "updated_at": "2026-12-09T07:28:00.096711+00:00"
+      "updated_at": "2026-12-09T08:42:49.977332+00:00"
     },
     "https://dongnai.gov.vn/vi/news/tat-ca-tin-chi-dao-dieu-hanh/|https://dongnai.gov.vn/vi/news/Cai-cach-hanh-chinh-1/infographic-5-nhiem-vu-trong-tam-hoan-thien-he-thong-vi-tri-viec-lam-trong-he-thong-chinh-tri-65117.html": {
       "article": "https://dongnai.gov.vn/vi/news/Cai-cach-hanh-chinh-1/infographic-5-nhiem-vu-trong-tam-hoan-thien-he-thong-vi-tri-viec-lam-trong-he-thong-chinh-tri-65117.html",
@@ -3388,13 +3443,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:33:09.939796+00:00",
+      "next_at": "2026-12-09T10:47:26.834012+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/giao-duc/",
       "status": "checked",
       "title": "Bộ GD&ĐT thúc đẩy hoàn thiện dữ liệu học bạ số",
-      "updated_at": "2026-12-09T07:33:09.939796+00:00"
+      "updated_at": "2026-12-09T08:47:26.834012+00:00"
     },
     "https://giaoducthoidai.vn/giao-duc/|https://giaoducthoidai.vn/bo-giao-duc-va-dao-tao-cong-bo-mot-so-quyet-dinh-ve-cong-tac-can-bo-post801566.html": {
       "article": "https://giaoducthoidai.vn/bo-giao-duc-va-dao-tao-cong-bo-mot-so-quyet-dinh-ve-cong-tac-can-bo-post801566.html",
@@ -3817,13 +3872,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:33:11.667061+00:00",
+      "next_at": "2026-12-09T10:47:27.104231+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/giao-duc/",
       "status": "checked",
       "title": "Sở GD&ĐT Đà Nẵng chưa cấp phép thành lập Trung tâm Anh Ngữ AMES Đà Nẵng",
-      "updated_at": "2026-12-09T07:33:11.667061+00:00"
+      "updated_at": "2026-12-09T08:47:27.104231+00:00"
     },
     "https://giaoducthoidai.vn/giao-duc/|https://giaoducthoidai.vn/so-gddt-tp-hue-chi-dao-kiem-diem-trach-nhiem-ve-thieu-sach-giao-khoa-post801794.html": {
       "article": "https://giaoducthoidai.vn/so-gddt-tp-hue-chi-dao-kiem-diem-trach-nhiem-ve-thieu-sach-giao-khoa-post801794.html",
@@ -4090,13 +4145,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:33:10.612214+00:00",
+      "next_at": "2026-12-09T10:47:26.230976+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/giao-duc/",
       "status": "checked",
       "title": "Việt Nam và Tajikistan mở ra giai đoạn hợp tác mới trong lĩnh vực giáo dục và khoa học",
-      "updated_at": "2026-12-09T07:33:10.612214+00:00"
+      "updated_at": "2026-12-09T08:47:26.230976+00:00"
     },
     "https://hdnd.hochiminhcity.gov.vn/van-ban|https://hdnd.hochiminhcity.gov.vn/tin-tuc/ban-do-thi/so-xay-dung-da-go-25-29-du-an-duoc-giao-trong-so-838-du-an-vuong-mac-o-tp-hcm": {
       "article": "https://hdnd.hochiminhcity.gov.vn/tin-tuc/ban-do-thi/so-xay-dung-da-go-25-29-du-an-duoc-giao-trong-so-838-du-an-vuong-mac-o-tp-hcm",
@@ -4129,52 +4184,52 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:23.607956+00:00",
+      "next_at": "2026-12-09T10:40:58.631941+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.hochiminhcity.gov.vn/van-ban",
       "status": "checked",
       "title": "Đoàn công tác Ban Văn hóa – Xã hội HĐND Thành phố Hồ Chí Minh khảo sát thực tế tại Trường Đại học Thủ Dầu Một",
-      "updated_at": "2026-12-09T07:26:23.607956+00:00"
+      "updated_at": "2026-12-09T08:40:58.631941+00:00"
     },
     "https://hdnd.hochiminhcity.gov.vn/van-ban|https://hdnd.hochiminhcity.gov.vn/tin-tuc/ban-van-hoa-xa-hoi/https:%2F%2Fwww.sggp.org.vn%2Fthuc-hien-4-dung-3-khong-doi-voi-ky-thi-tuyen-sinh-vao-lop-10-cong-lap-post853576.html": {
       "article": "https://hdnd.hochiminhcity.gov.vn/tin-tuc/ban-van-hoa-xa-hoi/https:%2F%2Fwww.sggp.org.vn%2Fthuc-hien-4-dung-3-khong-doi-voi-ky-thi-tuyen-sinh-vao-lop-10-cong-lap-post853576.html",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:15.092686+00:00",
+      "next_at": "2026-12-09T10:40:48.784950+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.hochiminhcity.gov.vn/van-ban",
       "status": "checked",
       "title": "Thực hiện \"4 đúng, 3 không\" đối với kỳ thi tuyển sinh vào lớp 10 công lập",
-      "updated_at": "2026-12-09T07:26:15.092686+00:00"
+      "updated_at": "2026-12-09T08:40:48.784950+00:00"
     },
     "https://hdnd.hochiminhcity.gov.vn/van-ban|https://hdnd.hochiminhcity.gov.vn/tin-tuc/hoc-bac-long-ta-trong-sang-hon": {
       "article": "https://hdnd.hochiminhcity.gov.vn/tin-tuc/hoc-bac-long-ta-trong-sang-hon",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:14.638512+00:00",
+      "next_at": "2026-12-09T10:40:48.522131+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.hochiminhcity.gov.vn/van-ban",
       "status": "checked",
       "title": "Học Bác, lòng ta trong sáng hơn",
-      "updated_at": "2026-12-09T07:26:14.638512+00:00"
+      "updated_at": "2026-12-09T08:40:48.522131+00:00"
     },
     "https://hdnd.hochiminhcity.gov.vn/van-ban|https://hdnd.hochiminhcity.gov.vn/tin-tuc/tin-quoc-hoi/tphcm-thao-go-cac-du-an-ton-dong-se-duoc-long-dan-duoc-long-doanh-nghiep": {
       "article": "https://hdnd.hochiminhcity.gov.vn/tin-tuc/tin-quoc-hoi/tphcm-thao-go-cac-du-an-ton-dong-se-duoc-long-dan-duoc-long-doanh-nghiep",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:19.893906+00:00",
+      "next_at": "2026-12-09T10:40:56.298749+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.hochiminhcity.gov.vn/van-ban",
       "status": "checked",
       "title": "TPHCM tháo gỡ các dự án tồn đọng sẽ “được lòng dân, được lòng doanh nghiệp”",
-      "updated_at": "2026-12-09T07:26:19.893906+00:00"
+      "updated_at": "2026-12-09T08:40:56.298749+00:00"
     },
     "https://hdnd.tayninh.gov.vn/vi/laws/|https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-bai-bo-Nghi-quyet-so-104-NQ-HDND-ngay-09-12-2021-cua-HDND-tinh-Long-An-ve-viec-ban-hanh-danh-muc-dich-vu-su-nghiep-cong-su-dung-ngan-sach-nha-nuoc-thuoc-linh-vuc-Cong-Thuong-va-Nghi-quyet-so-160-NQ-HDND-ngay-19-6-2024-cua-HDND-tinh-Tay-Nin-251/": {
       "article": "https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-bai-bo-Nghi-quyet-so-104-NQ-HDND-ngay-09-12-2021-cua-HDND-tinh-Long-An-ve-viec-ban-hanh-danh-muc-dich-vu-su-nghiep-cong-su-dung-ngan-sach-nha-nuoc-thuoc-linh-vuc-Cong-Thuong-va-Nghi-quyet-so-160-NQ-HDND-ngay-19-6-2024-cua-HDND-tinh-Tay-Nin-251/",
@@ -4285,13 +4340,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:27:08.767224+00:00",
+      "next_at": "2026-12-09T10:41:42.119111+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.tayninh.gov.vn/vi/laws/",
       "status": "checked",
       "title": "Nghị quyết quy định mức thu lệ phí thực hiện thủ tục hành chính thông qua dịch vụ công trực tuyến toàn trình và dịch vụ công trực tuyến một phần trên địa bàn tỉnh Tây Ninh",
-      "updated_at": "2026-12-09T07:27:08.767224+00:00"
+      "updated_at": "2026-12-09T08:41:42.119111+00:00"
     },
     "https://hdnd.tayninh.gov.vn/vi/laws/|https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-quy-dinh-muc-thuong-doi-voi-hoc-sinh-doat-giai-trong-cac-ky-thi-quoc-gia-quoc-te-giao-vien-truc-tiep-boi-duong-hoc-sinh-doat-giai-trong-cac-ky-thi-quoc-gia-quoc-te-tren-dia-ban-tinh-Tay-Ninh-239/": {
       "article": "https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-quy-dinh-muc-thuong-doi-voi-hoc-sinh-doat-giai-trong-cac-ky-thi-quoc-gia-quoc-te-giao-vien-truc-tiep-boi-duong-hoc-sinh-doat-giai-trong-cac-ky-thi-quoc-gia-quoc-te-tren-dia-ban-tinh-Tay-Ninh-239/",
@@ -4337,13 +4392,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T08:15:50.462080+00:00",
+      "next_at": "2026-12-09T10:41:42.442219+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.tayninh.gov.vn/vi/laws/",
       "status": "checked",
       "title": "Nghị quyết quy định về thẩm quyền quyết định phê duyệt nhiệm vụ và dự toán kinh phí chi thường xuyên ngân sách nhà nước thực hiện mua sắm, sửa chữa, cải tạo, nâng cấp tài sản, trang thiết bị; thuê hàng hóa, dịch vụ; sửa chữa, cải tạo, nâng cấp, mở rộ",
-      "updated_at": "2026-12-09T06:15:50.462080+00:00"
+      "updated_at": "2026-12-09T08:41:42.442219+00:00"
     },
     "https://hdnd.tayninh.gov.vn/vi/laws/|https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-sua-doi-bo-sung-mot-so-dieu-cua-Nghi-quyet-so-46-2022-NQ-HDND-ngay-09-12-2022-cua-Hoi-dong-nhan-dan-tinh-Tay-Ninh-quy-dinh-nguyen-tac-tieu-chi-dinh-muc-phan-bo-von-ngan-sach-nha-nuoc-thuc-hien-Chuong-trinh-muc-tieu-quoc-gia-phat-trien-238/": {
       "article": "https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-sua-doi-bo-sung-mot-so-dieu-cua-Nghi-quyet-so-46-2022-NQ-HDND-ngay-09-12-2022-cua-Hoi-dong-nhan-dan-tinh-Tay-Ninh-quy-dinh-nguyen-tac-tieu-chi-dinh-muc-phan-bo-von-ngan-sach-nha-nuoc-thuc-hien-Chuong-trinh-muc-tieu-quoc-gia-phat-trien-238/",
@@ -4376,13 +4431,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:27:07.975866+00:00",
+      "next_at": "2026-12-09T10:41:41.547682+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.tayninh.gov.vn/vi/laws/",
       "status": "checked",
       "title": "Nghị quyết về chế độ hỗ trợ đối với cán bộ, công chức, viên chức và người lao động có thay đổi địa điểm làm việc do sắp xếp đơn vị hành chính",
-      "updated_at": "2026-12-09T07:27:07.975866+00:00"
+      "updated_at": "2026-12-09T08:41:41.547682+00:00"
     },
     "https://hdnd.tayninh.gov.vn/vi/laws/|https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-ve-danh-muc-du-an-duoc-phep-chuyen-muc-dich-su-dung-dat-trong-lua-sang-muc-dich-khac-tren-dia-ban-tinh-Tay-Ninh-nam-2025-dot-1-208/": {
       "article": "https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-ve-danh-muc-du-an-duoc-phep-chuyen-muc-dich-su-dung-dat-trong-lua-sang-muc-dich-khac-tren-dia-ban-tinh-Tay-Ninh-nam-2025-dot-1-208/",
@@ -4428,13 +4483,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:27:08.396457+00:00",
+      "next_at": "2026-12-09T10:41:41.831229+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.tayninh.gov.vn/vi/laws/",
       "status": "checked",
       "title": "Nghị quyết về phân cấp nguồn thu, nhiệm vụ chi và tỷ lệ phần trăm (%) phân chia các khoản thu giữa các cấp ngân sách trên địa bàn tỉnh Tây Ninh năm 2025",
-      "updated_at": "2026-12-09T07:27:08.396457+00:00"
+      "updated_at": "2026-12-09T08:41:41.831229+00:00"
     },
     "https://hdnd.tayninh.gov.vn/vi/laws/|https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-ve-phe-chuan-dieu-chinh-quyet-toan-thu-chi-ngan-sach-dia-phuong-nam-2023-205/": {
       "article": "https://hdnd.tayninh.gov.vn/vi/laws/detail/Nghi-quyet-ve-phe-chuan-dieu-chinh-quyet-toan-thu-chi-ngan-sach-dia-phuong-nam-2023-205/",
@@ -4586,13 +4641,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:27:07.589847+00:00",
+      "next_at": "2026-12-09T10:41:41.195572+00:00",
       "review": [],
       "rows": [],
       "source": "https://hdnd.tayninh.gov.vn/vi/laws/",
       "status": "checked",
       "title": "Tổng hợp NQ kỳ họp thứ Năm, HĐND tỉnh Tây Ninh Khóa XI",
-      "updated_at": "2026-12-09T07:27:07.589847+00:00"
+      "updated_at": "2026-12-09T08:41:41.195572+00:00"
     },
     "https://hdnd.tayninh.gov.vn/vi/laws/|https://hdnd.tayninh.gov.vn/vi/laws/detail/Tong-hop-NQ-ky-hop-thu-Tam-HDND-tinh-Tay-Ninh-Khoa-XI-283/": {
       "article": "https://hdnd.tayninh.gov.vn/vi/laws/detail/Tong-hop-NQ-ky-hop-thu-Tam-HDND-tinh-Tay-Ninh-Khoa-XI-283/",
@@ -4648,26 +4703,26 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:21.039118+00:00",
+      "next_at": "2026-12-09T10:40:51.563353+00:00",
       "review": [],
       "rows": [],
       "source": "https://laichau.gov.vn/he-thong-van-ban",
       "status": "checked",
       "title": "Thông tin chỉ đạo,điều hành",
-      "updated_at": "2026-12-09T07:26:21.039118+00:00"
+      "updated_at": "2026-12-09T08:40:51.563353+00:00"
     },
     "https://laichau.gov.vn/he-thong-van-ban|https://laichau.gov.vn/tin-tuc-su-kien/thong-tin-chi-dao-dieu-hanh/tap-trung-nang-cao-nang-luc-hieu-qua-hoat-dong-cua-khau-quoc-te-ma-lu-thang.html": {
       "article": "https://laichau.gov.vn/tin-tuc-su-kien/thong-tin-chi-dao-dieu-hanh/tap-trung-nang-cao-nang-luc-hieu-qua-hoat-dong-cua-khau-quoc-te-ma-lu-thang.html",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:22.240254+00:00",
+      "next_at": "2026-12-09T10:40:52.236752+00:00",
       "review": [],
       "rows": [],
       "source": "https://laichau.gov.vn/he-thong-van-ban",
       "status": "checked",
       "title": "Tập trung nâng cao năng lực, hiệu quả hoạt động cửa khẩu quốc tế Ma Lù Thàng",
-      "updated_at": "2026-12-09T07:26:22.240254+00:00"
+      "updated_at": "2026-12-09T08:40:52.236752+00:00"
     },
     "https://laichau.gov.vn/lay-y-kien-nhan-dan-ve-du-thao-van-ban|https://laichau.gov.vn/tin-tuc-su-kien/thong-tin-chi-dao-dieu-hanh": {
       "article": "https://laichau.gov.vn/tin-tuc-su-kien/thong-tin-chi-dao-dieu-hanh",
@@ -4700,26 +4755,26 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:15.017709+00:00",
+      "next_at": "2026-12-09T10:40:55.678356+00:00",
       "review": [],
       "rows": [],
       "source": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son",
       "status": "checked",
       "title": "Chính trị - Xã hội",
-      "updated_at": "2026-12-09T07:26:15.017709+00:00"
+      "updated_at": "2026-12-09T08:40:55.678356+00:00"
     },
     "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son|https://lyson.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/phat-trien-du-lich": {
       "article": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/phat-trien-du-lich",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:14.100579+00:00",
+      "next_at": "2026-12-09T10:40:50.170099+00:00",
       "review": [],
       "rows": [],
       "source": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son",
       "status": "checked",
       "title": "Phát triển du lịch",
-      "updated_at": "2026-12-09T07:26:14.100579+00:00"
+      "updated_at": "2026-12-09T08:40:50.170099+00:00"
     },
     "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son|https://lyson.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/phong-chong-tham-nhung": {
       "article": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/phong-chong-tham-nhung",
@@ -4739,39 +4794,39 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:22.709151+00:00",
+      "next_at": "2026-12-09T10:40:57.150956+00:00",
       "review": [],
       "rows": [],
       "source": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son",
       "status": "checked",
       "title": "Quốc phòng an ninh",
-      "updated_at": "2026-12-09T07:26:22.709151+00:00"
+      "updated_at": "2026-12-09T08:40:57.150956+00:00"
     },
     "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son|https://lyson.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/van-hoa-nghe-thuat": {
       "article": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/van-hoa-nghe-thuat",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:16.849894+00:00",
+      "next_at": "2026-12-09T10:40:56.667855+00:00",
       "review": [],
       "rows": [],
       "source": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son",
       "status": "checked",
       "title": "Văn hóa nghệ thuật",
-      "updated_at": "2026-12-09T07:26:16.849894+00:00"
+      "updated_at": "2026-12-09T08:40:56.667855+00:00"
     },
     "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son|https://lyson.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/y-te-giao-duc-the-thao": {
       "article": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/y-te-giao-duc-the-thao",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:26:15.929617+00:00",
+      "next_at": "2026-12-09T10:40:56.081195+00:00",
       "review": [],
       "rows": [],
       "source": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son",
       "status": "checked",
       "title": "Y tế - Giáo dục - Thể thao",
-      "updated_at": "2026-12-09T07:26:15.929617+00:00"
+      "updated_at": "2026-12-09T08:40:56.081195+00:00"
     },
     "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te-c4638.aspx|https://medinet.hochiminhcity.gov.vn/van-ban-chi-dao-dieu-hanh/chi-thi-so-11ct-ubnd-cua-uy-ban-nhan-dan-thanh-pho-c4677-60381.aspx": {
       "article": "https://medinet.hochiminhcity.gov.vn/van-ban-chi-dao-dieu-hanh/chi-thi-so-11ct-ubnd-cua-uy-ban-nhan-dan-thanh-pho-c4677-60381.aspx",
@@ -5277,6 +5332,19 @@
       "title": "Bộ đội Biên phòng Lào Cai và Bộ đội Biên phòng khu Mông Tự tăng cường phối hợp, quản lý bảo vệ biên giới",
       "updated_at": "2026-12-07T11:02:06.951511+00:00"
     },
+    "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/bo-doi-bien-phong-tinh-dak-lak-bat-giu-hai-doi-tuong-lien-quan-den-ma-tuy-post1008800.html": {
+      "article": "https://nhandan.vn/bo-doi-bien-phong-tinh-dak-lak-bat-giu-hai-doi-tuong-lien-quan-den-ma-tuy-post1008800.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:55.386212+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/nghi-quyet-tag817.html",
+      "status": "checked",
+      "title": "Bộ đội Biên phòng tỉnh Đắk Lắk bắt giữ hai đối tượng liên quan đến ma túy",
+      "updated_at": "2026-12-09T08:45:55.386212+00:00"
+    },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/bo-truong-cong-thuong-le-manh-hung-kiem-tra-cong-tac-van-hanh-hai-nha-may-nhiet-dien-cua-tinh-hung-yen-post1007838.html": {
       "article": "https://nhandan.vn/bo-truong-cong-thuong-le-manh-hung-kiem-tra-cong-tac-van-hanh-hai-nha-may-nhiet-dien-cua-tinh-hung-yen-post1007838.html",
       "attempts": 0,
@@ -5718,6 +5786,19 @@
       "status": "checked",
       "title": "Công an thành phố Hà Nội điều tra nguồn cung cấp khí gas trong vụ nổ trên phố Nguyễn Văn Tuyết",
       "updated_at": "2026-12-07T16:30:01.870491+00:00"
+    },
+    "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/cong-an-thu-do-tiep-tuc-tien-phong-di-dau-neu-guong-toan-luc-luong-post1008787.html": {
+      "article": "https://nhandan.vn/cong-an-thu-do-tiep-tuc-tien-phong-di-dau-neu-guong-toan-luc-luong-post1008787.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:56.538447+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/nghi-quyet-tag817.html",
+      "status": "checked",
+      "title": "Công an Thủ đô tiếp tục tiên phong, đi đầu, nêu gương toàn lực lượng",
+      "updated_at": "2026-12-09T08:45:56.538447+00:00"
     },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/cong-bo-3-nghi-quyet-cua-quoc-hoi-khoa-xvi-post1007616.html": {
       "article": "https://nhandan.vn/cong-bo-3-nghi-quyet-cua-quoc-hoi-khoa-xvi-post1007616.html",
@@ -6549,6 +6630,19 @@
       "status": "checked",
       "title": "Hải Phòng chủ động tìm kiếm đối tác, mở rộng không gian phát triển",
       "updated_at": "2026-12-05T10:37:32.423662+00:00"
+    },
+    "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/hai-phong-dung-thu-ba-ca-nuoc-ve-tang-truong-kinh-te-post1008792.html": {
+      "article": "https://nhandan.vn/hai-phong-dung-thu-ba-ca-nuoc-ve-tang-truong-kinh-te-post1008792.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:57.185948+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/nghi-quyet-tag817.html",
+      "status": "checked",
+      "title": "Hải Phòng đứng thứ ba cả nước về tăng trưởng kinh tế",
+      "updated_at": "2026-12-09T08:45:57.185948+00:00"
     },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/hnue-english-tour-dua-tieng-anh-vao-trai-nghiem-thuc-tien-cho-hoc-sinh-post1007729.html": {
       "article": "https://nhandan.vn/hnue-english-tour-dua-tieng-anh-vao-trai-nghiem-thuc-tien-cho-hoc-sinh-post1007729.html",
@@ -7535,6 +7629,19 @@
       "title": "Quảng Ngãi xây dựng phương án sắp xếp đơn vị hành chính cấp xã",
       "updated_at": "2026-12-06T05:33:47.495365+00:00"
     },
+    "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/quang-tri-quang-ba-diem-den-ket-noi-voi-cac-chuong-trinh-trong-khuon-kho-nam-apec-2027-post1008804.html": {
+      "article": "https://nhandan.vn/quang-tri-quang-ba-diem-den-ket-noi-voi-cac-chuong-trinh-trong-khuon-kho-nam-apec-2027-post1008804.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:55.698476+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/nghi-quyet-tag817.html",
+      "status": "checked",
+      "title": "Quảng Trị quảng bá điểm đến kết nối với các chương trình trong khuôn khổ Năm APEC 2027",
+      "updated_at": "2026-12-09T08:45:55.698476+00:00"
+    },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/quang-tri-thong-qua-cac-co-che-chinh-sach-cho-muc-tieu-dat-toc-do-tang-truong-1025-post1008432.html": {
       "article": "https://nhandan.vn/quang-tri-thong-qua-cac-co-che-chinh-sach-cho-muc-tieu-dat-toc-do-tang-truong-1025-post1008432.html",
       "attempts": 0,
@@ -7603,11 +7710,15 @@
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/sang-912-gia-bac-the-gioi-tiep-da-giam-cho-tin-hieu-tu-fed-post1008733.html": {
       "article": "https://nhandan.vn/sang-912-gia-bac-the-gioi-tiep-da-giam-cho-tin-hieu-tu-fed-post1008733.html",
       "attempts": 0,
-      "next_at": "2026-12-09T03:44:56.378997+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:54.546349+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/nghi-quyet-tag817.html",
-      "status": "pending",
+      "status": "checked",
       "title": "Sáng 9/12: Giá bạc thế giới tiếp đà giảm, chờ tín hiệu từ FED",
-      "updated_at": "2026-12-09T03:44:56.378997+00:00"
+      "updated_at": "2026-12-09T08:45:54.546349+00:00"
     },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/sap-xet-xu-cuu-pho-chu-tich-tinh-lao-cai-cu-cung-30-bi-cao-post1008479.html": {
       "article": "https://nhandan.vn/sap-xet-xu-cuu-pho-chu-tich-tinh-lao-cai-cu-cung-30-bi-cao-post1008479.html",
@@ -7651,11 +7762,15 @@
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/se-co-12-ngay-lay-nuoc-phuc-vu-gieo-cay-lua-vu-dong-xuan-2026-2027-post1008699.html": {
       "article": "https://nhandan.vn/se-co-12-ngay-lay-nuoc-phuc-vu-gieo-cay-lua-vu-dong-xuan-2026-2027-post1008699.html",
       "attempts": 0,
-      "next_at": "2026-12-09T03:44:56.378997+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:54.839246+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/nghi-quyet-tag817.html",
-      "status": "pending",
+      "status": "checked",
       "title": "Sẽ có 12 ngày lấy nước phục vụ gieo cấy lúa vụ đông xuân 2026-2027",
-      "updated_at": "2026-12-09T03:44:56.378997+00:00"
+      "updated_at": "2026-12-09T08:45:54.839246+00:00"
     },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/siet-quan-ly-day-nhanh-tien-do-hoan-thien-cac-tram-dung-nghi-cao-toc-bac-nam-post1007865.html": {
       "article": "https://nhandan.vn/siet-quan-ly-day-nhanh-tien-do-hoan-thien-cac-tram-dung-nghi-cao-toc-bac-nam-post1007865.html",
@@ -8138,6 +8253,19 @@
       "title": "Triển vọng sản xuất, tiêu thụ và nâng tầm sản phẩm OCOP",
       "updated_at": "2026-12-05T13:08:07.180458+00:00"
     },
+    "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/trieu-tien-phong-vat-the-chua-xac-dinh-ve-phia-bien-nhat-ban-post1008831.html": {
+      "article": "https://nhandan.vn/trieu-tien-phong-vat-the-chua-xac-dinh-ve-phia-bien-nhat-ban-post1008831.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:55.964377+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/nghi-quyet-tag817.html",
+      "status": "checked",
+      "title": "Triều Tiên phóng vật thể chưa xác định về phía biển Nhật Bản",
+      "updated_at": "2026-12-09T08:45:55.964377+00:00"
+    },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/trinh-quoc-hoi-ban-hanh-chinh-sach-dac-thu-xu-ly-xoa-tien-thue-no-cho-nguoi-nop-thue-post1004225.html": {
       "article": "https://nhandan.vn/trinh-quoc-hoi-ban-hanh-chinh-sach-dac-thu-xu-ly-xoa-tien-thue-no-cho-nguoi-nop-thue-post1004225.html",
       "attempts": 0,
@@ -8193,11 +8321,15 @@
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/truyen-thong-de-giup-nguoi-dan-nhan-biet-som-nguy-co-post1008679.html": {
       "article": "https://nhandan.vn/truyen-thong-de-giup-nguoi-dan-nhan-biet-som-nguy-co-post1008679.html",
       "attempts": 0,
-      "next_at": "2026-12-09T03:44:56.378997+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:55.126809+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/nghi-quyet-tag817.html",
-      "status": "pending",
+      "status": "checked",
       "title": "Truyền thông để giúp người dân nhận biết sớm nguy cơ",
-      "updated_at": "2026-12-09T03:44:56.378997+00:00"
+      "updated_at": "2026-12-09T08:45:55.126809+00:00"
     },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/tu-cau-noi-den-la-chan-phap-ly-cua-nguoi-lao-dong-post1007901.html": {
       "article": "https://nhandan.vn/tu-cau-noi-den-la-chan-phap-ly-cua-nguoi-lao-dong-post1007901.html",
@@ -8263,6 +8395,19 @@
       "status": "checked",
       "title": "Tuyên Quang tổ chức Lễ truy điệu và an táng hài cốt liệt sĩ",
       "updated_at": "2026-12-05T04:46:22.422163+00:00"
+    },
+    "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/tuyen-truyen-dich-vu-dien-den-khach-hang-su-dung-dien-den-tan-nguoi-dan-post1008635.html": {
+      "article": "https://nhandan.vn/tuyen-truyen-dich-vu-dien-den-khach-hang-su-dung-dien-den-tan-nguoi-dan-post1008635.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:56.275393+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/nghi-quyet-tag817.html",
+      "status": "checked",
+      "title": "Tuyên truyền dịch vụ điện đến khách hàng sử dụng điện đến tận người dân",
+      "updated_at": "2026-12-09T08:45:56.275393+00:00"
     },
     "https://nhandan.vn/nghi-quyet-tag817.html|https://nhandan.vn/uevf-phat-huy-vai-tro-ket-noi-tri-thuc-tre-viet-nam-tai-phap-va-chau-au-post1007937.html": {
       "article": "https://nhandan.vn/uevf-phat-huy-vai-tro-ket-noi-tri-thuc-tre-viet-nam-tai-phap-va-chau-au-post1007937.html",
@@ -8838,10 +8983,10 @@
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/an-giang-thong-nhat-nhan-thuc-va-hanh-dong-trong-hoc-va-thuc-hanh-theo-bac-post1008490.html": {
       "article": "https://nhandan.vn/an-giang-thong-nhat-nhan-thuc-va-hanh-dong-trong-hoc-va-thuc-hanh-theo-bac-post1008490.html",
-      "attempts": 4,
+      "attempts": 5,
       "count": 1,
       "error": "",
-      "next_at": "2026-12-09T07:07:16.656539+00:00",
+      "next_at": "2026-12-09T12:46:41.773621+00:00",
       "review": [
         {
           "article_url": "https://nhandan.vn/an-giang-thong-nhat-nhan-thuc-va-hanh-dong-trong-hoc-va-thuc-hanh-theo-bac-post1008490.html",
@@ -8857,7 +9002,7 @@
       "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
       "status": "pending",
       "title": "An Giang thống nhất nhận thức và hành động trong học và thực hành theo Bác",
-      "updated_at": "2026-12-09T05:07:16.656539+00:00"
+      "updated_at": "2026-12-09T08:46:41.773621+00:00"
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/anh-bi-thu-dang-uy-thu-tuong-chinh-phu-le-minh-hung-chu-tri-hoi-nghi-cua-ban-thuong-vu-dang-uy-chinh-phu-post1007715.html": {
       "article": "https://nhandan.vn/anh-bi-thu-dang-uy-thu-tuong-chinh-phu-le-minh-hung-chu-tri-hoi-nghi-cua-ban-thuong-vu-dang-uy-chinh-phu-post1007715.html",
@@ -9135,11 +9280,15 @@
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/anh-vinh-long-chu-dong-xay-dung-phuong-an-ung-pho-han-man-post1008779.html": {
       "article": "https://nhandan.vn/anh-vinh-long-chu-dong-xay-dung-phuong-an-ung-pho-han-man-post1008779.html",
       "attempts": 0,
-      "next_at": "2026-12-09T07:32:21.615041+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:46:43.524602+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
-      "status": "pending",
+      "status": "checked",
       "title": "[Ảnh] Vĩnh Long chủ động xây dựng phương án ứng phó hạn, mặn",
-      "updated_at": "2026-12-09T07:32:21.615041+00:00"
+      "updated_at": "2026-12-09T08:46:43.524602+00:00"
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/bac-ninh-to-chuc-ky-ket-quy-che-phoi-hop-tap-trung-nang-cao-chat-luong-xay-dung-phap-luat-giam-sat-va-giai-quyet-kien-nghi-cu-tri-post1008603.html": {
       "article": "https://nhandan.vn/bac-ninh-to-chuc-ky-ket-quy-che-phoi-hop-tap-trung-nang-cao-chat-luong-xay-dung-phap-luat-giam-sat-va-giai-quyet-kien-nghi-cu-tri-post1008603.html",
@@ -9309,6 +9458,19 @@
       "status": "checked",
       "title": "Bộ đội Biên phòng Lào Cai và Bộ đội Biên phòng khu Mông Tự tăng cường phối hợp, quản lý bảo vệ biên giới",
       "updated_at": "2026-12-07T11:02:14.958961+00:00"
+    },
+    "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/bo-doi-bien-phong-tinh-dak-lak-bat-giu-hai-doi-tuong-lien-quan-den-ma-tuy-post1008800.html": {
+      "article": "https://nhandan.vn/bo-doi-bien-phong-tinh-dak-lak-bat-giu-hai-doi-tuong-lien-quan-den-ma-tuy-post1008800.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:46:43.826773+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
+      "status": "checked",
+      "title": "Bộ đội Biên phòng tỉnh Đắk Lắk bắt giữ hai đối tượng liên quan đến ma túy",
+      "updated_at": "2026-12-09T08:46:43.826773+00:00"
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/bo-truong-cong-thuong-le-manh-hung-kiem-tra-cong-tac-van-hanh-hai-nha-may-nhiet-dien-cua-tinh-hung-yen-post1007838.html": {
       "article": "https://nhandan.vn/bo-truong-cong-thuong-le-manh-hung-kiem-tra-cong-tac-van-hanh-hai-nha-may-nhiet-dien-cua-tinh-hung-yen-post1007838.html",
@@ -9696,6 +9858,19 @@
       "status": "checked",
       "title": "Công an thành phố Hà Nội điều tra nguồn cung cấp khí gas trong vụ nổ trên phố Nguyễn Văn Tuyết",
       "updated_at": "2026-12-08T11:35:39.386530+00:00"
+    },
+    "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/cong-an-thu-do-tiep-tuc-tien-phong-di-dau-neu-guong-toan-luc-luong-post1008787.html": {
+      "article": "https://nhandan.vn/cong-an-thu-do-tiep-tuc-tien-phong-di-dau-neu-guong-toan-luc-luong-post1008787.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:46:45.118015+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
+      "status": "checked",
+      "title": "Công an Thủ đô tiếp tục tiên phong, đi đầu, nêu gương toàn lực lượng",
+      "updated_at": "2026-12-09T08:46:45.118015+00:00"
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/cong-bo-5-nghi-quyet-cua-uy-ban-thuong-vu-quoc-hoi-khoa-xvi-post979486.html": {
       "article": "https://nhandan.vn/cong-bo-5-nghi-quyet-cua-uy-ban-thuong-vu-quoc-hoi-khoa-xvi-post979486.html",
@@ -11727,10 +11902,10 @@
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/phat-huy-vai-tro-cau-noi-van-hoa-gop-phan-nang-cao-suc-manh-mem-quoc-gia-post1008685.html": {
       "article": "https://nhandan.vn/phat-huy-vai-tro-cau-noi-van-hoa-gop-phan-nang-cao-suc-manh-mem-quoc-gia-post1008685.html",
-      "attempts": 3,
+      "attempts": 4,
       "count": 1,
       "error": "",
-      "next_at": "2026-12-09T07:19:16.759096+00:00",
+      "next_at": "2026-12-09T10:46:42.760852+00:00",
       "review": [
         {
           "article_url": "https://nhandan.vn/phat-huy-vai-tro-cau-noi-van-hoa-gop-phan-nang-cao-suc-manh-mem-quoc-gia-post1008685.html",
@@ -11746,7 +11921,7 @@
       "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
       "status": "pending",
       "title": "Phát huy vai trò cầu nối văn hóa, góp phần nâng cao sức mạnh mềm quốc gia",
-      "updated_at": "2026-12-09T06:19:16.759096+00:00"
+      "updated_at": "2026-12-09T08:46:42.760852+00:00"
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/pho-chu-tich-quoc-hoi-nguyen-hong-dien-du-le-truy-dieu-an-tang-hai-cot-liet-si-post1008737.html": {
       "article": "https://nhandan.vn/pho-chu-tich-quoc-hoi-nguyen-hong-dien-du-le-truy-dieu-an-tang-hai-cot-liet-si-post1008737.html",
@@ -11838,6 +12013,19 @@
       "status": "checked",
       "title": "Quảng Ngãi xây dựng phương án sắp xếp đơn vị hành chính cấp xã",
       "updated_at": "2026-12-06T05:34:52.287663+00:00"
+    },
+    "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/quang-tri-quang-ba-diem-den-ket-noi-voi-cac-chuong-trinh-trong-khuon-kho-nam-apec-2027-post1008804.html": {
+      "article": "https://nhandan.vn/quang-tri-quang-ba-diem-den-ket-noi-voi-cac-chuong-trinh-trong-khuon-kho-nam-apec-2027-post1008804.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:46:44.207237+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
+      "status": "checked",
+      "title": "Quảng Trị quảng bá điểm đến kết nối với các chương trình trong khuôn khổ Năm APEC 2027",
+      "updated_at": "2026-12-09T08:46:44.207237+00:00"
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/sang-912-gia-bac-the-gioi-tiep-da-giam-cho-tin-hieu-tu-fed-post1008733.html": {
       "article": "https://nhandan.vn/sang-912-gia-bac-the-gioi-tiep-da-giam-cho-tin-hieu-tu-fed-post1008733.html",
@@ -12187,13 +12375,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T08:19:35.083937+00:00",
+      "next_at": "2026-12-09T10:46:45.949678+00:00",
       "review": [],
       "rows": [],
       "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
       "status": "checked",
       "title": "Thiết chế bảo đảm vận hành thông suốt hoạt động của Quốc hội",
-      "updated_at": "2026-12-09T06:19:35.083937+00:00"
+      "updated_at": "2026-12-09T08:46:45.949678+00:00"
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/thong-cao-phien-khai-mac-ky-hop-thu-7-quoc-hoi-khoa-xv-post810080.html": {
       "article": "https://nhandan.vn/thong-cao-phien-khai-mac-ky-hop-thu-7-quoc-hoi-khoa-xv-post810080.html",
@@ -12425,6 +12613,19 @@
       "title": "Triển vọng sản xuất, tiêu thụ và nâng tầm sản phẩm OCOP",
       "updated_at": "2026-12-05T13:08:57.639806+00:00"
     },
+    "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/trieu-tien-phong-vat-the-chua-xac-dinh-ve-phia-bien-nhat-ban-post1008831.html": {
+      "article": "https://nhandan.vn/trieu-tien-phong-vat-the-chua-xac-dinh-ve-phia-bien-nhat-ban-post1008831.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:46:44.482303+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
+      "status": "checked",
+      "title": "Triều Tiên phóng vật thể chưa xác định về phía biển Nhật Bản",
+      "updated_at": "2026-12-09T08:46:44.482303+00:00"
+    },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/trung-quoc-pho-thu-tuong-truong-quoc-thanh-kiem-nhiem-bi-thu-thuong-hai-post1008328.html": {
       "article": "https://nhandan.vn/trung-quoc-pho-thu-tuong-truong-quoc-thanh-kiem-nhiem-bi-thu-thuong-hai-post1008328.html",
       "attempts": 0,
@@ -12541,6 +12742,19 @@
       "status": "checked",
       "title": "Tuyên Quang tổ chức Lễ truy điệu và an táng hài cốt liệt sĩ",
       "updated_at": "2026-12-05T04:47:58.972031+00:00"
+    },
+    "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/tuyen-truyen-dich-vu-dien-den-khach-hang-su-dung-dien-den-tan-nguoi-dan-post1008635.html": {
+      "article": "https://nhandan.vn/tuyen-truyen-dich-vu-dien-den-khach-hang-su-dung-dien-den-tan-nguoi-dan-post1008635.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:46:44.742073+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html",
+      "status": "checked",
+      "title": "Tuyên truyền dịch vụ điện đến khách hàng sử dụng điện đến tận người dân",
+      "updated_at": "2026-12-09T08:46:44.742073+00:00"
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html|https://nhandan.vn/uevf-phat-huy-vai-tro-ket-noi-tri-thuc-tre-viet-nam-tai-phap-va-chau-au-post1007937.html": {
       "article": "https://nhandan.vn/uevf-phat-huy-vai-tro-ket-noi-tri-thuc-tre-viet-nam-tai-phap-va-chau-au-post1007937.html",
@@ -12984,11 +13198,15 @@
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/anh-ha-noi-mo-rong-mat-duong-to-huu-xen-via-he-len-toi-35m-post1008178.html": {
       "article": "https://nhandan.vn/anh-ha-noi-mo-rong-mat-duong-to-huu-xen-via-he-len-toi-35m-post1008178.html",
       "attempts": 0,
-      "next_at": "2026-12-07T09:48:08.814318+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:23.355247+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/van-ban-tu-lieu/",
-      "status": "pending",
+      "status": "checked",
       "title": "[Ảnh] Hà Nội: Mở rộng mặt đường Tố Hữu, xén vỉa hè lên tới 3,5m",
-      "updated_at": "2026-12-07T09:48:08.814318+00:00"
+      "updated_at": "2026-12-09T08:45:23.355247+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/anh-ha-noi-pho-hang-ma-lung-linh-sac-mau-truoc-them-giang-sinh-post1008654.html": {
       "article": "https://nhandan.vn/anh-ha-noi-pho-hang-ma-lung-linh-sac-mau-truoc-them-giang-sinh-post1008654.html",
@@ -13583,6 +13801,15 @@
       "title": "Đà Nẵng: Kết nối giao thương với doanh nghiệp nước ngoài",
       "updated_at": "2026-12-07T14:15:25.505137+00:00"
     },
+    "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/da-nang-phat-hien-day-du-nghi-dung-de-troi-tay-chan-liet-si-tai-xa-dong-duong-post1008816.html": {
+      "article": "https://nhandan.vn/da-nang-phat-hien-day-du-nghi-dung-de-troi-tay-chan-liet-si-tai-xa-dong-duong-post1008816.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:45:22.464038+00:00",
+      "source": "https://nhandan.vn/van-ban-tu-lieu/",
+      "status": "pending",
+      "title": "Đà Nẵng phát hiện dây dù nghi dùng để trói tay, chân liệt sĩ tại xã Đồng Dương",
+      "updated_at": "2026-12-09T08:45:22.464038+00:00"
+    },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/da-nang-ra-mat-diem-dung-chan-cho-nguoi-lao-dong-post1008557.html": {
       "article": "https://nhandan.vn/da-nang-ra-mat-diem-dung-chan-cho-nguoi-lao-dong-post1008557.html",
       "attempts": 0,
@@ -14071,6 +14298,15 @@
       "title": "Gỡ vướng khi hộ kinh doanh đổi cách tính thuế năm 2027",
       "updated_at": "2026-12-08T10:28:40.859282+00:00"
     },
+    "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/go-vuong-thue-de-kieu-bao-yen-tam-ve-que-don-tet-post1008795.html": {
+      "article": "https://nhandan.vn/go-vuong-thue-de-kieu-bao-yen-tam-ve-que-don-tet-post1008795.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:45:22.464038+00:00",
+      "source": "https://nhandan.vn/van-ban-tu-lieu/",
+      "status": "pending",
+      "title": "Gỡ vướng thuế để kiều bào yên tâm về quê đón Tết",
+      "updated_at": "2026-12-09T08:45:22.464038+00:00"
+    },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/gui-tien-tich-loc-don-tai-loc-cung-vietinbank-post1007572.html": {
       "article": "https://nhandan.vn/gui-tien-tich-loc-don-tai-loc-cung-vietinbank-post1007572.html",
       "attempts": 0,
@@ -14309,6 +14545,15 @@
       "title": "[Infographic] \"Sáng tạo từ truyền thống - Bứt phá đến tương lai”",
       "updated_at": "2026-12-07T11:00:52.430399+00:00"
     },
+    "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/infographic-toan-canh-buc-tranh-du-lich-viet-nam-trong-11-thang-nam-2026-post1008762.html": {
+      "article": "https://nhandan.vn/infographic-toan-canh-buc-tranh-du-lich-viet-nam-trong-11-thang-nam-2026-post1008762.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:45:22.464038+00:00",
+      "source": "https://nhandan.vn/van-ban-tu-lieu/",
+      "status": "pending",
+      "title": "[Infographic] Toàn cảnh bức tranh du lịch Việt Nam trong 11 tháng năm 2026",
+      "updated_at": "2026-12-09T08:45:22.464038+00:00"
+    },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/ket-luan-cua-bo-chinh-tri-ban-bi-thu-ve-to-chuc-bau-cu-dai-bieu-quoc-hoi-khoa-xvi-va-dai-bieu-hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-post944883.html": {
       "article": "https://nhandan.vn/ket-luan-cua-bo-chinh-tri-ban-bi-thu-ve-to-chuc-bau-cu-dai-bieu-quoc-hoi-khoa-xvi-va-dai-bieu-hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-post944883.html",
       "attempts": 0,
@@ -14327,26 +14572,26 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:31:09.659270+00:00",
+      "next_at": "2026-12-09T10:45:25.548485+00:00",
       "review": [],
       "rows": [],
       "source": "https://nhandan.vn/van-ban-tu-lieu/",
       "status": "checked",
       "title": "Kết luận của Bộ Chính trị về đề án nghiên cứu xây dựng chế định luật sư công",
-      "updated_at": "2026-12-09T07:31:09.659270+00:00"
+      "updated_at": "2026-12-09T08:45:25.548485+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/ket-luan-hoi-nghi-lan-thu-hai-ban-chap-hanh-trung-uong-dang-khoa-xiv-post952790.html": {
       "article": "https://nhandan.vn/ket-luan-hoi-nghi-lan-thu-hai-ban-chap-hanh-trung-uong-dang-khoa-xiv-post952790.html",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:31:07.886308+00:00",
+      "next_at": "2026-12-09T10:45:24.307350+00:00",
       "review": [],
       "rows": [],
       "source": "https://nhandan.vn/van-ban-tu-lieu/",
       "status": "checked",
       "title": "Kết luận Hội nghị lần thứ hai Ban Chấp hành Trung ương Đảng khóa XIV",
-      "updated_at": "2026-12-09T07:31:07.886308+00:00"
+      "updated_at": "2026-12-09T08:45:24.307350+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/khai-mac-phien-hop-gia-dinh-quoc-hoi-tre-em-lan-thu-ba-post1007755.html": {
       "article": "https://nhandan.vn/khai-mac-phien-hop-gia-dinh-quoc-hoi-tre-em-lan-thu-ba-post1007755.html",
@@ -14426,6 +14671,15 @@
       "title": "Khởi sắc từ du lịch nông nghiệp",
       "updated_at": "2026-12-08T13:48:08.011903+00:00"
     },
+    "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/khoi-thong-dong-von-xanh-cho-ha-tang-phat-thai-thap-post1008767.html": {
+      "article": "https://nhandan.vn/khoi-thong-dong-von-xanh-cho-ha-tang-phat-thai-thap-post1008767.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:45:22.464038+00:00",
+      "source": "https://nhandan.vn/van-ban-tu-lieu/",
+      "status": "pending",
+      "title": "Khơi thông dòng vốn xanh cho hạ tầng phát thải thấp",
+      "updated_at": "2026-12-09T08:45:22.464038+00:00"
+    },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/khu-kinh-te-ninh-co-dong-luc-tang-truong-moi-cua-ninh-binh-post1008273.html": {
       "article": "https://nhandan.vn/khu-kinh-te-ninh-co-dong-luc-tang-truong-moi-cua-ninh-binh-post1008273.html",
       "attempts": 0,
@@ -14443,6 +14697,15 @@
       "status": "pending",
       "title": "Kiến nghị hỗ trợ đóng bảo hiểm y tế cho đồng bào dân tộc thiểu số có hoàn cảnh khó khăn",
       "updated_at": "2026-12-08T12:40:12.237400+00:00"
+    },
+    "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/kien-tao-cung-duong-an-toan-voi-su-ho-tro-cua-tri-tue-nhan-tao-post1008797.html": {
+      "article": "https://nhandan.vn/kien-tao-cung-duong-an-toan-voi-su-ho-tro-cua-tri-tue-nhan-tao-post1008797.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:45:22.464038+00:00",
+      "source": "https://nhandan.vn/van-ban-tu-lieu/",
+      "status": "pending",
+      "title": "Kiến tạo cung đường an toàn với sự hỗ trợ của trí tuệ nhân tạo",
+      "updated_at": "2026-12-09T08:45:22.464038+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/kip-thoi-ho-tro-san-phu-sinh-con-an-toan-tren-tau-se4-post1007910.html": {
       "article": "https://nhandan.vn/kip-thoi-ho-tro-san-phu-sinh-con-an-toan-tren-tau-se4-post1007910.html",
@@ -14571,13 +14834,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:31:09.151836+00:00",
+      "next_at": "2026-12-09T10:45:25.263203+00:00",
       "review": [],
       "rows": [],
       "source": "https://nhandan.vn/van-ban-tu-lieu/",
       "status": "checked",
       "title": "Làm sâu lý luận để không chậm nhịp thực tiễn",
-      "updated_at": "2026-12-09T07:31:09.151836+00:00"
+      "updated_at": "2026-12-09T08:45:25.263203+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/lan-toa-nghi-luc-song-tu-nhung-doa-hoa-kien-cuong-post1007965.html": {
       "article": "https://nhandan.vn/lan-toa-nghi-luc-song-tu-nhung-doa-hoa-kien-cuong-post1007965.html",
@@ -15295,6 +15558,15 @@
       "title": "Quảng Phú gắn bảo tồn văn hóa với phát triển du lịch cộng đồng",
       "updated_at": "2026-12-09T03:44:38.983877+00:00"
     },
+    "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/quang-tri-quang-ba-diem-den-ket-noi-voi-cac-chuong-trinh-trong-khuon-kho-nam-apec-2027-post1008804.html": {
+      "article": "https://nhandan.vn/quang-tri-quang-ba-diem-den-ket-noi-voi-cac-chuong-trinh-trong-khuon-kho-nam-apec-2027-post1008804.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:45:22.464038+00:00",
+      "source": "https://nhandan.vn/van-ban-tu-lieu/",
+      "status": "pending",
+      "title": "Quảng Trị quảng bá điểm đến kết nối với các chương trình trong khuôn khổ Năm APEC 2027",
+      "updated_at": "2026-12-09T08:45:22.464038+00:00"
+    },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/quang-tri-them-san-pham-moi-chinh-phuc-son-doong-hang-dong-lon-nhat-the-gioi-post1007595.html": {
       "article": "https://nhandan.vn/quang-tri-them-san-pham-moi-chinh-phuc-son-doong-hang-dong-lon-nhat-the-gioi-post1007595.html",
       "attempts": 0,
@@ -15313,13 +15585,13 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:31:08.332507+00:00",
+      "next_at": "2026-12-09T10:45:24.652178+00:00",
       "review": [],
       "rows": [],
       "source": "https://nhandan.vn/van-ban-tu-lieu/",
       "status": "checked",
       "title": "Ra mắt bộ sách Văn kiện Đại hội XIV: Tạo bước đột phá tư duy và hành động trong giai đoạn phát triển mới",
-      "updated_at": "2026-12-09T07:31:08.332507+00:00"
+      "updated_at": "2026-12-09T08:45:24.652178+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/san-xuat-nong-nghiep-ket-hop-dien-mat-troi-post1008682.html": {
       "article": "https://nhandan.vn/san-xuat-nong-nghiep-ket-hop-dien-mat-troi-post1008682.html",
@@ -15399,11 +15671,15 @@
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/siet-chat-quy-trinh-kham-suc-khoe-nang-cao-chat-luong-tuyen-chon-nghia-vu-quan-su-post1008193.html": {
       "article": "https://nhandan.vn/siet-chat-quy-trinh-kham-suc-khoe-nang-cao-chat-luong-tuyen-chon-nghia-vu-quan-su-post1008193.html",
       "attempts": 0,
-      "next_at": "2026-12-07T08:27:24.513650+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:22.769717+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/van-ban-tu-lieu/",
-      "status": "pending",
+      "status": "checked",
       "title": "Siết chặt quy trình khám sức khỏe, nâng cao chất lượng tuyển chọn nghĩa vụ quân sự",
-      "updated_at": "2026-12-07T08:27:24.513650+00:00"
+      "updated_at": "2026-12-09T08:45:22.769717+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/siet-quan-ly-day-nhanh-tien-do-hoan-thien-cac-tram-dung-nghi-cao-toc-bac-nam-post1007865.html": {
       "article": "https://nhandan.vn/siet-quan-ly-day-nhanh-tien-do-hoan-thien-cac-tram-dung-nghi-cao-toc-bac-nam-post1007865.html",
@@ -15856,11 +16132,15 @@
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/tim-loi-di-moi-cho-nghe-kham-trai-chuon-ngo-post1008195.html": {
       "article": "https://nhandan.vn/tim-loi-di-moi-cho-nghe-kham-trai-chuon-ngo-post1008195.html",
       "attempts": 0,
-      "next_at": "2026-12-07T08:27:24.513650+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:45:23.039462+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/van-ban-tu-lieu/",
-      "status": "pending",
+      "status": "checked",
       "title": "Tìm lối đi mới cho nghề khảm trai Chuôn Ngọ",
-      "updated_at": "2026-12-07T08:27:24.513650+00:00"
+      "updated_at": "2026-12-09T08:45:23.039462+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/tinh-den-thang-12-nam-2026-ca-nuoc-xay-ra-hon-15000-vu-tai-nan-giao-thong-post1008262.html": {
       "article": "https://nhandan.vn/tinh-den-thang-12-nam-2026-ca-nuoc-xay-ra-hon-15000-vu-tai-nan-giao-thong-post1008262.html",
@@ -16086,6 +16366,15 @@
       "status": "checked",
       "title": "Tuyên Quang tổ chức Lễ truy điệu và an táng hài cốt liệt sĩ",
       "updated_at": "2026-12-05T22:13:04.417709+00:00"
+    },
+    "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/tuyen-truyen-dich-vu-dien-den-khach-hang-su-dung-dien-den-tan-nguoi-dan-post1008635.html": {
+      "article": "https://nhandan.vn/tuyen-truyen-dich-vu-dien-den-khach-hang-su-dung-dien-den-tan-nguoi-dan-post1008635.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:45:22.464038+00:00",
+      "source": "https://nhandan.vn/van-ban-tu-lieu/",
+      "status": "pending",
+      "title": "Tuyên truyền dịch vụ điện đến khách hàng sử dụng điện đến tận người dân",
+      "updated_at": "2026-12-09T08:45:22.464038+00:00"
     },
     "https://nhandan.vn/van-ban-tu-lieu/|https://nhandan.vn/ung-pho-han-man-can-su-vao-cuoc-cua-ca-he-thong-chinh-tri-post1007837.html": {
       "article": "https://nhandan.vn/ung-pho-han-man-can-su-vao-cuoc-cua-ca-he-thong-chinh-tri-post1007837.html",
@@ -16719,6 +17008,15 @@
       "title": "[Ảnh] Chủ tịch Quốc hội Trần Thanh Mẫn hội kiến Thủ tướng Cộng hòa Séc Andrej Babis",
       "updated_at": "2026-12-07T14:13:10.610196+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/anh-chu-tich-quoc-hoi-tran-thanh-man-hoi-kien-thu-tuong-kazakhstan-post1008806.html": {
+      "article": "https://nhandan.vn/anh-chu-tich-quoc-hoi-tran-thanh-man-hoi-kien-thu-tuong-kazakhstan-post1008806.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "[Ảnh] Chủ tịch Quốc hội Trần Thanh Mẫn hội kiến Thủ tướng Kazakhstan",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/anh-chu-tich-quoc-hoi-tran-thanh-man-va-phu-nhan-chu-tri-le-don-chu-tich-quoc-hoi-singapore-seah-kian-peng-va-phu-nhan-post1008144.html": {
       "article": "https://nhandan.vn/anh-chu-tich-quoc-hoi-tran-thanh-man-va-phu-nhan-chu-tri-le-don-chu-tich-quoc-hoi-singapore-seah-kian-peng-va-phu-nhan-post1008144.html",
       "attempts": 0,
@@ -17286,6 +17584,19 @@
       "title": "Áp lực trở lại mức sinh thay thế",
       "updated_at": "2026-12-05T02:27:21.578010+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/apec-2027-dong-thuan-thuc-day-nang-suat-thuong-mai-va-dau-tu-post1008802.html": {
+      "article": "https://nhandan.vn/apec-2027-dong-thuan-thuc-day-nang-suat-thuong-mai-va-dau-tu-post1008802.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:44:00.023526+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/",
+      "status": "checked",
+      "title": "APEC 2027: Đồng thuận thúc đẩy năng suất, thương mại và đầu tư",
+      "updated_at": "2026-12-09T08:44:00.023526+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/arsenal-real-madrid-chia-diem-atletico-thua-tran-cau-11-ban-post1008122.html": {
       "article": "https://nhandan.vn/arsenal-real-madrid-chia-diem-atletico-thua-tran-cau-11-ban-post1008122.html",
       "attempts": 0,
@@ -17777,6 +18088,19 @@
       "title": "Bộ đội Biên phòng Lào Cai và Bộ đội Biên phòng khu Mông Tự tăng cường phối hợp, quản lý bảo vệ biên giới",
       "updated_at": "2026-12-07T10:59:36.971760+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/bo-doi-bien-phong-tinh-dak-lak-bat-giu-hai-doi-tuong-lien-quan-den-ma-tuy-post1008800.html": {
+      "article": "https://nhandan.vn/bo-doi-bien-phong-tinh-dak-lak-bat-giu-hai-doi-tuong-lien-quan-den-ma-tuy-post1008800.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:58.167704+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/",
+      "status": "checked",
+      "title": "Bộ đội Biên phòng tỉnh Đắk Lắk bắt giữ hai đối tượng liên quan đến ma túy",
+      "updated_at": "2026-12-09T08:43:58.167704+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/bo-noi-vu-huong-dan-ket-noi-co-so-du-lieu-nguoi-lao-dong-post1008234.html": {
       "article": "https://nhandan.vn/bo-noi-vu-huong-dan-ket-noi-co-so-du-lieu-nguoi-lao-dong-post1008234.html",
       "attempts": 0,
@@ -17889,6 +18213,15 @@
       "status": "checked",
       "title": "Bùng nổ đường đua Rally quốc tế lần đầu tại Việt Nam diễn ra ở Quảng Trị",
       "updated_at": "2026-12-05T08:13:55.435095+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/buoc-chuyen-minh-toan-dien-cua-cong-an-ha-noi-trong-nam-2026-post1008772.html": {
+      "article": "https://nhandan.vn/buoc-chuyen-minh-toan-dien-cua-cong-an-ha-noi-trong-nam-2026-post1008772.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Bước chuyển mình toàn diện của Công an Hà Nội trong năm 2026",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/buoc-dot-pha-de-khai-thac-tot-du-lieu-phuc-vu-quan-tri-quoc-gia-phat-trien-kinh-te-post1007823.html": {
       "article": "https://nhandan.vn/buoc-dot-pha-de-khai-thac-tot-du-lieu-phuc-vu-quan-tri-quoc-gia-phat-trien-kinh-te-post1007823.html",
@@ -18578,6 +18911,15 @@
       "title": "Chung tay bảo vệ công trình trên biển của NMLD Dung Quất",
       "updated_at": "2026-12-06T23:32:15.041004+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/chung-tay-xay-dung-dang-nha-nuoc-va-khoi-dai-doan-ket-toan-dan-toc-ngay-cang-phat-trien-post1008726.html": {
+      "article": "https://nhandan.vn/chung-tay-xay-dung-dang-nha-nuoc-va-khoi-dai-doan-ket-toan-dan-toc-ngay-cang-phat-trien-post1008726.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Chung tay xây dựng Đảng, Nhà nước và khối Đại đoàn kết toàn dân tộc ngày càng phát triển",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/chuong-trinh-thuc-hien-quy-hoach-vung-dong-bang-song-hong-post1008627.html": {
       "article": "https://nhandan.vn/chuong-trinh-thuc-hien-quy-hoach-vung-dong-bang-song-hong-post1008627.html",
       "attempts": 0,
@@ -18714,6 +19056,19 @@
       "status": "checked",
       "title": "Công an thành phố Hà Nội điều tra nguồn cung cấp khí gas trong vụ nổ trên phố Nguyễn Văn Tuyết",
       "updated_at": "2026-12-07T16:26:56.206001+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/cong-an-thu-do-tiep-tuc-tien-phong-di-dau-neu-guong-toan-luc-luong-post1008787.html": {
+      "article": "https://nhandan.vn/cong-an-thu-do-tiep-tuc-tien-phong-di-dau-neu-guong-toan-luc-luong-post1008787.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:59.407671+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/",
+      "status": "checked",
+      "title": "Công an Thủ đô tiếp tục tiên phong, đi đầu, nêu gương toàn lực lượng",
+      "updated_at": "2026-12-09T08:43:59.407671+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/cong-bo-cac-nen-tang-so-va-sang-kien-thuc-day-phat-trien-cong-nghiep-van-hoa-va-du-lich-post1008021.html": {
       "article": "https://nhandan.vn/cong-bo-cac-nen-tang-so-va-sang-kien-thuc-day-phat-trien-cong-nghiep-van-hoa-va-du-lich-post1008021.html",
@@ -18857,6 +19212,15 @@
       "title": "Cứu hộ kịp thời 16 thuyền viên tàu cá chìm trên biển",
       "updated_at": "2026-12-08T17:13:08.791793+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/cuu-song-nam-benh-nhan-nguy-kich-vi-tu-uong-san-pham-tang-co-tap-the-hinh-post1008801.html": {
+      "article": "https://nhandan.vn/cuu-song-nam-benh-nhan-nguy-kich-vi-tu-uong-san-pham-tang-co-tap-the-hinh-post1008801.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Cứu sống nam bệnh nhân nguy kịch vì tự uống sản phẩm tăng cơ tập thể hình",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/da-nang-5000-hoc-sinh-phu-huynh-va-giao-vien-trai-nghiem-stem-ai-robotics-post1007743.html": {
       "article": "https://nhandan.vn/da-nang-5000-hoc-sinh-phu-huynh-va-giao-vien-trai-nghiem-stem-ai-robotics-post1007743.html",
       "attempts": 0,
@@ -18900,6 +19264,15 @@
       "status": "pending",
       "title": "Đà Nẵng: Kết nối giao thương với doanh nghiệp nước ngoài",
       "updated_at": "2026-12-07T14:13:10.610196+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/da-nang-phat-hien-day-du-nghi-dung-de-troi-tay-chan-liet-si-tai-xa-dong-duong-post1008816.html": {
+      "article": "https://nhandan.vn/da-nang-phat-hien-day-du-nghi-dung-de-troi-tay-chan-liet-si-tai-xa-dong-duong-post1008816.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Đà Nẵng phát hiện dây dù nghi dùng để trói tay, chân liệt sĩ tại xã Đồng Dương",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/da-nang-ra-mat-diem-dung-chan-cho-nguoi-lao-dong-post1008557.html": {
       "article": "https://nhandan.vn/da-nang-ra-mat-diem-dung-chan-cho-nguoi-lao-dong-post1008557.html",
@@ -20225,6 +20598,15 @@
       "title": "Gỡ vướng khi hộ kinh doanh đổi cách tính thuế năm 2027",
       "updated_at": "2026-12-08T10:27:11.457745+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/go-vuong-thue-de-kieu-bao-yen-tam-ve-que-don-tet-post1008795.html": {
+      "article": "https://nhandan.vn/go-vuong-thue-de-kieu-bao-yen-tam-ve-que-don-tet-post1008795.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Gỡ vướng thuế để kiều bào yên tâm về quê đón Tết",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/gop-phan-xay-dung-doi-ngu-can-bo-co-so-thuc-day-phat-trien-dia-phuong-post1007987.html": {
       "article": "https://nhandan.vn/gop-phan-xay-dung-doi-ngu-can-bo-co-so-thuc-day-phat-trien-dia-phuong-post1007987.html",
       "attempts": 0,
@@ -20414,6 +20796,24 @@
       "status": "checked",
       "title": "Hải Phòng chủ động tìm kiếm đối tác, mở rộng không gian phát triển",
       "updated_at": "2026-12-05T10:34:30.524248+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/hai-phong-dung-thu-ba-ca-nuoc-ve-tang-truong-kinh-te-post1008792.html": {
+      "article": "https://nhandan.vn/hai-phong-dung-thu-ba-ca-nuoc-ve-tang-truong-kinh-te-post1008792.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Hải Phòng đứng thứ ba cả nước về tăng trưởng kinh tế",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/hai-phong-giai-ngan-von-dau-tu-cong-dat-ket-qua-noi-bat-post1008763.html": {
+      "article": "https://nhandan.vn/hai-phong-giai-ngan-von-dau-tu-cong-dat-ket-qua-noi-bat-post1008763.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Hải Phòng giải ngân vốn đầu tư công đạt kết quả nổi bật",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/hai-phong-huong-toi-net-zero-post1007923.html": {
       "article": "https://nhandan.vn/hai-phong-huong-toi-net-zero-post1007923.html",
@@ -20841,6 +21241,15 @@
       "title": "Hợp tác quốc phòng Việt Nam-Algeria đạt được nhiều kết quả thiết thực",
       "updated_at": "2026-12-08T12:38:39.572395+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/hop-tac-quoc-phong-viet-nam-philippines-dat-duoc-ket-qua-tich-cuc-thuc-chat-post1008786.html": {
+      "article": "https://nhandan.vn/hop-tac-quoc-phong-viet-nam-philippines-dat-duoc-ket-qua-tich-cuc-thuc-chat-post1008786.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Hợp tác quốc phòng Việt Nam-Philippines đạt được kết quả tích cực, thực chất",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/hop-tac-tri-thuc-mot-tru-cot-quan-trong-cua-quan-he-viet-nam-nga-post1008108.html": {
       "article": "https://nhandan.vn/hop-tac-tri-thuc-mot-tru-cot-quan-trong-cua-quan-he-viet-nam-nga-post1008108.html",
       "attempts": 0,
@@ -20866,6 +21275,15 @@
       "status": "checked",
       "title": "Huế nâng tầm đối ngoại, mở rộng kết nối hợp tác Việt Nam-Thái Lan",
       "updated_at": "2026-12-09T02:33:55.296645+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/hue-nhung-ngay-dau-toan-quoc-khang-chien-post1003319.html": {
+      "article": "https://nhandan.vn/hue-nhung-ngay-dau-toan-quoc-khang-chien-post1003319.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Huế những ngày đầu Toàn quốc kháng chiến",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/hue-tiep-tuc-xac-minh-thong-tin-mo-liet-si-tap-the-tai-a-luoi-3-post1007764.html": {
       "article": "https://nhandan.vn/hue-tiep-tuc-xac-minh-thong-tin-mo-liet-si-tap-the-tai-a-luoi-3-post1007764.html",
@@ -21063,6 +21481,15 @@
       "status": "checked",
       "title": "[Infographic] Sắp xếp mạng lưới giáo dục nghề nghiệp, giảm 1/3 số trường",
       "updated_at": "2026-12-07T03:04:27.243279+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/infographic-toan-canh-buc-tranh-du-lich-viet-nam-trong-11-thang-nam-2026-post1008762.html": {
+      "article": "https://nhandan.vn/infographic-toan-canh-buc-tranh-du-lich-viet-nam-trong-11-thang-nam-2026-post1008762.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "[Infographic] Toàn cảnh bức tranh du lịch Việt Nam trong 11 tháng năm 2026",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/iran-keu-goi-cac-nuoc-eco-mo-rong-thuong-mai-va-ket-noi-nang-luong-post1007701.html": {
       "article": "https://nhandan.vn/iran-keu-goi-cac-nuoc-eco-mo-rong-thuong-mai-va-ket-noi-nang-luong-post1007701.html",
@@ -21386,11 +21813,15 @@
     "https://nhandan.vn/|https://nhandan.vn/khep-lai-giai-marathon-quoc-te-thanh-pho-ho-chi-minh-techcombank-lan-thu-9-post1007959.html": {
       "article": "https://nhandan.vn/khep-lai-giai-marathon-quoc-te-thanh-pho-ho-chi-minh-techcombank-lan-thu-9-post1007959.html",
       "attempts": 0,
-      "next_at": "2026-12-06T11:55:29.744000+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:57.298107+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/",
-      "status": "pending",
+      "status": "checked",
       "title": "Khép lại giải Marathon Quốc tế Thành phố Hồ Chí Minh Techcombank lần thứ 9",
-      "updated_at": "2026-12-06T11:55:29.744000+00:00"
+      "updated_at": "2026-12-09T08:43:57.298107+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/khi-du-lieu-tro-thanh-tu-lieu-san-xuat-post1008260.html": {
       "article": "https://nhandan.vn/khi-du-lieu-tro-thanh-tu-lieu-san-xuat-post1008260.html",
@@ -21448,6 +21879,19 @@
       "status": "pending",
       "title": "Khởi sắc từ du lịch nông nghiệp",
       "updated_at": "2026-12-07T00:39:10.459382+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/khoi-thong-dong-von-xanh-cho-ha-tang-phat-thai-thap-post1008767.html": {
+      "article": "https://nhandan.vn/khoi-thong-dong-von-xanh-cho-ha-tang-phat-thai-thap-post1008767.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:59.680608+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/",
+      "status": "checked",
+      "title": "Khơi thông dòng vốn xanh cho hạ tầng phát thải thấp",
+      "updated_at": "2026-12-09T08:43:59.680608+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/khoi-thong-nguon-von-cho-doanh-nghiep-nho-va-vua-post1008354.html": {
       "article": "https://nhandan.vn/khoi-thong-nguon-von-cho-doanh-nghiep-nho-va-vua-post1008354.html",
@@ -21572,6 +22016,15 @@
       "title": "Kiến nghị hỗ trợ đóng bảo hiểm y tế cho đồng bào dân tộc thiểu số có hoàn cảnh khó khăn",
       "updated_at": "2026-12-08T12:38:39.572395+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/kien-tao-cung-duong-an-toan-voi-su-ho-tro-cua-tri-tue-nhan-tao-post1008797.html": {
+      "article": "https://nhandan.vn/kien-tao-cung-duong-an-toan-voi-su-ho-tro-cua-tri-tue-nhan-tao-post1008797.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Kiến tạo cung đường an toàn với sự hỗ trợ của trí tuệ nhân tạo",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/kien-tao-nen-hanh-chinh-minh-bach-gan-dan-post1008106.html": {
       "article": "https://nhandan.vn/kien-tao-nen-hanh-chinh-minh-bach-gan-dan-post1008106.html",
       "attempts": 0,
@@ -21689,11 +22142,15 @@
     "https://nhandan.vn/|https://nhandan.vn/lam-dong-canh-sat-giao-thong-ho-tro-be-gai-di-cap-cuu-qua-con-nguy-kich-post1007986.html": {
       "article": "https://nhandan.vn/lam-dong-canh-sat-giao-thong-ho-tro-be-gai-di-cap-cuu-qua-con-nguy-kich-post1007986.html",
       "attempts": 0,
-      "next_at": "2026-12-06T11:55:29.744000+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:57.624939+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/",
-      "status": "pending",
+      "status": "checked",
       "title": "Lâm Đồng: Cảnh sát giao thông hỗ trợ bé gái đi cấp cứu qua cơn nguy kịch",
-      "updated_at": "2026-12-06T11:55:29.744000+00:00"
+      "updated_at": "2026-12-09T08:43:57.624939+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/lam-dong-chi-hon-2000-ty-dong-nang-cap-quoc-lo-28-doan-di-linh-gia-nghia-post1008473.html": {
       "article": "https://nhandan.vn/lam-dong-chi-hon-2000-ty-dong-nang-cap-quoc-lo-28-doan-di-linh-gia-nghia-post1008473.html",
@@ -23456,6 +23913,19 @@
       "title": "Quảng Trị hoàn thành vượt mức chỉ tiêu kết nạp đảng viên năm 2026",
       "updated_at": "2026-12-07T12:09:53.074059+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/quang-tri-quang-ba-diem-den-ket-noi-voi-cac-chuong-trinh-trong-khuon-kho-nam-apec-2027-post1008804.html": {
+      "article": "https://nhandan.vn/quang-tri-quang-ba-diem-den-ket-noi-voi-cac-chuong-trinh-trong-khuon-kho-nam-apec-2027-post1008804.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:58.507016+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/",
+      "status": "checked",
+      "title": "Quảng Trị quảng bá điểm đến kết nối với các chương trình trong khuôn khổ Năm APEC 2027",
+      "updated_at": "2026-12-09T08:43:58.507016+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/quang-tri-to-chuc-nhieu-hoat-dong-ky-niem-120-nam-ngay-sinh-dong-chi-tong-bi-thu-le-duan-post1008742.html": {
       "article": "https://nhandan.vn/quang-tri-to-chuc-nhieu-hoat-dong-ky-niem-120-nam-ngay-sinh-dong-chi-tong-bi-thu-le-duan-post1008742.html",
       "attempts": 0,
@@ -23499,6 +23969,24 @@
       "status": "checked",
       "title": "Quỹ Thiện Tâm (Tập đoàn Vingroup) trao quà tri ân các thương, bệnh binh, gia đình chính sách tại Hưng Yên",
       "updated_at": "2026-12-06T06:36:49.180562+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/quy-thien-tam-tap-doan-vingroup-trao-so-tiet-kiem-tang-thuong-binh-nang-post1008740.html": {
+      "article": "https://nhandan.vn/quy-thien-tam-tap-doan-vingroup-trao-so-tiet-kiem-tang-thuong-binh-nang-post1008740.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Quỹ Thiện Tâm (Tập đoàn Vingroup) trao sổ tiết kiệm tặng thương binh nặng",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/quyet-tam-hoan-thanh-toan-dien-chien-dich-500-ngay-dem-truoc-ngay-2772027-post1008793.html": {
+      "article": "https://nhandan.vn/quyet-tam-hoan-thanh-toan-dien-chien-dich-500-ngay-dem-truoc-ngay-2772027-post1008793.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Quyết tâm hoàn thành toàn diện Chiến dịch 500 ngày đêm trước ngày 27/7/2027",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/quyet-tu-de-to-quoc-quyet-sinh-post1005021.html": {
       "article": "https://nhandan.vn/quyet-tu-de-to-quoc-quyet-sinh-post1005021.html",
@@ -24488,6 +24976,15 @@
       "title": "Thành phố Hồ Chí Minh: Tăng tốc thi công hai \"siêu\" nút giao An Phú và Mỹ Thủy tại cửa ngõ phía đông",
       "updated_at": "2026-12-08T11:32:45.177772+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/thanh-pho-ho-chi-minh-uu-tien-nha-dat-cong-doi-du-cho-dan-sinh-siet-chat-ky-luat-giai-ngan-von-dau-tu-cong-post1008803.html": {
+      "article": "https://nhandan.vn/thanh-pho-ho-chi-minh-uu-tien-nha-dat-cong-doi-du-cho-dan-sinh-siet-chat-ky-luat-giai-ngan-von-dau-tu-cong-post1008803.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Thành phố Hồ Chí Minh: Ưu tiên nhà, đất công dôi dư cho dân sinh, siết chặt kỷ luật giải ngân vốn đầu tư công",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/thanh-uy-ha-noi-lap-30-doan-kiem-tra-giam-sat-chuyen-de-post1008347.html": {
       "article": "https://nhandan.vn/thanh-uy-ha-noi-lap-30-doan-kiem-tra-giam-sat-chuyen-de-post1008347.html",
       "attempts": 0,
@@ -25060,6 +25557,15 @@
       "title": "Tổng Bí thư, Chủ tịch nước Tô Lâm tiếp Thủ tướng Séc Andrej Babis",
       "updated_at": "2026-12-07T14:13:13.056649+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/tong-bi-thu-chu-tich-nuoc-to-lam-va-tong-thong-tajikistan-emomali-rahmon-chung-kien-le-trao-cac-van-kien-hop-tac-va-gap-go-bao-chi-post1008822.html": {
+      "article": "https://nhandan.vn/tong-bi-thu-chu-tich-nuoc-to-lam-va-tong-thong-tajikistan-emomali-rahmon-chung-kien-le-trao-cac-van-kien-hop-tac-va-gap-go-bao-chi-post1008822.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Tổng Bí thư, Chủ tịch nước Tô Lâm và Tổng thống Tajikistan Emomali Rahmon chứng kiến lễ trao các văn kiện hợp tác và gặp gỡ báo chí",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/tong-duyet-lan-1-va-kiem-tra-cong-tac-chuan-bi-trien-lam-quoc-phong-quoc-te-viet-nam-2026-post1007783.html": {
       "article": "https://nhandan.vn/tong-duyet-lan-1-va-kiem-tra-cong-tac-chuan-bi-trien-lam-quoc-phong-quoc-te-viet-nam-2026-post1007783.html",
       "attempts": 0,
@@ -25235,6 +25741,15 @@
       "title": "Trao tặng Huân chương Dũng cảm cho ông Thân Nhơn vì có hành động cứu người trước mũi tàu hỏa",
       "updated_at": "2026-12-09T00:37:39.704476+00:00"
     },
+    "https://nhandan.vn/|https://nhandan.vn/trien-khai-du-phong-va-quan-ly-tai-diem-cham-cong-dong-giup-giam-ty-le-tu-vong-do-benh-hen-phe-quan-post1008796.html": {
+      "article": "https://nhandan.vn/trien-khai-du-phong-va-quan-ly-tai-diem-cham-cong-dong-giup-giam-ty-le-tu-vong-do-benh-hen-phe-quan-post1008796.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "Triển khai dự phòng và quản lý tại “điểm chạm cộng đồng”, giúp giảm tỷ lệ tử vong do bệnh hen phế quản",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
+    },
     "https://nhandan.vn/|https://nhandan.vn/trien-khai-nhiem-vu-nam-2027-ngay-tu-ngay-dau-khong-de-mat-nhip-tang-truong-post1007777.html": {
       "article": "https://nhandan.vn/trien-khai-nhiem-vu-nam-2027-ngay-tu-ngay-dau-khong-de-mat-nhip-tang-truong-post1007777.html",
       "attempts": 0,
@@ -25260,6 +25775,19 @@
       "status": "checked",
       "title": "Triển vọng sản xuất, tiêu thụ và nâng tầm sản phẩm OCOP",
       "updated_at": "2026-12-05T13:05:30.488145+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/trieu-tien-phong-vat-the-chua-xac-dinh-ve-phia-bien-nhat-ban-post1008831.html": {
+      "article": "https://nhandan.vn/trieu-tien-phong-vat-the-chua-xac-dinh-ve-phia-bien-nhat-ban-post1008831.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:58.801268+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/",
+      "status": "checked",
+      "title": "Triều Tiên phóng vật thể chưa xác định về phía biển Nhật Bản",
+      "updated_at": "2026-12-09T08:43:58.801268+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/trung-quoc-chay-ham-duong-bo-tai-phuc-kien-khien-26-nguoi-tu-vong-post1007735.html": {
       "article": "https://nhandan.vn/trung-quoc-chay-ham-duong-bo-tai-phuc-kien-khien-26-nguoi-tu-vong-post1007735.html",
@@ -25522,6 +26050,19 @@
       "status": "checked",
       "title": "Tuyên Quang tổ chức Lễ truy điệu và an táng hài cốt liệt sĩ",
       "updated_at": "2026-12-05T04:42:03.951410+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/tuyen-truyen-dich-vu-dien-den-khach-hang-su-dung-dien-den-tan-nguoi-dan-post1008635.html": {
+      "article": "https://nhandan.vn/tuyen-truyen-dich-vu-dien-den-khach-hang-su-dung-dien-den-tan-nguoi-dan-post1008635.html",
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:59.063360+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://nhandan.vn/",
+      "status": "checked",
+      "title": "Tuyên truyền dịch vụ điện đến khách hàng sử dụng điện đến tận người dân",
+      "updated_at": "2026-12-09T08:43:59.063360+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/uevf-phat-huy-vai-tro-ket-noi-tri-thuc-tre-viet-nam-tai-phap-va-chau-au-post1007937.html": {
       "article": "https://nhandan.vn/uevf-phat-huy-vai-tro-ket-noi-tri-thuc-tre-viet-nam-tai-phap-va-chau-au-post1007937.html",
@@ -25992,6 +26533,15 @@
       "status": "checked",
       "title": "[Video] Hội thảo khoa học về văn bản Truyện Kiều cổ nhất",
       "updated_at": "2026-12-06T23:32:17.601268+00:00"
+    },
+    "https://nhandan.vn/|https://nhandan.vn/video-hue-phan-dau-don-9-trieu-luot-khach-trong-nam-2027-post1008777.html": {
+      "article": "https://nhandan.vn/video-hue-phan-dau-don-9-trieu-luot-khach-trong-nam-2027-post1008777.html",
+      "attempts": 0,
+      "next_at": "2026-12-09T08:43:57.027778+00:00",
+      "source": "https://nhandan.vn/",
+      "status": "pending",
+      "title": "[Video] Huế phấn đấu đón 9 triệu lượt khách trong năm 2027",
+      "updated_at": "2026-12-09T08:43:57.027778+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/video-khong-khi-lanh-tran-ve-bac-bo-chuyen-ret-tu-dem-912-post1008780.html": {
       "article": "https://nhandan.vn/video-khong-khi-lanh-tran-ve-bac-bo-chuyen-ret-tu-dem-912-post1008780.html",
@@ -26521,11 +27071,15 @@
     "https://nhandan.vn/|https://nhandan.vn/vinh-danh-nhung-doi-thi-xuat-sac-tai-cuoc-thi-hnue-olympic-stem-2026-post1007981.html": {
       "article": "https://nhandan.vn/vinh-danh-nhung-doi-thi-xuat-sac-tai-cuoc-thi-hnue-olympic-stem-2026-post1007981.html",
       "attempts": 0,
-      "next_at": "2026-12-06T11:55:29.744000+00:00",
+      "count": 0,
+      "error": "",
+      "next_at": "2026-12-09T10:43:57.896248+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://nhandan.vn/",
-      "status": "pending",
+      "status": "checked",
       "title": "Vinh danh những đội thi xuất sắc tại cuộc thi HNUE Olympic STEM 2026",
-      "updated_at": "2026-12-06T11:55:29.744000+00:00"
+      "updated_at": "2026-12-09T08:43:57.896248+00:00"
     },
     "https://nhandan.vn/|https://nhandan.vn/vinh-long-day-manh-lien-ket-nang-tam-du-lich-post1008211.html": {
       "article": "https://nhandan.vn/vinh-long-day-manh-lien-ket-nang-tam-du-lich-post1008211.html",
@@ -26923,10 +27477,10 @@
     },
     "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh|https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh/thuc-hien-nghi-quyet-so-394-nq-cp-ngay-03-12-2025-cua-chinh-phu-ve-phat-dong-phong-trao-toan-dan-tham-gia-bao-ve-moi-tru.html": {
       "article": "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh/thuc-hien-nghi-quyet-so-394-nq-cp-ngay-03-12-2025-cua-chinh-phu-ve-phat-dong-phong-trao-toan-dan-tham-gia-bao-ve-moi-tru.html",
-      "attempts": 6,
+      "attempts": 7,
       "count": 2,
       "error": "",
-      "next_at": "2026-12-09T08:37:51.596582+00:00",
+      "next_at": "2026-12-10T00:44:07.558915+00:00",
       "review": [
         {
           "article_url": "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh/thuc-hien-nghi-quyet-so-394-nq-cp-ngay-03-12-2025-cua-chinh-phu-ve-phat-dong-phong-trao-toan-dan-tham-gia-bao-ve-moi-tru.html",
@@ -26960,7 +27514,7 @@
       "source": "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh",
       "status": "pending",
       "title": "Thực hiện Nghị quyết số 394/NQ-CP ngày 03/12/2025 của Chính phủ về phát động phong trào toàn dân tham gia bảo vệ môi trường; giảm thiểu phát sinh, phân loại, thu gom, xử lý rác thải vì một Việt Nam sáng - xanh - sạch - đẹp",
-      "updated_at": "2026-12-09T00:37:51.596582+00:00"
+      "updated_at": "2026-12-09T08:44:07.558915+00:00"
     },
     "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh|https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh/trien-khai-chien-dich-cao-diem-100-ngay-dem-thuc-hien-cong-tac-do-dac-lap-chinh-ly-ban-do-dia-chinh-lap-ho-so-dia-chinh-.html": {
       "article": "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh/trien-khai-chien-dich-cao-diem-100-ngay-dem-thuc-hien-cong-tac-do-dac-lap-chinh-ly-ban-do-dia-chinh-lap-ho-so-dia-chinh-.html",
@@ -26999,156 +27553,156 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:29:10.188549+00:00",
+      "next_at": "2026-12-09T10:44:14.362396+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh",
       "status": "checked",
       "title": "Bản tin Nông nghiệp và Môi trường",
-      "updated_at": "2026-12-09T07:29:10.188549+00:00"
+      "updated_at": "2026-12-09T08:44:14.362396+00:00"
     },
     "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh|https://snn.quangngai.gov.vn/tin-tuc/chi-dao-dieu-hanh": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/chi-dao-dieu-hanh",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:29:09.267970+00:00",
+      "next_at": "2026-12-09T10:44:08.707416+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh",
       "status": "checked",
       "title": "Tin Chỉ đạo điều hành",
-      "updated_at": "2026-12-09T07:29:09.267970+00:00"
+      "updated_at": "2026-12-09T08:44:08.707416+00:00"
     },
     "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh|https://snn.quangngai.gov.vn/tin-tuc/tin-tu-so-nong-nghiep-va-moi-truong": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/tin-tu-so-nong-nghiep-va-moi-truong",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:29:09.741759+00:00",
+      "next_at": "2026-12-09T10:44:14.007145+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh",
       "status": "checked",
       "title": "Tin từ Sở Nông nghiệp và Môi trường",
-      "updated_at": "2026-12-09T07:29:09.741759+00:00"
+      "updated_at": "2026-12-09T08:44:14.007145+00:00"
     },
     "https://snn.quangngai.gov.vn/van-ban-cua-so|https://snn.quangngai.gov.vn/tin-tuc/ban-tin-nong-nghiep-va-moi-truong": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/ban-tin-nong-nghiep-va-moi-truong",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:30:37.424929+00:00",
+      "next_at": "2026-12-09T10:44:57.718322+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/van-ban-cua-so",
       "status": "checked",
       "title": "Bản tin Nông nghiệp và Môi trường",
-      "updated_at": "2026-12-09T07:30:37.424929+00:00"
+      "updated_at": "2026-12-09T08:44:57.718322+00:00"
     },
     "https://snn.quangngai.gov.vn/van-ban-cua-so|https://snn.quangngai.gov.vn/tin-tuc/chi-dao-dieu-hanh": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/chi-dao-dieu-hanh",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:30:36.659710+00:00",
+      "next_at": "2026-12-09T10:44:56.985813+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/van-ban-cua-so",
       "status": "checked",
       "title": "Tin Chỉ đạo điều hành",
-      "updated_at": "2026-12-09T07:30:36.659710+00:00"
+      "updated_at": "2026-12-09T08:44:56.985813+00:00"
     },
     "https://snn.quangngai.gov.vn/van-ban-cua-so|https://snn.quangngai.gov.vn/tin-tuc/tin-tu-so-nong-nghiep-va-moi-truong": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/tin-tu-so-nong-nghiep-va-moi-truong",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:30:37.036897+00:00",
+      "next_at": "2026-12-09T10:44:57.365395+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/van-ban-cua-so",
       "status": "checked",
       "title": "Tin từ Sở Nông nghiệp và Môi trường",
-      "updated_at": "2026-12-09T07:30:37.036897+00:00"
+      "updated_at": "2026-12-09T08:44:57.365395+00:00"
     },
     "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat|https://snn.quangngai.gov.vn/tin-tuc/ban-tin-nong-nghiep-va-moi-truong": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/ban-tin-nong-nghiep-va-moi-truong",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:28:27.341701+00:00",
+      "next_at": "2026-12-09T10:43:17.341450+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat",
       "status": "checked",
       "title": "Bản tin Nông nghiệp và Môi trường",
-      "updated_at": "2026-12-09T07:28:27.341701+00:00"
+      "updated_at": "2026-12-09T08:43:17.341450+00:00"
     },
     "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat|https://snn.quangngai.gov.vn/tin-tuc/chi-dao-dieu-hanh": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/chi-dao-dieu-hanh",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:28:21.434945+00:00",
+      "next_at": "2026-12-09T10:43:16.688306+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat",
       "status": "checked",
       "title": "Tin Chỉ đạo điều hành",
-      "updated_at": "2026-12-09T07:28:21.434945+00:00"
+      "updated_at": "2026-12-09T08:43:16.688306+00:00"
     },
     "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat|https://snn.quangngai.gov.vn/tin-tuc/tin-tu-so-nong-nghiep-va-moi-truong": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/tin-tu-so-nong-nghiep-va-moi-truong",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:28:21.897946+00:00",
+      "next_at": "2026-12-09T10:43:16.994047+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat",
       "status": "checked",
       "title": "Tin từ Sở Nông nghiệp và Môi trường",
-      "updated_at": "2026-12-09T07:28:21.897946+00:00"
+      "updated_at": "2026-12-09T08:43:16.994047+00:00"
     },
     "https://snn.quangngai.gov.vn/y-kien-gop-y/gop-y-du-thao-vbqppl|https://snn.quangngai.gov.vn/tin-tuc/ban-tin-nong-nghiep-va-moi-truong": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/ban-tin-nong-nghiep-va-moi-truong",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:31:18.496678+00:00",
+      "next_at": "2026-12-09T10:45:32.884655+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/y-kien-gop-y/gop-y-du-thao-vbqppl",
       "status": "checked",
       "title": "Bản tin Nông nghiệp và Môi trường",
-      "updated_at": "2026-12-09T07:31:18.496678+00:00"
+      "updated_at": "2026-12-09T08:45:32.884655+00:00"
     },
     "https://snn.quangngai.gov.vn/y-kien-gop-y/gop-y-du-thao-vbqppl|https://snn.quangngai.gov.vn/tin-tuc/chi-dao-dieu-hanh": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/chi-dao-dieu-hanh",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:31:17.459621+00:00",
+      "next_at": "2026-12-09T10:45:32.239967+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/y-kien-gop-y/gop-y-du-thao-vbqppl",
       "status": "checked",
       "title": "Tin Chỉ đạo điều hành",
-      "updated_at": "2026-12-09T07:31:17.459621+00:00"
+      "updated_at": "2026-12-09T08:45:32.239967+00:00"
     },
     "https://snn.quangngai.gov.vn/y-kien-gop-y/gop-y-du-thao-vbqppl|https://snn.quangngai.gov.vn/tin-tuc/tin-tu-so-nong-nghiep-va-moi-truong": {
       "article": "https://snn.quangngai.gov.vn/tin-tuc/tin-tu-so-nong-nghiep-va-moi-truong",
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:31:18.070417+00:00",
+      "next_at": "2026-12-09T10:45:32.593007+00:00",
       "review": [],
       "rows": [],
       "source": "https://snn.quangngai.gov.vn/y-kien-gop-y/gop-y-du-thao-vbqppl",
       "status": "checked",
       "title": "Tin từ Sở Nông nghiệp và Môi trường",
-      "updated_at": "2026-12-09T07:31:18.070417+00:00"
+      "updated_at": "2026-12-09T08:45:32.593007+00:00"
     },
     "https://snv.gialai.gov.vn/laws/|https://snv.gialai.gov.vn:/vi/laws/detail/Bao-cao-ket-qua-trien-khai-cong-tac-bau-cu-dinh-ky-hang-tuan-2502/": {
       "article": "https://snv.gialai.gov.vn:/vi/laws/detail/Bao-cao-ket-qua-trien-khai-cong-tac-bau-cu-dinh-ky-hang-tuan-2502/",
@@ -27313,16 +27867,16 @@
     },
     "https://snv.gialai.gov.vn/laws/|https://snv.gialai.gov.vn:/vi/laws/detail/Dieu-chinh-bo-sung-danh-sach-nguoi-hoat-dong-ban-chuyen-trach-du-dieu-kien-tieu-chuan-tiep-nhan-vao-cong-chuc-2579/": {
       "article": "https://snv.gialai.gov.vn:/vi/laws/detail/Dieu-chinh-bo-sung-danh-sach-nguoi-hoat-dong-ban-chuyen-trach-du-dieu-kien-tieu-chuan-tiep-nhan-vao-cong-chuc-2579/",
-      "attempts": 0,
+      "attempts": 1,
       "count": 0,
-      "error": "",
-      "next_at": "2026-12-07T18:19:42.102638+00:00",
+      "error": "SourceFetchError",
+      "next_at": "2026-12-09T08:56:26.887717+00:00",
       "review": [],
       "rows": [],
       "source": "https://snv.gialai.gov.vn/laws/",
-      "status": "checked",
+      "status": "pending",
       "title": "Điều chỉnh, bổ sung danh sách người hoạt động bán chuyên trách đủ điều kiện tiêu chuẩn tiếp nhận vào công chức.",
-      "updated_at": "2026-12-07T16:19:42.102638+00:00"
+      "updated_at": "2026-12-09T08:41:26.887717+00:00"
     },
     "https://snv.gialai.gov.vn/laws/|https://snv.gialai.gov.vn:/vi/laws/detail/Hop-Uy-ban-bau-cu-tinh-Gia-Lai-2486/": {
       "article": "https://snv.gialai.gov.vn:/vi/laws/detail/Hop-Uy-ban-bau-cu-tinh-Gia-Lai-2486/",
@@ -27339,10 +27893,10 @@
     },
     "https://snv.gialai.gov.vn/laws/|https://snv.gialai.gov.vn:/vi/laws/detail/Ke-hoach-kiem-tra-cong-tac-cai-cach-hanh-chinh-nam-2026-cua-So-Noi-vu-2573/": {
       "article": "https://snv.gialai.gov.vn:/vi/laws/detail/Ke-hoach-kiem-tra-cong-tac-cai-cach-hanh-chinh-nam-2026-cua-So-Noi-vu-2573/",
-      "attempts": 3,
+      "attempts": 4,
       "count": 4,
       "error": "SourceFetchError",
-      "next_at": "2026-12-09T05:58:16.355863+00:00",
+      "next_at": "2026-12-09T10:40:39.732640+00:00",
       "review": [
         {
           "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-kiem-tra-cong-tac-cai-cach-hanh-chinh-nam-2026-cua-So-Noi-vu-2573/",
@@ -27385,20 +27939,57 @@
       "source": "https://snv.gialai.gov.vn/laws/",
       "status": "pending",
       "title": "Kế hoạch kiểm tra công tác cải cách hành chính năm 2026 của Sở Nội vụ",
-      "updated_at": "2026-12-09T04:58:16.355863+00:00"
+      "updated_at": "2026-12-09T08:40:39.732640+00:00"
     },
     "https://snv.gialai.gov.vn/laws/|https://snv.gialai.gov.vn:/vi/laws/detail/Ke-hoach-trien-khai-cong-tac-bau-cu-dai-bieu-Quoc-hoi-khoa-XVI-va-dai-bieu-Hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-tinh-Gia-Lai-2469/": {
       "article": "https://snv.gialai.gov.vn:/vi/laws/detail/Ke-hoach-trien-khai-cong-tac-bau-cu-dai-bieu-Quoc-hoi-khoa-XVI-va-dai-bieu-Hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-tinh-Gia-Lai-2469/",
-      "attempts": 1,
-      "count": 0,
-      "error": "SourceFetchError",
-      "next_at": "2026-12-09T05:15:10.441736+00:00",
-      "review": [],
+      "attempts": 2,
+      "count": 4,
+      "error": "",
+      "next_at": "2026-12-09T09:10:11.624923+00:00",
+      "review": [
+        {
+          "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-trien-khai-cong-tac-bau-cu-dai-bieu-Quoc-hoi-khoa-XVI-va-dai-bieu-Hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-tinh-Gia-Lai-2469/",
+          "doc_number": "57-NQ/TW",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 57-NQ/TW ngày 22/12/2024 của Bộ Chính trị về đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia trên địa ",
+          "url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-hanh-dong-thuc-hien-Nghi-quyet-so-57-NQ-TW-ngay-22-12-2024-cua-Bo-Chinh-tri-ve-dot-pha-phat-trien-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chuyen-doi-so-quoc-gia-tren-dia-ban-tinh-Gia-Lai-2637/"
+        },
+        {
+          "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-trien-khai-cong-tac-bau-cu-dai-bieu-Quoc-hoi-khoa-XVI-va-dai-bieu-Hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-tinh-Gia-Lai-2469/",
+          "doc_number": "396/KH-UBND",
+          "error": "DEEP_CONFLICTING_LABELS",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "396/KH-UBND",
+          "url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-trien-khai-Quyet-dinh-so-1671-QD-TTg-ngay-28-8-2026-cua-Thu-tuong-Chinh-phu-ve-phe-duyet-Chien-luoc-quoc-gia-ve-tri-tue-nhan-tao-den-nam-2030-tam-nhin-den-nam-2045-tren-dia-ban-tinh-Gia-Lai-2635/"
+        },
+        {
+          "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-trien-khai-cong-tac-bau-cu-dai-bieu-Quoc-hoi-khoa-XVI-va-dai-bieu-Hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-tinh-Gia-Lai-2469/",
+          "doc_number": "3909/KH-SNV",
+          "error": "DEEP_BUDGET_DEFERRED",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "3909/KH-SNV",
+          "url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-kiem-tra-cong-tac-cai-cach-hanh-chinh-nam-2026-cua-So-Noi-vu-2573/"
+        },
+        {
+          "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-trien-khai-cong-tac-bau-cu-dai-bieu-Quoc-hoi-khoa-XVI-va-dai-bieu-Hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-tinh-Gia-Lai-2469/",
+          "doc_number": "3897/KH-SNV",
+          "error": "DEEP_BUDGET_DEFERRED",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "3897/KH-SNV",
+          "url": "https://snv.gialai.gov.vn/vi/laws/detail/Ke-hoach-thuc-hien-De-an-06-phuc-vu-chuyen-doi-so-quoc-gia-giai-doan-2026-2030-tam-nhin-den-nam-2035-cua-So-Noi-vu-2570/"
+        }
+      ],
       "rows": [],
       "source": "https://snv.gialai.gov.vn/laws/",
       "status": "pending",
       "title": "Kế hoạch triển khai công tác bầu cử đại biểu Quốc hội khóa XVI và đại biểu Hội đồng nhân dân các cấp nhiệm kỳ 2026-2031 tỉnh Gia Lai",
-      "updated_at": "2026-12-09T05:00:10.441736+00:00"
+      "updated_at": "2026-12-09T08:40:11.624923+00:00"
     },
     "https://snv.gialai.gov.vn/laws/|https://snv.gialai.gov.vn:/vi/laws/detail/Ke-hoach-tuyen-truyen-cuoc-bau-cu-dai-bieu-Quoc-hoi-khoa-XVI-va-bau-cu-dai-bieu-Hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-2498/": {
       "article": "https://snv.gialai.gov.vn:/vi/laws/detail/Ke-hoach-tuyen-truyen-cuoc-bau-cu-dai-bieu-Quoc-hoi-khoa-XVI-va-bau-cu-dai-bieu-Hoi-dong-nhan-dan-cac-cap-nhiem-ky-2026-2031-2498/",
@@ -27441,16 +28032,53 @@
     },
     "https://snv.gialai.gov.vn/laws/|https://snv.gialai.gov.vn:/vi/laws/detail/Quyet-dinh-ban-hanh-Bo-Quy-tac-ung-xu-van-hoa-tren-moi-truong-so-2543/": {
       "article": "https://snv.gialai.gov.vn:/vi/laws/detail/Quyet-dinh-ban-hanh-Bo-Quy-tac-ung-xu-van-hoa-tren-moi-truong-so-2543/",
-      "attempts": 1,
-      "count": 0,
-      "error": "SourceFetchError",
-      "next_at": "2026-12-09T05:14:47.733792+00:00",
-      "review": [],
+      "attempts": 2,
+      "count": 4,
+      "error": "",
+      "next_at": "2026-12-09T09:10:03.254630+00:00",
+      "review": [
+        {
+          "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Quyet-dinh-ban-hanh-Bo-Quy-tac-ung-xu-van-hoa-tren-moi-truong-so-2543/",
+          "doc_number": "2691/QĐ-UBND",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "2691/QĐ-UBND",
+          "url": "https://snv.gialai.gov.vn/vi/laws/detail/Quyet-dinh-quy-dinh-chuc-nang-nhiem-vu-quyen-han-va-co-cau-to-chuc-cua-So-Noi-vu-2654/"
+        },
+        {
+          "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Quyet-dinh-ban-hanh-Bo-Quy-tac-ung-xu-van-hoa-tren-moi-truong-so-2543/",
+          "doc_number": "24143/QĐ-SNV",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "24143/QĐ-SNV",
+          "url": "https://snv.gialai.gov.vn/vi/laws/detail/Ve-viec-cong-bo-cong-khai-dieu-chinh-kinh-phi-tiet-kiem-sau-dau-thau-de-thuc-hien-so-hoa-tai-lieu-luu-tru-2652/"
+        },
+        {
+          "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Quyet-dinh-ban-hanh-Bo-Quy-tac-ung-xu-van-hoa-tren-moi-truong-so-2543/",
+          "doc_number": "23547/QĐ-SNV",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "23547/QĐ-SNV",
+          "url": "https://snv.gialai.gov.vn/vi/laws/detail/Cong-bo-cong-khai-cap-kinh-phi-de-dong-bao-hiem-y-te-cho-doi-tuong-cuu-chien-binh-va-nguoi-tham-gia-khang-chien-tren-dia-ban-tinh-Gia-Lai-2650/"
+        },
+        {
+          "article_url": "https://snv.gialai.gov.vn/vi/laws/detail/Quyet-dinh-ban-hanh-Bo-Quy-tac-ung-xu-van-hoa-tren-moi-truong-so-2543/",
+          "doc_number": "23106/QĐ-SNV",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "23106/QĐ-SNV",
+          "url": "https://snv.gialai.gov.vn/vi/laws/detail/Cong-bo-cong-khai-dieu-chinh-giam-kinh-phi-thuc-hien-chinh-sach-che-do-uu-dai-nguoi-co-cong-voi-cach-mang-nam-2026-2649/"
+        }
+      ],
       "rows": [],
       "source": "https://snv.gialai.gov.vn/laws/",
       "status": "pending",
       "title": "Quyết định ban hành Bộ Quy tắc ứng xử văn hóa trên môi trường số",
-      "updated_at": "2026-12-09T04:59:47.733792+00:00"
+      "updated_at": "2026-12-09T08:40:03.254630+00:00"
     },
     "https://snv.gialai.gov.vn/laws/|https://snv.gialai.gov.vn:/vi/laws/detail/Quyet-dinh-ban-hanh-Ke-hoach-trien-khai-thi-hanh-Luat-Can-Bo-cong-chuc-nam-2025-2358/": {
       "article": "https://snv.gialai.gov.vn:/vi/laws/detail/Quyet-dinh-ban-hanh-Ke-hoach-trien-khai-thi-hanh-Luat-Can-Bo-cong-chuc-nam-2025-2358/",
@@ -27794,20 +28422,20 @@
       "attempts": 0,
       "count": 0,
       "error": "",
-      "next_at": "2026-12-09T09:25:53.379107+00:00",
+      "next_at": "2026-12-09T10:40:02.922132+00:00",
       "review": [],
       "rows": [],
       "source": "https://sonoivu.hochiminhcity.gov.vn/web/snv/trang-chu",
       "status": "checked",
       "title": "Văn bản chỉ đạo điều hành",
-      "updated_at": "2026-12-09T07:25:53.379107+00:00"
+      "updated_at": "2026-12-09T08:40:02.922132+00:00"
     },
     "https://stp.angiang.gov.vn/index.php/trang-chu|https://stp.angiang.gov.vn/index.php/chi-dao-dieu-hanh": {
       "article": "https://stp.angiang.gov.vn/index.php/chi-dao-dieu-hanh",
-      "attempts": 6,
+      "attempts": 7,
       "count": 6,
       "error": "",
-      "next_at": "2026-12-09T08:31:41.265549+00:00",
+      "next_at": "2026-12-10T00:39:51.696916+00:00",
       "review": [
         {
           "article_url": "https://stp.angiang.gov.vn/index.php/chi-dao-dieu-hanh",
@@ -27868,7 +28496,7 @@
       "source": "https://stp.angiang.gov.vn/index.php/trang-chu",
       "status": "pending",
       "title": "Văn bản chỉ đạo, điều hành",
-      "updated_at": "2026-12-09T00:31:41.265549+00:00"
+      "updated_at": "2026-12-09T08:39:51.696916+00:00"
     },
     "https://stp.angiang.gov.vn/index.php/van-ban-can-biet|https://stp.angiang.gov.vn/index.php/chi-dao-dieu-hanh": {
       "article": "https://stp.angiang.gov.vn/index.php/chi-dao-dieu-hanh",
@@ -29861,11 +30489,20 @@
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-tham-gia-cong-bo-vat-lieu-xay-dung-cua-so-xay-dung.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-tham-gia-cong-bo-vat-lieu-xay-dung-cua-so-xay-dung.html",
-      "attempts": 2,
-      "count": 1,
+      "attempts": 3,
+      "count": 2,
       "error": "",
-      "next_at": "2026-12-07T12:44:48.221647+00:00",
+      "next_at": "2026-12-09T09:46:11.601911+00:00",
       "review": [
+        {
+          "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-tham-gia-cong-bo-vat-lieu-xay-dung-cua-so-xay-dung.html",
+          "doc_number": "147/2024/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Hội nghị tổng kết hoạt động lĩnh vực thông tin điện tử năm 2024, định hướng năm 2025 và phổ biến nghị định số 147/2024/NĐ-CP",
+          "url": "https://sxd.quangngai.gov.vn/"
+        },
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-tham-gia-cong-bo-vat-lieu-xay-dung-cua-so-xay-dung.html",
           "doc_number": "",
@@ -29880,15 +30517,24 @@
       "source": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan",
       "status": "pending",
       "title": "Về việc tham gia công bố vật liệu xây dựng của Sở Xây dựng",
-      "updated_at": "2026-12-07T12:14:48.221647+00:00"
+      "updated_at": "2026-12-09T08:46:11.601911+00:00"
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-thuc-hien-cong-dien-ve-phong-chong-thien-tai-dam-bao-an-toan-cho-nguoi-nha-o-va-nguoi-co-cong-trinh-xay-dung-tru.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-thuc-hien-cong-dien-ve-phong-chong-thien-tai-dam-bao-an-toan-cho-nguoi-nha-o-va-nguoi-co-cong-trinh-xay-dung-tru.html",
-      "attempts": 2,
-      "count": 2,
+      "attempts": 3,
+      "count": 3,
       "error": "",
-      "next_at": "2026-12-07T12:44:58.768989+00:00",
+      "next_at": "2026-12-09T09:46:31.179188+00:00",
       "review": [
+        {
+          "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-thuc-hien-cong-dien-ve-phong-chong-thien-tai-dam-bao-an-toan-cho-nguoi-nha-o-va-nguoi-co-cong-trinh-xay-dung-tru.html",
+          "doc_number": "147/2024/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Hội nghị tổng kết hoạt động lĩnh vực thông tin điện tử năm 2024, định hướng năm 2025 và phổ biến nghị định số 147/2024/NĐ-CP",
+          "url": "https://sxd.quangngai.gov.vn/"
+        },
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-thuc-hien-cong-dien-ve-phong-chong-thien-tai-dam-bao-an-toan-cho-nguoi-nha-o-va-nguoi-co-cong-trinh-xay-dung-tru.html",
           "doc_number": "",
@@ -29901,7 +30547,7 @@
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-thuc-hien-cong-dien-ve-phong-chong-thien-tai-dam-bao-an-toan-cho-nguoi-nha-o-va-nguoi-co-cong-trinh-xay-dung-tru.html",
           "doc_number": "",
-          "error": "DEEP_HEADER_UNVERIFIED",
+          "error": "DEEP_BUDGET_DEFERRED",
           "number_basis": "",
           "status": "attachment_unverified",
           "title": "1583997031650_2084.pdf",
@@ -29912,7 +30558,7 @@
       "source": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan",
       "status": "pending",
       "title": "Về việc thực hiện Công điện về phòng, chống thiên tai đảm bảo an toàn cho người, nhà ở và người có công trình xây dựng trước mùa mưa bão năm 2017",
-      "updated_at": "2026-12-07T12:14:58.768989+00:00"
+      "updated_at": "2026-12-09T08:46:31.179188+00:00"
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-tiep-nhan-ho-so-cap-chung-chi-nang-luc-chung-chi-hanh-nghe-hoat-dong-xay-dung-theo-nghi-dinh-100-2018-nd-cp.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-huong-dan/ve-viec-tiep-nhan-ho-so-cap-chung-chi-nang-luc-chung-chi-hanh-nghe-hoat-dong-xay-dung-theo-nghi-dinh-100-2018-nd-cp.html",
@@ -30392,10 +31038,10 @@
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/nghi-quyet-hntu-lan-thu-ba-bch-dang-bo-tinh-khoa-i-nhiem-ky-2025-2030-ve-dau-tu-phat-trien-ket-cau-ha-tang-dong-bo-hien-.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/nghi-quyet-hntu-lan-thu-ba-bch-dang-bo-tinh-khoa-i-nhiem-ky-2025-2030-ve-dau-tu-phat-trien-ket-cau-ha-tang-dong-bo-hien-.html",
-      "attempts": 5,
+      "attempts": 6,
       "count": 2,
       "error": "",
-      "next_at": "2026-12-08T19:13:16.467918+00:00",
+      "next_at": "2026-12-09T16:46:57.734675+00:00",
       "review": [
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/nghi-quyet-hntu-lan-thu-ba-bch-dang-bo-tinh-khoa-i-nhiem-ky-2025-2030-ve-dau-tu-phat-trien-ket-cau-ha-tang-dong-bo-hien-.html",
@@ -30420,7 +31066,7 @@
       "source": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy",
       "status": "pending",
       "title": "Nghị quyết HNTU lần thứ ba BCH Đảng bộ tỉnh khóa I, nhiệm kỳ 2025 - 2030 về đầu tư phát triển kết cấu hạ tầng đồng bộ, hiện đại, đẩy mạnh liên kết nội vùng, liên kết vùng, quốc gia",
-      "updated_at": "2026-12-08T15:13:16.467918+00:00"
+      "updated_at": "2026-12-09T08:46:57.734675+00:00"
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/nghi-quyet-quy-dinh-chinh-sach-ho-tro-lai-suat-vay-von-tai-cac-to-chuc-tin-dung-doi-voi-cac-du-an-dau-tu-phuong-tien-xe-.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/nghi-quyet-quy-dinh-chinh-sach-ho-tro-lai-suat-vay-von-tai-cac-to-chuc-tin-dung-doi-voi-cac-du-an-dau-tu-phuong-tien-xe-.html",
@@ -30486,10 +31132,10 @@
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/qd-ban-hanh-quy-dinh-dia-diem-vi-tri-ngoai-do-thi-phai-phat-trien-nha-o-theo-du-an-va-tieu-chi-doi-voi-du-an-dau-tu-xay-.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/qd-ban-hanh-quy-dinh-dia-diem-vi-tri-ngoai-do-thi-phai-phat-trien-nha-o-theo-du-an-va-tieu-chi-doi-voi-du-an-dau-tu-xay-.html",
-      "attempts": 5,
+      "attempts": 6,
       "count": 2,
       "error": "",
-      "next_at": "2026-12-08T19:13:30.894695+00:00",
+      "next_at": "2026-12-09T16:47:18.614662+00:00",
       "review": [
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/qd-ban-hanh-quy-dinh-dia-diem-vi-tri-ngoai-do-thi-phai-phat-trien-nha-o-theo-du-an-va-tieu-chi-doi-voi-du-an-dau-tu-xay-.html",
@@ -30514,7 +31160,7 @@
       "source": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy",
       "status": "pending",
       "title": "Ban hành Quy định địa điểm, vị trí ngoài đô thị phải phát triển nhà ở theo dự án và tiêu chí đối với dự án đầu tư xây dựng nhà ở thương mại trong việc đầu tư, xây dựng và phát triển nhà ở xã hội trên địa bàn tỉnh Quảng Ngãi",
-      "updated_at": "2026-12-08T15:13:30.894695+00:00"
+      "updated_at": "2026-12-09T08:47:18.614662+00:00"
     },
     "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/qd-quy-dinh-khung-gia-thue-nha-o-xa-hoi-duoc-dau-tu-xay-dung-khong-bang-von-dau-tu-cong-nguon-tai-chinh-cong-doan-khung-.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-phap-quy/qd-quy-dinh-khung-gia-thue-nha-o-xa-hoi-duoc-dau-tu-xay-dung-khong-bang-von-dau-tu-cong-nguon-tai-chinh-cong-doan-khung-.html",
@@ -32643,11 +33289,20 @@
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/glhx-76la-0524-tu-nha-may-ptsc-den-cang-ptsc4.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/glhx-76la-0524-tu-nha-may-ptsc-den-cang-ptsc4.html",
-      "attempts": 3,
-      "count": 1,
+      "attempts": 4,
+      "count": 2,
       "error": "",
-      "next_at": "2026-12-08T10:06:18.664448+00:00",
+      "next_at": "2026-12-09T10:42:00.032334+00:00",
       "review": [
+        {
+          "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/glhx-76la-0524-tu-nha-may-ptsc-den-cang-ptsc4.html",
+          "doc_number": "147/2024/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Hội nghị tổng kết hoạt động lĩnh vực thông tin điện tử năm 2024, định hướng năm 2025 và phổ biến nghị định số 147/2024/NĐ-CP",
+          "url": "https://sxd.quangngai.gov.vn/"
+        },
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/glhx-76la-0524-tu-nha-may-ptsc-den-cang-ptsc4.html",
           "doc_number": "",
@@ -32662,7 +33317,7 @@
       "source": "https://sxd.quangngai.gov.vn/",
       "status": "pending",
       "title": "GLHX 76LA-0524 từ nhà máy PTSC đến cảng PTSC",
-      "updated_at": "2026-12-08T09:06:18.664448+00:00"
+      "updated_at": "2026-12-09T08:42:00.032334+00:00"
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/ke-hoach-cao-diem-chong-buon-lau-gian-lan-thuong-mai-hang-gia-va-xam-pham-quyen-so-huu-tri-tue-dip-truoc-trong-va-sau-te.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/ke-hoach-cao-diem-chong-buon-lau-gian-lan-thuong-mai-hang-gia-va-xam-pham-quyen-so-huu-tri-tue-dip-truoc-trong-va-sau-te.html",
@@ -32762,11 +33417,20 @@
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/ket-luan-cua-hoi-dong-tham-dinh-nhiem-vu-quy-hoach-chung-xa-dinh-cuong-den-nam-2050.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/ket-luan-cua-hoi-dong-tham-dinh-nhiem-vu-quy-hoach-chung-xa-dinh-cuong-den-nam-2050.html",
-      "attempts": 3,
-      "count": 1,
+      "attempts": 4,
+      "count": 2,
       "error": "",
-      "next_at": "2026-12-08T10:06:01.744493+00:00",
+      "next_at": "2026-12-09T10:41:53.560219+00:00",
       "review": [
+        {
+          "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/ket-luan-cua-hoi-dong-tham-dinh-nhiem-vu-quy-hoach-chung-xa-dinh-cuong-den-nam-2050.html",
+          "doc_number": "147/2024/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Hội nghị tổng kết hoạt động lĩnh vực thông tin điện tử năm 2024, định hướng năm 2025 và phổ biến nghị định số 147/2024/NĐ-CP",
+          "url": "https://sxd.quangngai.gov.vn/"
+        },
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/ket-luan-cua-hoi-dong-tham-dinh-nhiem-vu-quy-hoach-chung-xa-dinh-cuong-den-nam-2050.html",
           "doc_number": "",
@@ -32781,7 +33445,7 @@
       "source": "https://sxd.quangngai.gov.vn/",
       "status": "pending",
       "title": "KẾT LUẬN CỦA HỘI ĐỒNG THẨM ĐỊNH: Nhiệm vụ Quy hoạch chung xã Đình Cương đến năm 2050",
-      "updated_at": "2026-12-08T09:06:01.744493+00:00"
+      "updated_at": "2026-12-09T08:41:53.560219+00:00"
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/qd-ve-viec-cong-nhan-pham-vi-anh-huong-hieu-qua-ap-dung-cac-sang-kien-cap-co-so-cho-cac-ca-nhan-nam-2026.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/qd-ve-viec-cong-nhan-pham-vi-anh-huong-hieu-qua-ap-dung-cac-sang-kien-cap-co-so-cho-cac-ca-nhan-nam-2026.html",
@@ -32897,12 +33561,44 @@
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/quyet-dinh-ve-viec-bo-nhiem-ong-nguyen-trong-tri-giu-chuc-vu-pho-giam-doc-trung-tam-dang-kiem-82.01.s.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/quyet-dinh-ve-viec-bo-nhiem-ong-nguyen-trong-tri-giu-chuc-vu-pho-giam-doc-trung-tam-dang-kiem-82.01.s.html",
-      "attempts": 0,
-      "next_at": "2026-12-08T10:26:00.333399+00:00",
+      "attempts": 1,
+      "count": 2,
+      "error": "",
+      "next_at": "2026-12-09T08:57:07.932268+00:00",
+      "review": [
+        {
+          "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/quyet-dinh-ve-viec-bo-nhiem-ong-nguyen-trong-tri-giu-chuc-vu-pho-giam-doc-trung-tam-dang-kiem-82.01.s.html",
+          "doc_number": "147/2024/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Hội nghị tổng kết hoạt động lĩnh vực thông tin điện tử năm 2024, định hướng năm 2025 và phổ biến nghị định số 147/2024/NĐ-CP",
+          "url": "https://sxd.quangngai.gov.vn/"
+        }
+      ],
+      "rows": [
+        {
+          "agency": "SỞ XÂY DỰNG Độc lập - Tự do - Hạnh phúc",
+          "attachment_kind": "pdf",
+          "attachment_url": "https://sxd.quangngai.gov.vn/upload/2006772/20261208/QD_bo_nhiem_Nguyen_Trong_Tri_5ddcc.pdf",
+          "date_source": "document_first_page",
+          "discovery_article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/quyet-dinh-ve-viec-bo-nhiem-ong-nguyen-trong-tri-giu-chuc-vu-pho-giam-doc-trung-tam-dang-kiem-82.01.s.html",
+          "doc_number": "1627/QĐ-SXD",
+          "doc_type": "Quyết định",
+          "header_evidence": true,
+          "issue_date": "2026-11-30",
+          "link": "https://sxd.quangngai.gov.vn/upload/2006772/20261208/QD_bo_nhiem_Nguyen_Trong_Tri_5ddcc.pdf",
+          "metadata_extracted_from": "deep_document_discovery",
+          "pdf_url": "https://sxd.quangngai.gov.vn/upload/2006772/20261208/QD_bo_nhiem_Nguyen_Trong_Tri_5ddcc.pdf",
+          "published_date": null,
+          "source_url": "https://sxd.quangngai.gov.vn/upload/2006772/20261208/QD_bo_nhiem_Nguyen_Trong_Tri_5ddcc.pdf",
+          "title": "Về việc bổ nhiệm ông Nguyễn Trọng Trí giữ chức vụ Phó Giám đốc Trung tâm đăng kiểm 82.01.S GIÁM ĐỐC SỞ XÂY DỰNG TỈNH QUẢNG NGÃI"
+        }
+      ],
       "source": "https://sxd.quangngai.gov.vn/",
       "status": "pending",
       "title": "QUYẾT ĐỊNH Về việc bổ nhiệm ông Nguyễn Trọng Trí giữ chức vụ Phó Giám đốc Trung tâm đăng kiểm 82.01.S",
-      "updated_at": "2026-12-08T10:26:00.333399+00:00"
+      "updated_at": "2026-12-09T08:42:07.932268+00:00"
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/quyet-dinh-ve-viec-giao-quyen-giam-doc-trung-tam-dang-kiem-82.01.s.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/quyet-dinh-ve-viec-giao-quyen-giam-doc-trung-tam-dang-kiem-82.01.s.html",
@@ -35080,10 +35776,10 @@
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/v-v-tiep-thu-hoan-chinh-du-thao-nghi-quyet-ve-chu-truong-giao-uy-ban-nhan-dan-tinh-gia-lai-lam-co-quan-chu-quan-thuc-hie.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/v-v-tiep-thu-hoan-chinh-du-thao-nghi-quyet-ve-chu-truong-giao-uy-ban-nhan-dan-tinh-gia-lai-lam-co-quan-chu-quan-thuc-hie.html",
-      "attempts": 1,
+      "attempts": 2,
       "count": 2,
       "error": "",
-      "next_at": "2026-12-09T06:31:31.733845+00:00",
+      "next_at": "2026-12-09T09:12:10.098199+00:00",
       "review": [
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/v-v-tiep-thu-hoan-chinh-du-thao-nghi-quyet-ve-chu-truong-giao-uy-ban-nhan-dan-tinh-gia-lai-lam-co-quan-chu-quan-thuc-hie.html",
@@ -35117,7 +35813,7 @@
       "source": "https://sxd.quangngai.gov.vn/",
       "status": "pending",
       "title": "V/v tiếp thu, hoàn chỉnh dự thảo Nghị quyết về chủ trương giao Ủy ban nhân dân tỉnh Gia Lai làm cơ quan chủ quản thực hiện Dự án Cầu qua sông Sê San (tại vị trí bến đò A Sanh), kết nối xã Ia Krái, tỉnh Gia Lai và xã Ia Tơi, tỉnh Quảng Ngãi",
-      "updated_at": "2026-12-09T06:16:31.733845+00:00"
+      "updated_at": "2026-12-09T08:42:10.098199+00:00"
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/v-v-tiep-tuc-ho-tro-ve-nha-o-doi-voi-nguoi-co-cong-voi-cach-mang-than-nhan-liet-si.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/v-v-tiep-tuc-ho-tro-ve-nha-o-doi-voi-nguoi-co-cong-voi-cach-mang-than-nhan-liet-si.html",
@@ -35680,10 +36376,10 @@
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/vthong-bao-ket-qua-tham-dinh-dieu-chinh-bao-cao-kinh-te-ky-thuat-dau-tu-xay-dung-cong-trinh-bao-tri-cong-trinh-hang-hai-.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/vthong-bao-ket-qua-tham-dinh-dieu-chinh-bao-cao-kinh-te-ky-thuat-dau-tu-xay-dung-cong-trinh-bao-tri-cong-trinh-hang-hai-.html",
-      "attempts": 1,
+      "attempts": 2,
       "count": 2,
       "error": "",
-      "next_at": "2026-12-09T06:31:35.889489+00:00",
+      "next_at": "2026-12-09T09:12:11.561242+00:00",
       "review": [
         {
           "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/vthong-bao-ket-qua-tham-dinh-dieu-chinh-bao-cao-kinh-te-ky-thuat-dau-tu-xay-dung-cong-trinh-bao-tri-cong-trinh-hang-hai-.html",
@@ -35693,31 +36389,22 @@
           "status": "attachment_unverified",
           "title": "Hội nghị tổng kết hoạt động lĩnh vực thông tin điện tử năm 2024, định hướng năm 2025 và phổ biến nghị định số 147/2024/NĐ-CP",
           "url": "https://sxd.quangngai.gov.vn/"
-        }
-      ],
-      "rows": [
+        },
         {
-          "agency": "SỞ XÂY DỰNG Độc lập – Tự do – Hạnh phúc",
-          "attachment_kind": "pdf",
-          "attachment_url": "https://sxd.quangngai.gov.vn/upload/2006772/20261209/10113_SXD-HDXD_5b57f.pdf",
-          "date_source": "document_first_page",
-          "discovery_article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/vthong-bao-ket-qua-tham-dinh-dieu-chinh-bao-cao-kinh-te-ky-thuat-dau-tu-xay-dung-cong-trinh-bao-tri-cong-trinh-hang-hai-.html",
+          "article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/vthong-bao-ket-qua-tham-dinh-dieu-chinh-bao-cao-kinh-te-ky-thuat-dau-tu-xay-dung-cong-trinh-bao-tri-cong-trinh-hang-hai-.html",
           "doc_number": "10113/SXD-HĐXD",
-          "doc_type": "Công văn",
-          "header_evidence": true,
-          "issue_date": "2026-12-09",
-          "link": "https://sxd.quangngai.gov.vn/upload/2006772/20261209/10113_SXD-HDXD_5b57f.pdf",
-          "metadata_extracted_from": "deep_document_discovery",
-          "pdf_url": "https://sxd.quangngai.gov.vn/upload/2006772/20261209/10113_SXD-HDXD_5b57f.pdf",
-          "published_date": null,
-          "source_url": "https://sxd.quangngai.gov.vn/upload/2006772/20261209/10113_SXD-HDXD_5b57f.pdf",
-          "title": "V/v thông báo kết quả thẩm định điều chỉnh Báo cáo kinh tế - kỹ thuật đầu tư xây dựng công trình Bảo trì công trình hàng hải bến cảng Bến Đình"
+          "error": "DEEP_BUDGET_DEFERRED",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "10113/SXD-HĐXD",
+          "url": "https://sxd.quangngai.gov.vn/upload/2006772/20261209/10113_SXD-HDXD_5b57f.pdf"
         }
       ],
+      "rows": [],
       "source": "https://sxd.quangngai.gov.vn/",
       "status": "pending",
       "title": "V/v thông báo kết quả thẩm định điều chỉnh Báo cáo kinh tế - kỹ thuật đầu tư xây dựng công trình Bảo trì công trình hàng hải bến cảng Bến Đình",
-      "updated_at": "2026-12-09T06:16:35.889489+00:00"
+      "updated_at": "2026-12-09T08:42:11.561242+00:00"
     },
     "https://sxd.quangngai.gov.vn/|https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/vv-tham-gia-y-kien-du-thao-ke-hoach-cua-uy-ban-nhan-dan-tinh.html": {
       "article": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-so-xay-dung/vv-tham-gia-y-kien-du-thao-ke-hoach-cua-uy-ban-nhan-dan-tinh.html",
@@ -36668,10 +37355,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3|https://vpubnd.daklak.gov.vn/Documents/Detail/12953": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12953",
-      "attempts": 3,
+      "attempts": 4,
       "count": 4,
       "error": "",
-      "next_at": "2026-12-09T07:17:34.665067+00:00",
+      "next_at": "2026-12-09T10:44:18.147600+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12953",
@@ -36723,7 +37410,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3",
       "status": "pending",
       "title": "V/v ban hành Quy chế phối hợp thực hiện công tác giám định tư pháp trên địa bàn tỉnh Đắk Lắk",
-      "updated_at": "2026-12-09T06:17:34.665067+00:00"
+      "updated_at": "2026-12-09T08:44:18.147600+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3|https://vpubnd.daklak.gov.vn/Documents/Detail/12954": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12954",
@@ -36777,10 +37464,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3|https://vpubnd.daklak.gov.vn/Documents/Detail/12955": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12955",
-      "attempts": 2,
+      "attempts": 3,
       "count": 6,
       "error": "",
-      "next_at": "2026-12-09T05:34:15.970056+00:00",
+      "next_at": "2026-12-09T09:44:08.039723+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12955",
@@ -36821,7 +37508,7 @@
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12955",
           "doc_number": "",
-          "error": "DEEP_BUDGET_DEFERRED",
+          "error": "DEEP_HEADER_UNVERIFIED",
           "number_basis": "",
           "status": "attachment_unverified",
           "title": "phụ lục 3",
@@ -36850,7 +37537,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3",
       "status": "pending",
       "title": "Kế hoạch Hoạt động Thể dục thể thao tỉnh Đắk Lắk năm 2027",
-      "updated_at": "2026-12-09T05:04:15.970056+00:00"
+      "updated_at": "2026-12-09T08:44:08.039723+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3|https://vpubnd.daklak.gov.vn/Documents/Detail/12956": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956",
@@ -36886,10 +37573,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3|https://vpubnd.daklak.gov.vn/Documents/Detail/12957": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12957",
-      "attempts": 1,
+      "attempts": 2,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T06:32:39.253954+00:00",
+      "next_at": "2026-12-09T09:14:10.949522+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12957",
@@ -36932,14 +37619,14 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3",
       "status": "pending",
       "title": "V/v triển khai Nghị quyết Phiên họp Chính phủ thường kỳ tháng 11 năm 2026 (trực tuyến với địa phương)",
-      "updated_at": "2026-12-09T06:17:39.253954+00:00"
+      "updated_at": "2026-12-09T08:44:10.949522+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3|https://vpubnd.daklak.gov.vn/Documents/Detail/12958": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
-      "attempts": 3,
+      "attempts": 4,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T08:29:21.558968+00:00",
+      "next_at": "2026-12-09T10:44:22.788070+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
@@ -36962,7 +37649,7 @@
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
           "doc_number": "",
-          "error": "DEEP_HEADER_UNVERIFIED",
+          "error": "DEEP_BUDGET_DEFERRED",
           "number_basis": "",
           "status": "attachment_unverified",
           "title": "phụ lục",
@@ -36973,7 +37660,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Nghị quyết số 19-NQ/TW ngày 28/7/2026 của Ban Chấp hành Trung ương Đảng khóa XIV về đổi mới mô hình phát triển Việt Nam",
-      "updated_at": "2026-12-09T07:29:21.558968+00:00"
+      "updated_at": "2026-12-09T08:44:22.788070+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=3|https://vpubnd.daklak.gov.vn/Videos/Detail/1": {
       "article": "https://vpubnd.daklak.gov.vn/Videos/Detail/1",
@@ -37852,28 +38539,28 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12950": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-      "attempts": 5,
+      "attempts": 6,
       "count": 4,
       "error": "",
-      "next_at": "2026-12-09T04:38:50.059721+00:00",
+      "next_at": "2026-12-09T16:44:48.548201+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-          "doc_number": "9772/BKHCN-CNS",
+          "doc_number": "217/NQ-CP",
           "error": "ATTACHMENT_SIGNATURE_MISSING",
           "number_basis": "link_label",
           "status": "attachment_unverified",
-          "title": "V/v thực hiện Công văn số 9772/BKHCN-CNS&AI ngày 04/12/2026 của Bộ Khoa học và Công nghệ",
-          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949"
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Ngh",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958"
         },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-          "doc_number": "4603/QĐ-BKHCN",
+          "doc_number": "358/NQ-CP",
           "error": "ATTACHMENT_SIGNATURE_MISSING",
           "number_basis": "link_label",
           "status": "attachment_unverified",
-          "title": "V/v triển khai Quyết định số 4603/QĐ-BKHCN ngày 01/12/2026 của Bộ Khoa học và Công nghệ",
-          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12948"
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 358/NQ-CP ngày 09/11/2026 của Chính phủ và Chương trình hành động số 36-CTr/TU ngày 29/10/2026 của Ban Thường vụ Tỉnh ủy thực hiện Nghị q",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956"
         },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
@@ -37907,7 +38594,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4",
       "status": "pending",
       "title": "V/v tăng cường chỉ đạo, khẩn trương khắc phục các tồn tại, hạn chế trong công tác chống khai thác IUU, không để tồn tại kéo dài hoặc tái diễn",
-      "updated_at": "2026-12-09T00:38:50.059721+00:00"
+      "updated_at": "2026-12-09T08:44:48.548201+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12951": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12951",
@@ -38101,10 +38788,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12955": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12955",
-      "attempts": 2,
+      "attempts": 3,
       "count": 6,
       "error": "",
-      "next_at": "2026-12-09T05:35:06.899020+00:00",
+      "next_at": "2026-12-09T09:44:59.873833+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12955",
@@ -38174,7 +38861,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4",
       "status": "pending",
       "title": "Kế hoạch Hoạt động Thể dục thể thao tỉnh Đắk Lắk năm 2027",
-      "updated_at": "2026-12-09T05:05:06.899020+00:00"
+      "updated_at": "2026-12-09T08:44:59.873833+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12956": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956",
@@ -38260,10 +38947,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12958": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
-      "attempts": 3,
+      "attempts": 4,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T08:30:54.717210+00:00",
+      "next_at": "2026-12-09T10:45:04.854619+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
@@ -38286,7 +38973,7 @@
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
           "doc_number": "",
-          "error": "DEEP_HEADER_UNVERIFIED",
+          "error": "DEEP_HEADER_DEFERRED",
           "number_basis": "",
           "status": "attachment_unverified",
           "title": "phụ lục",
@@ -38297,7 +38984,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Nghị quyết số 19-NQ/TW ngày 28/7/2026 của Ban Chấp hành Trung ương Đảng khóa XIV về đổi mới mô hình phát triển Việt Nam",
-      "updated_at": "2026-12-09T07:30:54.717210+00:00"
+      "updated_at": "2026-12-09T08:45:04.854619+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4|https://vpubnd.daklak.gov.vn/Videos/Detail/1": {
       "article": "https://vpubnd.daklak.gov.vn/Videos/Detail/1",
@@ -38346,11 +39033,20 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4|https://vpubnd.daklak.gov.vn/Videos/Detail/2": {
       "article": "https://vpubnd.daklak.gov.vn/Videos/Detail/2",
-      "attempts": 4,
-      "count": 1,
+      "attempts": 5,
+      "count": 2,
       "error": "",
-      "next_at": "2026-12-09T04:34:25.893201+00:00",
+      "next_at": "2026-12-09T12:44:40.879383+00:00",
       "review": [
+        {
+          "article_url": "https://vpubnd.daklak.gov.vn/Videos/Detail/2",
+          "doc_number": "217/NQ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Ngh",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958"
+        },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Videos/Detail/2",
           "doc_number": "358/NQ-CP",
@@ -38365,7 +39061,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=4",
       "status": "pending",
       "title": "Tiềm năng của Đắk Lắk - Cơ hội của doanh nghiệp",
-      "updated_at": "2026-12-09T02:34:25.893201+00:00"
+      "updated_at": "2026-12-09T08:44:40.879383+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5|https://vpubnd.daklak.gov.vn/Documents/Detail/12910": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12910",
@@ -39169,19 +39865,28 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5|https://vpubnd.daklak.gov.vn/Documents/Detail/12950": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-      "attempts": 5,
-      "count": 3,
+      "attempts": 6,
+      "count": 4,
       "error": "",
-      "next_at": "2026-12-09T05:51:53.062734+00:00",
+      "next_at": "2026-12-09T16:45:37.920566+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-          "doc_number": "9772/BKHCN-CNS",
+          "doc_number": "217/NQ-CP",
           "error": "ATTACHMENT_SIGNATURE_MISSING",
           "number_basis": "link_label",
           "status": "attachment_unverified",
-          "title": "V/v thực hiện Công văn số 9772/BKHCN-CNS&AI ngày 04/12/2026 của Bộ Khoa học và Công nghệ",
-          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949"
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Ngh",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958"
+        },
+        {
+          "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
+          "doc_number": "358/NQ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 358/NQ-CP ngày 09/11/2026 của Chính phủ và Chương trình hành động số 36-CTr/TU ngày 29/10/2026 của Ban Thường vụ Tỉnh ủy thực hiện Nghị q",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956"
         },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
@@ -39215,7 +39920,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5",
       "status": "pending",
       "title": "V/v tăng cường chỉ đạo, khẩn trương khắc phục các tồn tại, hạn chế trong công tác chống khai thác IUU, không để tồn tại kéo dài hoặc tái diễn",
-      "updated_at": "2026-12-09T01:51:53.062734+00:00"
+      "updated_at": "2026-12-09T08:45:37.920566+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5|https://vpubnd.daklak.gov.vn/Documents/Detail/12951": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12951",
@@ -39505,10 +40210,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5|https://vpubnd.daklak.gov.vn/Documents/Detail/12956": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956",
-      "attempts": 2,
+      "attempts": 3,
       "count": 2,
       "error": "",
-      "next_at": "2026-12-09T05:36:03.185380+00:00",
+      "next_at": "2026-12-09T09:45:30.394006+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956",
@@ -39533,14 +40238,14 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 358/NQ-CP ngày 09/11/2026 của Chính phủ và Chương trình hành động số 36-CTr/TU ngày 29/10/2026 của Ban Thường vụ Tỉnh ủy thực hiện Nghị quyết số 27-NQ/TW ngày 28/8/2026 của Bộ Chính trị về phát triển các vùng và tổ chức không gian phát triển quốc gia trong",
-      "updated_at": "2026-12-09T05:06:03.185380+00:00"
+      "updated_at": "2026-12-09T08:45:30.394006+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5|https://vpubnd.daklak.gov.vn/Documents/Detail/12957": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12957",
-      "attempts": 1,
+      "attempts": 2,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T06:33:41.759972+00:00",
+      "next_at": "2026-12-09T09:15:42.457515+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12957",
@@ -39583,14 +40288,14 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5",
       "status": "pending",
       "title": "V/v triển khai Nghị quyết Phiên họp Chính phủ thường kỳ tháng 11 năm 2026 (trực tuyến với địa phương)",
-      "updated_at": "2026-12-09T06:18:41.759972+00:00"
+      "updated_at": "2026-12-09T08:45:42.457515+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5|https://vpubnd.daklak.gov.vn/Documents/Detail/12958": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
-      "attempts": 3,
+      "attempts": 4,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T08:31:28.939123+00:00",
+      "next_at": "2026-12-09T10:45:48.178779+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
@@ -39604,7 +40309,7 @@
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
           "doc_number": "",
-          "error": "DEEP_HEADER_DEFERRED",
+          "error": "DEEP_HEADER_UNVERIFIED",
           "number_basis": "",
           "status": "attachment_unverified",
           "title": "Tải File",
@@ -39624,7 +40329,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Nghị quyết số 19-NQ/TW ngày 28/7/2026 của Ban Chấp hành Trung ương Đảng khóa XIV về đổi mới mô hình phát triển Việt Nam",
-      "updated_at": "2026-12-09T07:31:28.939123+00:00"
+      "updated_at": "2026-12-09T08:45:48.178779+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=5|https://vpubnd.daklak.gov.vn/Videos/Detail/1": {
       "article": "https://vpubnd.daklak.gov.vn/Videos/Detail/1",
@@ -40418,10 +41123,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6|https://vpubnd.daklak.gov.vn/Documents/Detail/12949": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949",
-      "attempts": 4,
-      "count": 3,
+      "attempts": 5,
+      "count": 4,
       "error": "",
-      "next_at": "2026-12-09T04:35:33.895696+00:00",
+      "next_at": "2026-12-09T12:45:58.270214+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949",
@@ -40431,6 +41136,15 @@
           "status": "attachment_unverified",
           "title": "9772/BKHCN-CNS&AI",
           "url": "https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/9772-BKHCN-CNS&AI.pdf"
+        },
+        {
+          "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949",
+          "doc_number": "217/NQ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Ngh",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958"
         },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949",
@@ -40464,7 +41178,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6",
       "status": "pending",
       "title": "V/v thực hiện Công văn số 9772/BKHCN-CNS&AI ngày 04/12/2026 của Bộ Khoa học và Công nghệ",
-      "updated_at": "2026-12-09T02:35:33.895696+00:00"
+      "updated_at": "2026-12-09T08:45:58.270214+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6|https://vpubnd.daklak.gov.vn/Documents/Detail/12950": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
@@ -40813,10 +41527,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6|https://vpubnd.daklak.gov.vn/Documents/Detail/12956": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956",
-      "attempts": 1,
+      "attempts": 2,
       "count": 2,
       "error": "",
-      "next_at": "2026-12-09T05:21:33.880909+00:00",
+      "next_at": "2026-12-09T09:16:06.073458+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956",
@@ -40841,14 +41555,14 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 358/NQ-CP ngày 09/11/2026 của Chính phủ và Chương trình hành động số 36-CTr/TU ngày 29/10/2026 của Ban Thường vụ Tỉnh ủy thực hiện Nghị quyết số 27-NQ/TW ngày 28/8/2026 của Bộ Chính trị về phát triển các vùng và tổ chức không gian phát triển quốc gia trong",
-      "updated_at": "2026-12-09T05:06:33.880909+00:00"
+      "updated_at": "2026-12-09T08:46:06.073458+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6|https://vpubnd.daklak.gov.vn/Documents/Detail/12957": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12957",
-      "attempts": 1,
+      "attempts": 2,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T05:21:39.514392+00:00",
+      "next_at": "2026-12-09T09:16:09.100888+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12957",
@@ -40891,14 +41605,14 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6",
       "status": "pending",
       "title": "V/v triển khai Nghị quyết Phiên họp Chính phủ thường kỳ tháng 11 năm 2026 (trực tuyến với địa phương)",
-      "updated_at": "2026-12-09T05:06:39.514392+00:00"
+      "updated_at": "2026-12-09T08:46:09.100888+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6|https://vpubnd.daklak.gov.vn/Documents/Detail/12958": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
-      "attempts": 1,
+      "attempts": 2,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T05:21:50.725835+00:00",
+      "next_at": "2026-12-09T09:16:31.543141+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
@@ -40921,7 +41635,7 @@
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
           "doc_number": "",
-          "error": "DEEP_BUDGET_DEFERRED",
+          "error": "DEEP_HEADER_UNVERIFIED",
           "number_basis": "",
           "status": "attachment_unverified",
           "title": "phụ lục",
@@ -40932,7 +41646,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Nghị quyết số 19-NQ/TW ngày 28/7/2026 của Ban Chấp hành Trung ương Đảng khóa XIV về đổi mới mô hình phát triển Việt Nam",
-      "updated_at": "2026-12-09T05:06:50.725835+00:00"
+      "updated_at": "2026-12-09T08:46:31.543141+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=6|https://vpubnd.daklak.gov.vn/Videos/Detail/1": {
       "article": "https://vpubnd.daklak.gov.vn/Videos/Detail/1",
@@ -41774,11 +42488,20 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=7|https://vpubnd.daklak.gov.vn/Documents/Detail/12950": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-      "attempts": 4,
-      "count": 3,
+      "attempts": 5,
+      "count": 4,
       "error": "",
-      "next_at": "2026-12-09T04:36:51.491157+00:00",
+      "next_at": "2026-12-09T12:47:18.676697+00:00",
       "review": [
+        {
+          "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
+          "doc_number": "217/NQ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Ngh",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958"
+        },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
           "doc_number": "358/NQ-CP",
@@ -41820,15 +42543,24 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=7",
       "status": "pending",
       "title": "V/v tăng cường chỉ đạo, khẩn trương khắc phục các tồn tại, hạn chế trong công tác chống khai thác IUU, không để tồn tại kéo dài hoặc tái diễn",
-      "updated_at": "2026-12-09T02:36:51.491157+00:00"
+      "updated_at": "2026-12-09T08:47:18.676697+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=7|https://vpubnd.daklak.gov.vn/Documents/Detail/12951": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12951",
-      "attempts": 4,
-      "count": 2,
+      "attempts": 5,
+      "count": 3,
       "error": "",
-      "next_at": "2026-12-09T04:36:22.654151+00:00",
+      "next_at": "2026-12-09T12:46:51.857219+00:00",
       "review": [
+        {
+          "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12951",
+          "doc_number": "217/NQ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Ngh",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958"
+        },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12951",
           "doc_number": "358/NQ-CP",
@@ -41861,7 +42593,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=7",
       "status": "pending",
       "title": "Quyết định chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư dự án Nhà máy điện gió Tân Lập - Ea Hồ.",
-      "updated_at": "2026-12-09T02:36:22.654151+00:00"
+      "updated_at": "2026-12-09T08:46:51.857219+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=7|https://vpubnd.daklak.gov.vn/Documents/Detail/12952": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12952",
@@ -41915,10 +42647,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=7|https://vpubnd.daklak.gov.vn/Documents/Detail/12953": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12953",
-      "attempts": 2,
+      "attempts": 3,
       "count": 4,
       "error": "",
-      "next_at": "2026-12-09T04:15:53.965930+00:00",
+      "next_at": "2026-12-09T09:46:47.934009+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12953",
@@ -41970,7 +42702,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=7",
       "status": "pending",
       "title": "V/v ban hành Quy chế phối hợp thực hiện công tác giám định tư pháp trên địa bàn tỉnh Đắk Lắk",
-      "updated_at": "2026-12-09T03:45:53.965930+00:00"
+      "updated_at": "2026-12-09T08:46:47.934009+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?CurrentPage=7|https://vpubnd.daklak.gov.vn/Documents/Detail/12954": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12954",
@@ -43049,10 +43781,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12949": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949",
-      "attempts": 4,
-      "count": 3,
+      "attempts": 5,
+      "count": 4,
       "error": "",
-      "next_at": "2026-12-09T04:37:09.796821+00:00",
+      "next_at": "2026-12-09T12:47:30.887762+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949",
@@ -43062,6 +43794,15 @@
           "status": "attachment_unverified",
           "title": "9772/BKHCN-CNS&AI",
           "url": "https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/9772-BKHCN-CNS&AI.pdf"
+        },
+        {
+          "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949",
+          "doc_number": "217/NQ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Ngh",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958"
         },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949",
@@ -43095,7 +43836,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4",
       "status": "pending",
       "title": "V/v thực hiện Công văn số 9772/BKHCN-CNS&AI ngày 04/12/2026 của Bộ Khoa học và Công nghệ",
-      "updated_at": "2026-12-09T02:37:09.796821+00:00"
+      "updated_at": "2026-12-09T08:47:30.887762+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12950": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
@@ -43444,10 +44185,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12956": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956",
-      "attempts": 1,
+      "attempts": 2,
       "count": 2,
       "error": "",
-      "next_at": "2026-12-09T05:23:07.210722+00:00",
+      "next_at": "2026-12-09T09:17:40.230226+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956",
@@ -43472,14 +44213,14 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 358/NQ-CP ngày 09/11/2026 của Chính phủ và Chương trình hành động số 36-CTr/TU ngày 29/10/2026 của Ban Thường vụ Tỉnh ủy thực hiện Nghị quyết số 27-NQ/TW ngày 28/8/2026 của Bộ Chính trị về phát triển các vùng và tổ chức không gian phát triển quốc gia trong",
-      "updated_at": "2026-12-09T05:08:07.210722+00:00"
+      "updated_at": "2026-12-09T08:47:40.230226+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12957": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12957",
-      "attempts": 1,
+      "attempts": 2,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T05:23:11.227212+00:00",
+      "next_at": "2026-12-09T09:17:45.157990+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12957",
@@ -43522,14 +44263,14 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4",
       "status": "pending",
       "title": "V/v triển khai Nghị quyết Phiên họp Chính phủ thường kỳ tháng 11 năm 2026 (trực tuyến với địa phương)",
-      "updated_at": "2026-12-09T05:08:11.227212+00:00"
+      "updated_at": "2026-12-09T08:47:45.157990+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4|https://vpubnd.daklak.gov.vn/Documents/Detail/12958": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
-      "attempts": 2,
+      "attempts": 3,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T06:50:17.436721+00:00",
+      "next_at": "2026-12-09T09:47:51.519227+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
@@ -43563,7 +44304,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Nghị quyết số 19-NQ/TW ngày 28/7/2026 của Ban Chấp hành Trung ương Đảng khóa XIV về đổi mới mô hình phát triển Việt Nam",
-      "updated_at": "2026-12-09T06:20:17.436721+00:00"
+      "updated_at": "2026-12-09T08:47:51.519227+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html?TypeId=4|https://vpubnd.daklak.gov.vn/Documents/Detail/2314?alias=vv-tiep-nhan-va-tra-ket-qua-giai-quyet-ho-so-thu-tuc-hanh-chinh-tai-trung-tam-phuc-vu-hanh-chinh-cong-tinh-trong-thoi-gian-tu-ngay-2672021-den-het-ngay-0782021": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/2314?alias=vv-tiep-nhan-va-tra-ket-qua-giai-quyet-ho-so-thu-tuc-hanh-chinh-tai-trung-tam-phuc-vu-hanh-chinh-cong-tinh-trong-thoi-gian-tu-ngay-2672021-den-het-ngay-0782021",
@@ -44436,28 +45177,28 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html|https://vpubnd.daklak.gov.vn/Documents/Detail/12950": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-      "attempts": 5,
+      "attempts": 6,
       "count": 4,
       "error": "",
-      "next_at": "2026-12-09T04:36:20.772259+00:00",
+      "next_at": "2026-12-09T16:43:16.486423+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-          "doc_number": "9772/BKHCN-CNS",
+          "doc_number": "217/NQ-CP",
           "error": "ATTACHMENT_SIGNATURE_MISSING",
           "number_basis": "link_label",
           "status": "attachment_unverified",
-          "title": "V/v thực hiện Công văn số 9772/BKHCN-CNS&AI ngày 04/12/2026 của Bộ Khoa học và Công nghệ",
-          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12949"
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Ngh",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958"
         },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
-          "doc_number": "4603/QĐ-BKHCN",
+          "doc_number": "358/NQ-CP",
           "error": "ATTACHMENT_SIGNATURE_MISSING",
           "number_basis": "link_label",
           "status": "attachment_unverified",
-          "title": "V/v triển khai Quyết định số 4603/QĐ-BKHCN ngày 01/12/2026 của Bộ Khoa học và Công nghệ",
-          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12948"
+          "title": "Kế hoạch hành động thực hiện Nghị quyết số 358/NQ-CP ngày 09/11/2026 của Chính phủ và Chương trình hành động số 36-CTr/TU ngày 29/10/2026 của Ban Thường vụ Tỉnh ủy thực hiện Nghị q",
+          "url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12956"
         },
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12950",
@@ -44491,7 +45232,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html",
       "status": "pending",
       "title": "V/v tăng cường chỉ đạo, khẩn trương khắc phục các tồn tại, hạn chế trong công tác chống khai thác IUU, không để tồn tại kéo dài hoặc tái diễn",
-      "updated_at": "2026-12-09T00:36:20.772259+00:00"
+      "updated_at": "2026-12-09T08:43:16.486423+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html|https://vpubnd.daklak.gov.vn/Documents/Detail/12951": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12951",
@@ -44586,10 +45327,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html|https://vpubnd.daklak.gov.vn/Documents/Detail/12953": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12953",
-      "attempts": 2,
+      "attempts": 3,
       "count": 4,
       "error": "",
-      "next_at": "2026-12-09T04:13:10.116009+00:00",
+      "next_at": "2026-12-09T09:43:09.445652+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12953",
@@ -44641,14 +45382,14 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html",
       "status": "pending",
       "title": "V/v ban hành Quy chế phối hợp thực hiện công tác giám định tư pháp trên địa bàn tỉnh Đắk Lắk",
-      "updated_at": "2026-12-09T03:43:10.116009+00:00"
+      "updated_at": "2026-12-09T08:43:09.445652+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html|https://vpubnd.daklak.gov.vn/Documents/Detail/12954": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12954",
-      "attempts": 1,
+      "attempts": 2,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T03:58:21.394152+00:00",
+      "next_at": "2026-12-09T09:13:02.336364+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12954",
@@ -44691,7 +45432,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html",
       "status": "pending",
       "title": "V/v Kết luận của đồng chí Đỗ Hữu Huy - Chủ tịch UBND tỉnh tại cuộc họp cho ý kiến đánh giá, xếp loại chất lượng cơ quan, đơn vị, địa phương và tập thể, cá nhân lãnh đạo, quản lý năm 2026",
-      "updated_at": "2026-12-09T03:43:21.394152+00:00"
+      "updated_at": "2026-12-09T08:43:02.336364+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html|https://vpubnd.daklak.gov.vn/Documents/Detail/12955": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12955",
@@ -44845,10 +45586,10 @@
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html|https://vpubnd.daklak.gov.vn/Documents/Detail/12958": {
       "article": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
-      "attempts": 3,
+      "attempts": 4,
       "count": 3,
       "error": "",
-      "next_at": "2026-12-09T08:28:34.056968+00:00",
+      "next_at": "2026-12-09T10:43:25.318915+00:00",
       "review": [
         {
           "article_url": "https://vpubnd.daklak.gov.vn/Documents/Detail/12958",
@@ -44882,7 +45623,7 @@
       "source": "https://vpubnd.daklak.gov.vn/van-ban.html",
       "status": "pending",
       "title": "Kế hoạch hành động thực hiện Nghị quyết số 217/NQ-CP ngày 06/8/2026 của Chính phủ và Chương trình hành động số 29-CTr/TU ngày 16/9/2026 của Ban Chấp hành Đảng bộ tỉnh thực hiện Nghị quyết số 19-NQ/TW ngày 28/7/2026 của Ban Chấp hành Trung ương Đảng khóa XIV về đổi mới mô hình phát triển Việt Nam",
-      "updated_at": "2026-12-09T07:28:34.056968+00:00"
+      "updated_at": "2026-12-09T08:43:25.318915+00:00"
     },
     "https://vpubnd.daklak.gov.vn/van-ban.html|https://vpubnd.daklak.gov.vn/Videos/Detail/1": {
       "article": "https://vpubnd.daklak.gov.vn/Videos/Detail/1",
