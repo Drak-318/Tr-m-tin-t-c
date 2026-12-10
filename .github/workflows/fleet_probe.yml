@@ -1,11 +1,6 @@
 name: Fleet coverage audit (read-only)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - scripts/fleet_probe.py
-      - .github/workflows/fleet_probe.yml
 permissions:
   contents: read
 jobs:
