@@ -1,5 +1,6 @@
 """Retry durable delivery without a full network collection pass."""
 import time
+import sys
 from scanner.config import WEB_APP_URL
 from scanner.sheets import check_receiver_version,save_results_in_batches
 from scanner.persistent_memory import load_state,load_sheets_export_queue,acknowledge_sheets_exports,update_review_document
@@ -9,14 +10,16 @@ from scanner.document_trace import record_document_trace,flush_document_trace
 
 def main():
     if not WEB_APP_URL:raise RuntimeError("Receiver not configured")
+    quick="--quick" in sys.argv
     state=load_state();pending=load_sheets_export_queue()
-    health=check_receiver_version(timeout=25)
-    deadline=time.monotonic()+180
+    if quick and not pending:return
+    health=check_receiver_version(timeout=15 if quick else 25)
+    deadline=time.monotonic()+(55 if quick else 180)
     # Already verified PDFs get an independent delivery opportunity.
-    stats=process_queue(load_queue(),state,limit=0,delivery_limit=4,deadline=time.monotonic()+80,receiver_health=health)
+    stats=process_queue(load_queue(),state,limit=0,delivery_limit=1 if quick else 4,deadline=time.monotonic()+(25 if quick else 80),receiver_health=health)
     print("[PDF]",stats)
     completed=0
-    for payload in pending[:6]:
+    for payload in pending[:1 if quick else 6]:
         if time.monotonic()>=deadline:break
         for key in ("new_docs","review_docs"):
             kept=[]
@@ -26,7 +29,7 @@ def main():
                     update_review_document(doc.get("source_url") or doc.get("link",""),{"status":"excluded_by_filter","verification_status":"excluded_by_filter"})
                 else:kept.append(doc)
             payload[key]=kept
-        r=save_results_in_batches(payload.get("new_docs",[]),payload.get("source_status",[]),50,payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=health)
+        r=save_results_in_batches(payload.get("new_docs",[]),payload.get("source_status",[]),50,payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=health,request_timeout=22 if quick else 90,request_attempts=1 if quick else 3)
         acknowledge_sheets_exports(state,[payload],prefix_count=1)
         completed+=1
         print("[DELIVERY]",r)

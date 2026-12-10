@@ -77,7 +77,7 @@ def _post(payload,timeout=90,attempts=3):
                 time.sleep(wait)
     raise RuntimeError(f"Không thể kết nối Apps Script sau {attempts} lần thử: {last_error}")
 
-def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None,review_updates=None,*,receiver=None):
+def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None,review_updates=None,*,receiver=None,request_timeout=90,request_attempts=3):
     # Only the delivery specialist may write to the spreadsheet.
     assert_role_can_write("delivery", "GoogleSheets")
     review_docs=review_docs or []
@@ -86,7 +86,7 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
     batches=[new_docs[i:i+batch_size] for i in range(0,len(new_docs),batch_size)]
     if not batches:
         result=_post({"action":"save_results","new_docs":[],"source_status":source_status,"refresh_radar":False,
-                      "review_docs":review_docs,"review_updates":review_updates},timeout=90)
+                      "review_docs":review_docs,"review_updates":review_updates},timeout=request_timeout,attempts=request_attempts)
         if result.get("status")!="saved": raise RuntimeError(f"Apps Script chưa xác nhận lưu dữ liệu: {result}")
         return {"added":int(result.get("added",0)),
                 "review_added":int(result.get("sent_to_date_review",0)),
@@ -99,7 +99,7 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
         statuses=source_status if is_last else []
         result=_post({"action":"save_results","new_docs":batch,"source_status":statuses,"refresh_radar":is_last,
                       "review_docs":review_docs if is_last else [],
-                      "review_updates":review_updates if is_last else []},timeout=90)
+                      "review_updates":review_updates if is_last else []},timeout=request_timeout,attempts=request_attempts)
         if result.get("status")!="saved": raise RuntimeError(f"Apps Script chưa xác nhận lưu lô {index+1}: {result}")
         # The deployed v15.3 receiver explicitly reports added and skipped_duplicates.
         # Never infer successful delivery from the number of records sent.

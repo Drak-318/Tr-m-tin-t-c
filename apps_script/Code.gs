@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.15
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.16
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.15", delivery_audit: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.16", delivery_audit: 1, pdf_backlog_snapshot: 1});
 }
 
 function doPost(e) {
@@ -64,6 +64,7 @@ function doPost(e) {
 
     const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
     if (!ss) throw new Error("Không mở được Google Sheets đích đã cấu hình.");
+    if (data.action === "pdf_backlog_snapshot") return jsonOutput_(pdfBacklogSnapshot_(ss,data));
     if (data.action === "operations_summary") return jsonOutput_(operationsSummary_(ss,data));
     if (data.action === "delivery_audit") return jsonOutput_(deliveryAudit_(ss,data));
     if (data.action === "early_review") return jsonOutput_(earlyReview_(ss,data));
@@ -1267,4 +1268,23 @@ function deliveryAudit_(ss,data){
     return {link,identity:key,status};
   });
   return {status:"delivery_audit",results};
+}
+
+
+function pdfBacklogSnapshot_(ss,data) {
+  const headers=["Số hiệu","Trạng thái","Trích yếu (theo hồ sơ)","Cơ quan (đã xác minh)","Ngày ban hành (theo PDF)","Lý do tồn / mã lỗi","Lần xác minh","Lần gửi","Cập nhật (UTC)","Thử lại sau (UTC)","Link nguồn","PDF đã xác minh","Số link ứng viên","Tạo hồ sơ (UTC)"];
+  const rows=data.rows;
+  if(!Array.isArray(rows)||rows.length>3000||rows.some(r=>!Array.isArray(r)||r.length!==headers.length))throw Error("Sai cấu trúc hồ sơ PDF");
+  const sh=ss.getSheetByName("Hồ sơ PDF tồn đọng");
+  if(!sh || sh.getSheetId()!==219612101 || JSON.stringify(sh.getRange(1,1,1,headers.length).getDisplayValues()[0])!==JSON.stringify(headers))throw Error("Tab PDF không đúng cấu trúc đã xác nhận");
+  const previous=sh.getLastRow();
+  if(sh.getMaxRows()<rows.length+1)sh.insertRowsAfter(sh.getMaxRows(),rows.length+1-sh.getMaxRows());
+  const clean=rows.map(r=>r.map(v=>typeof v==="number"&&Number.isFinite(v)?v:(/^[=+@-]/.test(String(v??""))?"'":"")+String(v??"").slice(0,4000)));
+  if(clean.length)sh.getRange(2,1,clean.length,headers.length).setValues(clean);
+  if(previous>clean.length+1)sh.getRange(clean.length+2,1,previous-clean.length-1,headers.length).clearContent();
+  sh.getRange("A1").setNote("Cập nhật tự động từ GitHub: "+Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss"));
+  const oldFilter=sh.getFilter();if(oldFilter)oldFilter.remove();
+  sh.getRange(1,1,Math.max(2,clean.length+1),headers.length).createFilter();
+  SpreadsheetApp.flush();
+  return {status:"pdf_backlog_saved",rows:rows.length};
 }

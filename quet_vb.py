@@ -1224,6 +1224,12 @@ def main():
     pdf_deadline=min(started+(1000 if profile=="priority" else 2250),max(started+(700 if profile=="priority" else 1850),time.monotonic()+150))
     pdf_stats=process_pdf_queue(pdf_queue,state,limit=16 if profile=="priority" else 30,delivery_limit=12 if profile=="priority" else 24,deadline=pdf_deadline,receiver_health=receiver_health) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
+    if WEB_APP_URL and ((receiver_health or {}).get("pdf_backlog_snapshot")==1 or pdf_stats.get("pdf_backlog_snapshot")==1):
+        try:
+            from scanner.pdf_backlog_report import publish_snapshot
+            publish_snapshot(pdf_queue,{"pdf_backlog_snapshot":1})
+        except Exception as exc:
+            print(f"[PDF-BACKLOG] Chưa cập nhật bảng theo dõi: {type(exc).__name__}")
     if WEB_APP_URL:
         try:
             from scanner.sheets import _post

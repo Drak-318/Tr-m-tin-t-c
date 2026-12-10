@@ -503,6 +503,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
     try:
         receiver=receiver_health if isinstance(receiver_health,dict) and _version_parts(receiver_health.get("version"))>=(15,5) else check_receiver_version("15.5",timeout=20)
         stats["receiver_compatible"]=True
+        stats["pdf_backlog_snapshot"]=int(isinstance(receiver,dict) and receiver.get("pdf_backlog_snapshot")==1)
         stats["batch_delivery"]=isinstance(receiver,dict) and _version_parts(receiver.get("version"))>=(15,8)
     except Exception:
         pass
