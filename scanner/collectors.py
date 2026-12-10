@@ -31,7 +31,7 @@ def make_session():
     session=requests.Session()
     retry=Retry(total=2,connect=2,read=2,status=2,backoff_factor=0.6,
                 status_forcelist=(429,500,502,503,504),
-                allowed_methods=frozenset(["GET"]),respect_retry_after_header=True)
+                allowed_methods=frozenset(["GET"]),respect_retry_after_header=True,raise_on_status=False)
     adapter=HTTPAdapter(max_retries=retry,pool_connections=10,pool_maxsize=10)
     session.mount("http://",adapter); session.mount("https://",adapter); session.headers.update(HEADERS)
     return session
@@ -954,6 +954,10 @@ def search_central_reference_web(reference,allowed_domains,max_results=8):
 
 def scan_source(source,config):
     started=time.monotonic(); session=make_session(); config=dict(config or {})
+    if config.get("parser")=="egp_public_catalog":
+        from .egp_catalog import LIST_URL, scan_catalog
+        if source.get("url")==LIST_URL:
+            return scan_catalog(session,config)
     # Some official portals expose document tables on a dedicated subpage while
     # the registered source URL is the department homepage. Keep the registry
     # URL unchanged and let source_config.json select the actual listing page.
