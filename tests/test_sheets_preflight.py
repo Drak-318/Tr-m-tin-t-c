@@ -65,3 +65,12 @@ class SheetsReceiverPreflightTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ReceiverReuseTests(unittest.TestCase):
+    @patch("scanner.sheets._post")
+    @patch("scanner.sheets.check_receiver_version")
+    def test_explicit_current_run_receiver_avoids_repeat_get(self,check,post):
+        post.return_value={"status":"saved","added":1,"skipped_duplicates":0}
+        r=sheets.save_results_in_batches([{"title":"Test"}],[],receiver={"version":"15.15"})
+        self.assertEqual(r["added"],1)
+        check.assert_not_called()

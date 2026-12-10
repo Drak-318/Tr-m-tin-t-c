@@ -250,7 +250,7 @@ def clear_sheets_export_queue():
     _write_json(EXPORT_QUEUE_PATH,{"version":1,"items":[],"updated_at":datetime.now(timezone.utc).isoformat(timespec="seconds")})
 
 
-def acknowledge_sheets_exports(state, payloads):
+def acknowledge_sheets_exports(state, payloads, *, prefix_count=None):
     """Commit delivery receipts before removing queued packages.
 
     Call only after every package has an explicit receiver acknowledgement.
@@ -265,7 +265,17 @@ def acknowledge_sheets_exports(state, payloads):
             "exported_to_sheets":True,
             "exported_at":datetime.now(timezone.utc).isoformat(timespec="seconds")
         })
-    clear_sheets_export_queue()
+    if prefix_count is None:
+        clear_sheets_export_queue()
+    else:
+        queue=_read_json(EXPORT_QUEUE_PATH,{"version":1,"items":[]})
+        # Serialized writer: only remove the confirmed prefix, not later jobs.
+        items=queue.get("items",[])
+        if not 1<=prefix_count<=len(items) or len(payloads)!=prefix_count:
+            raise RuntimeError("Invalid export acknowledgement prefix")
+        queue["items"]=items[prefix_count:]
+        queue["updated_at"]=datetime.now(timezone.utc).isoformat(timespec="seconds")
+        _write_json(EXPORT_QUEUE_PATH,queue)
 
 
 def recent_scan_history(limit=10):

@@ -145,6 +145,17 @@ def catalog_document_number(title, link, config):
     return ""
 
 
+def _safe_listing_link(page_url,href):
+    try:
+        target=urljoin(page_url,href)
+        parsed=urlsplit(target)
+        if parsed.scheme not in {"http","https"} or not parsed.hostname or parsed.username or parsed.password:
+            return ""
+        return canonicalize_url(target)
+    except (TypeError,ValueError):
+        return ""
+
+
 def parse_html_items(html,page_url,config):
     if config.get("parser") in {"bhxh_catalog","vbpl_legacy"}:
         from .official_catalogs import parse_official_catalog
@@ -166,8 +177,9 @@ def parse_html_items(html,page_url,config):
             title=clean_title(title_node.get_text(" ",strip=True)); href=link_node.get("href","")
             if not title or not href:
                 continue
-            item={"title":title,"link":canonicalize_url(urljoin(page_url,href)),
+            item={"title":title,"link":_safe_listing_link(page_url,href),
                   "published_date":_date_from_container(container,soup)}
+            if not item["link"]:continue
             number_selector=config.get("document_number_selector")
             issue_date_selector=config.get("issue_date_selector")
             document_type_selector=config.get("document_type_selector")
@@ -230,8 +242,9 @@ def parse_html_items(html,page_url,config):
             # its number is outside the anchor text.
             container=anchor.find_parent(["tr","li","article"]) or anchor.parent or anchor
             context_text=clean_title(container.get_text(" ",strip=True)) if getattr(container,"get_text",None) else title
-            item={"title":title,"link":canonicalize_url(urljoin(page_url,href)),
+            item={"title":title,"link":_safe_listing_link(page_url,href),
                   "published_date":_date_from_container(container,soup)}
+            if not item["link"]:continue
             if config.get("public_document_catalog"):
                 own=catalog_document_number(title,item["link"],config)
                 if not own:
@@ -249,7 +262,7 @@ def parse_html_items(html,page_url,config):
                     text=clean_title(parent.get_text(" ",strip=True))
                     if len(text)>2500:
                         break
-                    distinct={canonicalize_url(urljoin(page_url,a.get("href",""))) for a in parent.find_all("a",href=True) if catalog_document_number(clean_title(a.get_text(" ",strip=True)),canonicalize_url(urljoin(page_url,a.get("href",""))),config)}
+                    distinct={_safe_listing_link(page_url,a.get("href","")) for a in parent.find_all("a",href=True) if catalog_document_number(clean_title(a.get_text(" ",strip=True)),_safe_listing_link(page_url,a.get("href","")),config)}
                     if distinct - {item["link"]}:
                         break
                     matches=re.findall(r"(?:ngày\s*ban\s*hành|ban\s*hành)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",text,re.I)

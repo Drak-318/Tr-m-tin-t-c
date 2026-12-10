@@ -1,0 +1,35 @@
+"""Retry durable delivery without a full network collection pass."""
+import time
+from scanner.config import WEB_APP_URL
+from scanner.sheets import check_receiver_version,save_results_in_batches
+from scanner.persistent_memory import load_state,load_sheets_export_queue,acknowledge_sheets_exports,update_review_document
+from scanner.normalizer import is_personal_or_one_off_document
+from scanner.pdf_completion import load_queue,process_queue
+from scanner.document_trace import record_document_trace,flush_document_trace
+
+def main():
+    if not WEB_APP_URL:raise RuntimeError("Receiver not configured")
+    state=load_state();pending=load_sheets_export_queue()
+    health=check_receiver_version(timeout=25)
+    deadline=time.monotonic()+180
+    # Already verified PDFs get an independent delivery opportunity.
+    stats=process_queue(load_queue(),state,limit=0,delivery_limit=4,deadline=time.monotonic()+80,receiver_health=health)
+    print("[PDF]",stats)
+    completed=0
+    for payload in pending[:6]:
+        if time.monotonic()>=deadline:break
+        for key in ("new_docs","review_docs"):
+            kept=[]
+            for doc in payload.get(key,[]):
+                if is_personal_or_one_off_document(doc.get("title",""),doc.get("doc_type",""),doc.get("doc_number","")):
+                    record_document_trace(doc,"classification","excluded_by_filter","Hồ sơ cá biệt trong gói chờ gửi cũ.")
+                    update_review_document(doc.get("source_url") or doc.get("link",""),{"status":"excluded_by_filter","verification_status":"excluded_by_filter"})
+                else:kept.append(doc)
+            payload[key]=kept
+        r=save_results_in_batches(payload.get("new_docs",[]),payload.get("source_status",[]),50,payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=health)
+        acknowledge_sheets_exports(state,[payload],prefix_count=1)
+        completed+=1
+        print("[DELIVERY]",r)
+    flush_document_trace()
+    print("[DELIVERY] confirmed packages:",completed,"remaining:",len(load_sheets_export_queue()))
+if __name__=="__main__":main()

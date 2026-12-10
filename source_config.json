@@ -2027,7 +2027,8 @@
       "browser_timeout_ms": 20000,
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 6,
-      "optional_work_budget_seconds": 30
+      "optional_work_budget_seconds": 30,
+      "parser": "bhxh_catalog"
     },
     "https://pbgdpl.laichau.gov.vn/": {
       "mode": "auto",

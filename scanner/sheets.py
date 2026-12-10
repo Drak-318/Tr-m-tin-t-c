@@ -77,12 +77,12 @@ def _post(payload,timeout=90,attempts=3):
                 time.sleep(wait)
     raise RuntimeError(f"Không thể kết nối Apps Script sau {attempts} lần thử: {last_error}")
 
-def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None,review_updates=None):
+def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None,review_updates=None,*,receiver=None):
     # Only the delivery specialist may write to the spreadsheet.
     assert_role_can_write("delivery", "GoogleSheets")
     review_docs=review_docs or []
     review_updates=review_updates or []
-    receiver=check_receiver_version() or {}
+    receiver=(check_receiver_version() or {}) if receiver is None else receiver
     batches=[new_docs[i:i+batch_size] for i in range(0,len(new_docs),batch_size)]
     if not batches:
         result=_post({"action":"save_results","new_docs":[],"source_status":source_status,"refresh_radar":False,

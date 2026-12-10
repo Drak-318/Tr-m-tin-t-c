@@ -40,10 +40,18 @@ def scan_catalog(session,config):
     started=time.monotonic(); rows=[]; pages=0; code=None; error=""
     try:
         for page in range(1,max(1,min(int(config.get("max_pages",2)),3))+1):
-            response=session.post(API,json={"pageSize":10,"pageNumber":page,
-              "legalDoc":{"title":"","effectStatus":"","docType":""}},
-              timeout=(int(config.get("timeout_connect",6)),int(config.get("timeout_read",12))),
-              allow_redirects=False)
+            # One bounded retry for transient transport errors; never retry
+            # authorization/rate-limit responses or change the public endpoint.
+            payload={"pageSize":10,"pageNumber":page,
+              "legalDoc":{"title":"","effectStatus":"","docType":""}}
+            for attempt in range(2):
+                try:
+                    response=session.post(API,json=payload,
+                        timeout=(int(config.get("timeout_connect",6)),int(config.get("timeout_read",12))),allow_redirects=False)
+                    break
+                except (requests.Timeout,requests.ConnectionError):
+                    if attempt:raise
+
             code=response.status_code
             if code!=200:
                 error=f"HTTP {code}";break

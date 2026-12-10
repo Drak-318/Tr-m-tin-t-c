@@ -363,6 +363,8 @@ def find_pdf(entry):
     # Try a known candidate before external search; a broken search provider
     # must not block a usable original link already held in the queue.
     known=sorted((url for url in entry["sources"] if urlsplit(url).path.lower().endswith(".pdf")),key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
+    if not known:
+        known=[url for url in entry["sources"] if not checked.get(url,0)]
     if known:
         evidence=check(known[0])
         if evidence:return evidence
@@ -482,7 +484,7 @@ def triage_pdf_backlog(queue,now=None):
         stats["excluded_old"]+=1
     return stats
 
-def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
+def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver_health=None):
     """Separate search and delivery quotas; delivery cannot spend search slots.
 
     Deadlines are soft at network-call boundaries. Verified proofs and
@@ -499,7 +501,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None):
            "delivered":0,"pending":0,"ready":0,"receiver_compatible":False,
            "delivery_errors":{},"batch_delivery":False,"delivery_requests":0}
     try:
-        receiver=check_receiver_version("15.5",timeout=8)
+        receiver=receiver_health if isinstance(receiver_health,dict) and _version_parts(receiver_health.get("version"))>=(15,5) else check_receiver_version("15.5",timeout=20)
         stats["receiver_compatible"]=True
         stats["batch_delivery"]=isinstance(receiver,dict) and _version_parts(receiver.get("version"))>=(15,8)
     except Exception:

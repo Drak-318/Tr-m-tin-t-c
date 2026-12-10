@@ -42,7 +42,7 @@ def plan_rows(sources,config,retry,history):
     return rows
 
 def probe(row,cfg):
-    start=time.monotonic()
+    start=time.monotonic();code=None
     # No credentials, arbitrary API probes, CAPTCHA, or access restriction bypass.
     if row.get("last_http_status") in {401,403,407,429,451}:
         return {"status":"prior_access_restriction","http_status":row["last_http_status"]}
@@ -82,9 +82,9 @@ def probe(row,cfg):
         return {"status":"has_candidates" if signals["document_candidates"] else "weak_or_empty",
                 "http_status":code,**signals,"api_script_hints":hints,"duration":round(time.monotonic()-start,2)}
     except requests.RequestException as e:
-        return {"status":"network_error","error":type(e).__name__}
+        return {"status":"network_error","http_status":code,"error":type(e).__name__}
     except Exception as e:
-        return {"status":"parser_error","error":type(e).__name__}
+        return {"status":"parser_error","http_status":code,"error":type(e).__name__}
     finally:session.close()
 
 def main():

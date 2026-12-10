@@ -19,7 +19,7 @@ from scanner.normalizer import (
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
     is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number, resolve_document_agency,
 )
-from scanner.sheets import save_results_in_batches
+from scanner.sheets import save_results_in_batches, check_receiver_version
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
 from scanner.source_discovery import record_candidates, pending_candidates, update_candidate
 from scanner.persistent_memory import (load_state, RunSeenIndex, record_documents, append_history, recent_scan_history,
@@ -1184,33 +1184,32 @@ def main():
                 else:
                     kept.append(doc)
             payload[key]=kept
+    receiver_health=None
+    acknowledged_packages=0
     if WEB_APP_URL and pending_exports:
         try:
+            receiver_health=check_receiver_version()
             for payload in pending_exports:
                 export_result=save_results_in_batches(
                     payload.get("new_docs",[]),payload.get("source_status",[]),SAVE_BATCH_SIZE,
-                    payload.get("review_docs",[]),payload.get("review_updates",[])
+                    payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=receiver_health
                 )
                 saved+=export_result["added"]
                 review_saved+=export_result["review_added"]
                 review_updated+=export_result.get("review_updated",0)
-            # Persist acknowledged documents before clearing the retry queue.
-            # A retry is safe if the memory write or queue clear fails.
-            acknowledge_sheets_exports(state,pending_exports)
-            # Only mark delivery after Apps Script explicitly acknowledges every queued package.
-            for payload in pending_exports:
+                # Checkpoint after EACH explicit receiver receipt. A failure
+                # in a later package must not requeue all earlier deliveries.
+                acknowledge_sheets_exports(state,[payload],prefix_count=1)
+                acknowledged_packages+=1
                 for doc in payload.get("new_docs",[]):
-                    record_document_trace(doc,"delivery","sheets_acknowledged",
-                                          "Apps Script xác nhận lưu gói dữ liệu.")
+                    record_document_trace(doc,"delivery","sheets_acknowledged","Apps Script xác nhận lưu gói dữ liệu.")
                 for doc in payload.get("review_docs",[]):
-                    record_document_trace(doc,"delivery","date_review_queue_acknowledged",
-                                          "Apps Script xác nhận tiếp nhận hồ sơ chờ xác minh ngày.")
-            # Delivery acknowledgement and review status are persisted together above.
+                    record_document_trace(doc,"delivery","date_review_queue_acknowledged","Apps Script xác nhận tiếp nhận hồ sơ chờ xác minh ngày.")
             print(f"[SHEETS] Đã xác nhận xuất {len(pending_exports)} gói dữ liệu: "
                   f"{saved} văn bản mới, {review_saved} hồ sơ xác minh ngày mới, "
                   f"{review_updated} hồ sơ cũ cập nhật trạng thái.")
         except Exception as exc:
-            for payload in pending_exports:
+            for payload in pending_exports[acknowledged_packages:]:
                 for doc in payload.get("new_docs",[]):
                     record_document_trace(doc,"delivery","delivery_retry",
                                           f"Chưa nhận được xác nhận lưu; giữ hàng đợi để thử lại: {type(exc).__name__}.")
@@ -1223,7 +1222,7 @@ def main():
     flush_document_trace()
     # Guarantee a PDF delivery window even when earlier source work overruns the soft budget.
     pdf_deadline=min(started+(1000 if profile=="priority" else 2250),max(started+(700 if profile=="priority" else 1850),time.monotonic()+150))
-    pdf_stats=process_pdf_queue(pdf_queue,state,limit=16 if profile=="priority" else 30,delivery_limit=12 if profile=="priority" else 24,deadline=pdf_deadline) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    pdf_stats=process_pdf_queue(pdf_queue,state,limit=16 if profile=="priority" else 30,delivery_limit=12 if profile=="priority" else 24,deadline=pdf_deadline,receiver_health=receiver_health) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     if WEB_APP_URL:
         try:
