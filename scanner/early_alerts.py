@@ -1,5 +1,5 @@
 """Bounded early discovery notices; never mark unverified documents as delivered."""
-from .normalizer import canonicalize_url, clean_title, extract_doc_info, normalize_document_number, is_draft_title
+from .normalizer import canonicalize_url, clean_title, extract_doc_info, normalize_document_number, is_draft_title, is_personal_or_one_off_document
 from .persistent_memory import enqueue_review_documents, enqueue_sheets_export, load_review_queue
 from .sheets import _post
 from .pdf_completion import public_url
@@ -24,6 +24,7 @@ def select_early_reviews(rows,state,seen,existing,limit=20):
     from .attachments import allowed_host
     out=[]
     for row in rows:
+        if is_personal_or_one_off_document(row.get("title",""),row.get("doc_type",""),row.get("doc_number","")):continue
         url=canonicalize_url(row.get("link",""));p=urlsplit(url)
         if p.scheme!="https" or not p.hostname or p.username or p.password:continue
         if not (public_url(url) or allowed_host(url,LAW_DOMAINS)):continue

@@ -31,7 +31,7 @@ from scanner.quality_audit import audit_source_outcomes, primary_source_failed, 
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
 from scanner.admin_routing import assign_sources, source_route
-from scanner.normalizer import is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment
+from scanner.normalizer import is_personal_or_one_off_document, is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment
 from scanner.date_verifier import parse_date
 from scanner.gap_scheduler import select_gap_candidates
 from scanner.session_watch import law_scope
@@ -812,6 +812,9 @@ def main():
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})
             agency,agency_basis=resolve_document_agency(title,number,doc_type,item.get("agency"),name,item)
+            if is_personal_or_one_off_document(title,doc_type,number):
+                record_document_trace(trace_doc,"classification","excluded_by_filter","Kết quả cá biệt hoặc hồ sơ hành chính riêng lẻ.")
+                continue
             pdf_candidate={**item,"doc_number":number,"doc_type":doc_type,"agency":agency,"source_url":source_link,"link":link}
             # Capture incomplete numbered originals before deduplication can hide them.
             ref=pdf_reference(pdf_candidate)
@@ -1071,6 +1074,9 @@ def main():
     # Backfilled date-review records must also pass the PDF gate.
     eligible_docs=[]
     for doc in new_docs:
+        if is_personal_or_one_off_document(doc.get("title",""),doc.get("doc_type",""),doc.get("doc_number","")):
+            record_document_trace(doc,"classification","excluded_by_filter","Kết quả cá biệt hoặc hồ sơ hành chính riêng lẻ.")
+            continue
         scope=law_scope(doc.get("title",""),doc.get("doc_number",""),doc.get("doc_type",""))
         if scope in {"outside","unresolved"}:
             reason=("Luật ngoài danh sách kỳ họp theo dõi: khác năm/khóa hoặc số hiệu đã thuộc văn bản cũ." if scope=="outside" else "Chờ xác minh tên chính thức và số hiệu khớp một trong 38 luật.")
@@ -1136,6 +1142,7 @@ def main():
     print(f"[RESULT] Thu thập {totals['items']} | Nhận diện {totals['recognized']} | Quá 60 ngày {totals['old']} | Chưa rõ ngày {totals['unknown_date']} | Trùng {totals['duplicate']} | Gửi mới {len(new_docs)} | Nguồn danh mục lỗi {source_audit['counts']['failed']} | Nguồn danh mục dùng dự phòng {source_audit['counts']['fallback_used']}")
     # Queue export and review work before marking documents as seen. This prevents
     # a crash between memory-write and export-queue-write from losing new records.
+    review_docs=[d for d in review_docs if not is_personal_or_one_off_document(d.get("title",""),d.get("doc_type",""),d.get("doc_number",""))]
     review_total=enqueue_review_documents(review_docs) if review_docs else len(load_review_queue())
     export_payload={"new_docs":new_docs,"source_status":source_status,"review_docs":review_docs,
                     "review_updates":review_updates}
@@ -1157,6 +1164,20 @@ def main():
     review_saved=early_review_saved
     review_updated=0
     pending_exports=load_sheets_export_queue()
+    # Reapply the policy to older retry packages before they can reach Sheets.
+    # Preserve the rejection trace and mark existing reviews, never report a
+    # filtered document as delivered. Original queue remains until receipt.
+    for payload in pending_exports:
+        for key in ("new_docs","review_docs"):
+            kept=[]
+            for doc in payload.get(key,[]):
+                if is_personal_or_one_off_document(doc.get("title",""),doc.get("doc_type",""),doc.get("doc_number","")):
+                    record_document_trace(doc,"classification","excluded_by_filter","Hồ sơ cá biệt trong gói chờ gửi cũ.")
+                    url=doc.get("source_url") or doc.get("link","")
+                    update_review_document(url,{"status":"excluded_by_filter","verification_status":"excluded_by_filter"})
+                else:
+                    kept.append(doc)
+            payload[key]=kept
     if WEB_APP_URL and pending_exports:
         try:
             for payload in pending_exports:

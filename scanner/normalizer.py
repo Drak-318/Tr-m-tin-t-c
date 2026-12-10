@@ -91,6 +91,20 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
     if is_decision and re.search(r"\b(?:xử phạt|phạt tiền)\b", text, re.I):
         return True
 
+    # Explicit administrative outcomes override broad topic keywords such as land.
+    # General rules about these procedures are not outcomes.
+    general_rule = bool(re.search(r"\b(?:quy định|quy chế|quy trình|trình tự|thủ tục|chính sách|tiêu chí|định mức|mức thu)\b", text))
+    if re.search(r"\b(?:thông báo\s+)?kết quả\s+(?:đăng ký đất đai|đăng ký biến động đất đai|cấp giấy chứng nhận|đấu giá|đấu thầu|lựa chọn nhà thầu|tuyển dụng|thi tuyển|xét tuyển)\b", text) and not general_rule:
+        return True
+    if re.search(r"\b(?:bổ nhiệm(?: lại)?|điều động|luân chuyển|miễn nhiệm|tiếp nhận)\s+(?:ông|bà|đồng chí)\b", text) and not general_rule:
+        return True
+    if re.search(r"\b(?:giao đất|cho thuê đất|thu hồi đất|chuyển mục đích sử dụng đất)\b.{0,180}\b(?:công ty|doanh nghiệp|hợp tác xã|tập đoàn|ban quản lý dự án|ông|bà|hộ gia đình)\b", text) and not general_rule:
+        return True
+    if re.search(r"\bcho\s+(?:công ty|doanh nghiệp|hợp tác xã|tập đoàn)\b.{0,140}\bthuê đất\b", text) and not general_rule:
+        return True
+    if re.search(r"\b(?:thông báo|thông tin)\b.{0,100}\bcho thuê\s+(?:nhà|đất)\b.{0,100}\b(?:cơ sở|trụ sở|địa chỉ|thửa đất)\b", text) and not general_rule:
+        return True
+
     # Individual certificates/appointments are case outcomes, not public policy.
     if is_decision and re.search(
         r"\b(?:bổ nhiệm|điều động|luân chuyển|miễn nhiệm|tiếp nhận)\b.{0,100}\b(?:ông|bà|cá nhân)\b",
@@ -577,6 +591,16 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
     strong_series=bool(re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ0-9-]+|NQ-(?:CP|QH\d+|UBTVQH\d+)|QH\d+)",number))
     if (central and not is_draft_title(title) and (header or explicit or (structured and strong_series))):
         return central, "document_number"
+    # Only an explicitly named provincial issuing body can replace an aggregator
+    # label. Do not infer authority from a province merely mentioned in the subject.
+    if explicit and re.search(r"/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|TB)-(?:UBND|HĐND)$",number):
+        from .admin_routing import PROVINCES
+        for province in PROVINCES.values():
+            match=re.search(r"\b(?:của\s+)(UBND|Ủy ban nhân dân|HĐND|Hội đồng nhân dân)\s+(tỉnh|thành phố)\s+"+re.escape(province)+r"(?![\w])",clean_title(title),re.I)
+            if match:
+                body="UBND" if match.group(1).casefold() in {"ubnd","ủy ban nhân dân"} else "HĐND"
+                if number.endswith("-"+body):
+                    return f"{body} {match.group(2).casefold()} {province}", "explicit_title_issuer"
     reported=clean_title(reported_agency)
     if header and reported:
         return reported,"document_header"

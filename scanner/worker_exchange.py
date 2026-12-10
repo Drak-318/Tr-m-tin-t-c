@@ -6,7 +6,7 @@ import hashlib
 import re
 from urllib.parse import urlsplit
 from .normalizer import (canonicalize_url, extract_doc_info, normalize_document_number,
-    document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope, clean_title)
+    document_type_from_number, issuer_from_document_number, document_identity, is_draft_title, is_too_old, is_local_scope, clean_title, is_personal_or_one_off_document)
 from .persistent_memory import (pending_source_retries, load_review_queue, update_review_document,
     _write_json, _read_json, STATE_PATH, SOURCE_RETRY_QUEUE_PATH)
 from .sheets import _post
@@ -111,6 +111,8 @@ def lead_from_row(row,registry):
     if deep and not kind:
         kind="Văn bản khác"
     if not kind or not title or (not deep and is_too_old(title,number,60,None)):
+        return None
+    if is_personal_or_one_off_document(title,kind,number):
         return None
     src=registry[source]
     agency=src.get("name","") if is_local_scope(src.get("group",""),src.get("name",""),source) else issuer_from_document_number(number) or src.get("name","")

@@ -95,7 +95,7 @@ class SubjectIndex:
                     continue
             # Automatic suppression only when the same normalized official
             # number and explicit issuer agree. Missing numbers remain reviewable.
-            confirmed=bool(number and n and number==n and not group[2] and day and d and day==d)
+            confirmed=bool(number and n and number==n and not group[2] and ((day and d and day==d) or (not day and not d and title==other and re.search(r"/20\d{2}/",number))))
             match={"status":"confirmed" if confirmed else "suspected","similarity":round(score,3),"matched_url":link}
             if confirmed:
                 return match

@@ -1,0 +1,26 @@
+name: New source read-only probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - data/new_sources_20261210.json
+      - scripts/probe_new_sources.py
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m scripts.probe_new_sources
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: new-source-probe
+          path: new_source_probe.json
