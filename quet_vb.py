@@ -801,6 +801,12 @@ def main():
             doc_type=item.get("doc_type") or doc_type
             structured_number=(normalize_document_number(item.get("doc_number")) if item.get("date_source")=="document_first_page" else reconcile_listing_number(title,item.get("doc_number")))
             number=structured_number or normalize_document_number(number)
+            if (re.match(r"^\s*v\s*/\s*v(?:\b|:)",title,re.I)
+                    and not (item.get("structured_number_evidence") or item.get("header_evidence") or item.get("date_source")=="document_first_page")
+                    and number and document_type_from_number(number) in {"Nghị quyết","Nghị định","Thông tư","Quyết định","Luật"}):
+                # A cited instrument must not become the dispatch's own identity.
+                structured_number=number=""
+                doc_type="Công văn"
             if structured_number and document_type_from_number(structured_number):
                 doc_type=document_type_from_number(structured_number)
             doc_type=resolve_ambiguous_dispatch_type(title,number,doc_type)

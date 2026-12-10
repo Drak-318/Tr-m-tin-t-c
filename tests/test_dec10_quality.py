@@ -1,6 +1,8 @@
 import unittest
 from scanner.normalizer import is_personal_or_one_off_document, classify_and_score, resolve_document_agency
 from scanner.subject_dedup import SubjectIndex
+from scanner.deduplication import document_url_key
+from scanner.normalizer import extract_doc_info
 
 class QualityTests(unittest.TestCase):
     def test_screenshot_examples(self):
@@ -24,3 +26,10 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(SubjectIndex([a]).match(b)["status"],"confirmed")
         self.assertIsNone(SubjectIndex([a]).match(dict(b,agency="UBND tỉnh Lâm Đồng")))
         self.assertIsNone(SubjectIndex([a]).match(dict(b,doc_number="13/2026/QĐ-UBND")))
+    def test_moit_draft_feedback_view_is_same_url(self):
+        root="https://moit.gov.vn/du-thao-van-ban/du-thao-thong-tu.html"
+        self.assertEqual(document_url_key(root),document_url_key(root+"&gopy=1"))
+        self.assertEqual(document_url_key(root),document_url_key(root+"?gopy=1"))
+        self.assertNotEqual(document_url_key(root),document_url_key(root+"?version=2"))
+    def test_subject_reference_is_not_own_resolution(self):
+        self.assertEqual(extract_doc_info("V/v: Tờ trình về việc ban hành Nghị quyết sửa đổi Nghị quyết số 65/NQ-HĐND"),("Công văn",None))

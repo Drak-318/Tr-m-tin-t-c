@@ -268,6 +268,10 @@ def extract_doc_info(title):
     )
     if letter:
         return "Công văn",letter.group(1).upper().rstrip(".,;:)")
+    # V/v is a subject prefix, not proof that the cited resolution is the
+    # document itself. Let structured metadata or the file header supply its ID.
+    if re.match(r"^v\s*/\s*v(?:\b|:)",title,re.I):
+        return "Công văn",None
 
     patterns=(
         r"(?<![A-Z0-9])([0-9]{1,7}/20[0-9]{2}/(?:NĐ-CP|NQ-CP|NQ-HĐND|NQ-HDND|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",

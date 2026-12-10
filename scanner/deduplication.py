@@ -24,6 +24,13 @@ def document_url_key(url):
     canonical=_canonicalize_url(url)
     try:
         parsed=urlsplit(canonical)
+        # MOIT appends a feedback-view suffix directly to the draft path.
+        # It is not a new draft, unlike an unrelated document revision URL.
+        if parsed.hostname in {"moit.gov.vn","www.moit.gov.vn"} and parsed.path.startswith("/du-thao-van-ban/"):
+            path=re.sub(r"(?<=\.html)&gopy=1$","",parsed.path,flags=re.I)
+            pairs=[(k,v) for k,v in parse_qsl(parsed.query,keep_blank_values=True) if not (k.casefold()=="gopy" and v=="1")]
+            canonical=urlunsplit((parsed.scheme,parsed.netloc,path,urlencode(pairs,doseq=True),""))
+            parsed=urlsplit(canonical)
         if (parsed.scheme in {"http","https"} and parsed.hostname in {"chinhphu.vn","vanban.chinhphu.vn","www.chinhphu.vn"}
                 and not parsed.username and not parsed.password and parsed.port in (None,80,443) and parsed.path in {"","/"}):
             values=[(k.lower(),v) for k,v in parse_qsl(parsed.query,keep_blank_values=True) if k.lower() in {"pageid","docid"}]
