@@ -26,3 +26,21 @@ class ScanBudgetTests(unittest.TestCase):
         sources=[{"url":"deferred"},{"url":"regular"},{"url":"fresh-feed"},{"url":"catalog"}]
         result=prioritize_deferred_sources(sources,["deferred"],["fresh-feed","catalog","backoff"])
         self.assertEqual([r["url"] for r in result],["fresh-feed","catalog","deferred","regular"])
+
+
+    def test_saturated_host_does_not_block_independent_sources(self):
+        import threading
+        block=threading.Event()
+        urls=["https://a.gov.vn/1","https://a.gov.vn/2","https://a.gov.vn/3","https://b.gov.vn/1"]
+        sources=[{"url":u} for u in urls]
+        events=[]
+        def scan(source):
+            if source["url"].startswith("https://b."):
+                block.set()
+            else:
+                block.wait(1)
+            return {"items":[source]}
+        done,remaining=collect_with_budget(sources,scan,lambda i,s,r:events.append((i,s["url"])),3,999999999)
+        self.assertEqual([r["url"] for r in done],[urls[0],urls[1],urls[3],urls[2]])
+        self.assertEqual(remaining,[])
+        self.assertEqual(dict(events),{i:r["url"] for i,r in enumerate(done)})

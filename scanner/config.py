@@ -10,6 +10,7 @@ CONFIG_PATH = Path(__file__).resolve().parent.parent / "source_config.json"
 DEFAULT_SOURCE_CONFIG = {
     "mode": "auto", "max_pages": 1, "max_items": 200,
     "timeout_connect": 8, "timeout_read": 18, "follow_pagination": False,
+    "quality_recovery": True, "fallback_reserved_seconds": 8,
 }
 
 def load_source_config():

@@ -14,21 +14,32 @@ def prioritize_deferred_sources(sources, deferred_urls, core_urls=()):
 def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock=None):
     clock=clock or time.monotonic
     sources=list(sources)
-    next_index=0
+    pending=list(sources)
+    attempted=[]
     active={}
-    with ThreadPoolExecutor(max_workers=max(1,workers)) as pool:
+    def host_of(source):
+        return (urlsplit(source.get("url","")).hostname or "").lower()
+    with ThreadPoolExecutor(max_workers=max(1,min(5,workers))) as pool:
+        workers=max(1,min(5,workers))
         def submit_next():
-            nonlocal next_index
-            if next_index>=len(sources) or (next_index and clock()>=deadline):
+            if not pending or (attempted and clock()>=deadline):
                 return False
-            i=next_index
-            # A slow/restricted host must not receive a burst from all workers.
-            host=(urlsplit(sources[i].get("url","")).hostname or "").lower()
-            if host and sum(1 for j in active.values() if (urlsplit(sources[j].get("url","")).hostname or "").lower()==host)>=2:
-                return False
-            next_index+=1
-            active[pool.submit(scan_one,sources[i])]=i
-            return True
+            # Skip a temporarily saturated host rather than leaving idle workers
+            # while independent sources are waiting. Pending order stays stable.
+            counts={}
+            for j in active.values():
+                host=host_of(attempted[j])
+                counts[host]=counts.get(host,0)+1
+            for pos,source in enumerate(pending):
+                host=host_of(source)
+                if host and counts.get(host,0)>=2:
+                    continue
+                source=pending.pop(pos)
+                index=len(attempted)
+                attempted.append(source)
+                active[pool.submit(scan_one,source)]=index
+                return True
+            return False
         while len(active)<workers and submit_next():
             pass
         while active:
@@ -41,7 +52,7 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
                     result={"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":None,
                             "pages":0,"duration":0,"error":str(exc)[:500],"fallback_used":False,
                             "primary_access_ok":False}
-                on_complete(i,sources[i],result)
+                on_complete(i,attempted[i],result)
             while len(active)<workers and submit_next():
                 pass
-    return sources[:next_index],sources[next_index:]
+    return attempted,pending

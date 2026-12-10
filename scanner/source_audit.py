@@ -19,7 +19,7 @@ from scanner.normalizer import canonicalize_url
 from scanner.persistent_memory import load_source_retry_queue, record_source_scan_result
 from scanner.source_registry import load_sources_from_csv
 
-HARD_BLOCKS = {401, 403, 407, 429, 503}
+HARD_BLOCKS = {401, 403, 407, 429, 451}  # 503 is a retryable outage, not a permission denial
 
 
 def main() -> int:

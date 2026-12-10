@@ -1,5 +1,6 @@
 """Independent, source-level quality audit for each scan run."""
 from __future__ import annotations
+from .source_strategy import yield_counts
 
 
 def primary_source_failed(result):
@@ -22,6 +23,7 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         result = dict(entry.get("result") or {})
         error = str(result.get("error") or "").strip()
         items = result.get("items") or []
+        signals=yield_counts(items,result.get("document_leads",[]))
         fallback = bool(result.get("fallback_used"))
         primary_access_ok = result.get("primary_access_ok")
         # A successful fallback feed does not mean the registered primary
@@ -36,11 +38,12 @@ def audit_source_outcomes(source_results, deferred_sources=None):
             "status": status,
             "http_status": result.get("http_status"),
             "item_count": len(items),
+            **signals,
             "duration_seconds": max(0, float(result.get("duration") or 0)),
             "primary_item_count": result.get("primary_item_count"),
             "browser_status": str(result.get("browser_status") or "not_reported"),
             "fallback_used": fallback,
-            "coverage_warning": bool(error or result.get("attachment_missing_count") or result.get("pdf_missing_count") or not items),
+            "coverage_warning": bool(error or result.get("attachment_missing_count") or result.get("pdf_missing_count") or not (signals["document_candidates"] or signals["numbered_leads"])),
             "attachment_pending": int(result.get("attachment_missing_count",0) or 0),
             "pdf_pending": int(result.get("pdf_missing_count",0) or 0),
             "primary_access_ok": primary_access_ok,
@@ -76,6 +79,8 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         "deferred_worker": sum(row["status"] == "deferred_worker" for row in rows),
         "fallback_used": sum(row["fallback_used"] for row in rows),
         "items_collected": sum(row["item_count"] for row in rows),
+        "document_candidates": sum(row.get("document_candidates",0) for row in rows),
+        "numbered_leads": sum(row.get("numbered_leads",0) for row in rows),
         "coverage_warnings": sum(bool(row.get("coverage_warning")) for row in rows),
         "attachments_pending": sum(int(row.get("attachment_pending",0))+int(row.get("pdf_pending",0)) for row in rows),
     }

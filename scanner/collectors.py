@@ -12,6 +12,7 @@ from urllib3.util.retry import Retry
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
     document_type_from_number, issuer_from_document_number, normalize_document_number, reconcile_listing_number)
 from .fallback_policy import should_try_browser_fallback
+from .source_strategy import needs_quality_recovery, document_candidate
 from .document_header import fetch_document_header, canonical_number
 from .attachments import (FILE_SUFFIXES, IMAGE_SUFFIXES, attachment_candidates,
                           verify_document_attachment, allowed_host)
@@ -806,7 +807,7 @@ def _automatic_official_feed_url(source_url):
     host=(urlsplit(str(source_url or "")).hostname or "").lower().rstrip(".")
     if host.startswith("www."):
         host=host[4:]
-    official=(host.endswith(".gov.vn") or host in {
+    official=(host.endswith((".gov.vn",".dcs.vn",".edu.vn")) or host in {
         "chinhphu.vn","quochoi.vn","dangcongsan.vn","vbpl.vn",
         "baohiemxahoi.vn","congbao.chinhphu.vn"
     })
@@ -988,7 +989,7 @@ def scan_source(source,config):
             errors.extend(primary_errors)
             # HTTP 200 may still be an empty JavaScript shell. Render only
             # explicitly configured sources once before reporting no documents.
-            if ((not items or config.get("browser_year_label")) and (config.get("browser_fallback", False) or
+            if ((not items or config.get("browser_year_label") or (needs_quality_recovery(items,config) and not optional_budget_exhausted(config))) and (config.get("browser_fallback", False) or
                     (config.get("browser_fallback_auto", True) and config.get("_browser_render_suspected")))
                     and str(config.get("mode", "auto")).lower() != "rss"):
                 try:
@@ -1000,7 +1001,11 @@ def scan_source(source,config):
                     from .source_discovery import extract_source_candidates
                     discovered_candidates.extend(extract_source_candidates(rendered_html,rendered_url,config.get("_source_name",""),config.get("_source_group","Văn Bản TW")))
                     if browser_items:
-                        items = browser_items[:max_items]
+                        # Do not discard HTTP discoveries when supplementing a noisy list.
+                        if needs_quality_recovery(items,config):
+                            items = _deduplicate_items(browser_items[:20]+items,max_items+20)
+                        else:
+                            items = browser_items[:max_items]
                         page_count = max(1, page_count)
                         config["_retrieval_method"] = "chromium"
                         retrieval_method="chromium"
@@ -1063,18 +1068,22 @@ def scan_source(source,config):
         # listing, try one host-restricted discovery feed automatically. This
         # avoids repeatedly retrying the same dead URL without changing the
         # source registry or treating Google News as the document publisher.
-        if not config.get("source_validation_only") and (not items or not primary_access_ok) and str(config.get("mode","auto")).lower() != "rss":
+        if not config.get("source_validation_only") and (not items or not primary_access_ok or needs_quality_recovery(items,config)) and str(config.get("mode","auto")).lower() != "rss":
             automatic_feed=_automatic_official_feed_url(base_url)
             if automatic_feed and automatic_feed not in feed_urls and len(feed_urls)<3:
                 feed_urls.append(automatic_feed)
-        if feed_urls and len(items)<max_items:
+        # A full list of navigation/news links is not a full document scan.
+        # Reserve a small supplemental allowance without dropping original items.
+        recovery=needs_quality_recovery(items,config)
+        effective_max=max(max_items,len(items))+ (15 if recovery else 0)
+        if feed_urls and len(items)<effective_max:
             # Give a failed portal a separate, bounded discovery budget rather
             # than letting HTTP/Chromium consume every fallback opportunity.
             reserve=max(0,min(20,int(config.get("fallback_reserved_seconds",0))))
-            if not primary_access_ok and reserve and optional_budget_exhausted(config):
+            if (not primary_access_ok or recovery) and reserve and optional_budget_exhausted(config):
                 config["_optional_deadline"]=time.monotonic()+reserve
                 feed_urls=feed_urls[:1]
-            feed_budget=min(60,max_items-len(items))
+            feed_budget=min(15 if recovery else 60,effective_max-len(items))
             for feed_url in feed_urls:
                 if optional_budget_exhausted(config):
                     break
@@ -1109,7 +1118,7 @@ def scan_source(source,config):
                                 feed_supplement_used=True
                             else:
                                 fallback_used=True
-                            feed_budget=max(0,min(60,max_items-len(items)))
+                            feed_budget=max(0,min(15 if recovery else 60,effective_max-len(items)))
                             if feed_budget<=0:
                                 break
                 except SourceFetchError as exc:
@@ -1292,7 +1301,7 @@ def scan_source(source,config):
         if config.get("_optional_budget_exhausted"):
             # Keep the actual primary failure first; a budget warning is not an access error.
             errors.append("OPTIONAL_BUDGET: Tạm dừng hậu kiểm hoặc RSS bổ sung; cần đối chiếu độ bao phủ.")
-        final_items=_deduplicate_items(items,max_items)
+        final_items=_deduplicate_items(items,effective_max if config.get("quality_recovery") else max_items)
         if final_items:
             status=(
                 "Hoạt động + RSS bổ sung" if feed_supplement_used else
