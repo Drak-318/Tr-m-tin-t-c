@@ -1,6 +1,10 @@
 name: Source Access Audit
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/source_audit.yml
   workflow_dispatch:
     inputs:
       max_sources:
@@ -40,7 +44,7 @@ jobs:
 
       - name: Audit all failed sources without exporting to Sheets
         env:
-          SOURCE_AUDIT_MAX_SOURCES: ${{ inputs.max_sources }}
+          SOURCE_AUDIT_MAX_SOURCES: ${{ inputs.max_sources || '500' }}
           SOURCE_AUDIT_WORKERS: "3"
         run: python -m scanner.source_audit
 

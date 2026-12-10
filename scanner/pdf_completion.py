@@ -495,11 +495,11 @@ def triage_pdf_backlog(queue,now=None):
         kind,number=extract_doc_info(row.get("title",""))
         hinted=pdf_reference({"title":row.get("title",""),"doc_number":number,"doc_type":kind or ""})
         if hinted and hinted!=ref:
-            if row.get("status")=="manual_review":
-                stats["number_conflict"]+=1
-                row["triage_reason"]="Số hiệu tiêu đề không khớp PDF; cần đối chiếu văn bản đúng"
-                schedule(queue,{"title":row.get("title",""),"doc_number":hinted,"doc_type":document_type_from_number(hinted)})
-            continue
+            stats["number_conflict"]+=1
+            schedule(queue,{"title":row.get("title",""),"doc_number":hinted,"doc_type":document_type_from_number(hinted)},now=now)
+            # The verified old reference is not the newer title; keep the proof
+            # in history and independently queue the newer number.
+            row["conflicting_new_reference"]=hinted
         row.update({"status":"excluded_old","triage_reason":"Ngày ban hành trên trang đầu PDF vượt 60 ngày","updated_at":now.isoformat(timespec="seconds")})
         row.pop("retry_after",None)
         stats["excluded_old"]+=1

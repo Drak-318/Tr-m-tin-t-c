@@ -5,19 +5,26 @@ from scanner.config import WEB_APP_URL
 from scanner.sheets import check_receiver_version,save_results_in_batches
 from scanner.persistent_memory import load_state,load_sheets_export_queue,acknowledge_sheets_exports,update_review_document
 from scanner.normalizer import is_personal_or_one_off_document
-from scanner.pdf_completion import load_queue,process_queue
+from scanner.pdf_completion import load_queue,process_queue,select_ready_delivery,triage_pdf_backlog,save_queue
 from scanner.document_trace import record_document_trace,flush_document_trace
 
 def main():
     if not WEB_APP_URL:raise RuntimeError("Receiver not configured")
     quick="--quick" in sys.argv
     state=load_state();pending=load_sheets_export_queue()
-    if quick and not pending:return
+    queue=load_queue()
+    triage=triage_pdf_backlog(queue)
+    if triage["excluded_old"] or triage["number_conflict"]:save_queue(queue)
+    if quick and not pending and not select_ready_delivery(queue):return
     health=check_receiver_version(timeout=15 if quick else 25)
     deadline=time.monotonic()+(55 if quick else 180)
     # Already verified PDFs get an independent delivery opportunity.
-    stats=process_queue(load_queue(),state,limit=0,delivery_limit=1 if quick else 4,deadline=time.monotonic()+(25 if quick else 80),receiver_health=health)
+    stats=process_queue(queue,state,limit=0 if quick else 12,delivery_limit=1 if quick else 8,deadline=time.monotonic()+(25 if quick else 150),receiver_health=health)
     print("[PDF]",stats)
+    if not quick:
+        from scanner.pdf_backlog_report import publish_snapshot
+        try:publish_snapshot(queue,health)
+        except Exception as exc:print("[PDF-BACKLOG]",type(exc).__name__)
     completed=0
     for payload in pending[:1 if quick else 6]:
         if time.monotonic()>=deadline:break

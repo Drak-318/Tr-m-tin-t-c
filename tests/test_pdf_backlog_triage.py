@@ -47,3 +47,15 @@ class PDFBacklogTriageTests(unittest.TestCase):
         self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],1)
         self.assertFalse(schedule(q,{"doc_number":"24/2012/NĐ-CP","title":"Nghị định 24/2012/NĐ-CP"},now=now))
         self.assertTrue(schedule(q,{"doc_number":"1/2027/NĐ-CP","title":"Nghị định 1/2027/NĐ-CP"},now=now))
+
+    def test_same_year_old_pdf_with_newer_title_keeps_new_lead(self):
+        ref="09/2026/NĐ-CP"
+        row={"status":"manual_review","title":"383/2026/NĐ-CP 08/10/2026",
+             "proof":{"date":"2026-01-10","doc_number":ref,"date_source":"document_first_page",
+                      "attachment_kind":"pdf","attachment_url":"https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/09.pdf"}}
+        q={"items":{ref:row}}
+        result=triage_pdf_backlog(q,datetime(2026,12,10,tzinfo=timezone.utc))
+        self.assertEqual(result["excluded_old"],1)
+        self.assertEqual(row["status"],"excluded_old")
+        self.assertIn("proof",row)
+        self.assertIn("383/2026/NĐ-CP",q["items"])
