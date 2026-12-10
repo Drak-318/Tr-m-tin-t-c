@@ -248,6 +248,7 @@ def main():
 
     from scanner.sequence_signals import WINDOW, sequence_key, build_sequence_index, review_hint, review_order
     known_sequences={}
+    previous_series=set()
     from zoneinfo import ZoneInfo
     current_year=str(datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).year)
     sequence_index=build_sequence_index(state.get("documents",{}).values(),current_year)
@@ -261,6 +262,8 @@ def main():
         match=re.match(r"^(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)$",raw_number)
         if match and match.group(2)==current_year:
             known_sequences.setdefault(match.group(3),set()).add(int(match.group(1)))
+        elif match and match.group(2)==str(int(current_year)-1):
+            previous_series.add(match.group(3))
     audit_state=load_sequence_audit_state()
     audit_attempts=audit_state.get("references",{})
     now_utc=datetime.now(timezone.utc)
@@ -273,6 +276,10 @@ def main():
             match=re.fullmatch(r"(\d+)/(\d{4})/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH\d+)",str(raw).upper())
             if match and match.group(2)==current_year and int(match.group(1)) not in known_sequences.get(match.group(3),set()):
                 gap_candidates.append((match.group(3),int(match.group(1)),"observed",0))
+    # Bootstrap new-year serials from 1, not the previous maximum.
+    for suffix in sorted(previous_series-set(known_sequences)):
+        for number in range(1,4):
+            gap_candidates.append((suffix,number,"frontier",number))
     for suffix,numbers in known_sequences.items():
         if not numbers:
             continue

@@ -63,3 +63,8 @@ class SessionLawScopeTests(unittest.TestCase):
         self.assertEqual(len(hits),1)
         self.assertEqual(hits[0]["doc_number"],"36/2026/QH16")
         self.assertIsNone(hits[0]["published_date"])
+
+    def test_next_year_law_not_blocked_by_2026_catalog(self):
+        now=datetime(2027,1,2)
+        self.assertEqual(law_scope("Luật Ví dụ số 1/2027/QH16","1/2027/QH16","Luật",now=now),"allowed")
+        self.assertEqual(law_scope("Luật Ví dụ","1/2027/QH16","Luật",now=now),"unresolved")

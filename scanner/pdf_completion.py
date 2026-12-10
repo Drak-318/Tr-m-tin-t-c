@@ -189,11 +189,21 @@ def merge_pdf_candidates(entry, incoming):
     return entry["sources"]
 
 
-def schedule(queue,row,existing=False):
+def reference_year_expired(ref, now=None):
+    """Even the last possible issue day of this numbered year is too old."""
+    from zoneinfo import ZoneInfo
+    now=now or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    if now.tzinfo is not None:
+        now=now.astimezone(ZoneInfo("Asia/Ho_Chi_Minh"))
+    m=re.fullmatch(r"\d+/(20\d{2})/(?:NĐ-CP|TT-[A-ZĐ0-9-]+)",ref or "")
+    return bool(m and (now.date()-datetime(int(m.group(1)),12,31).date()).days>60)
+
+
+def schedule(queue,row,existing=False,now=None):
     ref=pdf_reference(row)
     if not ref and not row.get("doc_number") and not is_local_scope("",row.get("agency","")):
         ref=lead_reference(row.get("title",""),row.get("link",""))
-    if not ref:
+    if not ref or reference_year_expired(ref,now):
         return False
     entries=queue.setdefault("items",{})
     entry=entries.setdefault(ref,{"status":"pending","attempts":0,"created_at":now_iso(),"sources":[]})
@@ -253,7 +263,7 @@ def seed_existing(queue,documents,now=None):
         stamp=parse_date(row.get("document_date") or str(row.get("first_seen",""))[:10])
         if not stamp or not 0<=(now.date()-stamp.date()).days<=60:
             continue
-        count+=int(schedule(queue,row,existing=True))
+        count+=int(schedule(queue,row,existing=True,now=now))
     return count
 
 def queue_time(value):
@@ -460,7 +470,18 @@ def triage_pdf_backlog(queue,now=None):
     now=now or datetime.now(timezone.utc)
     stats={"excluded_old":0,"number_conflict":0}
     for ref,row in list(queue.get("items",{}).items()):
-        if row.get("status") not in {"manual_review","ready"}:
+        if row.get("status") not in {"pending","manual_review","ready"}:
+            continue
+        if reference_year_expired(ref,now):
+            from .normalizer import extract_doc_info
+            kind,number=extract_doc_info(row.get("title",""))
+            hinted=pdf_reference({"title":row.get("title",""),"doc_number":number,"doc_type":kind or ""})
+            if hinted and hinted!=ref and not reference_year_expired(hinted,now):
+                stats["number_conflict"]+=1
+                schedule(queue,{"title":row.get("title",""),"doc_number":hinted,"doc_type":document_type_from_number(hinted)},now=now)
+            row.update({"status":"excluded_old","triage_reason":"Năm số hiệu đã vượt cửa sổ 60 ngày","updated_at":now.isoformat(timespec="seconds")})
+            row.pop("retry_after",None)
+            stats["excluded_old"]+=1
             continue
         proof=row.get("proof") or {}
         day=parse_date(proof.get("date"))

@@ -30,14 +30,22 @@ def matching_session_ids(title,entries):
     plain=" "+_words(title)+" "
     return [row["id"] for row in entries if any(" "+v+" " in plain for v in law_aliases(row))]
 
-def law_scope(title,number,kind,entries=None,year=None):
+def law_scope(title,number,kind,entries=None,year=None,now=None):
     """Only matching numbered session laws may enter main output."""
     if kind not in {"Luật","Bộ luật"} or is_draft_title(title):
         return "not_law"
+    default_scope=entries is None and year is None
     catalog=session_catalog() if entries is None or year is None else {}
     entries=catalog.get("entries",[]) if entries is None else entries
     year=catalog.get("year") if year is None else year
     n=normalize_document_number(number)
+    from zoneinfo import ZoneInfo
+    now=now or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    active_year=now.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).year if now.tzinfo else now.year
+    if default_scope and active_year>int(year) and re.fullmatch(r"\d+/"+str(active_year)+r"/QH\d+",n):
+        own_title=re.sub(r"^(?:Toàn văn|Đã có|Chính thức)\s*[:\-]?\s*","",title,flags=re.I)
+        own_kind,own_number=extract_doc_info(own_title)
+        return "allowed" if own_kind in {"Luật","Bộ luật"} and normalize_document_number(own_number)==n else "unresolved"
     if n and re.fullmatch(r"\d+/20\d{2}/QH\d+",n) and not re.fullmatch(r"\d+/"+str(year)+r"/QH16",n):
         return "outside"
     if not re.fullmatch(r"\d+/"+str(year)+r"/QH16",n):
