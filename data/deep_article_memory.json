@@ -1599,13 +1599,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "de0b6b161047733ee9cf82e507af56d5a4a44d1aa17053026e731c426f1d874c",
-      "next_at": "2026-12-11T08:27:39.147497+00:00",
+      "next_at": "2026-12-11T12:20:14.062672+00:00",
       "review": [],
       "rows": [],
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
       "status": "checked",
       "title": "Ban hành Quy chế phát ngôn và cung cấp thông tin cho báo chí",
-      "updated_at": "2026-12-11T06:27:39.147497+00:00"
+      "updated_at": "2026-12-11T10:20:14.062672+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/bao-cao-ke-hoach-trien-khai-de-an-so-hoa-truyen-hinh-truoc-30-6-102143362.htm": {
       "article": "https://baochinhphu.vn/bao-cao-ke-hoach-trien-khai-de-an-so-hoa-truyen-hinh-truoc-30-6-102143362.htm",
@@ -2560,33 +2560,82 @@
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/dieu-tra-xu-ly-nghiem-cac-bang-nhom-xa-hoi-den-102142296.htm": {
       "article": "https://baochinhphu.vn/dieu-tra-xu-ly-nghiem-cac-bang-nhom-xa-hoi-den-102142296.htm",
-      "attempts": 0,
+      "attachment_urls": [
+        "https://bcp.cdnchinhphu.vn/Uploaded_VGP/tranthithom/20130504/33490001.pdf"
+      ],
+      "attempts": 1,
+      "count": 1,
+      "error": "",
       "listing_signature": "4e3fd1fd8ad2403e61768bb01b35974ddd8b9c12f495f7ec1e2e7b3d8cdba9dd",
-      "next_at": "2026-12-11T05:39:58.365829+00:00",
+      "next_at": "2026-12-11T10:35:19.098541+00:00",
+      "review": [
+        {
+          "article_url": "https://baochinhphu.vn/dieu-tra-xu-ly-nghiem-cac-bang-nhom-xa-hoi-den-102142296.htm",
+          "doc_number": "",
+          "error": "DEEP_HEADER_UNVERIFIED",
+          "number_basis": "",
+          "status": "attachment_unverified",
+          "title": "chỉ đạo",
+          "url": "https://bcp.cdnchinhphu.vn/Uploaded_VGP/tranthithom/20130504/33490001.pdf"
+        }
+      ],
+      "rows": [],
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
       "status": "pending",
       "title": "Điều tra, xử lý nghiêm các băng nhóm ”xã hội đen”",
-      "updated_at": "2026-12-11T05:39:58.365829+00:00"
+      "updated_at": "2026-12-11T10:20:19.098541+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/dong-bang-song-hong-la-vung-tien-phong-dot-pha-chien-luoc-102143422.htm": {
       "article": "https://baochinhphu.vn/dong-bang-song-hong-la-vung-tien-phong-dot-pha-chien-luoc-102143422.htm",
+      "attachment_urls": [],
       "attempts": 0,
+      "count": 0,
+      "error": "",
       "listing_signature": "c062034ef2c7ff519e4dff05cad80bec417f2c5d7b003b48b4ea64e363187445",
-      "next_at": "2026-12-11T05:39:58.365829+00:00",
+      "next_at": "2026-12-11T12:20:20.817108+00:00",
+      "review": [],
+      "rows": [],
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
-      "status": "pending",
+      "status": "checked",
       "title": "Đồng bằng sông Hồng là vùng tiên phong \"đột phá chiến lược\"",
-      "updated_at": "2026-12-11T05:39:58.365829+00:00"
+      "updated_at": "2026-12-11T10:20:20.817108+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/duoc-vay-toi-da-20-von-chu-so-huu-cua-quy-dau-tu-phat-trien-dia-phuong-102141842.htm": {
       "article": "https://baochinhphu.vn/duoc-vay-toi-da-20-von-chu-so-huu-cua-quy-dau-tu-phat-trien-dia-phuong-102141842.htm",
-      "attempts": 0,
+      "attachment_urls": [
+        "http://vanban.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=1&_page=1&mode=detail&document_id=166885",
+        "http://vanban.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=1&_page=1&mode=detail&document_id=37775"
+      ],
+      "attempts": 1,
+      "count": 2,
+      "error": "",
       "listing_signature": "3207ae5af3e3373ac785925bd8d51595ec016bb4941e24a4d4c175f29d4f7508",
-      "next_at": "2026-12-11T05:39:58.365829+00:00",
+      "next_at": "2026-12-11T10:35:25.215623+00:00",
+      "review": [
+        {
+          "article_url": "https://baochinhphu.vn/duoc-vay-toi-da-20-von-chu-so-huu-cua-quy-dau-tu-phat-trien-dia-phuong-102141842.htm",
+          "doc_number": "37/2013/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "37/2013/NĐ-CP",
+          "url": "http://vanban.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=1&_page=1&mode=detail&document_id=166885"
+        },
+        {
+          "article_url": "https://baochinhphu.vn/duoc-vay-toi-da-20-von-chu-so-huu-cua-quy-dau-tu-phat-trien-dia-phuong-102141842.htm",
+          "doc_number": "138/2007/NĐ-CP",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "138/2007/NĐ-CP",
+          "url": "http://vanban.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=1&_page=1&mode=detail&document_id=37775"
+        }
+      ],
+      "rows": [],
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
       "status": "pending",
       "title": "Được vay tối đa 20% vốn chủ sở hữu của Quỹ đầu tư phát triển địa phương",
-      "updated_at": "2026-12-11T05:39:58.365829+00:00"
+      "updated_at": "2026-12-11T10:20:25.215623+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/giai-quyet-che-do-cho-cac-thuyen-vien-tau-btt-07-102141520.htm": {
       "article": "https://baochinhphu.vn/giai-quyet-che-do-cho-cac-thuyen-vien-tau-btt-07-102141520.htm",
@@ -2792,13 +2841,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "971c1e8ee85de45c425148b3f09ac4a0ef7bce0d2d36590d91cdf3aa3865810f",
-      "next_at": "2026-12-11T10:41:13.251380+00:00",
+      "next_at": "2026-12-11T12:20:27.569159+00:00",
       "review": [],
       "rows": [],
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
       "status": "checked",
       "title": "Thủ tướng chỉ thị giải quyết khó khăn, vướng mắc và kiến nghị của doanh nghiệp",
-      "updated_at": "2026-12-11T08:41:13.251380+00:00"
+      "updated_at": "2026-12-11T10:20:27.569159+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/thu-tuong-chi-thi-trien-khai-de-an-tai-co-cau-kinh-te-102144728.htm": {
       "article": "https://baochinhphu.vn/thu-tuong-chi-thi-trien-khai-de-an-tai-co-cau-kinh-te-102144728.htm",
@@ -8809,13 +8858,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "2132e5d01f475ac21565de7534ad0bdc573749da04337fed2f0aa965d1f5c413",
-      "next_at": "2026-12-11T11:59:54.535750+00:00",
+      "next_at": "2026-12-11T12:20:07.764837+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Phê duyệt đề án phát triển đội ngũ nhà giáo và cán bộ quản lý cơ sở giáo dục",
-      "updated_at": "2026-12-11T09:59:54.535750+00:00"
+      "updated_at": "2026-12-11T10:20:07.764837+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/phuong-ban-co-cong-bo-quyet-dinh-thanh-lap-dang-bo-quan-su-phuong-post802528.html": {
       "article": "https://giaoducthoidai.vn/phuong-ban-co-cong-bo-quyet-dinh-thanh-lap-dang-bo-quan-su-phuong-post802528.html",
@@ -8854,13 +8903,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "51d5663c29853a574e6d1e76ec4f839b9cfb92a4b4e21ec79de87b136ae33312",
-      "next_at": "2026-12-11T09:59:49.383191+00:00",
+      "next_at": "2026-12-11T12:20:00.502495+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Quy định định mức số lượng người làm việc trong cơ sở GDMN, phổ thông, dự bị ĐH",
-      "updated_at": "2026-12-11T07:59:49.383191+00:00"
+      "updated_at": "2026-12-11T10:20:00.502495+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/quy-dinh-huong-phu-cap-tham-nien-nha-giao-post802573.html": {
       "article": "https://giaoducthoidai.vn/quy-dinh-huong-phu-cap-tham-nien-nha-giao-post802573.html",
@@ -8869,13 +8918,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "221fda8f3571f344058d8acb11d7a1c087ada106f10de1e0b85e9151244b3362",
-      "next_at": "2026-12-11T11:59:52.609710+00:00",
+      "next_at": "2026-12-11T12:20:05.338521+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Quy định hưởng phụ cấp thâm niên nhà giáo",
-      "updated_at": "2026-12-11T09:59:52.609710+00:00"
+      "updated_at": "2026-12-11T10:20:05.338521+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/quy-dinh-thong-nhat-tieu-chuan-cong-nhan-kiem-dinh-vien-gddh-gdnn-post801582.html": {
       "article": "https://giaoducthoidai.vn/quy-dinh-thong-nhat-tieu-chuan-cong-nhan-kiem-dinh-vien-gddh-gdnn-post801582.html",
@@ -8884,13 +8933,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "14553cf710a0663a02b152f8ba60bf016855bfad8c0515213caad5c117e019e5",
-      "next_at": "2026-12-11T11:59:51.351616+00:00",
+      "next_at": "2026-12-11T12:20:02.421991+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Quy định thống nhất tiêu chuẩn, công nhận kiểm định viên GDĐH, GDNN",
-      "updated_at": "2026-12-11T09:59:51.351616+00:00"
+      "updated_at": "2026-12-11T10:20:02.421991+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/ra-soat-hoan-thien-chuong-trinh-gdpt-2018-post802463.html": {
       "article": "https://giaoducthoidai.vn/ra-soat-hoan-thien-chuong-trinh-gdpt-2018-post802463.html",
@@ -8899,13 +8948,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "64641267a3e5c80a00efe099c49ad7715ee85d6bd60f76629c95b42475ce6439",
-      "next_at": "2026-12-11T11:59:55.835065+00:00",
+      "next_at": "2026-12-11T12:20:08.792647+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Rà soát, hoàn thiện Chương trình GDPT 2018",
-      "updated_at": "2026-12-11T09:59:55.835065+00:00"
+      "updated_at": "2026-12-11T10:20:08.792647+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/siet-bao-dam-chat-luong-chuong-trinh-dh-ro-chuong-trinh-phai-kiem-dinh-dinh-ky-post801593.html": {
       "article": "https://giaoducthoidai.vn/siet-bao-dam-chat-luong-chuong-trinh-dh-ro-chuong-trinh-phai-kiem-dinh-dinh-ky-post801593.html",
@@ -11116,11 +11165,11 @@
         "https://kcb.vn/tag/Quyết%20định%203848/QĐ-BYT",
         "https://kcb.vn/upload/2005611/20261210/QD_ban_hanh_sot_Dengue_-_07Dec.signed_2dcf0.pdf"
       ],
-      "attempts": 3,
+      "attempts": 4,
       "count": 2,
       "error": "",
       "listing_signature": "23d6a17c1999241172faf99c6559e942e96b0dc3cf9ec3d27d6cb86b3b1f51da",
-      "next_at": "2026-12-11T09:22:10.466806+00:00",
+      "next_at": "2026-12-11T12:20:48.550173+00:00",
       "review": [
         {
           "article_url": "https://kcb.vn/tin-tuc/moi-huong-dan-chan-doan-dieu-tri-sot-xuat-huyet-dengue.html?categoryId=101795265",
@@ -11145,7 +11194,7 @@
       "source": "https://kcb.vn/tin-tuc",
       "status": "pending",
       "title": "Quyết định 3848/QĐ-BYT ngày 08/12/2026 “Hướng dẫn chẩn đoán, điều trị Sốt xuất huyết Dengue” thay thế “Hướng dẫn chẩn đoán và điều trị Sốt xuất huyết Dengue” ban hành kèm theo Quyết định số 2760/QĐ-BYT ngày 04/7/2023 của Bộ Y tế.",
-      "updated_at": "2026-12-11T08:22:10.466806+00:00"
+      "updated_at": "2026-12-11T10:20:48.550173+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/tin-tuc/quan-diem-cua-bo-y-te-ve-viec-ap-dung-kpi-trong-hoat-dong-kham-benh-chua-benh-an-toan-nguoi-benh-la-tren-het.html": {
       "article": "https://kcb.vn/tin-tuc/quan-diem-cua-bo-y-te-ve-viec-ap-dung-kpi-trong-hoat-dong-kham-benh-chua-benh-an-toan-nguoi-benh-la-tren-het.html",
@@ -11244,11 +11293,11 @@
         "https://kcb.vn/tag/Thông%20tư%20số%2049/2026/TT-BYT",
         "https://kcb.vn/upload/2005611/20261130/Thong_tu_49_Xac_dinh_muc_do_khuyet_tat_041ec.pdf"
       ],
-      "attempts": 2,
+      "attempts": 3,
       "count": 2,
       "error": "",
       "listing_signature": "18fafa7e14c3c832c156aec06b866f8daaab76a8432325d26a704df00806e3f2",
-      "next_at": "2026-12-11T09:11:53.490670+00:00",
+      "next_at": "2026-12-11T11:20:27.176696+00:00",
       "review": [
         {
           "article_url": "https://kcb.vn/tin-tuc/thong-tu-so-49-2026-tt-byt-quy-dinh-ve-ho-so-va-trinh-tu-kham-giam-dinh-de-xac-dinh-muc-do-khuyet-tat-do-hoi-dong-giam-d.html?categoryId=101795265",
@@ -11282,7 +11331,7 @@
       "source": "https://kcb.vn/tin-tuc",
       "status": "pending",
       "title": "Thông tư này quy định về hồ sơ và trình tự khám giám định để xác định mức độ khuyết tật do Hội đồng giám định y khoa thực hiện đối với trường hợp quy định tại khoản 2 Điều 15 Luật Người khuyết tật số 51/2010/QH12.",
-      "updated_at": "2026-12-11T08:41:53.490670+00:00"
+      "updated_at": "2026-12-11T10:20:27.176696+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/tin-tuc/thong-tu-so-62-2026-tt-byt-quy-dinh-viec-phan-cap-giai-quyet-thu-tuc-hanh-chinh-doi-voi-viec-bo-sung-ky-thuat-thuoc-danh.html": {
       "article": "https://kcb.vn/tin-tuc/thong-tu-so-62-2026-tt-byt-quy-dinh-viec-phan-cap-giai-quyet-thu-tuc-hanh-chinh-doi-voi-viec-bo-sung-ky-thuat-thuoc-danh.html",
@@ -11290,11 +11339,11 @@
         "https://kcb.vn/tag/Thông%20tư%20số%2062/2026/TT-BYT",
         "https://kcb.vn/upload/2005611/20261210/62-TT-BYT-2026_2.signed_69fe2.pdf"
       ],
-      "attempts": 2,
+      "attempts": 3,
       "count": 2,
       "error": "",
       "listing_signature": "21491c8d89e270dd2374e85dedb2979d64b1c45c7b866792ee4a81476826a082",
-      "next_at": "2026-12-11T09:11:56.241925+00:00",
+      "next_at": "2026-12-11T11:20:31.417733+00:00",
       "review": [
         {
           "article_url": "https://kcb.vn/tin-tuc/thong-tu-so-62-2026-tt-byt-quy-dinh-viec-phan-cap-giai-quyet-thu-tuc-hanh-chinh-doi-voi-viec-bo-sung-ky-thuat-thuoc-danh.html",
@@ -11328,7 +11377,7 @@
       "source": "https://kcb.vn/tin-tuc",
       "status": "pending",
       "title": "Thông tư số 62/2026/TT-BYT quy định việc phân cấp giải quyết thủ tục hành chính đối với việc bổ sung kỹ thuật thuộc danh mục kỹ thuật loại đặc biệt",
-      "updated_at": "2026-12-11T08:41:56.241925+00:00"
+      "updated_at": "2026-12-11T10:20:31.417733+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/tin-tuc/thong-tu-so-62-2026-tt-byt-quy-dinh-viec-phan-cap-giai-quyet-thu-tuc-hanh-chinh-doi-voi-viec-bo-sung-ky-thuat-thuoc-danh.html?categoryId=101795265": {
       "article": "https://kcb.vn/tin-tuc/thong-tu-so-62-2026-tt-byt-quy-dinh-viec-phan-cap-giai-quyet-thu-tuc-hanh-chinh-doi-voi-viec-bo-sung-ky-thuat-thuoc-danh.html?categoryId=101795265",
@@ -11383,13 +11432,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "060b1a785667c05ba0849488b34ab94a3a541ba07e0cf25aa68e865d9c079451",
-      "next_at": "2026-12-11T12:00:37.971987+00:00",
+      "next_at": "2026-12-11T12:20:49.243463+00:00",
       "review": [],
       "rows": [],
       "source": "https://kcb.vn/tin-tuc",
       "status": "checked",
       "title": "Chỉ thị, Quyết định",
-      "updated_at": "2026-12-11T10:00:37.971987+00:00"
+      "updated_at": "2026-12-11T10:20:49.243463+00:00"
     },
     "https://kcb.vn/van-ban/chi-dao-dieu-hanh/van-ban-qppl|https://kcb.vn/tin-tuc/bo-y-te-ban-hanh-bo-tieu-chuan-chat-luong-nang-cao-doi-voi-benh-vien.html": {
       "article": "https://kcb.vn/tin-tuc/bo-y-te-ban-hanh-bo-tieu-chuan-chat-luong-nang-cao-doi-voi-benh-vien.html",
@@ -85637,23 +85686,87 @@
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-221-qd-tw-ve-trach-nhiem-cua-dang-vien-doi-voi-to-chuc-dang-va-nhan-dan-noi-cu-tru-119261009124037313.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-221-qd-tw-ve-trach-nhiem-cua-dang-vien-doi-voi-to-chuc-dang-va-nhan-dan-noi-cu-tru-119261009124037313.htm",
-      "attempts": 0,
+      "attachment_urls": [
+        "https://xaydungchinhsach.chinhphu.vn/nghi-quyet-so-24-nq-tw-ve-phat-huy-tinh-tien-phong-guong-mau-tinh-than-doi-moi-dam-nghi-dam-lam-dam-chiu-trach-nhiem-cua-doi-ngu-can-bo-dang-vien-trong-ky-nguyen-moi-11926082807414038.htm",
+        "https://xaydungchinhsach.chinhphu.vn/quy-dinh-so-207-qd-tw-ve-nhung-dieu-dang-vien-khong-duoc-lam-119260728171731919.htm",
+        "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-so-212-qd-tw-cua-bo-chinh-tri-quy-dinh-ve-ky-luat-to-chuc-dang-dang-vien-vi-pham-119260905175836836.htm",
+        "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/10/9/qudtw221-signed-6ff9a-1791524333627649619301.pdf"
+      ],
+      "attempts": 1,
+      "count": 4,
+      "error": "",
       "listing_signature": "35b4d39a2e03b754e99ab0c1118213915e6609c18c32c5a920d421455694c140",
-      "next_at": "2026-12-11T05:41:29.636722+00:00",
+      "next_at": "2026-12-11T10:36:05.501363+00:00",
+      "review": [
+        {
+          "article_url": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-221-qd-tw-ve-trach-nhiem-cua-dang-vien-doi-voi-to-chuc-dang-va-nhan-dan-noi-cu-tru-119261009124037313.htm",
+          "doc_number": "221-QĐ/TW",
+          "error": "DEEP_HEADER_UNVERIFIED",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quy định số 221-QĐ/TW về trách nhiệm của đảng viên đối với tổ chức đảng và nhân dân nơi cư trú",
+          "url": "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/10/9/qudtw221-signed-6ff9a-1791524333627649619301.pdf"
+        },
+        {
+          "article_url": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-221-qd-tw-ve-trach-nhiem-cua-dang-vien-doi-voi-to-chuc-dang-va-nhan-dan-noi-cu-tru-119261009124037313.htm",
+          "doc_number": "212-QĐ/TW",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "TOÀN VĂN: Quy định số 212-QĐ/TW của Bộ Chính trị quy định về kỷ luật tổ chức đảng, đảng viên vi phạm",
+          "url": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-so-212-qd-tw-cua-bo-chinh-tri-quy-dinh-ve-ky-luat-to-chuc-dang-dang-vien-vi-pham-119260905175836836.htm"
+        },
+        {
+          "article_url": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-221-qd-tw-ve-trach-nhiem-cua-dang-vien-doi-voi-to-chuc-dang-va-nhan-dan-noi-cu-tru-119261009124037313.htm",
+          "doc_number": "207-QĐ/TW",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Quy định số 207-QĐ/TW về những điều đảng viên không được làm",
+          "url": "https://xaydungchinhsach.chinhphu.vn/quy-dinh-so-207-qd-tw-ve-nhung-dieu-dang-vien-khong-duoc-lam-119260728171731919.htm"
+        },
+        {
+          "article_url": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-221-qd-tw-ve-trach-nhiem-cua-dang-vien-doi-voi-to-chuc-dang-va-nhan-dan-noi-cu-tru-119261009124037313.htm",
+          "doc_number": "24-NQ/TW",
+          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Nghị quyết số 24-NQ/TW về phát huy tính tiên phong, gương mẫu, tinh thần đổi mới, dám nghĩ, dám làm, dám chịu trách nhiệm của đội ngũ cán bộ, đảng viên trong kỷ nguyên mới",
+          "url": "https://xaydungchinhsach.chinhphu.vn/nghi-quyet-so-24-nq-tw-ve-phat-huy-tinh-tien-phong-guong-mau-tinh-than-doi-moi-dam-nghi-dam-lam-dam-chiu-trach-nhiem-cua-doi-ngu-can-bo-dang-vien-trong-ky-nguyen-moi-11926082807414038.htm"
+        }
+      ],
+      "rows": [],
       "source": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",
       "status": "pending",
       "title": "TOÀN VĂN: Quy định 221-QĐ/TW về trách nhiệm của đảng viên đối với tổ chức đảng và nhân dân nơi cư trú",
-      "updated_at": "2026-12-11T05:41:29.636722+00:00"
+      "updated_at": "2026-12-11T10:21:05.501363+00:00"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-233-qd-tw-ve-chuc-nang-nhiem-vu-to-chuc-bo-may-co-quan-uy-ban-mttq-viet-nam-cac-co-quan-cua-to-chuc-chinh-tri-xa-hoi-cap-tinh-cap-xa-119261206064901664.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-233-qd-tw-ve-chuc-nang-nhiem-vu-to-chuc-bo-may-co-quan-uy-ban-mttq-viet-nam-cac-co-quan-cua-to-chuc-chinh-tri-xa-hoi-cap-tinh-cap-xa-119261206064901664.htm",
-      "attempts": 0,
+      "attachment_urls": [
+        "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/10/qdtw-233-2-12-2026-29a2c-1796871525443315432629.pdf"
+      ],
+      "attempts": 1,
+      "count": 1,
+      "error": "",
       "listing_signature": "a2cbaefb37e5cf7dd78052cdf197b2fd26fe3ad279f8f1a4f26160f520e80328",
-      "next_at": "2026-12-11T05:41:29.636722+00:00",
+      "next_at": "2026-12-11T10:36:25.221049+00:00",
+      "review": [
+        {
+          "article_url": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-233-qd-tw-ve-chuc-nang-nhiem-vu-to-chuc-bo-may-co-quan-uy-ban-mttq-viet-nam-cac-co-quan-cua-to-chuc-chinh-tri-xa-hoi-cap-tinh-cap-xa-119261206064901664.htm",
+          "doc_number": "233-QĐ/TW",
+          "error": "DEEP_HEADER_UNVERIFIED",
+          "number_basis": "link_label",
+          "status": "attachment_unverified",
+          "title": "Toàn văn Quy định số 233-QĐ/TW về chức năng, nhiệm vụ, tổ chức bộ máy cơ quan Uỷ ban Mặt trận Tổ quốc Việt Nam, các cơ quan của tổ chức chính trị - xã hội cấp tỉnh và cơ quan Uỷ ba",
+          "url": "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/10/qdtw-233-2-12-2026-29a2c-1796871525443315432629.pdf"
+        }
+      ],
+      "rows": [],
       "source": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",
       "status": "pending",
       "title": "TOÀN VĂN: Quy định 233-QĐ/TW về chức năng, nhiệm vụ, tổ chức bộ máy cơ quan Uỷ ban MTTQ Việt Nam, các cơ quan của tổ chức chính trị - xã hội cấp tỉnh, cấp xã",
-      "updated_at": "2026-12-11T05:41:29.636722+00:00"
+      "updated_at": "2026-12-11T10:21:25.221049+00:00"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-so-225-qd-tw-ve-cong-tac-kiem-tra-giam-sat-va-ky-luat-cua-dang-119261015230740566.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/toan-van-quy-dinh-so-225-qd-tw-ve-cong-tac-kiem-tra-giam-sat-va-ky-luat-cua-dang-119261015230740566.htm",
