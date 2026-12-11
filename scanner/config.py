@@ -54,9 +54,10 @@ def config_for_source(source, config_data):
     import re
     path=urlsplit(raw_url).path.lower()
     host=host.lower().removeprefix("www.")
-    if (host.endswith(".gov.vn") and re.search(r"chi-dao|dieu-hanh|tin-tuc|tin-hoat-dong|chinh-sach",path)
-            and merged.get("mode")!="rss"):
-        merged.setdefault("sitemap_path_regex",r"(?:chi-dao|dieu-hanh|tin-tuc|tin-hoat-dong|chinh-sach|nghi-dinh|thong-tu|nghi-quyet|quyet-dinh|cong-van|cong-dien|van-ban|luat).*?(?:-\d+(?:\.html?)?/?$|\.aspx$)")
+    if ((host.endswith(".gov.vn") or host in {"baochinhphu.vn","xaydungchinhsach.chinhphu.vn","kcb.vn","giaoduc.net.vn","daibieunhandan.vn"})
+            and re.search(r"chi-dao|dieu-hanh|tin-tuc|tin-hoat-dong|chinh-sach|van-ban|vbpq|laws|tintuc|pho-bien|huong-dan",path)
+            and merged.get("mode")!="rss" and not re.search(r"token=|gidzl=|password=|signature=",raw_url,re.I)):
+        merged.setdefault("sitemap_path_regex",r"(?:chi-dao|dieu-hanh|tin-tuc|tin-hoat-dong|chinh-sach|nghi-dinh|thong-tu|nghi-quyet|quyet-dinh|cong-van|cong-dien|van-ban|luat).*?(?:-\d+(?:\.html?)?/?$|\.aspx$|[0-9]+\.htm$)")
         merged.setdefault("sitemap_article_only",True)
         merged.setdefault("sitemap_allow_undated",True)
         merged.setdefault("deep_document_discovery",True)
