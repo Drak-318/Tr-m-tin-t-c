@@ -75,7 +75,7 @@ def register(source, items):
 
 def legal_relevance(item):
     return bool(re.search(r"\b(?:luật|nghị định|thông tư|nghị quyết|quyết định|công văn|văn bản|chỉ thị|quy định|chính sách|công báo)\b",
-                          str(item.get("title") or ""),re.I) or item.get("doc_number"))
+                          str(item.get("title") or ""),re.I) or item.get("doc_number") or item.get("_sitemap_lead"))
 
 
 def prioritize(items, retries):
@@ -84,7 +84,7 @@ def prioritize(items, retries):
                  key=lambda r:(not legal_relevance(r),r["_deep_change"]!="changed"))
     fresh_urls={canonicalize_url(r["link"]) for r in fresh}
     by_url={canonicalize_url(r["link"]):r for r in items}
-    old=[dict(by_url.get(canonicalize_url(r["link"]),r),_deep_retry=True) for r in retries if canonicalize_url(r["link"]) not in fresh_urls]
+    old=[dict(by_url.get(canonicalize_url(r["link"]),r),_deep_retry=True,_deep_refresh=bool(r.get("_deep_refresh"))) for r in retries if canonicalize_url(r["link"]) not in fresh_urls]
     ordered=[]
     for i in range(max(len(fresh),len(old))):
         if i<len(fresh): ordered.append(fresh[i])
@@ -99,6 +99,20 @@ def due(source, limit=3, exclude=()):
         entries=[r for r in read()["items"].values() if r.get("source")==source and r.get("article") not in excluded and r.get("status")=="pending" and r.get("next_at","")<=stamp]
     entries.sort(key=lambda r:(r.get("next_at",""),r.get("updated_at","")))
     return [{"link":r["article"],"title":r["title"],"_deep_retry":True} for r in entries[:limit]]
+
+def refresh_due(source, items, limit=1):
+    """Reserve a bounded revisit for cached articles still present on a listing.
+    A file can appear later without changing headline or URL.
+    """
+    stamp=now().isoformat()
+    current={canonicalize_url(r["link"]):r for r in items if not r.get("_deep_change")}
+    with LOCK:
+        candidates=[r for r in read()["items"].values()
+                    if r.get("source")==source and r.get("status")=="checked"
+                    and r.get("article") in current and r.get("next_at","")<=stamp]
+    candidates.sort(key=lambda r:(not legal_relevance(r),r.get("next_at","")))
+    return [dict(current[r["article"]],_deep_retry=True,_deep_refresh=True)
+            for r in candidates[:max(0,limit)]]
 
 def lookup(source, article):
     with LOCK:
@@ -120,12 +134,19 @@ def record(source, article, title, rows, review, count, error=""):
         pending=bool(review or error)
         attempts=int(prior.get("attempts",0))+1 if pending else 0
         minutes=min(1440,15*2**min(7,max(0,attempts-1))) if pending else (360 if count else 120)
+        attachment_urls=sorted({canonicalize_url(r.get("attachment_url") or r.get("url") or r.get("link"))
+                                for r in rows+review if r.get("attachment_url") or r.get("url") or r.get("link")})
+        # A changed attachment list is a lead, not proof of changed file bytes.
+        prior_urls=prior.get("attachment_urls")
+        attachment_changed=not error and prior_urls is not None and prior_urls!=attachment_urls
         state["items"][k]={"source":source,"article":article,"title":str(title or "")[:300],
+            "attachment_urls":prior_urls if error and prior_urls is not None else attachment_urls,
             "status":"pending" if pending else "checked","attempts":attempts,
             "updated_at":stamp.isoformat(),"next_at":(stamp+timedelta(minutes=minutes)).isoformat(),
             "rows":rows,"review":review,"count":count,"error":str(error)[:180],
             "listing_signature":prior.get("listing_signature","")}
         _write_json(PATH,state)
+        return attachment_changed
 
 def stats(source):
     with LOCK:

@@ -1574,6 +1574,8 @@
       ]
     },
     "https://nhandan.vn/van-ban-tu-lieu/": {
+      "sitemap_urls": ["https://nhandan.vn/sitemaps/daily-news.xml"],
+      "sitemap_path_regex": "(?:luat|nghi-dinh|thong-tu|nghi-quyet|quyet-dinh|cong-van|chi-thi|van-ban|chinh-sach).*?-post[0-9]+[.]html$",
       "deep_document_discovery": true,
       "detail_metadata_enrichment": true,
       "require_document_attachment": true,
@@ -1631,6 +1633,8 @@
       "follow_pagination": false
     },
     "https://giaoducthoidai.vn/chinh-sach/": {
+      "sitemap_urls": ["https://giaoducthoidai.vn/sitemaps/google-news.xml"],
+      "sitemap_path_regex": "(?:luat|nghi-dinh|thong-tu|nghi-quyet|quyet-dinh|cong-van|chi-thi|van-ban|chinh-sach).*?-post[0-9]+[.]html$",
       "mode": "html",
       "max_pages": 1,
       "max_items": 65,

@@ -68,3 +68,24 @@ class DuplicateListingTests(unittest.TestCase):
         legal=self.entry(link=self.url+"-2",title="Thông tư mới")
         m.register(self.source,[ordinary,legal])
         self.assertEqual(m.prioritize([ordinary,legal],[])[0]["link"],legal["link"])
+
+class ArticleRefreshTests(unittest.TestCase):
+    setUp=ListingChangeTests.setUp
+    entry=ListingChangeTests.entry
+    def test_expired_checked_article_revisited_without_listing_change(self):
+        from datetime import timedelta
+        item=self.entry()
+        m.register(self.source,[item])
+        m.record(self.source,self.url,item["title"],[],[],0)
+        self.assertFalse(m.refresh_due(self.source,[self.entry()]))
+        with patch.object(m,"now",return_value=m.now()+timedelta(hours=7)):
+            refresh=m.refresh_due(self.source,[self.entry()])
+            self.assertEqual(len(refresh),1)
+            self.assertTrue(m.prioritize([self.entry()],refresh)[0]["_deep_refresh"])
+            self.assertFalse(m.refresh_due(self.source,[]))
+
+    def test_new_attachment_under_same_article(self):
+        m.register(self.source,[self.entry()])
+        self.assertFalse(m.record(self.source,self.url,"Thông tư",[],[],0))
+        self.assertTrue(m.record(self.source,self.url,"Thông tư",[],[{"url":"https://example.org/file.pdf"}],1))
+        self.assertFalse(m.record(self.source,self.url,"Thông tư",[],[{"url":"https://example.org/file.pdf"}],1))

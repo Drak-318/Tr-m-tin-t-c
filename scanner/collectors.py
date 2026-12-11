@@ -562,7 +562,8 @@ def enrich_items_from_detail(session, items, base_url, config):
                 config.setdefault("_deep_review",[]).extend(review)
                 config["_deep_count"]=config.get("_deep_count",0)+count
                 if memory_source:
-                    deep_memory.record(memory_source,link,title,rows,review,count)
+                    if deep_memory.record(memory_source,link,title,rows,review,count):
+                        print(f"[ATTACHMENT-CHANGE] {final_url}: danh sách tệp thay đổi; xử lý theo quy trình xác minh.")
                 print(f"[DEEP-DOCUMENT] {final_url}: {count} ứng viên, {len(rows)} xác minh, {len(review)} cần kiểm tra.")
                 if count:
                     # Parent article is discovery context, never a separate instrument.
@@ -1136,6 +1137,20 @@ def scan_source(source,config):
                                 break
                 except SourceFetchError as exc:
                     errors.append(f"Fallback {exc.kind}: {exc}")
+        # Only explicitly configured strict-attachment news sources may use
+        # sitemap leads. They still pass the normal deep-file/date checks.
+        if (primary_access_ok and config.get("sitemap_path_regex") and config.get("deep_document_discovery")
+                and config.get("require_document_attachment") and not optional_budget_exhausted(config)):
+            from .sitemap_discovery import discover
+            sitemap_deadline=min(config.get("_optional_deadline",float("inf")),time.monotonic()+12)
+            try:
+                sitemap_rows,sitemap_errors=discover(session,base_url,config,sitemap_deadline)
+                existing={canonicalize_url(x.get("link","")) for x in items}
+                extra=[x for x in sitemap_rows if x["link"] not in existing]
+                items.extend(extra)
+                print(f"[SITEMAP] {source.get('name',base_url)}: {len(extra)} URL bổ sung, {len(sitemap_errors)} lỗi.")
+            except Exception as exc:
+                print(f"[SITEMAP] {source.get('name',base_url)}: {type(exc).__name__}; giữ kết quả nguồn chính.")
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
             from . import deep_article_memory as deep_memory
             from .deep_document_discovery import is_article
@@ -1144,7 +1159,11 @@ def scan_source(source,config):
             leads=[x for x in items if is_article(x.get("link","")) and allowed_host(x.get("link",""),allowed)]
             changes=deep_memory.register(memory_source,leads)
             retries=deep_memory.due(memory_source,limit=3,exclude=[x["link"] for x in leads if x.get("_deep_change")])
-            items=deep_memory.prioritize(items,retries)
+            refresh=deep_memory.refresh_due(memory_source,leads,limit=1)
+            # One periodic article revisit receives a slot before the old backlog.
+            items=deep_memory.prioritize(items,refresh+retries)
+            if refresh:
+                print(f"[ATTACHMENT-RECHECK] {source.get('name',base_url)}: {len(refresh)} bài kiểm tra lại.")
             print(f"[LISTING-CHANGE] {source.get('name',base_url)}: {changes}")
         if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment") or config.get("require_document_attachment")):
             before=len(items)
