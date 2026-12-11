@@ -11,3 +11,11 @@ class SitemapTests(unittest.TestCase):
         self.assertFalse(same_host("https://example.gov.vn.evil.invalid","https://example.gov.vn"))
     def test_xml_entity_rejected(self):
         with self.assertRaises(ValueError):parse_sitemap(b'<!DOCTYPE foo><urlset/>',"https://example.gov.vn")
+
+    def test_undated_leads_opt_in_and_bounded(self):
+        body=b'<urlset>'+b''.join(b'<url><loc>https://example.gov.vn/tin-tuc/van-ban-'+str(i).encode()+b'</loc></url>' for i in range(5))+b'</urlset>'
+        _,rows=parse_sitemap(body,"https://example.gov.vn")
+        self.assertEqual(rows,[])
+        _,rows=parse_sitemap(body,"https://example.gov.vn",allow_undated=True)
+        self.assertEqual(len(rows),2)
+        self.assertTrue(all(r["published_date"] is None and r["date_source"]=="sitemap_undated" for r in rows))
