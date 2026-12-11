@@ -54,7 +54,6 @@ jobs:
         run: python -m playwright install-deps chromium
 
       - name: Install Chromium runtime
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: python -m playwright install chromium
 
       - name: Validate code and regression tests

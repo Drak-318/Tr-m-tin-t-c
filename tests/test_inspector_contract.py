@@ -72,7 +72,7 @@ class GitHubControllerContractTests(unittest.TestCase):
             self.assertIn("actions/cache@v4", workflow, path)
             self.assertIn("python -m playwright install-deps chromium", workflow, path)
             self.assertIn("python -m playwright install chromium", workflow, path)
-            self.assertIn("cache-hit != 'true'", workflow, path)
+            self.assertNotIn("cache-hit != 'true'", workflow, path)
 
     def test_quality_warnings_are_defined_before_pipeline_ledger_uses_them(self):
         source = Path("quet_vb.py").read_text(encoding="utf-8")

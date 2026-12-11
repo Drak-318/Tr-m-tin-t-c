@@ -9,17 +9,31 @@ def audit(documents):
         return {}
     reply=_post({"action":"delivery_audit","documents":[{k:d.get(k,"") for k in ("identity","link","doc_number","title","agency")} for d in documents]},timeout=45,attempts=1)
     rows=reply.get("results")
-    expected={(d["identity"],d["link"]) for d in documents}
-    if reply.get("status")!="delivery_audit" or not isinstance(rows,list) or len(rows)!=len(expected):
+    from .normalizer import canonicalize_url
+    from urllib.parse import urlsplit,urlunsplit
+    def receiver_key(link):
+        # Apps Script strips trailing slashes on the path before echoing URLs.
+        # Do this ONLY for receipt matching, never global document deduplication.
+        parts=urlsplit(canonicalize_url(link))
+        return urlunsplit((parts.scheme,parts.netloc,parts.path.rstrip("/") or "/",parts.query,""))
+    requested={}
+    for d in documents:
+        original=(d["identity"],canonicalize_url(d["link"]))
+        key=(original[0],receiver_key(original[1]))
+        if key in requested:
+            raise RuntimeError("Định danh đối soát trùng sau chuẩn hóa")
+        requested[key]=original
+    if reply.get("status")!="delivery_audit" or not isinstance(rows,list) or len(rows)!=len(requested):
         raise RuntimeError("Phản hồi đối soát thiếu hồ sơ")
     found={}
-    from .normalizer import canonicalize_url
-    requested={(key,canonicalize_url(link)) for key,link in expected}
     for r in rows:
-        key=(r.get("identity"),canonicalize_url(r.get("link","")))
-        if key not in requested or key in found or r.get("status") not in {"visible","alias_visible","archived","missing"}:
+        if not isinstance(r,dict):
+            raise RuntimeError("Phản hồi đối soát không đúng định dạng")
+        key=(r.get("identity"),receiver_key(r.get("link","")))
+        original=requested.get(key)
+        if original is None or original in found or r.get("status") not in {"visible","alias_visible","archived","missing"}:
             raise RuntimeError("Phản hồi đối soát không khớp hồ sơ")
-        found[key]=r["status"]
+        found[original]=r["status"]
     return found
 
 def eligible(row):

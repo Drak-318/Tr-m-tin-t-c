@@ -17,3 +17,15 @@ class ReadbackTests(unittest.TestCase):
     def test_legacy_receiver_does_not_guess_missing(self):
         with patch("scanner.delivery_reconciliation.check_receiver_version",return_value={"version":"15.15"}):
             self.assertEqual(reconcile({"documents":{}}),[])
+
+    def test_receiver_trims_trailing_slash_but_keeps_original_key(self):
+        doc={"identity":"url:https://example.gov.vn/a/","link":"https://example.gov.vn/a/?page=2"}
+        receipt={**doc,"link":"https://example.gov.vn/a?page=2","status":"visible"}
+        with patch("scanner.delivery_reconciliation._post",return_value={"status":"delivery_audit","results":[receipt]}):
+            self.assertEqual(audit([doc]),{(doc["identity"],doc["link"]):"visible"})
+
+    def test_different_path_still_rejected(self):
+        doc={"identity":"a","link":"https://example.gov.vn/a/"}
+        receipt={**doc,"link":"https://example.gov.vn/b","status":"visible"}
+        with patch("scanner.delivery_reconciliation._post",return_value={"status":"delivery_audit","results":[receipt]}):
+            with self.assertRaises(RuntimeError):audit([doc])
