@@ -132,6 +132,17 @@ def main():
                 enqueue_review_documents(worker_leads)
         except Exception as exc:
             print(f"[WORKER-A] Trao đổi chưa thành công ({type(exc).__name__}); giữ dữ liệu tại kho bổ sung.")
+    # Operator-confirmed public attachment URLs: discovery evidence only.
+    # Do not re-enqueue a document already recorded or reviewed.
+    seed_path=Path("public_attachment_leads.json")
+    if seed_path.exists():
+        known_reviews=load_review_queue()
+        existing_urls=set(state.get("urls",{}))
+        seed_rows=[row for row in json.loads(seed_path.read_text(encoding="utf-8")).get("items",[])
+                   if canonicalize_url(row.get("link","")) not in known_reviews and canonicalize_url(row.get("link","")) not in existing_urls]
+        if seed_rows:
+            enqueue_review_documents(seed_rows)
+            worker_leads.extend(seed_rows)
     from scanner.early_alerts import publish_early_reviews
     early_review_saved=0
     early_urls=set()
@@ -326,6 +337,16 @@ def main():
     if session_path.exists():
         catalog=json.loads(session_path.read_text(encoding="utf-8"))
         entries=catalog.get("entries",[])
+        # Prefer unresolved laws, but preserve rotation among all titles.
+        from scanner.google_alerts import collect_alerts
+        if profile=="priority" and supplemental_allowed("google_alerts"):
+            alert_hits=collect_alerts(entries,catalog["year"])
+            if alert_hits:
+                from scanner.early_alerts import law_review_leads
+                alerts=law_review_leads(alert_hits)
+                enqueue_review_documents(alerts)
+                worker_leads.extend(alerts)
+                if WEB_APP_URL: early_review_saved+=publish_early_reviews(alerts,state,early_urls)
         exact_targets=numbered_law_targets(entries,limit=5 if profile=="priority" else 8)
         title_entries=[row for row in entries if not row.get("expected_number")]
         title_batches=law_search_batches(title_entries,batch_size=1,max_batches=4 if profile=="priority" else 6)
