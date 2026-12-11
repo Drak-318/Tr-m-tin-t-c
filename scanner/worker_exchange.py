@@ -41,6 +41,25 @@ def source_jobs(registry,fixed=()):
         result.append({"id":job_id,"url":url,"error":"Nguồn GitHub chưa truy cập được; thử theo quyền truy cập công khai."})
     return result[:15]
 
+def overflow_jobs(registry, excluded, history, now=None, limit=5):
+    """Assign a bounded number of recent budget deferrals without dropping GitHub ownership."""
+    from datetime import datetime, timezone, timedelta
+    now=now or datetime.now(timezone.utc)
+    jobs=[];seen=set(excluded)
+    for run in reversed(history):
+        try:
+            stamp=datetime.strptime(run["finished_at"],"%Y-%m-%d %H:%M:%S UTC").replace(tzinfo=timezone.utc)
+        except (KeyError,ValueError,TypeError):continue
+        if not timedelta(0)<=now-stamp<=timedelta(hours=2):continue
+        for raw in run.get("budget_deferred_urls",[]):
+            url=canonicalize_url(raw)
+            if url in seen or url not in registry or not safe_url(url) or not worker_host(url):continue
+            seen.add(url)
+            job_id=hashlib.sha256((url+"|overflow|"+stamp.strftime("%Y-%m-%dT%H")).encode()).hexdigest()
+            jobs.append({"id":job_id,"url":url,"error":"GitHub tạm hoãn do ngân sách thời gian; bổ sung theo quyền truy cập công khai."})
+            if len(jobs)>=limit:return jobs
+    return jobs
+
 def browser_retry_sources(registry,fixed=(),limit=15,require_observation=False):
     """Separate browser assignments from A: prioritize public sources that A
     already tried without finding candidates; do not retry access denials."""
@@ -176,7 +195,12 @@ def exchange(registry_rows,state,pdf_queue):
     # a denied URL. Any access-restricted catalogue is excluded as before.
     browser_catalogs=["https://thuvienphapluat.vn/van-ban-moi/Luat"]
     browser_sources=list(dict.fromkeys(u for u in browser_catalogs+browser_fixed+browser_retry_sources(registry,fixed|held,require_observation=True) if u in registry and u not in restricted|held|fixed and safe_url(u) and worker_host(u)))
-    jobs=source_jobs(registry,fixed|held|set(browser_fixed)|set(browser_sources))
+    excluded=fixed|held|restricted|set(browser_fixed)|set(browser_sources)
+    from .persistent_memory import recent_scan_history
+    overflow=overflow_jobs(registry,excluded,recent_scan_history(10))
+    failure_jobs=source_jobs(registry,excluded|{j["url"] for j in overflow})
+    jobs=overflow+failure_jobs[:15-len(overflow)]
+    print(f"[WORKER-OVERFLOW] {len(overflow)} nguồn hoãn ngân sách được giao bổ sung; GitHub vẫn giữ nhiệm vụ.")
     reviews=load_review_queue()
     # Older deployed receivers may not implement this optional action yet.
     data=_post({"action":"worker_exchange","jobs":jobs,"browser_sources":browser_sources,"a_fixed":sorted(fixed-restricted),"a_excluded":sorted(fixed|held|restricted|set(browser_fixed)|set(browser_sources))},timeout=75,attempts=1)

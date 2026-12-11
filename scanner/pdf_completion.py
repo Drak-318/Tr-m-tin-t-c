@@ -646,4 +646,9 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
     stats["ready"]=sum(r.get("status")=="ready" for r in queue.get("items",{}).values())
     stats["delivery_conflicts"]=sum(r.get("status")=="ready" and r.get("delivery_error") in MANUAL_CONFLICT_CODES for r in queue.get("items",{}).values())
     stats["subjects_pending"]=sum(r.get("status")=="pending" for r in queue.get("subjects",{}).values())
+    # Host diversity is discovery provenance, not proof of independent or
+    # authentic originals. The original PDF still needs header verification.
+    host_counts=[len({(urlsplit(u).hostname or "").removeprefix("www.") for u in row.get("sources",[]) if public_url(u)})
+                 for row in queue.get("items",{}).values() if isinstance(row,dict)]
+    stats["multi_host_candidate_records"]=sum(n>=2 for n in host_counts)
     return stats
