@@ -169,3 +169,23 @@ def search_session_law_web(batch, year, max_results=6):
         except Exception as exc:
             errors.append(type(exc).__name__)
     return hits, ";".join(errors)
+
+def law_status_report(entries,state,reviews,year):
+    """Compact GitHub summary; confirmed delivery and candidate URLs are distinct."""
+    rows=["","### Theo dõi luật kỳ họp (chi tiết GitHub)","| Luật | Tình trạng | Số hiệu |","|---|---|---|"]
+    confirmed=list(state.get("documents",{}).values())
+    pending=list(reviews.values())
+    for entry in entries:
+        def matching(doc):
+            number=normalize_document_number(doc.get("doc_number"))
+            kind=doc.get("doc_type") or extract_doc_info(doc.get("title",""))[0]
+            return (bool(doc.get("link")) and law_scope(doc.get("title",""),number,kind,entries=entries,year=year)=="allowed"
+                    and entry["id"] in matching_session_ids(doc.get("title",""),entries)
+                    and (not entry.get("expected_number") or number==normalize_document_number(entry.get("expected_number"))))
+        delivered=next((d for d in confirmed if matching(d)),None)
+        lead=next((d for d in pending if matching(d) and d.get("status") not in {"excluded_by_filter","excluded_old"}),None)
+        hints=known_law_candidates([entry],year)
+        row=delivered or lead or (hints[0] if hints else {})
+        status="Đã đồng bộ" if delivered else "Đã có link - chờ xác minh" if row else "Chưa có link"
+        rows.append(f"| {entry['title']} | {status} | {row.get('doc_number') or entry.get('expected_number') or '—'} |")
+    return rows
