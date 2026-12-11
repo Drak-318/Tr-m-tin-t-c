@@ -64,12 +64,12 @@ def law_scope(title,number,kind,entries=None,year=None,now=None):
     return "allowed"
 
 def law_search_batches(entries,now=None,batch_size=4,max_batches=2):
-    """Rotate by 30-minute slots; cover the complete catalog without long bursts."""
+    """Rotate by five-minute slots; cover the complete catalog without long bursts."""
     now=now or datetime.now(timezone.utc)
     entries=[row for row in entries if row.get("query_title")]
     groups=[entries[i:i+batch_size] for i in range(0,len(entries),batch_size)]
     if not groups: return []
-    offset=(int(now.timestamp())//1800)%len(groups)
+    offset=(int(now.timestamp())//300)%len(groups)
     return [groups[(offset+i)%len(groups)] for i in range(min(max_batches,len(groups)))]
 
 def numbered_law_targets(entries,now=None,limit=3):
