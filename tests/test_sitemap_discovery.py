@@ -19,3 +19,9 @@ class SitemapTests(unittest.TestCase):
         _,rows=parse_sitemap(body,"https://example.gov.vn",allow_undated=True)
         self.assertEqual(len(rows),2)
         self.assertTrue(all(r["published_date"] is None and r["date_source"]=="sitemap_undated" for r in rows))
+
+    def test_news_sitemap_date_is_not_issue_date(self):
+        body=b'<urlset xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"><url><loc>https://example.gov.vn/news/new.html</loc><news:news><news:publication_date>2026-12-10</news:publication_date></news:news></url></urlset>'
+        _,rows=parse_sitemap(body,"https://example.gov.vn",now=datetime(2026,12,11,tzinfo=timezone.utc))
+        self.assertEqual(len(rows),1)
+        self.assertIsNone(rows[0]["published_date"])
