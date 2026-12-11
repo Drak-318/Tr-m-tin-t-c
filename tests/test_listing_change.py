@@ -55,3 +55,16 @@ class ContextualLawSearchTests(unittest.TestCase):
         self.assertEqual(law_scope("Luật Đấu thầu số 61/2026/QH16","61/2026/QH16","Luật",[target],2026),"allowed")
         item={"title":"Nghị quyết 60/2026/QH16","link":"https://vanban.chinhphu.vn/?docid=123"}
         self.assertFalse(law_candidate(item,[target],2026))
+
+class DuplicateListingTests(unittest.TestCase):
+    setUp=ListingChangeTests.setUp
+    entry=ListingChangeTests.entry
+    def test_duplicate_urls_stable_across_order(self):
+        variants=[self.entry(title="Tin mới"),self.entry(title="Thông tư mới")]
+        self.assertEqual(m.register(self.source,variants)["new"],1)
+        self.assertEqual(m.register(self.source,list(reversed([dict(x) for x in variants])))["changed"],0)
+    def test_legal_titles_preferred(self):
+        ordinary=self.entry(link=self.url+"-1",title="Hội nghị")
+        legal=self.entry(link=self.url+"-2",title="Thông tư mới")
+        m.register(self.source,[ordinary,legal])
+        self.assertEqual(m.prioritize([ordinary,legal],[])[0]["link"],legal["link"])

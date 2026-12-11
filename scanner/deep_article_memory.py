@@ -2,6 +2,7 @@
 import threading
 import hashlib
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from .persistent_memory import _read_json, _write_json, DATA_DIR
@@ -35,10 +36,17 @@ def register(source, items):
         changed=False
         stamp=now().isoformat()
         stats={"new":0,"changed":0,"unchanged":0}
+        grouped={}
         for item in items:
-            article=canonicalize_url(item["link"])
+            item.pop("_deep_change",None)
+            grouped.setdefault(canonicalize_url(item["link"]),[]).append(item)
+        for article, variants in grouped.items():
+            # Navigation and headline links can repeat the same article with
+            # different labels. Compare the whole stable set, not each label.
+            item=max(variants,key=lambda r:(legal_relevance(r),len(str(r.get("title") or "")),listing_signature(r)))
             k=key(source,article)
-            signature=listing_signature(item)
+            signatures=sorted({listing_signature(r) for r in variants})
+            signature=signatures[0] if len(signatures)==1 else hashlib.sha256("|".join(signatures).encode()).hexdigest()
             prior=state["items"].get(k)
             if prior is None:
                 state["items"][k]={"source":source,"article":article,"title":str(item.get("title") or "")[:300],
@@ -65,10 +73,15 @@ def register(source, items):
         return stats
 
 
+def legal_relevance(item):
+    return bool(re.search(r"\b(?:luật|nghị định|thông tư|nghị quyết|quyết định|công văn|văn bản|chỉ thị|quy định|chính sách|công báo)\b",
+                          str(item.get("title") or ""),re.I) or item.get("doc_number"))
+
+
 def prioritize(items, retries):
     """Allocate the first slots to a changed/new entry and a due older retry."""
     fresh=sorted([r for r in items if r.get("_deep_change")],
-                 key=lambda r:r["_deep_change"]!="changed")
+                 key=lambda r:(not legal_relevance(r),r["_deep_change"]!="changed"))
     fresh_urls={canonicalize_url(r["link"]) for r in fresh}
     by_url={canonicalize_url(r["link"]):r for r in items}
     old=[dict(by_url.get(canonicalize_url(r["link"]),r),_deep_retry=True) for r in retries if canonicalize_url(r["link"]) not in fresh_urls]
