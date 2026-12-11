@@ -1,5 +1,7 @@
 """Bounded discovery via public sitemap; lastmod is never an issue date."""
 import re
+import gzip
+import io
 import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -35,7 +37,8 @@ def parse_sitemap(content, base, *, now=None, path_regex=None, limit=15, allow_u
         p=urlsplit(loc)
         if path_regex and not path_regex.search(unquote(p.path)):continue
         try:
-            stamp=datetime.fromisoformat(fields.get("lastmod","").replace("Z","+00:00"))
+            news_date=next(((x.text or "").strip() for x in entry.iter() if tag(x)=="publication_date"),"")
+            stamp=datetime.fromisoformat((fields.get("lastmod") or news_date).replace("Z","+00:00"))
             if stamp.tzinfo is None:stamp=stamp.replace(tzinfo=timezone.utc)
         except ValueError:
             if not allow_undated:continue
@@ -44,7 +47,7 @@ def parse_sitemap(content, base, *, now=None, path_regex=None, limit=15, allow_u
         title=unquote(p.path.rsplit("/",1)[-1] or p.path.rstrip("/").rsplit("/",1)[-1])
         title=re.sub(r"[-_]+"," ",re.sub(r"\.html?$","",title,flags=re.I)).strip()
         if not title:continue
-        (rows if stamp is not None else undated).append({"link":canonicalize_url(loc),"title":title,"source_updated_date":fields.get("lastmod",""),"published_date":None,"date_source":"sitemap_lastmod_unverified" if stamp is not None else "sitemap_undated","_sitemap_lead":True})
+        (rows if stamp is not None else undated).append({"link":canonicalize_url(loc),"title":title,"source_updated_date":fields.get("lastmod") or news_date,"published_date":None,"date_source":"sitemap_lastmod_unverified" if stamp is not None else "sitemap_undated","_sitemap_lead":True})
     rows.sort(key=lambda r:r.get("lastmod",r.get("source_updated_date","")),reverse=True)
     return kind,rows[:limit]+undated[:min(2,max(0,limit-len(rows)))]
 
@@ -61,7 +64,12 @@ def discover(session, base, config, deadline):
                 size+=len(chunk)
                 if size>MAX_BYTES or time.monotonic()>=deadline:raise ValueError("Sitemap budget")
                 chunks.append(chunk)
-            return b"".join(chunks)
+            data=b"".join(chunks)
+            if data.startswith(b"\x1f\x8b"):
+                with gzip.GzipFile(fileobj=io.BytesIO(data)) as gz:
+                    data=gz.read(MAX_BYTES+1)
+                if len(data)>MAX_BYTES:raise ValueError("Sitemap decompressed size")
+            return data
     urls=list(config.get("sitemap_urls") or [])
     requests_left=3
     if not urls:
@@ -71,7 +79,7 @@ def discover(session, base, config, deadline):
             urls=[x.split(":",1)[1].strip() for x in robots.splitlines() if x.lower().startswith("sitemap:")]
         except Exception:pass
     if not urls:urls=[origin+"/sitemap.xml"]
-    found=[];seen=set();errors=[]
+    found=[];seen=set();errors=[];parsed_count=0
     pattern=re.compile(config["sitemap_path_regex"],re.I)
     while urls and requests_left and time.monotonic()<deadline:
         url=urls.pop(0)
@@ -79,7 +87,9 @@ def discover(session, base, config, deadline):
         seen.add(url);requests_left-=1
         try:
             kind,rows=parse_sitemap(get(url),base,path_regex=pattern,limit=20,allow_undated=bool(config.get("sitemap_allow_undated")))
+            parsed_count+=1
             if kind=="sitemapindex":urls=[r["link"] for r in rows]+urls
             else:found.extend(rows)
         except Exception as exc:errors.append(type(exc).__name__)
+    config["_sitemap_probe"]={"requests":len(seen),"parsed":parsed_count,"candidate_urls":len({r["link"] for r in found}),"deferred_maps":len(urls)}
     return list({r["link"]:r for r in found}.values())[:10],errors
