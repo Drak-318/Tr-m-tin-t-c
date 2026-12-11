@@ -4,6 +4,7 @@ import io
 import json
 import os
 import hashlib
+import time
 from pathlib import Path
 from threading import RLock
 import re
@@ -223,8 +224,10 @@ def fetch_document_header(session,url,kind,domains,config):
                 _load_header_cache()
                 previous=dict(_VALIDATOR_CACHE.get(key,{}))
             headers={}
-            if previous.get("etag"): headers["If-None-Match"]=previous["etag"]
-            elif previous.get("last_modified"): headers["If-Modified-Since"]=previous["last_modified"]
+            # Force a bounded full refresh every six hours even if the server keeps stale validators.
+            if time.time()-float(previous.get("checked_at",0) or 0)<21600:
+                if previous.get("etag"): headers["If-None-Match"]=previous["etag"]
+                elif previous.get("last_modified"): headers["If-Modified-Since"]=previous["last_modified"]
             with session.get(url,stream=True,allow_redirects=False,timeout=(5,12),headers=headers) as r:
                 if r.status_code==304 and headers and previous.get("result",{}).get("header_evidence"):
                     return dict(previous["result"])
@@ -237,16 +240,16 @@ def fetch_document_header(session,url,kind,domains,config):
                 for chunk in r.iter_content(65536):
                     if len(data)+len(chunk)>cap: return {}
                     data.extend(chunk)
+                digest=hashlib.sha256(data).hexdigest()
+                if previous.get("sha256") and previous["sha256"]!=digest:
+                    print("[ATTACHMENT-CONTENT-CHANGE] File bytes changed at unchanged URL; revalidating header.")
                 result=cached_header_bytes(bytes(data),kind,enable_ocr=config.get("enable_header_ocr",True))
                 if result.get("header_evidence"):
                     etag=r.headers.get("ETag","")
                     modified=r.headers.get("Last-Modified","")
                     with _CACHE_LOCK:
-                        if etag or modified:
-                            _VALIDATOR_CACHE[key]={"etag":etag,"last_modified":modified,"result":dict(result)}
-                            if len(_VALIDATOR_CACHE)>1500: _VALIDATOR_CACHE.pop(next(iter(_VALIDATOR_CACHE)))
-                        else:
-                            _VALIDATOR_CACHE.pop(key,None)
+                        _VALIDATOR_CACHE[key]={"etag":etag,"last_modified":modified,"sha256":digest,"checked_at":time.time(),"result":dict(result)}
+                        if len(_VALIDATOR_CACHE)>1500: _VALIDATOR_CACHE.pop(next(iter(_VALIDATOR_CACHE)))
                         _persist_header_cache()
                 return result
     except requests.RequestException:
