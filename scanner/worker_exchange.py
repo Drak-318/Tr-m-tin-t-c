@@ -41,7 +41,7 @@ def source_jobs(registry,fixed=()):
         result.append({"id":job_id,"url":url,"error":"Nguồn GitHub chưa truy cập được; thử theo quyền truy cập công khai."})
     return result[:15]
 
-def overflow_jobs(registry, excluded, history, now=None, limit=8):
+def overflow_jobs(registry, excluded, history, now=None, limit=5):
     """Assign a bounded number of recent budget deferrals without dropping GitHub ownership."""
     from datetime import datetime, timezone, timedelta
     now=now or datetime.now(timezone.utc)
@@ -197,7 +197,9 @@ def exchange(registry_rows,state,pdf_queue):
     browser_sources=list(dict.fromkeys(u for u in browser_catalogs+browser_fixed+browser_retry_sources(registry,fixed|held,require_observation=True) if u in registry and u not in restricted|held|fixed and safe_url(u) and worker_host(u)))
     excluded=fixed|held|restricted|set(browser_fixed)|set(browser_sources)
     from .persistent_memory import recent_scan_history
-    overflow=overflow_jobs(registry,excluded,recent_scan_history(10))
+    recent=recent_scan_history(10)
+    pressure=len({u for run in recent for u in run.get("budget_deferred_urls",[])})
+    overflow=overflow_jobs(registry,excluded,recent,limit=8 if pressure>=10 else 5)
     failure_jobs=source_jobs(registry,excluded|{j["url"] for j in overflow})
     jobs=overflow+failure_jobs[:15-len(overflow)]
     print(f"[WORKER-OVERFLOW] {len(overflow)} nguồn hoãn ngân sách được giao bổ sung; GitHub vẫn giữ nhiệm vụ.")
