@@ -17,6 +17,8 @@ def is_article(url):
     p = urlsplit(url)
     if (p.hostname or "").lower().removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn"}:
         return bool(re.search(r"-post\d+\.html$",p.path,re.I))
+    if (p.hostname or "").lower().removeprefix("www.") in {"baochinhphu.vn","xaydungchinhsach.chinhphu.vn","giaoduc.net.vn","daibieunhandan.vn"}:
+        return bool(re.search(r"(?:-post\d+|\d{8,})\.html?$",p.path,re.I) or re.search(r"-\d{8,}\.htm$",p.path,re.I))
     if re.search(r"/(?:newsid|articleid)/\d+(?:/|$)",p.path,re.I):
         return True
     # A listing path alone is not an article.
