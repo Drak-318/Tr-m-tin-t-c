@@ -12,7 +12,7 @@ from .normalizer import (normalize_document_number, canonicalize_url,
 from .date_verifier import parse_date
 
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
-DOMAINS=("chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
+DOMAINS=("phapluat.gov.vn","sav.gov.vn","toaan.gov.vn","quochoi.vn","chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
          "mof.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
          "sbv.gov.vn","mae.gov.vn","bvhttdl.gov.vn","mst.gov.vn","mps.gov.vn",
          "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn","thuvienphapluat.vn","luatvietnam.vn","giaoduc.net.vn","daibieunhandan.vn","dbnd.1cdn.vn","dienbien.tnu.edu.vn","tnu.edu.vn","hcm.edu.vn","hanoi.edu.vn")
@@ -378,12 +378,24 @@ def find_pdf(entry):
     if known:
         evidence=check(known[0])
         if evidence:return evidence
+    hits=[]
     try:
         context=entry.get("title","") if int(entry.get("attempts",0))%2 else ""
         hits,error=search_central_reference_web(ref,DOMAINS,max_results=5,context_title=context)
         merge_pdf_candidates(entry, (hit.get("link") for hit in hits))
     except Exception:
         error="lookup_failed"
+    # Repeated metasearch failures use a separate public RSS index, not the same provider again.
+    if (error or not hits) and int(entry.get("attempts",0))>=3 and int(entry.get("attempts",0))%3==0:
+        from urllib.parse import urlencode
+        from .collectors import scan_source
+        try:
+            query=urlencode({"q":f'"{ref}" ("văn bản" OR "thông tư" OR "nghị định")', "hl":"vi","gl":"VN","ceid":"VN:vi"})
+            result=scan_source({"name":"PDF exact RSS","url":"https://news.google.com/rss/search?"+query,"group":"Văn Bản TW"},
+                               {"mode":"rss","max_pages":1,"max_items":8,"timeout_connect":4,"timeout_read":6,"allowed_final_domains":list(DOMAINS),"apps_script_fallback":False,"optional_work_budget_seconds":8})
+            merge_pdf_candidates(entry,(row.get("link") for row in result.get("items",[]) if normalize_document_number(row.get("doc_number"))==ref or ref in str(row.get("title",""))))
+        except Exception:
+            pass
     candidates=sorted((u for u in entry["sources"] if u not in attempted),key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
     for url in candidates[:max(0,2-len(attempted))]:
         evidence=check(url)
