@@ -1154,15 +1154,21 @@ def scan_source(source,config):
                     errors.append(f"Fallback {exc.kind}: {exc}")
         # Only explicitly configured strict-attachment news sources may use
         # sitemap leads. They still pass the normal deep-file/date checks.
-        if (primary_access_ok and config.get("sitemap_path_regex") and config.get("deep_document_discovery")
-                and config.get("require_document_attachment") and not optional_budget_exhausted(config)):
+        if (config.get("sitemap_path_regex") and config.get("deep_document_discovery")
+                and (config.get("require_document_attachment") or config.get("sitemap_article_only")) and not optional_budget_exhausted(config)):
             from .sitemap_discovery import discover
             sitemap_deadline=min(config.get("_optional_deadline",float("inf")),time.monotonic()+12)
             try:
                 sitemap_rows,sitemap_errors=discover(session,base_url,config,sitemap_deadline)
                 existing={canonicalize_url(x.get("link","")) for x in items}
                 extra=[x for x in sitemap_rows if x["link"] not in existing]
+                if config.get("sitemap_article_only"):
+                    from .deep_document_discovery import is_article
+                    extra=[x for x in extra if is_article(x["link"])]
+                    for x in extra: x["_sitemap_attachment_only"]=True
                 items.extend(extra)
+                if extra and not primary_access_ok:
+                    retrieval_method="sitemap"
                 config["_sitemap_metrics"]={"attempted":1,"leads":len(extra),"errors":len(sitemap_errors)}
                 print(f"[SITEMAP] {source.get('name',base_url)}: {len(extra)} URL bổ sung, {len(sitemap_errors)} lỗi.")
             except Exception as exc:
@@ -1185,7 +1191,7 @@ def scan_source(source,config):
         if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment") or config.get("require_document_attachment")):
             before=len(items)
             items=enrich_items_from_detail(session,items,base_url,config)
-            items=[item for item in items if not item.get("_deep_parent")]
+            items=[item for item in items if not item.get("_deep_parent") and not item.get("_sitemap_attachment_only")]
             enriched=sum(1 for item in items if item.get("metadata_extracted_from")=="detail_page")
             pdf_found=sum(1 for item in items if item.get("pdf_url"))
             if enriched or config.get("require_pdf_attachment"):
