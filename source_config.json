@@ -1595,6 +1595,8 @@
       "follow_pagination": false
     },
     "https://nhandan.vn/nghi-quyet-tag817.html": {
+      "sitemap_urls": ["https://nhandan.vn/sitemaps/daily-news.xml"],
+      "sitemap_path_regex": "(?:nghi-quyet|nq-qh|nq-cp).*?-post[0-9]+[.]html$",
       "deep_document_discovery": true,
       "detail_metadata_enrichment": true,
       "require_document_attachment": true,
@@ -1614,6 +1616,8 @@
       "follow_pagination": false
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html": {
+      "sitemap_urls": ["https://nhandan.vn/sitemaps/daily-news.xml"],
+      "sitemap_path_regex": "(?:quoc-hoi|chu-tich-nuoc|cong-bo-lenh|luat|phap-lenh).*?-post[0-9]+[.]html$",
       "deep_document_discovery": true,
       "detail_metadata_enrichment": true,
       "require_document_attachment": true,
@@ -1659,6 +1663,8 @@
       ]
     },
     "https://giaoducthoidai.vn/giao-duc/": {
+      "sitemap_urls": ["https://giaoducthoidai.vn/sitemaps/google-news.xml"],
+      "sitemap_path_regex": "(?:giao-duc|giao-vien|hoc-sinh|thong-tu|nghi-dinh|quy-dinh).*?-post[0-9]+[.]html$",
       "mode": "html",
       "max_pages": 1,
       "max_items": 65,
