@@ -48,6 +48,7 @@ def audit_source_outcomes(source_results, deferred_sources=None):
             "pdf_pending": int(result.get("pdf_missing_count",0) or 0),
             "primary_access_ok": primary_access_ok,
             "retrieval_method": str(result.get("retrieval_method") or "unknown"),
+            "sitemap_metrics":result.get("sitemap_metrics") or {},
             "error": error[:300],
         })
 
@@ -89,7 +90,18 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         counts["accessible_no_items"] + counts["deferred_retry"] + counts["deferred_budget"] + counts["deferred_worker"]
     )
     counts["reconciled"] = counts["accounted_sources"] == counts["total"]
-    return {"counts": counts, "sources": rows}
+    methods={}
+    for row in rows:
+        if row["status"].startswith("deferred_"):continue
+        metric=methods.setdefault(row["retrieval_method"],{"attempts":0,"reachable":0,"items":0,"numbered_leads":0,"duration_seconds":0.0})
+        metric["attempts"]+=1
+        metric["reachable"]+=int(row["status"]!="failed")
+        metric["items"]+=row["item_count"]
+        metric["numbered_leads"]+=row.get("numbered_leads",0)
+        metric["duration_seconds"]=round(metric["duration_seconds"]+row.get("duration_seconds",0),2)
+    sitemap={k:sum(int(row.get("sitemap_metrics",{}).get(k,0)) for row in rows)
+             for k in ("attempted","leads","errors")}
+    return {"counts": counts, "sources": rows,"methods":methods,"sitemap":sitemap}
 
 
 def summarize_source_quality(history, current_audit, window=10):

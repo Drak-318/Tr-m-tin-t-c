@@ -379,7 +379,8 @@ def find_pdf(entry):
         evidence=check(known[0])
         if evidence:return evidence
     try:
-        hits,error=search_central_reference_web(ref,DOMAINS,max_results=5)
+        context=entry.get("title","") if int(entry.get("attempts",0))%2 else ""
+        hits,error=search_central_reference_web(ref,DOMAINS,max_results=5,context_title=context)
         merge_pdf_candidates(entry, (hit.get("link") for hit in hits))
     except Exception:
         error="lookup_failed"

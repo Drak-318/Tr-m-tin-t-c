@@ -917,10 +917,12 @@ def is_original_central_document_result(title,link,reference):
         return False
     if doc_type and re.match(r"^\s*"+re.escape(doc_type)+r"\b",clean,re.I):
         return True
+    if not doc_type and re.fullmatch(r"\d+/20\d{2}/QH\d+",str(reference),re.I):
+        return bool(re.match(r"^\s*(?:Bộ luật|Luật|Nghị quyết)\b",clean,re.I))
     return bool(re.match(r"^\s*"+re.escape(str(reference))+r"\b",clean,re.I))
 
 
-def search_central_reference_web(reference,allowed_domains,max_results=8):
+def search_central_reference_web(reference,allowed_domains,max_results=8,*,context_title="",expected_type=""):
     """Best-effort exact-reference search, restricted to approved central hosts.
 
     Google News RSS remains the first search path. This metasearch fallback is
@@ -933,8 +935,19 @@ def search_central_reference_web(reference,allowed_domains,max_results=8):
         return [],"DDGS_NOT_INSTALLED"
     allowed=tuple(str(x).lower().lstrip(".") for x in (allowed_domains or []))
     try:
+        query=f'"{reference}"'
+        # Optional context is a search hint only. Exact-number and type
+        # verification below still control results.
+        context_type=expected_type or document_type_from_number(reference)
+        if context_title or expected_type:
+            if context_type:
+                query+=f' "{context_type}"'
+            subject=clean_title(context_title).replace('"',"")
+            subject=re.sub(re.escape(reference),"",subject,flags=re.I).strip(" :-")
+            if len(subject.split())>=5:
+                query+=" "+" ".join(subject.split()[-8:])[:120]
         results=DDGS(timeout=10).text(
-            f'"{reference}"',region="vn-vi",safesearch="moderate",
+            query,region="vn-vi",safesearch="moderate",
             max_results=max(1,min(int(max_results),12)),backend="auto"
         )
         items=[]
@@ -950,6 +963,8 @@ def search_central_reference_web(reference,allowed_domains,max_results=8):
                 continue
             body=clean_title(row.get("body",""))
             searchable=re.sub(r"\s+","",f"{title} {body} {link}").upper()
+            if expected_type and extract_doc_info(title)[0]!=expected_type:
+                continue
             if expected not in searchable or not is_original_central_document_result(title,link,reference):
                 continue
             seen.add(link)
@@ -958,7 +973,7 @@ def search_central_reference_web(reference,allowed_domains,max_results=8):
                 "source_published_date":row.get("date") or "",
                 "date_source":"DDGS search result; not an issuance date",
                 "doc_number":reference,
-                "doc_type":document_type_from_number(reference),
+                "doc_type":document_type_from_number(reference) or extract_doc_info(title)[0],
                 "agency":issuer_from_document_number(reference),
                 "source":"DDGS"
             })
@@ -1148,8 +1163,10 @@ def scan_source(source,config):
                 existing={canonicalize_url(x.get("link","")) for x in items}
                 extra=[x for x in sitemap_rows if x["link"] not in existing]
                 items.extend(extra)
+                config["_sitemap_metrics"]={"attempted":1,"leads":len(extra),"errors":len(sitemap_errors)}
                 print(f"[SITEMAP] {source.get('name',base_url)}: {len(extra)} URL bổ sung, {len(sitemap_errors)} lỗi.")
             except Exception as exc:
+                config["_sitemap_metrics"]={"attempted":1,"leads":0,"errors":1}
                 print(f"[SITEMAP] {source.get('name',base_url)}: {type(exc).__name__}; giữ kết quả nguồn chính.")
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
             from . import deep_article_memory as deep_memory
@@ -1341,7 +1358,7 @@ def scan_source(source,config):
                  ("Hoạt động (dự phòng)" if fallback_used else "Hoạt động"))
             )
             return {"items":final_items,"status":status,"http_status":http_status,"pages":page_count,
-                    "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],
+                    "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
@@ -1352,7 +1369,7 @@ def scan_source(source,config):
                     ),"browser_attempted":browser_attempted,"browser_status":browser_status}
         if attachment_missing_count or config.get("_deep_review"):
             return {"items":[],"status":"Đã truy cập, chưa xác minh được tệp văn bản","http_status":http_status,
-                    "pages":page_count,"duration":round(time.monotonic()-started,2),
+                    "pages":page_count,"duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),
                     "error":"; ".join(errors)[:500],"fallback_used":fallback_used,
                     "attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
@@ -1361,7 +1378,7 @@ def scan_source(source,config):
                     "browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         if pdf_missing_count:
             return {"items":[],"status":"Đã truy cập, không có tệp PDF hợp lệ","http_status":http_status,
-                    "pages":page_count,"duration":round(time.monotonic()-started,2),
+                    "pages":page_count,"duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),
                     "error":"","fallback_used":fallback_used,"pdf_missing_count":pdf_missing_count,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
@@ -1373,24 +1390,24 @@ def scan_source(source,config):
             # distinguish an attempted browser or exhausted optional budget.
             coverage_status=("Đã truy cập, cần hậu kiểm độ bao phủ" if browser_attempted or config.get("_optional_budget_exhausted") else "Đã truy cập, chưa tìm thấy mục")
             return {"items":[],"status":coverage_status,"http_status":http_status,"pages":page_count,
-                    "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],"fallback_used":False,
+                    "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":True,"primary_error":"","retrieval_method":retrieval_method,
                     "browser_attempted":browser_attempted,"browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         if errors:
             primary_kind=(primary_errors[0] if primary_errors else errors[0]).split(":",1)[0]
             return {"items":[],"status":f"Lỗi: {primary_kind}"[:45],"http_status":http_status,"pages":page_count,
-                    "duration":round(time.monotonic()-started,2),"error":"; ".join(errors)[:500],"fallback_used":False,
+                    "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":False,"primary_error":"; ".join(primary_errors)[:350],
                     "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
                     "discovered_candidates":discovered_candidates,"document_leads":document_leads}
         return {"items":[],"status":"Đã truy cập, chưa tìm thấy mục","http_status":http_status,"pages":page_count,
-                "duration":round(time.monotonic()-started,2),"error":"","fallback_used":False,
+                "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"","fallback_used":False,
                 "primary_access_ok":bool(primary_access_ok and not primary_errors),"primary_error":"; ".join(primary_errors)[:350],
                 "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,"browser_status":browser_status,
                 "discovered_candidates":discovered_candidates,"document_leads":document_leads}
     except Exception as exc:
         return {"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":http_status,"pages":page_count,
-                "duration":round(time.monotonic()-started,2),"error":str(exc)[:500],"fallback_used":fallback_used,
+                "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":str(exc)[:500],"fallback_used":fallback_used,
                 "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
                 "discovered_candidates":discovered_candidates,"document_leads":document_leads}
     finally: session.close()

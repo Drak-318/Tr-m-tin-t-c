@@ -353,7 +353,7 @@ def main():
                     matched=web_items
                     search_error=search_error or web_error
                 if reference and not matched and supplemental_allowed("session_law_exact_web"):
-                    web_items,web_error=search_central_reference_web(reference,list(LAW_DOMAINS),max_results=10)
+                    web_items,web_error=search_central_reference_web(reference,list(LAW_DOMAINS),max_results=10,context_title=batch[0].get("query_title",""),expected_type="Luật")
                     matched=[item for item in web_items if law_candidate(item,batch,catalog["year"])]
                     search_error=search_error or web_error
                 # Preserve publicly observed catalogue URLs even when external search
