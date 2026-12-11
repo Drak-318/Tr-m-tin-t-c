@@ -631,6 +631,20 @@
         "baohiemxahoi.gov.vn"
       ]
     },
+    "https://ninhbinh.gov.vn/thong-tin-chi-dao-dieu-hanh": {
+      "mode": "html",
+      "detail_metadata_enrichment": true,
+      "collect_linked_references": true,
+      "deep_document_discovery": true,
+      "deep_attachment_domains": ["storage-vnportal.vnpt.vn"],
+      "max_detail_enrichment": 20,
+      "deep_max_articles": 8,
+      "deep_budget_seconds": 40,
+      "browser_fallback": true,
+      "sitemap_article_only": true,
+      "sitemap_allow_undated": true,
+      "sitemap_path_regex": "/thong-tin-chi-dao-dieu-hanh/[^/]+-[0-9]+/?$"
+    },
     "https://ninhbinh.gov.vn/Default.aspx?pageid=27172": {
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 40,
