@@ -42,3 +42,16 @@ class ListingChangeTests(unittest.TestCase):
     def test_signatures_ignore_scrape_timestamp(self):
         self.assertEqual(m.listing_signature(self.entry(published_date="2026-12-10")),
                          m.listing_signature(self.entry(published_date="2026-12-11")))
+
+class ContextualLawSearchTests(unittest.TestCase):
+    def test_observed_number_is_search_hint_only(self):
+        from urllib.parse import parse_qs,urlsplit
+        from scanner.session_watch import law_search_url,law_scope,law_candidate
+        target={"id":22,"title":"Luật Đấu thầu","query_title":"Luật Đấu thầu",
+                "observed_number":"60/2026/QH16"}
+        query=parse_qs(urlsplit(law_search_url([target])).query)["q"][0]
+        self.assertIn('"60/2026/QH16"',query)
+        self.assertIn('OR "Luật Đấu thầu"',query)
+        self.assertEqual(law_scope("Luật Đấu thầu số 61/2026/QH16","61/2026/QH16","Luật",[target],2026),"allowed")
+        item={"title":"Nghị quyết 60/2026/QH16","link":"https://vanban.chinhphu.vn/?docid=123"}
+        self.assertFalse(law_candidate(item,[target],2026))

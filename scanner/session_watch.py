@@ -83,7 +83,17 @@ def numbered_law_targets(entries,now=None,limit=3):
     return (urgent+[row for row in rotated if row not in urgent])[:min(limit,len(rows))]
 
 def law_search_url(batch):
-    terms=" OR ".join(('("'+str(x["expected_number"]).replace('"',"")+'" "'+str(x["query_title"]).replace('"',"")+'")') if x.get("expected_number") else ('"'+str(x["query_title"]).replace('"',"")+'"') for x in batch)
+    def term(row):
+        title='"'+str(row["query_title"]).replace('"',"")+'"'
+        number=str(row.get("expected_number") or "").replace('"',"")
+        observed=str(row.get("observed_number") or "").replace('"',"")
+        if number:
+            return f'({title} "{number}")'
+        if re.fullmatch(r"\d+/20\d{2}/QH\d+",observed):
+            # The cited number improves discovery, but cannot constrain identity.
+            return f'(({title} "{observed}") OR {title})'
+        return title
+    terms=" OR ".join(term(x) for x in batch)
     query="("+terms+") (\"QH16\" OR \"Luật số\") when:60d"
     return "https://news.google.com/rss/search?"+urlencode({"q":query,"hl":"vi","gl":"VN","ceid":"VN:vi"})
 
@@ -141,6 +151,10 @@ def search_session_law_web(batch, year, max_results=6):
         if not title:
             continue
         number=str(target.get("expected_number","")).replace('"',"")
+        if not number:
+            observed=str(target.get("observed_number",""))
+            if re.fullmatch(r"\d+/20\d{2}/QH\d+",observed):
+                number=observed
         query=f'"{title}" "{number}"' if number else f'"{title}" "{year}" "QH16"'
         try:
             rows=DDGS(timeout=8).text(query,region="vn-vi",safesearch="moderate",max_results=max(1,min(8,int(max_results))),backend="auto")
