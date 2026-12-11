@@ -77,10 +77,18 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ hashFiles('requirements.txt') }}
 
       - name: Install Playwright system dependencies
-        run: python -m playwright install-deps chromium
+        continue-on-error: true
+        run: |
+          python -m playwright install-deps chromium || (sleep 10 && python -m playwright install-deps chromium)
 
       - name: Install Chromium runtime
-        run: python -m playwright install chromium
+        continue-on-error: true
+        run: |
+          python -m playwright install chromium || (sleep 10 && python -m playwright install chromium)
+
+      - name: Check Chromium runtime (HTTP/RSS remain available on failure)
+        continue-on-error: true
+        run: python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"
 
       - name: Validate Python, tests, configuration and Apps Script syntax
         run: |
@@ -196,10 +204,18 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ hashFiles('requirements.txt') }}
 
       - name: Install Playwright system dependencies
-        run: python -m playwright install-deps chromium
+        continue-on-error: true
+        run: |
+          python -m playwright install-deps chromium || (sleep 10 && python -m playwright install-deps chromium)
 
       - name: Install Chromium runtime
-        run: python -m playwright install chromium
+        continue-on-error: true
+        run: |
+          python -m playwright install chromium || (sleep 10 && python -m playwright install chromium)
+
+      - name: Check Chromium runtime (HTTP/RSS remain available on failure)
+        continue-on-error: true
+        run: python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"
 
       - name: Validate Python, tests, configuration and Apps Script syntax
         run: |
