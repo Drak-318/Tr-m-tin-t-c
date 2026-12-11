@@ -1233,7 +1233,7 @@ def main():
     flush_document_trace()
     # Guarantee a PDF delivery window even when earlier source work overruns the soft budget.
     pdf_deadline=min(started+(1000 if profile=="priority" else 2250),max(started+(700 if profile=="priority" else 1850),time.monotonic()+150))
-    pdf_stats=process_pdf_queue(pdf_queue,state,limit=16 if profile=="priority" else 30,delivery_limit=12 if profile=="priority" else 24,deadline=pdf_deadline,receiver_health=receiver_health) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    pdf_stats=process_pdf_queue(pdf_queue,state,limit=20 if profile=="priority" else 36,delivery_limit=16 if profile=="priority" else 28,deadline=pdf_deadline,receiver_health=receiver_health) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     if WEB_APP_URL and ((receiver_health or {}).get("pdf_backlog_snapshot")==1 or pdf_stats.get("pdf_backlog_snapshot")==1):
         try:
@@ -1316,8 +1316,11 @@ def main():
                 "error":str(result.get("error",""))[:240],
             })
     owner_stats={}
+    sitemap_by_source={}
     access_review=[]
     for source,result in results_by_index.values():
+        if result.get("sitemap_metrics"):
+            sitemap_by_source[source["url"]]=result["sitemap_metrics"]
         owner=source.get("owner_group") or source_route(source)
         row=owner_stats.setdefault(owner,{"sources":0,"items":0,"failed":0,"empty":0,"headers_verified":0})
         row["sources"]+=1
@@ -1337,6 +1340,7 @@ def main():
              "successful_sources":source_audit["counts"]["accessible_with_items"]+source_audit["counts"]["accessible_no_items"],
              "failed_source_details":failed_source_details,"source_outcome_audit":source_audit,
              "administrative_source_audit":owner_stats,"access_review":access_review[:100],
+             "sitemap_by_source":sitemap_by_source,
              "source_quality_top_warnings":[{"url":u,**m} for u,m in sorted(source_quality.items(),key=lambda pair:(-pair[1]["consecutive_empty"],pair[1]["reachability_percent"],-pair[1]["mean_duration_seconds"]))[:30]],
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
@@ -1409,6 +1413,13 @@ def main():
     if quality_warnings:
         report.extend(["","### Cảnh báo chất lượng dữ liệu"])
         report.extend([f"- {warning}" for warning in quality_warnings])
+    if sitemap_by_source:
+        report.extend(["","### Sitemap theo từng nguồn","| Nguồn | URL mới | Lỗi |","|---|---:|---:|"])
+        for url,m in sorted(sitemap_by_source.items()):
+            report.append(f"| {url} | {m.get('leads',0)} | {m.get('errors',0)} |")
+    if session_path.exists():
+        from scanner.session_watch import law_status_report
+        report.extend(law_status_report(entries,state,load_review_queue(),catalog["year"]))
     append_step_summary(report)
     print(f"[DONE] Hoàn tất xử lý trong {duration} giây.")
     for warning in quality_warnings:
