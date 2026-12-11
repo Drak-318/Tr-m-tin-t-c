@@ -8,8 +8,8 @@ from .normalizer import clean_title, canonicalize_url, extract_doc_info, documen
 
 # Explicit public storage provider observed in official provincial portals.
 PUBLIC_STORAGE = ("storage-vnportal.vnpt.vn",)
-ARTICLE_ROUTE = re.compile(r"(?:thong-tin-chi-dao-dieu-hanh|tin-tuc|tin-hoat-dong|chi-dao-dieu-hanh|tin-chi-tiet|news|article|detail)(?:/|[.?]|$)", re.I)
-ATTRS = ("href", "src", "data", "data-download-url", "data-file-url", "data-href", "data-url", "data-src")
+ARTICLE_ROUTE = re.compile(r"(?:thong-tin-chi-dao-dieu-hanh|tin-tuc|tin-hoat-dong|chi-dao-dieu-hanh|thong-tin-dieu-hanh|tin-chi-tiet|news|article|detail)(?:/|[.?]|$)", re.I)
+ATTRS = ("href", "src", "data", "data-download-url", "data-file-url", "data-href", "data-url", "data-src", "data-download", "data-file", "data-attachment-url")
 FILE = re.compile(r"\.(?:pdf|docx?|zip|rar)(?:$|[?&#;])", re.I)
 LABEL = re.compile(r"(?:văn bản|tài liệu|tệp|file)\s*(?:đính kèm|số)|tải\s*(?:về|file|văn bản)|download|toàn văn", re.I)
 
@@ -45,11 +45,11 @@ def contextual_identity(node, label, url):
     """Use only a nearby explicit full-text link and conservative filename hints."""
     number=label_number(label)
     context=""
-    if re.fullmatch(r"(?:tại đây|xem|xem tại đây|xem thêm tại đây|xem chi tiết|chi tiết|tải về|tải về tại đây|download)[.!:\s]*",label,re.I):
+    if re.fullmatch(r"(?:tại đây|xem|xem tại đây|xem thêm tại đây|xem thêm|xem chi tiết|chi tiết|tải về|tải về tại đây|download)[.!:\s]*",label,re.I):
         parent=node.find_parent(["p","li","td"])
         if parent:
             text=clean_title(parent.get_text(" ",strip=True))
-            if len(text)<=350 and len(parent.find_all("a",href=True))==1 and re.search(r"(?:toàn văn|xem|tải|dự thảo)",text,re.I):
+            if len(text)<=350 and len(parent.find_all(["a","button"]))==1 and re.search(r"(?:toàn văn|xem|tải|dự thảo|văn bản|nghị định|thông tư|công văn|quyết định|nghị quyết)",text,re.I):
                 context=text
     context_number=""
     if context:
