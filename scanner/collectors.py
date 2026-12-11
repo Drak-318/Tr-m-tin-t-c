@@ -502,7 +502,7 @@ def enrich_items_from_detail(session, items, base_url, config):
         deep_deadline=time.monotonic()+max(1,min(90,float(config.get("deep_budget_seconds",30))))
         deep_articles=0
         # Prioritize actual article detail URLs, not menu links.
-        items=sorted(items,key=lambda item: (not item.get("_deep_retry"),not is_article(item.get("link",""))))
+        items=sorted(items,key=lambda item: (not (item.get("_deep_retry") or item.get("_deep_change")),not is_article(item.get("link",""))))
     for item in items:
         if optional_budget_exhausted(config):
             break
@@ -1142,10 +1142,10 @@ def scan_source(source,config):
             memory_source=config["_deep_memory_source"]
             allowed=config.get("allowed_final_domains") or [urlsplit(base_url).hostname]
             leads=[x for x in items if is_article(x.get("link","")) and allowed_host(x.get("link",""),allowed)]
-            deep_memory.register(memory_source,leads)
-            retries=deep_memory.due(memory_source,limit=3)
-            retry_urls={x["link"] for x in retries}
-            items=retries+[x for x in items if x.get("link") not in retry_urls]
+            changes=deep_memory.register(memory_source,leads)
+            retries=deep_memory.due(memory_source,limit=3,exclude=[x["link"] for x in leads if x.get("_deep_change")])
+            items=deep_memory.prioritize(items,retries)
+            print(f"[LISTING-CHANGE] {source.get('name',base_url)}: {changes}")
         if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment") or config.get("require_document_attachment")):
             before=len(items)
             items=enrich_items_from_detail(session,items,base_url,config)
