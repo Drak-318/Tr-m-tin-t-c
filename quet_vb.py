@@ -328,9 +328,13 @@ def main():
         entries=catalog.get("entries",[])
         exact_targets=numbered_law_targets(entries,limit=5 if profile=="priority" else 8)
         title_entries=[row for row in entries if not row.get("expected_number")]
-        title_batches=law_search_batches(title_entries,batch_size=2,max_batches=2 if profile=="priority" else 3)
+        title_batches=law_search_batches(title_entries,batch_size=1,max_batches=4 if profile=="priority" else 6)
         # Reserve a search for unknown numbers before repetitive exact-reference searches.
-        batches=title_batches[:1]+[[row] for row in exact_targets]+title_batches[1:]
+        batches=[]
+        # Interleave missing-number and exact-number searches before the time budget runs out.
+        for i in range(max(len(title_batches),len(exact_targets))):
+            if i<len(title_batches): batches.append(title_batches[i])
+            if i<len(exact_targets): batches.append([exact_targets[i]])
         if WEB_APP_URL:
             from scanner.early_alerts import law_review_leads
             early_review_saved+=publish_early_reviews(law_review_leads(known_law_candidates(entries,catalog["year"])),state,early_urls)
