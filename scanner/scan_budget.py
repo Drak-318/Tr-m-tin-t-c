@@ -18,7 +18,12 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
     attempted=[]
     active={}
     def host_of(source):
-        return (urlsplit(source.get("url","")).hostname or "").lower()
+        host=(urlsplit(source.get("url","")).hostname or "").lower().removeprefix("www.")
+        # Related provincial subdomains share one infrastructure budget.
+        parts=host.split(".")
+        if len(parts)>=4 and parts[-2:]==["gov","vn"]:
+            return ".".join(parts[-3:])
+        return host
     with ThreadPoolExecutor(max_workers=max(1,min(5,workers))) as pool:
         workers=max(1,min(5,workers))
         def submit_next():
