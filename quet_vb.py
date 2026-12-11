@@ -138,7 +138,11 @@ def main():
     if seed_path.exists():
         known_reviews=load_review_queue()
         existing_urls=set(state.get("urls",{}))
-        seed_rows=[row for row in json.loads(seed_path.read_text(encoding="utf-8")).get("items",[])
+        seed_data=json.loads(seed_path.read_text(encoding="utf-8")).get("items",[])
+        for row in seed_data:
+            if pdf_reference(row): schedule_pdf(pdf_queue,row)
+        save_pdf_queue(pdf_queue)
+        seed_rows=[row for row in seed_data
                    if canonicalize_url(row.get("link","")) not in known_reviews and canonicalize_url(row.get("link","")) not in existing_urls]
         if seed_rows:
             enqueue_review_documents(seed_rows)
