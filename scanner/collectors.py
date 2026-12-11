@@ -1169,11 +1169,13 @@ def scan_source(source,config):
                 items.extend(extra)
                 if extra and not primary_access_ok:
                     retrieval_method="sitemap"
-                config["_sitemap_metrics"]={"attempted":1,"leads":len(extra),"errors":len(sitemap_errors)}
+                config["_sitemap_metrics"]={"attempted":1,"leads":len(extra),"errors":len(sitemap_errors),**config.get("_sitemap_probe",{})}
                 print(f"[SITEMAP] {source.get('name',base_url)}: {len(extra)} URL bổ sung, {len(sitemap_errors)} lỗi.")
             except Exception as exc:
                 config["_sitemap_metrics"]={"attempted":1,"leads":0,"errors":1}
                 print(f"[SITEMAP] {source.get('name',base_url)}: {type(exc).__name__}; giữ kết quả nguồn chính.")
+        if config.get("sitemap_path_regex") and not config.get("_sitemap_metrics"):
+            config["_sitemap_metrics"]={"attempted":0,"leads":0,"errors":0,"deferred":1}
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
             from . import deep_article_memory as deep_memory
             from .deep_document_discovery import is_article
