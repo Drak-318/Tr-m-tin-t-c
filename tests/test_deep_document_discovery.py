@@ -115,3 +115,12 @@ class EducationDeepDiscoveryTest(unittest.TestCase):
         self.assertEqual(review[0]["doc_number"],"")
         self.assertEqual(review[0]["doc_type"],"Dự thảo")
         header.assert_not_called()
+
+class ObservedNinhBinhLinksTest(unittest.TestCase):
+    def test_duplicate_anchor_two_public_files(self):
+        a="https://storage-vnportal.vnpt.vn/nbh-ubnd/2453/2024/Vanban/13701%20b%E1%BB%99.pdf"
+        b="https://storage-vnportal.vnpt.vn/nbh-ubnd/2453/2024/Vanban/7449%20vp3.pdf"
+        html=f'<article><p><a href="{a}">Xem&nbsp;</a><a href="{a}">Văn bản số 13701/BNNMT-MT;</a>&nbsp;<a href="{b}">Văn bản số 7449/VPUBND-VP3 tại đây.</a></p></article>'
+        rows=discover_candidates(BeautifulSoup(html,"html.parser"),PAGE,["ninhbinh.gov.vn","storage-vnportal.vnpt.vn"])
+        self.assertEqual({r["number"] for r in rows},{"13701/BNNMT-MT","7449/VPUBND-VP3"})
+        self.assertEqual(len(rows),2)
