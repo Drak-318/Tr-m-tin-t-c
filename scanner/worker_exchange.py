@@ -41,7 +41,7 @@ def source_jobs(registry,fixed=()):
         result.append({"id":job_id,"url":url,"error":"Nguồn GitHub chưa truy cập được; thử theo quyền truy cập công khai."})
     return result[:15]
 
-def overflow_jobs(registry, excluded, history, now=None, limit=5):
+def overflow_jobs(registry, excluded, history, now=None, limit=8):
     """Assign a bounded number of recent budget deferrals without dropping GitHub ownership."""
     from datetime import datetime, timezone, timedelta
     now=now or datetime.now(timezone.utc)
