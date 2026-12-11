@@ -49,4 +49,19 @@ def config_for_source(source, config_data):
     merged.update(source_map.get(raw_url) or source_map.get(url_key)
                   or (source_map.get(url_key + "/") if "?" not in raw_url and "#" not in raw_url else None)
                   or source_map.get(name_key) or {})
+    # Public government news/dispatch sections get a bounded sitemap probe.
+    # Exact source configuration overrides auto discovery; never treat a slug as a document.
+    import re
+    path=urlsplit(raw_url).path.lower()
+    host=host.lower().removeprefix("www.")
+    if (host.endswith(".gov.vn") and re.search(r"chi-dao|dieu-hanh|tin-tuc|tin-hoat-dong|chinh-sach",path)
+            and merged.get("mode")!="rss"):
+        merged.setdefault("sitemap_path_regex",r"(?:chi-dao|dieu-hanh|tin-tuc|tin-hoat-dong|chinh-sach|nghi-dinh|thong-tu|nghi-quyet|quyet-dinh|cong-van|cong-dien|van-ban|luat).*?(?:-\d+(?:\.html?)?/?$|\.aspx$)")
+        merged.setdefault("sitemap_article_only",True)
+        merged.setdefault("sitemap_allow_undated",True)
+        merged.setdefault("deep_document_discovery",True)
+        merged.setdefault("detail_metadata_enrichment",True)
+        merged.setdefault("max_detail_enrichment",12)
+        merged.setdefault("deep_max_articles",5)
+        merged.setdefault("deep_budget_seconds",25)
     return merged
