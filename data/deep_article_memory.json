@@ -2240,11 +2240,11 @@
         "http://vanban.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=2&_page=1&mode=detail&document_id=167189",
         "http://www.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=1&_page=18&mode=detail&document_id=79057"
       ],
-      "attempts": 2,
+      "attempts": 3,
       "count": 6,
       "error": "",
       "listing_signature": "0a2659b014754a7d8ec820a0d6e4e3c8a80eb924c355371c27201066fe1bde0e",
-      "next_at": "2026-12-12T01:27:21.243548+00:00",
+      "next_at": "2026-12-12T09:30:36.428593+00:00",
       "review": [
         {
           "article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-6-10-5-2013-102142681.htm",
@@ -2285,7 +2285,7 @@
         {
           "article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-6-10-5-2013-102142681.htm",
           "doc_number": "",
-          "error": "DEEP_BUDGET_DEFERRED",
+          "error": "ATTACHMENT_HTTP_404",
           "number_basis": "",
           "status": "attachment_unverified",
           "title": "giao",
@@ -2305,7 +2305,7 @@
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
       "status": "pending",
       "title": "Chỉ đạo, điều hành của Chính phủ, Thủ tướng Chính phủ nổi bật trong tuần từ 6-10/5/2013",
-      "updated_at": "2026-12-12T00:57:21.243548+00:00"
+      "updated_at": "2026-12-12T08:30:36.428593+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/cong-dien-day-nhanh-gpmb-cao-toc-ha-noi-hai-phong-102145000.htm": {
       "article": "https://baochinhphu.vn/cong-dien-day-nhanh-gpmb-cao-toc-ha-noi-hai-phong-102145000.htm",
@@ -2683,7 +2683,7 @@
       "count": 1,
       "error": "",
       "listing_signature": "a43728b121479e58258057bd3bcab25d14650d4fcf210586931abb583788c94c",
-      "next_at": "2026-12-11T17:55:48.633159+00:00",
+      "next_at": "2026-12-12T14:30:17.407352+00:00",
       "review": [],
       "rows": [
         {
@@ -2707,7 +2707,7 @@
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
       "status": "checked",
       "title": "Hoàn thiện Đề án di dời một số trường ĐH, CĐ tại 2 thành phố lớn",
-      "updated_at": "2026-12-11T11:55:48.633159+00:00"
+      "updated_at": "2026-12-12T08:30:17.407352+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/khan-truong-huong-dan-thi-hanh-bo-luat-lao-dong-102142083.htm": {
       "article": "https://baochinhphu.vn/khan-truong-huong-dan-thi-hanh-bo-luat-lao-dong-102142083.htm",
@@ -9160,17 +9160,18 @@
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/giao-duc-dai-hoc-can-chuyen-bien-manh-me-tao-ket-qua-thuc-chat-post794603.html": {
       "article": "https://giaoducthoidai.vn/giao-duc-dai-hoc-can-chuyen-bien-manh-me-tao-ket-qua-thuc-chat-post794603.html",
+      "attachment_urls": [],
       "attempts": 0,
       "count": 0,
       "error": "",
       "listing_signature": "cc5884a255240748045a3a07dfb782d7df51b75d467e8faeac8bb799325e89a2",
-      "next_at": "2026-12-05T08:49:52.783365+00:00",
+      "next_at": "2026-12-12T10:30:06.894476+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Giáo dục đại học cần chuyển biến mạnh mẽ, tạo kết quả thực chất",
-      "updated_at": "2026-12-11T03:39:29.584233+00:00"
+      "updated_at": "2026-12-12T08:30:06.894476+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/giao-duc-dai-hoc-can-phai-thay-doi-de-thich-ung-voi-thoi-dai-moi-post794576.html": {
       "article": "https://giaoducthoidai.vn/giao-duc-dai-hoc-can-phai-thay-doi-de-thich-ung-voi-thoi-dai-moi-post794576.html",
@@ -9296,6 +9297,21 @@
       "status": "checked",
       "title": "Nâng cao năng lực tự bảo vệ cho người học trên không gian mạng",
       "updated_at": "2026-12-11T03:39:29.584233+00:00"
+    },
+    "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/nang-cao-nhan-thuc-phap-luat-gop-phan-giam-ngheo-ben-vung-post802709.html": {
+      "article": "https://giaoducthoidai.vn/nang-cao-nhan-thuc-phap-luat-gop-phan-giam-ngheo-ben-vung-post802709.html",
+      "attachment_urls": [],
+      "attempts": 0,
+      "count": 0,
+      "error": "",
+      "listing_signature": "9e4a740f77d7a11a2ad58f88164bdd50180260b07ae1d304e37356945a4d3f42",
+      "next_at": "2026-12-12T10:30:05.853158+00:00",
+      "review": [],
+      "rows": [],
+      "source": "https://giaoducthoidai.vn/chinh-sach/",
+      "status": "checked",
+      "title": "nang cao nhan thuc phap luat gop phan giam ngheo ben vung post802709",
+      "updated_at": "2026-12-12T08:30:05.853158+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/nghe-an-ra-soat-bo-nhiem-chuc-danh-va-xep-luong-cho-nha-giao-theo-thong-tu-93-post801726.html": {
       "article": "https://giaoducthoidai.vn/nghe-an-ra-soat-bo-nhiem-chuc-danh-va-xep-luong-cho-nha-giao-theo-thong-tu-93-post801726.html",
@@ -9423,13 +9439,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "221fda8f3571f344058d8acb11d7a1c087ada106f10de1e0b85e9151244b3362",
-      "next_at": "2026-12-12T09:34:31.734353+00:00",
+      "next_at": "2026-12-12T10:30:12.225060+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Quy định hưởng phụ cấp thâm niên nhà giáo",
-      "updated_at": "2026-12-12T07:34:31.734353+00:00"
+      "updated_at": "2026-12-12T08:30:12.225060+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/quy-dinh-thong-nhat-tieu-chuan-cong-nhan-kiem-dinh-vien-gddh-gdnn-post801582.html": {
       "article": "https://giaoducthoidai.vn/quy-dinh-thong-nhat-tieu-chuan-cong-nhan-kiem-dinh-vien-gddh-gdnn-post801582.html",
@@ -9438,13 +9454,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "14553cf710a0663a02b152f8ba60bf016855bfad8c0515213caad5c117e019e5",
-      "next_at": "2026-12-12T09:34:26.327396+00:00",
+      "next_at": "2026-12-12T10:30:08.664832+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Quy định thống nhất tiêu chuẩn, công nhận kiểm định viên GDĐH, GDNN",
-      "updated_at": "2026-12-12T07:34:26.327396+00:00"
+      "updated_at": "2026-12-12T08:30:08.664832+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/ra-soat-hoan-thien-chuong-trinh-gdpt-2018-post802463.html": {
       "article": "https://giaoducthoidai.vn/ra-soat-hoan-thien-chuong-trinh-gdpt-2018-post802463.html",
@@ -9495,13 +9511,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "13e60f1c1bb0b360ae531758f889e6632f0d7a6dadc7f6919e75d6e2732c9a0c",
-      "next_at": "2026-12-12T09:34:29.151114+00:00",
+      "next_at": "2026-12-12T10:30:10.565713+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Sửa đổi, bổ sung một số nội dung trong Chương trình giáo dục phổ thông",
-      "updated_at": "2026-12-12T07:34:29.151114+00:00"
+      "updated_at": "2026-12-12T08:30:10.565713+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/tang-cuong-pho-bien-phap-luat-binh-dang-gioi-cho-dong-bao-dtts-o-ca-mau-post802287.html": {
       "article": "https://giaoducthoidai.vn/tang-cuong-pho-bien-phap-luat-binh-dang-gioi-cho-dong-bao-dtts-o-ca-mau-post802287.html",
@@ -11926,11 +11942,11 @@
         "https://kcb.vn/upload/2005611/20261201/2._QD_cong_bo_TCCS_01.2026.BYT-TCCL_nang_cao_doi_v_i_BV.signed_adaf2.pdf",
         "https://kcb.vn/upload/2005611/20261201/3._TCCS_01-2026-BYT_Tieu_chuan_chat_luong_nang_cao__Trinh_Thu_truong_.signed_5fa8d.pdf"
       ],
-      "attempts": 6,
+      "attempts": 7,
       "count": 3,
       "error": "",
       "listing_signature": "45648df97e0f7aa3c23cf18c939fe19d87ee428b3ef13b6410c0545c5d9afb56",
-      "next_at": "2026-12-12T08:06:03.314512+00:00",
+      "next_at": "2026-12-13T00:31:20.249602+00:00",
       "review": [
         {
           "article_url": "https://kcb.vn/tin-tuc/bo-y-te-ban-hanh-bo-tieu-chuan-chat-luong-nang-cao-doi-voi-benh-vien.html?categoryId=101795265",
@@ -11953,7 +11969,7 @@
         {
           "article_url": "https://kcb.vn/tin-tuc/bo-y-te-ban-hanh-bo-tieu-chuan-chat-luong-nang-cao-doi-voi-benh-vien.html?categoryId=101795265",
           "doc_number": "",
-          "error": "DEEP_HEADER_DEFERRED",
+          "error": "DEEP_HEADER_UNVERIFIED",
           "number_basis": "",
           "status": "attachment_unverified",
           "title": "3._TCCS_01-2026-BYT_Tieu_chuan_chat_luong_nang_cao__Trinh_Thu_truong_.signed_5fa8d.pdf",
@@ -11964,7 +11980,7 @@
       "source": "https://kcb.vn/tin-tuc",
       "status": "pending",
       "title": "Ngày 01/12/2026, Bộ Y tế đã ban hành Quyết định số 3757/QĐ-BYT về việc công bố Tiêu chuẩn cơ sở của Bộ Y tế TCCS 01:2026/BYT: Tiêu chuẩn chất lượng nâng cao đối với bệnh viện.",
-      "updated_at": "2026-12-12T00:06:03.314512+00:00"
+      "updated_at": "2026-12-12T08:31:20.249602+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/tin-tuc/ca-nuoc-co-gan-200-don-vi-cap-cuu-va-dieu-tri-dot-quy.html": {
       "article": "https://kcb.vn/tin-tuc/ca-nuoc-co-gan-200-don-vi-cap-cuu-va-dieu-tri-dot-quy.html",
@@ -12259,11 +12275,11 @@
         "https://kcb.vn/tag/Thông%20tư%20số%2062/2026/TT-BYT",
         "https://kcb.vn/upload/2005611/20261210/62-TT-BYT-2026_2.signed_69fe2.pdf"
       ],
-      "attempts": 6,
+      "attempts": 7,
       "count": 2,
       "error": "",
       "listing_signature": "22326fdd1465bbf0ffc4bfe59717b2b5a165c1be8ef47cc96b7d56e0ad1b9585",
-      "next_at": "2026-12-12T08:05:43.721502+00:00",
+      "next_at": "2026-12-13T00:30:53.539756+00:00",
       "review": [
         {
           "article_url": "https://kcb.vn/tin-tuc/thong-tu-so-62-2026-tt-byt-quy-dinh-viec-phan-cap-giai-quyet-thu-tuc-hanh-chinh-doi-voi-viec-bo-sung-ky-thuat-thuoc-danh.html?categoryId=101795265",
@@ -12297,7 +12313,7 @@
       "source": "https://kcb.vn/tin-tuc",
       "status": "pending",
       "title": "Đây là bước triển khai phân cấp thẩm quyền trong lĩnh vực khám bệnh, chữa bệnh, góp phần đổi mới phương thức quản lý, nâng cao tính chủ động của chính quyền địa phương và tạo thuận lợi cho các cơ sở khám bệnh, chữa bệnh trong quá trình phát triển chuyên môn kỹ thuật.",
-      "updated_at": "2026-12-12T00:05:43.721502+00:00"
+      "updated_at": "2026-12-12T08:30:53.539756+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/van-ban/chi-dao-dieu-hanh/chi-thi-quyet-dinh": {
       "article": "https://kcb.vn/van-ban/chi-dao-dieu-hanh/chi-thi-quyet-dinh",
@@ -96610,11 +96626,11 @@
       "attachment_urls": [
         "https://xaydungchinhsach.chinhphu.vn/chuc-nang-nhiem-vu-to-chuc-bo-may-co-quan-uy-ban-trung-uong-mat-tran-to-quoc-viet-nam-119261105150109901.htm"
       ],
-      "attempts": 3,
+      "attempts": 4,
       "count": 1,
       "error": "",
       "listing_signature": "f3e7f8a2266407bd3950623e2e4e602cc0532c7b05c0aba5c8e7766b2f2fb920",
-      "next_at": "2026-12-12T02:35:27.961629+00:00",
+      "next_at": "2026-12-12T10:31:16.958946+00:00",
       "review": [
         {
           "article_url": "https://xaydungchinhsach.chinhphu.vn/khong-to-chuc-ban-chuyen-mon-thuoc-co-quan-uy-ban-mat-tran-to-quoc-viet-nam-cap-xa-119261206061458241.htm",
@@ -96630,7 +96646,7 @@
       "source": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",
       "status": "pending",
       "title": "Không tổ chức ban chuyên môn thuộc cơ quan Ủy ban Mặt trận Tổ quốc Việt Nam cấp xã",
-      "updated_at": "2026-12-12T01:35:27.961629+00:00"
+      "updated_at": "2026-12-12T08:31:16.958946+00:00"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/ngay-24-11-hang-nam-la-ngay-van-hoa-viet-nam-nguoi-lao-dong-duoc-nghi-huong-nguyen-luong-119260113152642414.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/ngay-24-11-hang-nam-la-ngay-van-hoa-viet-nam-nguoi-lao-dong-duoc-nghi-huong-nguyen-luong-119260113152642414.htm",
@@ -96641,11 +96657,11 @@
         "https://xaydungchinhsach.chinhphu.vn/nghi-quyet-so-80-nq-tw-ve-phat-trien-van-hoa-viet-nam-119260113133313565.htm",
         "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/9/23/1111-ttg-signed-17901242276051943673488.pdf"
       ],
-      "attempts": 3,
+      "attempts": 4,
       "count": 5,
       "error": "",
       "listing_signature": "bf07b27deb0421e0a14ffb8671287aa71c04e039742700cea29e4a2b8ee88a7d",
-      "next_at": "2026-12-12T03:35:46.546597+00:00",
+      "next_at": "2026-12-12T10:31:36.327203+00:00",
       "review": [
         {
           "article_url": "https://xaydungchinhsach.chinhphu.vn/ngay-24-11-hang-nam-la-ngay-van-hoa-viet-nam-nguoi-lao-dong-duoc-nghi-huong-nguyen-luong-119260113152642414.htm",
@@ -96697,7 +96713,7 @@
       "source": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",
       "status": "pending",
       "title": "NGÀY VĂN HÓA VIỆT NAM 24/11: Người lao động được nghỉ, hưởng nguyên lương; miễn phí tham quan 13 địa điểm",
-      "updated_at": "2026-12-12T02:35:46.546597+00:00"
+      "updated_at": "2026-12-12T08:31:36.327203+00:00"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-434-2026-nd-c-sua-doi-6-nghi-dinh-ve-quan-su-quoc-phong-119261208172342254.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-434-2026-nd-c-sua-doi-6-nghi-dinh-ve-quan-su-quoc-phong-119261208172342254.htm",
@@ -97023,13 +97039,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "08ae73e68d1b67c443fd8c09cb997ce00cba457ac1870375ef2e52ddc0b315d7",
-      "next_at": "2026-12-12T06:43:41.683472+00:00",
+      "next_at": "2026-12-12T10:31:14.901742+00:00",
       "review": [],
       "rows": [],
       "source": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",
       "status": "checked",
       "title": "Những điểm mới của Luật số 53/2026/QH16 sửa đổi, bổ sung một số điều của Luật Bảo hiểm xã hội",
-      "updated_at": "2026-12-12T04:43:41.683472+00:00"
+      "updated_at": "2026-12-12T08:31:14.901742+00:00"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/nhung-noi-dung-cua-luat-sua-doi-bo-sung-mot-so-dieu-cua-7-luat-linh-vuc-van-hoa-the-thao-va-du-lich-119261212085152492.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/nhung-noi-dung-cua-luat-sua-doi-bo-sung-mot-so-dieu-cua-7-luat-linh-vuc-van-hoa-the-thao-va-du-lich-119261212085152492.htm",
