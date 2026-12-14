@@ -102,7 +102,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             verified,kind,error=verify_document_attachment(session,page,domains,settings)
             if not verified:
                 return {"date":"","basis":"unknown","error":error}
-            header=fetch_document_header(session,verified,kind,domains,settings)
+            header=fetch_document_header(session,verified,kind,domains,{**settings,"large_numbered_pdf":bool(expected)})
             actual=canonical_number(header.get("doc_number"))
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():

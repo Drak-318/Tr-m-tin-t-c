@@ -30,7 +30,7 @@ def parse_header(text, allow_undated_law=False):
     lines=[" ".join(x.split()) for x in unicodedata.normalize("NFC",text or "").splitlines() if x.strip()]
     head=[]
     for line in lines[:65]:
-        if re.match(r"^(can cu|theo de nghi|dieu\s+\d+|kinh gui|noi nhan)\b",fold(line)):
+        if re.match(r"^(can cu|theo de nghi|dieu\s+\d+|kinh gui|noi nhan)\b",fold(line).lstrip(" _–—-")):
             break
         head.append(line)
     if not head: return {}
@@ -78,7 +78,7 @@ def parse_header(text, allow_undated_law=False):
             kind="Công văn"
             title=" ".join(head[i:]).split("Hà Nội, ngày")[0].strip()
             break
-        label=fold(line).strip()
+        label=fold(line).strip(" \"–—-")
         if kind=="Luật" and re.fullmatch(r"(?:bo luat|luat)\s+(?!so\b).+",label):
             title=" ".join(head[i:]).strip()
             break
@@ -117,6 +117,19 @@ def _ocr(data):
             input=data,capture_output=True,timeout=15,check=True).stdout.decode("utf-8",errors="replace")
     except (OSError,subprocess.SubprocessError): return ""
 
+def _normalize_ocr_header(text):
+    # Repair common OCR errors only within the explicit issue-date and number labels.
+    text = re.sub(
+        r"(?im)^\s*[$S][6ó]\s*:?[ \t]*(?=\d+\s*/\s*20\d{2}\s*/)",
+        "Số: ", text,
+    )
+    return re.sub(
+        r"(?i)\bng[aà]y\s*(\d{1,2})\s*th[aá]ng\s*([0-9I]{1,2})\s*n[aă]m\s*(20\d{2})",
+        lambda match: f"ngày {match[1]} tháng {match[2].upper().replace('I', '1')} năm {match[3]}",
+        text,
+    )
+
+
 def extract_header_bytes(data,kind,enable_ocr=True):
     text=""
     try:
@@ -132,7 +145,7 @@ def extract_header_bytes(data,kind,enable_ocr=True):
                 identity=parse_header(text,allow_undated_law=True)
                 if not identity and enable_ocr:
                     scale=min(2.0,1800/max(page.rect.width,page.rect.height,1))
-                    text=_ocr(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False).tobytes("png"))
+                    text=_normalize_ocr_header(_ocr(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False).tobytes("png")))
                     result=parse_header(text)
                     if result: return result
                     identity=parse_header(text,allow_undated_law=True)
@@ -155,7 +168,7 @@ def extract_header_bytes(data,kind,enable_ocr=True):
                 ns={"w":"http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
                 text="\n".join("".join(t.text or "" for t in p.findall(".//w:t",ns)) for p in root.findall(".//w:p",ns))
         elif kind in {"jpeg","png","tiff"} and enable_ocr:
-            text=_ocr(data)
+            text=_normalize_ocr_header(_ocr(data))
     except Exception:
         return {}
     return parse_header(text)
@@ -213,7 +226,7 @@ def fetch_document_header(session,url,kind,domains,config):
     """Bound downloads and redirects; only inspect public allowlisted files."""
     from .attachments import allowed_host
     if kind not in {"pdf","docx","jpeg","png","tiff"}: return {}
-    cap=12*1024*1024
+    cap=(32 if kind=="pdf" and config.get("large_numbered_pdf") else 12)*1024*1024
     try:
         for _ in range(4):
             if not allowed_host(url,domains): return {}

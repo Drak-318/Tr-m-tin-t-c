@@ -2,6 +2,7 @@ import json
 import unittest
 
 from scanner.collectors import extract_detail_date
+from scanner.document_header import _normalize_ocr_header, parse_header
 from scanner.persistent_memory import trim_scan_history
 from scanner.state_merge import merge_scan_history
 
@@ -24,3 +25,13 @@ class ScanHistoryRetentionTests(unittest.TestCase):
         </tr></table>"""
         result = extract_detail_date(html)
         self.assertEqual((result["date"], result["basis"]), ("2026-11-30", "issue_date_detail"))
+
+    def test_public_scan_header_repairs_ocr_in_explicit_fields(self):
+        text = ("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\n"
+                "Độc lập - Tự do - Hạnh phúc\n"
+                "$6106 /2026/TT-BGDĐT Hà Nội, ngay30tháng I1 năm 2026\n"
+                "- THÔNG TƯ\nQuy định đánh giá học viên\nCăn cứ Luật Giáo dục")
+        result = parse_header(_normalize_ocr_header(text))
+        self.assertEqual(result["doc_number"], "106/2026/TT-BGDĐT")
+        self.assertEqual(result["issue_date"], "2026-11-30")
+        self.assertEqual(result["title"], "Quy định đánh giá học viên")
