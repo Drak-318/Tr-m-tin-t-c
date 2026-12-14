@@ -418,7 +418,7 @@
       "last_status": "Hoạt động",
       "name": "Hệ thống Văn bản Chính phủ",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://chinhphu.vn/he-thong-van-ban",
@@ -626,8 +626,8 @@
       "url": "https://congan.quangtri.gov.vn/category/canh-bao-toi-pham/",
       "worker_a": {
         "count": 1,
-        "id": "92fa58cf1e558e30d679f15a4e2b690bbbdc01d28a0556c75904a320347e9d51",
-        "observed_at": "2026-12-13T00:02:13+00:00",
+        "id": "2476702895ec956e5d34b853cc6894f87495dcdf041aad07c2765e13caccaac8",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -1333,7 +1333,7 @@
       "last_status": "Hoạt động",
       "name": "Cục Quản lý Khám, chữa bệnh",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://kcb.vn/tin-tuc",
@@ -1439,8 +1439,8 @@
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0",
       "worker_a": {
         "count": 0,
-        "id": "fc110b46825e9f905e40c5f062ae960b44d375da4c1ba4756f887cd4788cd5b5",
-        "observed_at": "2026-12-07T05:28:37+00:00",
+        "id": "ba2031e886c38ea779dce653d81720599d93f1ea8850a7f32b89651b789f3f86",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "HTTP 403"
       }
     },
@@ -1464,8 +1464,8 @@
       "url": "https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0?trang=16",
       "worker_a": {
         "count": 0,
-        "id": "5ef9040301f2e20d6905fcc4d737f784e032a495bcf67e7b06931292a7e354a0",
-        "observed_at": "2026-12-07T05:44:30+00:00",
+        "id": "a512836fd40c1f4c099a95060487df3114cf7893d152bb669a7dc2b54c2264e9",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "HTTP 403"
       }
     },
@@ -1766,7 +1766,7 @@
       "worker_a": {
         "count": 11,
         "id": "85c88233394f0b0229ef264fdaf526996ba4ea7673a686a3d45fea5593075bad",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -2357,8 +2357,8 @@
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te-vb4638.aspx",
       "worker_a": {
         "count": 0,
-        "id": "2399a404bce555c38f65dd2ca95215081b2f04f1db5da9268f7976dcbb090e32",
-        "observed_at": "2026-12-12T06:56:27+00:00",
+        "id": "e80ef7d565b265c2100b60c89a13eaff41e66d5254d14d48ba6271afae850406",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "HTTP 403"
       }
     },
@@ -2380,7 +2380,12 @@
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/Contact.aspx",
-      "worker_a": {}
+      "worker_a": {
+        "count": 0,
+        "id": "799d2d39aa0ea610a0d59a2efbc6699bbc7dd616e68cc873f3dca020dc43e18a",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "HTTP 403"
+      }
     },
     "https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te/ban-hanh-huong-dan-deo-khau-trang-phong-chong-dich-benh-covid-19-tai-noi-cong-c-c4638-39145.aspx": {
       "attempts": 1,
@@ -2760,7 +2765,7 @@
       }
     },
     "https://moet.gov.vn/van-ban/gop-y-du-thao-van-ban-qppl": {
-      "attempts": 339,
+      "attempts": 340,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2768,7 +2773,7 @@
       "group": "Văn Bản TW",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moet.gov.vn', port=443): Max retries exceeded with url: /van-ban/gop-y-du-thao-van-ban-qppl (Caused by NewConnectionError(\"HTTPSConnection(host='moet.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-13T08:44:29+00:00",
+      "last_failed_at": "2026-12-14T03:59:03+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Bộ Giáo dục và Đào tạo - Dự thảo",
@@ -2779,7 +2784,7 @@
       "worker_a": {}
     },
     "https://moet.gov.vn/van-ban/van-ban-chi-dao-dieu-hanh": {
-      "attempts": 339,
+      "attempts": 340,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2787,7 +2792,7 @@
       "group": "Văn Bản TW",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moet.gov.vn', port=443): Max retries exceeded with url: /van-ban/van-ban-chi-dao-dieu-hanh (Caused by NewConnectionError(\"HTTPSConnection(host='moet.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-13T08:44:29+00:00",
+      "last_failed_at": "2026-12-14T03:59:03+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Bộ Giáo dục và Đào tạo - Chỉ đạo điều hành",
@@ -2798,7 +2803,7 @@
       "worker_a": {}
     },
     "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat": {
-      "attempts": 339,
+      "attempts": 340,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -2806,7 +2811,7 @@
       "group": "Văn Bản TW",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moet.gov.vn', port=443): Max retries exceeded with url: /van-ban/van-ban-quy-pham-phap-luat (Caused by NewConnectionError(\"HTTPSConnection(host='moet.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-      "last_failed_at": "2026-12-13T08:44:29+00:00",
+      "last_failed_at": "2026-12-14T03:59:03+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Bộ Giáo dục và Đào tạo - Văn bản QPPL",
@@ -2988,7 +2993,7 @@
       "worker_a": {
         "count": 4,
         "id": "6b82348d700d09f2eb4f9421ac57ca0d105a8f828b7ac630b8058a36f43d2bc8",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -3013,7 +3018,7 @@
       "worker_a": {
         "count": 46,
         "id": "7399e1f65d312d216954fc9cfdf8fc949fec094e740213ce0dfbb77b885ba32b",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -3063,7 +3068,7 @@
       "worker_a": {
         "count": 8,
         "id": "3953937510bcd60ae8ed13d498a6e8418a3c0c74457bdec4ab791488cc08a8f2",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -3087,8 +3092,8 @@
       "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-hop-nhat",
       "worker_a": {
         "count": 12,
-        "id": "e7f6ee5316a505ee6f7a46c2b9888a2c3654f496aaadaaac3598bc3e711b6e0a",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "id": "45fcc8559f93c1ad410328505b37d2e1f8165e1d6f02e40c9659334caa612ba9",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -3112,8 +3117,8 @@
       "url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/cong-van-trien-khai-nghi-quyet-phien-hop-chinh-phu-thuong-ky-thang-10-nam-2026.html",
       "worker_a": {
         "count": 8,
-        "id": "0bb074ac29b71ac562d14e18b4d8e3b1c09b088a3dd7a51d853535082d5ac4f9",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "id": "7f4104d6601dcefe1e9a4393f39f9ada13e5df1893eaea498f7a424aeae24a35",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -3148,7 +3153,7 @@
       "last_status": "Hoạt động",
       "name": "Bộ Khoa học và Công nghệ - Văn bản pháp luật",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://mst.gov.vn/van-ban-phap-luat.htm",
@@ -3179,7 +3184,7 @@
       "worker_a": {
         "count": 0,
         "id": "5096c4b56cf1a913c9cc4018de4d18c5e8805ee50a97f19ad9fd852e7802e919",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Chưa nhận diện được mục"
       }
     },
@@ -3227,8 +3232,8 @@
       "url": "https://myquy.tayninh.gov.vn/pho-bien-phap-luat/",
       "worker_a": {
         "count": 0,
-        "id": "dfb20e1d6aaf5cc49abd362d87e91be4982d8dac662edc170fb97ae00de1c4b1",
-        "observed_at": "2026-12-13T01:01:08+00:00",
+        "id": "b87d75ee50fb7334aa589e37ef5af5d7527801979397823f4443cf258d45226f",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Chưa nhận diện được mục"
       }
     },
@@ -3265,7 +3270,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Tìm kiếm văn bản cấp Trung ương - RSS",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=%28%22Lu%E1%BA%ADt%22+OR+%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22Th%C3%B4ng+t%C6%B0%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22+OR+%22Ch%E1%BB%89+th%E1%BB%8B%22+OR+%22K%E1%BA%BFt+lu%E1%BA%ADn%22+OR+%22C%C3%B4ng+%C4%91i%E1%BB%87n%22+OR+%22D%E1%BB%B1+th%E1%BA%A3o%22%29+%28site%3Aquochoi.vn+OR+site%3Avanban.chinhphu.vn+OR+site%3Achinhphu.vn+OR+site%3Avbpl.vn+OR+site%3Aphapluat.gov.vn+OR+site%3Amoj.gov.vn+OR+site%3Amof.gov.vn+OR+site%3Amoet.gov.vn+OR+site%3Amoh.gov.vn+OR+site%3Amae.gov.vn+OR+site%3Amoit.gov.vn+OR+site%3Asbv.gov.vn+OR+site%3Amoha.gov.vn+OR+site%3Amoc.gov.vn+OR+site%3Amps.gov.vn+OR+site%3Abaochinhphu.vn%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3344,7 +3349,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Dò tìm Luật mới - Google News RSS",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=%28%22Lu%E1%BA%ADt+s%E1%BB%91%22+OR+%22Lu%E1%BA%ADt+%C4%91%C6%B0%E1%BB%A3c+Qu%E1%BB%91c+h%E1%BB%99i+th%C3%B4ng+qua%22+OR+%22Lu%E1%BA%ADt+m%E1%BB%9Bi%22%29+%28site%3Aquochoi.vn+OR+site%3Avanban.chinhphu.vn+OR+site%3Achinhphu.vn+OR+site%3Avbpl.vn+OR+site%3Aphapluat.gov.vn%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3364,7 +3369,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Dò tìm Nghị quyết các cấp trên .gov.vn - RSS tham chiếu",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=%28%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22NQ-CP%22+OR+%22NQ-H%C4%90ND%22%29+%28site%3Aquochoi.vn+OR+site%3Achinhphu.vn+OR+site%3Avanban.chinhphu.vn+OR+site%3Avbpl.vn+OR+site%3Aphapluat.gov.vn+OR+site%3Agov.vn%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3384,7 +3389,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Dò tìm Nghị quyết cấp Trung ương - Google News RSS",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=%28%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22NQ-CP%22+OR+%22NQ-QH%22+OR+%22NQ-UBTVQH%22%29+%28site%3Aquochoi.vn+OR+site%3Achinhphu.vn+OR+site%3Avanban.chinhphu.vn+OR+site%3Avbpl.vn+OR+site%3Aphapluat.gov.vn+OR+site%3Amoj.gov.vn+OR+site%3Abaochinhphu.vn%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3404,7 +3409,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng TTĐT Bộ ngành - Google News (Thông tư, Công văn, Dự thảo)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22C%C3%B4ng+v%C4%83n%22+OR+%22D%E1%BB%B1+th%E1%BA%A3o%22%29+%28site%3Amoj.gov.vn+OR+site%3Amof.gov.vn+OR+site%3Amoet.gov.vn+OR+site%3Amoh.gov.vn+OR+site%3Amae.gov.vn+OR+site%3Amoit.gov.vn+OR+site%3Asbv.gov.vn+OR+site%3Amoha.gov.vn+OR+site%3Amoc.gov.vn+OR+site%3Amps.gov.vn+OR+site%3Abaochinhphu.vn%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3424,7 +3429,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng TTĐT Bộ ngành - Google News (Thông tư, Công văn)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22C%C3%B4ng+v%C4%83n%22+OR+%22Th%C3%B4ng+t%C6%B0+s%E1%BB%91%22+OR+%22C%C3%B4ng+v%C4%83n+s%E1%BB%91%22%29+%28site%3Amoj.gov.vn+OR+site%3Amof.gov.vn+OR+site%3Amoet.gov.vn+OR+site%3Amoh.gov.vn+OR+site%3Amae.gov.vn+OR+site%3Amoit.gov.vn+OR+site%3Asbv.gov.vn+OR+site%3Amoha.gov.vn+OR+site%3Amoc.gov.vn+OR+site%3Amps.gov.vn+OR+site%3Abaochinhphu.vn%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3458,14 +3463,15 @@
       "first_failed_at": "2026-12-14T03:36:00+00:00",
       "group": "Văn Bản TW",
       "http_status": 503,
-      "last_error": "HTTP: Website trả HTTP 503: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%28%28%22Lu%E1%BA%ADt+%C4%90%E1%BA%A5t+%C4%91ai%22+%2247%2F2026%2FQH16%22%29%29+%28%22QH16%22+OR+%22Lu%E1%BA%ADt+s%E1%BB%91%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
+      "last_error": "",
       "last_failed_at": "2026-12-14T03:36:00+00:00",
       "last_items_collected": 2,
-      "last_status": "Lỗi: HTTP",
+      "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Truy tìm luật 47/2026/QH16",
-      "primary_access_ok": false,
-      "retrieval_method": "none",
-      "status": "retry_pending",
+      "primary_access_ok": true,
+      "recovered_at": "2026-12-14T03:59:03+00:00",
+      "retrieval_method": "direct",
+      "status": "recovered",
       "url": "https://news.google.com/rss/search?q=%28%28%22Lu%E1%BA%ADt+%C4%90%E1%BA%A5t+%C4%91ai%22+%2247%2F2026%2FQH16%22%29%29+%28%22QH16%22+OR+%22Lu%E1%BA%ADt+s%E1%BB%91%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
       "worker_a": {}
     },
@@ -3483,7 +3489,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng TTĐT Chính phủ - Google News",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Achinhphu.vn+%28%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh+c%E1%BB%A7a+Th%E1%BB%A7+t%C6%B0%E1%BB%9Bng%22%29+when%3A10d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3503,7 +3509,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Báo Đại biểu Nhân dân - RSS văn bản mới",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Adaibieunhandan.vn+%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Lu%E1%BA%ADt%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22%29+when%3A2d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3542,7 +3548,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Tạp chí Giáo dục Việt Nam - RSS văn bản mới",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Agiaoduc.net.vn+%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Lu%E1%BA%ADt%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22%29+when%3A2d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3653,7 +3659,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "LuatVietnam - Google News (Luật mới)",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Aluatvietnam.vn+%28%22Lu%E1%BA%ADt%22+OR+%22Lu%E1%BA%ADt+s%E1%BB%91%22+OR+%22QH16%22+OR+%22Ph%C3%A1p+l%E1%BB%87nh%22%29+when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3673,7 +3679,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "LuatVietnam - Google News",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Aluatvietnam.vn+%28%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Th%C3%B4ng+t%C6%B0%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22+OR+%22Ch%E1%BB%89+th%E1%BB%8B%22%29+when%3A14d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3712,7 +3718,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Thư viện Pháp luật - Google News",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%2Fvan-ban+%28%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Th%C3%B4ng+t%C6%B0%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22+OR+%22Lu%E1%BA%ADt%22+OR+%22Ngh%E1%BB%8B+quy%E1%BA%BFt%22%29+when%3A14d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3732,7 +3738,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Thư viện Pháp luật - Radar RSS Nghị định Thông tư mới",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn+%28%22Th%C3%B4ng+t%C6%B0%22+OR+%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22%29+when%3A1d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3752,7 +3758,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng Chính sách - Văn bản toàn văn",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://news.google.com/rss/search?q=site%3Axaydungchinhsach.chinhphu.vn+%28%22Ngh%E1%BB%8B+%C4%91%E1%BB%8Bnh%22+OR+%22Lu%E1%BA%ADt%22+OR+%22Th%C3%B4ng+t%C6%B0%22+OR+%22Quy%E1%BA%BFt+%C4%91%E1%BB%8Bnh%22%29+when%3A30d&hl=vi&gl=VN&ceid=VN%3Avi",
@@ -3807,7 +3813,7 @@
       }
     },
     "https://ninhbinh.gov.vn/thong-tin-chi-dao-dieu-hanh": {
-      "attempts": 13,
+      "attempts": 14,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
@@ -3815,7 +3821,7 @@
       "group": "Địa phương",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='ninhbinh.gov.vn', port=443): Max retries exceeded with url: /thong-tin-chi-dao-dieu-hanh (Caused by NewConnectionError(\"HTTPSConnection(host='ninhbinh.gov.vn', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\")); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://ninhbinh.gov.vn/thong-tin-chi-dao-dieu-hanh\", waiting until \"domcontentloaded\"\n; OPTIONAL_BUDGET: Tạm d",
-      "last_failed_at": "2026-12-13T06:56:57+00:00",
+      "last_failed_at": "2026-12-14T03:59:03+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Cổng TTĐT Ninh Bình - Thông tin chỉ đạo điều hành",
@@ -3826,7 +3832,7 @@
       "worker_a": {
         "count": 0,
         "id": "c132eb982a74c73f6f5b309cda9ceb035409a4b9ea50c126e4ac074d144ea4a4",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Chưa nhận diện được mục"
       }
     },
@@ -3945,8 +3951,8 @@
       "url": "https://phobiengiaoducphapluat.ninhbinh.gov.vn/van-ban/van-ban-chi-dao-dieu-hanh",
       "worker_a": {
         "count": 0,
-        "id": "334deb876dbb9fd646270ee0d45b7326fe2c6d1c5f03943f7d2dc65f2c5af570",
-        "observed_at": "2026-12-13T02:16:17+00:00",
+        "id": "c0d291ee2e5a7349fd64043aba1779d7de1ebf2f6dd2733a0361e017b1791f2c",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Lỗi"
       }
     },
@@ -4122,7 +4128,7 @@
       "last_status": "Đã truy cập, chưa tìm thấy mục",
       "name": "Cổng Thông tin điện tử Quốc hội",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://quochoi.vn/tintuc/Pages/tin-hoat-dong-cua-quoc-hoi.aspx",
@@ -5512,7 +5518,12 @@
       "retrieval_method": "none",
       "status": "retry_pending",
       "url": "https://stp.angiang.gov.vn/index.php/uy-ban-nhan-dan-tinh-kien-giang-thong-qua-cac-du-thao-van-ban-quy-pham-phap-luat-1",
-      "worker_a": {}
+      "worker_a": {
+        "count": 2,
+        "id": "d1770ecb70179c983b2af153ea4b2dd434b4659a19fc631996defe2f822577b7",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Có mục nhận diện"
+      }
     },
     "https://stp.angiang.gov.vn/index.php/van-ban-can-biet": {
       "attempts": 2,
@@ -5531,7 +5542,12 @@
       "retrieval_method": "none",
       "status": "retry_pending",
       "url": "https://stp.angiang.gov.vn/index.php/van-ban-can-biet",
-      "worker_a": {}
+      "worker_a": {
+        "count": 7,
+        "id": "3c90330d7b8b009ea94dfe20ba72293ebcf0e0358789a7cca28edf98bf95a271",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Có mục nhận diện"
+      }
     },
     "https://stp.angiang.gov.vn/index.php/ve-viec-trien-khai-van-ban-cua-uy-ban-nhan-dan-tinh-va-uy-ban-mttq-viet-nam-tinh": {
       "attempts": 2,
@@ -5550,7 +5566,12 @@
       "retrieval_method": "none",
       "status": "retry_pending",
       "url": "https://stp.angiang.gov.vn/index.php/ve-viec-trien-khai-van-ban-cua-uy-ban-nhan-dan-tinh-va-uy-ban-mttq-viet-nam-tinh",
-      "worker_a": {}
+      "worker_a": {
+        "count": 3,
+        "id": "b29ec4e16e81f5f68c3672b8f1e03865e1a5554d5a04e853a033bd4ef1ce856a",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Có mục nhận diện"
+      }
     },
     "https://stp.angiang.gov.vn/van-ban-can-biet": {
       "attempts": 2,
@@ -5571,8 +5592,8 @@
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet",
       "worker_a": {
         "count": 7,
-        "id": "8d7e9236256f259a19ec0a098888a5d75ae3eba5865e8a544bc5e1e9f47f2f93",
-        "observed_at": "2026-12-12T06:56:27+00:00",
+        "id": "06aa40e13d3a4fe9a3bfbe41a777ab225b34c0a805c7f3a42f03a15be500fe80",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -5595,8 +5616,8 @@
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=0",
       "worker_a": {
         "count": 7,
-        "id": "9249bf7d6a872bf326127efb93c2a12a57145620f3c327918d30dbce3c0501a5",
-        "observed_at": "2026-12-12T06:56:27+00:00",
+        "id": "5ee9cceafe45ad59346c4e28519e2eea23daa4dfabd48eb36355e53fa87ddcfc",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -5617,7 +5638,12 @@
       "retrieval_method": "direct",
       "status": "retry_pending",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=1",
-      "worker_a": {}
+      "worker_a": {
+        "count": 9,
+        "id": "ec8c5552bfb1e527f0fa8fb5c5dc65676b53005e8f57e9b79d92c6493f102474",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Có mục nhận diện"
+      }
     },
     "https://stp.angiang.gov.vn/van-ban-can-biet?page=2": {
       "attempts": 2,
@@ -5636,7 +5662,12 @@
       "retrieval_method": "direct",
       "status": "retry_pending",
       "url": "https://stp.angiang.gov.vn/van-ban-can-biet?page=2",
-      "worker_a": {}
+      "worker_a": {
+        "count": 6,
+        "id": "76ddb3dcbadecf5c4b3de34c310d71db90f230e06e074068aa21dd160069118a",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Có mục nhận diện"
+      }
     },
     "https://stp.angiang.gov.vn/ve-viec-trien-khai-thuc-hien-cac-van-ban-chi-dao-cua-uy-ban-nhan-dan-tinh-va-chu-tich-uy-ban-nhan-dan-tinh": {
       "attempts": 3,
@@ -5712,7 +5743,12 @@
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://sxd.angiang.gov.vn/",
-      "worker_a": {}
+      "worker_a": {
+        "count": 11,
+        "id": "bbcd428a47ed90cbd9251ab82fcf69333363586cff95416768c294f8ad4e0843",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Có mục nhận diện"
+      }
     },
     "https://sxd.bacninh.gov.vn/van-ban-chi-dao": {
       "attempts": 69,
@@ -5769,7 +5805,12 @@
       "retrieval_method": "none",
       "status": "retry_pending",
       "url": "https://syt.angiang.gov.vn/Trang/TrangChu.aspx",
-      "worker_a": {}
+      "worker_a": {
+        "count": 3,
+        "id": "f6a8279a5938984181fa8775081b8b4ba493559febfb8d503fbb84e204ab59eb",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Có mục nhận diện"
+      }
     },
     "https://syt.bacninh.gov.vn/v%C4%83n-b%E1%BA%A3n-ch%E1%BB%89-%C4%91%E1%BA%A1o-%C4%91i%E1%BB%81u-h%C3%A0nh": {
       "attempts": 69,
@@ -5859,7 +5900,7 @@
       "worker_a": {
         "count": 7,
         "id": "0aa9756f9187017144b7f0d4e7a444b90754d338d82b2518f717eef6df3c5592",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -5883,7 +5924,7 @@
       "worker_a": {
         "count": 7,
         "id": "8decb93b399ffb52db7995737afd493a50f6f2f524fc140cfa667a9b3e62df97",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -5925,10 +5966,10 @@
       "status": "recovered",
       "url": "https://thptcanduoc.longan.edu.vn/",
       "worker_a": {
-        "count": 0,
-        "id": "04c7c57c5449df664e9fd83d59d038d04b188a366b91d9500409903b5d2245a2",
-        "observed_at": "2026-12-13T01:01:08+00:00",
-        "status": "Lỗi"
+        "count": 4,
+        "id": "1619210b1e0cb6817646d94a4c05b4b47f43b08b7969ba902a6d895f1fbdbce7",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Có mục nhận diện"
       }
     },
     "https://thuvienphapluat.vn/hoi-dap-phap-luat": {
@@ -6103,7 +6144,7 @@
       "worker_a": {}
     },
     "https://thuvienphapluat.vn/van-ban-moi/Luat": {
-      "attempts": 9,
+      "attempts": 10,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -6111,7 +6152,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban-moi/Luat",
-      "last_failed_at": "2026-12-12T10:12:11+00:00",
+      "last_failed_at": "2026-12-14T03:59:03+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "Thư viện Pháp luật - Luật mới",
@@ -6261,7 +6302,7 @@
       "worker_a": {
         "count": 8,
         "id": "02662cec8d72e62bf495091746d9c3f0bd3019dac4c5de19b16c7aa211506f16",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -6279,7 +6320,7 @@
       "last_status": "Hoạt động",
       "name": "Hệ thống văn bản Chính phủ - Trang chủ",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://vanban.chinhphu.vn/",
@@ -6359,7 +6400,7 @@
       "last_status": "Hoạt động",
       "name": "Hệ thống văn bản Chính phủ - vanban.chinhphu.vn",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=2",
@@ -6399,7 +6440,7 @@
       "last_status": "Hoạt động",
       "name": "Hệ thống văn bản Chính phủ - Bộ, cơ quan ngang Bộ",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=4",
@@ -6464,7 +6505,7 @@
       "last_status": "Hoạt động",
       "name": "Hệ thống văn bản Chính phủ - Luật và pháp lệnh",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=3",
@@ -6484,7 +6525,7 @@
       "last_status": "Hoạt động",
       "name": "Hệ thống văn bản Chính phủ - Nghị định",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=4",
@@ -6504,7 +6545,7 @@
       "last_status": "Hoạt động",
       "name": "Hệ thống văn bản Chính phủ - Thông tư",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=6",
@@ -6540,7 +6581,7 @@
       }
     },
     "https://vbpl.moj.gov.vn/boyte/Pages/Home.aspx": {
-      "attempts": 41,
+      "attempts": 42,
       "browser_attempted": true,
       "browser_status": "error:Error",
       "fallback_used": false,
@@ -6548,7 +6589,7 @@
       "group": "Văn Bản TW",
       "http_status": null,
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='vbpl.moj.gov.vn', port=443): Max retries exceeded with url: /boyte/Pages/Home.aspx (Caused by NameResolutionError(\"HTTPSConnection(host='vbpl.moj.gov.vn', port=443): Failed to resolve 'vbpl.moj.gov.vn' ([Errno -2] Name or service not known)\")); CHROMIUM: Error: Page.goto: net::ERR_NAME_NOT_RESOLVED at https://vbpl.moj.gov.vn/boyte/Pages/Home.aspx\nCall log:\n  - navigating to \"https://vbpl.moj.gov.vn/boyte/Pages/Home.aspx\", waiting until \"domconte",
-      "last_failed_at": "2026-12-13T08:44:29+00:00",
+      "last_failed_at": "2026-12-14T03:59:03+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: CONNECTION",
       "name": "Cơ sở dữ liệu quốc gia về pháp luật - Bộ Y tế",
@@ -6583,7 +6624,7 @@
       "worker_a": {}
     },
     "https://vbpl.vn/van-ban/trung-uong": {
-      "attempts": 10,
+      "attempts": 11,
       "browser_attempted": false,
       "browser_status": "not_needed",
       "fallback_used": false,
@@ -6591,7 +6632,7 @@
       "group": "Văn Bản TW",
       "http_status": 403,
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/van-ban/trung-uong",
-      "last_failed_at": "2026-12-12T10:12:11+00:00",
+      "last_failed_at": "2026-12-14T03:59:03+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: ACCESS_RESTRICTED",
       "name": "CSDL quốc gia về pháp luật - Văn bản trung ương",
@@ -6602,15 +6643,15 @@
       "worker_a": {}
     },
     "https://vbpq.mof.gov.vn/": {
-      "attempts": 1180,
+      "attempts": 1181,
       "browser_attempted": true,
       "browser_status": "error:TimeoutError",
       "fallback_used": false,
       "first_failed_at": "2026-11-18T09:19:10+00:00",
       "group": "Văn Bản TW",
       "http_status": null,
-      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vbpq.mof.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vbpq.mof.gov.vn', port=443) at 0x7b0b2effe2d0>, 'Connection to vbpq.mof.gov.vn timed out. (connect timeout=6)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://vbpq.mof.gov.vn/\", waiting until \"domcontentloaded\"\n; OPTIONAL_BUDGET: Tạm dừng hậu kiểm hoặc RSS bổ sung; cần đối chi",
-      "last_failed_at": "2026-12-13T06:56:57+00:00",
+      "last_error": "TIMEOUT: Hết thời gian chờ: HTTPSConnectionPool(host='vbpq.mof.gov.vn', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='vbpq.mof.gov.vn', port=443) at 0x79b93c156250>, 'Connection to vbpq.mof.gov.vn timed out. (connect timeout=6)')); CHROMIUM: TimeoutError: Page.goto: Timeout 20000ms exceeded.\nCall log:\n  - navigating to \"https://vbpq.mof.gov.vn/\", waiting until \"domcontentloaded\"\n; OPTIONAL_BUDGET: Tạm dừng hậu kiểm hoặc RSS bổ sung; cần đối chi",
+      "last_failed_at": "2026-12-14T03:59:03+00:00",
       "last_items_collected": 0,
       "last_status": "Lỗi: TIMEOUT",
       "name": "Cơ sở dữ liệu VBQPPL ngành Tài chính",
@@ -6684,7 +6725,7 @@
       "last_status": "Đã truy cập, chưa xác minh được tệp văn bản",
       "name": "Trang thiết bị y tế - Văn bản pháp quy",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://vimda.moh.gov.vn/van-ban-phap-quy",
@@ -6709,7 +6750,7 @@
       "last_status": "Đã truy cập, chưa xác minh được tệp văn bản",
       "name": "Cục Dân số - Hệ thống văn bản",
       "primary_access_ok": true,
-      "recovered_at": "2026-12-13T08:44:29+00:00",
+      "recovered_at": "2026-12-14T03:59:03+00:00",
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://vnpa.moh.gov.vn/he-thong-van-ban/",
@@ -6738,7 +6779,12 @@
       "retrieval_method": "direct",
       "status": "recovered",
       "url": "https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/vanbanQPPL.aspx",
-      "worker_a": {}
+      "worker_a": {
+        "count": 0,
+        "id": "1aa811f252ab9a5f962ff3095751d239264ff1b50d0725568fd1f8b0d756f35b",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Chưa nhận diện được mục"
+      }
     },
     "https://vpubnd.angiang.gov.vn/Trang/trangchu.aspx": {
       "attempts": 2,
@@ -6758,7 +6804,12 @@
       "retrieval_method": "chromium",
       "status": "recovered",
       "url": "https://vpubnd.angiang.gov.vn/Trang/trangchu.aspx",
-      "worker_a": {}
+      "worker_a": {
+        "count": 0,
+        "id": "25d92d07e619b0b48ec393cdfe5d4ec631194c53b01a1aa7a98e2fba47b13f85",
+        "observed_at": "2026-12-14T03:53:11+00:00",
+        "status": "Chưa nhận diện được mục"
+      }
     },
     "https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/van-ban-chi-dao-dieu-hanh": {
       "attempts": 2,
@@ -7063,7 +7114,7 @@
       "worker_a": {
         "count": 0,
         "id": "4b6f211d20a50f1ef85556e509dafdedefbe57f0ba2e7c1dbe9f8a389f1eda27",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Chưa nhận diện được mục"
       }
     },
@@ -7113,7 +7164,7 @@
       "worker_a": {
         "count": 19,
         "id": "001ddd5d3f3273de5af9f413b0904596f61f5cc975259274f55e2ca516acd088",
-        "observed_at": "2026-12-13T08:39:15+00:00",
+        "observed_at": "2026-12-14T03:53:11+00:00",
         "status": "Có mục nhận diện"
       }
     },
@@ -7210,6 +7261,6 @@
       "worker_a": {}
     }
   },
-  "updated_at": "2026-12-14T03:36:00+00:00",
+  "updated_at": "2026-12-14T03:59:03+00:00",
   "version": 1
 }
