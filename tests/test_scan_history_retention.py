@@ -29,7 +29,7 @@ class ScanHistoryRetentionTests(unittest.TestCase):
     def test_public_scan_header_repairs_ocr_in_explicit_fields(self):
         text = ("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\n"
                 "Độc lập - Tự do - Hạnh phúc\n"
-                "$6106 /2026/TT-BGDĐT Hà Nội, ngay30tháng I1 năm 2026\n"
+                "$6106_ /2026/TT-BGDĐT Hà Nội, ngay30tháng I1 năm 2026\n"
                 "- THÔNG TƯ\nQuy định đánh giá học viên\nCăn cứ Luật Giáo dục")
         result = parse_header(_normalize_ocr_header(text))
         self.assertEqual(result["doc_number"], "106/2026/TT-BGDĐT")

@@ -120,8 +120,12 @@ def _ocr(data):
 def _normalize_ocr_header(text):
     # Repair common OCR errors only within the explicit issue-date and number labels.
     text = re.sub(
-        r"(?im)^\s*[$S][6ó]\s*:?[ \t]*(?=\d+\s*/\s*20\d{2}\s*/)",
+        r"(?im)^\s*[$S][6ó]\s*:?[ \t]*(?=\d+_?\s*/\s*20\d{2}\s*/)",
         "Số: ", text,
+    )
+    text = re.sub(
+        r"(?im)^(số\s*[:：]?\s*\d+)_[ \t]*(?=/\s*20\d{2}\s*/)",
+        r"\1", text,
     )
     return re.sub(
         r"(?i)\bng[aà]y\s*(\d{1,2})\s*th[aá]ng\s*([0-9I]{1,2})\s*n[aă]m\s*(20\d{2})",
