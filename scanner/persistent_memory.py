@@ -283,10 +283,29 @@ def recent_scan_history(limit=10):
     return history[-max(1,int(limit)):]
 
 
+SCAN_HISTORY_LIMIT = 100
+SCAN_HISTORY_MAX_BYTES = 50 * 1024 * 1024
+
+
+def trim_scan_history(rows, limit=SCAN_HISTORY_LIMIT, max_bytes=SCAN_HISTORY_MAX_BYTES):
+    """Keep the newest reports within the UTF-8 size of the on-disk JSON."""
+    kept = []
+    size = 3  # Empty JSON array and its trailing newline.
+    for row in reversed(rows[-max(1, limit):]):
+        encoded = json.dumps(row, ensure_ascii=False, indent=2, sort_keys=True)
+        entry_size = len(encoded.encode("utf-8")) + 2 * (encoded.count("\n") + 1)
+        entry_size += 2  # Leading newline and delimiter (conservative for the first row).
+        if size + entry_size > max_bytes:
+            break
+        kept.append(row)
+        size += entry_size
+    return list(reversed(kept))
+
+
 def append_history(summary):
     history=_read_json(HISTORY_PATH,[])
     history.append(summary)
-    _write_json(HISTORY_PATH,history[-1000:])
+    _write_json(HISTORY_PATH,trim_scan_history(history))
 
 
 def load_source_retry_queue():

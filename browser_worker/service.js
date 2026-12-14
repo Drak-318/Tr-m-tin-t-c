@@ -44,9 +44,11 @@ function extractPublicLinks(deepMode=false){
   const articleRoute=u=>/-post\d+\.html$/i.test(u.pathname)||/(?:thong-tin-chi-dao-dieu-hanh|tin-chi-tiet|chi-dao-dieu-hanh|news|van-ban\/van-ban-quy-pham-phap-luat|van-ban\/van-ban-chi-dao-dieu-hanh|van-ban\/gop-y-du-thao-van-ban-qppl)\/.+/i.test(u.pathname);
   const legalWords=/thông tư|nghị quyết|nghị định|quyết định|công văn|chỉ thị|dự thảo|bộ luật|luật|văn bản/i;
   if(deepMode){
-    const root=document.querySelector("article, .article-content, .article__body, .content-detail, .news-content")||document.body;
+    const article=document.querySelector("article, .article-content, .article__body, .content-detail, .news-content");
+    const root=article||document.body;
     for(const node of root.querySelectorAll("a[href],iframe[src],embed[src],object[data],[data-download-url],[data-file-url],[data-src],[data-href],[data-url]")){
-      if(node.closest("nav,footer,header,aside")||!visible(node))continue;
+      if(node.closest("nav,footer,header,aside,dialog,[role=dialog]"))continue;
+      if(!visible(node)&&(!article||!node.matches("a[download],iframe[src],embed[src],object[data],[data-download-url],[data-file-url]")))continue;
       const label=(node.innerText||node.getAttribute("title")||node.getAttribute("aria-label")||"").replace(/\s+/g," ").trim();
       const parent=node.closest("p,li,td");
       const context=parent&&parent.querySelectorAll("a[href]").length===1?(parent.innerText||"").replace(/\s+/g," ").trim().slice(0,350):"";

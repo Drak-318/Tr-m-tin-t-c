@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .persistent_memory import SCAN_HISTORY_LIMIT, trim_scan_history
 from .relationship_tracer import merge_relationships
 
 STATE_FILES = (
@@ -48,14 +49,14 @@ def merge_seen_documents(remote, local):
     return merged
 
 
-def merge_scan_history(remote, local, limit=1000):
+def merge_scan_history(remote, local, limit=SCAN_HISTORY_LIMIT):
     unique = {}
     for row in list(remote or []) + list(local or []):
         key = json.dumps(row, ensure_ascii=False, sort_keys=True)
         unique[key] = row
     rows = list(unique.values())
     rows.sort(key=lambda row: str(row.get("finished_at", "")))
-    return rows[-limit:]
+    return trim_scan_history(rows, limit=limit)
 
 
 def merge_state_files(local_dir, repo_root="."):

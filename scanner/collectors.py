@@ -289,12 +289,26 @@ def extract_detail_date(html):
     soup=BeautifulSoup(html,"html.parser")
     text=soup.get_text(" ",strip=True)
 
+    # Catalogue cells can include explanatory tooltip text between the label
+    # and the adjacent date value (for example LuatVietnam's attributes).
+    table_dates = set()
+    for row in soup.find_all("tr"):
+        cells = row.find_all(["th", "td"], recursive=False)
+        for label, value in zip(cells, cells[1:]):
+            if not re.match(r"^ngày\s+(?:ban\s+hành|ký\s+ban\s+hành)\s*[:：]", label.get_text(" ", strip=True), re.I):
+                continue
+            raw = value.get_text(" ", strip=True)
+            if re.fullmatch(r"\d{1,2}[/-]\d{1,2}[/-]\d{4}", raw):
+                parsed = parse_date(raw)
+                if parsed:
+                    table_dates.add(parsed.strftime("%Y-%m-%d"))
+
     # Only labelled dates count as issue dates; do not mistake arbitrary dates
     # in legal references or article body text for the current document's issue date.
     issue_patterns=(
         r"(?:ngày\s*ban\s*hành|ngày\s*ký\s*ban\s*hành|ngày\s*ký|ban\s*hành\s*ngày)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",
     )
-    labelled_dates={}
+    labelled_dates={value: "Ngày ban hành trong bảng thuộc tính" for value in table_dates}
     for pattern in issue_patterns:
         for match in re.finditer(pattern,text,re.I):
             parsed=parse_date(match.group(1))

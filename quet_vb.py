@@ -151,7 +151,7 @@ def main():
     early_review_saved=0
     early_urls=set()
     if WEB_APP_URL and worker_leads:
-        early_review_saved+=publish_early_reviews(worker_leads,state,early_urls)
+        early_review_saved+=publish_early_reviews([lead for lead in worker_leads if not lead.get("deep_file")],state,early_urls)
     # GitHub persistent memory is the sole source of truth for deduplication.
     from scanner.persistent_memory import acknowledge_sheets_exports
     seen_index=RunSeenIndex(state)
@@ -230,7 +230,7 @@ def main():
     if WEB_APP_URL:
         from scanner.pdf_completion import pending_original_reviews
         early=pending_original_reviews(pdf_queue,load_review_queue(),worker_leads,limit=20)
-        early_review_saved+=publish_early_reviews(early,state,early_urls)
+        early_review_saved+=publish_early_reviews([lead for lead in early if not lead.get("deep_file")],state,early_urls)
     # Reserve time after collection for classification, Sheets delivery and memory.
     # Never mark a deferred lookup as a failed or completed lookup.
     # Reserve a protected window for old review work; optional searches cannot consume it.
@@ -992,9 +992,17 @@ def main():
     # Every candidate gets date verification; only a small rotating batch
     # receives the heavier public PDF/Word header validation this run.
     deep_review_limit=4 if profile=="priority" else 10
-    deep_candidates=sorted(review_candidates,key=lambda row:not bool(row.get("deep_file")))
-    deep_urls={row.get("link") for row in deep_candidates[:deep_review_limit]}
-    review_candidates=[row for row in review_candidates if not row.get("deep_file") or row.get("link") in deep_urls]
+    if supplemental_allowed("date_review"):
+        deep_candidates=select_browser_reviews(
+            [row for row in due_reviews if row.get("deep_file")],
+            sequence_index,current_year,deep_review_limit,sequence_watchlist)
+        ordinary=[row for row in review_candidates if not row.get("deep_file")]
+        review_candidates=deep_candidates+ordinary[:review_limit-len(deep_candidates)]
+        deep_urls={row["link"] for row in deep_candidates}
+        deep_urls.update(row["link"] for row in ordinary[:deep_review_limit-len(deep_candidates)])
+    else:
+        deep_urls=set()
+    resolved_deep_urls=set()
     def check_review_item(row):
         return row,verify_review_evidence(row,check_attachments=row.get("link") in deep_urls)
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
@@ -1088,6 +1096,8 @@ def main():
                 update.update({"status":final_status,"verification_status":"manual_review" if attempts>=3 else state_name})
                 if not update["date_evidence"] and not update["last_error"]:
                     update["date_evidence"]="Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết."
+            if row.get("deep_file") and update.get("status") in {"verified_included","already_seen","excluded_old","excluded_by_filter"}:
+                resolved_deep_urls.add(row["link"])
             update_review_document(row.get("link",""),update)
             review_updates.append({
                 "link":row.get("link",""),
@@ -1097,6 +1107,7 @@ def main():
                 "attempts":attempts,
                 "reason":update.get("date_evidence") or update.get("last_error") or "",
             })
+    review_docs=[row for row in review_docs if row.get("link") not in resolved_deep_urls]
     flush_document_trace()
     if detail_stats["checked"]:
         print(f"[DATE-RECHECK] Kiểm tra {detail_stats['checked']} trang chi tiết | "
