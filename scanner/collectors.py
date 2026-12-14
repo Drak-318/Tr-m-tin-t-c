@@ -7,6 +7,7 @@ from urllib.parse import urlsplit, parse_qs
 import requests
 from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
+from urllib3.exceptions import InvalidHeader, MaxRetryError, ResponseError
 from urllib3.util.retry import Retry
 
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
@@ -28,9 +29,24 @@ class SourceFetchError(RuntimeError):
         self.http_status=http_status
         self.url=url
 
+class ScanRetry(Retry):
+    """Leave long server-requested cooldowns to the source retry queue."""
+    def increment(self, method=None, url=None, response=None, error=None, _pool=None, _stacktrace=None):
+        if response is not None:
+            try:
+                delay = self.get_retry_after(response)
+            except InvalidHeader:
+                delay = None
+            if delay is not None and delay > 15:
+                # With raise_on_status disabled, urllib3 returns the original
+                # response so the normal source error and retry paths can act.
+                raise MaxRetryError(_pool, url, ResponseError("long source Retry-After"))
+        return super().increment(method, url, response, error, _pool, _stacktrace)
+
+
 def make_session():
     session=requests.Session()
-    retry=Retry(total=2,connect=2,read=2,status=2,backoff_factor=0.6,
+    retry=ScanRetry(total=2,connect=2,read=2,status=2,backoff_factor=0.6,
                 status_forcelist=(429,500,502,503,504),
                 allowed_methods=frozenset(["GET"]),respect_retry_after_header=True,raise_on_status=False)
     adapter=HTTPAdapter(max_retries=retry,pool_connections=10,pool_maxsize=10)

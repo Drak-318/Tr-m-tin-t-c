@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.16
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.17
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.16", delivery_audit: 1, pdf_backlog_snapshot: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.17", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1});
 }
 
 function doPost(e) {
@@ -1047,7 +1047,7 @@ function workerExchange_(ss,data) {
 }
 
 /** Browser B uses a separate, newest-first staging sheet and a scoped token.
- * No access to official results, memory, or GitHub credentials. */
+ * Notifications return only opaque result IDs. No memory or credential access. */
 const BROWSER_B_INBOX = "Kho quét Chrome B";
 const BROWSER_B_LOG = "Nhật ký Chrome B";
 function browserBUrl_(v) {
@@ -1081,11 +1081,25 @@ function browserBSources_(ss){
   const raw=PropertiesService.getScriptProperties().getProperty("BROWSER_B_ASSIGNMENTS")||"[]";
   return JSON.parse(raw).filter(browserBUrl_).slice(0,100);
 }
+function browserBNotificationSnapshot_(ss) {
+  const sheet=ss.getSheetByName(CONFIG.SHEET_RESULTS);
+  if(!sheet)return {status:"error",message:"Chưa có bảng Văn Bản Mới."};
+  const count=Math.min(100,Math.max(0,sheet.getLastRow()-1));
+  const rows=count?sheet.getRange(2,6,count,2).getDisplayValues():[];
+  const ids=rows.filter(row=>row[0]).map(row=>{
+    const fingerprint=String(row[1]||"").trim();
+    if(/^[a-f0-9]{64}$/i.test(fingerprint))return fingerprint.toLowerCase();
+    return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,normalizeUrl_(row[0]))
+      .map(byte=>(byte&255).toString(16).padStart(2,"0")).join("");
+  });
+  return {status:"browser_b",notification_ids:[...new Set(ids)]};
+}
 function browserBExchange_(ss,data){
   const props=PropertiesService.getScriptProperties();
   const now=Date.now(),last=Number(props.getProperty("BROWSER_B_LAST_REQUEST")||0);
   if(now-last<2000)return {status:"error",retryable:true,message:"Giới hạn tần suất Worker B"};
   props.setProperty("BROWSER_B_LAST_REQUEST",String(now));
+  if(data.mode==="notifications")return browserBNotificationSnapshot_(ss);
   const sources=browserBSources_(ss);
   const inbox=browserBTable_(ss,BROWSER_B_INBOX,["Thời điểm phát hiện","Bộ quét","Nguồn","Tiêu đề","Số hiệu","Liên kết","Trạng thái","Mã nhận diện"]);
   const log=browserBTable_(ss,BROWSER_B_LOG,["Thời điểm","Nguồn","Trạng thái","Số mục nhận diện","Số mục mới","Ghi chú"]);

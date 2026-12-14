@@ -16,7 +16,7 @@ let protocol=0, submitted=0, alarms=0;
 const chrome={
   storage:{local:{setAccessLevel(){},async get(){return {workerB:state}},async set(v){state=v.workerB}}},
   runtime:{onInstalled:event,onStartup:event,onMessage:event},
-  alarms:{onAlarm:event,async get(){return null},async create(){alarms++}},
+  alarms:{onAlarm:event,async get(){return null},async create(){alarms++},async clear(){}},
   action:{onClicked:event},
   tabs:{async create(){return {id:1}},async get(){return {status:"complete",url:source}},async remove(){}},
   scripting:{async executeScript(){return [{result:{status:"no_candidates",items:[]}}]}}

@@ -20,3 +20,10 @@ Nhận diện số hiệu QH, Bộ luật và tiêu đề luật chưa có số 
 
 ## v0.1.4
 Khởi động ngay khi tải lại hoặc mở Chrome; lưu thông tin lần thử, kết nối, gửi thành công và số nguồn được giao. Lô quét sâu gặp cổng nhận chưa hỗ trợ được tạm giữ, không chặn các lượt quét thường; chỉ phục hồi khi cổng nhận báo hỗ trợ. Không thay đổi giới hạn truy cập, nguồn HOLD hay quy tắc xác minh. Tải lại cùng thư mục tiện ích để giữ cấu hình và lô đang chờ.
+
+
+## Thông báo trên máy này
+
+Cập nhật Web App hiện hữu bằng mã trong `apps_script/Code.gs` v15.17 và tạo phiên bản triển khai mới trong cùng deployment. Sau đó mở biểu tượng Worker B trong Chrome và bật **Báo khi có văn bản mới trên Google Sheets**.
+
+Worker B kiểm tra mỗi 5 phút khi Chrome mở. Lần đầu ghi mốc để tránh báo dồn văn bản cũ. Bấm thông báo để mở tab **Văn Bản Mới**. Công tắc lưu trên từng máy và có thể bật độc lập với quét tự động.

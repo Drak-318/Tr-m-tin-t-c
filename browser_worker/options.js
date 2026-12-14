@@ -16,3 +16,21 @@ $("retry").addEventListener("click",async()=>{
   finally{$("retry").disabled=false;await refresh();}
 });
 chrome.storage.onChanged.addListener(()=>void refresh());
+
+const NOTICE_KEY="workerBNotices";
+async function refreshNotices(){
+  const config=(await chrome.storage.local.get(NOTICE_KEY))[NOTICE_KEY]||{};
+  $("notices").checked=Boolean(config.enabled);
+  $("noticeStatus").textContent=config.enabled
+    ? config.status||"Đang lấy mốc ban đầu. Kiểm tra lại mỗi 5 phút khi Chrome mở."
+    : "Đang tắt.";
+}
+$("notices").addEventListener("change",async()=>{
+  const enabled=$("notices").checked;
+  await chrome.storage.local.set({[NOTICE_KEY]:{enabled,changedAt:Date.now()}});
+  await refreshNotices();
+  try{await chrome.runtime.sendMessage({action:"workerB_notices"});}
+  catch{$("noticeStatus").textContent="Chưa kết nối được tiện ích. Hãy tải lại tiện ích trong Chrome.";}
+});
+chrome.storage.onChanged.addListener(changes=>{if(changes[NOTICE_KEY])void refreshNotices();});
+void refreshNotices();

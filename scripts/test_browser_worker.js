@@ -1,6 +1,6 @@
 const fs=require("fs"),vm=require("vm"),assert=require("assert");
 const event={addListener(){}};
-const ctx={URL,chrome:{storage:{local:{setAccessLevel(){}}},runtime:{onInstalled:event,onStartup:event,onMessage:event},alarms:{onAlarm:event},action:{onClicked:event}}};
+const ctx={URL,chrome:{storage:{local:{setAccessLevel(){}}},runtime:{onInstalled:event,onStartup:event,onMessage:event},alarms:{onAlarm:event},action:{onClicked:event},notifications:{onClicked:event}}};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync("browser_worker/service.js","utf8"),ctx);
 for(const u of ["https://moet.gov.vn/van-ban","https://vanban.chinhphu.vn/?mode=1"])assert(ctx.allowed(u));
 for(const u of ["http://moet.gov.vn","https://gov.vn.evil.test","https://user@moet.gov.vn","https://moet.gov.vn/?access_token=abc","https://moet.gov.vn/?%74oken=abc","https://moet.gov.vn/#x"])assert(!ctx.allowed(u));
@@ -30,3 +30,40 @@ assert.strictEqual(result.items[1].number,"");
 loginVisible=true;
 assert.strictEqual(ctx.extractPublicLinks().status,"access_restricted");
 console.log("Browser B URL, public catalogue and receiver contract tests passed");
+
+
+async function verifyLocalNotifications(){
+  const id=n=>String(n).padStart(64,"0");
+  const values={workerB:{endpoint:"https://script.google.com/macros/s/test/exec",token:"x".repeat(32)},
+    workerBNotices:{enabled:true,changedAt:1}};
+  const sent=[];
+  let ids=[id(1)];
+  ctx.chrome.storage.local.get=async key=>({[key]:values[key]});
+  ctx.chrome.storage.local.set=async data=>Object.assign(values,data);
+  ctx.chrome.notifications.create=async (...args)=>sent.push(args);
+  ctx.fetch=async ()=>({ok:true,json:async()=>({status:"browser_b",notification_ids:ids})});
+  ctx.AbortSignal=AbortSignal;
+  await ctx.checkNotices();
+  assert.equal(sent.length,0);
+  ids=[id(2),id(1)];
+  await ctx.checkNotices();
+  await ctx.checkNotices();
+  assert.equal(sent.length,1);
+  values.workerBNotices.enabled=false;
+  ids=[id(3),id(2),id(1)];
+  await ctx.checkNotices();
+  assert.equal(sent.length,1);
+}
+verifyLocalNotifications().catch(error=>{console.error(error);process.exitCode=1;});
+
+
+const fingerprint="a".repeat(64);
+const snapshot=server.browserBNotificationSnapshot_({
+  getSheetByName(name){
+    assert.equal(name,"Văn Bản Mới");
+    return {getLastRow:()=>3,getRange:()=>({getDisplayValues:()=>[
+      ["https://moet.gov.vn/a",fingerprint],["https://moet.gov.vn/b",fingerprint]
+    ]})};
+  }
+});
+assert.equal(JSON.stringify(snapshot),JSON.stringify({status:"browser_b",notification_ids:[fingerprint]}));

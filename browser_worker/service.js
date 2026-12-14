@@ -181,15 +181,67 @@ async function tick(){
   }catch(e){await patch({last:String(e.message||e).slice(0,180),lastAt:new Date().toISOString()});}
   finally{if(owned!==undefined)await chrome.tabs.remove(owned).catch(()=>{});running=false;}
 }
+const NOTICE_KEY="workerBNotices", NOTICE_ALARM="workerB-notices", NOTICE_ID="workerB-new-document";
+const RESULTS_URL="https://docs.google.com/spreadsheets/d/1hP8ODp5Y3QbRvN8Gt5M4OuvbWH7nkP3pOPk8TdJtfMI/edit#gid=1874282947";
+async function readNotices(){return (await chrome.storage.local.get(NOTICE_KEY))[NOTICE_KEY]||{};}
+let checkingNotices=false;
+async function checkNotices(){
+  if(checkingNotices)return;
+  checkingNotices=true;
+  try{
+    const settings=await readNotices();
+    if(!settings.enabled)return;
+    const cfg=await read();
+    const data=await api(cfg,{mode:"notifications"});
+    if(!Array.isArray(data.notification_ids))throw Error("Cần cập nhật cổng nhận Apps Script.");
+    const current=data.notification_ids.filter(id=>typeof id==="string"&&/^[a-f0-9]{64}$/.test(id)).slice(0,100);
+    // Only rows inserted above the previous first row qualify. A removal,
+    // reorder or reset should never trigger alerts for the existing history.
+    const anchor=Array.isArray(settings.ids)?current.indexOf(settings.ids[0]):-1;
+    const previous=new Set(settings.ids||[]);
+    const count=Array.isArray(settings.ids)&&!settings.ids.length?current.length
+      :anchor>0?current.slice(0,anchor).filter(id=>!previous.has(id)).length:0;
+    const latest=await readNotices();
+    if(!latest.enabled||latest.changedAt!==settings.changedAt||cfg.endpoint!==(await read()).endpoint)return;
+    if(count){
+      await chrome.notifications.create(NOTICE_ID,{
+        type:"basic",iconUrl:"notice.png",title:"Trạm Tin Tức",
+        message:"Có "+count+" văn bản mới. Bấm để mở tab Văn Bản Mới."
+      });
+    }
+    await chrome.storage.local.set({[NOTICE_KEY]:{
+      ...latest,ids:current,status:"Đã kiểm tra tab Văn Bản Mới.",checkedAt:new Date().toISOString()
+    }});
+  }catch{
+    const latest=await readNotices();
+    if(latest.enabled)await chrome.storage.local.set({[NOTICE_KEY]:{
+      ...latest,status:"Chưa đọc được bảng. Kiểm tra kết nối và bản triển khai Apps Script."
+    }});
+  }finally{checkingNotices=false;}
+}
+async function syncNoticeAlarm(){
+  if(!(await readNotices()).enabled){await chrome.alarms.clear(NOTICE_ALARM);return;}
+  if(!await chrome.alarms.get(NOTICE_ALARM))await chrome.alarms.create(NOTICE_ALARM,{periodInMinutes:5});
+  await checkNotices();
+}
+chrome.notifications?.onClicked.addListener(id=>{
+  if(id===NOTICE_ID)void chrome.tabs.create({url:RESULTS_URL});
+});
 chrome.storage.local.setAccessLevel({accessLevel:"TRUSTED_CONTEXTS"});
 async function ensureAlarm(){if(!await chrome.alarms.get(ALARM))await chrome.alarms.create(ALARM,{periodInMinutes:1});}
-async function resume(){await ensureAlarm();await tick();}
+async function resume(){await ensureAlarm();await syncNoticeAlarm();await tick();}
 chrome.runtime.onInstalled.addListener(()=>void resume());
 chrome.runtime.onStartup.addListener(()=>void resume());
-chrome.alarms.onAlarm.addListener(a=>{if(a.name===ALARM)void tick();});
+chrome.alarms.onAlarm.addListener(a=>{if(a.name===ALARM)void tick();
+  if(a.name===NOTICE_ALARM)void checkNotices();});
 chrome.action.onClicked.addListener(()=>chrome.runtime.openOptionsPage());
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
-  if(msg?.action!=="workerB_retry"||sender.id!==chrome.runtime.id)return;
+  if(sender.id!==chrome.runtime.id)return;
+  if(msg?.action==="workerB_notices"){
+    syncNoticeAlarm().then(()=>reply({ok:true})).catch(()=>reply({ok:false}));
+    return true;
+  }
+  if(msg?.action!=="workerB_retry")return;
   ensureAlarm().then(()=>tick()).then(()=>reply({ok:true})).catch(()=>reply({ok:false}));
   return true;
 });
