@@ -71,8 +71,7 @@ def probe(row,cfg):
         body=bytes(data)
         # Evidence of a script data layer is a lead for manual adapter review,
         # not permission to call an arbitrary endpoint.
-        text=body.decode(response.encoding or "utf-8",errors="replace")
-        if cfg.get("mode")=="rss" or re.search(r"<(?:rss|feed)\b",text[:500],re.I):
+        if cfg.get("mode")=="rss" or re.search(rb"<(?:rss|feed)\b",body[:500],re.I):
             items=parse_feed(body,200);hints=0
         else:
             soup=BeautifulSoup(body,"html.parser")
