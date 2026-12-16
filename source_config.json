@@ -636,7 +636,9 @@
       "detail_metadata_enrichment": true,
       "collect_linked_references": true,
       "deep_document_discovery": true,
-      "deep_attachment_domains": ["storage-vnportal.vnpt.vn"],
+      "deep_attachment_domains": [
+        "storage-vnportal.vnpt.vn"
+      ],
       "max_detail_enrichment": 20,
       "deep_max_articles": 8,
       "deep_budget_seconds": 40,
@@ -1588,7 +1590,9 @@
       ]
     },
     "https://nhandan.vn/van-ban-tu-lieu/": {
-      "sitemap_urls": ["https://nhandan.vn/sitemaps/daily-news.xml"],
+      "sitemap_urls": [
+        "https://nhandan.vn/sitemaps/daily-news.xml"
+      ],
       "sitemap_path_regex": "(?:luat|nghi-dinh|thong-tu|nghi-quyet|quyet-dinh|cong-van|chi-thi|van-ban|chinh-sach).*?-post[0-9]+[.]html$",
       "deep_document_discovery": true,
       "detail_metadata_enrichment": true,
@@ -1609,7 +1613,9 @@
       "follow_pagination": false
     },
     "https://nhandan.vn/nghi-quyet-tag817.html": {
-      "sitemap_urls": ["https://nhandan.vn/sitemaps/daily-news.xml"],
+      "sitemap_urls": [
+        "https://nhandan.vn/sitemaps/daily-news.xml"
+      ],
       "sitemap_path_regex": "(?:nghi-quyet|nq-qh|nq-cp).*?-post[0-9]+[.]html$",
       "deep_document_discovery": true,
       "detail_metadata_enrichment": true,
@@ -1630,7 +1636,9 @@
       "follow_pagination": false
     },
     "https://nhandan.vn/tu-khoa/VanphongQuochoi-tag14339.html": {
-      "sitemap_urls": ["https://nhandan.vn/sitemaps/daily-news.xml"],
+      "sitemap_urls": [
+        "https://nhandan.vn/sitemaps/daily-news.xml"
+      ],
       "sitemap_path_regex": "(?:quoc-hoi|chu-tich-nuoc|cong-bo-lenh|luat|phap-lenh).*?-post[0-9]+[.]html$",
       "deep_document_discovery": true,
       "detail_metadata_enrichment": true,
@@ -1651,7 +1659,9 @@
       "follow_pagination": false
     },
     "https://giaoducthoidai.vn/chinh-sach/": {
-      "sitemap_urls": ["https://giaoducthoidai.vn/sitemaps/google-news.xml"],
+      "sitemap_urls": [
+        "https://giaoducthoidai.vn/sitemaps/google-news.xml"
+      ],
       "sitemap_path_regex": "(?:luat|nghi-dinh|thong-tu|nghi-quyet|quyet-dinh|cong-van|chi-thi|van-ban|chinh-sach).*?-post[0-9]+[.]html$",
       "mode": "html",
       "max_pages": 1,
@@ -1677,7 +1687,9 @@
       ]
     },
     "https://giaoducthoidai.vn/giao-duc/": {
-      "sitemap_urls": ["https://giaoducthoidai.vn/sitemaps/google-news.xml"],
+      "sitemap_urls": [
+        "https://giaoducthoidai.vn/sitemaps/google-news.xml"
+      ],
       "sitemap_path_regex": "(?:giao-duc|giao-vien|hoc-sinh|thong-tu|nghi-dinh|quy-dinh).*?-post[0-9]+[.]html$",
       "mode": "html",
       "max_pages": 1,
@@ -2362,6 +2374,97 @@
       "max_detail_enrichment": 6,
       "optional_work_budget_seconds": 30,
       "fallback_reserved_seconds": 12
+    },
+    "https://moha.gov.vn/van-ban": {
+      "mode": "html",
+      "max_pages": 1,
+      "max_items": 25,
+      "follow_pagination": false,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 8,
+      "max_header_checks": 6,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "attachment_allowed_domains": [
+        "moha.gov.vn"
+      ],
+      "allowed_final_domains": [
+        "moha.gov.vn"
+      ],
+      "timeout_connect": 4,
+      "timeout_read": 8,
+      "browser_fallback": true,
+      "browser_timeout_ms": 12000,
+      "discover_direct_pdf_links": true
+    },
+    "https://vnpa.moh.gov.vn/van-ban-chi-dao-dieu-hanh/": {
+      "mode": "html",
+      "max_pages": 1,
+      "max_items": 25,
+      "follow_pagination": false,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 8,
+      "max_header_checks": 6,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "attachment_allowed_domains": [
+        "moh.gov.vn"
+      ],
+      "allowed_final_domains": [
+        "moh.gov.vn"
+      ],
+      "timeout_connect": 4,
+      "timeout_read": 8,
+      "browser_fallback": true,
+      "browser_timeout_ms": 12000,
+      "discover_direct_pdf_links": true
+    },
+    "https://vbpl.moj.gov.vn/boquocphong/Pages/Home.aspx": {
+      "mode": "html",
+      "max_pages": 1,
+      "max_items": 25,
+      "follow_pagination": false,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 8,
+      "max_header_checks": 6,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "attachment_allowed_domains": [
+        "vbpl.moj.gov.vn",
+        "vbpl.vn"
+      ],
+      "allowed_final_domains": [
+        "vbpl.moj.gov.vn",
+        "vbpl.vn"
+      ],
+      "timeout_connect": 4,
+      "timeout_read": 8,
+      "browser_fallback": true,
+      "browser_timeout_ms": 12000,
+      "discover_direct_pdf_links": true
+    },
+    "https://news.google.com/rss/search?q=(site%3Amod.gov.vn%20OR%20site%3Aqdnd.vn)%20(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22C%C3%B4ng%20v%C4%83n%22%20OR%20%22TT-BQP%22)%20when%3A14d&hl=vi&gl=VN&ceid=VN:vi": {
+      "mode": "rss",
+      "max_pages": 1,
+      "max_items": 25,
+      "follow_pagination": false,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 8,
+      "max_header_checks": 6,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "attachment_allowed_domains": [
+        "mod.gov.vn",
+        "qdnd.vn"
+      ],
+      "allowed_final_domains": [
+        "mod.gov.vn",
+        "qdnd.vn"
+      ],
+      "timeout_connect": 4,
+      "timeout_read": 8,
+      "browser_fallback": false,
+      "browser_timeout_ms": 12000
     }
   }
 }

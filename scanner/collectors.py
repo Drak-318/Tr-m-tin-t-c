@@ -251,6 +251,18 @@ def parse_html_items(html,page_url,config):
     for anchor in soup.find_all("a",href=True):
         title=clean_title(anchor.get("aria-label") or anchor.get("title") or anchor.get_text(" ",strip=True))
         href=anchor.get("href","").strip()
+        # Some official document tables expose only a "Download" link or a
+        # generic filename. Keep a bounded PDF lead even with no visible number.
+        # No such lead can pass strict verification without its own header.
+        if config.get("discover_direct_pdf_links") and config.get("require_document_attachment") and config.get("strict_attachment_identity"):
+            direct=_safe_listing_link(page_url,href) if href else ""
+            domains=config.get("attachment_allowed_domains") or [urlsplit(page_url).hostname]
+            path=urlsplit(direct).path.lower()
+            if direct and allowed_host(direct,domains) and re.search(r"\.pdf(?:/|$)",path):
+                results.append({"title":title or "Tệp văn bản PDF","link":direct,
+                    "published_date":None,"source_url":direct,"_direct_attachment_lead":True,
+                    "attachment_candidates":[{"url":direct,"label":title,"number":"","scan":False,"score":10}]})
+                continue
         if len(title)>=18 and href and not href.startswith(("javascript:","mailto:","#")):
             # On many government portals the clickable title, document number,
             # and date are separate cells in one table row. Read the nearest
@@ -297,6 +309,8 @@ def parse_html_items(html,page_url,config):
                     item["doc_type"]=context_type
                     item["doc_number"]=context_number
             results.append(item)
+    if config.get("discover_direct_pdf_links"):
+        results.sort(key=lambda item:not item.get("_direct_attachment_lead"))
     return results,soup
 
 def extract_detail_date(html):
@@ -560,6 +574,8 @@ def enrich_items_from_detail(session, items, base_url, config):
         needs_attachment=requires_attachment
         if (config.get("discover_structured_document_first") and item.get("structured_number_evidence") and item.get("structured_issue_date_evidence")) or (item.get("catalog_number_evidence") and item.get("issue_date")):
             continue
+        if requires_attachment and item.get("_direct_attachment_lead") and item.get("attachment_candidates"):
+            continue  # Validate file signature and header once in the attachment gate.
         if requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
@@ -1310,6 +1326,8 @@ def scan_source(source,config):
                         item["date_source"]="document_first_page"
                     if config.get("strict_attachment_identity") and not header and (not own or canonical_number(candidate.get("number",""))!=canonical_number(own)):
                         errors.append("ATTACHMENT_IDENTITY_UNVERIFIED: tệp chưa chứng minh cùng số hiệu")
+                        if len(access_review)<15:
+                            access_review.append({"title":item.get("title","")[:180],"url":verified,"status":"attachment_unverified","error":"ATTACHMENT_IDENTITY_UNVERIFIED"})
                         continue
                     if not number:
                         # Keep an ambiguous file out of the verified document output.
@@ -1320,6 +1338,8 @@ def scan_source(source,config):
                         item["title"]=label
                     item["doc_number"]=number
                     item["doc_type"]=header.get("doc_type") or document_type_from_number(number) or item.get("doc_type") or label_type
+                    if item.get("_direct_attachment_lead") and header and not header.get("title"):
+                        item["title"]=f"{item.get('doc_type') or 'Văn bản'} {number}"
                     item["source_url"]=item.get("source_url") or item.get("link","")
                     item["attachment_url"]=verified
                     item["attachment_kind"]=kind

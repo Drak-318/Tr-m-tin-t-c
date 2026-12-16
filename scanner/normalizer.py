@@ -12,7 +12,7 @@ DOC_REGEX = re.compile(
     r"\b(Nghị quyết liên tịch|Văn bản hợp nhất|Pháp lệnh|Nghị định|Thông tư|"
     r"Quyết định|Nghị quyết|Chỉ thị|Công văn|Kết luận|Thông báo|Công điện|"
     r"Kế hoạch|Báo cáo|Hướng dẫn|Giấy mời|Luật|Lệnh)\s+(?:số\s*)?"
-    r"([0-9]{1,7}(?:/[0-9]{4})?(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+|-[A-ZĐƯƠĂÂÊÔ0-9-]+/[A-ZĐƯƠĂÂÊÔ0-9-]+))",
+    r"([0-9]{1,7}(?:/[0-9]{4})?(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*))",
     re.I
 )
 FALLBACK_TYPES = ["Nghị quyết liên tịch","Văn bản hợp nhất","Công điện","Nghị định","Thông tư","Quyết định","Nghị quyết","Chỉ thị","Công văn","Kết luận","Hướng dẫn","Kế hoạch","Thông báo","Quy chế","Quy định","Chương trình","Giấy mời","Dự thảo","Luật"]
@@ -170,8 +170,8 @@ def normalize_document_number(value):
     """Accept an identifier at the start of a dedicated number cell, never dates or menu text."""
     value=clean_title(value)
     value=re.sub(r"^(?:số\s*hiệu|số\s*ký\s*hiệu|số)\s*[:：]?\s*", "", value, flags=re.I)
-    value=re.sub(r"\s*([/-])\s*", r"\1", value)
-    pattern=r"^([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*)(?=$|[\s,;:.()])"
+    value=re.sub(r"\s*([/&-])\s*", r"\1", value)
+    pattern=r"^([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)(?=$|[\s,;:.()])"
     match=re.match(pattern,value,re.I)
     number=match.group(1).upper() if match else ""
     number=re.sub(r"(?<=/)ND-CP$", "NĐ-CP",number)
@@ -254,16 +254,16 @@ def extract_doc_info(title):
     # First, take a number immediately following the document's own label.
     # This prevents a later citation (e.g. a decree being implemented) from
     # replacing the local resolution/dispatch number.
-    number_pattern=r"([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*)"
+    number_pattern=r"([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)"
     if leading:
         after=title[len(leading):].lstrip()
-        immediate=re.match(r"(?:số\s*)?"+number_pattern+r"(?![\w/-])",after,re.I)
+        immediate=re.match(r"(?:số\s*)?"+number_pattern+r"(?![\w/&-])",after,re.I)
         if immediate:
             return leading,immediate.group(1).upper().rstrip(".,;:)")
 
     # Official dispatches often start with "Văn bản số ... V/v".
     letter=re.search(
-        r"(?:văn bản\s+)?(?:số\s*[:：]?\s*)?([0-9]{1,7}/[A-ZĐƯƠĂÂÊÔ0-9-]+-[A-ZĐƯƠĂÂÊÔ0-9-]+)\s+V/v\b",
+        r"(?:văn bản\s+)?(?:số\s*[:：]?\s*)?([0-9]{1,7}/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)\s+V/v\b",
         title,re.I
     )
     if letter:
@@ -274,15 +274,15 @@ def extract_doc_info(title):
         return "Công văn",None
 
     patterns=(
-        r"(?<![A-Z0-9])([0-9]{1,7}/20[0-9]{2}/(?:NĐ-CP|NQ-CP|NQ-HĐND|NQ-HDND|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",
-        r"(?<![A-Z0-9])([0-9]{1,7}-(?:NQ|CT|KL|TB|KH|BC|HD|QĐ|QD|NQLT)/[A-ZĐƯƠĂÂÊÔ0-9-]+)",
-        r"(?<![A-Z0-9])([0-9]{1,7}/(?:VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|BKHCN|BNNMT|BTNMT|TCT|TCHQ|NHNN|KTNN|SYT|SXD|STC|SNV|SGDĐT|UBND|HĐND|HDND)-[A-ZĐƯƠĂÂÊÔ0-9-]+)",
-        r"(?<![A-Z0-9])([0-9]{1,7}/(?:[0-9]{4}/)?(?:NĐ-CP|NQ-CP|NQ-HĐND|NQ-HDND|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+|QH[0-9]+|UBTVQH[0-9]+))",
-        r"(?<![A-Z0-9])([0-9]{1,7}/[A-ZĐƯƠĂÂÊÔ0-9-]+-[A-ZĐƯƠĂÂÊÔ0-9-]+)"
+        r"(?<![A-Z0-9])([0-9]{1,7}/20[0-9]{2}/(?:NĐ-CP|NQ-CP|NQ-HĐND|NQ-HDND|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QH[0-9]+|UBTVQH[0-9]+))",
+        r"(?<![A-Z0-9])([0-9]{1,7}-(?:NQ|CT|KL|TB|KH|BC|HD|QĐ|QD|NQLT)/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)",
+        r"(?<![A-Z0-9])([0-9]{1,7}/(?:VPCP|BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|BHXH|TTCP|BKHCN|BNNMT|BTNMT|TCT|TCHQ|NHNN|KTNN|SYT|SXD|STC|SNV|SGDĐT|UBND|HĐND|HDND)-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)",
+        r"(?<![A-Z0-9])([0-9]{1,7}/(?:[0-9]{4}/)?(?:NĐ-CP|NQ-CP|NQ-HĐND|NQ-HDND|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QH[0-9]+|UBTVQH[0-9]+))",
+        r"(?<![A-Z0-9])([0-9]{1,7}/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)"
     )
     matches=[]
     for pattern in patterns:
-        matches.extend(re.finditer(pattern+r"(?![\w/-])",title,re.I))
+        matches.extend(re.finditer(pattern+r"(?![\w/&-])",title,re.I))
     if matches:
         # Prefer a local administrative number if the title is a local instrument
         # and the first reference is a central document cited in its subject.

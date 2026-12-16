@@ -46,7 +46,7 @@ def parse_header(text, allow_undated_law=False):
     if len(numbers)!=1: return {}
     number=numbers[0]
     dates=[]
-    for m in re.finditer(r"(?i)\bngày\s*(\d{1,2})\s*tháng\s*(\d{1,2})\s*năm\s*(\d{4})",header):
+    for m in re.finditer(r"(?i)\bngay\s*(\d{1,2})\s*thang\s*(\d{1,2})\s*nam\s*(\d{4})",fold(header)):
         try: dates.append(date(int(m[3]),int(m[2]),int(m[1])).isoformat())
         except ValueError: pass
     dates=list(dict.fromkeys(dates))
@@ -74,9 +74,12 @@ def parse_header(text, allow_undated_law=False):
         agency=local
     title=""
     for i,line in enumerate(head):
-        if re.match(r"^v\s*/\s*v\b",line,re.I):
+        subject = re.search(r"(?:^|\s)(v\s*/\s*v\b.*)", line,re.I)
+        if subject:
             kind="Công văn"
-            title=" ".join(head[i:]).split("Hà Nội, ngày")[0].strip()
+            title=" ".join([subject.group(1), *head[i+1:]]).split("Hà Nội, ngày")[0].strip()
+            # A PDF text layer may interleave an overlay timestamp with the subject.
+            title=re.sub(r"(?<=\w)\d{2}:\d{2}:\d{2}(?=\w)", " ", title)
             break
         label=fold(line).strip(" \"–—-")
         if kind=="Luật" and re.fullmatch(r"(?:bo luat|luat)\s+(?!so\b).+",label):
@@ -148,6 +151,16 @@ def extract_header_bytes(data,kind,enable_ocr=True):
                 if result: return result
                 identity=parse_header(text,allow_undated_law=True)
                 if not identity and enable_ocr:
+                    # Scan-first PDFs may have handwritten numbers. Give the upper
+                    # header a higher-resolution pass before the ordinary full page.
+                    # No guessed number/date: both passes use the same strict parser.
+                    if not text.strip():
+                        clip=pymupdf.Rect(page.rect.x0,page.rect.y0,page.rect.x1,
+                            page.rect.y0+page.rect.height*0.45)
+                        scale=min(3.5,2200/max(clip.width,clip.height,1))
+                        crop=_normalize_ocr_header(_ocr(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),clip=clip,alpha=False).tobytes("png")))
+                        result=parse_header(crop)
+                        if result: return result
                     scale=min(2.0,1800/max(page.rect.width,page.rect.height,1))
                     text=_normalize_ocr_header(_ocr(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False).tobytes("png")))
                     result=parse_header(text)

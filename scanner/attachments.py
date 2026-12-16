@@ -32,7 +32,7 @@ def attachment_candidates(container, page_url, domains, own_number=""):
         hint=unquote(urlsplit(url).query).lower()
         mime=str(node.get("type") or "").lower()
         name=str(node.get("download") or "").lower()
-        suffix=next((s for s in FILE_SUFFIXES if path.endswith(s) or name.endswith(s) or re.search(re.escape(s)+r"(?:[&#;]|$)",hint)),"")
+        suffix=next((s for s in FILE_SUFFIXES if re.search(re.escape(s)+r"(?:/|$)",path) or name.endswith(s) or re.search(re.escape(s)+r"(?:[&#;]|$)",hint)),"")
         scan=bool(SCAN_LABEL.search(label))
         if (node.name=="img" or suffix in IMAGE_SUFFIXES or mime.startswith("image/")) and not scan: continue
         if not (suffix or "application/pdf" in mime or "msword" in mime or "wordprocessingml" in mime or DOWNLOAD_LABEL.search(label) or scan): continue
