@@ -49,6 +49,22 @@ def config_for_source(source, config_data):
     merged.update(source_map.get(raw_url) or source_map.get(url_key)
                   or (source_map.get(url_key + "/") if "?" not in raw_url and "#" not in raw_url else None)
                   or source_map.get(name_key) or {})
+    # Provincial portals distribute copies of central originals in their public
+    # download cells and in implementation articles. Inspect even title-less files.
+    import re
+    from .provincial_mirrors import provincial_host
+    province=provincial_host(raw_url)
+    if province and merged.get("mode")!="rss" and re.search(r"van-ban|vanban|docfile|vanbanquanly|chi-dao|dieu-hanh|chinh-sach|tracuuvanban|tin-tuc",urlsplit(raw_url).path,re.I):
+        merged.setdefault("provincial_mirror_discovery",True)
+        merged.setdefault("deep_document_discovery",True)
+        merged.setdefault("detail_metadata_enrichment",True)
+        merged.setdefault("collect_linked_references",True)
+        merged.setdefault("mirror_immediate_checks",2)
+        merged.setdefault("deep_attachment_domains",[province,"storage-vnportal.vnpt.vn"])
+        merged["allowed_final_domains"]=list(dict.fromkeys([*(merged.get("allowed_final_domains") or [host]),province]))
+        # Prefer HTML table/file discovery to an unrelated feed on these portals.
+        if merged.get("mode")=="auto":
+            merged["mode"]="html"
     # Public government news/dispatch sections get a bounded sitemap probe.
     # Exact source configuration overrides auto discovery; never treat a slug as a document.
     import re

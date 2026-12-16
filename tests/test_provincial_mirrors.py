@@ -1,0 +1,111 @@
+import unittest
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from unittest.mock import patch
+from scanner.provincial_mirrors import mirror_public_file, verified_central_mirror, effective_group, review_lead
+from scanner.pdf_completion import public_url
+from scanner.fast_lane import prepare_fast_document
+from scanner.deep_document_discovery import is_article
+from scanner.config import config_for_source
+
+NB="https://ninhbinh.gov.vn/thong-tin-chi-dao-dieu-hanh"
+LD="https://syt.lamdong.gov.vn/van-ban-quan-ly"
+BN="https://bacninh.gov.vn/vi/van-ban-chi-dao-dieu-hanh"
+A="https://storage-vnportal.vnpt.vn/nbh-ubnd/2925/N%C4%83m%202026/V%C4%83n%20b%E1%BA%A3n/CV%20huong%20dan%20qua%20tet%202027.pdf"
+B="https://storage-vnportal.vnpt.vn/gov-ldg/1/vanban/Cong%20van%20so%208997639329481816316318.pdf"
+TITLE="Công văn 8997/BGDĐT-GDDH V/v hướng dẫn triển khai thực hiện quy định tại Nghị định số 334/2026/NĐ-CP trong lĩnh vực giáo dục đại học"
+SOURCE={"name":"Sở Y tế Lâm Đồng","url":LD,"group":"Địa phương"}
+def verified_item():
+    return {"title":TITLE,"link":B,"source_url":B,"discovery_article_url":LD,"attachment_url":B,
+            "attachment_kind":"pdf","date_source":"document_first_page","header_evidence":True,
+            "doc_number":"8997/BGDĐT-GDDH","doc_type":"Công văn","agency":"Bộ Giáo dục và Đào tạo",
+            "issue_date":datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat()}
+
+class ProvincialMirrorPolicy(unittest.TestCase):
+    def test_public_storage_paths_scoped(self):
+        for url in (A,B,"https://bacninh.gov.vn/documents/123/vanban.pdf"):
+            self.assertEqual(public_url(url),url)
+        for url in (B+"?token=abc",B.replace("gov-ldg","unknown-tenant"),B.replace("gov-ldg","gov-ldg/../unknown"),
+                    B.replace("storage-vnportal.vnpt.vn","storage-vnportal.vnpt.vn.evil.example")):
+            self.assertFalse(mirror_public_file(url))
+            self.assertFalse(public_url(url))
+    def test_own_header_not_local_notice(self):
+        item=verified_item()
+        self.assertTrue(verified_central_mirror(item))
+        self.assertEqual(effective_group(item,"Địa phương"),"Văn Bản TW")
+        doc=prepare_fast_document(SOURCE,item,{"items":{}})
+        self.assertIsNotNone(doc)
+        self.assertEqual(doc["doc_number"],"8997/BGDĐT-GDDH")
+        self.assertEqual(doc["agency"],"Bộ Giáo dục và Đào tạo")
+        self.assertEqual(doc["link"],B)
+        for change in ({"header_evidence":False},{"date_source":""},{"doc_number":"358/SYT-TCCB","agency":"Sở Y tế Lâm Đồng"},{"issue_date":"2020-12-01"}):
+            self.assertIsNone(prepare_fast_document(SOURCE,{**item,**change},{"items":{}}))
+    def test_verified_provincial_circular_can_be_delivered(self):
+        item={**verified_item(),"title":"Thông tư 227/2026/TT-BQP hướng dẫn thực hiện chế độ tiền thưởng","doc_type":"Thông tư","doc_number":"227/2026/TT-BQP","agency":"Bộ Quốc phòng"}
+        doc=prepare_fast_document(SOURCE,item,{"items":{}})
+        self.assertIsNotNone(doc)
+        self.assertEqual(doc["doc_number"],"227/2026/TT-BQP")
+        self.assertIsNone(prepare_fast_document(SOURCE,item,{"items":{"227/2026/TT-BQP":{"previous_link":"https://mod.gov.vn/vanban"}}}))
+    def test_pending_is_not_a_document(self):
+        lead=review_lead({"url":A,"doc_number":"14644/BNV-CNCC","title":"Tải về","error":"DEEP_HEADER_DEFERRED"},{"url":NB})
+        self.assertTrue(lead["deep_file"])
+        self.assertTrue(lead["require_original_header"])
+        self.assertFalse(verified_central_mirror(lead))
+        self.assertEqual(lead["doc_number"],"14644/BNV-CNCC")
+        self.assertFalse(review_lead({"url":A,"title":"Dự thảo thông tư"},{"url":NB}))
+    def test_real_catalog_routes(self):
+        self.assertTrue(is_article("https://bacninh.gov.vn/web/so-noi-vu/van-ban-chi-dao/-/g/vanban/4268903"))
+        self.assertTrue(is_article("https://cchc.lamdong.gov.vn/links/docchitiet.aspx?docid=15"))
+        self.assertFalse(is_article(BN))
+    def test_source_configuration(self):
+        for url in (NB,LD,BN):
+            config=config_for_source({"url":url,"group":"Địa phương"},{"defaults":{},"sources":{}})
+            self.assertTrue(config["provincial_mirror_discovery"])
+            self.assertTrue(config["deep_document_discovery"])
+
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    BeautifulSoup=None
+
+@unittest.skipUnless(BeautifulSoup,"BeautifulSoup required for HTML fixtures")
+class ProvincialHTMLTests(unittest.TestCase):
+    def test_direct_listing_download_and_exact_number(self):
+        from scanner.provincial_mirrors import listing_candidates
+        html=f'<table><tr><td>8997/BGDĐT-GDDH</td><td>Hướng dẫn thực hiện Nghị định số 334/2026/NĐ-CP</td><td><button data-file-url="{B}"></button></td></tr></table>'
+        rows=listing_candidates(BeautifulSoup(html,"html.parser"),LD)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["url"],B)
+        self.assertEqual(rows[0]["number"],"8997/BGDĐT-GDDH")
+    def test_generic_label_does_not_claim_cited_decree(self):
+        from scanner.deep_document_discovery import discover_candidates
+        html=f'<article><a href="{B}">V/v hướng dẫn triển khai Nghị định số 334/2026/NĐ-CP</a></article>'
+        row=discover_candidates(BeautifulSoup(html,"html.parser"),LD,["storage-vnportal.vnpt.vn"])[0]
+        self.assertEqual(row["number"],"")
+    def test_two_hidden_links_remain_independent_on_budget_expiry(self):
+        from scanner.deep_document_discovery import inspect_article
+        html=f'<article><p><a href="{A}">Xem thêm</a><button data-download-url="{B}">Tải về</button></p></article>'
+        page=NB+"/test-123"
+        docs,pending,count=inspect_article(None,BeautifulSoup(html,"html.parser"),page,{},lambda:True)
+        self.assertEqual(count,2)
+        self.assertEqual(docs,[])
+        leads=[review_lead(r,{"url":NB}) for r in pending]
+        self.assertEqual({r["link"] for r in leads},{A,B})
+    @patch("scanner.review_evidence.fetch_document_header")
+    @patch("scanner.review_evidence.verify_document_attachment")
+    def test_verified_alternate_link_and_mismatch(self,verify,header):
+        from scanner.review_evidence import verify_review_evidence
+        alt=B.replace("Cong","cong")
+        verify.side_effect=[("","","ATTACHMENT_HTTP_404"),(alt,"pdf","")]
+        header.return_value={"doc_number":"8997/BGDĐT-GDDH","doc_type":"Công văn","agency":"Bộ Giáo dục và Đào tạo","issue_date":datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat(),"header_evidence":True}
+        row={"link":B,"alternate_file_urls":[alt],"doc_number":"8997/BGDĐT-GDDH","deep_file":True,"provincial_mirror":True}
+        proof=verify_review_evidence(row)
+        self.assertEqual(proof["attachment_url"],alt)
+        self.assertTrue(proof["header_evidence"])
+        verify.side_effect=None
+        verify.return_value=(B,"pdf","")
+        header.return_value["doc_number"]="334/2026/NĐ-CP"
+        self.assertFalse(verify_review_evidence(row)["date"])
+
+if __name__=="__main__":
+    unittest.main()

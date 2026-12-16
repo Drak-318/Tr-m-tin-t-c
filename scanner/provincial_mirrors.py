@@ -1,0 +1,97 @@
+"""Read public provincial copies without confusing posting portal and issuer."""
+import re
+from urllib.parse import urlsplit, unquote, parse_qsl
+from .normalizer import (canonicalize_url, normalize_document_number, issuer_from_document_number,
+    document_type_from_number, document_identity, is_draft_title, is_personal_or_one_off_document,
+    is_local_scope, has_verified_original_attachment, clean_title)
+
+PROVINCES=("lamdong.gov.vn","bacninh.gov.vn","ninhbinh.gov.vn")
+STORAGE="storage-vnportal.vnpt.vn"
+TENANTS=("gov-ldg","nbh-ubnd")
+FILE_RE=re.compile(r"\.(?:pdf|docx?)$",re.I)
+
+def provincial_host(value):
+    try:
+        host=(urlsplit(value).hostname or "").lower()
+        return next((d for d in PROVINCES if host==d or host.endswith("."+d)),"")
+    except ValueError:
+        return ""
+
+def mirror_public_file(value):
+    """Only public HTTPS files on known provincial hosts or observed tenants."""
+    try:
+        p=urlsplit(str(value or ""))
+        path=unquote(p.path)
+        if p.scheme!="https" or p.username or p.password or p.port not in (None,443):
+            return ""
+        if any(part in {".",".."} for part in path.split("/")) or "\\" in path or not FILE_RE.search(path):
+            return ""
+        if any(re.search(r"token|signature|credential|authorization|session|password|^key$|^auth$|^sig$|api[_-]?key",k,re.I) for k,_ in parse_qsl(p.query)):
+            return ""
+        host=(p.hostname or "").lower()
+        if provincial_host(value) or (host==STORAGE and path.split("/")[1] in TENANTS and len(path.split("/"))>=4):
+            return canonicalize_url(value)
+    except (ValueError,IndexError,TypeError):
+        pass
+    return ""
+
+def verified_central_mirror(item):
+    """Positive evidence of the original, not a reference in a provincial notice."""
+    n=normalize_document_number(item.get("doc_number"))
+    if not n or not issuer_from_document_number(n) or is_draft_title(item.get("title","")):
+        return False
+    if is_local_scope("",item.get("agency","")):
+        return False
+    file=item.get("attachment_url")
+    safe=bool(mirror_public_file(file))
+    if not safe and provincial_host(item.get("discovery_article_url","")):
+        # A province may link directly to the ministry's official file host.
+        from .pdf_completion import public_url
+        safe=bool(public_url(file) and (urlsplit(file).hostname or "").endswith(".gov.vn"))
+    return bool(item.get("header_evidence") and item.get("date_source")=="document_first_page"
+        and has_verified_original_attachment(item) and safe
+        and (item.get("issue_date") or item.get("verified_date") or item.get("document_date")))
+
+def effective_group(item,group):
+    return "Văn Bản TW" if verified_central_mirror(item) else group
+
+def review_lead(record,source):
+    """Persist a discovered file as a lead, never as a delivered document."""
+    link=mirror_public_file(record.get("url") or record.get("link"))
+    if not link or not provincial_host(source.get("url","")):
+        return None
+    n=normalize_document_number(record.get("doc_number") or record.get("number"))
+    kind=document_type_from_number(n)
+    issuer=issuer_from_document_number(n)
+    label=clean_title(record.get("title") or record.get("label"))[:400]
+    if is_draft_title(label) or record.get("doc_type")=="Dự thảo" or record.get("draft_candidate"):
+        return None
+    if record.get("error") in {"DEEP_ARCHIVE_REVIEW_REQUIRED","DEEP_DRAFT_REVIEW_REQUIRED"}:
+        return None
+    if n and is_personal_or_one_off_document(label,kind,n):
+        return None
+    title=(f"{kind} {n} {label}" if issuer and kind and n not in label else label) or "Tệp văn bản cần kiểm tra trang đầu"
+    return {"title":title,"link":link,"doc_number":n,"doc_type":kind or "",
+            "agency":issuer or "","identity":document_identity(n,title,issuer,link),
+            "source_group":"Địa phương","discovery_article_url":record.get("article_url") or source.get("url",""),
+            "review_lead":True,"deep_file":True,"require_original_header":True,
+            "provincial_mirror":True,"deep_number_conflict":bool(record.get("conflict") or record.get("error")=="DEEP_CONFLICTING_LABELS"),
+            "verification_priority":55 if issuer else 27,
+            "reason":"Tệp công khai từ cổng địa phương; chờ xác minh trang đầu và cơ quan ban hành.",
+            "discovery_error":str(record.get("error") or "")[:100]}
+
+def listing_candidates(soup,page,limit=24):
+    """Read file links directly in catalog rows, including generic download icons."""
+    from .deep_document_discovery import discover_candidates
+    province=provincial_host(page)
+    if not province:
+        return []
+    rows=discover_candidates(soup,page,[province,STORAGE],limit=max(1,min(100,limit*3)),entire_page=True)
+    candidates=[]
+    for r in rows:
+        if not mirror_public_file(r["url"]):
+            continue
+        if r.get("number_basis")=="nearby_text" and not issuer_from_document_number(r.get("number")):
+            r={**r,"number":"","number_basis":""}
+        candidates.append({**r,"article_url":page})
+    return sorted(candidates,key=lambda r:not bool(issuer_from_document_number(r.get("number"))))[:limit]

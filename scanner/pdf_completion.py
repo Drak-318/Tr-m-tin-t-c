@@ -60,7 +60,8 @@ def public_url(value):
         p=urlsplit(value)
         if p.scheme!="https" or p.username or p.password or re.search(r"(?:token|secret|password|api[_-]?key|signature|session)=",p.query,re.I):
             return ""
-        return canonicalize_url(value) if allowed_host(value,DOMAINS) else ""
+        from .provincial_mirrors import mirror_public_file
+        return canonicalize_url(value) if allowed_host(value,DOMAINS) else mirror_public_file(value)
     except ValueError:
         return ""
 
@@ -360,7 +361,12 @@ def find_pdf(entry):
         attempted.add(url)
         checked[url]=int(checked.get(url,0))+1
         try:
-            evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
+            from .provincial_mirrors import mirror_public_file
+            if mirror_public_file(url):
+                evidence=verify_review_evidence({"link":url,"doc_number":ref,"deep_file":True,"provincial_mirror":True},
+                                                allowed_domains=[urlsplit(url).hostname])
+            else:
+                evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
         except Exception:
             failures.append(url)
             return None

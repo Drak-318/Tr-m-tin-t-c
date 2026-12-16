@@ -29,8 +29,11 @@ def prepare_fast_document(source, item, pdf_queue, today=None):
     name=source.get("name","")
     if not title or not source_link or not link or is_draft_title(title) or is_draft_feedback_report(title):
         return None
-    if is_local_scope(group,name,source_link):
+    from .provincial_mirrors import verified_central_mirror, effective_group
+    mirror=verified_central_mirror(item)
+    if is_local_scope(group,name,source_link) and not mirror:
         return None
+    group=effective_group(item,group)
     header=bool(item.get("date_source")=="document_first_page" and has_verified_original_attachment(item)
                 and public_url(item.get("attachment_url")))
     catalog=bool(item.get("structured_issue_date_evidence") and
@@ -177,9 +180,11 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     waiting.update(ref for ref,r in pdf_queue.get("items",{}).items() if r.get("status") in {"pending","ready","manual_review"})
     observed=set()
     for source,result in results.values():
-        if is_local_scope(source.get("group",""),source.get("name",""),source.get("url","")):
-            continue
+        from .provincial_mirrors import verified_central_mirror
+        local=is_local_scope(source.get("group",""),source.get("name",""),source.get("url",""))
         for item in result.get("items",[])+result.get("document_leads",[]):
+            if local and not (verified_central_mirror(item) or item.get("provincial_mirror")):
+                continue
             n=number(item)
             if not n or not issuer_from_document_number(n):
                 continue

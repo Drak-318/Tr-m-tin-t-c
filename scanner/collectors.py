@@ -183,6 +183,29 @@ def parse_html_items(html,page_url,config):
         from .dien_bien import parse_dien_bien_table
         return parse_dien_bien_table(html,page_url,config)
     soup=BeautifulSoup(html,"html.parser"); results=[]
+    if config.get("provincial_mirror_discovery"):
+        from .provincial_mirrors import listing_candidates, provincial_host
+        from .deep_document_discovery import is_article
+        details=config.setdefault("_mirror_detail_items",{})
+        for anchor in soup.find_all("a",href=True):
+            target=_safe_listing_link(page_url,anchor["href"])
+            if not target or provincial_host(target)!=provincial_host(page_url) or not is_article(target):
+                continue
+            tr=anchor.find_parent("tr")
+            title=clean_title(anchor.get_text(" ",strip=True) or anchor.get("title"))
+            if len(title)<18 and tr:
+                title=clean_title(tr.get_text(" ",strip=True))[:300]
+            if title and len(details)<80:
+                details.setdefault(target,{"title":title,"link":target,"published_date":None})
+        # The download cell often has no visible title. Capture its public URL
+        # independently of the ordinary title/number parser and pagination.
+        entries=config.setdefault("_mirror_listing_candidates",{})
+        for lead in listing_candidates(soup,page_url):
+            if len(entries)>=48 and lead["url"] not in entries:
+                break
+            old=entries.get(lead["url"])
+            if not old or (not old.get("number") and lead.get("number")):
+                entries[lead["url"]]=lead
     item_selector=config.get("item_selector"); title_selector=config.get("title_selector"); link_selector=config.get("link_selector")
     if item_selector:
         containers=soup.select(item_selector)
@@ -1222,6 +1245,9 @@ def scan_source(source,config):
                 print(f"[SITEMAP] {source.get('name',base_url)}: {type(exc).__name__}; giữ kết quả nguồn chính.")
         if config.get("sitemap_path_regex") and not config.get("_sitemap_metrics"):
             config["_sitemap_metrics"]={"attempted":0,"leads":0,"errors":0,"deferred":1}
+        if config.get("provincial_mirror_discovery"):
+            existing_links={canonicalize_url(r.get("link","")) for r in items}
+            items.extend(r for u,r in config.get("_mirror_detail_items",{}).items() if u not in existing_links)
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
             from . import deep_article_memory as deep_memory
             from .deep_document_discovery import is_article
@@ -1404,12 +1430,55 @@ def scan_source(source,config):
             items=eligible
             print(f"[PDF-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có PDF; loại {pdf_missing_count} bài không có tệp PDF.")
 
+        if config.get("provincial_mirror_discovery"):
+            from .provincial_mirrors import review_lead, provincial_host, STORAGE, mirror_public_file
+            from .deep_document_discovery import inspect_candidates
+            # A couple of direct links get immediate header checks if time remains.
+            # Every other discovered link is persisted in the separate review queue.
+            candidates=list(config.get("_mirror_listing_candidates",{}).values())
+            candidates.sort(key=lambda r:not bool(issuer_from_document_number(r.get("number"))))
+            known={r.get("attachment_url") or r.get("link") for r in config.get("_deep_items",[])}
+            candidates=[r for r in candidates if r["url"] not in known]
+            limit=max(0,min(4,int(config.get("mirror_immediate_checks",2))))
+            immediate=candidates[:limit]
+            if immediate and not optional_budget_exhausted(config):
+                domains=[provincial_host(base_url),STORAGE]
+                rows,review,count=inspect_candidates(session,immediate,base_url,domains,config,lambda: optional_budget_exhausted(config))
+                # The direct-listing path must remain scoped to recognised public mirrors after redirects.
+                config.setdefault("_deep_items",[]).extend(r for r in rows if mirror_public_file(r.get("attachment_url")))
+                config.setdefault("_deep_review",[]).extend(review)
+                config["_deep_count"]=config.get("_deep_count",0)+count
+                deferred=candidates[limit:]
+            else:
+                deferred=candidates
+            for candidate in deferred:
+                lead=review_lead(candidate,source)
+                if lead:
+                    document_leads.append(lead)
+            print(f"[PROVINCIAL-MIRROR] {source.get('name',base_url)}: {len(candidates)} tệp danh mục | {len(deferred)} chuyển hậu kiểm.")
         if config.get("deep_document_discovery"):
             deep_rows=config.get("_deep_items",[])
             deep_review=config.get("_deep_review",[])
             # Deep rows already passed individual signature and header checks.
             items=deep_rows+items
             access_review.extend(deep_review)
+            if config.get("provincial_mirror_discovery"):
+                # Previously these records existed only in the article cache/access report.
+                from .provincial_mirrors import review_lead
+                for pending in deep_review:
+                    lead=review_lead(pending,source)
+                    if lead:
+                        document_leads.append(lead)
+                unique={}
+                ordinary=[]
+                for lead in document_leads:
+                    if lead.get("provincial_mirror"):
+                        old=unique.get(lead["link"])
+                        if not old or (not old.get("doc_number") and lead.get("doc_number")):
+                            unique[lead["link"]]=lead
+                    else:
+                        ordinary.append(lead)
+                document_leads=ordinary+list(unique.values())
             header_verified_count+=len(deep_rows)
             attachment_missing_count+=len(deep_review)
             if deep_review:

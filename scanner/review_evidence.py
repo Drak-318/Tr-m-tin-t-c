@@ -100,8 +100,19 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             return {"date":"","basis":"unknown","error":"Chờ lượt xác minh tệp gốc."}
         with make_session() as session:
             verified,kind,error=verify_document_attachment(session,page,domains,settings)
+            # Preserve case-sensitive file paths. Try only one explicitly supplied
+            # public alternative on 404, never bypass access-denied responses.
+            if not verified and error=="ATTACHMENT_HTTP_404" and row.get("provincial_mirror"):
+                from .provincial_mirrors import mirror_public_file
+                for alt in row.get("alternate_file_urls",[])[:1]:
+                    if mirror_public_file(alt) and allowed_host(alt,domains):
+                        verified,kind,error=verify_document_attachment(session,alt,domains,settings)
             if not verified:
                 return {"date":"","basis":"unknown","error":error}
+            if row.get("provincial_mirror"):
+                from .provincial_mirrors import mirror_public_file
+                if not mirror_public_file(verified):
+                    return {"date":"","basis":"unknown","error":"Tệp chuyển hướng ra ngoài kho công khai đã duyệt."}
             header=fetch_document_header(session,verified,kind,domains,{**settings,"large_numbered_pdf":bool(expected)})
             actual=canonical_number(header.get("doc_number"))
             date=parse_date(header.get("issue_date"))
@@ -110,7 +121,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             doc_type=header.get("doc_type") or document_type_from_number(actual)
             if not doc_type:
                 return {"date":"","basis":"unknown","error":"Chưa xác minh loại văn bản."}
-            return {"date":date.strftime("%Y-%m-%d"),"basis":"issue_date_attachment","evidence":"Trang đầu tệp công khai đã xác minh","attachment_url":verified,"attachment_kind":kind,"date_source":"document_first_page","doc_number":actual,"doc_type":doc_type,"title":header.get("title") or doc_type+" số "+actual,**({"agency":header["agency"]} if header.get("agency") else {})}
+            return {"date":date.strftime("%Y-%m-%d"),"basis":"issue_date_attachment","evidence":"Trang đầu tệp công khai đã xác minh","attachment_url":verified,"attachment_kind":kind,"date_source":"document_first_page","header_evidence":True,"doc_number":actual,"doc_type":doc_type,"title":header.get("title") or doc_type+" số "+actual,**({"agency":header["agency"]} if header.get("agency") else {})}
     candidates=[]
     result={"date":"","basis":"unknown","evidence":""}
     session=make_session()

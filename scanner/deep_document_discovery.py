@@ -21,6 +21,17 @@ def is_article(url):
         return bool(re.search(r"(?:-post\d+|\d{8,})\.html?$",p.path,re.I) or re.search(r"-\d{8,}\.htm$",p.path,re.I))
     if re.search(r"/(?:newsid|articleid)/\d+(?:/|$)",p.path,re.I):
         return True
+    # Public detail routes used by provincial document catalogues.
+    from .provincial_mirrors import provincial_host
+    if provincial_host(url):
+        if re.search(r"/(?:van-ban(?:-chi-dao(?:-dieu-hanh)?|-quan-ly|-qppl|-tinh-bac-ninh)?|he-thong-van-ban|vanbanchidaodieuhanh|thong-tin-chi-dao-dieu-hanh|tin-tuc)/?$",p.path,re.I):
+            return False
+        if re.search(r"/(?:-/g/vanban|van-ban(?:-chi-dao)?|vanban|van-ban-chi-tiet)/\d+(?:/|$)",p.path,re.I):
+            return True
+        if re.search(r"/(?:van-ban|vanban|document|docfile|docchitiet|detail)[^/]*\.aspx$",p.path,re.I) and re.search(r"(?:^|&)(?:id|docid|documentid|itemid)=\d+(?:&|$)",p.query,re.I):
+            return True
+        if re.search(r"/(?:van-ban|vanban|van-ban-chi-dao)/[^/]+-\d+(?:\.html?)?/?$",p.path,re.I):
+            return True
     # A listing path alone is not an article.
     return bool(ARTICLE_ROUTE.search(p.path + "?") and (re.search(r"/[^/]+-\d+(?:\.html?)?/?$", p.path, re.I) or re.search(r"/[^/]+/[^/]+", p.path) or p.query))
 
@@ -37,10 +48,12 @@ def safe_public_url(raw, page, domains):
         return ""
 
 def label_number(label):
-    _, number = extract_doc_info(label)
-    if number:
+    # Only an own-number label, not a number cited inside a subject.
+    label=re.sub(r"^\s*(?:xem(?: toàn văn)?|tải về|toàn văn|download)\s*[:：\-–]?\s*","",clean_title(label),flags=re.I)
+    kind, number = extract_doc_info(label)
+    if number and kind and re.match(r"^"+re.escape(kind)+r"\s+(?:số\s*)?\d",label,re.I):
         return canonical_number(number)
-    m = re.search(r"(?:văn bản\s+)?số\s*[:：]?\s*(\d[\w/Đ-]+)", label, re.I)
+    m = re.match(r"(?:văn bản\s+)?số\s*[:：]?\s*(\d[\w/Đ&-]+)", label, re.I)
     return canonical_number(m.group(1)) if m else ""
 
 def contextual_identity(node, label, url):
@@ -54,8 +67,8 @@ def contextual_identity(node, label, url):
             if len(text)<=350 and len(parent.find_all(["a","button"]))==1 and re.search(r"(?:toàn văn|xem|tải|dự thảo|văn bản|nghị định|thông tư|công văn|quyết định|nghị quyết)",text,re.I):
                 context=text
     context_number=""
-    if context:
-        matches={canonical_number(m) for m in re.findall(r"\d{1,7}/(?:20\d{2}/)?[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]+",context,re.I)}
+    if context and not re.match(r"^(?:v\s*/\s*v|về việc|triển khai|thực hiện|hướng dẫn)\b",context,re.I):
+        matches={canonical_number(m) for m in re.findall(r"\d{1,7}/(?:20\d{2}/)?[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9&-]+",context,re.I)}
         matches.discard("")
         if len(matches)==1:
             context_number=next(iter(matches))
@@ -69,9 +82,9 @@ def contextual_identity(node, label, url):
             "draft_candidate":draft,
             "number_basis":"link_label" if number else "nearby_text" if context_number else "filename_hint" if filename_number else ""}
 
-def discover_candidates(soup, page, domains, limit=12):
+def discover_candidates(soup, page, domains, limit=12, entire_page=False):
     """Collect each distinct file URL, including multiple attributes on one node."""
-    root = soup.select_one("article, .article-content, .article__body, .content-detail, .news-content") or soup
+    root = soup if entire_page else (soup.select_one("article, .article-content, .article__body, .content-detail, .news-content") or soup)
     found = {}
     for node in root.find_all(["a", "iframe", "embed", "object", "button"]):
         if node.find_parent(["nav", "footer", "header", "aside"]):
@@ -109,6 +122,16 @@ def discover_candidates(soup, page, domains, limit=12):
                 continue
             if url==canonicalize_url(page):
                 continue
+            # Dedicated row cells provide hints without borrowing cited numbers.
+            if entire_page and not candidate["number"]:
+                tr=node.find_parent("tr")
+                if tr:
+                    from .normalizer import normalize_document_number, issuer_from_document_number
+                    numbers={normalize_document_number(cell.get_text(" ",strip=True)) for cell in tr.find_all("td",recursive=False)}
+                    central={n for n in numbers if n and issuer_from_document_number(n)}
+                    if len(central)==1:
+                        candidate["number"]=next(iter(central))
+                        candidate["number_basis"]="listing_number_cell"
             number=candidate["number"]
             old = found.get(url)
             if old and old["number"] and number and old["number"] != number:
@@ -121,11 +144,15 @@ def inspect_article(session, soup, page, config, budget_check):
     host = (urlsplit(page).hostname or "").lower().removeprefix("www.")
     domains = list(dict.fromkeys([host, *PUBLIC_STORAGE, *(config.get("deep_attachment_domains") or []), *(config.get("attachment_allowed_domains") or [])]))
     candidates = discover_candidates(soup, page, domains, max(1, min(20, int(config.get("deep_max_files_per_article", 6)))))
+    return inspect_candidates(session,candidates,page,domains,config,budget_check)
+
+def inspect_candidates(session,candidates,page,domains,config,budget_check):
     rows, review = [], []
     for candidate in candidates:
+        article=candidate.get("article_url") or page
         url, number = candidate["url"], candidate["number"]
         def pending(reason):
-            review.append({"title": candidate["label"][:180], "url": url, "article_url": page, "doc_number": number, "number_basis":candidate.get("number_basis",""), "status": "attachment_unverified", "error": reason})
+            review.append({"title": candidate["label"][:180], "url": url, "article_url": article, "doc_number": number, "number_basis":candidate.get("number_basis",""), "status": "attachment_unverified", "error": reason})
         if candidate.get("conflict"):
             pending("DEEP_CONFLICTING_LABELS")
             continue
@@ -166,7 +193,7 @@ def inspect_article(session, soup, page, config, budget_check):
         # Never use the article publication date or shared article URL as the
         # document identity. Two siblings have independent file URLs.
         row = {**header, "title": title, "doc_number": actual, "doc_type": doc_type,
-               "link": verified, "source_url": verified, "discovery_article_url": page,
+               "link": verified, "source_url": verified, "discovery_article_url": article,
                "attachment_url": verified, "attachment_kind": kind,
                "date_source": "document_first_page", "published_date": None,
                "metadata_extracted_from": "deep_document_discovery"}

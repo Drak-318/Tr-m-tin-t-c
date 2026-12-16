@@ -121,6 +121,7 @@ def main():
     completed_pdf_refs={pdf_reference(row) for row in state.get("documents",{}).values() if verified_pdf(row)}
     # Operator examples remain regression fixtures, not an active discovery feed.
     save_pdf_queue(pdf_queue)
+    from scanner.provincial_mirrors import verified_central_mirror, effective_group
     worker_leads=[]
     if profile=="priority" and WEB_APP_URL:
         try:
@@ -145,6 +146,8 @@ def main():
         seed_rows=[row for row in seed_data
                    if canonicalize_url(row.get("link","")) not in known_reviews and canonicalize_url(row.get("link","")) not in existing_urls]
         if seed_rows:
+            for row in seed_rows:
+                row.setdefault("identity",document_identity(row.get("doc_number",""),row.get("title",""),row.get("agency",""),row.get("link","")))
             enqueue_review_documents(seed_rows)
             worker_leads.extend(seed_rows)
     from scanner.early_alerts import publish_early_reviews
@@ -905,7 +908,8 @@ def main():
             if is_draft_title(title):
                 doc_type="Dự thảo"
                 number=""
-            if (is_local_scope(group,name,source_link) and is_local_central_rollout(title,doc_type,number)):
+            item_group=effective_group(item,group)
+            if (not verified_central_mirror(item) and is_local_scope(group,name,source_link) and is_local_central_rollout(title,doc_type,number)):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Thông báo triển khai địa phương; số hiệu Trung ương được chuyển sang truy tìm bản gốc.")
                 continue
             if not doc_type:
@@ -950,7 +954,7 @@ def main():
                 # It remains visible only in the dedicated date-verification queue.
                 existing_review_urls.add(source_link)
                 continue
-            keep,priority=classify_and_score(title,agency,doc_type,number,group,pub,issue_date=issue_date)
+            keep,priority=classify_and_score(title,agency,doc_type,number,item_group,pub,issue_date=issue_date)
             if not keep:
                 record_document_trace({**trace_doc,"category":category},"classification",
                                       "excluded_by_filter","Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
@@ -1015,9 +1019,14 @@ def main():
     # receives the heavier public PDF/Word header validation this run.
     deep_review_limit=4 if profile=="priority" else 10
     if supplemental_allowed("date_review"):
-        deep_candidates=select_browser_reviews(
-            [row for row in due_reviews if row.get("deep_file") or row.get("require_original_header")],
-            sequence_index,current_year,deep_review_limit,sequence_watchlist)
+        # Reserve at most half the deep-header slots for fresh provincial originals.
+        mirror_due=[row for row in due_reviews if row.get("provincial_mirror") and int(row.get("attempts") or 0)==0]
+        mirror_due.sort(key=lambda row:(-int(row.get("verification_priority") or 0),row.get("first_seen","")))
+        mirror_selected=mirror_due[:max(1,deep_review_limit//2)]
+        mirror_urls={row["link"] for row in mirror_selected}
+        deep_candidates=mirror_selected+select_browser_reviews(
+            [row for row in due_reviews if (row.get("deep_file") or row.get("require_original_header")) and row.get("link") not in mirror_urls],
+            sequence_index,current_year,deep_review_limit-len(mirror_selected),sequence_watchlist)
         selected_urls={row["link"] for row in deep_candidates}
         ordinary=[row for row in review_candidates if not row.get("deep_file") and row["link"] not in selected_urls]
         review_candidates=deep_candidates+ordinary[:review_limit-len(deep_candidates)]
@@ -1037,12 +1046,14 @@ def main():
             if result.get("date"):
                 # Carry exact-number first-page proof into classification,
                 # review persistence, and delivery, not just the date.
-                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title") if result.get(k)}
+                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence") if result.get(k)}
                 if verified_fields:
                     row={**row,**verified_fields}
                     update.update(verified_fields)
                 detail_stats["dated"]+=1
                 date_value=result["date"]
+                # The review result proved this date from the file's own header.
+                row={**row,"verified_date":date_value}
                 basis=result.get("basis","unknown")
                 title=row.get("title","")
                 number=row.get("doc_number","")
@@ -1082,7 +1093,8 @@ def main():
                     update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                 else:
                     category=classify_document(title,agency,doc_type,number,row.get("link",""))
-                    keep,priority=classify_and_score(title,agency,doc_type,number,row.get("source_group",""),date_value,issue_date=date_value if str(basis).startswith("issue_date") else None)
+                    group_for_review=effective_group(row,row.get("source_group",""))
+                    keep,priority=classify_and_score(title,agency,doc_type,number,group_for_review,date_value,issue_date=date_value if str(basis).startswith("issue_date") else None)
                     identity=document_identity(number,title,agency,row.get("link",""),issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
                     if not keep:
                         detail_stats["filtered"]=detail_stats.get("filtered",0)+1
@@ -1102,7 +1114,7 @@ def main():
                              "fingerprint":make_fingerprint(number,title),"category":category,
                              "identity":identity,"published_date":date_value,
                              "document_date":date_value,"date_basis":basis,
-                             "date_evidence":result.get("evidence",""),"attachment_url":row.get("attachment_url","") if has_verified_original_attachment(row) else "","attachment_kind":row.get("attachment_kind","") if has_verified_original_attachment(row) else "","date_source":row.get("date_source","") if has_verified_original_attachment(row) else ""}
+                             "date_evidence":result.get("evidence",""),"discovery_article_url":row.get("discovery_article_url",""),"attachment_url":row.get("attachment_url","") if has_verified_original_attachment(row) else "","attachment_kind":row.get("attachment_kind","") if has_verified_original_attachment(row) else "","date_source":row.get("date_source","") if has_verified_original_attachment(row) else ""}
                         new_docs.append(doc)
                         record_document_trace(doc,"deduplication","ready_for_delivery",
                                               "Trang chi tiết đã xác minh ngày; vượt qua phân loại và chống trùng.")
@@ -1143,6 +1155,8 @@ def main():
                         error_count=detail_stats["errors"], details=detail_stats)
     for _source,result in results_by_index.values():
         for lead in result.get("document_leads",[]):
+            if lead.get("review_lead"):
+                continue
             if pdf_reference(lead) not in completed_pdf_refs:
                 if not schedule_pdf(pdf_queue,lead):
                     schedule_subject(pdf_queue,lead)
