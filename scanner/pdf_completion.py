@@ -518,7 +518,18 @@ def triage_pdf_backlog(queue,now=None):
         stats["excluded_old"]+=1
     return stats
 
-def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver_health=None):
+def pdf_lane_view(queue,lane,now=None):
+    """Filter selection only; all mutations still target the original queue."""
+    if lane=="all":
+        return queue
+    if lane not in {"fresh","backlog"}:
+        raise ValueError("Unknown PDF lane")
+    now=now or datetime.now(timezone.utc)
+    return {**queue,"items":{ref:row for ref,row in queue.get("items",{}).items()
+                            if fresh_discovery(row,now)==(lane=="fresh")}}
+
+
+def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver_health=None,lane="all"):
     """Separate search and delivery quotas; delivery cannot spend search slots.
 
     Deadlines are soft at network-call boundaries. Verified proofs and
@@ -534,6 +545,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
     stats={"triage_excluded_old":triage["excluded_old"],"triage_number_conflict":triage["number_conflict"],"checked":0,"verified_checked":0,"delivery_attempted":0,
            "delivered":0,"pending":0,"ready":0,"receiver_compatible":False,
            "delivery_errors":{},"batch_delivery":False,"delivery_requests":0}
+    lane_now=datetime.now(timezone.utc)
     try:
         receiver=receiver_health if isinstance(receiver_health,dict) and _version_parts(receiver_health.get("version"))>=(15,5) else check_receiver_version("15.5",timeout=20)
         stats["receiver_compatible"]=True
@@ -555,7 +567,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
         if not stats["receiver_compatible"]:
             return
         receipts_for_retry=repair_receipts()
-        due=select_ready_delivery(queue,receipts=receipts_for_retry)
+        due=select_ready_delivery(pdf_lane_view(queue,lane,lane_now),receipts=receipts_for_retry)
         batch_size=4 if stats["batch_delivery"] else 1
         if stats["batch_delivery"] and isinstance(receiver,dict) and _version_parts(receiver.get("version"))>=(15,12):
             batch_size=2  # limit lock contention on the faster receiver
@@ -640,7 +652,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
             row["last_error"]=type(exc).__name__
             row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=120)).isoformat(timespec="seconds")
         return ref,row
-    due=select_due(queue,limit,include_ready=False)
+    due=select_due(pdf_lane_view(queue,lane,lane_now),limit,include_ready=False)
     with ThreadPoolExecutor(max_workers=3) as pool:
         for offset in range(0,len(due),3):
             if remaining(deadline)<1:
@@ -653,7 +665,8 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                 save_queue(queue)
     # Newly verified items can be sent in the same run, without spending search quota.
     deliver_ready(deadline)
-    process_subjects(queue,limit=1,deadline=deadline)
+    if lane in {'all','backlog'}:
+        process_subjects(queue,limit=1,deadline=deadline)
     stats["pending"]=sum(r.get("status") in {"pending","ready","manual_review"} for r in queue.get("items",{}).values())
     stats["ready"]=sum(r.get("status")=="ready" for r in queue.get("items",{}).values())
     stats["delivery_conflicts"]=sum(r.get("status")=="ready" and r.get("delivery_error") in MANUAL_CONFLICT_CODES for r in queue.get("items",{}).values())
@@ -664,3 +677,37 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                  for row in queue.get("items",{}).values() if isinstance(row,dict)]
     stats["multi_host_candidate_records"]=sum(n>=2 for n in host_counts)
     return stats
+
+
+def process_pdf_lanes(queue,state,profile,started,receiver_health=None):
+    """Old and new documents have distinct queues of work and separate quotas."""
+    import time
+    priority=profile=="priority"
+    now=time.monotonic()
+    end=min(started+(760 if priority else 2250),now+(95 if priority else 190))
+    reports={}
+    for lane,limit,delivery,deadline in (
+        ("fresh",6 if priority else 12,8 if priority else 12,min(end,now+(55 if priority else 90))),
+        ("backlog",2 if priority else 24,4 if priority else 16,end)):
+        count=sum(row.get("status") in {"pending","ready","manual_review"} for row in pdf_lane_view(queue,lane)["items"].values())
+        subject_count=sum(row.get("status")=="pending" for row in queue.get("subjects",{}).values()) if lane=="backlog" else 0
+        if time.monotonic()>=deadline or not (count or subject_count):
+            reports[lane]={"checked":0,"delivered":0,"deferred":bool(count or subject_count),"lane_pending":count}
+            continue
+        stats=process_queue(queue,state,limit=limit,delivery_limit=delivery,deadline=deadline,receiver_health=receiver_health,lane=lane)
+        stats["lane_pending"]=sum(row.get("status") in {"pending","ready","manual_review"} for row in pdf_lane_view(queue,lane)["items"].values())
+        reports[lane]=stats
+    combined={key:sum(row.get(key,0) for row in reports.values()) for key in
+        ("triage_excluded_old","triage_number_conflict","checked","verified_checked","delivery_attempted","delivered","delivery_requests")}
+    for key in ("receiver_compatible","batch_delivery","pdf_backlog_snapshot"):
+        combined[key]=max(row.get(key,0) for row in reports.values())
+    combined["delivery_errors"]={}
+    for report in reports.values():
+        for key,value in report.get("delivery_errors",{}).items():
+            combined["delivery_errors"][key]=combined["delivery_errors"].get(key,0)+value
+    combined.update(pending=sum(r.get("status") in {"pending","ready","manual_review"} for r in queue.get("items",{}).values()),
+        ready=sum(r.get("status")=="ready" for r in queue.get("items",{}).values()),
+        delivery_conflicts=sum(r.get("status")=="ready" and r.get("delivery_error") in MANUAL_CONFLICT_CODES for r in queue.get("items",{}).values()),
+        subjects_pending=sum(r.get("status")=="pending" for r in queue.get("subjects",{}).values()),
+        multi_host_candidate_records=max(row.get("multi_host_candidate_records",0) for row in reports.values()),lanes=reports)
+    return combined

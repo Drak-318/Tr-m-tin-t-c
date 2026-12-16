@@ -1272,6 +1272,8 @@ def scan_source(source,config):
         access_review=[{"title":it.get("title","")[:180],"url":it.get("source_url") or it.get("link",""),"status":it.get("detail_access_status"),"error":it.get("detail_access_error","")} for it in items if it.get("detail_access_status")][:15]
         header_verified_count=0
         if config.get("require_document_attachment"):
+            from .dispatch_lane import dispatch_review_lead, opaque_pdf_review_lead
+            opaque_count=0
             eligible=[]
             header_checks=0
             header_limit=max(0,min(int(config.get('max_header_checks',30)),80))
@@ -1326,11 +1328,21 @@ def scan_source(source,config):
                         item["date_source"]="document_first_page"
                     if config.get("strict_attachment_identity") and not header and (not own or canonical_number(candidate.get("number",""))!=canonical_number(own)):
                         errors.append("ATTACHMENT_IDENTITY_UNVERIFIED: tệp chưa chứng minh cùng số hiệu")
+                        if kind=="pdf" and not header and opaque_count<3:
+                            lead=opaque_pdf_review_lead(item,verified,source)
+                            if lead:
+                                document_leads.append(lead)
+                                opaque_count+=1
                         if len(access_review)<15:
                             access_review.append({"title":item.get("title","")[:180],"url":verified,"status":"attachment_unverified","error":"ATTACHMENT_IDENTITY_UNVERIFIED"})
                         continue
                     if not number:
                         # Keep an ambiguous file out of the verified document output.
+                        if kind=="pdf" and not header and opaque_count<3:
+                            lead=opaque_pdf_review_lead(item,verified,source)
+                            if lead:
+                                document_leads.append(lead)
+                                opaque_count+=1
                         continue
                     label=re.sub(r"^(?:toàn văn|tải về(?: file)?|download)\s*[:：\-–]?\s*","",candidate.get("label",""),flags=re.I)
                     label_type,label_number=extract_doc_info(label)
@@ -1362,6 +1374,11 @@ def scan_source(source,config):
                             item.pop(field,None)
                         item["link"]=page
                         eligible.append(item)
+                # A budget break is not a negative discovery result.
+                if not any(existing is item for existing in eligible):
+                    lead=dispatch_review_lead(item,source)
+                    if lead and not any(x.get("link")==lead["link"] and x.get("review_lead") for x in document_leads):
+                        document_leads.append(lead)
             items=eligible
             print(f"[ATTACHMENT-GATE] {source.get('name',base_url)}: giữ {len(items)} mục có tệp; {attachment_missing_count} mục chưa xác minh được tệp.")
         elif config.get("require_pdf_attachment"):

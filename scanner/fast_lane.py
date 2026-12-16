@@ -1,0 +1,198 @@
+"""Conservative early delivery: one coordinator, same policy and durable receipts."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import re
+import time
+from uuid import uuid4
+from .normalizer import (
+    canonicalize_url, extract_doc_info, reconcile_listing_number,
+    normalize_document_number, document_type_from_number, resolve_ambiguous_dispatch_type,
+    resolve_document_agency, is_draft_title, is_draft_feedback_report, is_personal_or_one_off_document,
+    is_local_scope, is_local_central_rollout, is_legal_news_article, has_verified_original_attachment,
+    classify_and_score, classify_document, document_identity, make_fingerprint,
+)
+from .date_verifier import parse_date
+from .pdf_completion import public_url, pdf_reference, verified_pdf, document_delivery_link
+from .session_watch import law_scope
+from .persistent_memory import RunSeenIndex, enqueue_sheets_export, acknowledge_sheets_exports, load_sheets_export_queue
+from .subject_dedup import SubjectIndex
+from .sheets import check_receiver_version, save_results_in_batches
+from .document_trace import record_document_trace, flush_document_trace
+
+
+def prepare_fast_document(source, item, pdf_queue, today=None):
+    """Strict subset of normal delivery; the ordinary pipeline handles all other rows."""
+    title=str(item.get("title") or "").strip()
+    source_link=public_url(item.get("source_url") or item.get("link"))
+    link=public_url(item.get("attachment_url") or item.get("pdf_url") or item.get("link"))
+    group=source.get("group","")
+    name=source.get("name","")
+    if not title or not source_link or not link or is_draft_title(title) or is_draft_feedback_report(title):
+        return None
+    if is_local_scope(group,name,source_link):
+        return None
+    header=bool(item.get("date_source")=="document_first_page" and has_verified_original_attachment(item)
+                and public_url(item.get("attachment_url")))
+    catalog=bool(item.get("structured_issue_date_evidence") and
+                 (item.get("catalog_number_evidence") or item.get("structured_number_evidence")))
+    # A source-posted date or a date merely cited in a headline is not fast-lane proof.
+    day=parse_date(item.get("issue_date"))
+    today=today or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+    if not (header or catalog) or not day or not 0<=(today-day.date()).days<=60:
+        return None
+    if not header:
+        if is_legal_news_article(source_link) or link!=source_link:
+            return None
+    title_type,title_number=extract_doc_info(title)
+    number=normalize_document_number(item.get("doc_number")) if header else reconcile_listing_number(title,item.get("doc_number"))
+    if not header and not item.get("doc_number"):
+        return None
+    if not number or (title_number and normalize_document_number(title_number)!=number and not header):
+        return None
+    kind=item.get("doc_type") or title_type
+    inferred=document_type_from_number(number)
+    kind=resolve_ambiguous_dispatch_type(title,number,inferred or kind)
+    if title_type in {"Luật","Nghị quyết"} and normalize_document_number(title_number)==number and re.fullmatch(r"\d+/20\d{2}/QH\d+",number):
+        kind=title_type
+    if not kind or is_personal_or_one_off_document(title,kind,number):
+        return None
+    agency,_=resolve_document_agency(title,number,kind,item.get("agency"),name,item)
+    if not agency or is_local_scope(group,agency,source_link) or not normalize_document_number(number):
+        return None
+    if law_scope(title,number,kind) in {"outside","unresolved"}:
+        return None
+    keep,priority=classify_and_score(title,agency,kind,number,group,issue_date=day.date().isoformat())
+    if not keep:
+        return None
+    candidate={**item,"doc_number":number,"doc_type":kind,"agency":agency,"source_url":source_link,"link":link}
+    ref=pdf_reference(candidate)
+    if ref and pdf_queue.get("items",{}).get(ref,{}).get("previous_link"):
+        return None  # upgrades use the existing explicit complete_pdf receipt
+    if ref and not verified_pdf(candidate):
+        # Do not send a provisional TT/NĐ in the fast lane; the normal path can
+        # still publish the catalog page while completing its PDF independently.
+        return None
+    identity=document_identity(number,title,agency,source_link,issue_year=str(day.year))
+    return {"priority":priority,"doc_type":kind,"agency":agency,"title":title,"doc_number":number,
+            "link":link,"source_url":source_link,"fingerprint":make_fingerprint(number,title),
+            "category":classify_document(title,agency,kind,number,source_link),"identity":identity,
+            "published_date":item.get("published_date") or "","document_date":day.date().isoformat(),
+            "date_basis":"issue_date_attachment" if header else "issue_date",
+            "source_published_date":item.get("source_published_date") or "",
+            "attachment_status":item.get("attachment_status") or "",
+            "attachment_url":link if header else "","attachment_kind":item.get("attachment_kind","") if header else "",
+            "date_source":item.get("date_source","") if header else "",
+            "discovery_article_url":item.get("discovery_article_url") or ""}
+
+
+class FastDelivery:
+    """The scan coordinator is the sole writer. Failed packages stay retryable."""
+    def __init__(self,state,seen,pending,pdf_queue,started,enabled=True,max_batches=6,batch_size=8):
+        self.state=state
+        self.seen=seen
+        self.pending=pending
+        self.pdf_queue=pdf_queue
+        self.started=started
+        self.enabled=enabled
+        self.max_batches=max_batches
+        self.batch_size=batch_size
+        self.blocked=False
+        self.receiver=None
+        self.subjects=SubjectIndex(state.get("documents",{}).values())
+        for p in load_sheets_export_queue():
+            for doc in p.get("new_docs",[]):
+                self.subjects.add(doc)
+        self.stats={"eligible":0,"queued":0,"acknowledged":0,"added":0,"batches":0,
+                    "failed_batches":0,"first_ack_seconds":None,"last_ack_seconds":None,
+                    "source_to_ack_seconds":[]}
+
+    def offer(self,source,result):
+        if not self.enabled or self.blocked or self.stats["batches"]>=self.max_batches:
+            return []
+        discovered=time.monotonic()
+        docs=[]
+        batch_index=RunSeenIndex()
+        for item in result.get("items",[]):
+            doc=prepare_fast_document(source,item,self.pdf_queue)
+            if not doc:
+                continue
+            self.stats["eligible"]+=1
+            args=(doc["identity"],doc["link"],doc["source_url"])
+            if self.seen.contains(*args) or batch_index.contains(*args):
+                continue
+            match=self.subjects.match(doc)
+            if match and match["status"]=="confirmed":
+                continue  # normal path still performs the complete subject audit
+            docs.append(doc)
+            batch_index.add(*args)
+            if len(docs)>=self.batch_size:
+                break
+        if not docs:
+            return []
+        package={"package_id":"fast-"+uuid4().hex,"new_docs":docs,"source_status":[],
+                 "review_docs":[],"review_updates":[]}
+        enqueue_sheets_export(package)
+        self.stats["queued"]+=len(docs)
+        self.stats["batches"]+=1
+        # The normal pass sees queued records, not falsely delivered records.
+        for doc in docs:
+            args=(doc["identity"],doc["link"],doc["source_url"])
+            self.seen.add(*args)
+            self.pending.add(*args)
+            self.subjects.add(doc)
+            record_document_trace(doc,"fast_delivery","queued","Lô ưu tiên đã lưu vào hàng đợi trước khi gửi.")
+        try:
+            if self.receiver is None:
+                self.receiver=check_receiver_version(timeout=10)
+            receipt=save_results_in_batches(docs,[],self.batch_size,receiver=self.receiver,request_timeout=12,request_attempts=1)
+            acknowledge_sheets_exports(self.state,[package],package_id=package["package_id"])
+            self.stats["acknowledged"]+=len(docs)
+            self.stats["added"]+=receipt["added"]
+            now=time.monotonic()
+            elapsed=round(now-self.started,2)
+            if self.stats["first_ack_seconds"] is None:
+                self.stats["first_ack_seconds"]=elapsed
+            self.stats["last_ack_seconds"]=elapsed
+            self.stats["source_to_ack_seconds"].append(round(now-discovered,2))
+            for doc in docs:
+                record_document_trace(doc,"delivery","sheets_acknowledged","Apps Script xác nhận lô ưu tiên.")
+            flush_document_trace()
+            print(f"[FAST-DELIVERY] {source.get('name','')}: nhận {len(docs)}, thêm {receipt['added']}, sau {elapsed}s từ đầu lượt.")
+            return docs
+        except Exception as exc:
+            self.stats["failed_batches"]+=1
+            self.blocked=True  # no repeated network delays; ordinary queue retries later
+            print(f"[FAST-DELIVERY] Giữ lô {len(docs)} hồ sơ chờ gửi lại ({type(exc).__name__}).")
+            return []
+
+
+def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
+    """Coverage of observed exact central references, not recall of the web."""
+    from .normalizer import issuer_from_document_number
+    def number(row):
+        return normalize_document_number(row.get("doc_number"))
+    known={number(r) for r in state.get("documents",{}).values() if not is_local_scope("",r.get("agency",""))}
+    waiting={number(r) for r in reviews.values() if r.get("status") in {"pending","manual_review","needs_manual_review","date_found"}}
+    waiting.update(number(r) for p in exports for r in p.get("new_docs",[]))
+    waiting.update(ref for ref,r in pdf_queue.get("items",{}).items() if r.get("status") in {"pending","ready","manual_review"})
+    observed=set()
+    for source,result in results.values():
+        if is_local_scope(source.get("group",""),source.get("name",""),source.get("url","")):
+            continue
+        for item in result.get("items",[])+result.get("document_leads",[]):
+            n=number(item)
+            if not n or not issuer_from_document_number(n):
+                continue
+            title=item.get("title","")
+            if is_draft_title(title) or is_personal_or_one_off_document(title,item.get("doc_type",""),n):
+                continue
+            if not (item.get("header_evidence") or item.get("structured_number_evidence") or item.get("catalog_number_evidence") or item.get("review_lead") or reconcile_listing_number(title,n)==n):
+                continue
+            from .normalizer import is_too_old
+            if is_too_old(title,n,60,item.get("published_date"),issue_date=item.get("issue_date")):
+                continue
+            observed.add(n)
+    missing=sorted(observed-known-waiting)
+    return {"observed":len(observed),"in_acknowledged_memory":len(observed & known),
+            "in_pending_queues":len((observed-known)&waiting),"not_accounted_for":len(missing),
+            "not_accounted_for_sample":missing[:30]}

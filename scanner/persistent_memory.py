@@ -250,12 +250,19 @@ def clear_sheets_export_queue():
     _write_json(EXPORT_QUEUE_PATH,{"version":1,"items":[],"updated_at":datetime.now(timezone.utc).isoformat(timespec="seconds")})
 
 
-def acknowledge_sheets_exports(state, payloads, *, prefix_count=None):
+def acknowledge_sheets_exports(state, payloads, *, prefix_count=None, package_id=None):
     """Commit delivery receipts before removing queued packages.
 
     Call only after every package has an explicit receiver acknowledgement.
     Use the review's original page URL, not a downloaded attachment URL.
     """
+    if package_id is not None:
+        if prefix_count is not None or len(payloads)!=1 or payloads[0].get("package_id")!=package_id:
+            raise RuntimeError("Invalid identified export acknowledgement")
+        queue=_read_json(EXPORT_QUEUE_PATH,{"version":1,"items":[]})
+        stored=[p for p in queue.get("items",[]) if p.get("package_id")==package_id]
+        if len(stored)!=1 or any(stored[0].get(k,[])!=payloads[0].get(k,[]) for k in ("new_docs","source_status","review_docs","review_updates")):
+            raise RuntimeError("Missing or mismatched identified export package")
     docs=[doc for payload in payloads for doc in payload.get("new_docs",[])
           if doc.get("identity") and doc.get("link")]
     if docs:
@@ -265,7 +272,11 @@ def acknowledge_sheets_exports(state, payloads, *, prefix_count=None):
             "exported_to_sheets":True,
             "exported_at":datetime.now(timezone.utc).isoformat(timespec="seconds")
         })
-    if prefix_count is None:
+    if package_id is not None:
+        queue["items"]=[p for p in queue.get("items",[]) if p.get("package_id")!=package_id]
+        queue["updated_at"]=datetime.now(timezone.utc).isoformat(timespec="seconds")
+        _write_json(EXPORT_QUEUE_PATH,queue)
+    elif prefix_count is None:
         clear_sheets_export_queue()
     else:
         queue=_read_json(EXPORT_QUEUE_PATH,{"version":1,"items":[]})

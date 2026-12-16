@@ -162,6 +162,10 @@ def main():
             seen_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""))
             pending_delivery_index.add(doc.get("identity",""),doc.get("link",""),doc.get("source_url",""))
     output_index=RunSeenIndex()
+    from scanner.fast_lane import FastDelivery
+    fast_delivery=FastDelivery(state,seen_index,pending_delivery_index,pdf_queue,started,enabled=bool(WEB_APP_URL))
+    dispatch_review_urls=set(load_review_queue())
+    dispatch_discovered=0
     print(f"[INIT] Nguồn: GitHub/danh_sach_nguon.csv | Profile: {profile} | Tổng nguồn: {len(sources)} | Đồng thời: {max_workers}")
     print(f"[INIT] Bộ nhớ GitHub: {len(state['documents'])} văn bản | {len(state['urls'])} URL")
 
@@ -187,13 +191,30 @@ def main():
 
     results_by_index={}
     def on_source_complete(i,s,result):
+        nonlocal dispatch_discovered
         results_by_index[i]=(s,result)
         # Persist discovery as each source completes, including when attachment gate returns zero.
+        fresh_reviews=[]
         for lead in result.get("document_leads",[]):
+            if lead.get("review_lead"):
+                url=canonicalize_url(lead.get("link",""))
+                if url and url not in dispatch_review_urls and not seen_index.contains(lead.get("identity"),url):
+                    dispatch_review_urls.add(url)
+                    fresh_reviews.append(lead)
+                continue
             if pdf_reference(lead) not in completed_pdf_refs:
                 if not schedule_pdf(pdf_queue,lead):
                     schedule_subject(pdf_queue,lead)
         if result.get("document_leads"):
+            save_pdf_queue(pdf_queue)
+        if fresh_reviews:
+            enqueue_review_documents(fresh_reviews)
+            worker_leads.extend(fresh_reviews)
+            dispatch_discovered+=len(fresh_reviews)
+        fast_docs=fast_delivery.offer(s,result)
+        if fast_docs:
+            seed_existing(pdf_queue,fast_docs)
+            completed_pdf_refs.update(pdf_reference(row) for row in fast_docs if verified_pdf(row))
             save_pdf_queue(pdf_queue)
         detail=f" | Chi tiết: {result['error']}" if result.get("error") else ""
         fallback=" | Có dùng nguồn dự phòng" if result.get("fallback_used") else ""
@@ -230,6 +251,7 @@ def main():
     if WEB_APP_URL:
         from scanner.pdf_completion import pending_original_reviews
         early=pending_original_reviews(pdf_queue,load_review_queue(),worker_leads,limit=20)
+        early.extend(row for row in worker_leads if row.get("require_original_header") and not row.get("deep_file"))
         early_review_saved+=publish_early_reviews([lead for lead in early if not lead.get("deep_file")],state,early_urls)
     # Reserve time after collection for classification, Sheets delivery and memory.
     # Never mark a deferred lookup as a failed or completed lookup.
@@ -994,9 +1016,10 @@ def main():
     deep_review_limit=4 if profile=="priority" else 10
     if supplemental_allowed("date_review"):
         deep_candidates=select_browser_reviews(
-            [row for row in due_reviews if row.get("deep_file")],
+            [row for row in due_reviews if row.get("deep_file") or row.get("require_original_header")],
             sequence_index,current_year,deep_review_limit,sequence_watchlist)
-        ordinary=[row for row in review_candidates if not row.get("deep_file")]
+        selected_urls={row["link"] for row in deep_candidates}
+        ordinary=[row for row in review_candidates if not row.get("deep_file") and row["link"] not in selected_urls]
         review_candidates=deep_candidates+ordinary[:review_limit-len(deep_candidates)]
         deep_urls={row["link"] for row in deep_candidates}
         deep_urls.update(row["link"] for row in ordinary[:deep_review_limit-len(deep_candidates)])
@@ -1213,7 +1236,7 @@ def main():
                 enqueue_sheets_export({"new_docs":repair_docs,"source_status":[],"review_docs":[],"review_updates":[]})
         except Exception as exc:
             print(f"[DELIVERY-AUDIT] Chưa đối soát được; giữ nguyên dữ liệu ({type(exc).__name__}).")
-    saved=0
+    saved=fast_delivery.stats['added']
     review_saved=early_review_saved
     review_updated=0
     pending_exports=load_sheets_export_queue()
@@ -1231,11 +1254,11 @@ def main():
                 else:
                     kept.append(doc)
             payload[key]=kept
-    receiver_health=None
+    receiver_health=fast_delivery.receiver
     acknowledged_packages=0
     if WEB_APP_URL and pending_exports:
         try:
-            receiver_health=check_receiver_version()
+            receiver_health=receiver_health or check_receiver_version()
             for payload in pending_exports:
                 export_result=save_results_in_batches(
                     payload.get("new_docs",[]),payload.get("source_status",[]),SAVE_BATCH_SIZE,
@@ -1267,9 +1290,10 @@ def main():
     else:
         print(f"[SHEETS] Bỏ qua xuất dữ liệu; hàng đợi GitHub còn {len(pending_exports)} gói.")
     flush_document_trace()
-    # Guarantee a PDF delivery window even when earlier source work overruns the soft budget.
-    pdf_deadline=min(started+(1000 if profile=="priority" else 2250),max(started+(700 if profile=="priority" else 1850),time.monotonic()+150))
-    pdf_stats=process_pdf_queue(pdf_queue,state,limit=20 if profile=="priority" else 36,delivery_limit=16 if profile=="priority" else 28,deadline=pdf_deadline,receiver_health=receiver_health) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
+    # Independent quotas: newly discovered files are checked first, then bounded backlog.
+    # Keep a single writer so PDF completion cannot race normal Sheet delivery.
+    from scanner.pdf_completion import process_pdf_lanes
+    pdf_stats=process_pdf_lanes(pdf_queue,state,profile,started,receiver_health) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     if WEB_APP_URL and ((receiver_health or {}).get("pdf_backlog_snapshot")==1 or pdf_stats.get("pdf_backlog_snapshot")==1):
         try:
@@ -1284,13 +1308,13 @@ def main():
             print("[OPERATIONS-SUMMARY] "+str(report.get("status","unknown")))
         except Exception as exc:
             print(f"[OPERATIONS-SUMMARY] Chưa xác nhận bảng tổng quan ({type(exc).__name__}); không ảnh hưởng đồng bộ chính.")
-    delivery_inputs=sum(len(payload.get("new_docs",[])) for payload in pending_exports)
+    delivery_inputs=fast_delivery.stats["acknowledged"]+sum(len(payload.get("new_docs",[])) for payload in pending_exports)
     review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in pending_exports)
     stage_ledger.record("delivery", input_count=delivery_inputs+review_update_inputs,
                         output_count=saved+review_updated,
                         rejected_count=max(0,delivery_inputs+review_update_inputs-saved-review_updated),
                         error_count=len(load_sheets_export_queue()),
-                        details={"confirmed_new_documents":saved,"confirmed_review_records":review_saved,
+                        details={"confirmed_new_documents":saved,"confirmed_fast_documents":fast_delivery.stats["acknowledged"],"confirmed_review_records":review_saved,
                                  "confirmed_review_updates":review_updated,
                                  "pending_export_packages":len(load_sheets_export_queue()),
                                  "sheets_configured":bool(WEB_APP_URL)})
@@ -1366,6 +1390,10 @@ def main():
         row["headers_verified"]+=int(result.get("header_verified_count",0))
         access_review.extend({**entry,"source":source.get("name","")} for entry in result.get("access_review",[]))
     print("[ADMIN-HEALTH] "+json.dumps(owner_stats,ensure_ascii=False))
+    print("[FAST-DELIVERY-METRICS] "+json.dumps(fast_delivery.stats,ensure_ascii=False))
+    from scanner.fast_lane import observed_reference_coverage
+    reference_coverage=observed_reference_coverage(results_by_index,state,load_review_queue(),pdf_queue,load_sheets_export_queue())
+    print("[REFERENCE-COVERAGE] "+json.dumps(reference_coverage,ensure_ascii=False))
     summary={"started_at":started_at,"finished_at":utc_now(),"scan_profile":profile,
              "trigger":os.getenv("SCAN_TRIGGER",os.getenv("GITHUB_EVENT_NAME","manual")),
              "run_id":os.getenv("GITHUB_RUN_ID",""),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT",""),
@@ -1381,6 +1409,7 @@ def main():
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "subject_deduplication":subject_stats,"pdf_completion":pdf_stats,
+             "fast_delivery":fast_delivery.stats,"dispatch_review_discovered":dispatch_discovered,"observed_reference_coverage":reference_coverage,
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
              "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls)-len(worker_deferred),
