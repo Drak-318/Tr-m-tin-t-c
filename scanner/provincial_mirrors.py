@@ -95,3 +95,13 @@ def listing_candidates(soup,page,limit=24):
             r={**r,"number":"","number_basis":""}
         candidates.append({**r,"article_url":page})
     return sorted(candidates,key=lambda r:not bool(issuer_from_document_number(r.get("number"))))[:limit]
+
+
+def configure_backfill(config):
+    """Deepen only a scheduled secondary pass; never increase worker concurrency."""
+    return {**config,"max_pages":max(int(config.get("max_pages",1)),6),
+            "max_items":max(int(config.get("max_items",120)),320),
+            "optional_work_budget_seconds":65,"deep_budget_seconds":40,
+            "deep_max_articles":max(int(config.get("deep_max_articles",5)),12),
+            "max_detail_enrichment":max(int(config.get("max_detail_enrichment",12)),22),
+            "mirror_listing_limit":96,"mirror_immediate_checks":2,"mirror_backfill":True}

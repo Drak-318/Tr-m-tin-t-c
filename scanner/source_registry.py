@@ -94,3 +94,11 @@ def filter_non_priority_sources(sources, priority_urls):
     """Return every enabled source except explicitly configured priority URLs."""
     excluded = {_source_key(url) for url in priority_urls if str(url or "").strip()}
     return [source for source in sources if _source_key(source.get("url")) not in excluded]
+
+
+def include_backfill_sources(sources,priority_urls,backfill_urls):
+    """Keep remaining sources and explicitly reserve a second pass on selected portals."""
+    remaining=filter_non_priority_sources(sources,priority_urls)
+    selected,_=filter_priority_sources(sources,backfill_urls)
+    seen={_source_key(row.get("url")) for row in selected}
+    return selected+[row for row in remaining if _source_key(row.get("url")) not in seen]

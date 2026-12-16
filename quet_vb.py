@@ -70,6 +70,7 @@ def main():
         raise RuntimeError("Thiếu priority_sources.json; không thể phân chia nhóm nguồn.")
     priority_data=json.loads(priority_path.read_text(encoding="utf-8"))
     priority_urls=priority_data.get("urls",[]) if isinstance(priority_data,dict) else priority_data
+    mirror_backfill_urls=priority_data.get("provincial_backfill_urls",[]) if isinstance(priority_data,dict) else []
     if profile == "priority":
         sources,missing_priority=filter_priority_sources(sources,priority_urls)
         if missing_priority:
@@ -78,7 +79,10 @@ def main():
         if not sources:
             raise RuntimeError("Không tìm thấy nguồn ưu tiên hoặc nguồn lỗi cần quét bù.")
     elif profile == "remaining":
-        sources=filter_non_priority_sources(sources,priority_urls)
+        # A bounded deeper revisit complements, rather than replaces, priority
+        # scanning of the same three provincial catalogues.
+        from scanner.source_registry import include_backfill_sources
+        sources=include_backfill_sources(sources,priority_urls,mirror_backfill_urls)
         if not sources:
             raise RuntimeError("Không còn nguồn ngoài nhóm ưu tiên để quét.")
 
@@ -108,7 +112,7 @@ def main():
     sources=list(assign_sources(sources))
     from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget
     previous_profile=next((row for row in reversed(recent_scan_history(100)) if row.get("scan_profile")==profile),{})
-    sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]),priority_data.get("core_urls",[]) if profile=="priority" and isinstance(priority_data,dict) else [])
+    sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]),priority_data.get("core_urls",[]) if profile=="priority" and isinstance(priority_data,dict) else mirror_backfill_urls if profile=="remaining" else [])
     registry_scanned_count = len(sources)
     registry_deferred_count = len(deferred_sources)
 
@@ -182,6 +186,9 @@ def main():
             source_config.setdefault("deep_budget_seconds",25)
             source_config.setdefault("detail_metadata_enrichment",True)
             source_config.setdefault("max_detail_enrichment",12)
+        from scanner.provincial_mirrors import configure_backfill
+        if profile in {"full","remaining"} and source.get("url") in mirror_backfill_urls:
+            source_config=configure_backfill(source_config)
         if profile == "priority":
             source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),5 if source_config.get("priority_deep_scan") else 2)
             source_config["max_items"]=min(max(1,int(source_config.get("max_items",200))),250 if source_config.get("priority_deep_scan") else 120)

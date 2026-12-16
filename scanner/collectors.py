@@ -201,7 +201,7 @@ def parse_html_items(html,page_url,config):
         # independently of the ordinary title/number parser and pagination.
         entries=config.setdefault("_mirror_listing_candidates",{})
         for lead in listing_candidates(soup,page_url):
-            if len(entries)>=48 and lead["url"] not in entries:
+            if len(entries)>=max(24,min(96,int(config.get("mirror_listing_limit",48)))) and lead["url"] not in entries:
                 break
             old=entries.get(lead["url"])
             if not old or (not old.get("number") and lead.get("number")):
@@ -858,6 +858,9 @@ def _collect_primary(session,base_url,config,max_items,max_pages,initial_respons
                     config.get("_source_group", "Văn Bản TW")
                 ))
             if len(items)>=max_items or page_count>=max_pages: break
+            if config.get("mirror_backfill") and optional_budget_exhausted(config):
+                print("[PROVINCIAL-BACKFILL] Hết ngân sách phân trang; giữ các liên kết đã thu thập.")
+                break
             next_url=find_next_page(soup,page_url,config)
             if not next_url or next_url in seen_pages: break
             seen_pages.add(next_url)

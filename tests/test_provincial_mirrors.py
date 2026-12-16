@@ -57,6 +57,17 @@ class ProvincialMirrorPolicy(unittest.TestCase):
         self.assertTrue(is_article("https://bacninh.gov.vn/web/so-noi-vu/van-ban-chi-dao/-/g/vanban/4268903"))
         self.assertTrue(is_article("https://cchc.lamdong.gov.vn/links/docchitiet.aspx?docid=15"))
         self.assertFalse(is_article(BN))
+    def test_bounded_secondary_pass_and_no_duplicate_registry_rows(self):
+        from scanner.source_registry import include_backfill_sources
+        from scanner.provincial_mirrors import configure_backfill
+        rows=[{"url":NB},{"url":LD},{"url":BN},{"url":"https://moh.gov.vn/"}]
+        selected=include_backfill_sources(rows,[NB,LD,BN],[NB,BN])
+        self.assertEqual([r["url"] for r in selected],[NB,BN,"https://moh.gov.vn/"])
+        config=configure_backfill({"max_pages":3,"max_items":100,"optional_work_budget_seconds":35})
+        self.assertEqual(config["max_pages"],6)
+        self.assertEqual(config["mirror_listing_limit"],96)
+        self.assertTrue(config["mirror_backfill"])
+
     def test_source_configuration(self):
         for url in (NB,LD,BN):
             config=config_for_source({"url":url,"group":"Địa phương"},{"defaults":{},"sources":{}})
