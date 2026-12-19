@@ -15,7 +15,7 @@ from scanner.collectors import (scan_source, verify_document_detail_date,
     search_central_reference_web, is_original_central_document_result)
 from scanner.normalizer import (
     is_local_central_rollout,
-    extract_doc_info, classify_and_score, make_fingerprint, canonicalize_url,
+    extract_doc_info, classify_for_delivery, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
     is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number, resolve_document_agency,
 )
@@ -33,6 +33,7 @@ from scanner.pipeline_roles import StageLedger
 from scanner.admin_routing import assign_sources, source_route
 from scanner.normalizer import is_personal_or_one_off_document, is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment
 from scanner.date_verifier import parse_date
+from scanner.deduplication import delivery_match_urls
 from scanner.gap_scheduler import select_gap_candidates
 from scanner.session_watch import active_law_scope as law_scope, session_tracking_enabled
 
@@ -827,18 +828,19 @@ def main():
         if not doc_type:
             # A date alone does not establish document identity or type.
             continue
-        identity=document_identity(number,title,agency,review_url,issue_year=str(verified_date)[:4] if str(row.get("date_basis","")).startswith("issue_date") else "")
+        delivery_link=canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else review_url)
+        match_urls=delivery_match_urls(review_url,delivery_link,has_verified_original_attachment(row))
+        identity=document_identity(number,title,agency,match_urls[0],issue_year=str(verified_date)[:4] if str(row.get("date_basis","")).startswith("issue_date") else "")
         # Do not use old imported seen-memory to suppress backfill here:
         # only prevent the same review identity/URL from being added twice
         # during this particular run.
-        if output_index.contains(identity,review_url) or pending_delivery_index.contains(identity,review_url):
+        if output_index.contains(identity,*match_urls) or pending_delivery_index.contains(identity,*match_urls):
             continue
-        keep,priority=classify_and_score(title,agency,doc_type,number,"",verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None)
+        keep,priority=classify_for_delivery(title,agency,doc_type,number,row.get("source_group",""),verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None,evidence=row)
         if not keep:
             continue
         record_document_trace({"title":title,"doc_number":number,"link":review_url,"category":classify_document(title,agency,doc_type,number,review_url)},
                               "deduplication","ready_for_delivery","Hồ sơ đã xác minh ngày từ hàng chờ cũ.")
-        delivery_link=canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else review_url)
         new_docs.append({"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
                          "doc_number":number,"link":delivery_link,"source_url":review_url,
                          "fingerprint":make_fingerprint(number,title),
@@ -847,7 +849,7 @@ def main():
                          "document_date":verified_date,"date_basis":row.get("date_basis","unknown"),
                          "date_status":"Đã xác minh ngày" if verified_date else "Chưa xác minh ngày - giữ lại hậu kiểm",
                          "attachment_url":row.get("attachment_url","") if has_verified_original_attachment(row) else "", "attachment_kind":row.get("attachment_kind","") if has_verified_original_attachment(row) else "", "date_source":row.get("date_source","") if has_verified_original_attachment(row) else ""})
-        output_index.add(identity,review_url)
+        output_index.add(identity,*match_urls)
         backfilled_review_docs+=1
     if backfilled_review_docs:
         print(f"[BACKFILL] Đưa {backfilled_review_docs} hồ sơ chờ xác minh cũ vào bảng kết quả.")
@@ -961,16 +963,20 @@ def main():
                 # It remains visible only in the dedicated date-verification queue.
                 existing_review_urls.add(source_link)
                 continue
-            keep,priority=classify_and_score(title,agency,doc_type,number,item_group,pub,issue_date=issue_date)
+            keep,priority=classify_for_delivery(title,agency,doc_type,number,item_group,pub,issue_date=issue_date,evidence=item)
             if not keep:
                 record_document_trace({**trace_doc,"category":category},"classification",
                                       "excluded_by_filter","Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
                 continue
+            if priority==40:
+                record_document_trace(trace_doc,"classification","verified_local_outside_keywords","Văn bản địa phương đã xác minh số hiệu/ngày; từ khóa chỉ dùng để xếp ưu tiên.")
             totals["kept"]+=1
             own_date=parse_date(issue_date)
-            identity=document_identity(number,title,agency,source_link,
+            delivery_link=canonicalize_url(item.get("attachment_url") or item.get("pdf_url") or link)
+            match_urls=delivery_match_urls(source_link,delivery_link,has_verified_original_attachment(item))
+            identity=document_identity(number,title,agency,match_urls[0],
                 issue_year=str(own_date.year) if own_date else "")
-            if seen_index.contains(identity,source_link,link) or output_index.contains(identity,source_link,link):
+            if seen_index.contains(identity,*match_urls) or output_index.contains(identity,*match_urls):
                 totals["duplicate"]+=1
                 record_document_trace({**trace_doc,"category":category},"deduplication",
                                       "duplicate","Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
@@ -978,16 +984,16 @@ def main():
                 continue
             resolved_date,date_basis=resolve_document_date(title,pub,issue_date=issue_date)
             doc={"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,"doc_number":number,
-                 "link":canonicalize_url(item.get("attachment_url") or item.get("pdf_url") or link),"source_url":source_link,
+                 "link":delivery_link,"source_url":source_link,
                  "fingerprint":make_fingerprint(number,title),"category":category,
                  "identity":identity,"published_date":pub or "",
                  "document_date":resolved_date.strftime("%Y-%m-%d") if resolved_date else "",
                  "date_basis":date_basis,"source_published_date":item.get("source_published_date",""),
-                 "attachment_status":item.get("attachment_status",""),"attachment_url":item.get("attachment_url",""),"attachment_kind":item.get("attachment_kind",""),"date_source":item.get("date_source",""),"discovery_article_url":item.get("discovery_article_url","")}
+                 "attachment_status":item.get("attachment_status",""),"attachment_url":item.get("attachment_url",""),"attachment_kind":item.get("attachment_kind",""),"date_source":item.get("date_source",""),"discovery_article_url":item.get("discovery_article_url",""),"issue_date":issue_date,"structured_issue_date_evidence":item.get("structured_issue_date_evidence",False),"structured_number_evidence":item.get("structured_number_evidence",False),"catalog_number_evidence":item.get("catalog_number_evidence",False)}
             new_docs.append(doc); accepted_for_memory.append({**doc,"identity":identity})
             record_document_trace(doc,"deduplication","ready_for_delivery",
                                   "Vượt qua xác minh ngày, phân loại và chống trùng.")
-            output_index.add(identity,source_link,link)
+            output_index.add(identity,*match_urls)
         recognized_by_source[i]=recognized
         if primary_source_failed(result): totals["failed"]+=1
         status=result["status"]
@@ -1101,15 +1107,17 @@ def main():
                 else:
                     category=classify_document(title,agency,doc_type,number,row.get("link",""))
                     group_for_review=effective_group(row,row.get("source_group",""))
-                    keep,priority=classify_and_score(title,agency,doc_type,number,group_for_review,date_value,issue_date=date_value if str(basis).startswith("issue_date") else None)
-                    identity=document_identity(number,title,agency,row.get("link",""),issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
+                    keep,priority=classify_for_delivery(title,agency,doc_type,number,group_for_review,date_value,issue_date=date_value if str(basis).startswith("issue_date") else None,evidence=row)
+                    delivery_link=canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else row.get("link",""))
+                    match_urls=delivery_match_urls(row.get("link",""),delivery_link,has_verified_original_attachment(row))
+                    identity=document_identity(number,title,agency,match_urls[0],issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
                     if not keep:
                         detail_stats["filtered"]=detail_stats.get("filtered",0)+1
                         record_document_trace({**row,"doc_number":number,"category":category},
                                               "classification","excluded_by_filter",
                                               "Không đạt điều kiện giữ lại của bộ lọc hiện hành.")
                         update.update({"status":"excluded_by_filter","verification_status":"excluded_by_filter","date_evidence":"Không đạt bộ lọc nội dung/phân loại; không phải kết luận quá 60 ngày."})
-                    elif seen_index.contains(identity,row.get("link","")) or output_index.contains(identity,row.get("link","")):
+                    elif seen_index.contains(identity,*match_urls) or output_index.contains(identity,*match_urls):
                         record_document_trace({**row,"doc_number":number,"category":category},
                                               "deduplication","duplicate",
                                               "Đã tồn tại theo URL chuẩn hóa hoặc định danh văn bản.",
@@ -1126,7 +1134,7 @@ def main():
                         record_document_trace(doc,"deduplication","ready_for_delivery",
                                               "Trang chi tiết đã xác minh ngày; vượt qua phân loại và chống trùng.")
                         accepted_for_memory.append(doc)
-                        output_index.add(identity,row.get("link",""))
+                        output_index.add(identity,*match_urls)
                         detail_stats["new"]+=1
                         update.update({"status":"verified_included","verification_status":"verified_included"})
             else:
