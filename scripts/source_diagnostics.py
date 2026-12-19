@@ -33,12 +33,7 @@ def ninh_binh():
     from bs4 import BeautifulSoup
     from scanner.collectors import make_session, fetch_response, SourceFetchError, linked_document_references, parse_html_items
     from scanner.attachments import attachment_candidates
-    from scanner.sheets import check_receiver_version
     url = "https://ninhbinh.gov.vn/thong-tin-chi-dao-dieu-hanh/trien-khai-quy-dinh-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-bao-ve-moi-truong-401245"
-    try:
-        check_receiver_version("15.12", timeout=10)
-    except Exception as exc:
-        print("RECEIVER_NOT_CONFIRMED", type(exc).__name__)
     session=make_session()
     try:
         response=fetch_response(session,url,{"timeout_connect":6,"timeout_read":12})
