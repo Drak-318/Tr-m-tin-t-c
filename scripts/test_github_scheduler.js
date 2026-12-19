@@ -217,6 +217,22 @@ async function testQueuedDownstreamJobIsNotCancelled() {
   } finally {Date.now=originalDateNow;}
 }
 
+
+function testDataHealth() {
+  const now = Date.parse("2026-12-19T02:30:00Z");
+  const row = {finished_at:"2026-12-19T02:25:00Z",sources:35,failed_sources:0,new_to_sheets:0,pending_sheets_exports:0,review_queue_total:2};
+  const good = scheduler.summarizeDataHealth([row], now);
+  assert.equal(good.warnings.length, 0, "Zero new documents is not a sync failure");
+  assert.equal(good.rows.find(r=>r[0].startsWith("Văn bản mới"))[1], "0");
+  const bad = scheduler.summarizeDataHealth([{...row,finished_at:"2026-12-19T00:00:00Z",failed_sources:5,pending_sheets_exports:2}], now);
+  assert.equal(bad.warnings.length, 3, "Stale report, source failures, pending delivery are distinct");
+  assert.ok(scheduler.summarizeDataHealth([],now).warnings.length);
+  assert.ok(scheduler.summarizeDataHealth([{finished_at:row.finished_at}],now).warnings.some(w=>w.includes("thiếu")));
+  assert.equal(scheduler.summarizeDataHealth([{...row,finished_at:"invalid"},row],now).warnings.length,0);
+}
+
+testDataHealth();
+
 async function runSchedulerTests() {
   await testQueuedDownstreamJobIsNotCancelled();
   await testActiveRunBetweenJobsBlocksDispatch();
