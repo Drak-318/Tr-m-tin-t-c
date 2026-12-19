@@ -371,6 +371,8 @@ def main():
     # evidence of promulgation. Final candidates still enter date verification.
     from scanner.session_watch import law_search_batches,law_search_url,law_candidate,numbered_law_targets,known_law_candidates,search_session_law_web,LAW_DOMAINS
     session_path=Path("session_law_watchlist.json")
+    catalog=None
+    entries=[]
     if session_tracking_enabled() and session_path.exists():
         catalog=json.loads(session_path.read_text(encoding="utf-8"))
         entries=catalog.get("entries",[])
@@ -1511,7 +1513,7 @@ def main():
         report.extend(["","### Sitemap theo từng nguồn","| Nguồn | URL mới | Lỗi |","|---|---:|---:|"])
         for url,m in sorted(sitemap_by_source.items()):
             report.append(f"| {url} | {m.get('leads',0)} | {m.get('errors',0)} |")
-    if session_path.exists():
+    if catalog is not None:
         from scanner.session_watch import law_status_report
         report.extend(law_status_report(entries,state,load_review_queue(),catalog["year"]))
     append_step_summary(report)
