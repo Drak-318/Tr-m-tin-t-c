@@ -34,7 +34,7 @@ from scanner.admin_routing import assign_sources, source_route
 from scanner.normalizer import is_personal_or_one_off_document, is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment
 from scanner.date_verifier import parse_date
 from scanner.gap_scheduler import select_gap_candidates
-from scanner.session_watch import law_scope
+from scanner.session_watch import active_law_scope as law_scope, session_tracking_enabled
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
 SAVE_BATCH_SIZE=50
@@ -370,7 +370,7 @@ def main():
     # evidence of promulgation. Final candidates still enter date verification.
     from scanner.session_watch import law_search_batches,law_search_url,law_candidate,numbered_law_targets,known_law_candidates,search_session_law_web,LAW_DOMAINS
     session_path=Path("session_law_watchlist.json")
-    if session_path.exists():
+    if session_tracking_enabled() and session_path.exists():
         catalog=json.loads(session_path.read_text(encoding="utf-8"))
         entries=catalog.get("entries",[])
         # Prefer unresolved laws, but preserve rotation among all titles.
@@ -1176,7 +1176,7 @@ def main():
             continue
         scope=law_scope(doc.get("title",""),doc.get("doc_number",""),doc.get("doc_type",""))
         if scope in {"outside","unresolved"}:
-            reason=("Luật ngoài danh sách kỳ họp theo dõi: khác năm/khóa hoặc số hiệu đã thuộc văn bản cũ." if scope=="outside" else "Chờ xác minh tên chính thức và số hiệu khớp một trong 38 luật.")
+            reason=("Luật ngoài danh sách kỳ họp theo dõi: khác năm/khóa hoặc số hiệu đã thuộc văn bản cũ." if scope=="outside" else "Chờ xác minh tên chính thức và số hiệu của luật.")
             url=doc.get("source_url") or doc.get("link","")
             record_document_trace(doc,"session_law_filter",scope,reason)
             if scope=="unresolved":

@@ -13,7 +13,7 @@ from .normalizer import (
 )
 from .date_verifier import parse_date
 from .pdf_completion import public_url, pdf_reference, verified_pdf, document_delivery_link
-from .session_watch import law_scope
+from .session_watch import active_law_scope as law_scope
 from .persistent_memory import RunSeenIndex, enqueue_sheets_export, acknowledge_sheets_exports, load_sheets_export_queue
 from .subject_dedup import SubjectIndex
 from .sheets import check_receiver_version, save_results_in_batches

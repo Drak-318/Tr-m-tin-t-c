@@ -232,6 +232,18 @@ function testDataHealth() {
 }
 
 testDataHealth();
+function testQuietDataWindow() {
+  const now = Date.parse("2026-12-19T02:30:00Z"); // 09:30 ICT
+  const row = {sources:35,failed_sources:0,new_to_sheets:0,pending_sheets_exports:0};
+  const history = [{...row,finished_at:"2026-12-19T02:20:00Z",observed_reference_coverage:{not_accounted_for:6}},
+    {...row,finished_at:"2026-12-19T00:00:00Z"}];
+  const health = scheduler.summarizeDataHealth(history, now);
+  assert.ok(health.warnings.some(w=>w.includes("90 phút")));
+  assert.ok(health.warnings.some(w=>w.includes("6 số hiệu")));
+  assert.equal(scheduler.scanMinutesBetween(Date.parse("2026-12-18T16:15:00Z"),Date.parse("2026-12-18T23:30:00Z")),75);
+  assert.equal(scheduler.summarizeDataHealth([{...row,finished_at:"2026-12-18T16:50:00Z"}],Date.parse("2026-12-18T23:15:00Z")).warnings.length,0);
+}
+testQuietDataWindow();
 
 async function runSchedulerTests() {
   await testQueuedDownstreamJobIsNotCancelled();
@@ -246,3 +258,5 @@ runSchedulerTests().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
+
+require("./test_sheet_health_monitor");

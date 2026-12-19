@@ -1,0 +1,18 @@
+"use strict";
+const fs=require("node:fs"), vm=require("node:vm"), assert=require("node:assert/strict");
+const ctx=vm.createContext({});
+vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"../apps_script/HealthMonitor.gs"),"utf8"),ctx);
+const parse=ctx.tramHealthParseDate_, assess=ctx.tramHealthAssess_;
+const now=Date.parse("2026-12-19T02:20:00Z");
+assert.equal(parse("18/12/2026 23:15:56"),Date.parse("2026-12-18T16:15:56Z"));
+assert.ok(Number.isNaN(parse("31/02/2026 10:00:00")));
+const metrics={"Nguồn lỗi":"0","Gói dữ liệu chưa xác nhận":"0"};
+let result=assess(parse("19/12/2026 09:20:00"),parse("18/12/2026 23:15:56"),metrics,now);
+assert.ok(result.alerts.some(a=>a.code==="DOC_QUIET"));
+assert.ok(!result.alerts.some(a=>a.code==="REPORT_STALE"));
+assert.equal(ctx.tramHealthActiveMinutes_(parse("18/12/2026 23:30:00"),parse("19/12/2026 06:20:00")),50);
+result=assess(now-10*60000,now-20*60000,metrics,now);
+assert.equal(result.alerts.length,0);
+result=assess(NaN,NaN,{},now);
+assert.equal(result.alerts.length,3);
+console.log("Independent Sheets monitor: timestamp, quiet-data, overnight and missing-metrics tests passed.");
