@@ -12,6 +12,7 @@ from .normalizer import (
     classify_and_score, classify_document, document_identity, make_fingerprint,
 )
 from .date_verifier import parse_date
+from .deduplication import delivery_match_urls
 from .pdf_completion import public_url, pdf_reference, verified_pdf, document_delivery_link
 from .session_watch import active_law_scope as law_scope
 from .persistent_memory import RunSeenIndex, enqueue_sheets_export, acknowledge_sheets_exports, load_sheets_export_queue
@@ -72,17 +73,22 @@ def prepare_fast_document(source, item, pdf_queue, today=None):
     if ref and pdf_queue.get("items",{}).get(ref,{}).get("previous_link"):
         return None  # upgrades use the existing explicit complete_pdf receipt
     if ref and not verified_pdf(candidate):
-        # Do not send a provisional TT/NĐ in the fast lane; the normal path can
-        # still publish the catalog page while completing its PDF independently.
-        return None
-    identity=document_identity(number,title,agency,source_link,issue_year=str(day.year))
+        # Publish a verified catalogue detail page without waiting for the PDF.
+        # The PDF lane independently upgrades the exact existing row.
+        provisional=document_delivery_link(candidate)
+        if not catalog or not provisional or provisional!=source_link:
+            return None
+        link=provisional
+        candidate["attachment_status"]="Chưa xác minh PDF - hậu kiểm"
+    urls=delivery_match_urls(source_link,link,header)
+    identity=document_identity(number,title,agency,urls[0],issue_year=str(day.year))
     return {"priority":priority,"doc_type":kind,"agency":agency,"title":title,"doc_number":number,
             "link":link,"source_url":source_link,"fingerprint":make_fingerprint(number,title),
             "category":classify_document(title,agency,kind,number,source_link),"identity":identity,
             "published_date":item.get("published_date") or "","document_date":day.date().isoformat(),
             "date_basis":"issue_date_attachment" if header else "issue_date",
             "source_published_date":item.get("source_published_date") or "",
-            "attachment_status":item.get("attachment_status") or "",
+            "attachment_status":candidate.get("attachment_status") or "",
             "attachment_url":link if header else "","attachment_kind":item.get("attachment_kind","") if header else "",
             "date_source":item.get("date_source","") if header else "",
             "discovery_article_url":item.get("discovery_article_url") or ""}
@@ -120,7 +126,7 @@ class FastDelivery:
             if not doc:
                 continue
             self.stats["eligible"]+=1
-            args=(doc["identity"],doc["link"],doc["source_url"])
+            args=(doc["identity"],*delivery_match_urls(doc["source_url"],doc["link"],has_verified_original_attachment(doc)))
             if self.seen.contains(*args) or batch_index.contains(*args):
                 continue
             match=self.subjects.match(doc)
@@ -139,7 +145,7 @@ class FastDelivery:
         self.stats["batches"]+=1
         # The normal pass sees queued records, not falsely delivered records.
         for doc in docs:
-            args=(doc["identity"],doc["link"],doc["source_url"])
+            args=(doc["identity"],*delivery_match_urls(doc["source_url"],doc["link"],has_verified_original_attachment(doc)))
             self.seen.add(*args)
             self.pending.add(*args)
             self.subjects.add(doc)

@@ -86,6 +86,15 @@ def document_delivery_link(row):
         return page
     if (host=="vbpl.vn" or host=="vbpl.moj.gov.vn") and "vbpq" in path and len(params.get("itemid",[]))==1 and params["itemid"][0].isdigit():
         return page
+    # Official ministry/provincial document-detail identifiers are not news
+    # articles. Require structured own-number and issue-date evidence, not a
+    # headline mentioning a different instrument.
+    if (host.endswith(".gov.vn") and row.get("structured_issue_date_evidence")
+            and (row.get("catalog_number_evidence") or row.get("structured_number_evidence"))
+            and normalize_document_number(row.get("doc_number")) and parse_date(row.get("issue_date"))):
+        keys=("p_steering","docid","documentid","itemid")
+        if any(len(params.get(k,[]))==1 and params[k][0].isdigit() for k in keys):
+            return page
     return ""
 
 

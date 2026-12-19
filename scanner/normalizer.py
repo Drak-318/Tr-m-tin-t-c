@@ -463,6 +463,26 @@ def classify_and_score(title,agency,doc_type,doc_number,group,published_date=Non
     return True,20
 
 
+def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None,*,evidence=None):
+    """Keyword relevance ranks proven local instruments, not their eligibility.
+    Do not bypass age, identity, personal-case or rollout/citation safeguards.
+    """
+    keep,priority=classify_and_score(title,agency,doc_type,doc_number,group,published_date,issue_date)
+    if keep or priority!=97:
+        return keep,priority
+    row=evidence or {}
+    number=normalize_document_number(doc_number)
+    anchored=bool(number and not extract_central_references(number)
+                  and re.search(r"/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|HD|HĐ)-[A-ZĐ0-9-]+$",number,re.I))
+    verified=has_verified_original_attachment(row) or bool(row.get("structured_issue_date_evidence")
+        and (row.get("structured_number_evidence") or row.get("catalog_number_evidence")))
+    title_kind,title_number=extract_doc_info(title)
+    if (anchored and verified and parse_date(issue_date) and doc_type in {"Quyết định","Nghị quyết","Chỉ thị","Kế hoạch","Hướng dẫn"}
+            and title_kind==doc_type and (not title_number or normalize_document_number(title_number)==number)):
+        return True,40
+    return keep,priority
+
+
 def is_local_central_rollout(title, doc_type="", doc_number=""):
     """True only for local implementation notices citing a numbered central instrument."""
     text = clean_title(title)
