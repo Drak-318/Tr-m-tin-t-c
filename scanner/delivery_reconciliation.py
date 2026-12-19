@@ -1,7 +1,7 @@
 """Optional receiver readback; repair verified deliveries without trusting memory alone."""
 from datetime import datetime, timezone
 from .normalizer import is_too_old, classify_and_score, has_verified_original_attachment, is_legal_news_article
-from .session_watch import law_scope
+from .session_watch import active_law_scope as law_scope
 from .sheets import _post, check_receiver_version
 
 def audit(documents):
