@@ -21,10 +21,12 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Compile modules
-        run: python -m compileall -q scanner quet_vb.py
+        run: python -m compileall -q scanner scripts/source_diagnostics.py quet_vb.py
       - name: Check Apps Script and GitHub scheduler JavaScript syntax
         run: |
           node --check < apps_script/Code.gs
+          node --check < apps_script/HealthMonitor.gs
+          node scripts/test_sheet_health_monitor.js
           node --check scripts/github_scheduler.js
           node --check browser_worker/service.js
           node --check browser_worker/options.js
