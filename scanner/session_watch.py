@@ -17,6 +17,30 @@ def _words(value):
 def session_catalog():
     return json.loads((Path(__file__).resolve().parents[1]/"session_law_watchlist.json").read_text(encoding="utf-8"))
 
+def session_tracking_enabled():
+    """The completed special session catalogue is retained for audit/explicit opt-in."""
+    return session_catalog().get("tracking_enabled", True) is True
+
+
+def active_law_scope(title, number, kind):
+    """Normal delivery must not be restricted to the retired 38-law catalogue."""
+    if session_tracking_enabled():
+        return law_scope(title, number, kind)
+    if kind not in {"Luật", "Bộ luật"} or is_draft_title(title):
+        return "not_law"
+    n = normalize_document_number(number)
+    if not re.fullmatch(r"\d{1,7}/20\d{2}/QH\d+", n):
+        return "unresolved"
+    own_title = re.sub(r"^(?:Toàn văn|Đã có|Chính thức)\s*[:\-]?\s*", "", clean_title(title), flags=re.I)
+    if not re.match(r"^(?:Bộ luật|Luật)\b", own_title, re.I):
+        return "unresolved"
+    own_kind, own_number = extract_doc_info(own_title)
+    if own_kind not in {"Luật", "Bộ luật"} or normalize_document_number(own_number) != n:
+        return "unresolved"
+    # Other delivery guards still verify date, source, identity and age.
+    return "allowed"
+
+
 def law_aliases(row):
     values=[row.get("query_title",""),row.get("title","")]
     values.extend(re.findall(r"(?:Bộ luật|Luật)\s+.+?(?=,\s*(?:Bộ luật|Luật)\s|$)",row.get("title",""),re.I))
