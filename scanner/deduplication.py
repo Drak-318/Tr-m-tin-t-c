@@ -51,6 +51,18 @@ def document_url_key(url):
     return canonical
 
 
+def delivery_match_urls(source_url, document_url, verified_original=False):
+    """A discovery article may link several distinct signed documents.
+    Use its exact verified attachment for dedup, not the shared article URL.
+    Unverified candidates retain conservative URL matching.
+    """
+    source = str(source_url or "")
+    document = str(document_url or "")
+    if verified_original and document and document_url_key(document) != document_url_key(source):
+        return (document,)
+    return tuple(dict.fromkeys(url for url in (source, document) if url))
+
+
 def document_identity(doc_number,title,agency="",link="",issue_year=""):
     if re.match(r"^\s*(?:dự thảo|hồ sơ dự thảo|bản tổng hợp ý kiến|lấy ý kiến)\b",_clean_title(title),re.I):
         return f"draft-url:{document_url_key(link)}"
