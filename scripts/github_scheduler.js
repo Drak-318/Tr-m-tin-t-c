@@ -20,6 +20,53 @@ function isWithinVietnamScanWindow(value = Date.now()) {
   return vietnamHour >= 6 && vietnamHour < 24;
 }
 
+
+// Read-only data health: GitHub job success alone cannot prove Sheets delivery.
+// These values are recorded by quet_vb.py from scanner and receiver receipts.
+function summarizeDataHealth(history, now = Date.now()) {
+  const latest = Array.isArray(history) ? history
+    .filter(row => row && typeof row.finished_at === "string" &&
+      Number.isFinite(Date.parse(row.finished_at)))
+    .sort((a, b) => Date.parse(b.finished_at) - Date.parse(a.finished_at))[0] : null;
+  if (!latest) return { rows: [["Báo cáo dữ liệu", "Chưa có báo cáo hợp lệ"]], warnings: ["Không có báo cáo quét hợp lệ trên GitHub; chưa xác nhận dữ liệu."] };
+  const age = (now - Date.parse(latest.finished_at)) / 60000;
+  const count = name => Number.isInteger(latest[name]) && latest[name] >= 0 ? latest[name] : null;
+  const label = value => value === null ? "Chưa ghi nhận" : String(value);
+  const scanned = count("sources");
+  const failed = count("failed_sources");
+  const pending = count("pending_sheets_exports");
+  const added = count("new_to_sheets");
+  const review = count("review_queue_total");
+  const warnings = [];
+  if (age < -5) warnings.push("Thời điểm báo cáo nằm trong tương lai; kiểm tra đồng hồ hệ thống.");
+  // Stale data is reported separately from job health and never used to dispatch.
+  if (age > 60) warnings.push("Báo cáo dữ liệu đã cũ hơn 60 phút; chưa thể xác nhận tình trạng hiện tại.");
+  if (failed > 0) warnings.push("Lượt báo cáo có nguồn lỗi: " + failed + ".");
+  if (pending > 0) warnings.push("Còn gói dữ liệu Sheets chưa được xác nhận: " + pending + ".");
+  if (pending === null || added === null) warnings.push("Báo cáo thiếu số liệu xác nhận Sheets.");
+  return {rows: [
+    ["Báo cáo dữ liệu gần nhất (UTC)", latest.finished_at],
+    ["Tuổi báo cáo (phút)", String(Math.round(age))],
+    ["Profile báo cáo", typeof latest.scan_profile === "string" ? latest.scan_profile : "Chưa ghi nhận"],
+    ["Nguồn đã quét", label(scanned)],
+    ["Nguồn lỗi", label(failed)],
+    ["Văn bản mới theo xác nhận Sheets trong lượt", label(added)],
+    ["Gói chưa xác nhận", label(pending)],
+    ["Hồ sơ chờ xác minh", label(review)],
+    ["Kết luận dữ liệu", warnings.length ? "Cần kiểm tra" : "Không có cảnh báo theo báo cáo; không phải kiểm chứng toàn bộ Sheets"]
+  ], warnings};
+}
+
+function readDataHealth(now) {
+  try {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    return summarizeDataHealth(JSON.parse(fs.readFileSync(path.join(__dirname, "../data/scan_history.json"), "utf8")), now);
+  } catch {
+    return { rows: [["Báo cáo dữ liệu", "Không đọc được lịch sử quét"]], warnings: ["Chưa xác nhận tình trạng dữ liệu: lịch sử quét thiếu hoặc không đọc được."] };
+  }
+}
+
 module.exports = async function runScheduler({ github, context, core }) {
   const { owner, repo } = context.repo;
   // All scan workflows share the same scanner concurrency lock. Inspect
@@ -170,6 +217,8 @@ module.exports = async function runScheduler({ github, context, core }) {
     }
   }
   
+  const health = readDataHealth(now);
+  if (inScanWindow) for (const warning of health.warnings) core.warning(warning);
   await core.summary
     .addHeading("Trạm Tin Tức – Bộ điều phối GitHub")
     .addTable([
@@ -182,7 +231,8 @@ module.exports = async function runScheduler({ github, context, core }) {
       ["Tuổi lượt ưu tiên (phút)", Number.isFinite(priorityAge) ? String(Math.round(priorityAge)) : "Chưa có"],
       ["Tuổi lượt toàn bộ (phút)", Number.isFinite(fullAge) ? String(Math.round(fullAge)) : "Chưa có"],
       ["Job đang hoạt động", String(activeJobs.length)],
-      ["Workflow đang chờ tạo job", String(activeRunsWithoutJobs.length)]
+      ["Workflow đang chờ tạo job", String(activeRunsWithoutJobs.length)],
+      ...health.rows
     ])
     .write();
   core.info(`Scheduler decision: ${action}. ${reason}`);
@@ -190,3 +240,5 @@ module.exports = async function runScheduler({ github, context, core }) {
 
 module.exports.isWithinVietnamScanWindow = isWithinVietnamScanWindow;
 module.exports.latestCompletedJob = latestCompletedJob;
+
+module.exports.summarizeDataHealth = summarizeDataHealth;
