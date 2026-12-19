@@ -1,0 +1,57 @@
+name: Tram Tin Tuc - Source Diagnostics
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Nguồn / nhóm cần chẩn đoán (chỉ đọc)"
+        required: true
+        type: choice
+        default: bac_ninh
+        options:
+          - bac_ninh
+          - hue
+          - ninh_binh
+          - nhan_dan
+          - giao_duc
+          - new_sources
+          - fleet
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Install Chromium for portal diagnostics
+        if: inputs.source == 'hue' || inputs.source == 'fleet'
+        run: python -m playwright install --with-deps chromium
+      - name: Install OCR for attachment diagnostics
+        if: inputs.source == 'nhan_dan' || inputs.source == 'giao_duc' || inputs.source == 'ninh_binh'
+        run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
+      - name: Run selected read-only diagnostic
+        env:
+          PROBE: ${{ inputs.source }}
+        run: |
+          set -o pipefail
+          case "$PROBE" in
+            new_sources) python -m scripts.probe_new_sources ;;
+            fleet) python -m scripts.fleet_probe --budget 1200 ;;
+            bac_ninh|hue|ninh_binh|nhan_dan|giao_duc) python -m scripts.source_diagnostics "$PROBE" ;;
+            *) exit 2 ;;
+          esac 2>&1 | tee source-diagnostics.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-diagnostic-${{ inputs.source }}
+          path: |
+            source-diagnostics.log
+            new_source_probe.json
+            fleet_probe.json
+          retention-days: 7
+          if-no-files-found: warn
