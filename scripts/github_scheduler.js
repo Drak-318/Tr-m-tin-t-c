@@ -21,13 +21,24 @@ function isWithinVietnamScanWindow(value = Date.now()) {
 }
 
 
+// Count only 06:00–24:00 Vietnam operating minutes, not overnight idle time.
+function scanMinutesBetween(from, to) {
+  const workMinutes = value => {
+    const local = value / 60000 + 420;
+    const day = Math.floor(local / 1440);
+    return day * 1080 + Math.max(0, Math.min(1080, local - day * 1440 - 360));
+  };
+  return Math.max(0, workMinutes(to) - workMinutes(from));
+}
+
 // Read-only data health: GitHub job success alone cannot prove Sheets delivery.
 // These values are recorded by quet_vb.py from scanner and receiver receipts.
 function summarizeDataHealth(history, now = Date.now()) {
-  const latest = Array.isArray(history) ? history
+  const ordered = Array.isArray(history) ? history
     .filter(row => row && typeof row.finished_at === "string" &&
       Number.isFinite(Date.parse(row.finished_at)))
-    .sort((a, b) => Date.parse(b.finished_at) - Date.parse(a.finished_at))[0] : null;
+    .sort((a, b) => Date.parse(b.finished_at) - Date.parse(a.finished_at)) : [];
+  const latest = ordered[0];
   if (!latest) return { rows: [["Báo cáo dữ liệu", "Chưa có báo cáo hợp lệ"]], warnings: ["Không có báo cáo quét hợp lệ trên GitHub; chưa xác nhận dữ liệu."] };
   const age = (now - Date.parse(latest.finished_at)) / 60000;
   const count = name => Number.isInteger(latest[name]) && latest[name] >= 0 ? latest[name] : null;
@@ -40,13 +51,31 @@ function summarizeDataHealth(history, now = Date.now()) {
   const warnings = [];
   if (age < -5) warnings.push("Thời điểm báo cáo nằm trong tương lai; kiểm tra đồng hồ hệ thống.");
   // Stale data is reported separately from job health and never used to dispatch.
-  if (age > 60) warnings.push("Báo cáo dữ liệu đã cũ hơn 60 phút; chưa thể xác nhận tình trạng hiện tại.");
+  const activeAge = scanMinutesBetween(Date.parse(latest.finished_at), now);
+  if (activeAge > 60) warnings.push("Báo cáo dữ liệu đã cũ hơn 60 phút trong khung quét; chưa thể xác nhận tình trạng hiện tại.");
+  const zeroRuns = [];
+  const seenRuns = new Set();
+  for (const row of ordered) {
+    const key = row.run_id ? String(row.run_id) + ":" + String(row.scan_profile || "") : row.finished_at;
+    if (seenRuns.has(key)) continue;
+    seenRuns.add(key);
+    if (row.new_to_sheets !== 0) break;
+    zeroRuns.push(row);
+  }
+  const quietMinutes = zeroRuns.length ? scanMinutesBetween(Date.parse(zeroRuns[zeroRuns.length - 1].finished_at), now) : 0;
+  if (zeroRuns.length >= 2 && quietMinutes >= 90) warnings.push("Nhiều lượt liên tiếp ghi 0 văn bản mới trong ít nhất 90 phút quét; cần đối chiếu nguồn và Sheets, chưa phải lỗi đã chứng minh.");
+  const uncovered = latest.observed_reference_coverage?.not_accounted_for;
+  if (Number.isInteger(uncovered) && uncovered > 0) warnings.push("Có " + uncovered + " số hiệu quan sát được chưa đối chiếu với kho hoặc hàng đợi; cần xác minh, không tự kết luận bỏ sót.");
   if (failed > 0) warnings.push("Lượt báo cáo có nguồn lỗi: " + failed + ".");
   if (pending > 0) warnings.push("Còn gói dữ liệu Sheets chưa được xác nhận: " + pending + ".");
   if (pending === null || added === null) warnings.push("Báo cáo thiếu số liệu xác nhận Sheets.");
   return {rows: [
     ["Báo cáo dữ liệu gần nhất (UTC)", latest.finished_at],
     ["Tuổi báo cáo (phút)", String(Math.round(age))],
+    ["Tuổi báo cáo trong giờ quét (phút)", String(Math.round(activeAge))],
+    ["Lượt liên tiếp ghi 0 văn bản mới", String(zeroRuns.length)],
+    ["Thời gian dãy lượt 0 trong giờ quét (phút)", String(Math.round(quietMinutes))],
+    ["Số hiệu quan sát chưa đối chiếu", label(Number.isInteger(uncovered) && uncovered >= 0 ? uncovered : null)],
     ["Profile báo cáo", typeof latest.scan_profile === "string" ? latest.scan_profile : "Chưa ghi nhận"],
     ["Nguồn đã quét", label(scanned)],
     ["Nguồn lỗi", label(failed)],
@@ -242,3 +271,5 @@ module.exports.isWithinVietnamScanWindow = isWithinVietnamScanWindow;
 module.exports.latestCompletedJob = latestCompletedJob;
 
 module.exports.summarizeDataHealth = summarizeDataHealth;
+
+module.exports.scanMinutesBetween = scanMinutesBetween;
