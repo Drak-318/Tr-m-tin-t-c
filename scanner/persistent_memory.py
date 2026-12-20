@@ -97,7 +97,13 @@ def is_seen(state,identity,url):
     return identity in state["documents"] or canonical in state["urls"]
 
 
-def record_documents(state,docs):
+def confirmed_delivery(state,identity,number,agency,link):
+    row=state.get("documents",{}).get(identity,{})
+    return bool(number and agency and link and row.get("sheets_receipt")==[
+        number,agency,canonicalize_url(link)])
+
+
+def record_documents(state,docs,*,confirmed=False):
     now=datetime.now(timezone.utc).isoformat(timespec="seconds")
     for doc in docs:
         identity=doc["identity"]
@@ -108,6 +114,8 @@ def record_documents(state,docs):
             "first_seen":now,"link":url,
         })
         state["documents"][identity]["last_seen"]=now
+        if confirmed:
+            state["documents"][identity]["sheets_receipt"]=[doc["doc_number"],doc["agency"],url]
         # Preserve full delivered-document metadata for later recovery and archival.
         for field in ("document_date","date_basis","source_url","doc_type","fingerprint","priority","published_date","source_published_date","attachment_status","date_evidence","attachment_url","attachment_kind","date_source","discovery_article_url"):
             if doc.get(field): state["documents"][identity][field]=doc[field]
@@ -266,7 +274,7 @@ def acknowledge_sheets_exports(state, payloads, *, prefix_count=None, package_id
     docs=[doc for payload in payloads for doc in payload.get("new_docs",[])
           if doc.get("identity") and doc.get("link")]
     if docs:
-        record_documents(state,docs)
+        record_documents(state,docs,confirmed=True)
     for doc in docs:
         update_review_document(doc.get("source_url") or doc["link"],{
             "exported_to_sheets":True,
