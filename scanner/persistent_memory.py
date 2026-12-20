@@ -384,15 +384,19 @@ def pending_source_retries(limit=20):
     rows.sort(key=lambda row:(str(row.get("last_failed_at","")),int(row.get("attempts",0))))
     return rows[:max(0,int(limit))]
 
-def filter_sources_due_for_retry(sources, now=None):
+def filter_sources_due_for_retry(sources, now=None, priority_retry_urls=()):
     """Throttle repeated failures with exponential backoff without deleting sources.
 
     Healthy/new sources are always scanned. Failed sources are retried after
-    5m, 15m, 30m, 1h, 2h, then at most every 6h.
+    5m, 15m, 30m, 1h, 2h, then at most every 6h for ordinary errors.
+    Explicit transient timeouts on configured core sources retry sooner;
+    hard access denials, rate limits and SSL failures retain their cooldowns.
     """
     current=now or datetime.now(timezone.utc)
     retry_items=load_source_retry_queue()
     delays=[5,15,30,60,120,360]
+    core_timeout_delays=[15,30,60,120,180]
+    core_urls={canonicalize_url(url) for url in (priority_retry_urls or ()) if isinstance(url,str) and url}
     due=[]
     deferred=[]
     for source in sources:
@@ -413,6 +417,8 @@ def filter_sources_due_for_retry(sources, now=None):
                 delay=360   # 6 hours for rate limiting
             elif "SSL:" in error_text:
                 delay=720   # 12 hours; retry after certificate/network maintenance
+            elif url in core_urls and error_text.startswith("TIMEOUT:"):
+                delay=core_timeout_delays[min(attempts-1,len(core_timeout_delays)-1)]
             elif "TIMEOUT" in error_text or "TIMED OUT" in error_text:
                 delay=180   # 3 hours, including legacy wrapped ReadTimeoutError records
             elif "CONNECTION:" in error_text:
