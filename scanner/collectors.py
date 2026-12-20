@@ -953,7 +953,8 @@ def _collect_primary(session,base_url,config,max_items,max_pages,initial_respons
         if allowed_host(native_feed_url,domains):
             try:
                 fr=fetch_response(session,native_feed_url,config)
-                if allowed_host(fr.url,domains):
+                final_feed_url=getattr(fr,"url",None)
+                if isinstance(final_feed_url,str) and allowed_host(final_feed_url,domains):
                     feed_items=[item for item in parse_feed(fr.content,max_items)
                                 if allowed_host(item.get("link",""),domains)]
                     native_feed_count=len(feed_items)
