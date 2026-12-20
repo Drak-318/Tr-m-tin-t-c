@@ -24,6 +24,10 @@ def is_article(url):
     # Public detail routes used by provincial document catalogues.
     from .provincial_mirrors import provincial_host
     if provincial_host(url):
+        # VNPT provincial portals expose detail IDs on the homepage itself;
+        # p_steering is a document identifier, pageid by itself is only a list.
+        if re.search(r"(?:^|&)(?:p_steering|p_docid|docid|documentid|itemid)=\d+(?:&|$)",p.query,re.I):
+            return True
         if re.search(r"/(?:van-ban(?:-chi-dao(?:-dieu-hanh)?|-quan-ly|-qppl|-tinh-bac-ninh)?|he-thong-van-ban|vanbanchidaodieuhanh|thong-tin-chi-dao-dieu-hanh|tin-tuc)/?$",p.path,re.I):
             return False
         if re.search(r"/(?:-/g/vanban|van-ban(?:-chi-dao)?|vanban|van-ban-chi-tiet)/\d+(?:/|$)",p.path,re.I):
@@ -50,6 +54,10 @@ def safe_public_url(raw, page, domains):
 def label_number(label):
     # Only an own-number label, not a number cited inside a subject.
     label=re.sub(r"^\s*(?:xem(?: toàn văn)?|tải về|toàn văn|download)\s*[:：\-–]?\s*","",clean_title(label),flags=re.I)
+    from .normalizer import normalize_document_number
+    bare=normalize_document_number(label)
+    if bare and re.fullmatch(r"\d[\w/Đ&-]+",label,re.I):
+        return canonical_number(bare)
     kind, number = extract_doc_info(label)
     if number and kind and re.match(r"^"+re.escape(kind)+r"\s+(?:số\s*)?\d",label,re.I):
         return canonical_number(number)
@@ -86,7 +94,12 @@ def discover_candidates(soup, page, domains, limit=12, entire_page=False):
     """Collect each distinct file URL, including multiple attributes on one node."""
     root = soup if entire_page else (soup.select_one("article, .article-content, .article__body, .content-detail, .news-content") or soup)
     found = {}
-    for node in root.find_all(["a", "iframe", "embed", "object", "button"]):
+    # Some portals render a download icon as a span/div with a public data-URL.
+    # Read the declared URL only; never evaluate JavaScript handlers.
+    nodes=root.find_all(["a", "iframe", "embed", "object", "button"])
+    nodes.extend(node for node in root.find_all(["span","div","img","input","link"])
+                 if any(node.has_attr(attr) for attr in ATTRS if attr.startswith("data-")))
+    for node in nodes:
         if node.find_parent(["nav", "footer", "header", "aside"]):
             continue
         label = clean_title(node.get_text(" ", strip=True) or node.get("title") or node.get("aria-label") or "")
