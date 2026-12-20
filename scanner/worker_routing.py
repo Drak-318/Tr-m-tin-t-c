@@ -47,7 +47,7 @@ def defer_covered_sources(sources,priority_urls,observations,now=None,routing=No
     return (keep,deferred) if keep else (sources,[])
 
 
-def summarize_worker_observations(registry, observations, now=None):
+def summarize_worker_observations(registry, observations, now=None, routing=None):
     """Summarize latest observation per worker/source, never claim yield or delivery from a status alone."""
     now=now or datetime.now(timezone.utc)
     known={canonicalize_url(r.get("url","")) for r in registry}
@@ -77,4 +77,12 @@ def summarize_worker_observations(registry, observations, now=None):
             m["stale"]+=1
         else:
             m["fresh_success" if ok else "fresh_failure"]+=1
+    routing=routing if routing is not None else json.loads((Path(__file__).resolve().parents[1]/"apps_script/worker_sources.json").read_text(encoding="utf-8"))
+    held={canonicalize_url(u) for u in routing.get("hold_sources",[])}
+    for w,field in (("A","fixed_sources"),("B","browser_fixed_sources")):
+        assigned={canonicalize_url(u) for u in routing.get(field,[])} & known - held
+        fresh={u for (worker,u),(age,ok) in latest.items() if worker==w and ok and age<=(90 if w=="A" else 60)*60}
+        metrics[w]["fixed_assigned"]=len(assigned)
+        metrics[w]["fixed_without_fresh_success"]=len(assigned-fresh)
+        metrics[w]["latest_observation_minutes_ago"]=round(min((age for (worker,_),(age,_) in latest.items() if worker==w),default=0)/60,1) if any(worker==w for worker,_ in latest) else None
     return metrics
