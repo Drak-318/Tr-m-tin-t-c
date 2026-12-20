@@ -295,6 +295,15 @@ def parse_html_items(html,page_url,config):
             # semantic row/card so the document is not discarded just because
             # its number is outside the anchor text.
             container=anchor.find_parent(["tr","li","article"]) or anchor.parent or anchor
+            # A broad wrapper (body, navigation list, grid, article body) can
+            # contain unrelated document numbers and dates. Only a real table
+            # row or a local wrapper with one distinct URL may supply context.
+            if container.name!="tr":
+                context_links={_safe_listing_link(page_url,node.get("href",""))
+                               for node in container.find_all("a",href=True)}
+                context_links.discard("")
+                if container.name in {"body","html","[document]","nav","header","footer","aside"} or len(context_links)>1:
+                    container=anchor
             context_text=clean_title(container.get_text(" ",strip=True)) if getattr(container,"get_text",None) else title
             item={"title":title,"link":_safe_listing_link(page_url,href),
                   "published_date":_date_from_container(container,soup)}
