@@ -178,8 +178,27 @@ def main():
     print(f"[INIT] Nguồn: GitHub/danh_sach_nguon.csv | Profile: {profile} | Tổng nguồn: {len(sources)} | Đồng thời: {max_workers}")
     print(f"[INIT] Bộ nhớ GitHub: {len(state['documents'])} văn bản | {len(state['urls'])} URL")
 
+    recent_quality=summarize_source_quality(recent_scan_history(10),{},window=11)
+    retry_empty=[url for url,m in recent_quality.items() if m["consecutive_empty"]>=3]
+    import time as rotation_clock
+    if retry_empty:
+        pivot=(int(rotation_clock.time()//1800)*3)%len(retry_empty)
+        retry_empty=(retry_empty[pivot:]+retry_empty[:pivot])[:3]
+
     def scan_one(source):
         source_config=config_for_source(source,config_data)
+        from urllib.parse import urlsplit as split_source
+        host=split_source(source["url"]).hostname or ""
+        province=next((d for d in ("ninhbinh.gov.vn","lamdong.gov.vn","bacninh.gov.vn")
+                       if host==d or host.endswith("."+d)),None)
+        if province or source["url"] in retry_empty:
+            source_config.setdefault("browser_fallback",True)
+            source_config["network_documents"]=True
+            source_config.setdefault("browser_settle_ms",2200)
+            if province=="ninhbinh.gov.vn":
+                source_config.update(deep_document_discovery=True,collect_linked_references=True)
+            elif province:
+                source_config.update(detail_metadata_enrichment=True,collect_linked_references=True)
         source_config["_deep_memory_source"]=source["url"]
         if source.get("owner_group","").startswith("Địa phương/"):
             source_config.setdefault("collect_linked_references",True)
