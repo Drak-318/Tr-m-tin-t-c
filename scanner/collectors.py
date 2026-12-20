@@ -286,7 +286,10 @@ def parse_html_items(html,page_url,config):
                     "published_date":None,"source_url":direct,"_direct_attachment_lead":True,
                     "attachment_candidates":[{"url":direct,"label":title,"number":"","scan":False,"score":10}]})
                 continue
-        if len(title)>=18 and href and not href.startswith(("javascript:","mailto:","#")):
+        # Some catalogues use only the document number as the clickable label.
+        # Keep the URL as a discovery candidate even before the full subject/type is known.
+        anchor_number=normalize_document_number(title)
+        if (len(title)>=18 or anchor_number) and href and not href.startswith(("javascript:","mailto:","#")):
             # On many government portals the clickable title, document number,
             # and date are separate cells in one table row. Read the nearest
             # semantic row/card so the document is not discarded just because
@@ -331,6 +334,15 @@ def parse_html_items(html,page_url,config):
                 if context_type and context_number and context_number!="Đang cập nhật":
                     item["doc_type"]=context_type
                     item["doc_number"]=context_number
+            if anchor_number:
+                # A number at the start of the actual clickable label is stronger
+                # than a different number merely cited elsewhere in the row.
+                if item.get("doc_number")!=anchor_number:
+                    item.pop("doc_type",None)
+                item["doc_number"]=anchor_number
+                kind=document_type_from_number(anchor_number)
+                if kind and not item.get("doc_type"):
+                    item["doc_type"]=kind
             results.append(item)
     if config.get("discover_direct_pdf_links"):
         results.sort(key=lambda item:not item.get("_direct_attachment_lead"))
@@ -582,6 +594,7 @@ def enrich_items_from_detail(session, items, base_url, config):
         if parsed.scheme not in {"http","https"} or not _allowed_document_host(item_host,allowed_detail):
             continue
         deep_article=deep_enabled and is_article(link)
+        previous=None
         if deep_article and memory_source:
             previous=deep_memory.lookup(memory_source,link)
             if previous and previous.get("next_at","")>deep_memory.now().isoformat():
@@ -626,7 +639,10 @@ def enrich_items_from_detail(session, items, base_url, config):
             soup=BeautifulSoup(response.text,"html.parser")
             if deep_article and allowed_host(final_url,allowed_detail) and deep_articles<max(1,min(20,int(config.get("deep_max_articles",8)))) and time.monotonic()<deep_deadline:
                 deep_articles+=1
-                rows,review,count=inspect_article(session,soup,final_url,config,lambda: time.monotonic()>=deep_deadline or optional_budget_exhausted(config))
+                # An in-progress multi-file article resumes its unprocessed
+                # attachments rather than reopening only the same first batch.
+                resume=previous if previous and not item.get("_deep_change") else None
+                rows,review,count=inspect_article(session,soup,final_url,config,lambda: time.monotonic()>=deep_deadline or optional_budget_exhausted(config),previous=resume)
                 config.setdefault("_deep_items",[]).extend(rows)
                 config.setdefault("_deep_review",[]).extend(review)
                 config["_deep_count"]=config.get("_deep_count",0)+count
@@ -830,49 +846,121 @@ def fetch_response(session,url,config):
     except requests.exceptions.RequestException as exc:
         raise SourceFetchError("REQUEST",str(exc),url=url) from exc
 
+def _listing_priority(item,config):
+    """Discovery order only; the downstream identity/date gates remain authoritative."""
+    if item.get("header_evidence") or item.get("metadata_extracted_from")=="deep_document_discovery":
+        return 5
+    if (item.get("_direct_attachment_lead") or item.get("structured_number_evidence")
+            or item.get("catalog_number_evidence") or item.get("attachment_candidates")):
+        return 4
+    if document_candidate(item) or normalize_document_number(item.get("doc_number")):
+        return 3
+    link=item.get("link","")
+    try:
+        if urlsplit(link).path.lower().endswith((".pdf",".doc",".docx")):
+            return 3
+        if config.get("deep_document_discovery"):
+            from .deep_document_discovery import is_article
+            if is_article(link):
+                return 2
+    except ValueError:
+        pass
+    return 0
+
+
+def _select_listing(items,limit,config,prioritize=True):
+    """Deduplicate URLs before applying the configured cap, not after it.
+
+    For generic sources use evidence to order candidates, preserving arrival
+    order within each tier. Weak leads remain eligible for unused slots.
+    """
+    if not config.get("quality_recovery"):
+        return _deduplicate_items(items,limit)
+    unique={}
+    def evidence(item):
+        return (_listing_priority(item,config),bool(item.get("issue_date")),
+                bool(item.get("published_date")),len(item.get("title","")))
+    for item in items:
+        title=clean_title(item.get("title"))
+        link=canonicalize_url(item.get("link"))
+        if not title or not link:
+            continue
+        candidate={**item,"title":title,"link":link}
+        old=unique.get(link)
+        if old is None or evidence(candidate)>evidence(old):
+            unique[link]=candidate
+    ordered=list(unique.values())
+    if prioritize:
+        ordered.sort(key=lambda item:-_listing_priority(item,config))
+    return ordered[:limit]
+
+
 def _collect_primary(session,base_url,config,max_items,max_pages,initial_response=None,discovery_sink=None):
-    response=initial_response or fetch_response(session,base_url,config); page_count=1; items=[]; feed_used=False
+    response=initial_response or fetch_response(session,base_url,config); page_count=1; items=[]
     content_type=(response.headers.get("Content-Type") or "").lower(); body_start=response.text[:500].lower()
     is_feed="rss" in content_type or "atom" in content_type or "<rss" in body_start or "<feed" in body_start
     mode=str(config.get("mode","auto")).lower()
     if mode=="rss" or (mode=="auto" and is_feed):
-        items=parse_feed(response.content,max_items); feed_used=True
-    elif mode=="auto":
-        soup=BeautifulSoup(response.text,"html.parser"); feed_url=discover_feed_url(soup,response.url)
-        if feed_url:
+        return parse_feed(response.content,max_items),page_count,response.status_code
+    # A published site-wide RSS feed is a supplement, not a substitute for the
+    # specific requested catalogue. The HTML has already been fetched.
+    native_feed_url=None
+    if mode=="auto":
+        native_feed_url=discover_feed_url(BeautifulSoup(response.text,"html.parser"),response.url)
+    page_url,html=response.url,response.text; seen_pages={canonicalize_url(page_url)}
+    raw_count=0
+    while True:
+        visible_text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True) if html else ""
+        if len(visible_text) < 180 and re.search(r"(__NEXT_DATA__|__NUXT__|ng-version|webpack|chunk-vendors)", html or "", re.I):
+            config["_browser_render_suspected"] = True
+        page_items,soup=parse_html_items(html,page_url,config); items.extend(page_items)
+        raw_count+=len(page_items)
+        if discovery_sink is not None:
+            from .source_discovery import extract_source_candidates
+            discovery_sink.extend(extract_source_candidates(
+                html, page_url, config.get("_source_name", ""),
+                config.get("_source_group", "Văn Bản TW")
+            ))
+        unique=_select_listing(items,len(items),config,prioritize=False)
+        # Repeated menu links, duplicate anchor labels and stale page furniture
+        # cannot fill the document budget and prematurely stop pagination.
+        enough=sum(_listing_priority(item,config)>0 for item in unique)>=max_items if config.get("quality_recovery") else len(unique)>=max_items
+        if enough or page_count>=max_pages: break
+        if (config.get("mirror_backfill") or config.get("quality_recovery")) and optional_budget_exhausted(config):
+            print("[LISTING-BUDGET] Hết ngân sách phân trang; giữ các liên kết đã thu thập.")
+            break
+        next_url=find_next_page(soup,page_url,config)
+        if not next_url or next_url in seen_pages: break
+        seen_pages.add(next_url)
+        try:
+            nr=fetch_response(session,next_url,config)
+        except SourceFetchError as exc:
+            config.setdefault("_partial_errors",[]).append(f"Pagination {exc.kind}: {exc}")
+            break
+        page_url,html=nr.url,nr.text; page_count+=1
+    native_feed_count=0
+    if native_feed_url and not optional_budget_exhausted(config):
+        domains=config.get("allowed_final_domains") or [urlsplit(response.url).hostname]
+        if allowed_host(native_feed_url,domains):
             try:
-                fr=fetch_response(session,feed_url,config); items=parse_feed(fr.content,max_items); feed_used=bool(items)
+                fr=fetch_response(session,native_feed_url,config)
+                if allowed_host(fr.url,domains):
+                    feed_items=[item for item in parse_feed(fr.content,max_items)
+                                if allowed_host(item.get("link",""),domains)]
+                    native_feed_count=len(feed_items)
+                    items.extend(feed_items)
             except SourceFetchError:
-                pass
-    if not feed_used:
-        page_url,html=response.url,response.text; seen_pages={canonicalize_url(page_url)}
-        while True:
-            visible_text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True) if html else ""
-            if len(visible_text) < 180 and re.search(r"(__NEXT_DATA__|__NUXT__|ng-version|webpack|chunk-vendors)", html or "", re.I):
-                config["_browser_render_suspected"] = True
-            page_items,soup=parse_html_items(html,page_url,config); items.extend(page_items)
-            if discovery_sink is not None:
-                from .source_discovery import extract_source_candidates
-                discovery_sink.extend(extract_source_candidates(
-                    html, page_url, config.get("_source_name", ""),
-                    config.get("_source_group", "Văn Bản TW")
-                ))
-            if len(items)>=max_items or page_count>=max_pages: break
-            if config.get("mirror_backfill") and optional_budget_exhausted(config):
-                print("[PROVINCIAL-BACKFILL] Hết ngân sách phân trang; giữ các liên kết đã thu thập.")
-                break
-            next_url=find_next_page(soup,page_url,config)
-            if not next_url or next_url in seen_pages: break
-            seen_pages.add(next_url)
-            try:
-                nr=fetch_response(session,next_url,config)
-            except SourceFetchError as exc:
-                # Keep documents already collected from earlier pages; the failed
-                # page is recorded so the source can be retried on a later run.
-                config.setdefault("_partial_errors",[]).append(f"Pagination {exc.kind}: {exc}")
-                break
-            page_url,html=nr.url,nr.text; page_count+=1
-    return items,page_count,response.status_code
+                pass  # The requested HTML catalogue remains available.
+    unique=_select_listing(items,len(items),config,prioritize=False)
+    chosen=_select_listing(unique,max_items,config)
+    metrics={"raw_listing_links":raw_count,"native_rss_items":native_feed_count,
+             "unique_links":len(unique),"priority_links":sum(_listing_priority(x,config)>0 for x in unique),
+             "selected_links":len(chosen),"pages":page_count}
+    config["_listing_metrics"]=metrics
+    if len(unique)>len(chosen) or native_feed_count:
+        print(f"[LISTING-COVERAGE] {base_url}: {metrics}")
+    return chosen,page_count,response.status_code
+
 
 def _deduplicate_items(items,max_items):
     unique={}
@@ -1102,11 +1190,12 @@ def scan_source(source,config):
                     from .source_discovery import extract_source_candidates
                     discovered_candidates.extend(extract_source_candidates(rendered_html,rendered_url,config.get("_source_name",""),config.get("_source_group","Văn Bản TW")))
                     if browser_items:
-                        # Do not discard HTTP discoveries when supplementing a noisy list.
-                        if needs_quality_recovery(items,config):
-                            items = _deduplicate_items(browser_items[:20]+items,max_items+20)
+                        # Keep HTTP-only documents even when Chromium is used for a
+                        # recovery pass or a year-filtered catalogue.
+                        if items:
+                            items = _select_listing(browser_items+items,max_items+20,config)
                         else:
-                            items = browser_items[:max_items]
+                            items = _select_listing(browser_items,max_items,config)
                         page_count = max(1, page_count)
                         config["_retrieval_method"] = "chromium"
                         retrieval_method="chromium"
@@ -1135,7 +1224,7 @@ def scan_source(source,config):
                     from .source_discovery import extract_source_candidates
                     discovered_candidates.extend(extract_source_candidates(rendered_html,rendered_url,config.get("_source_name",""),config.get("_source_group","Văn Bản TW")))
                     if browser_items:
-                        items = browser_items[:max_items]
+                        items = _select_listing(browser_items,max_items,config)
                         page_count = max(1, page_count)
                         primary_access_ok = True
                         errors = [e for e in errors if not e.startswith(f"{exc.kind}:")]
@@ -1251,6 +1340,9 @@ def scan_source(source,config):
         if config.get("provincial_mirror_discovery"):
             existing_links={canonicalize_url(r.get("link","")) for r in items}
             items.extend(r for u,r in config.get("_mirror_detail_items",{}).items() if u not in existing_links)
+        # Deduplicate identical listing/RSS/Sitemap URLs before spending detail
+        # and attachment budgets. Retain the best available evidence.
+        items=_select_listing(items,len(items),config,prioritize=False)
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
             from . import deep_article_memory as deep_memory
             from .deep_document_discovery import is_article
@@ -1497,7 +1589,7 @@ def scan_source(source,config):
         if config.get("_optional_budget_exhausted"):
             # Keep the actual primary failure first; a budget warning is not an access error.
             errors.append("OPTIONAL_BUDGET: Tạm dừng hậu kiểm hoặc RSS bổ sung; cần đối chiếu độ bao phủ.")
-        final_items=_deduplicate_items(items,effective_max if config.get("quality_recovery") else max_items)
+        final_items=_select_listing(items,effective_max if config.get("quality_recovery") else max_items,config)
         if final_items:
             status=(
                 "Hoạt động + RSS bổ sung" if feed_supplement_used else
@@ -1505,7 +1597,7 @@ def scan_source(source,config):
                  ("Hoạt động (dự phòng)" if fallback_used else "Hoạt động"))
             )
             return {"items":final_items,"status":status,"http_status":http_status,"pages":page_count,
-                    "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],
+                    "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
@@ -1516,7 +1608,7 @@ def scan_source(source,config):
                     ),"browser_attempted":browser_attempted,"browser_status":browser_status}
         if attachment_missing_count or config.get("_deep_review"):
             return {"items":[],"status":"Đã truy cập, chưa xác minh được tệp văn bản","http_status":http_status,
-                    "pages":page_count,"duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),
+                    "pages":page_count,"duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),
                     "error":"; ".join(errors)[:500],"fallback_used":fallback_used,
                     "attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
@@ -1525,7 +1617,7 @@ def scan_source(source,config):
                     "browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         if pdf_missing_count:
             return {"items":[],"status":"Đã truy cập, không có tệp PDF hợp lệ","http_status":http_status,
-                    "pages":page_count,"duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),
+                    "pages":page_count,"duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),
                     "error":"","fallback_used":fallback_used,"pdf_missing_count":pdf_missing_count,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
@@ -1537,24 +1629,24 @@ def scan_source(source,config):
             # distinguish an attempted browser or exhausted optional budget.
             coverage_status=("Đã truy cập, cần hậu kiểm độ bao phủ" if browser_attempted or config.get("_optional_budget_exhausted") else "Đã truy cập, chưa tìm thấy mục")
             return {"items":[],"status":coverage_status,"http_status":http_status,"pages":page_count,
-                    "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
+                    "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":True,"primary_error":"","retrieval_method":retrieval_method,
                     "browser_attempted":browser_attempted,"browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         if errors:
             primary_kind=(primary_errors[0] if primary_errors else errors[0]).split(":",1)[0]
             return {"items":[],"status":f"Lỗi: {primary_kind}"[:45],"http_status":http_status,"pages":page_count,
-                    "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
+                    "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":False,"primary_error":"; ".join(primary_errors)[:350],
                     "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
                     "discovered_candidates":discovered_candidates,"document_leads":document_leads}
         return {"items":[],"status":"Đã truy cập, chưa tìm thấy mục","http_status":http_status,"pages":page_count,
-                "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"","fallback_used":False,
+                "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"","fallback_used":False,
                 "primary_access_ok":bool(primary_access_ok and not primary_errors),"primary_error":"; ".join(primary_errors)[:350],
                 "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,"browser_status":browser_status,
                 "discovered_candidates":discovered_candidates,"document_leads":document_leads}
     except Exception as exc:
         return {"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":http_status,"pages":page_count,
-                "duration":round(time.monotonic()-started,2),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":str(exc)[:500],"fallback_used":fallback_used,
+                "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":str(exc)[:500],"fallback_used":fallback_used,
                 "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
                 "discovered_candidates":discovered_candidates,"document_leads":document_leads}
     finally: session.close()
