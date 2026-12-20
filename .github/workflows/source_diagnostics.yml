@@ -9,6 +9,7 @@ on:
         default: bac_ninh
         options:
           - bac_ninh
+          - lam_dong
           - hue
           - ninh_binh
           - nhan_dan
@@ -29,10 +30,10 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Install Chromium for portal diagnostics
-        if: inputs.source == 'hue' || inputs.source == 'fleet'
+        if: inputs.source == 'hue' || inputs.source == 'fleet' || inputs.source == 'bac_ninh' || inputs.source == 'lam_dong'
         run: python -m playwright install --with-deps chromium
       - name: Install OCR for attachment diagnostics
-        if: inputs.source == 'nhan_dan' || inputs.source == 'giao_duc' || inputs.source == 'ninh_binh'
+        if: inputs.source == 'nhan_dan' || inputs.source == 'giao_duc' || inputs.source == 'ninh_binh' || inputs.source == 'lam_dong'
         run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
       - name: Run selected read-only diagnostic
         env:
@@ -42,7 +43,7 @@ jobs:
           case "$PROBE" in
             new_sources) python -m scripts.probe_new_sources ;;
             fleet) python -m scripts.fleet_probe --budget 1200 ;;
-            bac_ninh|hue|ninh_binh|nhan_dan|giao_duc) python -m scripts.source_diagnostics "$PROBE" ;;
+            bac_ninh|lam_dong|hue|ninh_binh|nhan_dan|giao_duc) python -m scripts.source_diagnostics "$PROBE" ;;
             *) exit 2 ;;
           esac 2>&1 | tee source-diagnostics.log
       - uses: actions/upload-artifact@v4

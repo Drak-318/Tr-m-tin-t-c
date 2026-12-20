@@ -5,6 +5,24 @@ from scanner.collectors import extract_detail_date, is_original_central_document
 
 
 class ReviewEvidenceTests(unittest.TestCase):
+    def test_date_review_can_recover_missing_number_from_dedicated_attributes(self):
+        page="https://example.gov.vn/van-ban/123"
+        html="<dl><dt>Số hiệu</dt><dd>123/2026/TT-BTC</dd><dt>Ngày ban hành</dt><dd>18/12/2026</dd><dt>Cơ quan ban hành</dt><dd>Bộ Tài chính</dd></dl>"
+        with patch("scanner.review_evidence.make_session",return_value=Mock()),patch("scanner.review_evidence.fetch_response",return_value=Mock(url=page,text=html)):
+            result=verify_review_evidence({"link":page,"title":"Quy định về phí"},check_attachments=False)
+        self.assertEqual(result["doc_number"],"123/2026/TT-BTC")
+        self.assertEqual(result["doc_type"],"Thông tư")
+        self.assertEqual(result["date"],"2026-12-18")
+        self.assertTrue(result["structured_number_evidence"])
+
+    def test_review_rejects_detail_date_from_another_number(self):
+        page="https://example.gov.vn/van-ban/123"
+        html="<dl><dt>Số hiệu</dt><dd>124/2026/TT-BTC</dd><dt>Ngày ban hành</dt><dd>18/12/2026</dd></dl>"
+        with patch("scanner.review_evidence.make_session",return_value=Mock()),patch("scanner.review_evidence.fetch_response",return_value=Mock(url=page,text=html)):
+            result=verify_review_evidence({"link":page,"doc_number":"123/2026/TT-BTC"},check_attachments=False)
+        self.assertEqual(result["date"],"")
+        self.assertTrue(result["date_conflict"])
+
     def test_only_update_date_does_not_establish_issuance_or_publication(self):
         for html in (
             '<meta property="article:modified_time" content="2026-11-28T10:00:00+07:00">',

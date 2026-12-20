@@ -144,6 +144,17 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 actual=canonical_number(metadata.get("number"))
                 if metadata.get("conflict") or (expected and actual and actual!=expected):
                     result={"date":"","basis":"unknown","evidence":"Số hiệu trên trang chi tiết không khớp hồ sơ; cần đối chiếu bản gốc.","date_conflict":True,"final_url":final}
+                elif actual and not expected:
+                    # A dedicated number field establishes the missing identity.
+                    # It is still not a verified original file.
+                    expected=actual
+                    result["doc_number"]=actual
+                    result["structured_number_evidence"]=True
+                    kind=document_type_from_number(actual)
+                    if kind:result["doc_type"]=kind
+                    if metadata.get("agency"):
+                        result["agency"]=metadata["agency"]
+                        result["structured_agency_evidence"]=True
                 if row.get("worker_origin") in {"Browser B","Apps Script A"} or expected.endswith("/QH16"):
                     title=matching_detail_title(soup,expected,row.get("title",""))
                     if title:

@@ -23,6 +23,9 @@ class WorkerExchangeTests(unittest.TestCase):
         self.assertEqual(len(source_jobs(self.registry)),1)
         retries.return_value=[{**row,"http_status":403}]
         self.assertEqual(source_jobs(self.registry),[])
+        retries.return_value=[{**row,"http_status":407,"worker_a":{"count":0}}]
+        self.assertEqual(source_jobs(self.registry),[])
+        self.assertEqual(browser_retry_sources(self.registry),[])
 
     @patch("scanner.worker_exchange.pending_source_retries")
     def test_browser_prioritizes_public_sources_that_worker_a_could_not_read(self,retries):

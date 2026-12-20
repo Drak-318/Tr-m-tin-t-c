@@ -175,16 +175,38 @@ class FastDelivery:
             return []
 
 
+def _publisher_family(item):
+    """Use the actual publisher, never an aggregator or the number of paths."""
+    from urllib.parse import urlsplit
+    for raw in (item.get("discovery_article_url"),item.get("source_url"),item.get("link")):
+        host=(urlsplit(raw or "").hostname or "").lower().removeprefix("www.")
+        if not host or host in {"news.google.com","news.googleusercontent.com"}:
+            continue
+        parts=host.split(".")
+        if host.endswith((".gov.vn",".edu.vn",".dcs.vn")) and len(parts)>=3:
+            return ".".join(parts[-3:])
+        # Government newspaper, portal and CDN are one publishing group.
+        if host=="baochinhphu.vn" or host.endswith((".chinhphu.vn",".cdnchinhphu.vn")) or host in {"chinhphu.vn","cdnchinhphu.vn"}:
+            return "chinhphu.vn"
+        return ".".join(parts[-2:]) if not host.endswith(".vn") else (".".join(parts[-3:]) if host.endswith(".com.vn") else ".".join(parts[-2:]))
+    return ""
+
+
 def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
-    """Coverage of observed exact central references, not recall of the web."""
+    """Observed exact-number accounting and independent-publisher corroboration.
+
+    Not web-wide recall: references may be leads and unobserved documents have no
+    denominator. Count distinct publishers only where own-number evidence exists.
+    """
     from .normalizer import issuer_from_document_number
     def number(row):
         return normalize_document_number(row.get("doc_number"))
     known={number(r) for r in state.get("documents",{}).values() if not is_local_scope("",r.get("agency",""))}
-    waiting={number(r) for r in reviews.values() if r.get("status") in {"pending","manual_review","needs_manual_review","date_found"}}
+    waiting={number(r) for r in reviews.values() if r.get("status") in {"pending","manual_review","needs_manual_review","date_found","not_found","fetch_error"}}
     waiting.update(number(r) for p in exports for r in p.get("new_docs",[]))
     waiting.update(ref for ref,r in pdf_queue.get("items",{}).items() if r.get("status") in {"pending","ready","manual_review"})
     observed=set()
+    publishers={}
     for source,result in results.values():
         from .provincial_mirrors import verified_central_mirror
         local=is_local_scope(source.get("group",""),source.get("name",""),source.get("url",""))
@@ -197,13 +219,26 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
             title=item.get("title","")
             if is_draft_title(title) or is_personal_or_one_off_document(title,item.get("doc_type",""),n):
                 continue
-            if not (item.get("header_evidence") or item.get("structured_number_evidence") or item.get("catalog_number_evidence") or item.get("review_lead") or reconcile_listing_number(title,n)==n):
+            kind,own=extract_doc_info(title)
+            direct_title=bool(kind and normalize_document_number(own)==n and re.match(r"^\s*"+re.escape(kind)+r"\s+(?:số\s*)?\d",title,re.I))
+            explicit=bool(item.get("header_evidence") or item.get("structured_number_evidence") or item.get("catalog_number_evidence") or direct_title)
+            if not (explicit or item.get("review_lead") or item.get("rss_discovery")):
                 continue
             from .normalizer import is_too_old
             if is_too_old(title,n,60,item.get("published_date"),issue_date=item.get("issue_date")):
                 continue
             observed.add(n)
+            if explicit and (family:=_publisher_family(item)):
+                publishers.setdefault(n,set()).add(family)
     missing=sorted(observed-known-waiting)
+    independent={n for n,families in publishers.items() if len(families)>=2}
+    independent_missing=sorted(independent-known-waiting)
     return {"observed":len(observed),"in_acknowledged_memory":len(observed & known),
             "in_pending_queues":len((observed-known)&waiting),"not_accounted_for":len(missing),
-            "not_accounted_for_sample":missing[:30]}
+            "not_accounted_for_sample":missing[:30],
+            "independently_observed":len(independent),
+            "independent_in_memory":len(independent & known),
+            "independent_pending":len((independent-known)&waiting),
+            "independent_unaccounted":len(independent_missing),
+            "independent_unaccounted_percent":round(100*len(independent_missing)/len(independent),1) if independent else None,
+            "independent_unaccounted_sample":[{"number":n,"publishers":sorted(publishers[n])} for n in independent_missing[:30]]}
