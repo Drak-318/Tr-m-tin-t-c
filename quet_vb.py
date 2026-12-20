@@ -72,6 +72,7 @@ def main():
     priority_data=json.loads(priority_path.read_text(encoding="utf-8"))
     priority_urls=priority_data.get("urls",[]) if isinstance(priority_data,dict) else priority_data
     mirror_backfill_urls=priority_data.get("provincial_backfill_urls",[]) if isinstance(priority_data,dict) else []
+    core_retry_urls=priority_data.get("core_urls",[]) if isinstance(priority_data,dict) else []
     if profile == "priority":
         sources,missing_priority=filter_priority_sources(sources,priority_urls)
         if missing_priority:
@@ -89,7 +90,7 @@ def main():
 
     # Keep every source registered, but throttle repeated failures so 403,
     # timeout and SSL endpoints are not hammered on every 5/30-minute cycle.
-    sources,deferred_sources=filter_sources_due_for_retry(sources)
+    sources,deferred_sources=filter_sources_due_for_retry(sources, priority_retry_urls=core_retry_urls)
     if deferred_sources:
         print(f"[RETRY-BACKOFF] Tạm hoãn {len(deferred_sources)} nguồn lỗi chưa đến hạn thử lại.")
         for deferred in deferred_sources[:5]:

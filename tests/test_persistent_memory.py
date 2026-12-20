@@ -299,6 +299,46 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertTrue(deferred[0]["browser_attempted"])
         self.assertFalse(deferred[0]["primary_access_ok"])
 
+    def test_core_transient_timeouts_retry_early_without_relaxing_other_cooldowns(self):
+        now = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+        cases = [
+            ("fresh", 1, "TIMEOUT: read timed out", None, 15),
+            ("second", 2, "TIMEOUT: read timed out", None, 30),
+            ("third", 3, "TIMEOUT: read timed out", None, 60),
+            ("fourth", 4, "TIMEOUT: read timed out", None, 120),
+            ("persistent", 10, "TIMEOUT: read timed out", None, 180),
+            ("ordinary", 1, "TIMEOUT: read timed out", None, 180),
+            ("wrapped", 1, "CONNECTION: reset; CHROMIUM: TimeoutError", None, 180),
+            ("connection", 1, "CONNECTION: reset", None, 360),
+            ("blocked", 1, "TIMEOUT: read timed out; HTTP 403", 403, 1440),
+            ("proxy", 1, "TIMEOUT: read timed out", 407, 1440),
+            ("limited", 1, "TIMEOUT: read timed out; HTTP 429", 429, 360),
+            ("ssl", 1, "SSL: certificate verify failed", None, 720),
+        ]
+        sources = [{"name": name, "url": "https://example.gov.vn/" + name}
+                   for name, *_ in cases]
+        core_urls = [row["url"] for row in sources if row["name"] != "ordinary"]
+        memory._write_json(memory.SOURCE_RETRY_QUEUE_PATH, {
+            "version": 1,
+            "items": {
+                row["url"]: {"status": "retry_pending", "attempts": attempts,
+                             "last_error": error, "http_status": status,
+                             "last_failed_at": now.isoformat()}
+                for row, (_, attempts, error, status, _) in zip(sources, cases)
+            },
+        })
+        due, deferred = memory.filter_sources_due_for_retry(
+            sources, now=now + timedelta(minutes=14), priority_retry_urls=core_urls
+        )
+        self.assertEqual(due, [])
+        self.assertEqual({row["name"]: row["retry_delay_minutes"] for row in deferred},
+                         {name: delay for name, _, _, _, delay in cases})
+        due, deferred = memory.filter_sources_due_for_retry(
+            sources, now=now + timedelta(minutes=15), priority_retry_urls=core_urls
+        )
+        self.assertEqual([row["name"] for row in due], ["fresh"])
+        self.assertEqual(len(deferred), len(cases) - 1)
+
     def test_invalid_retry_timestamp_does_not_block_source_forever(self):
         url = "https://legacy.gov.vn/list"
         memory._write_json(memory.SOURCE_RETRY_QUEUE_PATH, {
