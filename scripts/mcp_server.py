@@ -37,9 +37,76 @@ def delivery_health() -> dict:
     return result
 
 
+def source_health(domain: str = "") -> dict:
+    """Latest observed source faults by name and host, without query strings."""
+    from urllib.parse import urlsplit
+    history=read("scan_history")
+    seen=set()
+    faults=[]
+    for run in reversed(history[-10:]):
+        for row in run.get("source_outcome_audit",{}).get("sources",[]):
+            url=row.get("url","")
+            host=urlsplit(url).hostname or ""
+            if url in seen or domain.lower() not in host or row.get("status","").startswith("deferred"):
+                continue
+            seen.add(url)
+            if row.get("status") in ("failed","accessible_no_items") or row.get("coverage_warning"):
+                faults.append(dict(host=host, name=row.get("name","")[:100],run=run.get("run_id"),
+                                   status=row.get("status"),http=row.get("http_status"),
+                                   browser=row.get("browser_status"),count=row.get("item_count")))
+    return {"observed":len(seen),"issues":faults}
+
+
+def trace_document(number: str) -> dict:
+    """Trace an exact number. Multiple agencies remain separate."""
+    import re
+    def key(v):
+        return re.sub(r"\s+","",str(v)).upper()
+    target=key(number)
+    if not target or len(target)>90:
+        raise ValueError("Invalid document number")
+    hits=[]
+    unavailable=[]
+    for name in ("seen_documents","review_queue","pdf_completion_queue","sheets_export_queue"):
+        try:
+            rows=read(name)["documents" if name=="seen_documents" else "items"]
+            entries=((None,d) for package in rows for d in package.get("new_docs",[])) if name=="sheets_export_queue" else rows.items()
+            for ref,row in entries:
+                if key(row.get("doc_number") or ref)==target:
+                    hits.append(dict(stage=name,agency=row.get("agency"),status=row.get("status"),
+                                     date=row.get("document_date") or row.get("issue_date"),
+                                     basis=row.get("date_basis"),receipt=bool(row.get("sheets_receipt"))))
+        except (OSError,ValueError,TypeError,KeyError,AttributeError):
+            unavailable.append(name)
+    return {"matches":hits,"unavailable":unavailable}
+
+
+def duplicate_candidates(title: str, agency: str, number: str) -> dict:
+    """Review only. Similarity never suppresses delivery."""
+    from rapidfuzz.fuzz import ratio
+    clean=lambda v: " ".join(str(v or "").casefold().split())
+    if not all(map(clean,(title,agency,number))):
+        raise ValueError("Title, issuer and number required")
+    matches=[]
+    for row in read("seen_documents")["documents"].values():
+        if clean(row.get("agency"))!=clean(agency) or clean(row.get("doc_number"))!=clean(number):
+            continue
+        score=ratio(clean(title)[:500],clean(row.get("title"))[:500])
+        matches.append(dict(score=round(score,1),date=row.get("document_date"),receipt=bool(row.get("sheets_receipt"))))
+    return {"review_only":True,"candidates":sorted(matches,key=lambda r:-r["score"])[:15]}
+
+
+def coverage_report() -> dict:
+    """Dated multi-publisher sample and unresolved references, not global recall."""
+    return {"reports":[dict(run=r.get("run_id"),coverage=r.get("observed_reference_coverage"))
+                       for r in read("scan_history")[-5:]]}
+
+
 if __name__ == "__main__":
     from mcp.server.fastmcp import FastMCP
     server = FastMCP("TramTinTuc")
     server.tool()(scan_health)
     server.tool()(delivery_health)
+    for func in (source_health,trace_document,duplicate_candidates,coverage_report):
+        server.tool()(func)
     server.run(transport="stdio")

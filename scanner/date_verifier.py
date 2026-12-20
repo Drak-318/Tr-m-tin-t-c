@@ -37,6 +37,8 @@ def parse_date(value):
 def extract_issue_date(title):
     """Extract a date stated as issuance, not an effective/application date."""
     text = _clean_title(title)
+    text = re.sub(r"(?i)\b(ngày|ngay)\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})\b",
+                  r"\1 \2/\3/\4", text)
     pattern = re.compile(r"\b(?:ngày|ngay)\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", re.I)
     for match in pattern.finditer(text):
         prefix = text[max(0, match.start() - 90):match.start()].casefold()
@@ -48,6 +50,8 @@ def extract_issue_date(title):
             continue
         # A future or past effective date is not the instrument's issuance date.
         if re.search(r"(?:hiệu lực|áp dụng|thi hành)(?:\s+\w+){0,3}\s*$", prefix):
+            continue
+        if re.search(r"(?:đăng|cập nhật|công bố|đăng tải|ký số lúc)\s*[:,-]?\s*$",prefix):
             continue
         return parse_date("/".join(match.groups()))
     return None

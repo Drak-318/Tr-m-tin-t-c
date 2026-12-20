@@ -39,7 +39,7 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/mcp"
           source "$RUNNER_TEMP/mcp/bin/activate"
-          python -m pip install "mcp>=1.12,<2"
+          python -m pip install "mcp>=1.12,<2" "rapidfuzz>=3.9,<4"
           python - <<'PY'
           import asyncio, sys
           from mcp import ClientSession, StdioServerParameters
@@ -50,7 +50,13 @@ jobs:
                   async with ClientSession(*streams) as client:
                       await client.initialize()
                       names = {tool.name for tool in (await client.list_tools()).tools}
-                      assert names == {"scan_health","delivery_health"}
-                      assert not (await client.call_tool("delivery_health", {})).isError
+                      assert names == {"scan_health","delivery_health","source_health","trace_document","duplicate_candidates","coverage_report"}
+                      for name in names:
+                          args = {"number":"08/2026/TT-BGDĐT"} if name in ("trace_document","duplicate_candidates") else {}
+                          if name=="duplicate_candidates":
+                              args.update(title="Thông tư",agency="Bộ Giáo dục và Đào tạo")
+                          assert not (await client.call_tool(name,args)).isError
+                      from scripts.mcp_server import source_health
+                      print("EMPTY HOSTS", [r["host"] for r in source_health()["issues"] if r["status"]=="accessible_no_items"][:50])
           asyncio.run(check())
           PY

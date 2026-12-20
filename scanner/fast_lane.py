@@ -206,6 +206,7 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     waiting.update(number(r) for p in exports for r in p.get("new_docs",[]))
     waiting.update(ref for ref,r in pdf_queue.get("items",{}).items() if r.get("status") in {"pending","ready","manual_review"})
     observed=set()
+    dates={}
     publishers={}
     for source,result in results.values():
         from .provincial_mirrors import verified_central_mirror
@@ -228,14 +229,25 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
             if is_too_old(title,n,60,item.get("published_date"),issue_date=item.get("issue_date")):
                 continue
             observed.add(n)
+            issued=parse_date(item.get("issue_date"))
+            if explicit and issued:
+                dates.setdefault(n,set()).add(issued.date())
             if explicit and (family:=_publisher_family(item)):
                 publishers.setdefault(n,set()).add(family)
     missing=sorted(observed-known-waiting)
     independent={n for n,families in publishers.items() if len(families)>=2}
     independent_missing=sorted(independent-known-waiting)
+    today=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+    eligible={n for n in independent if len(dates.get(n,()))==1
+              and 0<=(today-next(iter(dates[n]))).days<=60}
+    unresolved=eligible-known-waiting
     return {"observed":len(observed),"in_acknowledged_memory":len(observed & known),
             "in_pending_queues":len((observed-known)&waiting),"not_accounted_for":len(missing),
             "not_accounted_for_sample":missing[:30],
+            "missing_no_single_issue_date":[n for n in missing if len(dates.get(n,()))!=1][:30],
+            "dated_multi_publisher_count":len(eligible),
+            "dated_multi_publisher_unaccounted":sorted(unresolved)[:30],
+            "dated_multi_publisher_gap_pct":round(100*len(unresolved)/len(eligible),2) if eligible else None,
             "independently_observed":len(independent),
             "independent_in_memory":len(independent & known),
             "independent_pending":len((independent-known)&waiting),
