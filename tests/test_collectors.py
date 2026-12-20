@@ -5,6 +5,51 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+    def test_detail_metadata_keeps_tor_trinh_separate_from_cited_resolution(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+        title="V/v: Tờ trình sửa đổi Nghị quyết số 65/NQ-HĐND"
+        url="https://syt.lamdong.gov.vn/?pageid=52444&p_steering=716445"
+        html='<article><h1>'+title+'</h1><p>Căn cứ Nghị quyết số 65/NQ-HĐND ngày 19/11/2026.</p><p>Thực hiện Nghị định 123/2026/NĐ-CP ngày 20/11/2026.</p></article>'
+        with patch("scanner.collectors.fetch_response",return_value=SimpleNamespace(text=html,url=url)):
+            rows=enrich_items_from_detail(SimpleNamespace(),[{"title":title,"link":url}],url,{"detail_metadata_enrichment":True})
+        self.assertFalse(rows[0].get("doc_number"))
+        self.assertFalse(rows[0].get("issue_date"))
+
+    def test_detail_dedicated_fields_read_own_number_date_and_issuer(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+        url="https://syt.lamdong.gov.vn/?pageid=52444&p_steering=716445"
+        html='<dl><dt>Số ký hiệu</dt><dd>123/SYT-NVY</dd><dt>Ngày ký</dt><dd>19 tháng 12 năm 2026</dd><dt>Cơ quan ban hành</dt><dd>Sở Y tế tỉnh Lâm Đồng</dd></dl><article><p>Căn cứ Nghị quyết số 65/NQ-HĐND ngày 19/11/2026.</p></article>'
+        with patch("scanner.collectors.fetch_response",return_value=SimpleNamespace(text=html,url=url)):
+            rows=enrich_items_from_detail(SimpleNamespace(),[{"title":"V/v chế độ khám chữa bệnh","link":url}],url,{"detail_metadata_enrichment":True})
+        self.assertEqual(rows[0]["doc_number"],"123/SYT-NVY")
+        self.assertEqual(rows[0]["issue_date"],"2026-12-19")
+        self.assertEqual(rows[0]["agency"],"Sở Y tế tỉnh Lâm Đồng")
+        self.assertTrue(rows[0]["structured_number_evidence"])
+        self.assertTrue(rows[0]["structured_issue_date_evidence"])
+
+    def test_detail_date_conflicts_and_prose_do_not_supply_issue_date(self):
+        from scanner.collectors import extract_detail_date
+        self.assertEqual(extract_detail_date('<p>Căn cứ văn bản có ngày ban hành: 10/11/2026.</p>')["basis"],"unknown")
+        result=extract_detail_date('<div>Ngày ban hành: 2026-12-17</div><meta name="DC.date.issued" content="2026-12-18">')
+        self.assertTrue(result["date_conflict"])
+        self.assertFalse(result["date"])
+
+    def test_detail_number_mismatch_does_not_overwrite_listing_issue_date(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+        url="https://example.gov.vn/van-ban/123"
+        html='<dl><dt>Số ký hiệu</dt><dd>124/2026/TT-BTC</dd><dt>Ngày ban hành</dt><dd>18/12/2026</dd></dl>'
+        with patch("scanner.collectors.fetch_response",return_value=SimpleNamespace(text=html,url=url)):
+            row=enrich_items_from_detail(SimpleNamespace(),[{"title":"Thông tư 123/2026/TT-BTC","link":url,"doc_number":"123/2026/TT-BTC","issue_date":"2026-12-17"}],url,{"detail_metadata_enrichment":True})[0]
+        self.assertTrue(row["detail_identity_conflict"])
+        self.assertEqual(row["doc_number"],"123/2026/TT-BTC")
+        self.assertEqual(row["issue_date"],"2026-12-17")
+
     def test_vbpl_central_title_with_number_at_end_and_labelled_issue_date(self):
         html="""<div><a href="/van-ban/chi-tiet/fixture-32">Luật VĂN BẢN QUY PHẠM PHÁP LUẬT số 32/2026/QH16</a>
         <span>Ngày ban hành: 20/11/2026</span><span>Ngày hiệu lực: 01/03/2027</span></div>"""
