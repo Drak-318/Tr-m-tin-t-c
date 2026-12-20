@@ -211,3 +211,21 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
         return result
     finally:
         session.close()
+
+
+def verify_review_safely(row,check_attachments=True,allowed_domains=None):
+    """Isolate one malformed/unexpected source from the entire date-review batch.
+
+    Failure remains visible and retryable. Do not manufacture a date, approve
+    an attachment, or mutate acknowledged memory after an exception.
+    """
+    try:
+        result=verify_review_evidence(row,check_attachments=check_attachments,allowed_domains=allowed_domains)
+        if not isinstance(result,dict):
+            raise TypeError("invalid review response")
+        return result
+    except Exception as exc:
+        # Never include raw redirect targets, response bodies or credentials.
+        return {"date":"","basis":"fetch_error","evidence":"",
+                "error":"Lỗi riêng lẻ khi xác minh hồ sơ: "+type(exc).__name__,
+                "isolated_error":True}

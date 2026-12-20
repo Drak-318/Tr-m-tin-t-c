@@ -857,6 +857,10 @@ def fetch_response(session,url,config):
         response=session.get(url,timeout=timeout,allow_redirects=True)
         response.raise_for_status()
         return response
+    except UnicodeError as exc:
+        # requests decodes Location headers during redirects; some portals
+        # return a non-UTF-8 Location. Do not guess or rewrite the target.
+        raise SourceFetchError("REDIRECT_ENCODING","Liên kết chuyển hướng có mã hóa không hợp lệ; cần kiểm tra URL gốc.",url=url) from exc
     except requests.exceptions.SSLError as exc:
         raise SourceFetchError("SSL",f"Không xác minh được chứng chỉ TLS: {exc}",url=url) from exc
     except requests.exceptions.HTTPError as exc:

@@ -5,6 +5,15 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+    def test_invalid_redirect_encoding_is_classified_source_error(self):
+        from unittest.mock import Mock
+        from scanner.collectors import fetch_response,SourceFetchError
+        session=Mock()
+        session.get.side_effect=UnicodeDecodeError("utf-8",b"\xa4",0,1,"invalid start byte")
+        with self.assertRaises(SourceFetchError) as caught:
+            fetch_response(session,"https://example.gov.vn/van-ban/123",{})
+        self.assertEqual(caught.exception.kind,"REDIRECT_ENCODING")
+
     def test_detail_metadata_keeps_tor_trinh_separate_from_cited_resolution(self):
         from types import SimpleNamespace
         from unittest.mock import patch
