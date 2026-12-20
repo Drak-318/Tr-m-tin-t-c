@@ -1047,8 +1047,8 @@ def main():
     fresh_used={r.get("link") for r in fresh_selected}
     review_candidates=(fresh_selected+select_browser_reviews([r for r in due_reviews if r.get("link") not in fresh_used],sequence_index,current_year,review_limit-len(fresh_selected),sequence_watchlist)) if supplemental_allowed("date_review") else []
     review_updates=[]
-    detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0}
-    from scanner.review_evidence import verify_review_evidence
+    detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0,"isolated_errors":0}
+    from scanner.review_evidence import verify_review_safely
     # Every candidate gets date verification; only a small rotating batch
     # receives the heavier public PDF/Word header validation this run.
     deep_review_limit=4 if profile=="priority" else 10
@@ -1078,10 +1078,13 @@ def main():
         deep_urls=set()
     resolved_deep_urls=set()
     def check_review_item(row):
-        return row,verify_review_evidence(row,check_attachments=row.get("link") in deep_urls)
+        return row,verify_review_safely(row,check_attachments=row.get("link") in deep_urls)
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         for row,result in pool.map(check_review_item,review_candidates):
             detail_stats["checked"]+=1
+            if result.get("isolated_error"):
+                detail_stats["isolated_errors"]+=1
+                print("[REVIEW-ISOLATED] "+result.get("error","")[:160])
             attempts=int(row.get("attempts",0))+1
             update={"attempts":attempts,"last_error":result.get("error",""),
                     "date_evidence":result.get("evidence","")}
@@ -1389,6 +1392,8 @@ def main():
         discovery_activated=discovery_activated,
         detail_stats=detail_stats,
     )
+    if detail_stats["isolated_errors"]:
+        quality_warnings.append(f"{detail_stats['isolated_errors']} hồ sơ xác minh gặp lỗi riêng lẻ; đã cách ly, giữ lại để thử lại và tiếp tục đồng bộ các hồ sơ khác.")
     if source_audit["counts"]["coverage_warnings"]:
         quality_warnings.append(f"{source_audit['counts']['coverage_warnings']} nguồn cần đối chiếu độ đầy đủ (0 mục, lỗi bổ sung hoặc tệp chưa xác minh).")
     if source_audit["counts"]["attachments_pending"]:
