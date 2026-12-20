@@ -140,19 +140,59 @@ def discover_candidates(soup, page, domains, limit=12, entire_page=False):
                 found[url] = candidate
     return sorted(found.values(), key=lambda x: not bool(x["number"]))[:limit]
 
-def inspect_article(session, soup, page, config, budget_check):
+DEFERRED_FILE_REASONS = {"DEEP_BATCH_DEFERRED","DEEP_BUDGET_DEFERRED","DEEP_HEADER_DEFERRED"}
+
+
+def inspect_article(session, soup, page, config, budget_check, previous=None):
     host = (urlsplit(page).hostname or "").lower().removeprefix("www.")
     domains = list(dict.fromkeys([host, *PUBLIC_STORAGE, *(config.get("deep_attachment_domains") or []), *(config.get("attachment_allowed_domains") or [])]))
-    candidates = discover_candidates(soup, page, domains, max(1, min(20, int(config.get("deep_max_files_per_article", 6)))))
-    return inspect_candidates(session,candidates,page,domains,config,budget_check)
+    # Discovery and validation have separate bounds. A file beyond the
+    # validation batch is still a real discovery lead, never silently absent.
+    discovery_limit=max(20,min(200,int(config.get("deep_discovery_limit",100))))
+    batch_limit=max(1,min(20,int(config.get("deep_max_files_per_article",6))))
+    candidates=discover_candidates(soup,page,domains,discovery_limit+1)
+    if len(candidates)>discovery_limit:
+        print(f"[DEEP-DISCOVERY-LIMIT] {page}: vượt {discovery_limit} liên kết; cần chia trang hoặc tăng hạn mức riêng.")
+        candidates=candidates[:discovery_limit]
+    cached=[]
+    previous=previous or {}
+    prior_review={canonicalize_url(x.get("url") or x.get("attachment_url")):x
+                  for x in previous.get("review",[]) if x.get("url") or x.get("attachment_url")}
+    # Only carry verified evidence while draining a finite deferred batch.
+    # Once the batch is drained, subsequent periodic revisits re-read headers.
+    resuming=previous.get("status")=="pending" and any(
+        x.get("error") in DEFERRED_FILE_REASONS for x in prior_review.values())
+    prior_rows={canonicalize_url(x.get("discovery_candidate_url") or x.get("attachment_url") or x.get("link")):x
+                for x in previous.get("rows",[]) if x.get("attachment_url") or x.get("link")} if resuming else {}
+    unchecked=[]
+    for candidate in candidates:
+        url=candidate["url"]
+        row=prior_rows.get(url)
+        if (row and not candidate.get("conflict") and not candidate.get("draft_candidate")
+                and (not candidate.get("number") or candidate["number"]==canonical_number(row.get("doc_number","")))):
+            cached.append(row)
+        else:
+            unchecked.append(candidate)
+    # Previously deferred and newly observed URLs receive the first network
+    # slots ahead of repeated download/header failures.
+    if resuming:
+        unchecked.sort(key=lambda x: (0 if x["url"] not in prior_review else
+                         1 if prior_review[x["url"]].get("error") in DEFERRED_FILE_REASONS else 2))
+    rows,review,_=inspect_candidates(session,unchecked,page,domains,config,budget_check,max_checks=batch_limit)
+    return cached+rows,review,len(candidates)
 
-def inspect_candidates(session,candidates,page,domains,config,budget_check):
+
+def inspect_candidates(session,candidates,page,domains,config,budget_check,max_checks=None):
     rows, review = [], []
+    checks=0
     for candidate in candidates:
         article=candidate.get("article_url") or page
         url, number = candidate["url"], candidate["number"]
         def pending(reason):
-            review.append({"title": candidate["label"][:180], "url": url, "article_url": article, "doc_number": number, "number_basis":candidate.get("number_basis",""), "status": "attachment_unverified", "error": reason})
+            lead={"title": candidate["label"][:180], "url": url, "article_url": article, "doc_number": number, "number_basis":candidate.get("number_basis",""), "status": "attachment_unverified", "error": reason}
+            if candidate.get("draft_candidate"):
+                lead["doc_type"]="Dự thảo"
+            review.append(lead)
         if candidate.get("conflict"):
             pending("DEEP_CONFLICTING_LABELS")
             continue
@@ -162,6 +202,10 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check):
         if budget_check():
             pending("DEEP_BUDGET_DEFERRED")
             continue
+        if max_checks is not None and checks>=max_checks:
+            pending("DEEP_BATCH_DEFERRED")
+            continue
+        checks+=1
         verified, kind, error = verify_document_attachment(session, url, domains, config)
         if not verified:
             pending(error)
@@ -194,6 +238,7 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check):
         # document identity. Two siblings have independent file URLs.
         row = {**header, "title": title, "doc_number": actual, "doc_type": doc_type,
                "link": verified, "source_url": verified, "discovery_article_url": article,
+               "discovery_candidate_url": url,
                "attachment_url": verified, "attachment_kind": kind,
                "date_source": "document_first_page", "published_date": None,
                "metadata_extracted_from": "deep_document_discovery"}

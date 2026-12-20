@@ -134,6 +134,11 @@ def record(source, article, title, rows, review, count, error=""):
         pending=bool(review or error)
         attempts=int(prior.get("attempts",0))+1 if pending else 0
         minutes=min(1440,15*2**min(7,max(0,attempts-1))) if pending else (360 if count else 120)
+        # A known remaining batch is ordinary queued work, not a source failure.
+        # Keep it moving instead of pushing it into a one-day failure backoff.
+        from .deep_document_discovery import DEFERRED_FILE_REASONS
+        if any(row.get("error") in DEFERRED_FILE_REASONS for row in review):
+            minutes=min(minutes,30)
         attachment_urls=sorted({canonicalize_url(r.get("attachment_url") or r.get("url") or r.get("link"))
                                 for r in rows+review if r.get("attachment_url") or r.get("url") or r.get("link")})
         # A changed attachment list is a lead, not proof of changed file bytes.

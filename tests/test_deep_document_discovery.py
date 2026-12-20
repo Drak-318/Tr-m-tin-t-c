@@ -43,6 +43,47 @@ class DeepDiscoveryTest(unittest.TestCase):
         verify.assert_not_called()
 
 
+
+    @patch("scanner.deep_document_discovery.fetch_document_header")
+    @patch("scanner.deep_document_discovery.verify_document_attachment")
+    def test_large_article_retains_and_resumes_every_file(self,verify,header):
+        urls=[f"https://ninhbinh.gov.vn/files/{i}.pdf" for i in range(1,9)]
+        html="<article>"+ "".join(f'<a href="{url}">Thông tư số {i}/2026/TT-BTC</a>' for i,url in enumerate(urls,1))+"</article>"
+        soup=BeautifulSoup(html,"html.parser")
+        verify.side_effect=lambda session,url,*args:(url,"pdf","")
+        header.side_effect=lambda session,url,*args:{"doc_number":f"{urls.index(url)+1}/2026/TT-BTC","issue_date":"2026-12-01","doc_type":"Thông tư","agency":"Bộ Tài chính"}
+        cfg={"deep_max_files_per_article":3}
+        rows,review,count=inspect_article(None,soup,PAGE,cfg,lambda:False)
+        self.assertEqual(count,8)
+        self.assertEqual(len(rows),3)
+        self.assertEqual(len(review),5)
+        self.assertTrue(all(x["error"]=="DEEP_BATCH_DEFERRED" for x in review))
+        rows,review,count=inspect_article(None,soup,PAGE,cfg,lambda:False,previous={"status":"pending","rows":rows,"review":review})
+        self.assertEqual(len(rows),6)
+        self.assertEqual(len(review),2)
+        rows,review,count=inspect_article(None,soup,PAGE,cfg,lambda:False,previous={"status":"pending","rows":rows,"review":review})
+        self.assertEqual(len(rows),8)
+        self.assertFalse(review)
+        self.assertEqual({row["link"] for row in rows},set(urls))
+        self.assertEqual(verify.call_count,8)
+
+    @patch("scanner.deep_document_discovery.fetch_document_header")
+    @patch("scanner.deep_document_discovery.verify_document_attachment")
+    def test_deferred_files_get_slots_before_repeat_failure(self,verify,header):
+        urls=[f"https://ninhbinh.gov.vn/files/{i}.pdf" for i in range(1,5)]
+        html="<article>"+ "".join(f'<a href="{url}">Thông tư số {i}/2026/TT-BTC</a>' for i,url in enumerate(urls,1))+"</article>"
+        soup=BeautifulSoup(html,"html.parser")
+        verify.side_effect=lambda session,url,*args:("",None,"ATTACHMENT_HTTP_503") if url==urls[0] else (url,"pdf","")
+        header.side_effect=lambda session,url,*args:{"doc_number":f"{urls.index(url)+1}/2026/TT-BTC","issue_date":"2026-12-01","doc_type":"Thông tư"}
+        cfg={"deep_max_files_per_article":2}
+        rows,review,count=inspect_article(None,soup,PAGE,cfg,lambda:False)
+        self.assertEqual(verify.call_count,2)
+        rows,review,count=inspect_article(None,soup,PAGE,cfg,lambda:False,previous={"status":"pending","rows":rows,"review":review})
+        self.assertEqual(len(rows),3)
+        self.assertEqual(len(review),1)
+        self.assertEqual(review[0]["url"],urls[0])
+        self.assertEqual(verify.call_count,4)
+
     def test_nhan_dan_multi_number_and_viewer(self):
         page="https://nhandan.vn/cong-bo-nghi-quyet-post1007495.html"
         html="""<article>

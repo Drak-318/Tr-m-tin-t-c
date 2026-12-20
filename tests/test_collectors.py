@@ -310,6 +310,67 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(config["_partial_errors"])
         self.assertIn("HTTP 503", config["_partial_errors"][0])
 
+
+    def test_noisy_duplicate_links_do_not_consume_pagination_limit(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        page1="".join(f'<a href="/menu-{i}">Thông tin địa chỉ và liên hệ cơ quan {i}</a>' for i in range(12))
+        page1+=('<a href="/van-ban/01">Thông tư 01/2026/TT-BTC quy định về phí</a>'+
+                '<a href="/van-ban/01">Thông tư 01/2026/TT-BTC quy định về phí</a>'+
+                '<a rel="next" href="?page=2">Tiếp theo</a>')
+        page2='<table><tr><td><a href="/van-ban/02">02/2026/TT-BTC</a></td><td>Quy định về phí</td></tr></table>'
+        def response(html,url):
+            return SimpleNamespace(url=url,status_code=200,headers={"Content-Type":"text/html"},text=html,content=html.encode())
+        base="https://example.gov.vn/van-ban"
+        cfg={"mode":"html","quality_recovery":True,"follow_pagination":True}
+        with patch("scanner.collectors.fetch_response",return_value=response(page2,base+"?page=2")) as fetch:
+            items,pages,status=_collect_primary(SimpleNamespace(),base,cfg,2,3,initial_response=response(page1,base))
+        self.assertEqual(pages,2)
+        self.assertEqual(status,200)
+        self.assertEqual({i["link"] for i in items},{base+"/01",base+"/02"})
+        self.assertEqual(next(i["doc_number"] for i in items if i["link"].endswith("/02")),"02/2026/TT-BTC")
+        self.assertEqual(cfg["_listing_metrics"]["priority_links"],2)
+        fetch.assert_called_once()
+
+    def test_generic_wrapper_does_not_borrow_number_for_navigation(self):
+        html='<div><a href="/menu">Thông tin địa chỉ liên hệ cơ quan</a><a href="/van-ban/1">Thông tư 01/2026/TT-BTC về phí</a></div>'
+        items,_=parse_html_items(html,"https://example.gov.vn/list",{})
+        menu=next(i for i in items if i["link"].endswith("/menu"))
+        self.assertFalse(menu.get("doc_number"))
+        self.assertFalse(menu.get("doc_type"))
+
+    def test_native_feed_supplements_html_catalog_instead_of_replacing_it(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        base="https://example.gov.vn/van-ban"
+        html='<html><head><link rel="alternate" type="application/rss+xml" href="/rss.xml"></head><body><a href="/van-ban/01">Thông tư 01/2026/TT-BTC quy định về phí</a></body></html>'
+        feed="""<rss><channel><item><title>Thông tư 02/2026/TT-BTC quy định lệ phí</title><link>https://example.gov.vn/van-ban/02</link><pubDate>Sun, 20 Dec 2026 08:00:00 GMT</pubDate></item>
+        <item><title>Thông tư 03/2026/TT-BTC giả mạo</title><link>https://unrelated.example/03</link></item></channel></rss>"""
+        page=SimpleNamespace(url=base,status_code=200,headers={"Content-Type":"text/html"},text=html,content=html.encode())
+        rss=SimpleNamespace(url="https://example.gov.vn/rss.xml",status_code=200,headers={"Content-Type":"application/rss+xml"},text=feed,content=feed.encode())
+        cfg={"mode":"auto","quality_recovery":True}
+        with patch("scanner.collectors.fetch_response",return_value=rss):
+            items,pages,status=_collect_primary(SimpleNamespace(),base,cfg,4,1,initial_response=page)
+        self.assertEqual({i["link"] for i in items},{base+"/01",base+"/02"})
+        self.assertEqual(cfg["_listing_metrics"]["native_rss_items"],1)
+        feed_item=next(i for i in items if i["link"].endswith("/02"))
+        self.assertTrue(feed_item["published_date"])
+        self.assertNotIn("issue_date",feed_item)
+
+
+    def test_year_filtered_browser_pass_retains_http_only_document(self):
+        from unittest.mock import patch
+        from scanner.collectors import scan_source
+        original={"title":"Thông tư 01/2026/TT-BTC quy định về phí","link":"https://example.gov.vn/1"}
+        rendered={"title":"Thông tư 02/2026/TT-BTC quy định lệ phí","link":"https://example.gov.vn/2"}
+        source={"name":"Example","url":"https://example.gov.vn/list"}
+        with patch("scanner.collectors._collect_primary",return_value=([original],1,200)), \
+             patch("scanner.browser_collector.fetch_rendered_html",return_value=("<html></html>",source["url"])), \
+             patch("scanner.collectors.parse_html_items",return_value=([rendered],None)), \
+             patch("scanner.collectors._automatic_official_feed_url",return_value=None):
+            result=scan_source(source,{"mode":"html","quality_recovery":True,"browser_fallback":True,"browser_year_label":"2026","max_items":2})
+        self.assertEqual({x["link"] for x in result["items"]},{original["link"],rendered["link"]})
+
     def test_pdf_signature_requires_actual_file_and_checks_redirect_domain(self):
         from unittest.mock import Mock
         from scanner.collectors import verify_pdf_attachment

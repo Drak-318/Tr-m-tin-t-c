@@ -48,6 +48,7 @@ def audit_source_outcomes(source_results, deferred_sources=None):
             "pdf_pending": int(result.get("pdf_missing_count",0) or 0),
             "primary_access_ok": primary_access_ok,
             "retrieval_method": str(result.get("retrieval_method") or "unknown"),
+            "listing_metrics":result.get("listing_metrics") or {},
             "sitemap_metrics":result.get("sitemap_metrics") or {},
             "error": error[:300],
         })
@@ -101,7 +102,9 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         metric["duration_seconds"]=round(metric["duration_seconds"]+row.get("duration_seconds",0),2)
     sitemap={k:sum(int(row.get("sitemap_metrics",{}).get(k,0)) for row in rows)
              for k in ("attempted","leads","errors")}
-    return {"counts": counts, "sources": rows,"methods":methods,"sitemap":sitemap}
+    listing={k:sum(int(row.get("listing_metrics",{}).get(k,0)) for row in rows)
+             for k in ("raw_listing_links","native_rss_items","unique_links","priority_links","selected_links","pages")}
+    return {"counts": counts, "sources": rows,"methods":methods,"sitemap":sitemap,"listing":listing}
 
 
 def summarize_source_quality(history, current_audit, window=10):
