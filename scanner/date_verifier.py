@@ -12,8 +12,21 @@ VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 def parse_date(value):
     if not value: return None
     s=str(value).strip()
+    # ISO timestamps can include fractions and timezone offsets. Convert
+    # timestamp dates to Vietnam time rather than dropping the offset.
+    try:
+        parsed=datetime.fromisoformat(s.replace("Z","+00:00"))
+        return parsed.astimezone(VIETNAM_TZ).replace(tzinfo=None) if parsed.tzinfo else parsed
+    except ValueError:
+        pass
+    natural=re.fullmatch(r"(?:ngày\s+)?(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})",s,re.I)
+    if natural:
+        try: return datetime(int(natural[3]),int(natural[2]),int(natural[1]))
+        except ValueError: return None
     for fmt in ("%Y-%m-%d","%d/%m/%Y","%d-%m-%Y","%Y-%m-%dT%H:%M:%S%z","%Y-%m-%dT%H:%M:%S","%a, %d %b %Y %H:%M:%S %z"):
-        try: return datetime.strptime(s[:35],fmt).replace(tzinfo=None)
+        try:
+            parsed=datetime.strptime(s[:35],fmt)
+            return parsed.astimezone(VIETNAM_TZ).replace(tzinfo=None) if parsed.tzinfo else parsed
         except (ValueError,TypeError): pass
     m=re.search(r"(?<!\d)(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?!\d)",s)
     if m:
