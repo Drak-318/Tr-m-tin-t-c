@@ -55,7 +55,11 @@ class WorkerRoutingTests(unittest.TestCase):
     def test_worker_metrics_deduplicate_and_distinguish_stale(self):
         from scanner.worker_routing import summarize_worker_observations
         rows=[self.obs(self.a,"A",5,False),self.obs(self.a,"A",10),self.obs(self.b,"B",70)]
-        m=summarize_worker_observations(self.src,rows,self.now)
+        m=summarize_worker_observations(self.src,rows,self.now,self.cfg)
         self.assertEqual(m["A"]["fresh_failure"],1)
         self.assertEqual(m["A"]["fresh_success"],0)
         self.assertEqual(m["B"]["stale"],1)
+        self.assertEqual(m["A"]["fixed_without_fresh_success"],1)
+        self.assertEqual(m["B"]["fixed_assigned"],1)
+        self.assertEqual(m["B"]["latest_observation_minutes_ago"],70)
+        self.assertEqual(summarize_worker_observations(self.src,[],self.now,self.cfg)["B"]["fixed_without_fresh_success"],1)
