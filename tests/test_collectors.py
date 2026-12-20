@@ -332,6 +332,13 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(cfg["_listing_metrics"]["priority_links"],2)
         fetch.assert_called_once()
 
+    def test_generic_wrapper_does_not_borrow_number_for_navigation(self):
+        html='<div><a href="/menu">Thông tin địa chỉ liên hệ cơ quan</a><a href="/van-ban/1">Thông tư 01/2026/TT-BTC về phí</a></div>'
+        items,_=parse_html_items(html,"https://example.gov.vn/list",{})
+        menu=next(i for i in items if i["link"].endswith("/menu"))
+        self.assertFalse(menu.get("doc_number"))
+        self.assertFalse(menu.get("doc_type"))
+
     def test_native_feed_supplements_html_catalog_instead_of_replacing_it(self):
         from types import SimpleNamespace
         from unittest.mock import patch
