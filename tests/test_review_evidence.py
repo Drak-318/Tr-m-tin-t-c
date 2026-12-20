@@ -5,6 +5,20 @@ from scanner.collectors import extract_detail_date, is_original_central_document
 
 
 class ReviewEvidenceTests(unittest.TestCase):
+    def test_review_batch_isolates_one_bad_redirect_without_losing_good_date(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from scanner.review_evidence import verify_review_safely
+        def verify(row,**kwargs):
+            if row["link"].endswith("/bad"):
+                raise UnicodeDecodeError("utf-8",b"\xa4",0,1,"invalid start byte")
+            return {"date":"2026-12-19","basis":"issue_date_detail"}
+        with patch("scanner.review_evidence.verify_review_evidence",side_effect=verify):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results=list(pool.map(verify_review_safely,[{"link":"https://example.gov.vn/bad"},{"link":"https://example.gov.vn/good"}]))
+        self.assertEqual(results[0]["date"],"")
+        self.assertTrue(results[0]["isolated_error"])
+        self.assertEqual(results[1]["date"],"2026-12-19")
+
     def test_date_review_can_recover_missing_number_from_dedicated_attributes(self):
         page="https://example.gov.vn/van-ban/123"
         html="<dl><dt>Số hiệu</dt><dd>123/2026/TT-BTC</dd><dt>Ngày ban hành</dt><dd>18/12/2026</dd><dt>Cơ quan ban hành</dt><dd>Bộ Tài chính</dd></dl>"
