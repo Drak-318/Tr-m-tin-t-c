@@ -125,6 +125,18 @@ def _ocr(data):
             input=data,capture_output=True,timeout=15,check=True).stdout.decode("utf-8",errors="replace")
     except (OSError,subprocess.SubprocessError): return ""
 
+def enhance_header(png):
+    import cv2
+    import numpy as np
+    image=cv2.imdecode(np.frombuffer(png,dtype=np.uint8),cv2.IMREAD_GRAYSCALE)
+    if image is None:
+        return png
+    binary=cv2.adaptiveThreshold(image,255,cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                 cv2.THRESH_BINARY,35,12)
+    ok,encoded=cv2.imencode(".png",binary)
+    return encoded.tobytes() if ok else png
+
+
 def _normalize_ocr_header(text):
     # Repair common OCR errors only within the explicit issue-date and number labels.
     text = re.sub(
@@ -163,9 +175,17 @@ def extract_header_bytes(data,kind,enable_ocr=True):
                         clip=pymupdf.Rect(page.rect.x0,page.rect.y0,page.rect.x1,
                             page.rect.y0+page.rect.height*0.45)
                         scale=min(3.5,2200/max(clip.width,clip.height,1))
-                        crop=_normalize_ocr_header(_ocr(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),clip=clip,alpha=False).tobytes("png")))
+                        png=page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),clip=clip,alpha=False).tobytes("png")
+                        crop=_normalize_ocr_header(_ocr(png))
                         result=parse_header(crop)
                         if result: return result
+                        if png.startswith(b"\x89PNG"):
+                            try:
+                                improved=parse_header(_normalize_ocr_header(_ocr(enhance_header(png))))
+                                if improved and improved.get("issue_date") and improved.get("doc_number"):
+                                    return improved
+                            except Exception as exc:
+                                print("[OCR-ENHANCE] "+type(exc).__name__)
                     scale=min(2.0,1800/max(page.rect.width,page.rect.height,1))
                     text=_normalize_ocr_header(_ocr(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),alpha=False).tobytes("png")))
                     result=parse_header(text)
