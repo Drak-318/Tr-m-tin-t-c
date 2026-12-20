@@ -35,3 +35,22 @@ jobs:
           node scripts/test_github_scheduler.js
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
+      - name: Test isolated MCP client and server
+        run: |
+          python -m venv "$RUNNER_TEMP/mcp"
+          source "$RUNNER_TEMP/mcp/bin/activate"
+          python -m pip install "mcp>=1.12,<2"
+          python - <<'PY'
+          import asyncio, sys
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          async def check():
+              params = StdioServerParameters(command=sys.executable, args=["-m","scripts.mcp_server"])
+              async with stdio_client(params) as streams:
+                  async with ClientSession(*streams) as client:
+                      await client.initialize()
+                      names = {tool.name for tool in (await client.list_tools()).tools}
+                      assert names == {"scan_health","delivery_health"}
+                      assert not (await client.call_tool("delivery_health", {})).isError
+          asyncio.run(check())
+          PY
