@@ -7,6 +7,11 @@ from scanner.date_verifier import (
 
 
 class DateVerifierTests(unittest.TestCase):
+    def test_natural_vietnamese_and_iso_fractional_timestamp(self):
+        self.assertEqual(parse_date("ngày 19 tháng 12 năm 2026"),datetime(2026,12,19))
+        self.assertEqual(parse_date("2026-12-19T19:20:30.123Z").date(),datetime(2026,12,20).date())
+        self.assertIsNone(parse_date("31 tháng 11 năm 2026"))
+
     def test_issue_date_has_priority_over_source_posted_date(self):
         value, basis = resolve_document_date(
             "Quyết định ban hành ngày 01/11/2026", "2026-11-29"

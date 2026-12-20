@@ -5,6 +5,19 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_interleaved_provincial_header_does_not_pollute_issuer(self):
+        header="""ỦY BAN NHÂN DÂN CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+TỈNH ĐIỆN BIÊN Độc lập - Tự do - Hạnh phúc
+Số: 2807/QĐ-UBND
+Điện Biên, ngày 18 tháng 12 năm 2026
+QUYẾT ĐỊNH
+Giao tài sản công
+Căn cứ Luật số 15/2017/QH14"""
+        row=parse_header(header)
+        self.assertEqual(row["agency"],"ỦY BAN NHÂN DÂN TỈNH ĐIỆN BIÊN")
+        self.assertEqual(row["doc_number"],"2807/QĐ-UBND")
+        self.assertEqual(row["issue_date"],"2026-12-18")
+
     def test_ministry_circular_uses_header_not_citation(self):
         text="""BỘ Y TẾ
 CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM

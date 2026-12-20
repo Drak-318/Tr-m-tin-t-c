@@ -357,85 +357,112 @@ def parse_html_items(html,page_url,config):
         results.sort(key=lambda item:not item.get("_direct_attachment_lead"))
     return results,soup
 
+# A genuine detail attribute is an isolated label/value, not a phrase in prose.
+_DETAIL_DATE = r"(?:\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{4}-\d{2}-\d{2}|(?:ngày\s+)?\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+\d{4})"
+_ISSUE_LABEL = r"ngày\s*(?:ban\s*hành|ký\s*ban\s*hành|ký)"
+_POST_LABEL = r"(?:ngày\s*đăng|đăng\s*ngày)"
+_NUMBER_LABEL = r"(?:số\s*(?:ký\s*)?hiệu|số\s*(?:văn\s*bản|ký\s*hiệu))"
+_AGENCY_LABEL = r"(?:cơ\s*quan\s*ban\s*hành|cơ\s*quan\s*phát\s*hành)"
+
+
+def _detail_pairs(soup):
+    pairs=[]
+    for row in soup.find_all("tr"):
+        cells=row.find_all(["th","td"],recursive=False)
+        pairs.extend((a.get_text(" ",strip=True),b.get_text(" ",strip=True)) for a,b in zip(cells,cells[1:]))
+    for dt in soup.find_all("dt"):
+        dd=dt.find_next_sibling()
+        if dd and dd.name=="dd":
+            pairs.append((dt.get_text(" ",strip=True),dd.get_text(" ",strip=True)))
+    for label in soup.find_all(["label","strong","b","span"]):
+        sibling=label.find_next_sibling()
+        if sibling and sibling.name in {"span","div","p","strong","b","time"}:
+            pairs.append((label.get_text(" ",strip=True),sibling.get_text(" ",strip=True)))
+    return pairs
+
+
+def _field_values(soup,label_pattern):
+    values=[]
+    for label,raw in _detail_pairs(soup):
+        label=clean_title(label)
+        if re.fullmatch(label_pattern+r"\s*[:：]?",label,re.I) or re.match("^"+label_pattern+r"\s*[:：]",label,re.I):
+            if raw: values.append(clean_title(raw))
+    # Standalone field blocks, including labels whose value shares one HTML node.
+    for node in soup.find_all(["p","div","li","span","td","dd","time"]):
+        raw=clean_title(node.get_text(" ",strip=True))
+        if len(raw)>180:continue
+        match=re.fullmatch(label_pattern+r"(?:\s*[:：]\s*|\s+)(.+)",raw,re.I)
+        if match:values.append(match[1])
+    return list(dict.fromkeys(values))
+
+
+def extract_detail_identity(soup):
+    """Only dedicated number/authority fields; ambiguous fields remain unverified."""
+    numbers=set()
+    for raw in _field_values(soup,_NUMBER_LABEL):
+        number=normalize_document_number(raw)
+        if number and re.fullmatch(r"\d[\w/Đ&-]+",re.sub(r"\s*([/&-])\s*",r"\1",raw),re.I):
+            numbers.add(number)
+    agencies={x for x in _field_values(soup,_AGENCY_LABEL) if 3<=len(x)<=150}
+    return {"number":next(iter(numbers)) if len(numbers)==1 else "",
+            "conflict":len(numbers)>1,
+            "agency":next(iter(agencies)) if len(agencies)==1 else ""}
+
+
 def extract_detail_date(html):
-    """Extract labelled issue or publication evidence; updates are not publication dates."""
+    """Use actual document attributes and explicit publication metadata, not body citations."""
     from .normalizer import parse_date
     soup=BeautifulSoup(html,"html.parser")
-    text=soup.get_text(" ",strip=True)
-
-    # Catalogue cells can include explanatory tooltip text between the label
-    # and the adjacent date value (for example LuatVietnam's attributes).
-    table_dates = set()
-    for row in soup.find_all("tr"):
-        cells = row.find_all(["th", "td"], recursive=False)
-        for label, value in zip(cells, cells[1:]):
-            if not re.match(r"^ngày\s+(?:ban\s+hành|ký\s+ban\s+hành)\s*[:：]", label.get_text(" ", strip=True), re.I):
+    issued={}
+    posted={}
+    for label,bucket in ((_ISSUE_LABEL,issued),(_POST_LABEL,posted)):
+        for raw in _field_values(soup,label):
+            if not re.fullmatch(_DETAIL_DATE,raw,re.I):
                 continue
-            raw = value.get_text(" ", strip=True)
-            if re.fullmatch(r"\d{1,2}[/-]\d{1,2}[/-]\d{4}", raw):
-                parsed = parse_date(raw)
-                if parsed:
-                    table_dates.add(parsed.strftime("%Y-%m-%d"))
-
-    # Only labelled dates count as issue dates; do not mistake arbitrary dates
-    # in legal references or article body text for the current document's issue date.
-    issue_patterns=(
-        r"(?:ngày\s*ban\s*hành|ngày\s*ký\s*ban\s*hành|ngày\s*ký|ban\s*hành\s*ngày)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",
-    )
-    labelled_dates={value: "Ngày ban hành trong bảng thuộc tính" for value in table_dates}
-    for pattern in issue_patterns:
-        for match in re.finditer(pattern,text,re.I):
-            parsed=parse_date(match.group(1))
-            if parsed:
-                labelled_dates[parsed.strftime("%Y-%m-%d")]=match.group(0)[:180]
-    if len(labelled_dates)==1:
-        value,evidence=next(iter(labelled_dates.items()))
-        return {"date":value,"basis":"issue_date_detail","evidence":evidence}
-    if len(labelled_dates)>1:
-        return {"date":"","basis":"unknown","evidence":"Nhiều ngày ban hành khác nhau; cần xác minh bản gốc."}
-
+            parsed=parse_date(raw)
+            if parsed:bucket[parsed.strftime("%Y-%m-%d")]=raw
     issue_keys={"dc.date.issued","dcterms.issued","dateissued","date_issued","issued"}
     published_keys={"article:published_time","datepublished","publishdate","pubdate","date"}
-    updated_keys={"article:modified_time","datemodified","last-modified","og:updated_time"}
-    issued=[]; published=[]; updated=[]
-    for node in soup.find_all("meta"):
+    for node in soup.find_all(["meta","time"]):
         key=(node.get("property") or node.get("name") or node.get("itemprop") or "").strip().lower()
-        value=(node.get("content") or "").strip()
-        if not key or not value:
-            continue
-        if key in issue_keys:
-            issued.append((key,value))
-        elif key in published_keys:
-            published.append((key,value))
-        elif key in updated_keys:
-            updated.append((key,value))
-    for key,value in issued:
-        parsed=parse_date(value)
-        if parsed:
-            return {"date":parsed.strftime("%Y-%m-%d"),"basis":"issue_date_detail",
-                    "evidence":f"{key}={value}"[:180]}
-    for node in soup.find_all("time"):
-        marker=str(node.get("itemprop") or node.get("property") or "").lower()
-        if marker not in published_keys:
-            continue
-        value=(node.get("datetime") or node.get_text(" ",strip=True)).strip()
-        if value:
-            published.append(("time:published",value))
-    for basis,values in (("source_posted_date_detail",published),):
-        for key,value in values:
+        value=(node.get("content") or node.get("datetime") or node.get_text(" ",strip=True) or "").strip()
+        bucket=issued if key in issue_keys else posted if key in published_keys else None
+        if bucket is not None:
             parsed=parse_date(value)
-            if parsed:
-                return {"date":parsed.strftime("%Y-%m-%d"),"basis":basis,
-                        "evidence":f"{key}={value}"[:180]}
+            if parsed:bucket[parsed.strftime("%Y-%m-%d")]=f"{key}={value}"[:180]
+    if len(issued)>1:
+        return {"date":"","basis":"unknown","evidence":"Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.","date_conflict":True}
+    if issued:
+        value,evidence=next(iter(issued.items()))
+        return {"date":value,"basis":"issue_date_detail","evidence":evidence}
+    if len(posted)==1:
+        value,evidence=next(iter(posted.items()))
+        return {"date":value,"basis":"source_posted_date_detail","evidence":evidence}
+    return {"date":"","basis":"unknown","evidence":"Nhiều ngày đăng khác nhau; cần xác minh." if posted else ""}
 
-    # Visible labels for publication dates are a last-resort fallback.
-    posted_match=re.search(r"(?:ngày\s*đăng|đăng\s*ngày)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",text,re.I)
-    if posted_match:
-        parsed=parse_date(posted_match.group(1))
-        if parsed:
-            return {"date":parsed.strftime("%Y-%m-%d"),"basis":"source_posted_date_detail",
-                    "evidence":posted_match.group(0)[:180]}
-    return {"date":"","basis":"unknown","evidence":""}
+
+def extract_issuance_statement(soup,title):
+    """A narrowly scoped explicit issuance statement, never the first body reference.
+
+    It is discovery metadata, not file-header proof. Notice/dispatch headings and
+    multiple competing statements are deliberately excluded.
+    """
+    from .normalizer import parse_date
+    title_type,title_number=extract_doc_info(title)
+    if title_type or re.match(r"^\s*(?:v\s*/\s*v|về việc|tờ trình|triển khai|thực hiện|hướng dẫn|căn cứ)\b",title,re.I):
+        return {}
+    found={}
+    label=r"(?:Nghị định|Thông tư|Nghị quyết|Quyết định|Pháp lệnh|Văn bản hợp nhất)"
+    for node in soup.find_all(["p","li"],limit=12):
+        body=clean_title(node.get_text(" ",strip=True))
+        match=re.match(r"^(?:Chính phủ|Thủ tướng(?: Chính phủ)?|Phó Thủ tướng(?: Chính phủ)?|Bộ trưởng(?: Bộ [^,.;]{2,50})?|Quốc hội|Ủy ban Thường vụ Quốc hội)\s+(?:vừa\s+|đã\s+)?(?:ký(?:\s+ban\s+hành)?|ban\s+hành)\s+("+label+r")\s+(?:số\s*)?(\d[\w/Đ&-]+)\s+ngày\s+("+_DETAIL_DATE+r")",body,re.I)
+        if not match:continue
+        number=normalize_document_number(match[2])
+        kind=document_type_from_number(number)
+        day=parse_date(match[3])
+        if number and kind and kind.casefold()==match[1].casefold() and day:
+            found[(number,day.strftime("%Y-%m-%d"))]={"doc_number":number,"doc_type":kind,"issue_date":day.strftime("%Y-%m-%d"),"agency":issuer_from_document_number(number)}
+    return next(iter(found.values())) if len(found)==1 else {}
 
 
 def verify_document_detail_date(url,config=None):
@@ -645,6 +672,9 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["pdf_url"]=final_url
                 item["source_url"]=link
                 continue
+            if not allowed_host(final_url,allowed_detail):
+                item["detail_access_status"]="outside_approved_source"
+                continue
             soup=BeautifulSoup(response.text,"html.parser")
             if deep_article and allowed_host(final_url,allowed_detail) and deep_articles<max(1,min(20,int(config.get("deep_max_articles",8)))) and time.monotonic()<deep_deadline:
                 deep_articles+=1
@@ -731,6 +761,8 @@ def enrich_items_from_detail(session, items, base_url, config):
             if config.get("collect_linked_references"):
                 item["linked_references"]=linked_document_references(content_soup,final_url,
                     config.get("linked_reference_domains",["chinhphu.vn","cdnchinhphu.vn","vbpl.vn","luatvietnam.vn","thuvienphapluat.vn","moh.gov.vn","moet.gov.vn"]))
+            old_issue_date=item.get("issue_date")
+            old_date_source=item.get("date_source")
             evidence=extract_detail_date(response.text)
             if evidence.get("basis")=="issue_date_detail" and evidence.get("date"):
                 item["issue_date"]=evidence["date"]
@@ -738,43 +770,36 @@ def enrich_items_from_detail(session, items, base_url, config):
             elif not item.get("published_date") and not item.get("issue_date") and evidence.get("basis")=="source_posted_date_detail":
                 item["published_date"]=evidence["date"]
                 item["date_source"]="source_posted_date_detail"
-            if needs_number or needs_type:
-                refs=extract_central_references(body[:12000],limit=20)
-                selected=""
-                for ref in refs:
-                    kind=document_type_from_number(ref)
-                    if kind in {"Nghị định","Thông tư","Luật","Nghị quyết","Quyết định","Văn bản hợp nhất","Pháp lệnh"}:
-                        selected=ref
-                        break
-                # The original needs_number flag was measured before PDF
-                # labels and detail headings were parsed. Never overwrite a
-                # verified own-number with the first unrelated body citation.
-                # For PDF-required news sources, do not infer the instrument's
-                # own number merely from a cited law/decree in article prose.
-                still_needs_number = (
-                    not item.get("doc_number")
-                    or str(item.get("doc_number")).strip().casefold() == "đang cập nhật"
-                )
-                if selected and needs_number and still_needs_number and not (config.get("require_pdf_attachment") or requires_attachment):
-                    item["doc_number"]=selected
-                    item["doc_type"]=document_type_from_number(selected)
-                    item["agency"]=issuer_from_document_number(selected) or item.get("agency","")
+            metadata=extract_detail_identity(soup)
+            current_number=normalize_document_number(item.get("doc_number")) or normalize_document_number(extract_doc_info(item.get("title",title))[1])
+            own_number=metadata.get("number")
+            if metadata.get("conflict") or (own_number and current_number and own_number!=current_number):
+                item["detail_identity_conflict"]=True
+                # A date on an incompatible page must not attach to another instrument.
+                if item.get("date_source")=="issue_date_detail":
+                    if old_issue_date: item["issue_date"]=old_issue_date
+                    else: item.pop("issue_date",None)
+                    if old_date_source: item["date_source"]=old_date_source
+                    else: item.pop("date_source",None)
+            elif own_number:
+                item["doc_number"]=own_number
+                item["structured_number_evidence"]=True
+                item["doc_type"]=document_type_from_number(own_number) or item.get("doc_type") or extract_doc_info(title)[0]
+                item["metadata_extracted_from"]="detail_attributes"
+                if item.get("date_source")=="issue_date_detail":
+                    item["structured_issue_date_evidence"]=True
+                if metadata.get("agency"):
+                    item["agency"]=metadata["agency"]
+                    item["structured_agency_evidence"]=True
+            elif not requires_attachment and not config.get("require_pdf_attachment"):
+                # A positive statement explicitly identifying who issued which
+                # instrument on what day can retain a discovery lead. It cannot
+                # overwrite a title/metadata identifier or borrow a citation.
+                statement=extract_issuance_statement(content_soup,title)
+                if statement and not current_number and not item.get("doc_type") and not evidence.get("date_conflict"):
+                    item.update(statement)
                     item["metadata_extracted_from"]="detail_page"
-                elif needs_type and not item.get("doc_type"):
-                    detail_title=clean_title(
-                        (soup.select_one("h1").get_text(" ",strip=True) if soup.select_one("h1") else "")
-                        or (soup.title.get_text(" ",strip=True) if soup.title else "")
-                    )
-                    detail_type,detail_number=extract_doc_info(detail_title)
-                    if detail_type:
-                        item["doc_type"]=detail_type
-                        if detail_number and needs_number:
-                            item["doc_number"]=detail_number
-                        item["metadata_extracted_from"]="detail_page"
-                issue_date=extract_issue_date(body[:12000])
-                if issue_date and not item.get("issue_date") and not (config.get("require_pdf_attachment") or requires_attachment):
-                    item["issue_date"]=issue_date.strftime("%Y-%m-%d")
-                    item["date_source"]="issue_date_detail"
+                    item["date_source"]="issue_date_statement"
         except Exception as exc:
             if deep_enabled and deep_article and memory_source:
                 prior=deep_memory.lookup(memory_source,link) or {}

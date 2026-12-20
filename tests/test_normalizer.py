@@ -7,6 +7,10 @@ from scanner.normalizer import (
 
 class NormalizerTests(unittest.TestCase):
 
+    def test_proposal_does_not_borrow_resolution_number(self):
+        self.assertEqual(extract_doc_info("Tờ trình về việc sửa đổi Nghị quyết số 65/NQ-HĐND"),("Tờ trình",None))
+        self.assertEqual(extract_doc_info("Tờ trình số 12/TTr-UBND về việc sửa đổi Nghị quyết số 65/NQ-HĐND"),("Tờ trình","12/TTR-UBND"))
+
     def test_infer_type_from_number_suffix_when_title_omits_type(self):
         cases = [
             ("Số 123/2026/NĐ-CP về chính sách thuế", "Nghị định", "123/2026/NĐ-CP"),

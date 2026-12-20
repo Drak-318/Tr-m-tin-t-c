@@ -59,7 +59,12 @@ def parse_header(text, allow_undated_law=False):
         elif any(re.fullmatch(r"(?:bo luat|luat)(?:\s+(?!so\b).+)?",x) for x in labels): kind="Luật"
     # A local document must retain its real authority, not the name of a website.
     agencies=[]
-    for line in head[:10]:
+    # PDF text layers often interleave the two columns of the official
+    # letterhead. Keep the issuing body separate from the national motto.
+    def authority_line(line):
+        return re.split(r"\s+(?:CỘNG\s+H[ÒO]A\s+XÃ\s+HỘI|ĐỘC\s+LẬP\s*[-–—])",line,maxsplit=1,flags=re.I)[0].strip()
+    for original_line in head[:10]:
+        line=authority_line(original_line)
         match=re.match(r"^(BỘ\s+[^,]+?|CHÍNH PHỦ|QUỐC HỘI|ỦY BAN NHÂN DÂN(?:\s+.*)?|HỘI ĐỒNG NHÂN DÂN(?:\s+.*)?|SỞ\s+[^,]+|UBND(?:\s+.*)?|HĐND(?:\s+.*)?)(?=\s+CỘNG H[ÒO]A|$)",line,re.I)
         if match: agencies.append(match[1].strip())
     issuer=issuer_from_document_number(number)
@@ -68,9 +73,9 @@ def parse_header(text, allow_undated_law=False):
     if agencies and not issuer:
         # Header may wrap the province onto the next line.
         local=agencies[-1]
-        at=next((i for i,x in enumerate(head) if x.startswith(local)),-1)
+        at=next((i for i,x in enumerate(head) if authority_line(x)==local),-1)
         if at>=0 and at+1<len(head) and re.match(r"^(TỈNH|THÀNH PHỐ)\b",head[at+1],re.I):
-            local+=" "+head[at+1]
+            local+=" "+authority_line(head[at+1])
         agency=local
     title=""
     for i,line in enumerate(head):

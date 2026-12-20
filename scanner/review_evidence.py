@@ -4,7 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 from .attachments import allowed_host, attachment_candidates, verify_document_attachment, FILE_SUFFIXES
-from .collectors import make_session, fetch_response, extract_detail_date, SourceFetchError
+from .collectors import make_session, fetch_response, extract_detail_date, extract_detail_identity, SourceFetchError
 from .document_header import fetch_document_header, canonical_number, law_vote_date
 from .normalizer import is_legal_news_article, canonicalize_url, clean_title, extract_doc_info, document_type_from_number
 from .date_verifier import parse_date
@@ -140,11 +140,15 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 result=extract_detail_date(response.text)
                 result["final_url"]=final
                 soup=BeautifulSoup(response.text,"html.parser")
+                metadata=extract_detail_identity(soup)
+                actual=canonical_number(metadata.get("number"))
+                if metadata.get("conflict") or (expected and actual and actual!=expected):
+                    result={"date":"","basis":"unknown","evidence":"Số hiệu trên trang chi tiết không khớp hồ sơ; cần đối chiếu bản gốc.","date_conflict":True,"final_url":final}
                 if row.get("worker_origin") in {"Browser B","Apps Script A"} or expected.endswith("/QH16"):
                     title=matching_detail_title(soup,expected,row.get("title",""))
                     if title:
                         result["title"]=title
-                if expected.endswith("/QH16") and result.get("basis")!="issue_date_detail":
+                if expected.endswith("/QH16") and result.get("basis")!="issue_date_detail" and not result.get("date_conflict"):
                     vote=law_detail_vote(soup,row,final)
                     if vote:
                         result.update({"date":vote,"basis":"session_vote_date_detail","evidence":"Ngày Quốc hội thông qua ghi trong toàn văn luật, không phải ngày đăng."})
