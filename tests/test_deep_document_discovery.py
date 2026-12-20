@@ -11,6 +11,17 @@ HTML=f"""<article><a href="{A}">Xem</a><a href="{A}">Văn bản số 13701/BNNMT
 <a href="https://untrusted.example/fake.pdf">Tải về</a>
 <a href="{A}?token=abc">Tải về</a></article>"""
 class DeepDiscoveryTest(unittest.TestCase):
+    def test_provincial_detail_query_and_public_data_attributes(self):
+        from scanner.deep_document_discovery import is_article,discover_candidates
+        from bs4 import BeautifulSoup
+        url="https://syt.lamdong.gov.vn/?pageid=52444&p_steering=716445"
+        self.assertTrue(is_article(url))
+        self.assertFalse(is_article("https://syt.lamdong.gov.vn/?pageid=52444"))
+        soup=BeautifulSoup('<article><span data-file-url="/files/one.pdf">Tải về</span><a href="/files/two.pdf">123/2026/TT-BTC</a><button onclick="window.open(\'/files/bad.pdf\')">Tải về</button></article>',"html.parser")
+        candidates=discover_candidates(soup,url,["lamdong.gov.vn"])
+        self.assertEqual({r["url"] for r in candidates},{"https://syt.lamdong.gov.vn/files/one.pdf","https://syt.lamdong.gov.vn/files/two.pdf"})
+        self.assertEqual(next(r for r in candidates if r["url"].endswith("two.pdf"))["number"],"123/2026/TT-BTC")
+
     def test_multi_file_labels_and_safe_domains(self):
         rows=discover_candidates(BeautifulSoup(HTML,"html.parser"),PAGE,["ninhbinh.gov.vn","storage-vnportal.vnpt.vn"])
         self.assertEqual({r["url"] for r in rows},{A,B})
