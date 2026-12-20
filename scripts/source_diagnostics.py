@@ -11,11 +11,32 @@ def bac_ninh():
     def check(source):
         cfg=config_for_source(source,config)
         cfg.update({"max_pages":1,"max_items":20,"timeout_connect":5,"timeout_read":8,
-                    "browser_fallback":False,"optional_work_budget_seconds":15})
+                    "browser_fallback":True,"browser_timeout_ms":12000,"optional_work_budget_seconds":25,"source_validation_only":True})
         result=scan_source(source,cfg)
-        print("BN_PROBE",source["url"],"status",result.get("status"),"items",len(result.get("items",[])),"fallback",result.get("fallback_used"),"primary",result.get("primary_access_ok"),flush=True)
+        print("BN_PROBE",source["url"],"status",result.get("status"),"items",len(result.get("items",[])),"fallback",result.get("fallback_used"),"primary",result.get("primary_access_ok"),"browser",result.get("browser_status"),"leads",len(result.get("document_leads",[])),flush=True)
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(check,sources))
+
+def lam_dong():
+    from scanner.config import load_source_config,config_for_source
+    from scanner.collectors import scan_source
+    from scanner.source_registry import load_sources_from_csv
+    config=load_source_config()
+    targets={"https://syt.lamdong.gov.vn/van-ban-quan-ly",
+             "https://syt.lamdong.gov.vn/van-ban-chi-dao-dieu-hanh",
+             "https://syt.lamdong.gov.vn/che-do-chinh-sach",
+             "https://cchc.lamdong.gov.vn/links/DocFile.aspx?cat=0&cq=23&den=&keyworddoc=&loai=0&tu="}
+    for source in load_sources_from_csv():
+        if source["url"] not in targets:continue
+        cfg=config_for_source(source,config)
+        cfg.update({"max_pages":2,"max_items":40,"max_detail_enrichment":8,
+                    "deep_max_articles":4,"optional_work_budget_seconds":35,"source_validation_only":True})
+        result=scan_source(source,cfg)
+        print("LD_PROBE",source["url"],"primary",result.get("primary_access_ok"),
+              "items",len(result.get("items",[])),"leads",len(result.get("document_leads",[])),
+              "browser",result.get("browser_status"),"listing",result.get("listing_metrics"),
+              "error",str(result.get("error",""))[:180],flush=True)
+
 
 def hue():
     from scanner.config import load_source_config,config_for_source
@@ -122,7 +143,7 @@ def giao_duc():
                 failures.append(label)
     assert not failures, "Discovery regression failed: "+str(failures)
 
-PROBES = {"bac_ninh": bac_ninh, "hue": hue, "ninh_binh": ninh_binh, "nhan_dan": nhan_dan, "giao_duc": giao_duc}
+PROBES = {"bac_ninh": bac_ninh, "lam_dong": lam_dong, "hue": hue, "ninh_binh": ninh_binh, "nhan_dan": nhan_dan, "giao_duc": giao_duc}
 
 
 def main():
