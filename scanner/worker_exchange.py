@@ -35,7 +35,7 @@ def source_jobs(registry,fixed=()):
             continue
         error=str(row.get("last_error") or row.get("last_status") or "")
         low=error.casefold()
-        if row.get("http_status") in (401,403,429) or any(x in low for x in ("captcha","403","401","429","access denied","forbidden")):
+        if row.get("http_status") in (401,403,407,429) or any(x in low for x in ("captcha","403","401","407","429","access denied","forbidden")):
             continue
         job_id=hashlib.sha256((url+"|"+str(row.get("last_failed_at",""))[:13]).encode()).hexdigest()
         result.append({"id":job_id,"url":url,"error":"Nguồn GitHub chưa truy cập được; thử theo quyền truy cập công khai."})
@@ -69,7 +69,7 @@ def browser_retry_sources(registry,fixed=(),limit=15,require_observation=False):
         if url not in registry or url in fixed or not safe_url(url) or not worker_host(url):
             continue
         low=str(row.get("last_error") or row.get("last_status") or "").casefold()
-        if row.get("http_status") in (401,403,429) or any(x in low for x in ("captcha","403","401","429","access denied","forbidden")):
+        if row.get("http_status") in (401,403,407,429) or any(x in low for x in ("captcha","403","401","407","429","access denied","forbidden")):
             continue
         observed=row.get("worker_a",{})
         if require_observation and (not observed or int(observed.get("count") or 0)):
@@ -189,7 +189,7 @@ def exchange(registry_rows,state,pdf_queue):
     restricted=set()
     for row in pending_source_retries(10000):
         error=str(row.get("last_error") or row.get("last_status") or "").casefold()
-        if row.get("http_status") in (401,403,429) or any(x in error for x in ("captcha","403","401","429","access denied","forbidden")):
+        if row.get("http_status") in (401,403,407,429) or any(x in error for x in ("captcha","403","401","407","429","access denied","forbidden")):
             restricted.add(canonicalize_url(row.get("url","")))
     # Public legal catalogues are explicit assignments, not an escalation of
     # a denied URL. Any access-restricted catalogue is excluded as before.
