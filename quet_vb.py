@@ -22,7 +22,7 @@ from scanner.normalizer import (
 from scanner.sheets import save_results_in_batches, check_receiver_version
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
 from scanner.source_discovery import record_candidates, pending_candidates, update_candidate
-from scanner.persistent_memory import (load_state, RunSeenIndex, record_documents, append_history, recent_scan_history,
+from scanner.persistent_memory import (confirmed_delivery, load_state, RunSeenIndex, record_documents, append_history, recent_scan_history,
     enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry,
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
@@ -852,9 +852,9 @@ def main():
         delivery_link=canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else review_url)
         match_urls=delivery_match_urls(review_url,delivery_link,has_verified_original_attachment(row))
         identity=document_identity(number,title,agency,match_urls[0],issue_year=str(verified_date)[:4] if str(row.get("date_basis","")).startswith("issue_date") else "")
-        # Do not use old imported seen-memory to suppress backfill here:
-        # only prevent the same review identity/URL from being added twice
-        # during this particular run.
+        # Historical imports alone do not establish successful delivery.
+        if confirmed_delivery(state,identity,number,agency,delivery_link):
+            continue
         if output_index.contains(identity,*match_urls) or pending_delivery_index.contains(identity,*match_urls):
             continue
         keep,priority=classify_for_delivery(title,agency,doc_type,number,row.get("source_group",""),verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None,evidence=row)
