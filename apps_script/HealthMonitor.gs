@@ -6,11 +6,15 @@
  */
 const TRAM_HEALTH = {
   id: "1hP8ODp5Y3QbRvN8Gt5M4OuvbWH7nkP3pOPk8TdJtfMI",
-  stateKey: "TRAM_HEALTH_MONITOR_STATE_V1",
+  stateKey: "TRAM_HEALTH_MONITOR_STATE_V2",
   recipientKey: "TRAM_HEALTH_MONITOR_RECIPIENT",
   reportMinutes: 60,
   quietMinutes: 90,
-  repeatHours: 6
+  quietEmailMinutes: 240,
+  sourceChecks: 4,
+  clearChecks: 3,
+  repeatHours: 6,
+  advisoryRepeatHours: 12
 };
 
 function tramHealthActiveMinutes_(from, to) {
@@ -69,6 +73,57 @@ function tramHealthRead_(ss, now) {
   return {...tramHealthAssess_(report,latest,metrics,now),report,latest};
 }
 
+
+/** Separate signal logging from emails; a short-lived warning is not an incident. */
+function tramHealthNotification_(result, old, now) {
+  const records = old.records && typeof old.records === "object" ? old.records : {};
+  const next = {records:{}, incidentOpen:Boolean(old.incidentOpen)};
+  const due = [];
+  const eligible = {};
+  for (const alert of result.alerts) {
+    if (alert.code === "DOC_QUIET" && !(result.docAge >= TRAM_HEALTH.quietEmailMinutes)) continue;
+    eligible[alert.code] = alert;
+  }
+  const readFailed = Boolean(eligible.READ_FAILED);
+  for (const code of new Set([...Object.keys(records), ...Object.keys(eligible)])) {
+    const prior = records[code] || {};
+    const alert = eligible[code];
+    if (!alert) {
+      // A failed read is not evidence that another condition recovered.
+      if (readFailed && code !== "READ_FAILED") {
+        next.records[code] = prior;
+        continue;
+      }
+      const clearCount = (Number(prior.clearCount)||0)+1;
+      if (prior.notified && clearCount < TRAM_HEALTH.clearChecks) {
+        next.records[code] = {...prior,count:0,distinctReports:0,clearCount};
+      }
+      continue;
+    }
+    const count = (Number(prior.count)||0)+1;
+    const report = Number.isFinite(result.report) ? result.report : null;
+    const distinctReports = (Number(prior.distinctReports)||0) +
+      (report !== null && report !== prior.lastReport ? 1 : 0);
+    const advisory = code === "DOC_QUIET" || code === "SOURCE_ERRORS";
+    const record = {count,distinctReports,lastReport:report,clearCount:0,
+      notified:Boolean(prior.notified),lastSent:Number(prior.lastSent)||0};
+    // Source alerts require persistence across actual reports, not repeated polls
+    // of a single last-run snapshot. The existing stale-report check still applies.
+    const threshold = code === "SOURCE_ERRORS" ? TRAM_HEALTH.sourceChecks : 2;
+    const confirmed = count >= threshold && (code !== "SOURCE_ERRORS" || distinctReports >= 2);
+    const cooldown = (advisory ? TRAM_HEALTH.advisoryRepeatHours : TRAM_HEALTH.repeatHours)*3600000;
+    if (confirmed && (!record.notified || now-record.lastSent >= cooldown)) {
+      due.push({...alert,advisory}); record.notified=true; record.lastSent=now;
+      next.incidentOpen=true;
+    }
+    next.records[code]=record;
+  }
+  const recovered = next.incidentOpen && !Object.keys(eligible).length &&
+    !Object.values(next.records).some(r=>r.notified);
+  if (recovered) next.incidentOpen=false;
+  return {next,due,recovered};
+}
+
 function installTramHealthMonitor() {
   const recipient = Session.getEffectiveUser().getEmail();
   if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) throw new Error("Không xác định được email tài khoản đang cài đặt.");
@@ -100,18 +155,20 @@ function monitorTramHealth() {
     try { result=tramHealthRead_(SpreadsheetApp.openById(TRAM_HEALTH.id),now); }
     catch (_) { result={alerts:[{code:"READ_FAILED",text:"Không đọc được bảng điều hành hoặc văn bản mới. Kiểm tra quyền truy cập và trạng thái Google Sheets."}]}; }
     const key = result.alerts.map(a=>a.code).sort().join("|");
-    const repeats = key && old.key===key ? (Number(old.repeats)||0)+1 : key ? 1 : 0;
-    const next = {key,repeats,lastSent:Number(old.lastSent)||0,sentKey:old.sentKey||""};
-    const due = key && repeats>=2 && (key!==old.sentKey || now-next.lastSent>=TRAM_HEALTH.repeatHours*3600000);
-    const recovered = !key && Boolean(old.sentKey);
-    if (due || recovered) {
+    const notification = tramHealthNotification_(result,old,now);
+    if (notification.due.length || notification.recovered) {
       if (MailApp.getRemainingDailyQuota() < 1) throw new Error("Hết hạn mức email Google; chưa gửi cảnh báo.");
-      const detail = due ? result.alerts.map(a=>"- "+a.text).join("\n") : "Các cảnh báo đã gửi trước đó không còn xuất hiện trong lần kiểm tra hiện tại.";
+      const critical = notification.due.some(a=>!a.advisory);
+      const detail = notification.due.length
+        ? notification.due.map(a=>"- "+a.text).join("\n")
+        : "Các cảnh báo đã gửi trước đó không còn xuất hiện trong ít nhất 3 lần kiểm tra liên tiếp.";
       const body = detail+"\n\nBảng điều hành: https://docs.google.com/spreadsheets/d/"+TRAM_HEALTH.id+"/edit\nGitHub: https://github.com/Drak-318/Tr-m-tin-t-c/actions\n\nThông báo bằng Google Apps Script, không sử dụng AI.";
-      MailApp.sendEmail(recipient,due?"[Trạm Tin Tức] Cần kiểm tra hệ thống":"[Trạm Tin Tức] Tình trạng phục hồi",body);
-      next.lastSent=now; next.sentKey=due?key:"";
+      const subject = notification.recovered ? "[Trạm Tin Tức] Cảnh báo đã phục hồi"
+        : critical ? "[Trạm Tin Tức] Cần kiểm tra hệ thống"
+        : "[Trạm Tin Tức] Theo dõi chất lượng dữ liệu";
+      MailApp.sendEmail(recipient,subject,body);
     }
-    props.setProperty(TRAM_HEALTH.stateKey,JSON.stringify(next));
+    props.setProperty(TRAM_HEALTH.stateKey,JSON.stringify(notification.next));
     Logger.log(key||"Không có cảnh báo theo các chỉ số kiểm tra.");
   } finally { lock.releaseLock(); }
 }
