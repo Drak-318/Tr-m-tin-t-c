@@ -13,6 +13,34 @@ from urllib.parse import urlsplit
 _BROWSER_SLOTS = BoundedSemaphore(3)
 
 
+def public_links(payload, origin):
+    """Only public same-host files. Never execute instructions from JSON."""
+    from html import escape
+    from urllib.parse import urljoin
+    import re
+    stack = [payload]
+    found = {}
+    for _ in range(1200):
+        if not stack or len(found) >= 40:
+            break
+        row = stack.pop()
+        if isinstance(row, list):
+            stack.extend(reversed(row[:100]))
+        elif isinstance(row, dict):
+            fields = {str(k).lower(): v for k,v in row.items() if isinstance(v,str)}
+            stack.extend(v for v in row.values() if isinstance(v,(list,dict)))
+            title = next((fields[k] for k in ("trichyeu","tieu_de","tieude","title","name","filename") if fields.get(k)), "")
+            for raw in fields.values():
+                if not re.search(r"\.(pdf|docx?)(?:\?|$)", raw, re.I) or len(raw)>1024 or "\\" in raw:
+                    continue
+                url = urljoin(origin,raw)
+                u = urlsplit(url)
+                if (u.scheme,u.netloc) != (urlsplit(origin).scheme,urlsplit(origin).netloc) or u.query or u.fragment:
+                    continue
+                found[url] = title[:400] or u.path.split("/")[-1]
+    return "".join(f'<p><a href="{escape(k)}">{escape(v)}</a></p>' for k,v in found.items())
+
+
 def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]:
     settings = dict(config or {})
     parsed = urlsplit(str(url or ""))
@@ -37,6 +65,16 @@ def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]
                                 "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"),
                     locale="vi-VN",
                 )
+                responses = []
+                def capture(res):
+                    if (len(responses)<6 and res.status==200 and res.request.resource_type in ("xhr","fetch")
+                            and urlsplit(res.url).netloc==parsed.netloc
+                            and "application/json" in res.headers.get("content-type","").lower()):
+                        size=res.headers.get("content-length","")
+                        if size.isdigit() and 0<int(size)<=524288 and not res.headers.get("content-encoding"):
+                            responses.append(res)
+                if settings.get("network_documents"):
+                    page.on("response",capture)
                 response = page.goto(str(url), wait_until=wait_until, timeout=timeout_ms)
                 status = response.status if response else 0
                 if status in {401, 403, 407, 429, 503}:
@@ -90,6 +128,11 @@ def fetch_rendered_html(url: str, config: dict | None = None) -> tuple[str, str]
                 final_host = urlsplit(final_url).hostname
                 if final_host != parsed.hostname and not settings.get("allow_browser_cross_host", False):
                     raise RuntimeError("Trang chuyển sang tên miền khác; dừng để tránh lấy nhầm nguồn")
+                for res in responses:
+                    try:
+                        html += public_links(res.json(),res.url)
+                    except Exception as exc:
+                        print("[NETWORK-DOCUMENTS] "+type(exc).__name__)
                 return html, final_url
             finally:
                 browser.close()
