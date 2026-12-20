@@ -272,6 +272,10 @@ def extract_doc_info(title):
     # document itself. Let structured metadata or the file header supply its ID.
     if re.match(r"^v\s*/\s*v(?:\b|:)",title,re.I):
         return "Công văn",None
+    if re.match(r"^tờ\s+trình\b",title,re.I):
+        # A proposal may cite a resolution but cannot inherit its number.
+        own=re.match(r"^tờ\s+trình\s+(?:số\s*[:：]?\s*)?(\d[\w/Đ&-]+)",title,re.I)
+        return "Tờ trình",(normalize_document_number(own[1]) or None) if own else None
 
     patterns=(
         r"(?<![A-Z0-9])([0-9]{1,7}/20[0-9]{2}/(?:NĐ-CP|NQ-CP|NQ-HĐND|NQ-HDND|NQ-QH[0-9]+|NQ-UBTVQH[0-9]+|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QĐ-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QD-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|CT-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|TB-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|KH-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|BC-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|HD-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|VBHN-[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*|QH[0-9]+|UBTVQH[0-9]+))",
@@ -534,6 +538,7 @@ def document_type_from_number(doc_number):
     if suffix.startswith("TB-"): return "Thông báo"
     if suffix.startswith("BC-"): return "Báo cáo"
     if suffix.startswith("KH-"): return "Kế hoạch"
+    if suffix.startswith("TTR-"): return "Tờ trình"
     if suffix.startswith("HD-"): return "Hướng dẫn"
     if suffix.startswith(("CD-","CĐ-")): return "Công điện"
     if re.fullmatch(r"QH[0-9]+",suffix): return ""  # Shared by laws and resolutions; require explicit evidence.
@@ -628,6 +633,8 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
     reported=clean_title(reported_agency)
     if header and reported:
         return reported,"document_header"
+    if reported and evidence.get("structured_number_evidence") and evidence.get("structured_agency_evidence"):
+        return reported,"detail_attributes"
     if reported:
         return reported,"unverified_source_or_agency"
     return clean_title(source_name),"unverified_source_or_agency"
