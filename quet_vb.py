@@ -282,6 +282,23 @@ def main():
         print(f"[DELIVERY-BUDGET] Hoãn {stage}; ưu tiên đồng bộ dữ liệu đã thu thập.")
         return False
 
+    # Explore public RSS feeds for deferred provincial portals without resetting
+    # their primary-access cooldown or counting them as recovered.
+    from scanner.provincial_recovery import select_recovery_feeds
+    provincial_recovery=[]
+    for probe in select_recovery_feeds(deferred_sources,worker_registry,recent_scan_history(10),limit=2):
+        if not supplemental_allowed("provincial_recovery"):
+            break
+        lookup=probe["source"]
+        result=scan_source(lookup,probe["config"])
+        provincial_recovery.append({"host":probe["host"],"primary_url":probe["primary_url"],
+                                  "items":len(result.get("items",[])),"leads":len(result.get("document_leads",[])),
+                                  "error":str(result.get("error",""))[:150]})
+        if result.get("items") or result.get("document_leads"):
+            sources.append(lookup)
+            on_source_complete(max(results_by_index.keys(),default=-1)+1,lookup,result)
+    print("[PROVINCIAL-RECOVERY] "+json.dumps(provincial_recovery,ensure_ascii=False))
+
     # Audit sequence gaps for central decrees and circulars. A numeric gap is only
     # a candidate: it may predate this scanner or have been missed by all feeds.
     # Search exact references on official central domains; never infer that a
@@ -785,7 +802,8 @@ def main():
         relation_ambiguous=sum(1 for row in relation_rows if row.get("resolution_status")=="ambiguous_multiple_matches")
     new_docs=[]; review_docs=list(worker_leads); source_status=[]; accepted_for_memory=[]
     for source,result in results_by_index.values():
-        record_source_scan_result(source,result)
+        if not source.get("provincial_recovery"):
+            record_source_scan_result(source,result)
     existing_review=load_review_queue()
     existing_review_urls=set(existing_review)
     # Undated documents are tracked by identity in the review queue as well as
@@ -1044,8 +1062,16 @@ def main():
             [row for row in due_reviews if (row.get("deep_file") or row.get("require_original_header")) and row.get("link") not in mirror_urls],
             sequence_index,current_year,deep_review_limit-len(mirror_selected),sequence_watchlist)
         selected_urls={row["link"] for row in deep_candidates}
-        ordinary=[row for row in review_candidates if not row.get("deep_file") and row["link"] not in selected_urls]
-        review_candidates=deep_candidates+ordinary[:review_limit-len(deep_candidates)]
+        ordinary_due=[row for row in due_reviews if not (row.get("deep_file") or row.get("require_original_header")) and row["link"] not in selected_urls]
+        ordinary_limit=max(0,review_limit-len(deep_candidates))
+        fresh_ordinary=select_browser_reviews(
+            [row for row in ordinary_due if row.get("link") in fresh_links and int(row.get("attempts") or 0)==0],
+            sequence_index,current_year,ordinary_limit//2,sequence_watchlist)
+        used={row["link"] for row in fresh_ordinary}
+        ordinary=fresh_ordinary+select_browser_reviews(
+            [row for row in ordinary_due if row.get("link") not in used],
+            sequence_index,current_year,ordinary_limit-len(fresh_ordinary),sequence_watchlist)
+        review_candidates=deep_candidates+ordinary
         deep_urls={row["link"] for row in deep_candidates}
         deep_urls.update(row["link"] for row in ordinary[:deep_review_limit-len(deep_candidates)])
     else:
@@ -1062,7 +1088,7 @@ def main():
             if result.get("date"):
                 # Carry exact-number first-page proof into classification,
                 # review persistence, and delivery, not just the date.
-                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence") if result.get(k)}
+                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence") if result.get(k)}
                 if verified_fields:
                     row={**row,**verified_fields}
                     update.update(verified_fields)
@@ -1438,6 +1464,7 @@ def main():
              "administrative_source_audit":owner_stats,"access_review":access_review[:100],
              "sitemap_by_source":sitemap_by_source,
              "source_quality_top_warnings":[{"url":u,**m} for u,m in sorted(source_quality.items(),key=lambda pair:(-pair[1]["consecutive_empty"],pair[1]["reachability_percent"],-pair[1]["mean_duration_seconds"]))[:30]],
+             "provincial_recovery":provincial_recovery,
              "collected":totals["items"],"recognized":totals["recognized"],
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
              "subject_deduplication":subject_stats,"pdf_completion":pdf_stats,
