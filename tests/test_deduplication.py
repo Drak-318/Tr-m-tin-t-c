@@ -74,3 +74,16 @@ class DeduplicationIdentityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SbvReturnLinks(unittest.TestCase):
+    def test_return_page_does_not_define_draft(self):
+        from scanner.normalizer import canonicalize_url
+        from scanner.deduplication import document_url_key
+        base="https://sbv.gov.vn/vi/w/du-thao-26/2013/ttnhnn"
+        for key in (canonicalize_url,document_url_key):
+            for page in range(2,7):
+                self.assertEqual(key(base),key(base+"?redirect=%2Fvi%2Flist%3Fcur%3D"+str(page)))
+            self.assertNotEqual(key(base),key(base+"?id=2"))
+            self.assertNotEqual(key(base),key(base+"-2"))
+            outside="https://example.org/vi/w/view"
+            self.assertNotEqual(key(outside),key(outside+"?redirect=%2Fvi%2Flist"))
