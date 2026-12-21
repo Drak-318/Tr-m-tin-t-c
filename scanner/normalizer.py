@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from .date_verifier import parse_date, extract_issue_date, resolve_document_date, has_document_date
 from .classification import classify_document
-from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity
+from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity, is_sbv_return_link
 
 DOC_REGEX = re.compile(
     r"\b(Nghị quyết liên tịch|Văn bản hợp nhất|Pháp lệnh|Nghị định|Thông tư|"
@@ -157,7 +157,7 @@ def is_relevant_local_document(title, doc_type="", doc_number=""):
 def canonicalize_url(url):
     try:
         p=urlsplit(str(url).strip())
-        q=[(k,v) for k,v in parse_qsl(p.query,keep_blank_values=True) if not k.lower().startswith("utm_") and k.lower() not in {"fbclid","gclid","ref","source"}]
+        q=[(k,v) for k,v in parse_qsl(p.query,keep_blank_values=True) if not is_sbv_return_link(p,k,v) and not k.lower().startswith("utm_") and k.lower() not in {"fbclid","gclid","ref","source"}]
         return urlunsplit((p.scheme.lower(),p.netloc.lower(),p.path or "/",urlencode(q,doseq=True),""))
     except Exception: return str(url).strip()
 
