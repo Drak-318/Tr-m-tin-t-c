@@ -69,6 +69,19 @@ class WorkerExchangeTests(unittest.TestCase):
         self.assertEqual(lead["date_basis"],"unknown")
         self.assertIsNone(lead_from_row({**row,"link":"https://other.gov.vn/van-ban/101"},self.registry))
 
+    def test_moet_circular_title_does_not_inherit_cited_number_or_date(self):
+        year=datetime.now().year
+        title=f"Thông tư quy định chi tiết một số điều của Nghị định số 88/{year}/NĐ-CP ngày 28 tháng 3 năm {year}"
+        row={"source":self.url,"link":self.url+"/thong-tu-moi.html","title":title,"doc_number":f"88/{year}/NĐ-CP","worker":"Browser B"}
+        lead=lead_from_row(row,self.registry)
+        self.assertIsNotNone(lead)
+        self.assertFalse(lead["doc_number"])
+        self.assertEqual(lead["date_basis"],"unknown")
+        self.assertEqual(lead_from_row({**row,"doc_number":f"111/{year}/TT-BGDĐT"},self.registry)["doc_number"],f"111/{year}/TT-BGDĐT")
+        own_title=f"Thông tư 111/{year}/TT-BGDĐT "+title[len("Thông tư "):]
+        self.assertEqual(lead_from_row({**row,"title":own_title},self.registry)["doc_number"],f"111/{year}/TT-BGDĐT")
+        self.assertFalse(lead_from_row({**row,"title":f"Thông tư quy định chi tiết Thông tư 99/{year}/TT-BGDĐT","doc_number":f"99/{year}/TT-BGDĐT"},self.registry)["doc_number"])
+
     def test_worker_does_not_trust_dates_or_cross_host(self):
         year=datetime.now().year
         row={"source":self.url,"title":f"Thông tư 101/{year}/TT-BGDĐT sửa đổi chương trình giáo dục phổ thông","doc_number":f"101/{year}/TT-BGDĐT","link":"https://moet.gov.vn/van-ban/101","issue_date":"2026-12-03"}

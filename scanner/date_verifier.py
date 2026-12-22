@@ -40,7 +40,19 @@ def extract_issue_date(title):
     text = re.sub(r"(?i)\b(ngày|ngay)\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})\b",
                   r"\1 \2/\3/\4", text)
     pattern = re.compile(r"\b(?:ngày|ngay)\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", re.I)
+    # A date directly following a legal reference belongs to that instrument.
+    # E.g. "Thông tư 111/... quy định chi tiết ... Nghị định 88/... ngày
+    # 28/3/2026" is not a March issuance of the circular. Compare against
+    # the instrument's own leading number; no number means no date evidence.
+    number = r"\d{1,7}\s*/\s*(?:20\d{2}\s*/\s*)?[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*"
+    label = r"(?:Bộ luật|Luật|Nghị định|Thông tư|Nghị quyết(?: liên tịch)?|Quyết định|Chỉ thị|Công văn|Thông báo|Kế hoạch|Báo cáo|Hướng dẫn|Văn bản hợp nhất|Pháp lệnh|Công điện)"
+    own = re.match(r"^\s*(?:" + label + r"\s+(?:số\s*[:：]?\s*)?)?(" + number + r")(?![\w/&-])", text, re.I)
+    normalized = lambda value: re.sub(r"\s+", "", value).upper()
     for match in pattern.finditer(text):
+        before = text[:match.start()]
+        attached = re.search(r"(?<![\w/])(" + number + r")\s*[,;:]?\s*$", before, re.I)
+        if attached and (not own or normalized(attached[1]) != normalized(own[1])):
+            continue
         prefix = text[max(0, match.start() - 90):match.start()].casefold()
         # Dates attached to cited/amended instruments or implementation
         # events are not the issuance date of the instrument being indexed.
