@@ -95,7 +95,14 @@ function extractPublicLinks(deepMode=false){
           const candidate=Array.from(row?.querySelectorAll("td,th")||[]).map(e=>(e.innerText||"").trim()).filter(v=>/^Thông tư\b/iu.test(v)&&v.length>=12).sort((a,b)=>b.length-a.length)[0];
           title=candidate||("Thông tư – "+target.pathname.split("/").pop().replace(/^thong-tu-|\.[^.]+$/gi,"").replace(/-/g," "));
         }
-        if(circularNumber&&!immediate)title="Thông tư "+circularNumber+" "+title.replace(/^Thông tư\s*/iu,"");
+        // The current MOET catalogue uses div cards: the anchor carries
+        // only the number; the adjacent first content column is the subject.
+        const card=a.closest?.(".list-legal-document-table .items");
+        const subject=(card?.querySelector?.(".content .row-layout > div:first-child")?.innerText||"").normalize("NFC").replace(/\s+/g," ").trim();
+        if(circularNumber&&subject){
+          const stripped=subject.replace(/^Thông tư\s*/iu,"").replace(/^\d{1,7}\/20\d{2}\/TT-BGD(?:ĐT|DT)\s*/iu,"");
+          if(stripped)title="Thông tư "+circularNumber+" "+stripped;
+        }else if(circularNumber&&!immediate)title="Thông tư "+circularNumber+" "+title.replace(/^Thông tư\s*/iu,"");
       }
     }
     if(title.length>=12&&legalWords.test(title)&&deepLinks.length<(host==="moet.gov.vn"?16:8)){
