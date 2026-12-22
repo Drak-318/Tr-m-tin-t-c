@@ -166,7 +166,7 @@ module.exports = async function runScheduler({ github, context, core }) {
     const reference = job.started_at;
     const age = (now - Date.parse(reference)) / 60000;
     // Allow the workflow's own timeout and cleanup to complete first.
-    const limit = profile === "priority" ? 20 : 50;
+    const limit = profile === "priority" ? 30 : 50; // 25-minute job cap + cleanup grace
     return Number.isFinite(age) && age > limit;
   });
   
