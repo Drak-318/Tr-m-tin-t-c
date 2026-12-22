@@ -119,6 +119,17 @@ def lead_from_row(row,registry):
     number=own or explicit
     if own and explicit and own.startswith(explicit) and own!=explicit and (own.endswith("/NĐ-CP") or own.endswith("/TT-BGDĐT")):
         number=own
+    # Education catalogue headings frequently omit their own number and cite
+    # a decree or an older circular. Do not use a cited number as identity.
+    # A separate structured hint is retained only as unverified evidence.
+    if (b.removeprefix("www.")=="moet.gov.vn" and not deep
+            and re.match(r"^\s*Thông tư\b", title, re.I)):
+        immediate=re.match(r"^\s*Thông tư\s+(?:số\s*[:：]?\s*)?(\d{1,7}/20\d{2}/TT-BGD(?:ĐT|DT))(?![\w/-])",title,re.I)
+        actual=normalize_document_number(immediate[1]) if immediate else ""
+        separate=(explicit if re.fullmatch(r"\d{1,7}/20\d{2}/TT-BGDĐT",explicit)
+                  and explicit not in title.upper() and explicit.replace("Đ","D") not in title.upper().replace("Đ","D") else "")
+        number=actual or separate
+        kind="Thông tư"
     if not number:
         number=normalize_document_number(title)
     if is_draft_title(title):

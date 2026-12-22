@@ -79,11 +79,36 @@ function extractPublicLinks(deepMode=false){
   for(const a of document.querySelectorAll("a[href]")){
     if(!visible(a))continue;
     const labels=[a.innerText,a.getAttribute("title"),a.getAttribute("aria-label")].map(v=>(v||"").normalize("NFC").replace(/\s+/g," ").trim()).filter(Boolean);
-    const title=labels.find(v=>legalWords.test(v)&&v.length>=12)||labels.find(v=>/\d+\s*\/\s*20\d{2}\s*\//.test(v))||labels[0]||"";
-    if(title.length>=12&&legalWords.test(title)&&deepLinks.length<8){
+    let title=(host==="moet.gov.vn"?labels.filter(v=>legalWords.test(v)&&v.length>=12).sort((a,b)=>b.length-a.length)[0]:labels.find(v=>legalWords.test(v)&&v.length>=12))||labels.find(v=>/\d+\s*\/\s*20\d{2}\s*\//.test(v))||labels[0]||"";
+    let circularNumber=null;
+    // MOET's public listing may put the identifier in a separate table
+    // cell; its descriptive anchor can cite an entirely different decree.
+    // A generic "Chi tiết" link still points to a legal detail route.
+    if(host==="moet.gov.vn"){
+      let target;try{target=new URL(a.href);target.hash="";}catch{}
+      if(target&&target.hostname===location.hostname&&allowedFile(target)&&/^\/van-ban\/van-ban-quy-pham-phap-luat\/thong-tu-[^/]+\.html$/i.test(target.pathname)){
+        const row=a.closest?.("tr");
+        const ids=[...new Set(Array.from(row?.querySelectorAll("td,th")||[]).map(e=>(e.innerText||"").trim().replace(/\s+/g,"").toUpperCase().replace(/\/TT-BGDDT$/,"/TT-BGDĐT")).filter(v=>/^\d{1,7}\/20\d{2}\/TT-BGDĐT$/.test(v)))];
+        const immediate=title.match(/^\s*Thông tư\s+(?:số\s*[:：]?\s*)?(\d{1,7}\/20\d{2}\/TT-BGD(?:ĐT|DT))(?![\w/-])/iu);
+        circularNumber=immediate?immediate[1].toUpperCase().replace(/\/TT-BGDDT$/,"/TT-BGDĐT"):ids.length===1?ids[0]:"";
+        if(!/^Thông tư\b/iu.test(title)){
+          const candidate=Array.from(row?.querySelectorAll("td,th")||[]).map(e=>(e.innerText||"").trim()).filter(v=>/^Thông tư\b/iu.test(v)&&v.length>=12).sort((a,b)=>b.length-a.length)[0];
+          title=candidate||("Thông tư – "+target.pathname.split("/").pop().replace(/^thong-tu-|\.[^.]+$/gi,"").replace(/-/g," "));
+        }
+        // The current MOET catalogue uses div cards: the anchor carries
+        // only the number; the adjacent first content column is the subject.
+        const card=a.closest?.(".list-legal-document-table .items");
+        const subject=(card?.querySelector?.(".content .row-layout > div:first-child")?.innerText||"").normalize("NFC").replace(/\s+/g," ").trim();
+        if(circularNumber&&subject){
+          const stripped=subject.replace(/^Thông tư\s*/iu,"").replace(/^\d{1,7}\/20\d{2}\/TT-BGD(?:ĐT|DT)\s*/iu,"");
+          if(stripped)title="Thông tư "+circularNumber+" "+stripped;
+        }else if(circularNumber&&!immediate)title="Thông tư "+circularNumber+" "+title.replace(/^Thông tư\s*/iu,"");
+      }
+    }
+    if(title.length>=12&&legalWords.test(title)&&deepLinks.length<(host==="moet.gov.vn"?16:8)){
       try{const u=new URL(a.href);u.hash="";if(u.hostname===location.hostname&&u.href!==location.href&&allowedFile(u)&&articleRoute(u)&&!filePattern.test(u.pathname)&&!deepLinks.includes(u.href))deepLinks.push(u.href);}catch{}
     }
-    const number=(title.match(/\b\d{1,7}\s*\/\s*(?:20\d{2}\s*\/\s*)?(?:QH\d+|UBTVQH\d+|[A-ZĐƯƠĂÂÊÔ0-9]+(?:-[A-ZĐƯƠĂÂÊÔ0-9]+)+)(?![\w/-])/iu)||[])[0]?.replace(/\s+/g,"")||"";
+    const number=circularNumber!==null?circularNumber:(title.match(/\b\d{1,7}\s*\/\s*(?:20\d{2}\s*\/\s*)?(?:QH\d+|UBTVQH\d+|[A-ZĐƯƠĂÂÊÔ0-9]+(?:-[A-ZĐƯƠĂÂÊÔ0-9]+)+)(?![\w/-])/iu)||[])[0]?.replace(/\s+/g,"")||"";
     if(title.length<12||(!number&&!/^(?:toàn văn\s+|đã có\s+|chính thức\s+)?(?:dự thảo|bộ luật|luật|nghị định|nghị quyết|thông tư|quyết định|chỉ thị|công văn|thông báo)(?:\s|$)/iu.test(title)))continue;
     let u;try{u=new URL(a.href);u.hash="";}catch{continue;}
     if(u.protocol!=="https:"||u.hostname!==location.hostname||u.username||u.password||u.port||[...u.searchParams.keys()].some(k=>/token|secret|password|signature|credential|auth|session|api[_-]?key|^key$|^sig$/i.test(k)))continue;
@@ -154,7 +179,7 @@ async function tick(){
     let result={status:"timeout",items:[]};
     try{
       owned=(await chrome.tabs.create({url:target,active:false})).id;
-      const deadline=Date.now()+16000;
+      const deadline=Date.now()+(deepTask&&new URL(target).hostname==="moet.gov.vn"?30000:16000);
       while(Date.now()<deadline){
         const tab=await chrome.tabs.get(owned);
         if(tab.status==="complete"){
@@ -171,7 +196,7 @@ async function tick(){
     if(result.status==="access_restricted")cooldown[source]=Date.now()+24*3600000;
     if(deepTask){deepSeen[target]=Date.now()-(["timeout","navigation_error"].includes(result.status)?5.5*3600000:0); }
     else if(data.deep_protocol===1&&(result.status==="detected"||result.status==="no_candidates")){
-      for(const url of (result.deepLinks||[]).filter(u=>allowed(u)&&!deepSeen[u]).slice(0,2)){
+      for(const url of (result.deepLinks||[]).filter(u=>allowed(u)&&!deepSeen[u]&&!deepQueue.some(x=>x.url===u)).slice(0,new URL(source).hostname==="moet.gov.vn"?4:2)){
         if(deepQueue.length<20&&!deepQueue.some(x=>x.url===url))deepQueue.push({source,url});
       }
     }

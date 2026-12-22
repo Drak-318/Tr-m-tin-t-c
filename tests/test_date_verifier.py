@@ -72,6 +72,18 @@ class DateVerifierTests(unittest.TestCase):
     def test_issue_date_can_be_extracted_from_title(self):
         self.assertEqual(extract_issue_date("Ban hành ngày 15/11/2026"), datetime(2026, 11, 15))
 
+    def test_cited_decree_date_is_not_circular_issue_date(self):
+        title = ("Thông tư 111/2026/TT-BGDĐT Quy định chi tiết một số điều của "
+                 "Nghị định số 88/2026/NĐ-CP ngày 28 tháng 3 năm 2026 của Chính phủ")
+        self.assertIsNone(extract_issue_date(title))
+        self.assertEqual(resolve_document_date(title, today=datetime(2026,12,22).date()), (None,"unknown"))
+        self.assertEqual(resolve_document_date(title,"2026-12-22",today=datetime(2026,12,22).date()),
+                         (datetime(2026,12,22),"source_posted_date"))
+        self.assertIsNone(extract_issue_date(title.replace("111/2026/TT-BGDĐT ","")))
+        self.assertIsNone(extract_issue_date("Thông tư quy định chi tiết Thông tư 99/2026/TT-BGDĐT ngày 01/11/2026"))
+        self.assertEqual(extract_issue_date("Thông tư 111/2026/TT-BGDĐT ngày 19/12/2026"),datetime(2026,12,19))
+        self.assertEqual(extract_issue_date("88/2026/NĐ-CP ngày 28/3/2026"),datetime(2026,3,28))
+
     def test_effective_date_in_title_is_not_misread_as_issue_date(self):
         self.assertIsNone(extract_issue_date(
             "Nghị định có hiệu lực từ ngày 01/01/2027"

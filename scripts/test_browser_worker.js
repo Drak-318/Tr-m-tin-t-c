@@ -29,6 +29,25 @@ assert.strictEqual(result.items[0].number,"50/2026/QH16");
 assert.strictEqual(result.items[1].number,"");
 loginVisible=true;
 assert.strictEqual(ctx.extractPublicLinks().status,"access_restricted");
+
+loginVisible=false;
+ctx.location=new URL("https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat");
+const base=ctx.location.href+"/";
+const tt111=link("Thông tư Quy định chi tiết một số điều của Nghị định số 88/2026/NĐ-CP ngày 28/3/2026",base+"thong-tu-quy-dinh-chi-tiet.html");
+const tt108=link("Chi tiết",base+"thong-tu-quy-dinh-quan-ly-nhiem-vu.html");
+tt108.closest=()=>({querySelectorAll:()=>[{innerText:"108/2026/TT-BGDĐT"},{innerText:"Thông tư quy định về quản lý nhiệm vụ khoa học"}]});
+const tt109=link("Thông tư 109/2026/TT-BGDĐT",base+"thong-tu-quy-dinh-2026.html");
+tt109.closest=selector=>selector===".list-legal-document-table .items"?{querySelector:selector=>selector===".content .row-layout > div:first-child"?{innerText:"Quy định về hoạt động giáo dục theo Nghị định số 88/2026/NĐ-CP"}:null}:null;
+const unrelated=link("Nghị định 88/2026/NĐ-CP", "https://example.gov.vn/a.html");
+ctx.document={title:"Văn bản quy phạm pháp luật",body:{innerText:"Cổng thông tin"},querySelectorAll(sel){return sel==="a[href]"?[tt111,tt108,tt109,unrelated]:[];}};
+result=ctx.extractPublicLinks();
+assert.equal(result.items.length,3);
+assert.equal(result.items[0].number,"","Cited decree must not become circular number");
+assert.equal(result.items[1].number,"108/2026/TT-BGDĐT");
+assert(result.items[1].title.startsWith("Thông tư 108/2026/TT-BGDĐT"));
+assert.equal(result.items[2].number,"109/2026/TT-BGDĐT");
+assert.equal(result.items[2].title,"Thông tư 109/2026/TT-BGDĐT Quy định về hoạt động giáo dục theo Nghị định số 88/2026/NĐ-CP");
+assert.equal(result.deepLinks.length,3);
 console.log("Browser B URL, public catalogue and receiver contract tests passed");
 
 
