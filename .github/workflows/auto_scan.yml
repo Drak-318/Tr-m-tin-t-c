@@ -67,7 +67,12 @@ jobs:
 
       - name: Install optional Vietnamese OCR
         continue-on-error: true
-        run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
+        run: |
+          if command -v tesseract >/dev/null && tesseract --list-langs 2>/dev/null | grep -qx vie; then
+            echo "Vietnamese OCR already available."
+          else
+            timeout --kill-after=10s 150s bash -c 'sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie'
+          fi
 
       - name: Cache Chromium browser
         id: playwright-cache
@@ -76,15 +81,18 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('requirements.txt') }}
 
-      - name: Install Playwright system dependencies
+      - name: Install Playwright system dependencies if needed
         continue-on-error: true
         run: |
-          python -m playwright install-deps chromium || (sleep 10 && python -m playwright install-deps chromium)
+          if timeout --kill-after=5s 20s python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"; then
+            echo "Cached Chromium can launch; skipping apt dependencies."
+          else
+            timeout --kill-after=10s 120s python -m playwright install-deps chromium
+          fi
 
       - name: Install Chromium runtime
         continue-on-error: true
-        run: |
-          python -m playwright install chromium || (sleep 10 && python -m playwright install chromium)
+        run: timeout --kill-after=10s 120s python -m playwright install chromium
 
       - name: Check Chromium runtime (HTTP/RSS remain available on failure)
         continue-on-error: true
@@ -169,7 +177,8 @@ jobs:
   priority-scan:
     if: ${{ (github.event_name == 'workflow_dispatch' && (inputs.profile == 'priority' || inputs.profile == 'full' || inputs.profile == 'priority_only')) || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Leave time for runner setup, 13 minutes of scanning and state persistence.
+    timeout-minutes: 25
     concurrency:
       group: tram-tin-tuc-scan
       cancel-in-progress: false
@@ -194,7 +203,12 @@ jobs:
 
       - name: Install optional Vietnamese OCR
         continue-on-error: true
-        run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
+        run: |
+          if command -v tesseract >/dev/null && tesseract --list-langs 2>/dev/null | grep -qx vie; then
+            echo "Vietnamese OCR already available."
+          else
+            timeout --kill-after=10s 150s bash -c 'sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie'
+          fi
 
       - name: Cache Chromium browser
         id: priority-playwright-cache
@@ -203,15 +217,18 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('requirements.txt') }}
 
-      - name: Install Playwright system dependencies
+      - name: Install Playwright system dependencies if needed
         continue-on-error: true
         run: |
-          python -m playwright install-deps chromium || (sleep 10 && python -m playwright install-deps chromium)
+          if timeout --kill-after=5s 20s python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"; then
+            echo "Cached Chromium can launch; skipping apt dependencies."
+          else
+            timeout --kill-after=10s 120s python -m playwright install-deps chromium
+          fi
 
       - name: Install Chromium runtime
         continue-on-error: true
-        run: |
-          python -m playwright install chromium || (sleep 10 && python -m playwright install chromium)
+        run: timeout --kill-after=10s 120s python -m playwright install chromium
 
       - name: Check Chromium runtime (HTTP/RSS remain available on failure)
         continue-on-error: true
@@ -236,6 +253,7 @@ jobs:
             public-header-v1-${{ runner.os }}-
 
       - name: Run priority-source scanner
+        timeout-minutes: 13
         env:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}

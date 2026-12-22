@@ -245,7 +245,31 @@ function testQuietDataWindow() {
 }
 testQuietDataWindow();
 
+async function testPrioritySetupGraceAndStaleCancellation() {
+  const originalDateNow=Date.now;
+  Date.now=()=>Date.parse("2026-12-01T03:00:00Z");
+  try {
+    for (const [age, expected] of [[22,false],[29,false],[31,true]]) {
+      const cancellations=[];
+      const start=new Date(Date.now()-age*60_000).toISOString();
+      const github={rest:{actions:{
+        listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="auto_scan.yml"?[
+          {id:104,status:"in_progress",run_number:104,created_at:start}]:[]}}),
+        listJobsForWorkflowRun:async ()=>({data:{jobs:[
+          {name:"priority-scan",status:"in_progress",started_at:start,conclusion:null}
+        ]}}),
+        createWorkflowDispatch:async ()=>{throw Error("must not dispatch while priority run exists")},
+        cancelWorkflowRun:async args=>cancellations.push(args)
+      }}};
+      const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
+      await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
+      assert.equal(cancellations.length,expected?1:0,"Priority watchdog timeout at "+age+" minutes");
+    }
+  } finally {Date.now=originalDateNow;}
+}
+
 async function runSchedulerTests() {
+  await testPrioritySetupGraceAndStaleCancellation();
   await testQueuedDownstreamJobIsNotCancelled();
   await testActiveRunBetweenJobsBlocksDispatch();
   await testExternalScanWorkflowsBlockDuplicateDispatch();
