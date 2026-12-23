@@ -127,7 +127,8 @@ def _ocr(data):
     if not shutil.which("tesseract"): return ""
     try:
         return subprocess.run(["tesseract","stdin","stdout","-l","vie+eng","--psm","6"],
-            input=data,capture_output=True,timeout=15,check=True).stdout.decode("utf-8",errors="replace")
+            input=data,capture_output=True,timeout=15,check=True,
+            env={**os.environ,"OMP_THREAD_LIMIT":os.environ.get("OMP_THREAD_LIMIT","1")}).stdout.decode("utf-8",errors="replace")
     except (OSError,subprocess.SubprocessError): return ""
 
 def enhance_header(png):

@@ -5,7 +5,7 @@ on:
     - cron: '23 0-16,23 * * *'
   push:
     branches: [main]
-    paths: [scripts/pdf_worker.py, scanner/pdf_completion.py, pdf_repair_receipts.json, .github/workflows/pdf_worker.yml]
+    paths: [scripts/pdf_worker.py, scanner/pdf_completion.py, pdf_repair_receipts.json, pdf_candidate_hints.json, scanner/document_header.py, .github/workflows/pdf_worker.yml]
 concurrency:
   group: independent-pdf
   cancel-in-progress: false
