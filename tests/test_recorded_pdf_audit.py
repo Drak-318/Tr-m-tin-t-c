@@ -37,6 +37,21 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
                 search.assert_not_called()
                 self.assertEqual(self.row["status"],"pending")
 
+    def test_all_audited_pending_refs_precede_unrelated_ministry_searches(self):
+        items={ref:{"doc_number":ref,"status":"pending","attempts":80,
+                    "retry_after":"2026-12-24T15:00:00+00:00"}
+               for ref in self.hints}
+        for index,issuer in enumerate(("BTP","BTC","BXD","BCA","BNV","BCT","BKHCN","BGDĐT","BYT","BNNMT")):
+            ref=f"{200+index}/2026/TT-{issuer}"
+            items[ref]={"doc_number":ref,"status":"pending","attempts":0}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
+            picked=select_due({"items":items},8,self.now,include_ready=False)
+            self.assertEqual(set(ref for ref,_ in picked[:6]),set(self.hints))
+            self.assertEqual(len(picked),8)
+            self.assertEqual(len(set(ref for ref,_ in picked)),8)
+            self.assertEqual(len(select_due({"items":items},0,self.now,include_ready=False)),0)
+        self.assertTrue(all(row["status"]=="pending" for row in items.values()))
+
     def test_no_proof_from_incomplete_wrong_or_stale_audit(self):
         for field,value in (("doc_number","107/2026/TT-BGDĐT"),("agency","Bộ Y tế"),
                             ("method","file_name"),("date","2026-12-01"),("size_bytes",40*1024*1024),
