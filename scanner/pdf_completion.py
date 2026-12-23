@@ -546,7 +546,7 @@ def pdf_lane_view(queue,lane,now=None):
                             if fresh_discovery(row,now)==(lane=="fresh")}}
 
 
-def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver_health=None,lane="all",verify_only=False):
+def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver_health=None,lane="all",verify_only=False,lookup=None):
     """Separate search and delivery quotas; delivery cannot spend search slots.
 
     Deadlines are soft at network-call boundaries. Verified proofs and
@@ -660,7 +660,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
         row["updated_at"]=now_iso()
         try:
             row.pop("last_error",None)
-            proof=find_pdf(row)
+            proof=(lookup or find_pdf)(row)
             if proof:
                 row["proof"]=proof
                 row["status"]="ready"
