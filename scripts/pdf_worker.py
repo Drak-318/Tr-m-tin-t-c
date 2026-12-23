@@ -32,6 +32,21 @@ def bounded_lookup(row,timeout=45):
     row.update(updated)
     return proof
 
+def deliver_ready(queue):
+    from scanner.pdf_completion import select_ready_delivery,repair_receipts,repair_retry_token,MANUAL_CONFLICT_CODES
+    from scanner.persistent_memory import load_state
+    from scanner.document_trace import flush_document_trace
+    receipts=repair_receipts()
+    eligible=[ref for ref,row in select_ready_delivery(queue,receipts=receipts)
+              if row.get("delivery_error") not in MANUAL_CONFLICT_CODES or repair_retry_token(ref,row,receipts)]
+    if not eligible:
+        print("[PDF-PUBLISH] No eligible ready PDF")
+        return
+    stats=process_queue(queue,load_state(),limit=0,delivery_limit=min(len(eligible),4),
+                        deadline=time.monotonic()+45)
+    flush_document_trace()
+    print("[PDF-PUBLISH]",stats)
+
 def main():
     if sys.argv[1]=="one":
         from contextlib import redirect_stdout
@@ -43,6 +58,9 @@ def main():
         return
     path=Path("changes.json")
     queue=load_queue()
+    if sys.argv[1]=="deliver":
+        deliver_ready(queue)
+        return
     if sys.argv[1]=="verify":
         from copy import deepcopy
         before=deepcopy(queue["items"])

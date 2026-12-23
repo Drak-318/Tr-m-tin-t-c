@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     concurrency:
       group: tram-tin-tuc-scan
       queue: max
@@ -69,3 +69,29 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Save verified PDF checkpoints [skip ci]"
           git push origin HEAD:main
+      - name: Deliver verified PDFs without waiting for another scan
+        timeout-minutes: 2
+        env:
+          SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
+          SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
+        run: python -m scripts.pdf_worker deliver
+      - name: Persist delivery receipts
+        if: always()
+        run: |
+          files="data/seen_documents.json data/pdf_completion_queue.json data/document_trace.json"
+          if [[ -z "$(git status --porcelain $files)" ]]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/pdf-delivery/data
+          for file in $files; do if [[ -f "$file" ]]; then cp "$file" "/tmp/pdf-delivery/$file"; fi; done
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python -m scanner.state_merge --local-dir /tmp/pdf-delivery --repo-root .
+            git add $files
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Persist PDF delivery receipts [skip ci]"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
