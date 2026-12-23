@@ -15,7 +15,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if not hint.get("triage_only"))
-        self.assertEqual(len(active),12)
+        self.assertEqual(len(active),15)
         for ref in active:
             with self.subTest(ref=ref):
                 row={"doc_number":ref,"status":"pending"}
@@ -115,6 +115,28 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
                             ("url","https://example.com/file.pdf")):
             h=copy.deepcopy(self.hints);h[self.ref][field]=value
             self.assertEqual(audited_pdf_proof(self.ref,self.row,h,self.now),{})
+
+    def test_ministry_file_routes_reject_wrong_catalogue_issuer_and_partial_file(self):
+        from scanner.pdf_completion import completion_document
+        for ref in ("191/2026/TT-BCA","217/2026/TT-BQP","32/2026/TT-BVHTTDL"):
+            row={"doc_number":ref,"status":"pending"}
+            proof=audited_pdf_proof(ref,row,self.hints,self.now)
+            self.assertTrue(proof)
+            self.assertEqual(completion_document({**row,"proof":proof},self.now,{})["link"],proof["attachment_url"])
+            for field,value in (("catalog_url","https://example.com/"),
+                                ("catalog_url","https://"+proof["attachment_url"].split("/")[2]+"/news"),
+                                ("url",self.hints[ref]["url"].replace(".pdf","-trang-1.pdf"))):
+                with self.subTest(ref=ref,field=field,value=value):
+                    h=copy.deepcopy(self.hints)
+                    h[ref][field]=value
+                    self.assertEqual(audited_pdf_proof(ref,row,h,self.now),{})
+            h=copy.deepcopy(self.hints)
+            other="999/2026/TT-BTC"
+            h[other]=h[ref]
+            h[other]["first_page_audit"].update(doc_number=other,agency="Bộ Tài chính")
+            self.assertEqual(audited_pdf_proof(other,{"doc_number":other,"status":"pending"},h,self.now),{})
+            h[ref]["triage_only"]=True
+            self.assertEqual(audited_pdf_proof(ref,row,h,self.now,triage_only=True),{})
 
     def test_attachment_network_error_is_not_not_found(self):
         row={"doc_number":"99/2026/TT-BYT","status":"pending","sources":["https://moh.gov.vn/a.pdf"]}
