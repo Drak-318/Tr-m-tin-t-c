@@ -546,9 +546,20 @@
   "15/2026/TT-BNNMT": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/15-bnnmt.pdf",
     "date": "2026-03-03",
+    "sha256": "bc40e21cbb24546ac02bacb0b5d371cc725dccf1bec117db13db8e2aaede906a",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=217129",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "15/2026/TT-BNNMT",
+      "date": "2026-03-03",
+      "agency": "Bộ Nông nghiệp và Môi trường",
+      "title": "Sửa đổi, bổ sung một số điều của các Thông tư quy định về quản lý thuốc thú y",
+      "size_bytes": 1112874,
+      "pages": 10,
+      "method": "pdf_text_header"
+    }
   },
   "139/2026/TT-BTC": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/139-btc.signed.pdf",
@@ -595,30 +606,74 @@
   "170/2026/TT-BCA": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/170-bca.signed.pdf",
     "date": "2026-10-01",
+    "sha256": "b2bb80a58310c90f2721dfc2b301a79eed69eef9c9e3c4c0ac5281050b5e8905",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219783",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "170/2026/TT-BCA",
+      "date": "2026-10-01",
+      "agency": "Bộ Công an",
+      "title": "Ban hành Quy chuẩn kỹ thuật quốc gia về sinh trắc học mống mắt",
+      "size_bytes": 3573446,
+      "pages": 15,
+      "method": "pdf_ocr_header"
+    }
   },
   "17/2026/TT-BQP": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/17-bqp.pdf",
     "date": "2026-03-10",
+    "sha256": "8d5a7eec1f1be46d343ea680d75ce766233dced82b9889740a8e4503103e8cfc",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=217172",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "17/2026/TT-BQP",
+      "date": "2026-03-10",
+      "agency": "Bộ Quốc phòng",
+      "title": "Quy định, hướng dẫn thực hiện một số điều Nghị định số 343/2025/NĐ-CP ngày 28 tháng 12 năm 2025 của Chính phủ về chế độ an điều dưỡng, chăm sóc khi mắc bệnh hiểm nghèo, chế độ thông tin, hỗ trợ tang lễ khi từ trần đối với sĩ quan Quân đội nghỉ hưu",
+      "size_bytes": 6544664,
+      "pages": 14,
+      "method": "pdf_ocr_header"
+    }
   },
   "18/2026/TT-NHNN": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/18-nhnn.pdf",
     "date": "2026-05-19",
+    "sha256": "5e23f964e09bc0faf424813b40f328aefb15be50368d06d4c485d1aa742bf00f",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=218340",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "18/2026/TT-NHNN",
+      "date": "2026-05-19",
+      "agency": "Ngân hàng Nhà nước Việt Nam",
+      "title": "Sửa đổi, bổ sung một số điều của Thông tư số 17/2015/TT-NHNN quy định về hệ thống mã ngân hàng dùng trong hoạt động, nghiệp vụ ngân hàng, được sửa đổi bổ sung bởi Thông tư số 18/2023/TT-NHNN và Thông tư số 11/2025/TT-NHNN",
+      "size_bytes": 2267026,
+      "pages": 6,
+      "method": "pdf_ocr_header"
+    }
   },
   "21/2026/TT-BNV": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/21-bnv.signed.pdf",
     "date": "2026-09-22",
+    "sha256": "5becdeaba597bce9a51b073e467839e5b906bcf5285fb01a853ed0f661c3a710",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219657",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "21/2026/TT-BNV",
+      "date": "2026-09-22",
+      "agency": "Bộ Nội vụ",
+      "title": "Sửa đổi, bổ sung một số điều của Thông tư số 03/2020/TT-BLĐTBXH ngày 25 tháng 02 năm 2020 của Bộ trưởng Bộ Lao động - Thương binh và Xã hội hướng dẫn thực hiện chế độ, chính sách đối với cựu chiến binh theo quy định tại Nghị định số 157/2016/NĐ-CP ngày 24 tháng 11 năm 2016 của Chính phủ sửa đổi, bổ sung Nghị định số 150/2006/NĐ-CP ngày 12 tháng 12 năm 2006 quy định chi tiết và hướng dẫn thi hành một số điều Pháp lệnh Cựu chiến binh và Thông tư số 24/2009/TT-BLĐTBXH ngày 10 tháng 7 năm 2009 của Bộ trưởng Bộ Lao động - Thương binh và Xã hội hướng dẫn thực hiện Quyết định số 170/2008/QĐ-TTg ngày 18 tháng 12 năm 2008 của Thủ tướng Chính phủ về chế độ bảo hiểm y tế và trợ cấp mai táng đối với thanh niên xung phong thời kỳ kháng chiến chống Pháp",
+      "size_bytes": 1735205,
+      "pages": 12,
+      "method": "pdf_ocr_header"
+    }
   },
   "241/2026/NĐ-CP": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/241-ndcp.signed.pdf",
@@ -700,9 +755,20 @@
   "36/2026/TT-BYT": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/36-byt.signed.pdf",
     "date": "2026-09-30",
+    "sha256": "385f496f68425337d1d3841b9c6915079fee91e3b410f44f3c2c12d201f46abf",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219730",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "36/2026/TT-BYT",
+      "date": "2026-09-30",
+      "agency": "Bộ Y tế",
+      "title": "Quy định chi tiết một số điều của Luật Thi đua, khen thưởng đối với ngành y tế",
+      "size_bytes": 16272375,
+      "pages": 41,
+      "method": "pdf_ocr_header"
+    }
   },
   "362/2026/NĐ-CP": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/362_2026_nd-cp_18092026-signed.signed.pdf",
@@ -728,9 +794,20 @@
   "366/2026/NĐ-CP": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/366_2026_nd-cp_24092026-signed.signed.pdf",
     "date": "2026-09-24",
+    "sha256": "71bff9bb79823a02b726a340b218abcd65fb2bae99b7d789f5e13ff0f58ca5a1",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219631",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "366/2026/NĐ-CP",
+      "date": "2026-09-24",
+      "agency": "Chính phủ",
+      "title": "Sửa đổi, bổ sung một số điều của Nghị định số 104/2018/NĐ-CP ngày 08 tháng 8 năm 2018 của Chính phủ quy định chi tiết một số điều của Luật sửa đổi, bổ sung một số điều của Luật Cơ quan đại diện nước Cộng hòa xã hội chủ nghĩa Việt Nam ở nước ngoài và Nghị định số 08/2019/NĐ-CP ngày 23 tháng 01 năm 2019 của Chính phủ quy định một số chế độ đối với thành viên cơ quan Việt Nam ở nước ngoài được sửa đổi, bổ sung bởi Nghị định số 51/2024/NĐ-CP ngày 15 tháng 5 năm 2024",
+      "size_bytes": 7735462,
+      "pages": 18,
+      "method": "pdf_ocr_header"
+    }
   },
   "383/2026/NĐ-CP": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/383_nd_09102026.signed.pdf",
@@ -763,9 +840,20 @@
   "48/2026/TT-BCT": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/48-bct.signed.pdf",
     "date": "2026-09-05",
+    "sha256": "6610e5ceab97e41e455745e4da0730fc2f9f38ed94a3c20270f053e940710bb4",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219441",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "48/2026/TT-BCT",
+      "date": "2026-09-05",
+      "agency": "Bộ Công thương",
+      "title": "Quy định chi tiết một số điều của Luật Quản lý ngoại thương và Nghị định số 292/2026/NĐ-CP ngày 22 tháng 7 năm 2026 của Chính phủ quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Quản lý ngoại thương",
+      "size_bytes": 16680692,
+      "pages": 76,
+      "method": "pdf_ocr_header"
+    }
   },
   "62/2026/NĐ-CP": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/02/62nd.signed.pdf",
@@ -777,9 +865,20 @@
   "53/2026/TT-BKHCN": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/53-bkhcn.signed.pdf",
     "date": "2026-08-28",
+    "sha256": "c46a38f11b409de6ca6d307dd9b4da66e87c11c56d40974cadf3914586a3d188",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219385",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "53/2026/TT-BKHCN",
+      "date": "2026-08-28",
+      "agency": "Bộ Khoa học và Công nghệ",
+      "title": "Sửa đổi, bổ sung Điều 5 Thông tư số 32/2026/TT-BKHCN ngày 11 tháng 6 năm 2026 của Bộ trưởng Bộ Khoa học và Công nghệ quy định danh mục các lĩnh vực và thời hạn người có chức vụ, quyền hạn không được thành lập, giữ chức danh, chức vụ quản lý, điều hành doanh nghiệp tư nhân, công ty trách nhiệm hữu hạn, công ty cổ phần, công ty hợp danh, hợp tác xã sau khi thôi giữ chức vụ thuộc phạm vi quản lý của Bộ Khoa học và Công nghệ",
+      "size_bytes": 2358917,
+      "pages": 2,
+      "method": "pdf_ocr_header"
+    }
   },
   "57/2026/TT-BTC": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/57-btc.pdf",
@@ -798,9 +897,20 @@
   "75/2026/TT-BXD": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/75-bxd.signed.pdf",
     "date": "2026-09-30",
+    "sha256": "ceb942a80f199eca789b25b95f43c2b5268c75a0ef6c9ed667f22e74adb52da9",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219734",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "75/2026/TT-BXD",
+      "date": "2026-09-30",
+      "agency": "Bộ Xây dựng",
+      "title": "Sửa đổi, bổ sung một số điều của Thông tư số 13/2018/TT-BXD ngày 27 tháng 12 năm 2018 của Bộ trưởng Bộ Xây dựng hướng dẫn phương pháp định giá dịch vụ thoát nước",
+      "size_bytes": 888633,
+      "pages": 4,
+      "method": "pdf_text_header"
+    }
   },
   "63/2026/TT-BTC": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/63-btc.pdf",
@@ -812,9 +922,20 @@
   "80/2026/TT-BGDĐT": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/80-2026-bgddt.signed.pdf",
     "date": "2026-09-25",
+    "sha256": "62404e331b95d77df846f6ee9b298c6b77289ac19aeaa2a3cf1e11fb8af00c65",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219769",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "80/2026/TT-BGDĐT",
+      "date": "2026-09-25",
+      "agency": "Bộ Giáo dục và Đào tạo",
+      "title": "Quy định chi tiết một số nội dung và biện pháp tổ chức thực hiện chính sách học bổng đối với người học các ngành khoa học cơ bản, kỹ thuật then chốt và \ncông nghệ chiến lược theo Nghị định số 179/2026/NĐ-CP ngày 20 tháng 5 năm 2026 của Chính phủ",
+      "size_bytes": 1722350,
+      "pages": 24,
+      "method": "pdf_text_header"
+    }
   },
   "84/2026/TT-BGDĐT": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/84-bgddt.signed.pdf",
@@ -826,8 +947,19 @@
   "91/2026/TT-BTC": {
     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/91-btc.signed.pdf",
     "date": "2026-06-30",
+    "sha256": "3986d7970bd3658ce66523d8f8fcfca22c34abffb807e733b459e4729e06aab6",
+    "provenance": "Official exact catalogue attachment; full PDF downloaded independently; first-page number, issuer, date and subject confirmed by text extraction or OCR with visual confirmation for ambiguous handwriting. Historical exclusion only.",
+    "checked_at": "2026-12-23",
     "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219006",
-    "catalog_lead": true,
-    "provenance": "Official catalogue labelled exact reference and date; attachment link only, pending independent first-page verification."
+    "triage_only": true,
+    "first_page_audit": {
+      "doc_number": "91/2026/TT-BTC",
+      "date": "2026-06-30",
+      "agency": "Bộ Tài chính",
+      "title": "Quy định một số điều của Luật Quản lý thuế và Nghị định số 254/2026/NĐ-CP của Chính phủ quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Quản lý thuế số 108/2025/QH15 về hóa đơn điện tử, chứng từ điện tử",
+      "size_bytes": 3423905,
+      "pages": 97,
+      "method": "pdf_ocr_header"
+    }
   }
 }
