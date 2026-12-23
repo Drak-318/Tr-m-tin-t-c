@@ -259,8 +259,15 @@ def schedule(queue,row,existing=False,now=None):
             day=parse_date(row["source_published_date"])
             if day:
                 entry["source_posted_day"]=day.date().isoformat()
+    previous_keys={candidate_key(u) for u in entry.get("sources",[]) if u}
     merge_pdf_candidates(entry, (row.get("attachment_url"), row.get("pdf_url"),
                                  row.get("source_url"), row.get("link")))
+    # A genuinely new candidate can reopen a cooled-down lookup immediately.
+    # Repeated discovery of the same catalogue alias must not defeat backoff.
+    if entry.get("status")=="pending" and any(
+            candidate_key(u) not in previous_keys and not candidate_count(entry.get("candidate_checks",{}),u)
+            for u in entry["sources"]):
+        entry.pop("retry_after",None)
     if existing:
         old=public_url(row.get("link"))
         if old and not entry.get("previous_link"):
@@ -290,8 +297,20 @@ def seed_existing(queue,documents,now=None):
         ref=pdf_reference(row)
         if ref and verified_pdf(row):
             task=queue.get("items",{}).get(ref)
-            if task is not None and not task.get("previous_link"):
+            # A verified file in memory is not necessarily a confirmed Sheet write.
+            # Require the exact per-document receipt, not a matching number alone.
+            expected_link=canonicalize_url(row.get("link",""))
+            if (task is not None and not task.get("previous_link") and expected_link
+                    and expected_link==canonicalize_url(row.get("attachment_url",""))
+                    and row.get("sheets_receipt")==[row.get("doc_number"),row.get("agency"),expected_link]
+                    and row.get("agency")
+                    and (not task.get("proof") or canonicalize_url(task["proof"].get("attachment_url",""))==expected_link)):
                 task["status"]="delivered"
+                task["receipt_status"]="confirmed_memory_receipt"
+            elif task is None or task.get("status")=="pending":
+                # Reuse first-page proof rather than repeat remote PDF lookup.
+                # Do not reopen delivered/old or overwrite an existing ready proof.
+                count+=int(schedule(queue,row,existing=True,now=now))
             continue
         if not ref or ref in verified_refs:
             continue
@@ -353,11 +372,14 @@ def select_due(queue,limit=2,now=None,include_ready=True):
 
 def retry_minutes(row,now):
     # Access failures remain subject to conservative cooldown, not rapid retries.
-    if row.get("last_error"):
-        return 120
     if row.get("status")=="ready":
         return 30
-    return 15 if fresh_discovery(row,now) and int(row.get("attempts",0))<=3 else 120
+    attempts=int(row.get("attempts",0))
+    if attempts>=10 and (row.get("last_error") or row.get("lookup_status")=="not_found"):
+        return 1440 if attempts>=30 else 360
+    if row.get("last_error"):
+        return 120
+    return 15 if fresh_discovery(row,now) and attempts<=3 else 120
 
 def pending_original_reviews(queue,existing_reviews,new_reviews=(),limit=15,now=None):
     """Expose newly discovered originals once, without claiming an issuance date.
@@ -615,7 +637,8 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
         row["last_error"]=exception_name
         row["delivery_error"]=code
         stats["delivery_errors"][code]=stats["delivery_errors"].get(code,0)+1
-        row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=360 if code in MANUAL_CONFLICT_CODES else 120 if code=="DELIVERY_UNCLASSIFIED" else 30)).isoformat(timespec="seconds")
+        delay=(1440 if int(row.get("delivery_attempts",0))>=3 else 360) if code in MANUAL_CONFLICT_CODES else 120 if code=="DELIVERY_UNCLASSIFIED" else 30
+        row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=delay)).isoformat(timespec="seconds")
         save_queue(queue)
 
     def deliver_ready(until):
@@ -668,7 +691,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                     fail_delivery(row,receipt["error_code"])
                     continue
                 try:
-                    record_documents(state,[doc])
+                    record_documents(state,[doc],confirmed=True)
                     state["documents"][doc["identity"]]["link"]=doc["link"]
                     _write_json(STATE_PATH,state)
                     row["status"]="delivered"
@@ -767,3 +790,4 @@ def process_pdf_lanes(queue,state,profile,started,receiver_health=None):
         subjects_pending=sum(r.get("status")=="pending" for r in queue.get("subjects",{}).values()),
         multi_host_candidate_records=max(row.get("multi_host_candidate_records",0) for row in reports.values()),lanes=reports)
     return combined
+

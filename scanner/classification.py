@@ -12,7 +12,7 @@ def _is_draft_title(title):
 def classify_document(title,agency="",doc_type="",doc_number="",source_url=""):
     s=f"{title} {agency} {doc_number} {source_url}".casefold()
     if _is_draft_title(title): return "Dự thảo"
-    if any(x in str(agency).casefold() for x in ("văn kiện đảng","ban chấp hành trung ương","ban bí thư","bộ chính trị","đảng cộng sản")) or re.search(r"(?:NQ|CT|KL|QĐ|QD|HD|HĐ)(?:-|/)TW",str(doc_number),re.I): return "Văn bản Đảng"
+    if any(x in str(agency).casefold() for x in ("văn kiện đảng","ban chấp hành trung ương","ban bí thư","bộ chính trị","đảng cộng sản","đảng bộ","tỉnh ủy","tỉnh uỷ","thành ủy","thành uỷ")) or re.search(r"(?:NQ|CT|KL|QĐ|QD|HD|HĐ|CV)(?:-|/)(?:TW|TU)(?:$|/)",str(doc_number),re.I): return "Văn bản Đảng"
     if doc_type=="Công văn" or re.search(r"(?:^|/)CV-|/VPCP-|/BTC-|/BTP-|/BXD-",str(doc_number),re.I): return "Công văn"
     # Local HĐND/UBND instruments are kept distinct from central normative documents.
     if re.search(r"(?:QĐ|QD)-UBND|CT-UBND",str(doc_number),re.I):
@@ -26,3 +26,4 @@ def classify_document(title,agency="",doc_type="",doc_number="",source_url=""):
         return "Văn bản quy phạm pháp luật"
     if any(x in str(agency).casefold() for x in LOCAL_KEYWORDS): return "Văn bản địa phương"
     return "Văn bản khác"
+

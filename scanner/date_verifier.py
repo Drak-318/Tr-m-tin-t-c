@@ -60,6 +60,9 @@ def extract_issue_date(title):
             continue
         if re.search(r"(?:kỳ họp|hội nghị|cuộc họp|tổ chức|diễn ra)(?:\s+\w+){0,5}\s*$",prefix):
             continue
+        # Date ranges in warnings/plans describe their period, not issuance.
+        if re.search(r"(?:\btừ|\bđến|\bkể từ)\s*$",prefix):
+            continue
         # A future or past effective date is not the instrument's issuance date.
         if re.search(r"(?:hiệu lực|áp dụng|thi hành)(?:\s+\w+){0,3}\s*$", prefix):
             continue
@@ -106,3 +109,4 @@ def official_posted_date(text, number, today=None):
     if not date or not 0<=(current-date.date()).days<=60 or f"/{date.year}/" not in number:
         return ""
     return date.date().isoformat()
+
