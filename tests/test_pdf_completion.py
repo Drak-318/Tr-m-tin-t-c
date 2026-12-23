@@ -120,6 +120,30 @@ class PdfCompletionTests(unittest.TestCase):
             find_pdf(entry)
         self.assertEqual([call.args[0]["link"] for call in verify.call_args_list],sources)
 
+    def test_untried_independent_official_link_precedes_exhausted_catalogue_and_search(self):
+        from scanner.pdf_completion import find_pdf
+        old="https://datafiles.chinhphu.vn/old.pdf"
+        new="https://moh.gov.vn/new.pdf"
+        alternate="https://vanban.chinhphu.vn/?pageid=27160&docid=123"
+        ref="80/2026/TT-BYT"
+        entry={"doc_number":ref,"sources":[old,alternate,new],"candidate_checks":{old:20}}
+        proof={"attachment_kind":"pdf","date_source":"document_first_page","doc_number":ref,"attachment_url":new}
+        with patch("scanner.collectors.search_central_reference_web") as search, patch("scanner.review_evidence.verify_review_evidence",side_effect=[{},proof]) as verify:
+            self.assertEqual(find_pdf(entry),proof)
+        self.assertEqual([c.args[0]["link"] for c in verify.call_args_list],[alternate,new])
+        search.assert_not_called()
+
+    def test_two_known_checks_defer_search_but_keep_prior_source_error(self):
+        from scanner.pdf_completion import find_pdf
+        entry={"doc_number":"80/2026/TT-BYT","sources":["https://datafiles.chinhphu.vn/a.pdf","https://moh.gov.vn/b.pdf"],
+               "lookup_status":"source_error"}
+        with patch("scanner.collectors.search_central_reference_web") as search, patch("scanner.review_evidence.verify_review_evidence",return_value={}) as verify:
+            self.assertEqual(find_pdf(entry),{})
+            self.assertEqual(verify.call_count,2)
+            search.assert_not_called()
+        self.assertEqual(entry["lookup_status"],"source_error")
+        self.assertEqual(entry["last_error"],"SourceLookupError")
+
     def test_full_candidate_queue_admits_new_search_hit(self):
         from scanner.pdf_completion import find_pdf
         sources=["https://moh.gov.vn/doc/"+str(n) for n in range(16)]
