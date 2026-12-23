@@ -490,7 +490,9 @@ def select_ready_delivery(queue,now=None,receipts=None):
     receipts=repair_receipts() if receipts is None else receipts
     return sorted(((ref,row) for ref,row in queue.get("items",{}).items()
                    if row.get("status")=="ready" and (queue_time(row.get("retry_after"))<=now or repair_retry_token(ref,row,receipts))),
-                  key=lambda p:(not fresh_discovery(p[1],now),p[1].get("delivery_attempts",0),p[1].get("created_at",""),p[0]))
+                  key=lambda p:(bool(p[1].get("delivery_error") in MANUAL_CONFLICT_CODES
+                                     and not repair_retry_token(p[0],p[1],receipts)),
+                                not fresh_discovery(p[1],now),p[1].get("delivery_attempts",0),p[1].get("created_at",""),p[0]))
 
 
 def triage_pdf_backlog(queue,now=None):
