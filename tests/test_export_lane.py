@@ -54,6 +54,16 @@ class FreshExportTests(unittest.TestCase):
         self.assertEqual(len(memory.load_sheets_export_queue()),1)
         self.assertEqual(len(memory.load_state()["documents"]),1)
 
+    def test_urgent_retry_preserves_metadata_and_failed_fast_batch(self):
+        memory.enqueue_sheets_export({"package_id":"fast-1","new_docs":[self.doc(1)]})
+        memory.enqueue_sheets_export({"package_id":"fast-2","new_docs":[self.doc(2)],"review_updates":[{"link":"review"}]})
+        with patch("scanner.export_lane.save_results_in_batches",side_effect=[TimeoutError(),{"added":1}]) as send:
+            for expected in (0,1,0):
+                stats=drain_fresh(memory.load_state(),{},deadline=100,clock=lambda:0)
+                self.assertEqual(stats["confirmed"],expected)
+        self.assertEqual(send.call_count,2)
+        self.assertEqual([p["package_id"] for p in memory.load_sheets_export_queue()],["fast-2"])
+
     def test_expired_budget_sends_nothing(self):
         enqueue_scan_exports({"new_docs":[self.doc(1)]})
         with patch("scanner.export_lane.save_results_in_batches") as send:

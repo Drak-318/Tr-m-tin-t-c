@@ -10,9 +10,18 @@ from scanner.document_trace import record_document_trace,flush_document_trace
 
 def main():
     if not WEB_APP_URL:raise RuntimeError("Receiver not configured")
-    quick="--quick" in sys.argv
+    urgent="--urgent" in sys.argv
+    quick=urgent or "--quick" in sys.argv
     state=load_state();pending=load_sheets_export_queue()
     queue=load_queue()
+    if urgent:
+        from scanner.export_lane import is_fresh_package,drain_fresh
+        if not any(map(is_fresh_package,pending)):return
+        health=check_receiver_version(timeout=10)
+        stats=drain_fresh(state,health,deadline=time.monotonic()+25,max_batches=2)
+        flush_document_trace()
+        print("[URGENT-RETRY]",stats)
+        return
     if quick and not pending and not select_ready_delivery(queue):return
     health=check_receiver_version(timeout=15 if quick else 25)
     deadline=time.monotonic()+(55 if quick else 180)
