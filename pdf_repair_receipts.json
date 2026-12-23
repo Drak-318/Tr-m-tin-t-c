@@ -164,5 +164,27 @@
       "audited_at": "2026-12-23",
       "evidence": "Government catalogue document 220280 and visible Ministry of Culture attachment downloaded with identical SHA-256 (entire 21-page PDF byte-identical). First-page OCR confirms number, issuer, date and subject."
     }
+  },
+  "54/2026/TT-BYT": {
+    "revision": "2026-12-23-catalog-main-pdf-repair-1",
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/54-byt.signed.pdf",
+    "sheet_repair": {
+      "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=220413",
+      "preserved_appendix_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/54-byt-pl1.pdf",
+      "checked_at": "2026-12-23T16:04:00Z",
+      "method": "exact_catalog_url_find_replace",
+      "evidence": "Exact official catalog URL replaced in existing same-reference row; one cell changed. Readback confirms signed main PDF, separate original appendix row retained; original catalog and appendix retained in Sheets memory. Operator repair is not delivery receipt."
+    }
+  },
+  "55/2026/TT-BYT": {
+    "revision": "2026-12-23-catalog-main-pdf-repair-1",
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/55-byt.signed.pdf",
+    "sheet_repair": {
+      "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=220432",
+      "preserved_appendix_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/55-byt-pl.pdf",
+      "checked_at": "2026-12-23T16:04:00Z",
+      "method": "exact_catalog_url_find_replace",
+      "evidence": "Exact official catalog URL replaced in existing same-reference row; one cell changed. Readback confirms signed main PDF, separate original appendix row retained; original catalog and appendix retained in Sheets memory. Operator repair is not delivery receipt."
+    }
   }
 }
