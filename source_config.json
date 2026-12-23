@@ -8,6 +8,14 @@
     "follow_pagination": true
   },
   "sources": {
+    "https://daibieunhandan.vn/": {
+      "mode":"html","allowed_final_domains":["daibieunhandan.vn"],
+      "attachment_allowed_domains":["daibieunhandan.vn","dbnd.1cdn.vn"],
+      "deep_document_discovery":true,"scan_body_files":true,"enable_header_ocr":true,
+      "require_document_attachment":true,"strict_attachment_identity":true,
+      "max_pages":1,"max_items":100,"max_detail_enrichment":12,"deep_max_articles":12,"deep_budget_seconds":45,
+      "article_backfill":[{"link":"https://daibieunhandan.vn/thi-vao-truong-chuyen-van-theo-phuong-an-cu-hoc-sinh-thi-hai-bai-thi-chung-va-bai-thi-chuyen-he-so-2-10448862.html","title":"Thi vào trường chuyên vẫn theo phương án cũ","until":"2027-01-06"}]
+    },
     "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%20(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22)%20when%3A1d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
       "max_items": 40,
@@ -1443,6 +1451,7 @@
         "daibieunhandan.vn",
         "dbnd.1cdn.vn"
       ],
+      "deep_document_discovery":true,"enable_header_ocr":true,
       "require_document_attachment": true,
       "strict_attachment_identity": true,
       "detail_metadata_enrichment": true,

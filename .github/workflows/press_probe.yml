@@ -1,0 +1,34 @@
+name: Public article attachment probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, upgrade/press-attachments]
+    paths: [.github/workflows/press_probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          python - <<'PY'
+          from scanner.config import load_source_config,config_for_source
+          from scanner.collectors import make_session,fetch_response,BeautifulSoup
+          from scanner.deep_document_discovery import inspect_article
+          config=config_for_source({"url":"https://daibieunhandan.vn/"},load_source_config())
+          page=config["article_backfill"][0]["link"]
+          with make_session() as session:
+              response=fetch_response(session,page,config)
+              rows,review,count=inspect_article(session,BeautifulSoup(response.text,"html.parser"),page,config,lambda:False)
+              print("files",count,"verified",[(x["doc_number"],x["issue_date"]) for x in rows],"pending",[x.get("error") for x in review])
+              assert any(x["doc_number"]=="9397/BGDĐT-GDPT" and x["issue_date"]=="2026-12-22" for x in rows)
+          PY

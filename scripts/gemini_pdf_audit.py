@@ -27,7 +27,7 @@ def public_pdf(url):
         return (p.scheme == "https" and not p.username and not p.password
                 and p.port in (None, 443) and not p.query and not p.fragment
                 and p.path.lower().endswith(".pdf")
-                and any(p.hostname == h or (p.hostname or "").endswith("." + h) for h in OFFICIAL))
+                and (p.hostname=="dbnd.1cdn.vn" or any(p.hostname == h or (p.hostname or "").endswith("." + h) for h in OFFICIAL)))
     except (ValueError, TypeError):
         return False
 
@@ -113,7 +113,21 @@ def main():
     model = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
     queue = json.loads(Path("data/pdf_completion_queue.json").read_text(encoding="utf-8"))
     report = []
-    for expected, url in select_candidates(queue):
+    pending=Path("data/review_queue.json")
+    extra=[]
+    if pending.exists():
+        for link,row in json.loads(pending.read_text(encoding="utf-8")).get("items",{}).items():
+            ref=row.get("doc_number") or ""
+            if (row.get("deep_file") and row.get("status") in {"pending","fetch_error","not_found","manual_review"}
+                    and not row.get("deep_number_conflict") and not row.get("exported_to_sheets")
+                    and re.fullmatch(r"\d{1,7}/BGDĐT-[A-ZĐ]{2,12}",ref)
+                    and public_pdf(link) and urlsplit(link).hostname=="dbnd.1cdn.vn"
+                    and urlsplit(row.get("discovery_article_url") or "").hostname in {"daibieunhandan.vn","www.daibieunhandan.vn"}):
+                extra.append((ref,link))
+    if extra:
+        slot=int(dt.datetime.now(dt.timezone.utc).timestamp()//10800)%len(extra)
+        extra=[extra[slot]]
+    for expected, url in (extra+select_candidates(queue))[:MAX_CALLS]:
         result = {"number": expected, "source": url}
         try:
             image, local = read_header(url)

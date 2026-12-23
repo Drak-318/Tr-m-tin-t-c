@@ -83,8 +83,12 @@ def contextual_identity(node, label, url):
     filename=unquote(urlsplit(url).path.rsplit("/",1)[-1])
     match=re.match(r"^(\d{1,3})[-_](20\d{2})[-_]tt[-_]bgddt(?:[-_.]|$)",filename,re.I)
     filename_number=canonical_number(match[1]+"/"+match[2]+"/TT-BGDĐT") if match else ""
+    # A signed consultation dispatch and the draft it discusses are different files.
+    dispatch=re.match(r"^(\d{1,7})[-_]bgddt[-_]([a-z]{2,12})[-_]v[v]?[-_](?:xin|gop|lay|ve)[-_]",filename,re.I)
+    if dispatch:
+        filename_number=f"{dispatch[1]}/BGDĐT-{dispatch[2].upper()}"
     hints={x for x in (number,context_number,filename_number) if x}
-    draft=bool(re.search(r"\bdự\s+thảo\b",label+" "+context,re.I) or re.search(r"(?:^|[-_])(?:du[-_]thao|dt[-_]thong[-_]tu)(?:[-_.]|$)",filename,re.I))
+    draft=not dispatch and bool(re.search(r"\bdự\s+thảo\b",label+" "+context,re.I) or re.search(r"(?:^|[-_])(?:du[-_]thao|dt[-_]thong[-_]tu)(?:[-_.]|$)",filename,re.I))
     return {"number":next(iter(hints)) if len(hints)==1 and not draft else "",
             "label":context or label,"conflict":len(hints)>1,
             "draft_candidate":draft,
@@ -123,6 +127,8 @@ def discover_candidates(soup, page, domains, limit=12, entire_page=False):
                     p=urlsplit(url)
                     break
             has_file = bool(FILE.search(unquote(p.path + "?" + p.query)) or FILE.search(str(node.get("download") or "")))
+            if re.fullmatch(r"(?:xem(?: chi tiết)? )?tại đây[.! ]*",label,re.I) and re.search(r"/(?:download|attachment|files?)(?:[./_-]|$)",p.path,re.I):
+                mime="application/pdf"  # candidate only, require real signature below
             hinted = bool("application/pdf" in mime or "msword" in mime or "wordprocessingml" in mime or LABEL.search(label))
             candidate = {"url":url, **contextual_identity(node,label,url)}
             # Extensionless public download routes may be linked via a number
@@ -163,7 +169,7 @@ def inspect_article(session, soup, page, config, budget_check, previous=None):
     # validation batch is still a real discovery lead, never silently absent.
     discovery_limit=max(20,min(200,int(config.get("deep_discovery_limit",100))))
     batch_limit=max(1,min(20,int(config.get("deep_max_files_per_article",6))))
-    candidates=discover_candidates(soup,page,domains,discovery_limit+1)
+    candidates=discover_candidates(soup,page,domains,discovery_limit+1,entire_page=bool(config.get("scan_body_files")))
     if len(candidates)>discovery_limit:
         print(f"[DEEP-DISCOVERY-LIMIT] {page}: vượt {discovery_limit} liên kết; cần chia trang hoặc tăng hạn mức riêng.")
         candidates=candidates[:discovery_limit]
