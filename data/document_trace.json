@@ -769,64 +769,6 @@
       "title": "05-HD/VPTW",
       "url": "https://dangdoan.mae.gov.vn/van-ban-212.htm"
     },
-    "0167362c0ac117cc3225c776df974ec2f602c08c6ff9ddcb542c76e017351d4e": {
-      "category": "Văn bản khác",
-      "discovered_at": "2026-12-23T03:54:50+00:00",
-      "doc_number": "04/2025/NQ-HĐTP",
-      "events": [
-        {
-          "at": "2026-12-23T03:54:50+00:00",
-          "metadata": {
-            "source_name": "Tòa án nhân dân tối cao"
-          },
-          "stage": "collection",
-          "status": "collected"
-        },
-        {
-          "at": "2026-12-23T03:54:50+00:00",
-          "metadata": {
-            "source_name": "Tòa án nhân dân tối cao"
-          },
-          "reason": "Phân loại: Văn bản khác.",
-          "stage": "classification",
-          "status": "classified"
-        },
-        {
-          "at": "2026-12-23T03:54:50+00:00",
-          "reason": "Quá thời hạn lọc 60 ngày.",
-          "stage": "date_verification",
-          "status": "excluded_old"
-        }
-      ],
-      "first_seen_at": "2026-12-23T03:54:50+00:00",
-      "key": "0167362c0ac117cc3225c776df974ec2f602c08c6ff9ddcb542c76e017351d4e",
-      "last_updated_at": "2026-12-23T03:54:50+00:00",
-      "latest_status": "excluded_old",
-      "stages": {
-        "classification": {
-          "at": "2026-12-23T03:54:50+00:00",
-          "metadata": {
-            "source_name": "Tòa án nhân dân tối cao"
-          },
-          "reason": "Phân loại: Văn bản khác.",
-          "status": "classified"
-        },
-        "collection": {
-          "at": "2026-12-23T03:54:50+00:00",
-          "metadata": {
-            "source_name": "Tòa án nhân dân tối cao"
-          },
-          "status": "collected"
-        },
-        "date_verification": {
-          "at": "2026-12-23T03:54:50+00:00",
-          "reason": "Quá thời hạn lọc 60 ngày.",
-          "status": "excluded_old"
-        }
-      },
-      "title": "04/2025/NQ-HĐTP: Nghị quyết 04/2025/NQ-HĐTP về việc hướng dẫn áp dụng các tình tiết giảm nhẹ trách nhiệm hình sự, các tình tiết tăng nặng trách nhiệm hình sự quy định tại Điều 51 và Điều 52 của BLHS",
-      "url": "http://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND368345"
-    },
     "0168c7371f523eab8007bc490177caba753c83cdbae216d74bc47f761c8e3a10": {
       "category": "",
       "discovered_at": "2026-12-23T03:55:31+00:00",
@@ -250577,6 +250519,31 @@
       "title": "Văn bản hợp nhất 119/2026/VBHN-TT-BNNMT do Bộ Nông nghiệp và Môi trường ban hành hợp nhất Thông tư quy định việc cung cấp thông tin, cập nhật, khai thác và quản lý cơ sở dữ liệu quốc gia về trồng trọt",
       "url": "https://luatvietnam.vn/nong-nghiep/van-ban-hop-nhat-119-2026-vbhn-tt-bnnmt-2026-ve-co-so-du-lieu-quoc-gia-trong-trot-459135-d5.html"
     },
+    "f11d9ca7ea27710fc39bdef186907706da669fc8a6c5317e84904d47785ef85a": {
+      "category": "Công văn",
+      "doc_number": "9397/BGDĐT-GDPT",
+      "events": [
+        {
+          "at": "2026-12-23T03:59:59+00:00",
+          "reason": "Lô ưu tiên đã lưu vào hàng đợi trước khi gửi.",
+          "stage": "fast_delivery",
+          "status": "queued"
+        }
+      ],
+      "first_seen_at": "2026-12-23T03:59:59+00:00",
+      "key": "f11d9ca7ea27710fc39bdef186907706da669fc8a6c5317e84904d47785ef85a",
+      "last_updated_at": "2026-12-23T03:59:59+00:00",
+      "latest_status": "queued",
+      "stages": {
+        "fast_delivery": {
+          "at": "2026-12-23T03:59:59+00:00",
+          "reason": "Lô ưu tiên đã lưu vào hàng đợi trước khi gửi.",
+          "status": "queued"
+        }
+      },
+      "title": "Công văn 9397/BGDĐT-GDPT xin ý kiến góp ý lần 4 về Quy chế tổ chức và hoạt động của trường trung học phổ thông chuyên",
+      "url": "https://dbnd.1cdn.vn/2026/12/23/9397-bgddt_gdpt-vv-gop-y-dt-thong-tu-chuyen.pdf"
+    },
     "f13e7869c5d8917945c7716746c1e8ffb5035b47b21f2fc80bc507528c4459f6": {
       "category": "",
       "discovered_at": "2026-12-23T03:55:06+00:00",
@@ -266332,6 +266299,6 @@
       "url": "https://datafiles.chinhphu.vn/cpp/files/duthaovbpl/2026/Thang12/3.-bang-so-sanh-thuyet-minh-nd-sua-cac-nd-ve-thue.docx"
     }
   },
-  "updated_at": "2026-12-23T03:58:58+00:00",
+  "updated_at": "2026-12-23T03:59:59+00:00",
   "version": 1
 }
