@@ -148,5 +148,21 @@
       "audited_at": "2026-12-23",
       "evidence": "Both official PDFs downloaded HTTP 200, 30 pages each. OCR of signed original and text of Gazette independently confirm exact reference, Government issuer, 11 November 2026 issue date and subject. Typeset Gazette differs in layout; not an image-match claim. Official catalogue docid 220300 identifies signed original already visible in Sheets; retain Gazette proof and await receiver acknowledgement."
     }
+  },
+  "410/2026/NĐ-CP": {
+    "revision": "2026-12-23-identical-government-original-1",
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/410_2026_ndcp_12112026-signed.signed.pdf",
+    "equivalent_pdf": {
+      "url": "https://bvhttdl.gov.vn/uploads/pdf/2026/11/19/410-2026-ndcp-12112026-signed-signed.pdf",
+      "doc_number": "410/2026/NĐ-CP",
+      "agency": "Chính phủ",
+      "date": "2026-11-12",
+      "method": "all_page_image_match",
+      "pages": 21,
+      "source_sha256": "2f144b8439b359515835d4f90fb7589a1079536bca69cf7beeaeccbad3b940d1",
+      "existing_sha256": "2f144b8439b359515835d4f90fb7589a1079536bca69cf7beeaeccbad3b940d1",
+      "audited_at": "2026-12-23",
+      "evidence": "Government catalogue document 220280 and visible Ministry of Culture attachment downloaded with identical SHA-256 (entire 21-page PDF byte-identical). First-page OCR confirms number, issuer, date and subject."
+    }
   }
 }

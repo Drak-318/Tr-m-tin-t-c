@@ -140,7 +140,7 @@ def resolve_subject(row):
     if len(candidates)!=1:
         return None
     ref,url=next(iter(candidates.items()))
-    evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
+    evidence=verify_review_evidence({"link":url,"doc_number":ref,**({"deep_file":True} if urlsplit(url).path.lower().endswith(".pdf") else {})},allowed_domains=DOMAINS)
     if evidence.get("attachment_kind")!="pdf" or evidence.get("date_source")!="document_first_page" or normalize_document_number(evidence.get("doc_number"))!=ref:
         return None
     if not evidence.get("title") or reverse_subject_key(evidence["title"],row["doc_type"],ref)!=subject:
@@ -336,18 +336,42 @@ def fresh_discovery(row,now):
     stamp=queue_time(row.get("first_discovered_at"))
     return timedelta(0)<=now-stamp<=timedelta(hours=24)
 
+def pdf_candidate_hints():
+    """Operator-curated public links from actual Sheet rows or official catalogues.
+    Hints are discovery input only, not issue-date proof or delivery receipts.
+    """
+    path=Path(__file__).resolve().parents[1]/"pdf_candidate_hints.json"
+    try:
+        data=json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data,dict) else {}
+    except (OSError,ValueError):
+        return {}
+
+
+def untried_pdf_hint(ref,row,hints):
+    hint=hints.get(ref)
+    if not isinstance(hint,dict) or row.get("status")!="pending":
+        return ""
+    url=public_url(hint.get("url"))
+    if not url or not urlsplit(url).path.lower().endswith(".pdf"):
+        return ""
+    # Do not defeat retry backoff once this exact candidate was tried.
+    return url if not candidate_count(row.get("candidate_checks",{}),url) else ""
+
+
 def select_due(queue,limit=2,now=None,include_ready=True):
     """Prefer ready files and fresh discoveries; reserve slots for backlog.
     Round-robin by issuing series prevents one ministry monopolizing a batch.
     """
     now=now or datetime.now(timezone.utc)
+    hints=pdf_candidate_hints()
     due=[(ref,row) for ref,row in queue.get("items",{}).items()
-         if row.get("status") in ({"pending","ready"} if include_ready else {"pending"}) and queue_time(row.get("retry_after"))<=now]
+         if row.get("status") in ({"pending","ready"} if include_ready else {"pending"}) and (queue_time(row.get("retry_after"))<=now or untried_pdf_hint(ref,row,hints))]
     ready=sorted([p for p in due if p[1]["status"]=="ready"],key=lambda p:(p[1].get("attempts",0),p[1].get("created_at","")))
     fresh=sorted([p for p in due if p[1]["status"]=="pending" and fresh_discovery(p[1],now)],
-                 key=lambda p:(p[1].get("attempts",0),-queue_time(p[1].get("first_discovered_at")).timestamp()))
+                 key=lambda p:(not untried_pdf_hint(p[0],p[1],hints),p[1].get("attempts",0),-queue_time(p[1].get("first_discovered_at")).timestamp()))
     backlog=sorted([p for p in due if p[1]["status"]=="pending" and not fresh_discovery(p[1],now)],
-                   key=lambda p:(p[1].get("attempts",0),p[1].get("created_at","")))
+                   key=lambda p:(not untried_pdf_hint(p[0],p[1],hints),p[1].get("attempts",0),p[1].get("created_at","")))
     def spread(rows):
         groups={}
         for pair in rows:
@@ -425,7 +449,7 @@ def find_pdf(entry):
                 evidence=verify_review_evidence({"link":url,"doc_number":ref,"deep_file":True,"provincial_mirror":True},
                                                 allowed_domains=[urlsplit(url).hostname])
             else:
-                evidence=verify_review_evidence({"link":url,"doc_number":ref},allowed_domains=DOMAINS)
+                evidence=verify_review_evidence({"link":url,"doc_number":ref,**({"deep_file":True} if urlsplit(url).path.lower().endswith(".pdf") else {})},allowed_domains=DOMAINS)
         except Exception:
             failures.append(url)
             return None
@@ -436,7 +460,11 @@ def find_pdf(entry):
             failures.append(url)
         return None
     # Collapse redundant catalogue filters even for historical queue entries.
-    merge_pdf_candidates(entry, ())
+    hint=untried_pdf_hint(ref,entry,pdf_candidate_hints())
+    merge_pdf_candidates(entry, (hint,))
+    if hint:
+        evidence=check(hint)
+        if evidence:return evidence
     # Try a known candidate before external search; a broken search provider
     # must not block a usable original link already held in the queue.
     known=sorted((url for url in entry["sources"] if urlsplit(url).path.lower().endswith(".pdf")),key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
@@ -448,7 +476,8 @@ def find_pdf(entry):
         known=direct_official
     if not known:
         known=[url for url in entry["sources"] if not candidate_count(checked,url)]
-    if known:
+    known=[u for u in known if candidate_key(u) not in {candidate_key(v) for v in attempted}]
+    if known and not attempted:
         evidence=check(known[0])
         if evidence:return evidence
     hits=[]
