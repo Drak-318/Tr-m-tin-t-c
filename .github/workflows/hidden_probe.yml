@@ -1,0 +1,30 @@
+name: Test portal attachments
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          python - <<'PY'
+          from scanner.collectors import make_session,fetch_response,BeautifulSoup
+          from scanner.deep_document_discovery import discover_candidates
+          page="https://ninhbinh.gov.vn/thong-tin-chi-dao-dieu-hanh/trien-khai-quy-dinh-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-bao-ve-moi-truong-401245"
+          with make_session() as session:
+              r=fetch_response(session,page,{"timeout_read":15})
+              soup=BeautifulSoup(r.text,"html.parser")
+              rows=discover_candidates(soup,page,["ninhbinh.gov.vn","storage-vnportal.vnpt.vn"],literal_files=True)
+              print("FILES",len(rows),[(x["url"].split("?")[0],x["number"]) for x in rows])
+              assert len(rows)>=2
+          PY

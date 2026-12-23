@@ -1,9 +1,6 @@
 name: Public article attachment probe
 on:
   workflow_dispatch:
-  push:
-    branches: [main, upgrade/press-attachments]
-    paths: [.github/workflows/press_probe.yml]
 permissions:
   contents: read
 jobs:
