@@ -92,6 +92,16 @@ def record_document_trace(doc, stage, status, reason="", metadata=None):
         "last_updated_at": now,
         "latest_status": str(status)[:80],
     })
+    if stage=="collection":
+        row.setdefault("discovered_at",now)
+    if status=="sheets_acknowledged" and row.get("discovered_at") and "ack_seconds" not in row:
+        try:
+            seconds=(datetime.fromisoformat(now)-datetime.fromisoformat(row["discovered_at"])).total_seconds()
+            if seconds>=0:
+                row["ack_seconds"]=round(seconds,1)
+                print("[SHEETS-LATENCY]",row["ack_seconds"])
+        except (TypeError,ValueError):
+            pass
     stages = row.setdefault("stages", {})
     event = {"status": str(status)[:80], "at": now}
     if reason:

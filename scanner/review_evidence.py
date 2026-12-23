@@ -205,6 +205,16 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             return {"date":"","basis":"unknown","evidence":"Chờ trang đầu bản gốc khớp số hiệu.","attachment_pending":True}
         if is_legal_news_article(page):
             return {"date":"","basis":"unknown","evidence":"Bài tin chưa có bản gốc khớp số hiệu.","attachment_pending":True}
+        # Only allow a labelled publication date on the matched official detail.
+        if (not result.get("date") and not result.get("date_conflict") and not result.get("error")
+                and result.get("final_url") and expected and actual==expected
+                and (urlsplit(final).hostname or "").endswith(".gov.vn")
+                and not expected.endswith("/QH16") and not row.get("issue_date")
+                and not row.get("date_conflict") and not row.get("discovery_article_url")):
+            from scanner.date_verifier import official_posted_date
+            posted=official_posted_date(soup.get_text(" ",strip=True), expected)
+            if posted:
+                result.update(date=posted,basis="source_posted_date",evidence="Ngày đăng trên trang chi tiết chính thức khớp số hiệu")
         date=parse_date(result.get("date"))
         if not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
             result["date"]=""

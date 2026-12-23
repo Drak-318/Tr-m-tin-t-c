@@ -18,6 +18,7 @@ def subject_text(title,number="",kind=""):
 
 def agency_key(value):
     value=" ".join(re.findall(r"[^\W_]+",unicodedata.normalize("NFC",str(value or "")).casefold()))
+    value=re.sub(r"^(ubnd|hđnd|ủy ban nhân dân|hội đồng nhân dân) tp (?=\w)",r"\1 thành phố ",value)
     value=re.sub(r"^ubnd\b","ủy ban nhân dân",value)
     value=re.sub(r"^hđnd\b","hội đồng nhân dân",value)
     # Registry names and aggregator names are not proof of issuing authority.
@@ -95,7 +96,7 @@ class SubjectIndex:
                     continue
             # Automatic suppression only when the same normalized official
             # number and explicit issuer agree. Missing numbers remain reviewable.
-            confirmed=bool(number and n and number==n and not group[2] and ((day and d and day==d) or (not day and not d and title==other and re.search(r"/20\d{2}/",number))))
+            confirmed=bool(number and n and number==n and not group[2] and ((day and d and day==d) or ((not day or not d) and title==other and re.search(r"/20\d{2}/",number))))
             match={"status":"confirmed" if confirmed else "suspected","similarity":round(score,3),"matched_url":link}
             if confirmed:
                 return match

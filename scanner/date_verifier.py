@@ -92,3 +92,17 @@ def has_document_date(title,published_date=None,issue_date=None,today=None):
     return resolve_document_date(
         title, published_date, issue_date=issue_date, today=today
     )[0] is not None
+
+
+def official_posted_date(text, number, today=None):
+    """Accept one unambiguous publication label, never an effective date."""
+    current=today or datetime.now(VIETNAM_TZ).date()
+    if re.search(r"ngày\s+(?:ký|ban hành)|dự thảo",text,re.I):
+        return ""
+    labels=set(re.findall(r"ngày\s+đăng(?:\s+tải)?\s*:?\s*(\d{1,2}/\d{1,2}/20\d{2})\b",text,re.I))
+    if len(labels)!=1:
+        return ""
+    date=parse_date(labels.pop())
+    if not date or not 0<=(current-date.date()).days<=60 or f"/{date.year}/" not in number:
+        return ""
+    return date.date().isoformat()

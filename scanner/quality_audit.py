@@ -104,6 +104,12 @@ def audit_source_outcomes(source_results, deferred_sources=None):
              for k in ("attempted","leads","errors")}
     listing={k:sum(int(row.get("listing_metrics",{}).get(k,0)) for row in rows)
              for k in ("raw_listing_links","native_rss_items","unique_links","priority_links","selected_links","pages")}
+    for row in rows:
+        metrics=row.get("listing_metrics") or {}
+        total=int(metrics.get("unique_links") or 0)
+        selected=metrics.get("selected_links")
+        if total and selected is not None and 0<=int(selected)<=total:
+            row["unselected_link_percent"]=round(100*(total-int(selected))/total,1)
     return {"counts": counts, "sources": rows,"methods":methods,"sitemap":sitemap,"listing":listing}
 
 
