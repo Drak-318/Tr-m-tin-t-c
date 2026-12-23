@@ -456,14 +456,20 @@ def extract_issuance_statement(soup,title):
     It is discovery metadata, not file-header proof. Notice/dispatch headings and
     multiple competing statements are deliberately excluded.
     """
-    from .normalizer import parse_date
+    from .normalizer import parse_date, extract_government_announcement
+    direct=extract_government_announcement(title)
     title_type,title_number=extract_doc_info(title)
-    if title_type or re.match(r"^\s*(?:v\s*/\s*v|về việc|tờ trình|triển khai|thực hiện|hướng dẫn|căn cứ)\b",title,re.I):
+    explicit_title=bool(title_type and re.match(r"^\s*"+re.escape(title_type)+r"\b",title,re.I))
+    if explicit_title or re.match(r"^\s*(?:v\s*/\s*v|về việc|tờ trình|triển khai|thực hiện|hướng dẫn|căn cứ)\b",title,re.I):
         return {}
-    found={}
+    found={(direct["doc_number"],direct["issue_date"]):direct} if direct else {}
     label=r"(?:Nghị định|Thông tư|Nghị quyết|Quyết định|Pháp lệnh|Văn bản hợp nhất)"
-    for node in soup.find_all(["p","li"],limit=12):
+    for node in soup.find_all(["h2","p","li"],limit=12):
         body=clean_title(node.get_text(" ",strip=True))
+        official=extract_government_announcement(body)
+        if official:
+            found[(official["doc_number"],official["issue_date"])]=official
+            continue
         match=re.match(r"^(?:Chính phủ|Thủ tướng(?: Chính phủ)?|Phó Thủ tướng(?: Chính phủ)?|Bộ trưởng(?: Bộ [^,.;]{2,50})?|Quốc hội|Ủy ban Thường vụ Quốc hội)\s+(?:vừa\s+|đã\s+)?(?:ký(?:\s+ban\s+hành)?|ban\s+hành)\s+("+label+r")\s+(?:số\s*)?(\d[\w/Đ&-]+)\s+ngày\s+("+_DETAIL_DATE+r")",body,re.I)
         if not match:continue
         number=normalize_document_number(match[2])
@@ -824,7 +830,14 @@ def enrich_items_from_detail(session, items, base_url, config):
                 # instrument on what day can retain a discovery lead. It cannot
                 # overwrite a title/metadata identifier or borrow a citation.
                 statement=extract_issuance_statement(content_soup,title)
-                if statement and not current_number and not item.get("doc_type") and not evidence.get("date_conflict"):
+                from .normalizer import extract_government_announcement, is_legal_news_article
+                # A government news headline/summary may already have acquired
+                # a cited number. Replace only an unstructured article guess;
+                # never override labelled catalogue evidence.
+                official_news=bool(is_legal_news_article(final_url) and (urlsplit(final_url).hostname or "") in
+                    {"baochinhphu.vn","cms.baochinhphu.vn","xaydungchinhsach.chinhphu.vn","vpcp.chinhphu.vn"})
+                safe_guess=official_news and not (item.get("structured_number_evidence") or item.get("catalog_number_evidence") or item.get("header_evidence"))
+                if statement and (safe_guess or (not current_number and not item.get("doc_type"))) and not evidence.get("date_conflict"):
                     item.update(statement)
                     item["metadata_extracted_from"]="detail_page"
                     item["date_source"]="issue_date_statement"
