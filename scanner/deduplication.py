@@ -139,3 +139,23 @@ CENTRAL_REFERENCE_REGEX = re.compile(
     r"BKHCN|BNNMT|BNN|BTNMT|BTTTT|TCT|TCHQ)-[A-ZĐ0-9-]+(?:&[A-ZĐ0-9-]+)*))(?![\w/&-])",
     re.I
 )
+
+def register_review_leads(leads, existing_urls, seen_identities):
+    """Register legacy/incomplete producer leads before the scanner dedup pass.
+
+    A discovery lead is not delivery evidence. Derive its issuer-aware or URL
+    identity using the same rule as persisted review rows when it lacks one.
+    Keep a producer's existing identity and never promote or drop its evidence.
+    """
+    for lead in leads:
+        link = lead.get("link")
+        if not link:
+            continue
+        identity = lead.get("identity") or document_identity(
+            lead.get("doc_number", ""), lead.get("title", ""),
+            lead.get("agency", ""), link,
+        )
+        lead["identity"] = identity
+        existing_urls.add(link)
+        existing_urls.add(_canonicalize_url(link))
+        seen_identities.add(identity)

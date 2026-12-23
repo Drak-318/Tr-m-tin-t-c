@@ -33,7 +33,7 @@ from scanner.pipeline_roles import StageLedger
 from scanner.admin_routing import assign_sources, source_route
 from scanner.normalizer import is_personal_or_one_off_document, is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment
 from scanner.date_verifier import parse_date
-from scanner.deduplication import delivery_match_urls
+from scanner.deduplication import delivery_match_urls, register_review_leads
 from scanner.gap_scheduler import select_gap_candidates
 from scanner.session_watch import active_law_scope as law_scope, session_tracking_enabled
 
@@ -861,9 +861,7 @@ def main():
             review_row.get("agency",""), review_url
         ))
     existing_review_identity=set(review_identity_seen)
-    for lead in worker_leads:
-        existing_review_urls.add(lead["link"])
-        review_identity_seen.add(lead["identity"])
+    register_review_leads(worker_leads, existing_review_urls, review_identity_seen)
     backfilled_review_docs=0
     # Đưa các hồ sơ chưa rõ ngày đã tích lũy từ những lượt quét trước vào
     # bảng kết quả một lần; không để chúng chỉ nằm trong hàng đợi nội bộ.
