@@ -8,7 +8,8 @@ from .document_header import canonical_number
 FEED="https://www.vietnamplus.vn/rss/xahoi/giaoduc-316.rss"
 PAPERS={"vietnamplus.vn":("media.vietnamplus.vn",),"daibieunhandan.vn":("dbnd.1cdn.vn",),
         "baochinhphu.vn":("cdnchinhphu.vn",),"xaydungchinhsach.chinhphu.vn":("cdnchinhphu.vn",)}
-FILES=tuple(sorted({d for hosts in PAPERS.values() for d in hosts}))
+from .pdf_completion import DOMAINS
+FILES=tuple(sorted({d for hosts in PAPERS.values() for d in hosts}|{d for d in DOMAINS if d.endswith(".gov.vn")}))
 TOPIC=re.compile(r"đầu cấp|tuyển sinh|lớp (?:1|6|10)\b|thông tư|quy chế|trường chuyên|bộ giáo dục|bộ gd",re.I)
 
 def feed_articles(content):
@@ -28,7 +29,17 @@ def read(session,url):
             if len(buf)>4000000:raise ValueError("too large")
         return bytes(buf)
 
-def search(refs,deadline,seen=None):
+def pending_topics(queue,known,year):
+    rows=sorted(queue.get("items",{}).items(),key=lambda x:x[1].get("first_discovered_at",""),reverse=True)
+    result={}
+    for ref,row in rows:
+        if row.get("previous_link") or row.get("status")!="pending" or not row.get("title"):continue
+        m=re.fullmatch(r"(\d+)/"+str(year)+r"/(TT-[A-ZĐƯƠĂÂÊÔ0-9-]+|NĐ-CP)",ref)
+        if not m or int(m[1]) in known.get(m[2],set()):continue
+        result[ref]=row["title"]
+    return result
+
+def search(refs,deadline,seen=None,topics=None,recovery=None):
     refs={canonical_number(n) for n in refs if n}
     if not refs:return [],[]
     articles=[]; candidates={}; errors=[]
@@ -53,12 +64,31 @@ def search(refs,deadline,seen=None):
                     if urlsplit(link).path.lower().endswith(".pdf"):add(link)
                     elif urlsplit(link).hostname.removeprefix("www.") in PAPERS:articles.append(link)
             except Exception as exc:errors.append("search-"+type(exc).__name__)
+        if topics and time.monotonic()<deadline:
+            try:
+                from ddgs import DDGS
+                title=next(t for n,t in topics.items() if canonical_number(n) in refs)
+                words=re.sub(r"\d+/\d{4}/[\w-]+","",title)
+                query=" ".join(re.findall(r"\w+",words)[:18])
+                for hit in DDGS(timeout=5).text(query,region="vn-vi",max_results=6) or []:
+                    url=hit.get("href") or hit.get("url") or ""
+                    host=(urlsplit(url).hostname or "").removeprefix("www.")
+                    if host in PAPERS and url.startswith("https://"):articles.insert(0,url)
+                    elif host.endswith(".gov.vn") and host in FILES:add(url)
+            except Exception as exc:errors.append("topic-"+type(exc).__name__)
         for url in list(dict.fromkeys(articles))[:5]:
             if time.monotonic()>=deadline:break
             try:
                 host=urlsplit(url).hostname.removeprefix("www.")
                 if host not in PAPERS or not safe_public_url(url,FEED,[host]):continue
                 soup=BeautifulSoup(read(session,url),"html.parser")
+                if recovery and host=="baochinhphu.vn":
+                    from .catalog_recovery import corroborate
+                    queue,writer=recovery
+                    for ref in refs:
+                        row=corroborate(queue.get("items",{}).get(ref,{}),url,soup)
+                        if row:
+                            send_catalog(writer,queue,row)
                 for item in discover_candidates(soup,url,PAPERS[host],limit=12,entire_page=True,literal_files=True):
                     if not item.get("conflict") and not item.get("draft_candidate"):add(item["url"],url)
             except Exception as exc:errors.append("article-"+type(exc).__name__)
@@ -71,3 +101,10 @@ def search(refs,deadline,seen=None):
                             "doc_number":row.get("doc_number",""),"title":row.get("title","")})
     print("[PRESS-SEARCH]",len(articles),"articles",len(candidates),"files",[(r["doc_number"],r["issue_date"]) for r in verified],"pending",len(pending),"errors",errors)
     return verified,pending
+
+def send_catalog(writer,queue,row):
+    from .pdf_completion import schedule,save_queue
+    docs=writer.offer({"name":"Đối chiếu Báo Chính phủ và danh mục","group":"Văn Bản TW"},{"items":[row]})
+    for doc in docs:
+        schedule(queue,doc,existing=True)
+        save_queue(queue)
