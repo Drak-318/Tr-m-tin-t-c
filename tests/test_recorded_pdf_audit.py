@@ -57,7 +57,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),28)
+        self.assertEqual(len(refs),58)
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
@@ -140,13 +140,15 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_catalogue_leads_are_not_proof_and_require_matching_header_date(self):
         from scanner.pdf_completion import untried_pdf_hint,triage_pdf_backlog
-        leads={ref:hint for ref,hint in self.hints.items() if hint.get("catalog_lead")}
-        self.assertEqual(len(leads),30)
-        for ref,hint in leads.items():
-            self.assertEqual(audited_pdf_proof(ref,{"doc_number":ref,"status":"pending"},self.hints,self.now),{})
-            self.assertEqual(untried_pdf_hint(ref,{"status":"pending"},self.hints),hint["url"])
+        self.assertFalse(any(hint.get("catalog_lead") for hint in self.hints.values()))
         ref="134/2026/TT-BTC"
-        hint=leads[ref]
+        # Reconstruct the pre-audit lead from production metadata. Deliberately
+        # remove the independent first-page audit and triage authority.
+        hint={k:v for k,v in self.hints[ref].items() if k in {"url","date","catalog_url"}}
+        hint["catalog_lead"]=True
+        self.hints[ref]=hint
+        self.assertEqual(audited_pdf_proof(ref,{"doc_number":ref,"status":"pending"},self.hints,self.now),{})
+        self.assertEqual(untried_pdf_hint(ref,{"status":"pending"},self.hints),hint["url"])
         row={"doc_number":ref,"status":"pending","sources":[]}
         proof={"date":hint["date"],"doc_number":ref,"attachment_url":hint["url"],"attachment_kind":"pdf","date_source":"document_first_page","agency":"Bộ Tài chính"}
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints), patch("scanner.review_evidence.verify_review_evidence",return_value=proof), patch("scanner.collectors.search_central_reference_web") as search:
@@ -170,4 +172,5 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
             self.assertEqual(find_pdf(row),{})
             self.assertEqual(row["last_error"],"SourceLookupError")
             self.assertEqual(row["last_attachment_error"],"ATTACHMENT_HTTP_429")
+            self.assertEqual(row["last_direct_attachment_error"],"ATTACHMENT_HTTP_429")
 if __name__=="__main__": unittest.main()

@@ -36,6 +36,35 @@ Căn cứ Luật số 55/2010/QH12;
         self.assertEqual(r["doc_type"],"Thông tư")
         self.assertIn("an toàn thực phẩm",r["title"])
 
+    def test_real_circular_masthead_excludes_cited_number_and_date_in_subject(self):
+        text="""BỘ XÂY DỰNG
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Số: 32/2026/TT-BXD
+Hà Nội, ngày 22 tháng 6 năm 2026
+THÔNG TƯ
+Quy định chi tiết một số điều của Nghị định số 207/2026/NĐ-CP ngày 15 tháng
+6 năm 2026 của Chính phủ quy định chi tiết một số điều của Luật Xây dựng
+Căn cứ Luật Xây dựng số 135/2025/QH15"""
+        row=parse_header(text)
+        self.assertEqual(row["doc_number"],"32/2026/TT-BXD")
+        self.assertEqual(row["issue_date"],"2026-06-22")
+        self.assertIn("207/2026/NĐ-CP",row["title"])
+        # Neither the cited date nor a cited number can fill an absent header.
+        self.assertEqual(parse_header(text.replace("Hà Nội, ngày 22 tháng 6 năm 2026\n","")), {})
+        self.assertEqual(parse_header(text.replace("Số: 32/2026/TT-BXD\n","")), {})
+        self.assertEqual(parse_header(text.replace("22 tháng 6","22 tháng 20")), {})
+        self.assertEqual(parse_header(text.replace("THÔNG TƯ","Hà Nội, ngày 23 tháng 6 năm 2026\nTHÔNG TƯ")), {})
+
+    def test_header_download_reports_http_failure_without_response_content(self):
+        from unittest.mock import MagicMock
+        from scanner.document_header import fetch_document_header
+        session=MagicMock()
+        response=session.get.return_value.__enter__.return_value
+        response.status_code=429
+        config={}
+        self.assertEqual(fetch_document_header(session,"https://moh.gov.vn/test.pdf","pdf",["moh.gov.vn"],config),{})
+        self.assertEqual(config["_header_error"],"ATTACHMENT_HEADER_HTTP_429")
+
     def test_letter_without_type_heading(self):
         text="""BỘ NỘI VỤ
 CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM

@@ -38,8 +38,19 @@ def parse_header(text, allow_undated_law=False):
     header="\n".join(head)
     if not re.search(r"cong hoa xa hoi chu nghia viet nam|doc lap.{0,8}tu do",fold(header)):
         return {}
+    # The formal instrument heading separates the masthead from its subject.
+    # A subject may quote a different number and date; never use those as
+    # the issuing identity. Letter/law layouts without this boundary retain
+    # their conservative existing handling.
+    kind_heading=r"(?:thong tu|nghi dinh|quyet dinh|nghi quyet(?: lien tich)?|chi thi|thong bao|cong dien|ke hoach|bao cao|huong dan|van ban hop nhat|phap lenh)"
+    boundary=next((i for i,line in enumerate(head[:24])
+                   if re.fullmatch(kind_heading,fold(line).strip(" .:;\"'’‘–—-"))),None)
+    identity_head=head[:boundary] if boundary is not None else head
+    identity_header="\n".join(identity_head)
+    if boundary is not None and not re.search(r"cong hoa xa hoi chu nghia viet nam|doc lap.{0,8}tu do",fold(identity_header)):
+        return {}
     numbers=[]
-    for m in re.finditer(r"(?im)(?:^|(?<=\s))(?:số|so|luật\s+số)\s*[:：]?\s*(\d[^\n]{0,65})", "\n".join(head[:12])):
+    for m in re.finditer(r"(?im)(?:^|(?<=\s))(?:số|so|luật\s+số)\s*[:：]?\s*(\d[^\n]{0,65})", "\n".join(identity_head[:18 if boundary is not None else 12])):
         n=canonical_number(m.group(1))
         if n:
             numbers.append(n)
@@ -51,9 +62,10 @@ def parse_header(text, allow_undated_law=False):
     if len(numbers)!=1: return {}
     number=numbers[0]
     dates=[]
-    for m in re.finditer(r"(?i)\bngay\s*(\d{1,2})\s*thang\s*(\d{1,2})\s*nam\s*(\d{4})",fold(header)):
+    for m in re.finditer(r"(?i)\bngay\s*(\d{1,2})\s*thang\s*(\d{1,2})\s*nam\s*(\d{4})",fold(identity_header)):
         try: dates.append(date(int(m[3]),int(m[2]),int(m[1])).isoformat())
-        except ValueError: pass
+        except ValueError:
+            if boundary is not None: return {}
     dates=list(dict.fromkeys(dates))
     if len(dates)>1 or (not dates and not allow_undated_law): return {}
     kind=document_type_from_number(number)
@@ -285,11 +297,16 @@ def cached_header_bytes(data,kind,enable_ocr=True):
 def fetch_document_header(session,url,kind,domains,config):
     """Bound downloads and redirects; only inspect public allowlisted files."""
     from .attachments import allowed_host
-    if kind not in {"pdf","docx","jpeg","png","tiff"}: return {}
+    config.pop("_header_error",None)
+    def failed(code):
+        # Bounded stage-specific diagnostics, never a URL or response body.
+        config["_header_error"]=code
+        return {}
+    if kind not in {"pdf","docx","jpeg","png","tiff"}: return failed("ATTACHMENT_HEADER_KIND_UNSUPPORTED")
     cap=(32 if kind=="pdf" and config.get("large_numbered_pdf") else 12)*1024*1024
     try:
         for _ in range(4):
-            if not allowed_host(url,domains): return {}
+            if not allowed_host(url,domains): return failed("ATTACHMENT_HEADER_HOST_NOT_ALLOWED")
             # Revalidate before reuse; a cache hit without HTTP validators
             # never substitutes for reading the latest response.
             key=kind+":"+hashlib.sha256(url.encode("utf-8")).hexdigest()
@@ -305,13 +322,13 @@ def fetch_document_header(session,url,kind,domains,config):
                 if r.status_code==304 and headers and previous.get("result",{}).get("header_evidence"):
                     return dict(previous["result"])
                 if r.status_code in {301,302,303,307,308}:
-                    if not r.headers.get("Location"): return {}
+                    if not r.headers.get("Location"): return failed("ATTACHMENT_HEADER_REDIRECT_WITHOUT_LOCATION")
                     url=urljoin(url,r.headers["Location"])
                     continue
-                if r.status_code!=200: return {}
+                if r.status_code!=200: return failed("ATTACHMENT_HEADER_HTTP_"+str(int(r.status_code)))
                 data=bytearray()
                 for chunk in r.iter_content(65536):
-                    if len(data)+len(chunk)>cap: return {}
+                    if len(data)+len(chunk)>cap: return failed("ATTACHMENT_HEADER_SIZE_LIMIT")
                     data.extend(chunk)
                 digest=hashlib.sha256(data).hexdigest()
                 if previous.get("sha256") and previous["sha256"]!=digest:
@@ -324,7 +341,7 @@ def fetch_document_header(session,url,kind,domains,config):
                         _VALIDATOR_CACHE[key]={"etag":etag,"last_modified":modified,"sha256":digest,"checked_at":time.time(),"result":dict(result)}
                         if len(_VALIDATOR_CACHE)>1500: _VALIDATOR_CACHE.pop(next(iter(_VALIDATOR_CACHE)))
                         _persist_header_cache()
-                return result
-    except requests.RequestException:
-        return {}
-    return {}
+                return result if result else failed("ATTACHMENT_HEADER_UNVERIFIED")
+    except requests.RequestException as exc:
+        return failed("ATTACHMENT_HEADER_"+type(exc).__name__)
+    return failed("ATTACHMENT_HEADER_REDIRECT_LIMIT")
