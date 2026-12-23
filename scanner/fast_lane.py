@@ -208,6 +208,7 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     observed=set()
     dates={}
     publishers={}
+    source_refs={}
     for source,result in results.values():
         from .provincial_mirrors import verified_central_mirror
         local=is_local_scope(source.get("group",""),source.get("name",""),source.get("url",""))
@@ -229,6 +230,8 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
             if is_too_old(title,n,60,item.get("published_date"),issue_date=item.get("issue_date")):
                 continue
             observed.add(n)
+            if source.get("url"):
+                source_refs.setdefault(source["url"],set()).add(n)
             issued=parse_date(item.get("issue_date"))
             if explicit and issued:
                 dates.setdefault(n,set()).add(issued.date())
@@ -241,7 +244,16 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     eligible={n for n in independent if len(dates.get(n,()))==1
               and 0<=(today-next(iter(dates[n]))).days<=60}
     unresolved=eligible-known-waiting
-    return {"observed":len(observed),"in_acknowledged_memory":len(observed & known),
+    per_source=[]
+    for url,refs in source_refs.items():
+        gaps=refs-known-waiting
+        corroborated=refs&eligible
+        per_source.append({"source":url.split("?")[0][:200],"observed":len(refs),
+                           "unaccounted":len(gaps),"gap_pct":round(100*len(gaps)/len(refs),1),
+                           "dated_independent":len(corroborated),
+                           "dated_independent_gap_pct":round(100*len(corroborated&unresolved)/len(corroborated),1) if corroborated else None,
+                           "sample":sorted(gaps)[:5]})
+    return {"by_source":per_source,"observed":len(observed),"in_acknowledged_memory":len(observed & known),
             "in_pending_queues":len((observed-known)&waiting),"not_accounted_for":len(missing),
             "not_accounted_for_sample":missing[:30],
             "missing_no_single_issue_date":[n for n in missing if len(dates.get(n,()))!=1][:30],
