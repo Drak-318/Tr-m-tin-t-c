@@ -183,6 +183,15 @@ def parse_html_items(html,page_url,config):
         from .dien_bien import parse_dien_bien_table
         return parse_dien_bien_table(html,page_url,config)
     soup=BeautifulSoup(html,"html.parser"); results=[]
+    if config.get("scan_body_files"):
+        from .deep_document_discovery import is_article, safe_public_url
+        articles={}
+        for anchor in soup.find_all("a",href=True):
+            link=safe_public_url(anchor["href"],page_url,config["allowed_final_domains"])
+            title=clean_title(anchor.get_text(" ",strip=True) or anchor.get("title") or "")
+            if link and is_article(link) and title:
+                articles.setdefault(link,{"title":title,"link":link,"published_date":None})
+        return sorted(articles.values(),key=lambda x:not bool(re.search(r"giáo dục|tuyển sinh|thi vào|chính sách|quy định|đề xuất|thông tư|nghị định|công văn",x["title"],re.I)))
     if config.get("provincial_mirror_discovery"):
         from .provincial_mirrors import listing_candidates, provincial_host
         from .deep_document_discovery import is_article
@@ -1382,6 +1391,13 @@ def scan_source(source,config):
         # Deduplicate identical listing/RSS/Sitemap URLs before spending detail
         # and attachment budgets. Retain the best available evidence.
         items=_select_listing(items,len(items),config,prioritize=False)
+        if config.get("scan_body_files"):
+            from .deep_document_discovery import safe_public_url,is_article
+            from datetime import date as calendar_date
+            for hint in config.get("article_backfill",[]):
+                url=safe_public_url(hint["link"],base_url,config["allowed_final_domains"])
+                if url and is_article(url) and calendar_date.today().isoformat()<=hint["until"]:
+                    items=[{"link":url,"title":hint["title"],"published_date":None}]+[x for x in items if x.get("link")!=url]
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
             from . import deep_article_memory as deep_memory
             from .deep_document_discovery import is_article
@@ -1596,6 +1612,20 @@ def scan_source(source,config):
             # Deep rows already passed individual signature and header checks.
             items=deep_rows+items
             access_review.extend(deep_review)
+            if not config.get("provincial_mirror_discovery"):
+                from .deep_document_discovery import safe_public_url
+                for pending in deep_review:
+                    page=pending.get("article_url") or base_url
+                    domains=[urlsplit(base_url).hostname,*(config.get("attachment_allowed_domains") or []),*(config.get("allowed_final_domains") or [])]
+                    file=safe_public_url(pending.get("url",""),page,[d for d in domains if d])
+                    if not file or not urlsplit(file).path.lower().endswith((".pdf",".docx")):
+                        continue
+                    if pending.get("doc_type")=="Dự thảo": continue
+                    document_leads.append({"link":file,"title":pending.get("title") or "Tệp chờ xác minh",
+                        "review_lead":True,"deep_file":True,"require_original_header":True,
+                        "doc_number":pending.get("doc_number",""),"discovery_article_url":page,
+                        "deep_number_conflict":pending.get("error") in {"DEEP_CONFLICTING_LABELS","DEEP_NUMBER_MISMATCH"},
+                        "verification_priority":55,"discovery_error":pending.get("error","")})
             if config.get("provincial_mirror_discovery"):
                 # Previously these records existed only in the article cache/access report.
                 from .provincial_mirrors import review_lead

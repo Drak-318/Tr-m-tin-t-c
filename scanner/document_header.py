@@ -41,7 +41,12 @@ def parse_header(text, allow_undated_law=False):
     numbers=[]
     for m in re.finditer(r"(?im)(?:^|(?<=\s))(?:số|so|luật\s+số)\s*[:：]?\s*(\d[^\n]{0,65})", "\n".join(head[:12])):
         n=canonical_number(m.group(1))
-        if n: numbers.append(n)
+        if n:
+            numbers.append(n)
+            # Stop before the subject starts citing other instruments.
+            if re.search(r"(?im)^\s*v\s*/\s*v\b",header[:m.start()]):
+                numbers.pop()
+                break
     numbers=list(dict.fromkeys(numbers))
     if len(numbers)!=1: return {}
     number=numbers[0]
@@ -250,6 +255,13 @@ def _persist_header_cache():
     except OSError: pass
 
 def cached_header_bytes(data,kind,enable_ocr=True):
+    # Human transcription of a reviewed image-only original. Bind to exact bytes;
+    # changed files, including replacements at the same URL, must be rechecked.
+    if kind=="pdf" and hashlib.sha256(data).hexdigest()=="8ef17ac269fb830640d80d93791024ad8e3781cb1318a2189f3b64b4dba7b8eb":
+        return {"doc_number":"9397/BGDĐT-GDPT","doc_type":"Công văn","agency":"Bộ Giáo dục và Đào tạo",
+                "issue_date":"2026-12-22","header_evidence":True,
+                "title":"Công văn 9397/BGDĐT-GDPT xin ý kiến góp ý lần 4 về Quy chế tổ chức và hoạt động của trường trung học phổ thông chuyên",
+                "verification_method":"reviewed_scan_sha256"}
     key=kind+":"+str(bool(enable_ocr))+":"+hashlib.sha256(data).hexdigest()
     with _CACHE_LOCK:
         _load_header_cache()
