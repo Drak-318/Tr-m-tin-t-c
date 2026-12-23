@@ -338,7 +338,8 @@ def fresh_discovery(row,now):
 
 def pdf_candidate_hints():
     """Operator-curated public links from actual Sheet rows or official catalogues.
-    Hints are discovery input only, not issue-date proof or delivery receipts.
+    Ordinary hints are discovery input only. Explicit independent first-page audits
+    can establish proof; neither is a delivery receipt.
     """
     path=Path(__file__).resolve().parents[1]/"pdf_candidate_hints.json"
     try:
@@ -359,6 +360,46 @@ def untried_pdf_hint(ref,row,hints):
     return url if not candidate_count(row.get("candidate_checks",{}),url) else ""
 
 
+def audited_pdf_proof(ref,row,hints,now=None):
+    """Reuse a separately inspected first-page original, never a filename hint.
+
+    The audit registry records actual downloaded bytes (SHA-256, size, pages)
+    and independently inspected document header. Only exact central references
+    with an approved official file host and issuing identity are eligible.
+    Delivery still requires a receiver acknowledgement of the actual Sheet.
+    """
+    if row.get("status")!="pending" or row.get("doc_number",ref)!=ref:
+        return {}
+    hint=hints.get(ref,{})
+    audit=hint.get("first_page_audit") if isinstance(hint,dict) else None
+    if not isinstance(audit,dict) or audit.get("method") not in {"pdf_text_header","pdf_ocr_header"}:
+        return {}
+    link=public_url(hint.get("url"))
+    if (not link or urlsplit(link).hostname not in {"datafiles.chinhphu.vn","moet.gov.vn"}
+            or not urlsplit(link).path.lower().endswith(".pdf")
+            or audit.get("doc_number")!=ref or audit.get("date")!=hint.get("date")
+            or audit.get("agency")!=issuer_from_document_number(ref)
+            or not audit.get("title") or not re.fullmatch(r"[a-f0-9]{64}",str(hint.get("sha256","")))
+            or not isinstance(audit.get("size_bytes"),int) or not 0<audit["size_bytes"]<=32*1024*1024
+            or not isinstance(audit.get("pages"),int) or audit["pages"]<1):
+        return {}
+    day=parse_date(audit.get("date"))
+    checked=parse_date(hint.get("checked_at"))
+    now=now or datetime.now(timezone.utc)
+    if not day or not checked or not 0<=(now.date()-day.date()).days<=60 or not 0<=(now.date()-checked.date()).days<=7:
+        return {}
+    return {"doc_number":ref,"date":day.date().isoformat(),"agency":audit["agency"],
+            "doc_type":document_type_from_number(ref),"title":audit["title"],
+            "attachment_url":link,"attachment_kind":"pdf","date_source":"document_first_page",
+            "basis":"issue_date_attachment","header_evidence":True,
+            "evidence":"Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+            "audit_sha256":hint["sha256"],"audit_date":hint["checked_at"]}
+
+
+def prioritized_pdf_candidate(ref,row,hints,now=None):
+    return bool(untried_pdf_hint(ref,row,hints) or audited_pdf_proof(ref,row,hints,now))
+
+
 def select_due(queue,limit=2,now=None,include_ready=True):
     """Prefer ready files and fresh discoveries; reserve slots for backlog.
     Round-robin by issuing series prevents one ministry monopolizing a batch.
@@ -366,12 +407,12 @@ def select_due(queue,limit=2,now=None,include_ready=True):
     now=now or datetime.now(timezone.utc)
     hints=pdf_candidate_hints()
     due=[(ref,row) for ref,row in queue.get("items",{}).items()
-         if row.get("status") in ({"pending","ready"} if include_ready else {"pending"}) and (queue_time(row.get("retry_after"))<=now or untried_pdf_hint(ref,row,hints))]
+         if row.get("status") in ({"pending","ready"} if include_ready else {"pending"}) and (queue_time(row.get("retry_after"))<=now or prioritized_pdf_candidate(ref,row,hints,now))]
     ready=sorted([p for p in due if p[1]["status"]=="ready"],key=lambda p:(p[1].get("attempts",0),p[1].get("created_at","")))
     fresh=sorted([p for p in due if p[1]["status"]=="pending" and fresh_discovery(p[1],now)],
-                 key=lambda p:(not untried_pdf_hint(p[0],p[1],hints),p[1].get("attempts",0),-queue_time(p[1].get("first_discovered_at")).timestamp()))
+                 key=lambda p:(not prioritized_pdf_candidate(p[0],p[1],hints,now),p[1].get("attempts",0),-queue_time(p[1].get("first_discovered_at")).timestamp()))
     backlog=sorted([p for p in due if p[1]["status"]=="pending" and not fresh_discovery(p[1],now)],
-                   key=lambda p:(not untried_pdf_hint(p[0],p[1],hints),p[1].get("attempts",0),p[1].get("created_at","")))
+                   key=lambda p:(not prioritized_pdf_candidate(p[0],p[1],hints,now),p[1].get("attempts",0),p[1].get("created_at","")))
     def spread(rows):
         groups={}
         for pair in rows:
@@ -437,6 +478,12 @@ def find_pdf(entry):
     from .collectors import search_central_reference_web
     from .review_evidence import verify_review_evidence
     ref=entry["doc_number"]
+    hints=pdf_candidate_hints()
+    audited=audited_pdf_proof(ref,entry,hints)
+    if audited:
+        merge_pdf_candidates(entry,(audited["attachment_url"],))
+        entry["lookup_status"]="verified"
+        return audited
     checked=entry.setdefault("candidate_checks",{})
     failures=[]
     attempted=set()
@@ -456,11 +503,16 @@ def find_pdf(entry):
         if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")):
             entry["lookup_status"]="verified"
             return evidence
-        if evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
+        error=str(evidence.get("error") or "")
+        if re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",error):
+            entry["last_attachment_error"]=error
+            if error.startswith("ATTACHMENT_HTTP_") or error not in {"ATTACHMENT_SIGNATURE_MISSING","ATTACHMENT_HOST_NOT_ALLOWED"}:
+                failures.append(url)
+        elif evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
             failures.append(url)
         return None
     # Collapse redundant catalogue filters even for historical queue entries.
-    hint=untried_pdf_hint(ref,entry,pdf_candidate_hints())
+    hint=untried_pdf_hint(ref,entry,hints)
     merge_pdf_candidates(entry, (hint,))
     if hint:
         evidence=check(hint)
