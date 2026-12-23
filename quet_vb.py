@@ -400,6 +400,28 @@ def main():
         eligible.append((suffix_rank,kind_rank,distance,suffix,gap_number,gap_kind))
     gap_candidates=select_gap_candidates(eligible,limit=18,per_series=6)
     gap_audit_stats["candidates"]=len(gap_candidates)
+    if profile!="priority" and supplemental_allowed("press_search",supplement_deadline-25):
+        from scanner.press_search import search as press_search
+        refs=[f"{num}/{current_year}/{suffix}" for _,num,suffix,_ in gap_candidates]
+        edu=known_sequences.get("TT-BGDĐT",set())
+        if edu:
+            refs.insert(0,f"{max(edu)+1}/{current_year}/TT-BGDĐT")
+        try:
+            verified,waiting=press_search(refs[:3],min(supplement_deadline,time.monotonic()+35),seen_index)
+            if verified:
+                fast_delivery.offer({"name":"Đối chiếu PDF báo chí","group":"Văn Bản TW"},{"items":verified})
+            for row in verified:
+                if not seen_index.contains("",row["link"]):
+                    waiting.append({"url":row["link"],"title":row.get("title",""),"doc_number":row["doc_number"],
+                                    "article_url":row.get("discovery_article_url","")})
+            pending_files=[{"link":x["url"],"title":x.get("title") or "Tệp báo chí chờ xác minh trang đầu",
+                "doc_number":x.get("doc_number",""),
+                "discovery_article_url":x["article_url"],"deep_file":True,"require_original_header":True,
+                "verification_priority":35,"review_lead":True} for x in waiting if x.get("url") and not seen_index.contains("",x["url"])]
+            if pending_files:enqueue_review_documents(pending_files)
+        except Exception as exc:
+            print("[PRESS-SEARCH] isolated failure",type(exc).__name__)
+
     gap_domains=["quochoi.vn","luatvietnam.vn","thuvienphapluat.vn","vanban.chinhphu.vn","chinhphu.vn","baochinhphu.vn",
                  "xaydungchinhsach.chinhphu.vn","vbpl.vn","phapluat.gov.vn",
                  "mof.gov.vn","moj.gov.vn","moet.gov.vn","moh.gov.vn",
