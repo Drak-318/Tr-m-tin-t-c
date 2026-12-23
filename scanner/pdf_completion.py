@@ -544,7 +544,7 @@ def pdf_lane_view(queue,lane,now=None):
                             if fresh_discovery(row,now)==(lane=="fresh")}}
 
 
-def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver_health=None,lane="all"):
+def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver_health=None,lane="all",verify_only=False):
     """Separate search and delivery quotas; delivery cannot spend search slots.
 
     Deadlines are soft at network-call boundaries. Verified proofs and
@@ -562,6 +562,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
            "delivery_errors":{},"batch_delivery":False,"delivery_requests":0}
     lane_now=datetime.now(timezone.utc)
     try:
+        if verify_only: raise RuntimeError("Offline verification")
         receiver=receiver_health if isinstance(receiver_health,dict) and _version_parts(receiver_health.get("version"))>=(15,5) else check_receiver_version("15.5",timeout=20)
         stats["receiver_compatible"]=True
         stats["pdf_backlog_snapshot"]=int(isinstance(receiver,dict) and receiver.get("pdf_backlog_snapshot")==1)
@@ -680,7 +681,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                 save_queue(queue)
     # Newly verified items can be sent in the same run, without spending search quota.
     deliver_ready(deadline)
-    if lane in {'all','backlog'}:
+    if lane in {'all','backlog'} and not verify_only and (limit or lane=='backlog'):
         process_subjects(queue,limit=1,deadline=deadline)
     stats["pending"]=sum(r.get("status") in {"pending","ready","manual_review"} for r in queue.get("items",{}).values())
     stats["ready"]=sum(r.get("status")=="ready" for r in queue.get("items",{}).values())
@@ -703,7 +704,7 @@ def process_pdf_lanes(queue,state,profile,started,receiver_health=None):
     reports={}
     for lane,limit,delivery,deadline in (
         ("fresh",6 if priority else 12,8 if priority else 12,min(end,now+(55 if priority else 90))),
-        ("backlog",0 if priority else 24,0 if priority else 16,end)):
+        ("backlog",0,0 if priority else 16,end)):
         count=sum(row.get("status") in {"pending","ready","manual_review"} for row in pdf_lane_view(queue,lane)["items"].values())
         subject_count=sum(row.get("status")=="pending" for row in queue.get("subjects",{}).values()) if lane=="backlog" else 0
         if (lane=="backlog" and priority) or time.monotonic()>=deadline or not (count or subject_count):

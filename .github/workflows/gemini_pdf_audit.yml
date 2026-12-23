@@ -1,8 +1,11 @@
 name: Gemini public PDF audit (read-only)
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/gemini_pdf_audit.yml, scripts/gemini_pdf_audit.py]
   workflow_dispatch:
   schedule:
-    - cron: '17 0-16,23 * * *'
+    - cron: '17 1,4,7,10,13,16 * * *'
 permissions:
   contents: read
 concurrency:
@@ -24,6 +27,19 @@ jobs:
         run: |
           if [[ -z "$GEMINI_API_KEY" ]]; then
             echo "Gemini audit disabled until secret is configured."
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            python - <<'PYTHON'
+          import os, urllib.request, urllib.error
+          request=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-helium",headers={"x-goog-api-key":os.environ["GEMINI_API_KEY"]})
+          try:
+              with urllib.request.urlopen(request,timeout=15) as response:
+                  print("Gemini model access HTTP",response.status)
+          except urllib.error.HTTPError as exc:
+              print("Gemini model access HTTP",exc.code)
+              raise SystemExit(1)
+          PYTHON
             exit 0
           fi
           pip install 'requests>=2.32,<3' 'PyMuPDF>=1.24,<2'

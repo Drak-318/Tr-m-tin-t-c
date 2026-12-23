@@ -45,7 +45,7 @@ def main():
     if not quick:
         triage=triage_pdf_backlog(queue)
         if triage["excluded_old"] or triage["number_conflict"]:save_queue(queue)
-        stats=process_queue(queue,state,limit=12,delivery_limit=8,deadline=time.monotonic()+120,receiver_health=health)
+        stats=process_queue(queue,state,limit=0,delivery_limit=8,deadline=time.monotonic()+120,receiver_health=health)
         print("[PDF]",stats)
         from scanner.pdf_backlog_report import publish_snapshot
         try:publish_snapshot(queue,health)

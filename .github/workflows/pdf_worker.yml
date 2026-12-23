@@ -1,0 +1,60 @@
+name: Independent PDF verification
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 0-16,23 * * *'
+  push:
+    branches: [main]
+    paths: [scripts/pdf_worker.py, .github/workflows/pdf_worker.yml]
+concurrency:
+  group: independent-pdf
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: timeout 210 python -m scripts.pdf_worker verify || timeout 210 python -m scripts.pdf_worker verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf-changes
+          path: changes.json
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: tram-tin-tuc-scan
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: pdf-changes
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m scripts.pdf_worker publish
+          git add data/pdf_completion_queue.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Save verified PDF checkpoints [skip ci]"
+          git push origin HEAD:main
