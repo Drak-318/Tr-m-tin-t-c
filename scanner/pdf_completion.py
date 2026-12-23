@@ -532,13 +532,21 @@ def pending_original_reviews(queue,existing_reviews,new_reviews=(),limit=15,now=
         known_urls.add(url)
     return result
 
+def official_candidate_host(url):
+    host=urlsplit(url).hostname or ""
+    return host=="chinhphu.vn" or host.endswith((".gov.vn",".chinhphu.vn"))
+
+
 def known_candidate_rank(url,checks):
     """Rotate exhausted catalogue aliases behind unused public alternatives."""
-    host=urlsplit(url).hostname or ""
     file=urlsplit(url).path.lower().endswith(".pdf")
-    official=host.endswith(".gov.vn") or host=="gov.vn"
-    kind=0 if (file and official) or official_catalog_key(url) else 1 if official else 2 if file else 3
-    return candidate_count(checks,url),kind
+    official=official_candidate_host(url)
+    count=candidate_count(checks,url)
+    catalog=official_catalog_key(url)
+    kind=0 if (file and official) or catalog else 1 if official else 2 if file else 3
+    # Preserve the strong exact-detail route for a modest initial retry budget.
+    # Count presentation aliases together; exhausted detail routes then rotate.
+    return (-1 if catalog and count<=5 else count),kind
 
 
 def find_pdf(entry):
@@ -613,14 +621,14 @@ def find_pdf(entry):
     # URL. Use at most two known links; seek an independent untried official
     # alternative before spending a call on a flaky metasearch provider.
     known=candidates_left()
-    if known and not attempted and not candidate_count(checked,known[0]):
+    if known and not attempted and known_candidate_rank(known[0],checked)[0]<=0:
         evidence=check(known[0])
         if evidence:return evidence
     known=candidates_left()
     if len(attempted)==1:
         first_host=urlsplit(next(iter(attempted))).hostname
         alternative=next((u for u in known if not candidate_count(checked,u)
-                          and (urlsplit(u).hostname or "").endswith(".gov.vn")
+                          and official_candidate_host(u)
                           and urlsplit(u).hostname!=first_host),None)
         if alternative:
             evidence=check(alternative)
