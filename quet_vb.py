@@ -301,7 +301,6 @@ def main():
         print(f"[DELIVERY-BUDGET] Hoãn {stage}; ưu tiên đồng bộ dữ liệu đã thu thập.")
         return False
 
-    # Search for independent copies of missing references before slow gap lookups.
     # Explore public RSS feeds for deferred provincial portals without resetting
     # their primary-access cooldown or counting them as recovered.
     from scanner.provincial_recovery import select_recovery_feeds
@@ -411,7 +410,12 @@ def main():
             verified,waiting=press_search(refs[:3],min(supplement_deadline,time.monotonic()+35),seen_index)
             if verified:
                 fast_delivery.offer({"name":"Đối chiếu PDF báo chí","group":"Văn Bản TW"},{"items":verified})
-            pending_files=[{"link":x["url"],"title":"Tệp báo chí chờ xác minh trang đầu",
+            for row in verified:
+                if not seen_index.contains("",row["link"]):
+                    waiting.append({"url":row["link"],"title":row.get("title",""),"doc_number":row["doc_number"],
+                                    "article_url":row.get("discovery_article_url","")})
+            pending_files=[{"link":x["url"],"title":x.get("title") or "Tệp báo chí chờ xác minh trang đầu",
+                "doc_number":x.get("doc_number",""),
                 "discovery_article_url":x["article_url"],"deep_file":True,"require_original_header":True,
                 "verification_priority":35,"review_lead":True} for x in waiting if x.get("url") and not seen_index.contains("",x["url"])]
             if pending_files:enqueue_review_documents(pending_files)

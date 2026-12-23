@@ -65,5 +65,9 @@ def search(refs,deadline,seen=None):
         rows,pending,_=inspect_candidates(session,list(candidates.values()),"",FILES,{"enable_header_ocr":True},lambda:time.monotonic()>=deadline,max_checks=3)
     # Never infer number/date from a snippet, article or query.
     verified=[r for r in rows if r.get("header_evidence") and canonical_number(r["doc_number"]) in refs]
+    for row in rows:
+        if row not in verified and row.get("header_evidence"):
+            pending.append({"url":row["link"],"article_url":row.get("discovery_article_url",""),
+                            "doc_number":row.get("doc_number",""),"title":row.get("title","")})
     print("[PRESS-SEARCH]",len(articles),"articles",len(candidates),"files",[(r["doc_number"],r["issue_date"]) for r in verified],"pending",len(pending),"errors",errors)
     return verified,pending
