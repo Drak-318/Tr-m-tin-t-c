@@ -108156,47 +108156,6 @@
       "title": "Tp Đà Nẵng 22° - 25°",
       "url": "https://www.nchmf.gov.vn/kttv/vi-VN/1/hai-chau-tp-da-nang-w55.html"
     },
-    "5d78f05c80f431655a75cbde035e3e54c18d72c7c858cd8464b134ae4c638bf4": {
-      "category": "",
-      "discovered_at": "2026-12-23T03:54:58+00:00",
-      "doc_number": "809/TB-UBND",
-      "events": [
-        {
-          "at": "2026-12-23T03:54:58+00:00",
-          "metadata": {
-            "source_name": "UBND xã Lý Sơn"
-          },
-          "stage": "collection",
-          "status": "collected"
-        },
-        {
-          "at": "2026-12-23T03:54:58+00:00",
-          "reason": "Kết quả cá biệt hoặc hồ sơ hành chính riêng lẻ.",
-          "stage": "classification",
-          "status": "excluded_by_filter"
-        }
-      ],
-      "first_seen_at": "2026-12-23T03:54:58+00:00",
-      "key": "5d78f05c80f431655a75cbde035e3e54c18d72c7c858cd8464b134ae4c638bf4",
-      "last_updated_at": "2026-12-23T03:54:58+00:00",
-      "latest_status": "excluded_by_filter",
-      "stages": {
-        "classification": {
-          "at": "2026-12-23T03:54:58+00:00",
-          "reason": "Kết quả cá biệt hoặc hồ sơ hành chính riêng lẻ.",
-          "status": "excluded_by_filter"
-        },
-        "collection": {
-          "at": "2026-12-23T03:54:58+00:00",
-          "metadata": {
-            "source_name": "UBND xã Lý Sơn"
-          },
-          "status": "collected"
-        }
-      },
-      "title": "THÔNG BÁO KẾT QUẢ ĐĂNG KÝ ĐẤT ĐAI",
-      "url": "https://lyson.quangngai.gov.vn/danh-muc-cot-phai/he-thong-van-ban/van-ban-huyen-ly-son/van-ban-ubnd-huyen/thong-bao-ket-qua-dang-ky-dat-dai15.html"
-    },
     "5d8c9c3ebec873231983ad3b70e670209dd940e993cfd2551ca05b120cc287db": {
       "category": "Văn bản khác",
       "discovered_at": "2026-12-23T04:22:22+00:00",
@@ -241438,6 +241397,31 @@
       "title": "Ứng dụng KHCN trong ngành thuỷ sản và kiểm ngư: Minh bạch nguồn gốc, nâng cao sức cạnh tranh, mở rộng thị trường",
       "url": "https://mae.gov.vn/ung-dung-khcn-trong-nganh-thuy-san-va-kiem-ngu-minh-bach-nguon-goc-nang-cao-suc-canh-tranh-mo-rong-thi-truong-23642.htm"
     },
+    "cc48950720cad7e034fe95dcca1c1c0d1f600351387fc7cc6a4e4ff8b98fbead": {
+      "category": "Văn bản quy phạm pháp luật",
+      "doc_number": "114/2026/TT-BGDĐT",
+      "events": [
+        {
+          "at": "2026-12-23T08:53:24+00:00",
+          "reason": "Apps Script confirmed fresh package.",
+          "stage": "delivery",
+          "status": "sheets_acknowledged"
+        }
+      ],
+      "first_seen_at": "2026-12-23T08:53:24+00:00",
+      "key": "cc48950720cad7e034fe95dcca1c1c0d1f600351387fc7cc6a4e4ff8b98fbead",
+      "last_updated_at": "2026-12-23T08:53:24+00:00",
+      "latest_status": "sheets_acknowledged",
+      "stages": {
+        "delivery": {
+          "at": "2026-12-23T08:53:24+00:00",
+          "reason": "Apps Script confirmed fresh package.",
+          "status": "sheets_acknowledged"
+        }
+      },
+      "title": "Sửa đổi, bổ sung một số điều của các Thông tư về lĩnh vực giáo dục phổ thông",
+      "url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220821&classid=1&orggroupid=4"
+    },
     "cc527b92b7de4f77a7c4fb75057a86bb2580dcf7e9deec79cb3f1ec027429d75": {
       "category": "Văn bản địa phương",
       "discovered_at": "2026-12-23T03:54:59+00:00",
@@ -304743,6 +304727,6 @@
       "url": "https://danang.gov.vn/gop-y-du-thao-van-ban-quy-pham-phap-luat?p_p_id=VanBanDuThao_WAR_sdtvanbanportlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_VanBanDuThao_WAR_sdtvanbanportlet_action=themMoi&id=20309&view=details"
     }
   },
-  "updated_at": "2026-12-23T08:16:15+00:00",
+  "updated_at": "2026-12-23T08:53:24+00:00",
   "version": 1
 }
