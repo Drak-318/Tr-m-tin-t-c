@@ -202,6 +202,8 @@ def is_legal_news_article(url):
         parsed=urlsplit(str(url or ""))
         host=(parsed.hostname or "").lower().removeprefix("www.")
         path=parsed.path.casefold()
+        if host in {"baochinhphu.vn","cms.baochinhphu.vn","xaydungchinhsach.chinhphu.vn","vpcp.chinhphu.vn"}:
+            return bool(re.search(r"-\d{12,}\.htm$",path))
         if host=="luatvietnam.vn" or host.endswith(".luatvietnam.vn"):
             return path.endswith("-article.html") or path.startswith("/tin-van-ban-moi/")
         if host=="thuvienphapluat.vn" or host.endswith(".thuvienphapluat.vn"):
@@ -229,12 +231,61 @@ def is_draft_title(title):
     low=clean_title(title).casefold()
     return any(x in low for x in ("dự thảo","du thao","lấy ý kiến","lay y kien","hồ sơ dự thảo"))
 
+def extract_government_announcement(text):
+    """A government signing statement is a lead, not an original-file receipt."""
+    text=clean_title(text)
+    marker=re.search(r"\(Chinhphu\.vn\)\s*[-–—]?\s*",text,re.I)
+    if marker:
+        text=text[marker.end():]
+    # Restrict the actor to a government office holder, optional proper name,
+    # and an explicit signing verb. A statement merely referring to a prior
+    # document or requesting someone sign it is not evidence.
+    name=r"(?-i:[A-ZÀ-ỸĐ][a-zà-ỹđ]+)(?:\s+(?-i:[A-ZÀ-ỸĐ][a-zà-ỹđ]+)){1,5}"
+    actor=r"(?:Chính phủ|(?:Phó\s+)?Thủ tướng(?:\s+(?:Chính phủ|Thường trực))?(?:\s+"+name+r")?)"
+    label=r"(Nghị định|Nghị quyết|Quyết định|Chỉ thị)"
+    m=re.match(r"^(?:Thay mặt Chính phủ,\s*)?"+actor+r"\s+(?:đã\s+|vừa\s+)?(?:ký(?:\s+ban\s+hành)?|ban\s+hành)\s+"+label+
+               r"\s+(?:số\s*)?(\d{1,7}(?:/20\d{2})?/(?:NĐ-CP|NQ-CP|QĐ-TTg|CT-TTg))\s+ngày\s+(\d{1,2}/\d{1,2}/20\d{2}|\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+20\d{2})(?!\d)",text,re.I)
+    if not m:
+        return {}
+    number=normalize_document_number(m[2])
+    kind=document_type_from_number(number)
+    day=parse_date(m[3])
+    if not day or not number or not kind or kind.casefold()!=m[1].casefold():
+        return {}
+    if re.match(r"^\d+/20\d{2}/",number) and str(day.year)!=number.split("/")[1]:
+        return {}
+    return {"doc_number":number,"doc_type":kind,"issue_date":day.date().isoformat(),
+            "agency":issuer_from_document_number(number)}
+
+
+def unverified_listing_citation(title,number,evidence=None):
+    """Reject a cited instrument masquerading as a separate unstructured own number."""
+    evidence=evidence or {}
+    if any(evidence.get(k) for k in ("structured_number_evidence","catalog_number_evidence","header_evidence")) or evidence.get("date_source")=="document_first_page":
+        return False
+    kind,own=extract_doc_info(title)
+    number=normalize_document_number(number)
+    if not kind or not number or own:
+        return False
+    # Preserve actual separately supplied IDs unless the title itself contains
+    # that exact cited number under an incompatible leading instrument type.
+    leading=re.match(r"^\s*"+re.escape(kind)+r"\b",clean_title(title),re.I)
+    inferred=document_type_from_number(number)
+    return bool(leading and inferred and inferred!=kind and re.search(r"(?<![\w/])"+re.escape(number)+r"(?![\w/&-])",clean_title(title),re.I))
+
+
 def extract_doc_info(title):
     """Extract a document's own type/number, prioritizing its own prefix over citations."""
     title=clean_title(title)
     title=re.sub(r"^Bộ luật\b","Luật",title,flags=re.I)
     if not title:
         return None,None
+    statement=extract_government_announcement(title)
+    if statement:
+        return statement["doc_type"],statement["doc_number"]
+    # Do not let a Government news excerpt appended to a headline supply an
+    # unrelated number when no positive signing statement can be parsed.
+    title=re.split(r"\(Chinhphu\.vn\)\s*[-–—]?",title,maxsplit=1,flags=re.I)[0].strip()
     low=title.casefold()
     if any(low==j or (len(low)<55 and j in low) for j in JUNK_EXACT):
         return None,None

@@ -616,6 +616,24 @@ class CollectorTests(unittest.TestCase):
             )
         self.assertEqual(result[0]["doc_number"], "424/2026/NĐ-CP")
 
+    def test_government_news_repairs_unstructured_cited_identity_but_not_catalogue(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+        title="Chương trình hành động của Chính phủ phát triển công nghiệp vật liệu"
+        link="https://baochinhphu.vn/chuong-trinh-102261223174331392.htm"
+        html="<article><h1>"+title+"</h1><h2>(Chinhphu.vn) - Thay mặt Chính phủ, Phó Thủ tướng Thường trực Phạm Gia Túc ký Nghị quyết số 424/NQ-CP ngày 23/12/2026 thực hiện Kết luận số 83-KL/TW ngày 8/8/2026.</h2></article>"
+        row={"title":title,"link":link,"doc_number":"83-KL/TW","doc_type":"Kết luận"}
+        with patch("scanner.collectors.fetch_response",return_value=SimpleNamespace(text=html,url=link)):
+            result=enrich_items_from_detail(SimpleNamespace(),[dict(row)],"https://baochinhphu.vn/",
+                    {"detail_metadata_enrichment":True,"detail_content_selectors":["article"]})
+            self.assertEqual(result[0]["doc_number"],"424/NQ-CP")
+            self.assertEqual(result[0]["issue_date"],"2026-12-23")
+            self.assertNotEqual(result[0].get("date_source"),"document_first_page")
+            protected=enrich_items_from_detail(SimpleNamespace(),[{**row,"structured_number_evidence":True}],"https://baochinhphu.vn/",
+                    {"detail_metadata_enrichment":True,"detail_content_selectors":["article"]})
+            self.assertEqual(protected[0]["doc_number"],"83-KL/TW")
+
     def test_detail_article_body_enriches_missing_decree_number_and_issue_date(self):
         from types import SimpleNamespace
         from unittest.mock import patch

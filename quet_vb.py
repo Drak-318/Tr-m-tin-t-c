@@ -31,7 +31,7 @@ from scanner.quality_audit import audit_source_outcomes, primary_source_failed, 
 from scanner.document_trace import record_document_trace, document_trace_counts, flush_document_trace
 from scanner.pipeline_roles import StageLedger
 from scanner.admin_routing import assign_sources, source_route
-from scanner.normalizer import is_personal_or_one_off_document, is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment
+from scanner.normalizer import is_personal_or_one_off_document, is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment, extract_government_announcement, unverified_listing_citation
 from scanner.date_verifier import parse_date
 from scanner.deduplication import delivery_match_urls, register_review_leads
 from scanner.gap_scheduler import select_gap_candidates
@@ -936,6 +936,17 @@ def main():
             doc_type=item.get("doc_type") or doc_type
             structured_number=(normalize_document_number(item.get("doc_number")) if item.get("date_source")=="document_first_page" else reconcile_listing_number(title,item.get("doc_number")))
             number=structured_number or normalize_document_number(number)
+            if not (item.get("structured_number_evidence") or item.get("catalog_number_evidence") or item.get("header_evidence") or item.get("date_source")=="document_first_page"):
+                official=extract_government_announcement(title)
+                if official and is_legal_news_article(source_link) and (urlsplit(source_link).hostname or "") in {"baochinhphu.vn","cms.baochinhphu.vn","xaydungchinhsach.chinhphu.vn","vpcp.chinhphu.vn"}:
+                    # Announcements are only leads; the article gate still
+                    # requires a verified original before publishing.
+                    structured_number=number=official["doc_number"]
+                    doc_type=official["doc_type"]
+                    issue_date=official["issue_date"]
+                elif unverified_listing_citation(title,number,item):
+                    doc_type=extract_doc_info(title)[0]
+                    structured_number=number=""
             if (re.match(r"^\s*v\s*/\s*v(?:\b|:)",title,re.I)
                     and not (item.get("structured_number_evidence") or item.get("header_evidence") or item.get("date_source")=="document_first_page")
                     and number and document_type_from_number(number) in {"Nghị quyết","Nghị định","Thông tư","Quyết định","Luật"}):

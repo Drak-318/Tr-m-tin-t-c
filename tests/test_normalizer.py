@@ -11,6 +11,22 @@ class NormalizerTests(unittest.TestCase):
         self.assertEqual(extract_doc_info("Tờ trình về việc sửa đổi Nghị quyết số 65/NQ-HĐND"),("Tờ trình",None))
         self.assertEqual(extract_doc_info("Tờ trình số 12/TTr-UBND về việc sửa đổi Nghị quyết số 65/NQ-HĐND"),("Tờ trình","12/TTR-UBND"))
 
+    def test_signed_government_announcement_does_not_inherit_cited_party_conclusion(self):
+        from scanner.normalizer import extract_government_announcement
+        title="Chương trình hành động của Chính phủ phát triển công nghiệp vật liệu Việt Nam (Chinhphu.vn) - Thay mặt Chính phủ, Phó Thủ tướng Thường trực Phạm Gia Túc ký Nghị quyết số 424/NQ-CP ngày 23/12/2026 ban hành Chương trình hành động của Chính phủ thực hiện Kết luận số 83-KL/TW ngày 8/8/2026"
+        self.assertEqual(extract_doc_info(title),("Nghị quyết","424/NQ-CP"))
+        self.assertEqual(extract_government_announcement(title)["issue_date"],"2026-12-23")
+        self.assertEqual(extract_government_announcement(title.replace("ký Nghị quyết","đề nghị ký Nghị quyết")),{})
+        self.assertEqual(extract_government_announcement(title.replace("23/12/2026","31/11/2026")),{})
+        self.assertEqual(extract_government_announcement("Phó Thủ tướng ký Nghị định số 424/2026/NĐ-CP ngày 27/11/2026")["doc_number"],"424/2026/NĐ-CP")
+
+    def test_unstructured_dispatch_number_must_not_borrow_cited_decision(self):
+        from scanner.normalizer import unverified_listing_citation
+        title="Công văn triển khai thực hiện Quyết định số 122/2026/QĐ-UBND và chấn chỉnh việc cập nhật dữ liệu"
+        self.assertTrue(unverified_listing_citation(title,"122/2026/QĐ-UBND"))
+        self.assertFalse(unverified_listing_citation(title,"122/2026/QĐ-UBND",{"structured_number_evidence":True}))
+        self.assertFalse(unverified_listing_citation("Công văn 122/UBND-VP triển khai quyết định","122/UBND-VP"))
+
     def test_infer_type_from_number_suffix_when_title_omits_type(self):
         cases = [
             ("Số 123/2026/NĐ-CP về chính sách thuế", "Nghị định", "123/2026/NĐ-CP"),
