@@ -1,0 +1,62 @@
+import copy
+import unittest
+from datetime import datetime, timezone
+from unittest.mock import patch
+from scanner.pdf_completion import audited_pdf_proof, find_pdf, select_due, pdf_candidate_hints
+
+class RecordedFirstPageAuditTests(unittest.TestCase):
+    def setUp(self):
+        self.now=datetime(2026,12,23,tzinfo=timezone.utc)
+        self.hints=pdf_candidate_hints()
+        self.ref="106/2026/TT-BGDĐT"
+        self.row={"doc_number":self.ref,"status":"pending","sources":[],
+                  "candidate_checks":{self.hints[self.ref]["url"]:1},
+                  "retry_after":"2026-12-24T12:00:00+00:00"}
+
+    def test_six_real_audits_are_valid_first_page_proof_not_receipts(self):
+        for ref in ("54/2026/TT-BYT","55/2026/TT-BYT","68/2026/TT-BNNMT",
+                    "106/2026/TT-BGDĐT","107/2026/TT-BGDĐT","410/2026/NĐ-CP"):
+            with self.subTest(ref=ref):
+                row={"doc_number":ref,"status":"pending"}
+                proof=audited_pdf_proof(ref,row,self.hints,self.now)
+                self.assertEqual(proof["doc_number"],ref)
+                self.assertEqual(proof["attachment_url"],self.hints[ref]["url"])
+                self.assertEqual(proof["date_source"],"document_first_page")
+                self.assertNotIn("receipt_status",proof)
+                self.assertEqual(row["status"],"pending")
+
+    def test_exact_audit_is_reusable_after_failed_network_attempt(self):
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
+            self.assertEqual(len(select_due({"items":{self.ref:self.row}},1,self.now)),1)
+            with patch("scanner.pdf_completion.audited_pdf_proof",
+                       return_value=audited_pdf_proof(self.ref,self.row,self.hints,self.now)), \
+                 patch("scanner.review_evidence.verify_review_evidence") as verify, \
+                 patch("scanner.collectors.search_central_reference_web") as search:
+                self.assertEqual(find_pdf(self.row)["audit_sha256"],self.hints[self.ref]["sha256"])
+                verify.assert_not_called()
+                search.assert_not_called()
+                self.assertEqual(self.row["status"],"pending")
+
+    def test_no_proof_from_incomplete_wrong_or_stale_audit(self):
+        for field,value in (("doc_number","107/2026/TT-BGDĐT"),("agency","Bộ Y tế"),
+                            ("method","file_name"),("date","2026-12-01"),("size_bytes",40*1024*1024),
+                            ("title",""),("pages",0)):
+            with self.subTest(field=field):
+                h=copy.deepcopy(self.hints)
+                h[self.ref]["first_page_audit"][field]=value
+                self.assertEqual(audited_pdf_proof(self.ref,self.row,h,self.now),{})
+        for field,value in (("sha256","unknown"),("checked_at","2026-12-01"),
+                            ("url","https://example.com/file.pdf")):
+            h=copy.deepcopy(self.hints);h[self.ref][field]=value
+            self.assertEqual(audited_pdf_proof(self.ref,self.row,h,self.now),{})
+
+    def test_attachment_network_error_is_not_not_found(self):
+        row={"doc_number":"99/2026/TT-BYT","status":"pending","sources":["https://moh.gov.vn/a.pdf"]}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value={}), \
+             patch("scanner.review_evidence.verify_review_evidence",
+                   return_value={"basis":"unknown","error":"ATTACHMENT_HTTP_429"}), \
+             patch("scanner.collectors.search_central_reference_web",return_value=([],"")):
+            self.assertEqual(find_pdf(row),{})
+            self.assertEqual(row["last_error"],"SourceLookupError")
+            self.assertEqual(row["last_attachment_error"],"ATTACHMENT_HTTP_429")
+if __name__=="__main__": unittest.main()
