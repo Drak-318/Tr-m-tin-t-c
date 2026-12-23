@@ -15,7 +15,7 @@ DOWNLOAD_LABEL=re.compile(r"tài liệu đính kèm|tệp đính kèm|file đín
 def allowed_host(url, domains):
     p=urlsplit(url)
     host=(p.hostname or "").lower()
-    return p.scheme in {"http","https"} and any(host==d.lower().strip(".") or host.endswith("."+d.lower().strip(".")) for d in domains if d)
+    return p.scheme in {"http","https"} and not p.username and not p.password and any(host==d.lower().strip(".") or host.endswith("."+d.lower().strip(".")) for d in domains if d)
 
 def attachment_candidates(container, page_url, domains, own_number=""):
     own=normalize_document_number(own_number)
@@ -23,25 +23,30 @@ def attachment_candidates(container, page_url, domains, own_number=""):
     for node in container.find_all(["a","iframe","embed","object","img","button"]):
         # Public markup sometimes exposes a download URL in a data attribute.
         # Never execute inline JavaScript or construct a protected endpoint.
-        raw=next((str(node.get(key) or "").strip() for key in ("href","src","data","data-download-url","data-file-url","data-href","data-url","data-src") if str(node.get(key) or "").strip() and not str(node.get(key) or "").strip().lower().startswith(("#","javascript:","mailto:"))), "")
-        if not raw: continue
-        url=canonicalize_url(urljoin(page_url,raw))
-        if not allowed_host(url,domains): continue
-        label=clean_title(node.get_text(" ",strip=True) or node.get("title") or node.get("aria-label") or node.get("alt") or "")
-        path=unquote(urlsplit(url).path).lower()
-        hint=unquote(urlsplit(url).query).lower()
-        mime=str(node.get("type") or "").lower()
-        name=str(node.get("download") or "").lower()
-        suffix=next((s for s in FILE_SUFFIXES if re.search(re.escape(s)+r"(?:/|$)",path) or name.endswith(s) or re.search(re.escape(s)+r"(?:[&#;]|$)",hint)),"")
-        scan=bool(SCAN_LABEL.search(label))
-        if (node.name=="img" or suffix in IMAGE_SUFFIXES or mime.startswith("image/")) and not scan: continue
-        if not (suffix or "application/pdf" in mime or "msword" in mime or "wordprocessingml" in mime or DOWNLOAD_LABEL.search(label) or scan): continue
-        _,number=extract_doc_info(re.sub(r"^(?:toàn văn|tải về|download)\s*[:：\-–]?\s*","",label,flags=re.I))
-        number=normalize_document_number(number)
-        if own and number and own!=number: continue
-        score=(100 if own and number==own else 0)+(20 if number else 0)+(10 if suffix==".pdf" else 5 if suffix in {".doc",".docx"} else 0)
-        candidate={"url":url,"label":label,"number":number,"scan":scan,"score":score}
-        if url not in result or score>result[url]["score"]: result[url]=candidate
+        raw_urls=list(dict.fromkeys(str(node.get(key) or "").strip()
+            for key in ("href","src","data","data-download-url","data-file-url","data-href","data-url","data-src")
+            if str(node.get(key) or "").strip() and not str(node.get(key) or "").strip().lower().startswith(("#","javascript:","mailto:"))))
+        for raw in raw_urls:
+            try:
+                url=canonicalize_url(urljoin(page_url,raw))
+                if not allowed_host(url,domains): continue
+            except ValueError:
+                continue
+            label=clean_title(node.get_text(" ",strip=True) or node.get("title") or node.get("aria-label") or node.get("alt") or "")
+            path=unquote(urlsplit(url).path).lower()
+            hint=unquote(urlsplit(url).query).lower()
+            mime=str(node.get("type") or "").lower()
+            name=str(node.get("download") or "").lower()
+            suffix=next((s for s in FILE_SUFFIXES if re.search(re.escape(s)+r"(?:/|$)",path) or name.endswith(s) or re.search(re.escape(s)+r"(?:[&#;]|$)",hint)),"")
+            scan=bool(SCAN_LABEL.search(label))
+            if (node.name=="img" or suffix in IMAGE_SUFFIXES or mime.startswith("image/")) and not scan: continue
+            if not (suffix or "application/pdf" in mime or "msword" in mime or "wordprocessingml" in mime or DOWNLOAD_LABEL.search(label) or scan): continue
+            _,number=extract_doc_info(re.sub(r"^(?:toàn văn|tải về|download)\s*[:：\-–]?\s*","",label,flags=re.I))
+            number=normalize_document_number(number)
+            if own and number and own!=number: continue
+            score=(100 if own and number==own else 0)+(20 if number else 0)+(10 if suffix==".pdf" else 5 if suffix in {".doc",".docx"} else 0)
+            candidate={"url":url,"label":label,"number":number,"scan":scan,"score":score}
+            if url not in result or score>result[url]["score"]: result[url]=candidate
     candidates=sorted(result.values(),key=lambda x:-x["score"])
     # Different explicitly named instruments in a news article are ambiguous.
     if not own and len({x["number"] for x in candidates if x["number"]})>1: return []
@@ -94,3 +99,4 @@ def verify_document_attachment(session,url,domains,config=None,allow_scan=False)
         return "","","ATTACHMENT_REDIRECT_LIMIT"
     except requests.RequestException as exc:
         return "","",f"ATTACHMENT_{type(exc).__name__}"
+

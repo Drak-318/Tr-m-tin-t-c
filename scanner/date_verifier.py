@@ -77,7 +77,11 @@ def resolve_document_date(title, source_date=None, issue_date=None, today=None):
     """Prefer issuance evidence; reject future dates rather than treating an effective date as a published date."""
     current_day = today or datetime.now(VIETNAM_TZ).date()
     explicit_issue_date = parse_date(issue_date)
-    if explicit_issue_date and explicit_issue_date.date() <= current_day:
+    if explicit_issue_date:
+        # An explicit future issuance is contradictory evidence, not a reason
+        # to overwrite it with a plausible posting date.
+        if explicit_issue_date.date() > current_day:
+            return None, "unknown"
         return explicit_issue_date, "issue_date"
     issue_date_from_title = extract_issue_date(_clean_title(title))
     if issue_date_from_title and issue_date_from_title.date() <= current_day:
@@ -106,3 +110,4 @@ def official_posted_date(text, number, today=None):
     if not date or not 0<=(current-date.date()).days<=60 or f"/{date.year}/" not in number:
         return ""
     return date.date().isoformat()
+
