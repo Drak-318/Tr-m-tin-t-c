@@ -7,7 +7,7 @@ from .document_header import canonical_number, fetch_document_header
 from .normalizer import clean_title, canonicalize_url, extract_doc_info, document_type_from_number
 
 # Explicit public storage provider observed in official provincial portals.
-PUBLIC_STORAGE = ("storage-vnportal.vnpt.vn",)
+PUBLIC_STORAGE = ("storage-vnportal.vnpt.vn","media.vietnamplus.vn")
 ARTICLE_ROUTE = re.compile(r"(?:thong-tin-chi-dao-dieu-hanh|tin-tuc|tin-hoat-dong|chi-dao-dieu-hanh|thong-tin-dieu-hanh|tin-chi-tiet|news|article|detail)(?:/|[.?]|$)", re.I)
 ATTRS = ("href", "src", "data", "data-download-url", "data-file-url", "data-href", "data-url", "data-src", "data-download", "data-file", "data-attachment-url", "data-pdf", "data-link", "data-path", "data-filepath", "data-file-path", "data-download-link", "data-original")
 FILE = re.compile(r"\.(?:pdf|docx?|zip|rar)(?:$|[?&#;])", re.I)
@@ -15,8 +15,8 @@ LABEL = re.compile(r"(?:văn bản|tài liệu|tệp|file)\s*(?:đính kèm|số
 
 def is_article(url):
     p = urlsplit(url)
-    if (p.hostname or "").lower().removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn"}:
-        return bool(re.search(r"-post\d+\.html$",p.path,re.I))
+    if (p.hostname or "").lower().removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn","vietnamplus.vn"}:
+        return bool(re.search(r"-post\d+\.(?:html|vnp)$",p.path,re.I))
     if (p.hostname or "").lower().removeprefix("www.") in {"baochinhphu.vn","xaydungchinhsach.chinhphu.vn","giaoduc.net.vn","daibieunhandan.vn"}:
         return bool(re.search(r"(?:-post\d+|\d{8,})\.html?$",p.path,re.I) or re.search(r"-\d{8,}\.htm$",p.path,re.I))
     if re.search(r"/(?:newsid|articleid)/\d+(?:/|$)",p.path,re.I):

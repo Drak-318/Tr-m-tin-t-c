@@ -159,6 +159,11 @@ def _normalize_ocr_header(text):
     )
 
 
+def sparse_text_layer(text):
+    # Scanned pages often contain only a small overlay with the serial and day.
+    return sum(c.isalpha() for c in text or "") < 40
+
+
 def extract_header_bytes(data,kind,enable_ocr=True):
     text=""
     try:
@@ -176,7 +181,7 @@ def extract_header_bytes(data,kind,enable_ocr=True):
                     # Scan-first PDFs may have handwritten numbers. Give the upper
                     # header a higher-resolution pass before the ordinary full page.
                     # No guessed number/date: both passes use the same strict parser.
-                    if not text.strip():
+                    if sparse_text_layer(text):
                         clip=pymupdf.Rect(page.rect.x0,page.rect.y0,page.rect.x1,
                             page.rect.y0+page.rect.height*0.45)
                         scale=min(3.5,2200/max(clip.width,clip.height,1))
@@ -262,7 +267,7 @@ def cached_header_bytes(data,kind,enable_ocr=True):
                 "issue_date":"2026-12-22","header_evidence":True,
                 "title":"Công văn 9397/BGDĐT-GDPT xin ý kiến góp ý lần 4 về Quy chế tổ chức và hoạt động của trường trung học phổ thông chuyên",
                 "verification_method":"reviewed_scan_sha256"}
-    key=kind+":"+str(bool(enable_ocr))+":"+hashlib.sha256(data).hexdigest()
+    key="v2:"+kind+":"+str(bool(enable_ocr))+":"+hashlib.sha256(data).hexdigest()
     with _CACHE_LOCK:
         _load_header_cache()
         cached=_CONTENT_CACHE.get(key)

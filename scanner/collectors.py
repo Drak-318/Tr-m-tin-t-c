@@ -1635,7 +1635,7 @@ def scan_source(source,config):
                 from .deep_document_discovery import safe_public_url
                 for pending in deep_review:
                     page=pending.get("article_url") or base_url
-                    domains=[urlsplit(base_url).hostname,"storage-vnportal.vnpt.vn",*(config.get("deep_attachment_domains") or []),*(config.get("attachment_allowed_domains") or []),*(config.get("allowed_final_domains") or [])]
+                    domains=[urlsplit(base_url).hostname,"storage-vnportal.vnpt.vn","media.vietnamplus.vn",*(config.get("deep_attachment_domains") or []),*(config.get("attachment_allowed_domains") or []),*(config.get("allowed_final_domains") or [])]
                     file=safe_public_url(pending.get("url",""),page,[d for d in domains if d])
                     if not file or not urlsplit(file).path.lower().endswith((".pdf",".docx")):
                         continue

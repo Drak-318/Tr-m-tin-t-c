@@ -157,7 +157,7 @@ def is_relevant_local_document(title, doc_type="", doc_number=""):
 def canonicalize_url(url):
     try:
         p=urlsplit(str(url).strip())
-        q=[(k,v) for k,v in parse_qsl(p.query,keep_blank_values=True) if not is_sbv_return_link(p,k,v) and not k.lower().startswith("utm_") and k.lower() not in {"fbclid","gclid","ref","source"}]
+        q=[(k,v) for k,v in parse_qsl(p.query,keep_blank_values=True) if not is_sbv_return_link(p,k,v) and not k.lower().startswith("utm_") and k.lower() not in {"_gl","_ga","fbclid","gclid","ref","source"}]
         return urlunsplit((p.scheme.lower(),p.netloc.lower(),p.path or "/",urlencode(q,doseq=True),""))
     except Exception: return str(url).strip()
 
