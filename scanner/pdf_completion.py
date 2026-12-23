@@ -182,18 +182,46 @@ def save_queue(queue):
 def now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+def official_catalog_key(url):
+    """Government catalogue filters are presentation-only for exact docid pages."""
+    p=urlsplit(url)
+    if p.hostname not in {"chinhphu.vn","vanban.chinhphu.vn"} or p.path!="/":
+        return ""
+    params={k.lower():v for k,v in parse_qs(p.query).items()}
+    if params.get("pageid")==["27160"] and len(params.get("docid",[]))==1 and params["docid"][0].isdigit():
+        return "gov:"+params["docid"][0]
+    return ""
+
+
+def candidate_key(url):
+    return official_catalog_key(url) or url
+
+
+def candidate_count(checks,url):
+    key=candidate_key(url)
+    if key==url:
+        return int(checks.get(url,0))
+    return sum(int(v) for u,v in checks.items() if candidate_key(u)==key)
+
+
 def merge_pdf_candidates(entry, incoming):
-    """Keep a bounded active list; new, untried evidence must not be truncated."""
+    """Preserve official catalogue evidence and rotate other public candidates."""
     old = [url for url in dict.fromkeys(public_url(v) for v in entry.get("sources", [])) if url]
     new = [url for url in dict.fromkeys(public_url(v) for v in incoming) if url and url not in old]
     checks = entry.setdefault("candidate_checks", {})
-    candidates = new + old
-    candidates.sort(key=lambda url: int(checks.get(url, 0)))
-    entry["sources"] = candidates[:16]
-    # Remember checks for evicted links as well, so repeated search hits cannot
-    # indefinitely displace untried evidence. Bound historical metadata.
-    active = set(entry["sources"])
-    inactive = [url for url in checks if url not in active]
+    candidates = {}
+    for url in old+new:
+        key=candidate_key(url)
+        if key not in candidates or (not checks.get(url) and not official_catalog_key(url)):
+            candidates[key]=url
+    urls=list(candidates.values())
+    # Reserve two catalogue entries, including a possible conflicting docid;
+    # the first page must still prove the requested number and issue date.
+    official=sorted((u for u in urls if official_catalog_key(u)),key=lambda u:candidate_count(checks,u))[:2]
+    remaining=sorted((u for u in urls if u not in official),key=lambda u:(candidate_count(checks,u),u in old))
+    entry["sources"]=(official+remaining)[:16]
+    active={candidate_key(u) for u in entry["sources"]}
+    inactive = [url for url in checks if candidate_key(url) not in active]
     for url in inactive[:-240]:
         checks.pop(url, None)
     return entry["sources"]
@@ -385,11 +413,19 @@ def find_pdf(entry):
         if evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
             failures.append(url)
         return None
+    # Collapse redundant catalogue filters even for historical queue entries.
+    merge_pdf_candidates(entry, ())
     # Try a known candidate before external search; a broken search provider
     # must not block a usable original link already held in the queue.
     known=sorted((url for url in entry["sources"] if urlsplit(url).path.lower().endswith(".pdf")),key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
+    catalog=[u for u in entry["sources"] if official_catalog_key(u)]
+    direct_official=[u for u in known if (urlsplit(u).hostname or "").endswith(".chinhphu.vn")]
+    if catalog and not direct_official:
+        known=sorted(catalog,key=lambda u:candidate_count(checked,u))
+    elif direct_official:
+        known=direct_official
     if not known:
-        known=[url for url in entry["sources"] if not checked.get(url,0)]
+        known=[url for url in entry["sources"] if not candidate_count(checked,url)]
     if known:
         evidence=check(known[0])
         if evidence:return evidence
@@ -411,7 +447,7 @@ def find_pdf(entry):
             merge_pdf_candidates(entry,(row.get("link") for row in result.get("items",[]) if normalize_document_number(row.get("doc_number"))==ref or ref in str(row.get("title",""))))
         except Exception:
             pass
-    candidates=sorted((u for u in entry["sources"] if u not in attempted),key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
+    candidates=sorted((u for u in entry["sources"] if candidate_key(u) not in {candidate_key(v) for v in attempted}),key=lambda url:(candidate_count(checked,url),entry["sources"].index(url)))
     for url in candidates[:max(0,2-len(attempted))]:
         evidence=check(url)
         if evidence:return evidence
