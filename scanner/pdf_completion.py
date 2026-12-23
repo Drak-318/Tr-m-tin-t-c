@@ -15,7 +15,7 @@ QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
 DOMAINS=("media.vietnamplus.vn","phapluat.gov.vn","sav.gov.vn","toaan.gov.vn","quochoi.vn","chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
          "mof.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
          "sbv.gov.vn","mae.gov.vn","bvhttdl.gov.vn","mst.gov.vn","mps.gov.vn",
-         "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn","thuvienphapluat.vn","luatvietnam.vn","giaoduc.net.vn","daibieunhandan.vn","dbnd.1cdn.vn","dienbien.tnu.edu.vn","tnu.edu.vn","hcm.edu.vn","hanoi.edu.vn")
+         "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn","media.bcy.gov.vn","thuvienphapluat.vn","luatvietnam.vn","giaoduc.net.vn","daibieunhandan.vn","dbnd.1cdn.vn","dienbien.tnu.edu.vn","tnu.edu.vn","hcm.edu.vn","hanoi.edu.vn")
 
 def pdf_reference(row):
     n=(normalize_document_number(row.get("doc_number")) if row.get("date_source")=="document_first_page" else reconcile_listing_number(row.get("title",""),row.get("doc_number")))
@@ -360,6 +360,43 @@ def untried_pdf_hint(ref,row,hints):
     return url if not candidate_count(row.get("candidate_checks",{}),url) else ""
 
 
+def official_audit_origin(ref,link,catalog):
+    """Accept only the known official file/catalogue route for this issuer.
+
+    External catalogues are provenance, not first-page evidence. Do not extend
+    this exception to arbitrary .gov.vn mirrors or first-page-only files.
+    """
+    file=urlsplit(link)
+    if file.hostname in {"datafiles.chinhphu.vn","moet.gov.vn"}:
+        return True
+    try:
+        page=urlsplit(str(catalog or ""))
+        if page.scheme!="https" or page.username or page.password or page.port not in (None,443):
+            return False
+        number,year,suffix=ref.split("/")
+        if not number.isdigit() or not year.isdigit():
+            return False
+        path=file.path.lower()
+        if file.hostname=="bocongan.gov.vn" and suffix=="TT-BCA":
+            return (bool(re.fullmatch(r"/media/bca-media/library-[a-z0-9-]+-thong-tu-"+str(int(number))+"-"+year+r"\.pdf",path))
+                    and page.hostname=="vanban.bocongan.gov.vn"
+                    and page.path.startswith("/co-so-du-lieu-van-ban/")
+                    and bool(re.search(r"-\d+$",page.path)))
+        if file.hostname=="media.bcy.gov.vn" and suffix=="TT-BQP":
+            params=parse_qs(page.query)
+            return (path==f"/tw-bancoyeu/1/filevanbanchidao/tt{int(number)}.{year}bqp.pdf"
+                    and page.hostname=="bcy.gov.vn" and page.path in ("","/")
+                    and params.get("pageid")==["27218"]
+                    and len(params.get("p_steering",[]))==1 and params["p_steering"][0].isdigit())
+        if file.hostname=="bvhttdl.gov.vn" and suffix=="TT-BVHTTDL":
+            return (bool(re.fullmatch(r"/uploads/pdf/"+year+r"/\d{2}/\d{2}/tt-"+str(int(number))+r"\.pdf",path))
+                    and page.hostname=="bvhttdl.gov.vn"
+                    and page.path.lower()=="/pages/van-ban-quan-ly.aspx")
+    except (ValueError,TypeError):
+        return False
+    return False
+
+
 def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     """Reuse a separately inspected first-page original, never a filename hint.
 
@@ -377,7 +414,7 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     if not isinstance(audit,dict) or audit.get("method") not in {"pdf_text_header","pdf_ocr_header"}:
         return {}
     link=public_url(hint.get("url"))
-    if (not link or urlsplit(link).hostname not in {"datafiles.chinhphu.vn","moet.gov.vn"}
+    if (not link or not official_audit_origin(ref,link,hint.get("catalog_url"))
             or not urlsplit(link).path.lower().endswith(".pdf")
             or audit.get("doc_number")!=ref or audit.get("date")!=hint.get("date")
             or audit.get("agency")!=issuer_from_document_number(ref)
