@@ -113,11 +113,12 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 from .provincial_mirrors import mirror_public_file
                 if not mirror_public_file(verified):
                     return {"date":"","basis":"unknown","error":"Tệp chuyển hướng ra ngoài kho công khai đã duyệt."}
-            header=fetch_document_header(session,verified,kind,domains,{**settings,"large_numbered_pdf":bool(expected)})
+            header_config={**settings,"large_numbered_pdf":bool(expected)}
+            header=fetch_document_header(session,verified,kind,domains,header_config)
             actual=canonical_number(header.get("doc_number"))
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
-                return {"date":"","basis":"unknown","error":"Chưa xác minh được số hiệu và ngày trên trang đầu."}
+                return {"date":"","basis":"unknown","error":header_config.get("_header_error") or ("ATTACHMENT_HEADER_NUMBER_MISMATCH" if expected and actual and actual!=expected else "ATTACHMENT_HEADER_UNVERIFIED")}
             doc_type=header.get("doc_type") or document_type_from_number(actual)
             if not doc_type:
                 return {"date":"","basis":"unknown","error":"Chưa xác minh loại văn bản."}

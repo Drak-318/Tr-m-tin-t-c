@@ -599,8 +599,10 @@ def find_pdf(entry):
         error=str(evidence.get("attachment_error") or evidence.get("error") or "")
         if re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",error):
             entry["last_attachment_error"]=error
+            if urlsplit(url).path.lower().endswith(".pdf"):
+                entry["last_direct_attachment_error"]=error
             observed_attachment_error=error
-            if error.startswith("ATTACHMENT_HTTP_") or error not in {"ATTACHMENT_SIGNATURE_MISSING","ATTACHMENT_HOST_NOT_ALLOWED","ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_CATALOG_DATE_MISMATCH"}:
+            if error.startswith("ATTACHMENT_HTTP_") or error not in {"ATTACHMENT_SIGNATURE_MISSING","ATTACHMENT_HOST_NOT_ALLOWED","ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_HEADER_NUMBER_MISMATCH","ATTACHMENT_CATALOG_DATE_MISMATCH"}:
                 failures.append(url)
         elif evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
             failures.append(url)
@@ -639,7 +641,7 @@ def find_pdf(entry):
         if failures or entry.get("lookup_status")=="source_error":
             entry["lookup_status"]="source_error"
             entry["last_error"]="SourceLookupError"
-        elif observed_attachment_error in {"ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_CATALOG_DATE_MISMATCH"}:
+        elif observed_attachment_error in {"ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_HEADER_NUMBER_MISMATCH","ATTACHMENT_CATALOG_DATE_MISMATCH"}:
             entry["lookup_status"]="header_unverified"
         else:
             entry["lookup_status"]="known_candidates_pending"
@@ -667,7 +669,7 @@ def find_pdf(entry):
         evidence=check(url)
         if evidence:return evidence
     # Search-provider errors and access restrictions are not evidence of absence.
-    entry["lookup_status"]="source_error" if failures or error else ("header_unverified" if observed_attachment_error in {"ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_CATALOG_DATE_MISMATCH"} else "not_found")
+    entry["lookup_status"]="source_error" if failures or error else ("header_unverified" if observed_attachment_error in {"ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_HEADER_NUMBER_MISMATCH","ATTACHMENT_CATALOG_DATE_MISMATCH"} else "not_found")
     if failures or error:
         entry["last_error"]="SourceLookupError"
     return {}
