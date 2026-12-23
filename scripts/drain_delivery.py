@@ -43,6 +43,11 @@ def main():
         stats=process_queue(queue,state,limit=0,delivery_limit=1,deadline=deadline,receiver_health=health)
         print("[PDF-READY]",stats)
     if not quick:
+        try:
+            from scripts.press_backfill import deliver
+            deliver(state,queue,health)
+        except Exception as exc:
+            print("[PRESS-RETRY]",type(exc).__name__)
         triage=triage_pdf_backlog(queue)
         if triage["excluded_old"] or triage["number_conflict"]:save_queue(queue)
         stats=process_queue(queue,state,limit=0,delivery_limit=8,deadline=time.monotonic()+120,receiver_health=health)
