@@ -13,9 +13,10 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
                   "candidate_checks":{self.hints[self.ref]["url"]:1},
                   "retry_after":"2026-12-24T12:00:00+00:00"}
 
-    def test_six_real_audits_are_valid_first_page_proof_not_receipts(self):
-        for ref in ("54/2026/TT-BYT","55/2026/TT-BYT","68/2026/TT-BNNMT",
-                    "106/2026/TT-BGDĐT","107/2026/TT-BGDĐT","410/2026/NĐ-CP"):
+    def test_real_audits_are_valid_first_page_proof_not_receipts(self):
+        active=tuple(ref for ref,hint in self.hints.items() if not hint.get("triage_only"))
+        self.assertEqual(len(active),12)
+        for ref in active:
             with self.subTest(ref=ref):
                 row={"doc_number":ref,"status":"pending"}
                 proof=audited_pdf_proof(ref,row,self.hints,self.now)
@@ -45,10 +46,11 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
             ref=f"{200+index}/2026/TT-{issuer}"
             items[ref]={"doc_number":ref,"status":"pending","attempts":0}
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
-            picked=select_due({"items":items},8,self.now,include_ready=False)
-            self.assertEqual(set(ref for ref,_ in picked[:6]),{ref for ref,hint in self.hints.items() if not hint.get("triage_only")})
-            self.assertEqual(len(picked),8)
-            self.assertEqual(len(set(ref for ref,_ in picked)),8)
+            audited={ref for ref,hint in self.hints.items() if not hint.get("triage_only")}
+            picked=select_due({"items":items},len(audited)+2,self.now,include_ready=False)
+            self.assertEqual(set(ref for ref,_ in picked[:len(audited)]),audited)
+            self.assertEqual(len(picked),len(audited)+2)
+            self.assertEqual(len(set(ref for ref,_ in picked)),len(audited)+2)
             self.assertEqual(len(select_due({"items":items},0,self.now,include_ready=False)),0)
         self.assertTrue(all(row["status"]=="pending" for row in items.values()))
 
