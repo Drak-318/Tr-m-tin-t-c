@@ -249,6 +249,9 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
         gaps=refs-known-waiting
         corroborated=refs&eligible
         per_source.append({"source":url.split("?")[0][:200],"observed":len(refs),
+                           "waiting":len((refs-known)&waiting),
+                           "unacknowledged_pct":round(100*len(refs-known)/len(refs),1),
+                           "corroborated_unacknowledged":sorted(corroborated-known)[:10],
                            "unaccounted":len(gaps),"gap_pct":round(100*len(gaps)/len(refs),1),
                            "dated_independent":len(corroborated),
                            "dated_independent_gap_pct":round(100*len(corroborated&unresolved)/len(corroborated),1) if corroborated else None,

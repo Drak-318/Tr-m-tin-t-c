@@ -110,7 +110,16 @@ def refresh_due(source, items, limit=1):
         candidates=[r for r in read()["items"].values()
                     if r.get("source")==source and r.get("status")=="checked"
                     and r.get("article") in current and r.get("next_at","")<=stamp]
+        listed={canonicalize_url(r["link"]) for r in items}
+        cutoff=(now()-timedelta(days=7)).isoformat()
+        archived=[r for r in read()["items"].values() if r.get("source")==source
+                  and r.get("status")=="checked" and r.get("article") not in listed
+                  and cutoff<=r.get("updated_at","") and r.get("next_at","")<=stamp and legal_relevance(r)]
     candidates.sort(key=lambda r:(not legal_relevance(r),r.get("next_at","")))
+    if archived and limit>0 and (not candidates or now().hour%3==0):
+        old=min(archived,key=lambda r:r["next_at"])
+        current[old["article"]]={"link":old["article"],"title":old["title"]}
+        candidates.insert(0,old)
     return [dict(current[r["article"]],_deep_retry=True,_deep_refresh=True)
             for r in candidates[:max(0,limit)]]
 

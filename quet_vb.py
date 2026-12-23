@@ -401,13 +401,18 @@ def main():
     gap_candidates=select_gap_candidates(eligible,limit=18,per_series=6)
     gap_audit_stats["candidates"]=len(gap_candidates)
     if profile!="priority" and supplemental_allowed("press_search",supplement_deadline-25):
-        from scanner.press_search import search as press_search
+        from scanner.press_search import search as press_search,pending_topics
         refs=[f"{num}/{current_year}/{suffix}" for _,num,suffix,_ in gap_candidates]
         edu=known_sequences.get("TT-BGDĐT",set())
         if edu:
             refs.insert(0,f"{max(edu)+1}/{current_year}/TT-BGDĐT")
         try:
-            verified,waiting=press_search(refs[:3],min(supplement_deadline,time.monotonic()+35),seen_index)
+            topics=pending_topics(pdf_queue,known_sequences,current_year)
+            if topics:
+                pool=list(topics)[:12]
+                refs.insert(0,pool[int(time.time()//1800)%len(pool)])
+                topics={refs[0]:topics[refs[0]]}
+            verified,waiting=press_search(list(dict.fromkeys(refs))[:3],min(supplement_deadline,time.monotonic()+35),seen_index,topics)
             if verified:
                 fast_delivery.offer({"name":"Đối chiếu PDF báo chí","group":"Văn Bản TW"},{"items":verified})
             for row in verified:

@@ -555,6 +555,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
     from .persistent_memory import STATE_PATH
     limit=max(0,int(limit))
     delivery_limit=max(0,int(delivery_limit if delivery_limit is not None else limit))
+    lane_start=time.monotonic()
     triage=triage_pdf_backlog(queue)
     if triage["excluded_old"] or triage["number_conflict"]: save_queue(queue)
     stats={"triage_excluded_old":triage["excluded_old"],"triage_number_conflict":triage["number_conflict"],"checked":0,"verified_checked":0,"delivery_attempted":0,
@@ -691,6 +692,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
     # authentic originals. The original PDF still needs header verification.
     host_counts=[len({(urlsplit(u).hostname or "").removeprefix("www.") for u in row.get("sources",[]) if public_url(u)})
                  for row in queue.get("items",{}).values() if isinstance(row,dict)]
+    stats["elapsed_seconds"]=round(time.monotonic()-lane_start,3)
     stats["multi_host_candidate_records"]=sum(n>=2 for n in host_counts)
     return stats
 
