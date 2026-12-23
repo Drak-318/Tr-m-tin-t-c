@@ -408,6 +408,20 @@ def select_due(queue,limit=2,now=None,include_ready=True):
     hints=pdf_candidate_hints()
     due=[(ref,row) for ref,row in queue.get("items",{}).items()
          if row.get("status") in ({"pending","ready"} if include_ready else {"pending"}) and (queue_time(row.get("retry_after"))<=now or prioritized_pdf_candidate(ref,row,hints,now))]
+    # A validated, locally recorded first-page audit is cheaper and stronger
+    # than another network search. Consume these proofs before the issuer
+    # round-robin, which otherwise allows unrelated searches to crowd out a
+    # second audited document from the same ministry.
+    limit=max(0,int(limit))
+    audited=[]
+    if not include_ready:
+        audited=sorted((p for p in due if audited_pdf_proof(p[0],p[1],hints,now)),
+                       key=lambda p:(p[1].get("created_at",""),p[0]))[:limit]
+        chosen_audits={ref for ref,_ in audited}
+        due=[p for p in due if p[0] not in chosen_audits]
+        limit-=len(audited)
+        if not limit:
+            return audited
     ready=sorted([p for p in due if p[1]["status"]=="ready"],key=lambda p:(p[1].get("attempts",0),p[1].get("created_at","")))
     fresh=sorted([p for p in due if p[1]["status"]=="pending" and fresh_discovery(p[1],now)],
                  key=lambda p:(not prioritized_pdf_candidate(p[0],p[1],hints,now),p[1].get("attempts",0),-queue_time(p[1].get("first_discovered_at")).timestamp()))
@@ -433,7 +447,7 @@ def select_due(queue,limit=2,now=None,include_ready=True):
     if reserve:
         selected+=spread(backlog)[:reserve]
     chosen={ref for ref,_ in selected}
-    return (selected+[p for p in spread(backlog)+ready+spread(fresh) if p[0] not in chosen])[:limit]
+    return audited+(selected+[p for p in spread(backlog)+ready+spread(fresh) if p[0] not in chosen])[:limit]
 
 def retry_minutes(row,now):
     # Access failures remain subject to conservative cooldown, not rapid retries.
