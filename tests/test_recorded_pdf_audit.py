@@ -54,7 +54,8 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
-        refs=("04/2026/TT-TANDTC","05/2026/TT-BVHTTDL","07/2026/NĐ-CP","145/2026/TT-BTC")
+        refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
+        self.assertEqual(len(refs),16)
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
@@ -63,7 +64,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
                 self.assertEqual(untried_pdf_hint(ref,row,self.hints),"")
                 self.assertEqual(audited_pdf_proof(ref,row,self.hints,self.now,triage_only=True)["doc_number"],ref)
             result=triage_pdf_backlog({"items":items},self.now)
-            self.assertEqual(result["excluded_old"],4)
+            self.assertEqual(result["excluded_old"],len(refs))
             self.assertEqual(triage_pdf_backlog({"items":items},self.now)["excluded_old"],0)
             for ref,row in items.items():
                 self.assertEqual(row["status"],"excluded_old")

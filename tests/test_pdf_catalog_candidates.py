@@ -20,4 +20,6 @@ class OfficialCandidates(unittest.TestCase):
         with patch("scanner.review_evidence.verify_review_evidence",return_value=proof) as verify,patch("scanner.collectors.search_central_reference_web") as search:
             self.assertEqual(find_pdf(e),proof)
             self.assertEqual(verify.call_args.args[0]["link"],A)
+            self.assertTrue(verify.call_args.args[0]["official_catalog_pdf"])
+            self.assertTrue(verify.call_args.args[0]["require_original_header"])
             search.assert_not_called()
