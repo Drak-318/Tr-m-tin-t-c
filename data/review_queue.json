@@ -60,6 +60,37 @@
       "title": "đề nghị",
       "verification_priority": 55
     },
+    "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenminhdiem/20130422/1730001.pdf": {
+      "attempts": 0,
+      "deep_file": true,
+      "deep_number_conflict": false,
+      "discovery_article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-22-26-4-2013-102142085.htm",
+      "discovery_error": "DEEP_BUDGET_DEFERRED",
+      "doc_number": "173/TB-VPCP",
+      "first_seen": "2026-12-23T09:56:34+00:00",
+      "last_seen": "2026-12-23T09:56:34+00:00",
+      "link": "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenminhdiem/20130422/1730001.pdf",
+      "require_original_header": true,
+      "review_lead": true,
+      "status": "pending",
+      "title": "173/TB-VPCP",
+      "verification_priority": 55
+    },
+    "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenminhdiem/20130425/32770001.pdf": {
+      "attempts": 0,
+      "deep_file": true,
+      "deep_number_conflict": false,
+      "discovery_article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-22-26-4-2013-102142085.htm",
+      "discovery_error": "DEEP_BUDGET_DEFERRED",
+      "first_seen": "2026-12-23T09:56:34+00:00",
+      "last_seen": "2026-12-23T09:56:34+00:00",
+      "link": "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenminhdiem/20130425/32770001.pdf",
+      "require_original_header": true,
+      "review_lead": true,
+      "status": "pending",
+      "title": "yêu cầu",
+      "verification_priority": 55
+    },
     "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenminhdiem/20130426/3307.pdf": {
       "attempts": 0,
       "deep_file": true,
@@ -391,6 +422,21 @@
       "review_lead": true,
       "status": "pending",
       "title": "Công điện",
+      "verification_priority": 55
+    },
+    "http://baodientu.chinhphu.vn/Uploaded_VGP/tranthithom/20130424/32070001.pdf": {
+      "attempts": 0,
+      "deep_file": true,
+      "deep_number_conflict": false,
+      "discovery_article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-22-26-4-2013-102142085.htm",
+      "discovery_error": "DEEP_BUDGET_DEFERRED",
+      "first_seen": "2026-12-23T09:56:34+00:00",
+      "last_seen": "2026-12-23T09:56:34+00:00",
+      "link": "http://baodientu.chinhphu.vn/Uploaded_VGP/tranthithom/20130424/32070001.pdf",
+      "require_original_header": true,
+      "review_lead": true,
+      "status": "pending",
+      "title": "biểu dương",
       "verification_priority": 55
     },
     "http://baodientu.chinhphu.vn/Uploaded_VGP/tranthithom/20130502/181_TB.pdf": {
@@ -13966,7 +14012,7 @@
       "first_seen": "2026-12-18T07:42:13+00:00",
       "last_checked": "2026-12-21T00:39:35+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://chinhphu.vn/?pageid=27160&docid=219758",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -29406,8 +29452,11 @@
       "date_basis": "unknown",
       "doc_number": "124/2026/VBHN-TT-NHNN",
       "doc_type": "Văn bản hợp nhất",
+      "exported_at": "2026-12-23T09:54:56+00:00",
+      "exported_to_sheets": true,
       "first_seen": "2026-12-23T09:21:56+00:00",
       "identity": "number:124/2026/VBHN-TT-NHNN|issuer:VBHN-TT-NHNN|locality:|authority:",
+      "last_checked": "2026-12-23T09:54:56+00:00",
       "last_seen": "2026-12-23T09:21:57+00:00",
       "link": "https://chinhphu.vn/?pageid=27160&docid=220822",
       "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
@@ -29428,8 +29477,11 @@
       "date_basis": "unknown",
       "doc_number": "208/2026/VBHN-LQ-VPQH",
       "doc_type": "Văn bản hợp nhất",
+      "exported_at": "2026-12-23T09:54:56+00:00",
+      "exported_to_sheets": true,
       "first_seen": "2026-12-23T09:21:56+00:00",
       "identity": "number:208/2026/VBHN-LQ-VPQH|issuer:VBHN-LQ-VPQH|locality:|authority:",
+      "last_checked": "2026-12-23T09:54:56+00:00",
       "last_seen": "2026-12-23T09:21:57+00:00",
       "link": "https://chinhphu.vn/?pageid=27160&docid=220823",
       "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
@@ -29595,6 +29647,48 @@
       "worker_inbox_ids": [
         "bb63e445650e05c7dbd22b15ec90adb7249404a01e3d33ea5caea6025e10f1ee",
         "1bb754b144c0a861ef7edb3427b8886a403245325993a92461fc4d3e8e6137f1"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220830": {
+      "agency": "Hệ thống Văn bản Chính phủ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220830",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220830",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220830",
+      "status": "pending",
+      "title": "Luật Biển Việt Nam",
+      "verification_priority": 45,
+      "worker_inbox_id": "fcc4bb76e9dea5f9bb821d4ace32a391180ad70fd17d306d9003ad66c1e01865",
+      "worker_inbox_ids": [
+        "fcc4bb76e9dea5f9bb821d4ace32a391180ad70fd17d306d9003ad66c1e01865"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220831": {
+      "agency": "Hệ thống Văn bản Chính phủ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220831",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220831",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220831",
+      "status": "pending",
+      "title": "Luật Người cao tuổi",
+      "verification_priority": 45,
+      "worker_inbox_id": "26b51537ad0dcef1bfb47dbd37419528ee4d3f95510b7067d4e8952e473fb512",
+      "worker_inbox_ids": [
+        "26b51537ad0dcef1bfb47dbd37419528ee4d3f95510b7067d4e8952e473fb512"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -34743,7 +34837,7 @@
       "first_seen": "2026-12-19T01:36:03+00:00",
       "last_checked": "2026-12-21T03:00:57+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://congbao.chinhphu.vn/van-ban/thong-tu-so-87-2026-tt-btc-470001.htm",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -41362,6 +41456,240 @@
         "a0b5cc17f0c670dc5e1e6da18e247abc382ea60be9ddb01c57f832b36c4d31b5"
       ],
       "worker_origin": "Apps Script A"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2277": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2277",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2277",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2277",
+      "status": "pending",
+      "title": "Nghị quyết về kế hoạch phát triển kinh tế - xã hội năm 2027, tỉnh Thanh Hóa",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-e5ac014f512f0592967a9c6e4048014fdae9dc82d1f3dc6629956f4386589672",
+      "worker_inbox_ids": [
+        "B-e5ac014f512f0592967a9c6e4048014fdae9dc82d1f3dc6629956f4386589672"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2278": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "20/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2278",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2278",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2278",
+      "status": "pending",
+      "title": "Nghị quyết về việc sửa đổi, bổ sung khoản 3 Điều 3 của Nghị quyết số 20/2026/NQ-HĐND ngày 17/7/2026 của Hội đồng nhân dân tỉnh quy định về số lượng, chức danh và chế độ, chính sách đối với người hoạt động không chuyên trách và người tham gia hoạt động ở thôn, tổ dân phố; mức hỗ trợ cho hoạt động của thôn, tổ dân phố trên địa bàn tỉnh Thanh Hóa",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-97f1920908c12e238ceda311a7aed44df9cf587e64f0f8b5cb16dd82a0430e99",
+      "worker_inbox_ids": [
+        "B-97f1920908c12e238ceda311a7aed44df9cf587e64f0f8b5cb16dd82a0430e99"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2279": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2279",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2279",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2279",
+      "status": "pending",
+      "title": "Nghị quyết quy định nguyên tắc, tiêu chí, định mức phân bổ vốn ngân sách trung ương và việc bố trí vốn đối ứng từ ngân sách địa phương để thực hiện Chương trình mục tiêu quốc gia phát triển văn hóa - xã hội, nông thôn, dân tộc và miền núi trên địa bàn tỉnh Thanh Hóa giai đoạn 2026 - 2035",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-945cf0f2cb76b226e437474d8bcdac9f6c4d3a20d2a1db60845d001140289bed",
+      "worker_inbox_ids": [
+        "B-945cf0f2cb76b226e437474d8bcdac9f6c4d3a20d2a1db60845d001140289bed"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2280": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2280",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2280",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2280",
+      "status": "pending",
+      "title": "Nghị quyết quy định mức hỗ trợ đối với 01 dự án và định mức hỗ trợ đối với các đối tượng tham gia dự án phát triển sản xuất thuộc Chương trình mục tiêu quốc gia phát triển văn hóa - xã hội, nông thôn, dân tộc và miền núi giai đoạn 2026 - 2035 trên địa bàn tỉnh Thanh Hóa",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-328c2f4f4c4bddf723a456d4f794e9b62be8db14f6cae707e46e12426536a908",
+      "worker_inbox_ids": [
+        "B-328c2f4f4c4bddf723a456d4f794e9b62be8db14f6cae707e46e12426536a908"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2281": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2281",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2281",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2281",
+      "status": "pending",
+      "title": "Nghị quyết về dự toán thu ngân sách nhà nước trên địa bàn; thu, chi ngân sách địa phương năm 2027, tỉnh Thanh Hóa",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-fdab0978be3de5e19f8e3cbd44f923ef383589a3e9ca84e8aacea1d361c148e6",
+      "worker_inbox_ids": [
+        "B-fdab0978be3de5e19f8e3cbd44f923ef383589a3e9ca84e8aacea1d361c148e6"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2282": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2282",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2282",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2282",
+      "status": "pending",
+      "title": "Nghị quyết quy định mức chi hỗ trợ đối với Ban công tác Mặt trận ở khu dân cư trên địa bàn tỉnh Thanh Hóa",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-a39fd82ba3490d30117c2009032f87e564adc48f432dcaa034b043f427f5ec20",
+      "worker_inbox_ids": [
+        "B-a39fd82ba3490d30117c2009032f87e564adc48f432dcaa034b043f427f5ec20"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2283": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2283",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2283",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2283",
+      "status": "pending",
+      "title": "Nghị quyết về phân bổ dự toán chi ngân sách địa phương năm 2027, tỉnh Thanh Hóa",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-857fccc4ab2d79e6bde4e2c488ff241a1650b8adcc8b0a9249ed4eb003558187",
+      "worker_inbox_ids": [
+        "B-857fccc4ab2d79e6bde4e2c488ff241a1650b8adcc8b0a9249ed4eb003558187"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2284": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2284",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2284",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2284",
+      "status": "pending",
+      "title": "Nghị quyết Kỳ họp thứ Chín, Hội đồng nhân dân tỉnh Thanh Hóa khóa XIX",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-eefc7e142d9f736b01072199f5bcb76ce962ee6c7b7e2800c1243b45e2324d11",
+      "worker_inbox_ids": [
+        "B-eefc7e142d9f736b01072199f5bcb76ce962ee6c7b7e2800c1243b45e2324d11"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2285": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2285",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2285",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2285",
+      "status": "pending",
+      "title": "Nghị quyết về điều chỉnh Kế hoạch đầu tư công trung hạn giai đoạn 2026 - 2030 (đợt 1) và phân bổ chi tiết danh mục và mức chi đầu tư công 05 năm giai đoạn 2026 - 2030 nguồn vốn ngân sách địa phương tỉnh Thanh Hóa (đợt 3)",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-f09bf50cc7ec7573f760da55361e6a5baa4b7a6de6b7da1efe5bbf4bea03e399",
+      "worker_inbox_ids": [
+        "B-f09bf50cc7ec7573f760da55361e6a5baa4b7a6de6b7da1efe5bbf4bea03e399"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2288": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "07/2025/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2288",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2288",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2288",
+      "status": "pending",
+      "title": "Bãi bỏ Nghị quyết số 07/2025/NQ-HĐND ngày 24 tháng 6 năm 2025 của Hội đồng nhân dân tỉnh Thanh Hóa quy định thẩm quyền quyết định việc đầu tư, mua sắm các hoạt động ứng dụng công nghệ thông tin sử dụng kinh phí chi thường xuyên nguồn vốn ngân sách nhà nước thuộc phạm vi quản lý của tỉnh Thanh Hóa",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-a3a35899019c44eb0e9c86b222d9f8cae37ad49ebffdd2b41e4bebafa624a078",
+      "worker_inbox_ids": [
+        "B-a3a35899019c44eb0e9c86b222d9f8cae37ad49ebffdd2b41e4bebafa624a078"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2295": {
+      "agency": "Đại Biểu nhân dân Thanh hóa",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "39/2024/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2295",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2295",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2295",
+      "status": "pending",
+      "title": "Bãi bỏ Nghị quyết số 39/2024/NQ-HĐND ngày 15 tháng 10 năm 2024 của Hội đồng nhân dân tỉnh quy định mức chi đón tiếp, thăm hỏi, chúc mừng đối với một số đối tượng do Ủy ban Mặt trận Tổ quốc Việt Nam cấp tỉnh, cấp huyện, cấp xã tỉnh Thanh Hóa thực hiện",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-9b5135bebc7b72ca4de5296a4b79224f93f926d9866bcd17b11816fdcdf920ac",
+      "worker_inbox_ids": [
+        "B-9b5135bebc7b72ca4de5296a4b79224f93f926d9866bcd17b11816fdcdf920ac"
+      ],
+      "worker_origin": "Browser B"
     },
     "https://dbndthanhhoa.gov.vn/portal/KenhTin/Chuc-nang-nhiem-vu-HDND-493089.aspx": {
       "agency": "Quốc hội",
@@ -51650,6 +51978,21 @@
       "verification_status": "already_seen",
       "verified_date": "2026-11-30"
     },
+    "https://kcb.vn/upload/2005611/20210722/0eff7976bdc112f597d7c99db059cfb5Bo-Tieu-chi-Chat-luong-benh-vien-VN-2016_BAN-HANH.pdf": {
+      "attempts": 0,
+      "deep_file": true,
+      "deep_number_conflict": false,
+      "discovery_article_url": "https://kcb.vn/tin-tuc/gop-y-du-thao-bo-tieu-chi-chat-luong-benh-vien-viet-nam-nam-.html?categoryId=101795265",
+      "discovery_error": "DEEP_HEADER_UNVERIFIED",
+      "first_seen": "2026-12-23T09:56:55+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
+      "link": "https://kcb.vn/upload/2005611/20210722/0eff7976bdc112f597d7c99db059cfb5Bo-Tieu-chi-Chat-luong-benh-vien-VN-2016_BAN-HANH.pdf",
+      "require_original_header": true,
+      "review_lead": true,
+      "status": "pending",
+      "title": "Bo Tieu chi Chat luong benh vien VN 2016_BAN HANH",
+      "verification_priority": 55
+    },
     "https://kcb.vn/upload/2005611/20261130/Thong_tu_49_Xac_dinh_muc_do_khuyet_tat_041ec.pdf": {
       "attempts": 0,
       "deep_file": true,
@@ -54327,7 +54670,7 @@
       "doc_number": "166/2026/TT-BQP",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-20T19:22:44+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://luatvietnam.vn/bao-hiem/thong-tu-166-2026-tt-bqp-huong-dan-quan-ly-thu-chi-bao-hiem-trong-bo-quoc-phong-452548-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -60728,7 +61071,7 @@
       "first_seen": "2026-12-20T06:02:13+00:00",
       "last_checked": "2026-12-21T05:52:21+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://luatvietnam.vn/giao-thong/thong-tu-105-2026-tt-bca-sua-doi-thong-tu-65-2024-ve-phuc-hoi-diem-giay-phep-lai-xe-439378-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -63583,7 +63926,7 @@
       "first_seen": "2026-12-16T13:25:36+00:00",
       "last_checked": "2026-12-20T10:59:28+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://luatvietnam.vn/hinh-su/thong-tu-73-2026-tt-bca-quy-dinh-to-chuc-bo-may-thi-hanh-an-hinh-su-tam-giu-tam-giam-446719-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -68543,7 +68886,7 @@
       "first_seen": "2026-12-19T13:33:58+00:00",
       "last_checked": "2026-12-21T04:49:16+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://luatvietnam.vn/thong-tin/thong-tu-37-2026-tt-bkhcn-quy-dinh-chung-chi-vo-tuyen-dien-nghiep-du-va-tieu-chuan-thi-cap-440448-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -69824,7 +70167,7 @@
       "doc_number": "184/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-22T15:17:55+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://luatvietnam.vn/tiet-kiem/nghi-dinh-184-2026-nd-cp-sua-doi-nghi-dinh-59-2019-nd-cp-ve-luat-phong-chong-tham-nhung-435827-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -71544,7 +71887,7 @@
       "first_seen": "2026-12-18T16:52:04+00:00",
       "last_checked": "2026-12-21T02:43:16+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://luatvietnam.vn/vi-pham-hanh-chinh/nghi-dinh-362-2026-nd-cp-sua-doi-nghi-dinh-95-2016-ve-xu-phat-vi-pham-hanh-chinh-448063-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -71599,7 +71942,7 @@
       "first_seen": "2026-12-16T09:18:29+00:00",
       "last_checked": "2026-12-20T09:12:17+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://luatvietnam.vn/vi-pham-hanh-chinh/thong-tu-150-2026-tt-bca-danh-muc-thiet-bi-ky-thuat-can-kiem-dinh-trong-cong-an-446718-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -74085,7 +74428,7 @@
       "doc_number": "18/2026/TT-NHNN",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-22T04:23:24+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://m.thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-18-2026-TT-NHNN-sua-doi-Thong-tu-17-2015-TT-NHNN-he-thong-ma-ngan-hang-708158.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -89759,6 +90102,28 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://nghean.gov.vn/?pageid=71897&p_steering=168719": {
+      "agency": "UBND tỉnh Nghệ An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "45/HD-BCA-C04",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://nghean.gov.vn/?p_steering=168719&pageid=71897",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://nghean.gov.vn/?pageid=71897&p_steering=168719",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://nghean.gov.vn/?pageid=71897&p_steering=168719",
+      "status": "pending",
+      "title": "V/v triển khai thực hiện Hướng dẫn số 45/HD-BCA-C04 ngày 12/12/2026 của Bộ Công an về trình tự, thủ tục, thẩm quyền xét duyệt tuyến, địa bàn trọng điểm phức tạp về ma túy, địa bàn không ma túy",
+      "verification_priority": 45,
+      "worker_inbox_id": "c4224e1de3dc7987c65025f2479d55972b806f337ee426bccaa493134bc8340e",
+      "worker_inbox_ids": [
+        "c4224e1de3dc7987c65025f2479d55972b806f337ee426bccaa493134bc8340e"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://nghean.gov.vn/?pageid=71913&p_cate=10403": {
       "agency": "UBND tỉnh Nghệ An",
       "attempts": 14,
@@ -95468,6 +95833,27 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/19BA0667272CFD4C47258E83000C575B": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/19BA0667272CFD4C47258E83000C575B",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/19BA0667272CFD4C47258E83000C575B",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/19BA0667272CFD4C47258E83000C575B",
+      "status": "pending",
+      "title": "Quyết định chủ trương chuyền mục đích sử dụng rừng sang mục đích khác",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-846e2c31300b5789e9f7bd3e07ad58ce639f1d54e89cd64d22c34ee1d2cb4593",
+      "worker_inbox_ids": [
+        "B-846e2c31300b5789e9f7bd3e07ad58ce639f1d54e89cd64d22c34ee1d2cb4593"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/1E1F18A1F5A26BE947258ED000146828": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
       "attempts": 1,
@@ -95549,6 +95935,28 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/323CA76F2401CED847258DCC0010F48B": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "1/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/323CA76F2401CED847258DCC0010F48B",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/323CA76F2401CED847258DCC0010F48B",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/323CA76F2401CED847258DCC0010F48B",
+      "status": "pending",
+      "title": "1/2026/NQ-HĐND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-e4ef0b2425d28e9bd5b467b2406c52dcdd244ddf359d8bd838e6b4c4841d5f2b",
+      "worker_inbox_ids": [
+        "B-e4ef0b2425d28e9bd5b467b2406c52dcdd244ddf359d8bd838e6b4c4841d5f2b"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/3B0C2F111F164B7847258ED00014AFB4": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
       "attempts": 1,
@@ -95604,6 +96012,28 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/4982F11737C02D1747258ED6000617E6": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "35/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/4982F11737C02D1747258ED6000617E6",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/4982F11737C02D1747258ED6000617E6",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/4982F11737C02D1747258ED6000617E6",
+      "status": "pending",
+      "title": "35/2026/NQ-HĐND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-421d73f056fb10b7a9315d08593c76f26c06aa175b2eb0f509be25a4d9cce97a",
+      "worker_inbox_ids": [
+        "B-421d73f056fb10b7a9315d08593c76f26c06aa175b2eb0f509be25a4d9cce97a"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/4FDEDA709BCD3F0C47258ED000141BC7": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
       "attempts": 1,
@@ -95630,6 +96060,27 @@
         "689dfdceffeb5acfb0782fcf0a6d24317e37b1d5aad8e6f80d300912effd9901"
       ],
       "worker_origin": "Apps Script A"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/5EEF9BD0C6F6D15F47258E2C001612B6": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/5EEF9BD0C6F6D15F47258E2C001612B6",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/5EEF9BD0C6F6D15F47258E2C001612B6",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/5EEF9BD0C6F6D15F47258E2C001612B6",
+      "status": "pending",
+      "title": "Quyết định chủ trương chuyển mục đích sử dụng rừng sang mục đích khác",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-1453ce88280fde0c316ca4940e21a70e1284630e9f11afea0a5fedaeb9a3b82f",
+      "worker_inbox_ids": [
+        "B-1453ce88280fde0c316ca4940e21a70e1284630e9f11afea0a5fedaeb9a3b82f"
+      ],
+      "worker_origin": "Browser B"
     },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/6444ACD15A07271047258ED00025EB04": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
@@ -95712,6 +96163,72 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/6E2A84A4A3D86BE147258E970003384E": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "261/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/6E2A84A4A3D86BE147258E970003384E",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/6E2A84A4A3D86BE147258E970003384E",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/6E2A84A4A3D86BE147258E970003384E",
+      "status": "pending",
+      "title": "261/2026/NQ-HĐND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-0727f0da29d6769a7baff7144e9e3ff1c4f304824132e5030cac846aeac4707c",
+      "worker_inbox_ids": [
+        "B-0727f0da29d6769a7baff7144e9e3ff1c4f304824132e5030cac846aeac4707c"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/6FC9EDF5788E2F2A47258E9D00234C02": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "35/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/6FC9EDF5788E2F2A47258E9D00234C02",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/6FC9EDF5788E2F2A47258E9D00234C02",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/6FC9EDF5788E2F2A47258E9D00234C02",
+      "status": "pending",
+      "title": "Sửa đổi danh mục các khu đất thực hiện đấu thầu dự án có sứ dụng đất trên địa bàn tỉnh Hà Tĩnh tại Nghị quyết số 35/NQ-HĐND ngày 26 tháng 6 năm 2026 của Hội đồng nhân dân tỉnh",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-20048e2bc98deaf5be4e81cbe923edd50d98e554b01f59159d5dbbf958745400",
+      "worker_inbox_ids": [
+        "B-20048e2bc98deaf5be4e81cbe923edd50d98e554b01f59159d5dbbf958745400"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/71227C074F318EB847258EA600039580": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "29/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/71227C074F318EB847258EA600039580",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/71227C074F318EB847258EA600039580",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/71227C074F318EB847258EA600039580",
+      "status": "pending",
+      "title": "29/2026/NQ-HĐND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-70067250ef478fe60e306220f14e02116b6660dbfe03353b7a31220caecc1481",
+      "worker_inbox_ids": [
+        "B-70067250ef478fe60e306220f14e02116b6660dbfe03353b7a31220caecc1481"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/7C13500F5647A53247258ED000149320": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
       "attempts": 1,
@@ -95738,6 +96255,27 @@
         "94cee45a3a02ef5fab3cf13eb5e34e98cb3002af4135ea0d0a142b30eff25314"
       ],
       "worker_origin": "Apps Script A"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/8294A1500C388A9847258ED60008E1C4": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/8294A1500C388A9847258ED60008E1C4",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/8294A1500C388A9847258ED60008E1C4",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/8294A1500C388A9847258ED60008E1C4",
+      "status": "pending",
+      "title": "Quyết định nhiệm vụ, dự án hoàn trả vốn ứng cho Quỹ phát triển đất thuộc kế hoạch đầu tư công năm 2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-737fcf38020a76fcc34b10a9efebd7bb1c5d6ea241865faa697d6696a87ff1ca",
+      "worker_inbox_ids": [
+        "B-737fcf38020a76fcc34b10a9efebd7bb1c5d6ea241865faa697d6696a87ff1ca"
+      ],
+      "worker_origin": "Browser B"
     },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/906551B764D62FDC47258ED000148E90": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
@@ -95787,6 +96325,50 @@
       "title": "V/v bổ sung kế hoạch đầu tư công năm 2026 nguồn vốn vay lại",
       "verification_status": "needs_manual_review",
       "verified_date": "2026-12-11"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/92A4C9D828B319B547258E83000DCD01": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "25/2026/QĐ-UBND",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/92A4C9D828B319B547258E83000DCD01",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/92A4C9D828B319B547258E83000DCD01",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/92A4C9D828B319B547258E83000DCD01",
+      "status": "pending",
+      "title": "25/2026/QĐ-UBND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-7234f9d160bebef1a1fd9451d281632400031e27aaced58d8a19d7b85658ad74",
+      "worker_inbox_ids": [
+        "B-7234f9d160bebef1a1fd9451d281632400031e27aaced58d8a19d7b85658ad74"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/A60960E88042ACD547258E83000DFA74": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "21/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/A60960E88042ACD547258E83000DFA74",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/A60960E88042ACD547258E83000DFA74",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/A60960E88042ACD547258E83000DFA74",
+      "status": "pending",
+      "title": "21/2026/NQ-HĐND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-0115ed7a97ec5d0c24185ccdf0e14b91aba4f9d22a3aa1e713336bdb4205bbed",
+      "worker_inbox_ids": [
+        "B-0115ed7a97ec5d0c24185ccdf0e14b91aba4f9d22a3aa1e713336bdb4205bbed"
+      ],
+      "worker_origin": "Browser B"
     },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/A95036C0EA9E4F5B47258ED00014137A": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
@@ -95841,6 +96423,50 @@
         "510757df0ab7ca0db9843e39222119ff59ded65819bb53f80503d2d8f0906c75"
       ],
       "worker_origin": "Apps Script A"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/BA473D7AE2D4157847258E83000DA214": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "24/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/BA473D7AE2D4157847258E83000DA214",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/BA473D7AE2D4157847258E83000DA214",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/BA473D7AE2D4157847258E83000DA214",
+      "status": "pending",
+      "title": "24/2026/NQ-HĐND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-3aa68871f8299215bb7dc9d7e06be1e0ae3dca6a62869151bab05bdd3ae96d35",
+      "worker_inbox_ids": [
+        "B-3aa68871f8299215bb7dc9d7e06be1e0ae3dca6a62869151bab05bdd3ae96d35"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/BAE724ADCA392C7947258E2C0016AF1C": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "181/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/BAE724ADCA392C7947258E2C0016AF1C",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/BAE724ADCA392C7947258E2C0016AF1C",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/BAE724ADCA392C7947258E2C0016AF1C",
+      "status": "pending",
+      "title": "Bãi bỏ Nghị quyết số 181/NQ-HĐND ngày 18 tháng 7 năm 2024 của Hội đồng nhân dân tỉnh ban hành Danh mục dịch vụ sự nghiệp công sử dụng ngân sách nhà nước thuộc lĩnh vực Công Thương trên địa bàn tỉnh Hà Tĩnh",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-afcdc6049692ccd4eb8f852a577184b88a5d37139f23a2664537c6168cd9f00a",
+      "worker_inbox_ids": [
+        "B-afcdc6049692ccd4eb8f852a577184b88a5d37139f23a2664537c6168cd9f00a"
+      ],
+      "worker_origin": "Browser B"
     },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/BB6244CF03464E5F47258ED0001427CF": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
@@ -95923,6 +96549,49 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/C59BC58B13CDA93447258ED60008AC55": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/C59BC58B13CDA93447258ED60008AC55",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/C59BC58B13CDA93447258ED60008AC55",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/C59BC58B13CDA93447258ED60008AC55",
+      "status": "pending",
+      "title": "Quyết định chủ trương chuyển mục đích sử dụng rừng sang thực hiện Dự án khai thác khoáng sản đá xây dựng và bãi chế biến khoáng sản làm vật liệu xây dựng thông thường tại khu vực núi Nắp Trình, xã Kim Hoa, tỉnh Hà Tĩnh",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-c5b1fe340767c2e94ec50bfd5b7f4c6e47f3bedc9eaa40970c75a16454628c73",
+      "worker_inbox_ids": [
+        "B-c5b1fe340767c2e94ec50bfd5b7f4c6e47f3bedc9eaa40970c75a16454628c73"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/CFC1A3C968120E6A47258E840032FD5A": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "27/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/CFC1A3C968120E6A47258E840032FD5A",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/CFC1A3C968120E6A47258E840032FD5A",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/CFC1A3C968120E6A47258E840032FD5A",
+      "status": "pending",
+      "title": "27/2026/NQ-HĐND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-c673c4c45c52485fbe359996f13ab00df661bb3c6f9faa3fedb58a57cd9fdcb2",
+      "worker_inbox_ids": [
+        "B-c673c4c45c52485fbe359996f13ab00df661bb3c6f9faa3fedb58a57cd9fdcb2"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/EC02C126076C7F3047258ED0001497AF": {
       "agency": "Cổng QPPL Hà Tĩnh - Trang chủ",
       "attempts": 1,
@@ -95976,6 +96645,28 @@
         "8dffefa6734795cc91296234403ef2e705dea8a27d44cfbff59a5c7df56994b7"
       ],
       "worker_origin": "Apps Script A"
+    },
+    "https://qppl.hatinh.gov.vn/vbpq.nsf/str/F73FDBE18FC3653747258E83000C94C5": {
+      "agency": "Cổng QPPL Hà Tĩnh - HĐND tỉnh",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "22/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://qppl.hatinh.gov.vn/vbpq.nsf/str/F73FDBE18FC3653747258E83000C94C5",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/F73FDBE18FC3653747258E83000C94C5",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://qppl.hatinh.gov.vn/vbpq.nsf/str/F73FDBE18FC3653747258E83000C94C5",
+      "status": "pending",
+      "title": "22/2026/NQ-HĐND",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-8627d4f32674a113e62667b2cf5ef683fdb2c9d3cf4e28ebdd68dcac268cbf4d",
+      "worker_inbox_ids": [
+        "B-8627d4f32674a113e62667b2cf5ef683fdb2c9d3cf4e28ebdd68dcac268cbf4d"
+      ],
+      "worker_origin": "Browser B"
     },
     "https://qppl.hatinh.gov.vn/vbpq.nsf/str/FBA93D049125787847258EA3002C7CF1": {
       "agency": "Cổng QPPL Hà Tĩnh - UBND tỉnh",
@@ -138289,6 +138980,28 @@
       ],
       "worker_origin": "Browser B"
     },
+    "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=731525": {
+      "agency": "Lâm Đồng - Sở Y tế - Văn bản chỉ đạo điều hành",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "57/2015/QĐ-UBND",
+      "doc_type": "Tờ trình",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "url:https://syt.lamdong.gov.vn/?p_steering=731525&pageid=52444",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=731525",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://syt.lamdong.gov.vn/?pageid=52444&p_steering=731525",
+      "status": "pending",
+      "title": "TỜ TRÌNH Về việc ban hành Quyết định bãi bỏ Quyết định số 57/2015/QĐ-UBND ngày 29/10/2015 của UBND tỉnh Bình Thuận ban hành giá thu một số dịch vụ điều trị nghiện các chất dạng thuốc phiện bằng thuốc thay thế tại các cơ sở điều trị của Nhà nước trên địa bàn tỉnh Bình Thuận",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-cc2e1abb9a6de9184637975e14a944ec29daab39e1b5d9461523ce45ae572098",
+      "worker_inbox_ids": [
+        "B-cc2e1abb9a6de9184637975e14a944ec29daab39e1b5d9461523ce45ae572098"
+      ],
+      "worker_origin": "Browser B"
+    },
     "https://syt.lamdong.gov.vn/du-thao-van-ban-xin-y-kien-gop-y": {
       "agency": "Sở Y tế Lâm Đồng",
       "attempts": 1,
@@ -138433,7 +139146,7 @@
       "doc_number": "08/2026/TT-BTP",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-23T05:31:33+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://thads.moj.gov.vn/portal/tin-tuc/chi-tiet/thong-tu-082026tt-btp-ngay-1652026-huong-dan-thi-hanh-nghi-inh-so-1512026n-cp-ngay-13-thang-5-nam-2026-cua-chinh-phu-quy-inh-ve-to-chuc-va-hoat-ong-cua-van-phong-thi-hanh-an-dan-su-thua-hanh-vien-tfouc8f222.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -138451,20 +139164,21 @@
       "identity": "number:2026/TT-BYT|issuer:TT-BYT|locality:|authority:",
       "last_checked": "2026-12-20T15:55:54+00:00",
       "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='thainguyen.dms.gov.vn', port=443): Max retries exceeded with url: /vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/huong-dan-quan-ly-ve-sinh-lao-dong-va-suc-khoe-nguoi-lao-dong-178",
-      "last_seen": "2026-12-10T05:10:36+00:00",
+      "last_seen": "2026-12-23T09:54:01+00:00",
       "link": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/huong-dan-quan-ly-ve-sinh-lao-dong-va-suc-khoe-nguoi-lao-dong-17808",
-      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/huong-dan-quan-ly-ve-sinh-lao-dong-va-suc-khoe-nguoi-lao-dong-17808",
       "status": "manual_review",
       "title": "(58 /2026/TT-BYT) Hướng dẫn quản lý vệ sinh lao động và sức khỏe người lao động",
       "verification_priority": 45,
       "verification_status": "manual_review",
-      "worker_inbox_id": "81e60fc05e29846e574463ed9e92eb8ad3181accb0b87178360cefd31a8a0343",
+      "worker_inbox_id": "B-57b32a7836372cc47da5e3f73f431b23ddbae409b6a67ad10158ad5008b074d3",
       "worker_inbox_ids": [
-        "81e60fc05e29846e574463ed9e92eb8ad3181accb0b87178360cefd31a8a0343"
+        "81e60fc05e29846e574463ed9e92eb8ad3181accb0b87178360cefd31a8a0343",
+        "B-57b32a7836372cc47da5e3f73f431b23ddbae409b6a67ad10158ad5008b074d3"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
     },
     "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/huong-dan-viec-xep-luong-doi-voi-nguoi-duoc-tuyen-dung-tiep-nhan-vao-cong-chuc-va-khi-thay-doi-vi-tri-viec-lam-doi-voi-cong-chuc-17806": {
       "agency": "Quản lý thị trường Thái Nguyên - Văn bản QPPL",
@@ -138506,11 +139220,11 @@
       "identity": "url:https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-bo-luat-lao-dong-luat-luu-tru-luat-binh-dang-gioi-luat-hoat-dong-chu-thap-do-va-luat-viec-lam-17812",
       "last_checked": "2026-12-22T04:55:11+00:00",
       "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='thainguyen.dms.gov.vn', port=443): Max retries exceeded with url: /vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-bo-luat-lao-dong-luat-luu-tr",
-      "last_seen": "2026-12-22T04:55:12+00:00",
+      "last_seen": "2026-12-23T09:54:01+00:00",
       "link": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-bo-luat-lao-dong-luat-luu-tru-luat-binh-dang-gioi-luat-hoat-dong-chu-thap-do-va-luat-viec-lam-17812",
       "priority": 30,
       "published_date": "2026-11-21",
-      "reason": "Chờ xác minh tên chính thức và số hiệu của luật.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-bo-luat-lao-dong-luat-luu-tru-luat-binh-dang-gioi-luat-hoat-dong-chu-thap-do-va-luat-viec-lam-17812",
       "status": "manual_review",
@@ -138519,11 +139233,12 @@
       "title": "LUẬT SỬA ĐỔI, BỔ SUNG MỘT SỐ ĐIỀU CỦA BỘ LUẬT LAO ĐỘNG, LUẬT LƯU TRỮ, LUẬT BÌNH ĐẲNG GIỚI, LUẬT HOẠT ĐỘNG CHỮ THẬP ĐỎ VÀ LUẬT VIỆC LÀM",
       "verification_priority": 45,
       "verification_status": "manual_review",
-      "worker_inbox_id": "7bd251d42d888cb0311f4edb2b6f80567286cd107631ec33f616f3f508d5a4ae",
+      "worker_inbox_id": "B-7bd251d42d888cb0311f4edb2b6f80567286cd107631ec33f616f3f508d5a4ae",
       "worker_inbox_ids": [
-        "7bd251d42d888cb0311f4edb2b6f80567286cd107631ec33f616f3f508d5a4ae"
+        "7bd251d42d888cb0311f4edb2b6f80567286cd107631ec33f616f3f508d5a4ae",
+        "B-7bd251d42d888cb0311f4edb2b6f80567286cd107631ec33f616f3f508d5a4ae"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
     },
     "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-an-toan-ve-sinh-lao-dong-17813": {
       "agency": "Quản lý thị trường Thái Nguyên - Văn bản QPPL",
@@ -138539,11 +139254,11 @@
       "identity": "url:https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-an-toan-ve-sinh-lao-dong-17813",
       "last_checked": "2026-12-22T04:55:11+00:00",
       "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='thainguyen.dms.gov.vn', port=443): Max retries exceeded with url: /vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-an-toan-ve-sinh-lao-don",
-      "last_seen": "2026-12-22T04:55:12+00:00",
+      "last_seen": "2026-12-23T09:54:01+00:00",
       "link": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-an-toan-ve-sinh-lao-dong-17813",
       "priority": 30,
       "published_date": "2026-11-21",
-      "reason": "Chờ xác minh tên chính thức và số hiệu của luật.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-an-toan-ve-sinh-lao-dong-17813",
       "status": "manual_review",
@@ -138552,11 +139267,12 @@
       "title": "LUẬT SỬA ĐỔI, BỔ SUNG MỘT SỐ ĐIỀU CỦA LUẬT AN TOÀN, VỆ SINH LAO ĐỘNG",
       "verification_priority": 45,
       "verification_status": "manual_review",
-      "worker_inbox_id": "46e701a3935161230c65830df6affa04a10bb23a2761f32c90b098c4ff0fb313",
+      "worker_inbox_id": "B-46e701a3935161230c65830df6affa04a10bb23a2761f32c90b098c4ff0fb313",
       "worker_inbox_ids": [
-        "46e701a3935161230c65830df6affa04a10bb23a2761f32c90b098c4ff0fb313"
+        "46e701a3935161230c65830df6affa04a10bb23a2761f32c90b098c4ff0fb313",
+        "B-46e701a3935161230c65830df6affa04a10bb23a2761f32c90b098c4ff0fb313"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
     },
     "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/luat-sua-doi-bo-sung-mot-so-dieu-cua-luat-thuong-mai-luat-canh-tranh-luat-quan-ly-ngoai-thuong-va-luat-bao-ve-quyen-loi-nguoi-tieu-dung-17811": {
       "agency": "Quản lý thị trường Thái Nguyên - Văn bản QPPL",
@@ -138619,20 +139335,43 @@
       "identity": "number:2026/TT-BCT|issuer:TT-BCT|locality:|authority:",
       "last_checked": "2026-12-20T15:55:55+00:00",
       "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='thainguyen.dms.gov.vn', port=443): Max retries exceeded with url: /vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/quy-dinh-phan-cap-quan-ly-to-chuc-can-bo-cua-bo-cong-thuong-17809",
-      "last_seen": "2026-12-10T05:10:36+00:00",
+      "last_seen": "2026-12-23T09:54:01+00:00",
       "link": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/quy-dinh-phan-cap-quan-ly-to-chuc-can-bo-cua-bo-cong-thuong-17809",
-      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
       "source_group": "Địa phương",
       "source_url": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/quy-dinh-phan-cap-quan-ly-to-chuc-can-bo-cua-bo-cong-thuong-17809",
       "status": "manual_review",
       "title": "(79 /2026/TT-BCT) Quy định phân cấp quản lý tổ chức cán bộ của Bộ Công Thương",
       "verification_priority": 45,
       "verification_status": "manual_review",
-      "worker_inbox_id": "ee1050dedae68acbc9893f6438f7daf7771a2fa31735f72ddbb38871f0f9fc2a",
+      "worker_inbox_id": "B-0c6ebb936146c340508083ab3a2efd49b18425c514a0dbad38097703cdb28b3f",
       "worker_inbox_ids": [
-        "ee1050dedae68acbc9893f6438f7daf7771a2fa31735f72ddbb38871f0f9fc2a"
+        "ee1050dedae68acbc9893f6438f7daf7771a2fa31735f72ddbb38871f0f9fc2a",
+        "B-0c6ebb936146c340508083ab3a2efd49b18425c514a0dbad38097703cdb28b3f"
       ],
-      "worker_origin": "Apps Script A"
+      "worker_origin": "Browser B"
+    },
+    "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-hoat-dong-thuong-mai-san-xuat-buon-ban-hang-gia-hang-cam-va-bao-ve-quyen-loi-nguoi-tieu-dung-18504": {
+      "agency": "Quản lý thị trường Thái Nguyên - Văn bản QPPL",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "444/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-23T09:54:01+00:00",
+      "identity": "number:444/2026/NĐ-CP|issuer:NĐ-CP|locality:|authority:",
+      "last_seen": "2026-12-23T09:54:01+00:00",
+      "link": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-hoat-dong-thuong-mai-san-xuat-buon-ban-hang-gia-hang-cam-va-bao-ve-quyen-loi-nguoi-tieu-dung-18504",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-hoat-dong-thuong-mai-san-xuat-buon-ban-hang-gia-hang-cam-va-bao-ve-quyen-loi-nguoi-tieu-dung-18504",
+      "status": "pending",
+      "title": "(444/2026/NĐ-CP) Quy định xử phạt vi phạm hành chính trong hoạt động thương mại, sản xuất, buôn bán hàng giả, hàng cấm và bảo vệ quyền lợi người tiêu dùng",
+      "verification_priority": 45,
+      "worker_inbox_id": "B-9871be6374534def0d29dcdec70e80fb6b4296b622e5be11bac65df945228594",
+      "worker_inbox_ids": [
+        "B-9871be6374534def0d29dcdec70e80fb6b4296b622e5be11bac65df945228594"
+      ],
+      "worker_origin": "Browser B"
     },
     "https://thainguyen.dms.gov.vn/vi/web/guest/chi-tiet-vb/chi-tiet-van-ban/sua-doi-bo-sung-mot-so-dieu-cua-nghi-dinh-so-192023nd-cr-ngay-28-thang-4-nam-2023-cua-chinh-phu-quy-dinh-chi-tiet-mot-so-dieu-cua-luat-phong-chong-rua-tien-18104": {
       "agency": "Quản lý thị trường Thái Nguyên - Văn bản QPPL",
@@ -140574,7 +141313,7 @@
       "doc_number": "227/2026/TT-BQP",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-21T12:44:33+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -143361,7 +144100,7 @@
       "doc_number": "135/2026/TT-BQP",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-23T03:51:49+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -143680,7 +144419,7 @@
       "doc_number": "21/2026/TT-BNV",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-22T14:18:42+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-21-2026-TT-BNV-sua-doi-Thong-tu-03-2020-TT-BLDTBXH-che-do-cuu-chien-binh-727150.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -145517,7 +146256,7 @@
       "doc_number": "32/2026/TT-BVHTTDL",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-22T15:46:56+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-32-2026-TT-BVHTTDL-phan-cap-va-sua-doi-mot-so-thong-tu-de-thuc-hien-phan-cap-trong-linh-vuc-the-duc-the-thao-740298.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -145550,7 +146289,7 @@
       "first_seen": "2026-12-17T03:14:43+00:00",
       "last_checked": "2026-12-20T13:32:34+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Vi-pham-hanh-chinh/Nghi-dinh-285-2026-ND-CP-sua-doi-Nghi-dinh-46-2019-ND-CP-xu-phat-hanh-chinh-linh-vuc-the-thao-715762.aspx",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Vi-pham-hanh-chinh/Nghi-dinh-285-2026-ND-CP-sua-doi-Nghi-dinh-46-2019-ND-CP-xu-phat-hanh-chinh-linh-vuc-the-thao-715762.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -149580,7 +150319,7 @@
       "first_seen": "2026-12-20T13:41:53+00:00",
       "last_checked": "2026-12-21T06:36:29+00:00",
       "last_error": "TIMEOUT: Hết thời gian chờ khi đọc phản hồi: HTTPSConnectionPool(host='vanban.chinhphu.vn', port=443): Max retries exceeded with url: /?pageid=27160&docid=216980&orggroupid=2 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='vanban.chi",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=216980&orggroupid=2",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -151838,7 +152577,7 @@
       "first_seen": "2026-12-17T04:47:30+00:00",
       "last_checked": "2026-12-20T13:51:16+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=218605",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -153114,7 +153853,7 @@
       "doc_number": "340/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-22T14:18:42+00:00",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=219342&classid=1&orggroupid=2",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -190119,7 +190858,7 @@
       "identity": "number:191/2026/TT-BCA|issuer:TT-BCA|locality:|authority:",
       "last_checked": "2026-12-22T05:12:46+00:00",
       "last_error": "",
-      "last_seen": "2026-12-23T09:50:21+00:00",
+      "last_seen": "2026-12-23T09:56:55+00:00",
       "link": "https://xaydungchinhsach.chinhphu.vn/thong-tu-so-191-2026-tt-bca-sua-doi-bo-sung-quy-dinh-che-do-tro-cap-mot-lan-doi-voi-si-quan-ha-si-quan-chien-si-cong-an-nhan-dan-cong-nhan-cong-an-nghi-huu-chuyen-nganh-xuat-ngu-thoi-viec-hy-sinh-tu-tran-119261222105604058.htm",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "source_group": "Văn Bản TW",
@@ -190813,6 +191552,6 @@
       "verified_date": "2026-12-14"
     }
   },
-  "updated_at": "2026-12-23T09:50:21+00:00",
+  "updated_at": "2026-12-23T09:56:55+00:00",
   "version": 1
 }
