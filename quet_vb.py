@@ -1346,8 +1346,8 @@ def main():
                         else:
                             kept.append(doc)
                     payload[key]=kept
-            legacy_deadline=time.monotonic()+(35 if profile=="priority" else 80)
-            for payload in pending_exports[:2 if profile=="priority" else 5]:
+            legacy_deadline=time.monotonic()+(60 if profile=="priority" else 90)
+            for payload in pending_exports:
                 remaining=legacy_deadline-time.monotonic()
                 if remaining<2:
                     break
