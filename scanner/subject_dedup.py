@@ -34,7 +34,12 @@ def issue_day(row):
     return d.date().isoformat() if d else ""
 
 def number_key(row):
-    n=normalize_document_number(row.get("doc_number",""))
+    raw=str(row.get("doc_number") or "").strip()
+    # Some feeds append a date to the number. Strip only a matching issue day.
+    suffix=re.fullmatch(r"(\d+/20\d{2}/[A-ZĐ-]+)\s+(\d{1,2}/\d{1,2}/20\d{2})",raw)
+    if suffix and parse_date(suffix[2]) and parse_date(suffix[2]).date().isoformat()==issue_day(row):
+        raw=suffix[1]
+    n=normalize_document_number(raw)
     return re.sub(r"/TT-BGDDT$","/TT-BGDĐT",n)
 
 class SubjectIndex:
@@ -96,7 +101,7 @@ class SubjectIndex:
                     continue
             # Automatic suppression only when the same normalized official
             # number and explicit issuer agree. Missing numbers remain reviewable.
-            confirmed=bool(number and n and number==n and not group[2] and ((day and d and day==d) or ((not day or not d) and title==other and re.search(r"/20\d{2}/",number))))
+            confirmed=bool(number and n and number==n and not group[2] and ((day and d and day==d) or (not day and not d and title==other and re.search(r"/20\d{2}/",number))))
             match={"status":"confirmed" if confirmed else "suspected","similarity":round(score,3),"matched_url":link}
             if confirmed:
                 return match
