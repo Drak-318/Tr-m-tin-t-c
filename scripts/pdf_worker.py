@@ -5,10 +5,21 @@ from scanner.pdf_completion import load_queue, save_queue, process_queue
 
 def merge(queue, changes):
     accepted=0
+    stamps={"updated_at","last_discovered_at"}
+    def evidence(record):
+        return {k:v for k,v in record.items() if k not in stamps}
     for ref, (before, after) in changes.items():
-        if queue["items"].get(ref)==before and before.get("status")=="pending" and after.get("status") in ("ready","pending"):
-            queue["items"][ref]=after
-            accepted+=1
+        current=queue["items"].get(ref)
+        if not current or before.get("status")!="pending" or after.get("status") not in ("ready","pending"):
+            continue
+        if evidence(current)!=evidence(before):
+            continue
+        merged=dict(after)
+        for key in stamps:
+            if current.get(key) and current[key]>(merged.get(key) or ""):
+                merged[key]=current[key]
+        queue["items"][ref]=merged
+        accepted+=1
     return accepted
 
 def main():
