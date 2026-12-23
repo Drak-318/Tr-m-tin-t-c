@@ -9,7 +9,7 @@ from .normalizer import clean_title, canonicalize_url, extract_doc_info, documen
 # Explicit public storage provider observed in official provincial portals.
 PUBLIC_STORAGE = ("storage-vnportal.vnpt.vn",)
 ARTICLE_ROUTE = re.compile(r"(?:thong-tin-chi-dao-dieu-hanh|tin-tuc|tin-hoat-dong|chi-dao-dieu-hanh|thong-tin-dieu-hanh|tin-chi-tiet|news|article|detail)(?:/|[.?]|$)", re.I)
-ATTRS = ("href", "src", "data", "data-download-url", "data-file-url", "data-href", "data-url", "data-src", "data-download", "data-file", "data-attachment-url")
+ATTRS = ("href", "src", "data", "data-download-url", "data-file-url", "data-href", "data-url", "data-src", "data-download", "data-file", "data-attachment-url", "data-pdf", "data-link", "data-path", "data-filepath", "data-file-path", "data-download-link", "data-original")
 FILE = re.compile(r"\.(?:pdf|docx?|zip|rar)(?:$|[?&#;])", re.I)
 LABEL = re.compile(r"(?:văn bản|tài liệu|tệp|file)\s*(?:đính kèm|số)|tải\s*(?:về|file|văn bản)|download|toàn văn", re.I)
 
@@ -98,20 +98,44 @@ def discover_candidates(soup, page, domains, limit=12, entire_page=False):
     """Collect each distinct file URL, including multiple attributes on one node."""
     root = soup if entire_page else (soup.select_one("article, .article-content, .article__body, .content-detail, .news-content") or soup)
     found = {}
+    # Include sibling attachment boxes even when the body is in a separate article.
+    boxes=[] if entire_page else soup.select(".attachments, .attachment, .file-attachments, .file-dinh-kem, .file-attach, .files, .article-files, [data-attachments]")
+    roots=[root,*boxes]
     # Some portals render a download icon as a span/div with a public data-URL.
     # Read the declared URL only; never evaluate JavaScript handlers.
-    nodes=root.find_all(["a", "iframe", "embed", "object", "button"])
-    nodes.extend(node for node in root.find_all(["span","div","img","input","link"])
-                 if any(node.has_attr(attr) for attr in ATTRS if attr.startswith("data-")))
+    nodes=[]
+    visited=set()
+    for area in roots:
+        for node in area.find_all(["a","iframe","embed","object","button","span","div","img","input","link"]):
+            if id(node) in visited: continue
+            if node.name not in ("a","iframe","embed","object","button") and not any(k.startswith("data-") or k=="onclick" for k in node.attrs): continue
+            visited.add(id(node))
+            nodes.append(node)
     for node in nodes:
         if node.find_parent(["nav", "footer", "header", "aside"]):
             continue
         label = clean_title(node.get_text(" ", strip=True) or node.get("title") or node.get("aria-label") or "")
         number = label_number(label)
         mime = str(node.get("type") or "").lower()
-        for attr in ATTRS:
-            raw = node.get(attr)
+        targets=[node.get(attr) for attr in ATTRS]
+        # Read literal public paths only. Never run handlers or concatenate code.
+        for handler in (node.get("onclick"),node.get("href")):
+            if not isinstance(handler,str): continue
+            literal=re.fullmatch(r"""\s*(?:javascript:\s*)?(?:return\s+)?(?:window\.open|openFile|downloadFile|viewFile|openPdf|showPdf)\s*\(\s*(['"])([^'"\\\s]+)\1(?:\s*,\s*['"]_blank['"])?\s*\)\s*;?\s*(?:return false;?)?\s*""",handler,re.I)
+            if literal and FILE.search(literal[2]): targets.append(literal[2])
+        for raw in targets:
             if not isinstance(raw, str) or not raw.strip() or raw.strip().startswith("#"):
+                continue
+            # A viewer may be hosted elsewhere. Never request the viewer itself.
+            # Apply the original allowlist to the inner file before any fetch.
+            try:
+                viewer=urlsplit(raw)
+                if viewer.scheme=="https" and viewer.hostname in ("docs.google.com","drive.google.com","view.officeapps.live.com") and viewer.path in ("/viewer","/gview","/viewerng/viewer","/op/view.aspx","/op/embed.aspx"):
+                    for k,v in parse_qsl(viewer.query):
+                        if k.lower() in ("url","src") and v.startswith("https://") and FILE.search(v):
+                            raw=v
+                            break
+            except ValueError:
                 continue
             url = safe_public_url(raw, page, domains)
             if not url:
@@ -126,6 +150,7 @@ def discover_candidates(soup, page, domains, limit=12, entire_page=False):
                     url=target
                     p=urlsplit(url)
                     break
+            mime = str(node.get("type") or "").lower()
             has_file = bool(FILE.search(unquote(p.path + "?" + p.query)) or FILE.search(str(node.get("download") or "")))
             if re.fullmatch(r"(?:xem(?: chi tiết)? )?tại đây[.! ]*",label,re.I) and re.search(r"/(?:download|attachment|files?)(?:[./_-]|$)",p.path,re.I):
                 mime="application/pdf"  # candidate only, require real signature below

@@ -619,6 +619,7 @@ def enrich_items_from_detail(session, items, base_url, config):
     limit=max(1,min(int(config.get("max_detail_enrichment",80)),200))
     checked=0
     deep_enabled=bool(config.get("deep_document_discovery"))
+    passive_checks=0
     if deep_enabled:
         from .deep_document_discovery import is_article, inspect_article
         from . import deep_article_memory as deep_memory
@@ -685,6 +686,26 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_access_status"]="outside_approved_source"
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            # Reuse detail HTML fetched by the ordinary scanner, including URLs
+            # that have no recognizable article slug. Never schedule extra pages.
+            if (not deep_article and passive_checks<3 and not optional_budget_exhausted(config)
+                    and not item.get("structured_number_evidence") and not item.get("catalog_number_evidence")
+                    and not item.get("doc_number") and not extract_doc_info(title)[1]
+                    and soup.select_one("article, .article-content, .article__body, .content-detail, .news-content, .attachments, .file-dinh-kem")):
+                from .deep_document_discovery import discover_candidates,inspect_candidates,PUBLIC_STORAGE
+                domains=list(dict.fromkeys([urlsplit(final_url).hostname,*attachment_domains,*PUBLIC_STORAGE,*(config.get("deep_attachment_domains") or [])]))
+                candidates=discover_candidates(soup,final_url,domains,limit=24)
+                if candidates:
+                    passive_checks+=1
+                    until=time.monotonic()+8
+                    rows,review,count=inspect_candidates(session,candidates,final_url,domains,config,
+                        lambda:time.monotonic()>=until or optional_budget_exhausted(config),max_checks=1)
+                    config.setdefault("_deep_items",[]).extend(rows)
+                    config.setdefault("_deep_review",[]).extend(review)
+                    config["_deep_count"]=config.get("_deep_count",0)+count
+                    print("[INLINE-FILES]",count,"verified",len(rows),"pending",len(review))
+                    item["_deep_parent"]=True
+                    continue
             if deep_article and allowed_host(final_url,allowed_detail) and deep_articles<max(1,min(20,int(config.get("deep_max_articles",8)))) and time.monotonic()<deep_deadline:
                 deep_articles+=1
                 # An in-progress multi-file article resumes its unprocessed
@@ -1606,7 +1627,7 @@ def scan_source(source,config):
                 if lead:
                     document_leads.append(lead)
             print(f"[PROVINCIAL-MIRROR] {source.get('name',base_url)}: {len(candidates)} tệp danh mục | {len(deferred)} chuyển hậu kiểm.")
-        if config.get("deep_document_discovery"):
+        if config.get("deep_document_discovery") or config.get("_deep_count"):
             deep_rows=config.get("_deep_items",[])
             deep_review=config.get("_deep_review",[])
             # Deep rows already passed individual signature and header checks.
@@ -1616,7 +1637,7 @@ def scan_source(source,config):
                 from .deep_document_discovery import safe_public_url
                 for pending in deep_review:
                     page=pending.get("article_url") or base_url
-                    domains=[urlsplit(base_url).hostname,*(config.get("attachment_allowed_domains") or []),*(config.get("allowed_final_domains") or [])]
+                    domains=[urlsplit(base_url).hostname,"storage-vnportal.vnpt.vn",*(config.get("deep_attachment_domains") or []),*(config.get("attachment_allowed_domains") or []),*(config.get("allowed_final_domains") or [])]
                     file=safe_public_url(pending.get("url",""),page,[d for d in domains if d])
                     if not file or not urlsplit(file).path.lower().endswith((".pdf",".docx")):
                         continue
