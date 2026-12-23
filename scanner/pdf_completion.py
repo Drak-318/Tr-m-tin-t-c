@@ -703,10 +703,10 @@ def process_pdf_lanes(queue,state,profile,started,receiver_health=None):
     reports={}
     for lane,limit,delivery,deadline in (
         ("fresh",6 if priority else 12,8 if priority else 12,min(end,now+(55 if priority else 90))),
-        ("backlog",2 if priority else 24,4 if priority else 16,end)):
+        ("backlog",0 if priority else 24,0 if priority else 16,end)):
         count=sum(row.get("status") in {"pending","ready","manual_review"} for row in pdf_lane_view(queue,lane)["items"].values())
         subject_count=sum(row.get("status")=="pending" for row in queue.get("subjects",{}).values()) if lane=="backlog" else 0
-        if time.monotonic()>=deadline or not (count or subject_count):
+        if (lane=="backlog" and priority) or time.monotonic()>=deadline or not (count or subject_count):
             reports[lane]={"checked":0,"delivered":0,"deferred":bool(count or subject_count),"lane_pending":count}
             continue
         stats=process_queue(queue,state,limit=limit,delivery_limit=delivery,deadline=deadline,receiver_health=receiver_health,lane=lane)

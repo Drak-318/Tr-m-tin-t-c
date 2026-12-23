@@ -240,13 +240,18 @@ def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7,s
 
 
 
-def enqueue_sheets_export(payload):
+def enqueue_sheets_exports(payloads):
     queue=_read_json(EXPORT_QUEUE_PATH,{"version":1,"items":[]})
     items=queue.setdefault("items",[])
-    # Each scan is a separate export unit; preserve records until Sheets confirms save.
-    items.append({"queued_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),**payload})
+    # Persist the whole scan's split packages atomically.
+    stamp=datetime.now(timezone.utc).isoformat(timespec="seconds")
+    items.extend({"queued_at":stamp,**payload} for payload in payloads)
     _write_json(EXPORT_QUEUE_PATH,queue)
     return len(items)
+
+
+def enqueue_sheets_export(payload):
+    return enqueue_sheets_exports([payload])
 
 
 def load_sheets_export_queue():

@@ -1,0 +1,30 @@
+name: Gemini public PDF audit (read-only)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0-16,23 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: tram-gemini-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Audit up to three public PDF headers
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: |
+          if [[ -z "$GEMINI_API_KEY" ]]; then
+            echo "Gemini audit disabled until secret is configured."
+            exit 0
+          fi
+          pip install 'requests>=2.32,<3' 'PyMuPDF>=1.24,<2'
+          python -m scripts.gemini_pdf_audit

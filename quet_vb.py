@@ -1303,7 +1303,8 @@ def main():
     export_payload={"new_docs":new_docs,"source_status":source_status,"review_docs":review_docs,
                     "review_updates":review_updates}
     if new_docs or source_status or review_docs or review_updates:
-        enqueue_sheets_export(export_payload)
+        from scanner.export_lane import enqueue_scan_exports
+        enqueue_scan_exports(export_payload)
     # Reconcile historical, verified records against the actual visible table.
     # Never overwrite the normal queue or clear it on a failed readback.
     if WEB_APP_URL and profile=="priority":
@@ -1320,29 +1321,40 @@ def main():
     review_saved=early_review_saved
     review_updated=0
     pending_exports=load_sheets_export_queue()
-    # Reapply the policy to older retry packages before they can reach Sheets.
-    # Preserve the rejection trace and mark existing reviews, never report a
-    # filtered document as delivered. Original queue remains until receipt.
-    for payload in pending_exports:
-        for key in ("new_docs","review_docs"):
-            kept=[]
-            for doc in payload.get(key,[]):
-                if is_personal_or_one_off_document(doc.get("title",""),doc.get("doc_type",""),doc.get("doc_number","")):
-                    record_document_trace(doc,"classification","excluded_by_filter","Hồ sơ cá biệt trong gói chờ gửi cũ.")
-                    url=doc.get("source_url") or doc.get("link","")
-                    update_review_document(url,{"status":"excluded_by_filter","verification_status":"excluded_by_filter"})
-                else:
-                    kept.append(doc)
-            payload[key]=kept
+    delivery_snapshot=list(pending_exports)
     receiver_health=fast_delivery.receiver
     acknowledged_packages=0
     if WEB_APP_URL and pending_exports:
         try:
             receiver_health=receiver_health or check_receiver_version()
+            from scanner.export_lane import drain_fresh
+            fresh_result=drain_fresh(state,receiver_health,deadline=time.monotonic()+60,max_batches=6)
+            saved+=fresh_result["added"]
+            review_saved+=fresh_result["review_added"]
+            review_updated+=fresh_result["review_updated"]
+            # Reload after ID-based acknowledgements. Keep legacy packages FIFO;
+            # the scan's metadata must not overwrite newer status out of order.
+            pending_exports=load_sheets_export_queue()
+            # Preserve the historic personal-document filter on the retry lane.
             for payload in pending_exports:
+                for key in ("new_docs","review_docs"):
+                    kept=[]
+                    for doc in payload.get(key,[]):
+                        if is_personal_or_one_off_document(doc.get("title",""),doc.get("doc_type",""),doc.get("doc_number","")):
+                            record_document_trace(doc,"classification","excluded_by_filter","Hồ sơ cá biệt trong gói chờ gửi cũ.")
+                            update_review_document(doc.get("source_url") or doc.get("link",""),{"status":"excluded_by_filter","verification_status":"excluded_by_filter"})
+                        else:
+                            kept.append(doc)
+                    payload[key]=kept
+            legacy_deadline=time.monotonic()+(35 if profile=="priority" else 80)
+            for payload in pending_exports[:2 if profile=="priority" else 5]:
+                remaining=legacy_deadline-time.monotonic()
+                if remaining<2:
+                    break
                 export_result=save_results_in_batches(
                     payload.get("new_docs",[]),payload.get("source_status",[]),SAVE_BATCH_SIZE,
-                    payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=receiver_health
+                    payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=receiver_health,
+                    request_timeout=min(20,max(1,int(remaining))),request_attempts=1
                 )
                 saved+=export_result["added"]
                 review_saved+=export_result["review_added"]
@@ -1355,7 +1367,7 @@ def main():
                     record_document_trace(doc,"delivery","sheets_acknowledged","Apps Script xác nhận lưu gói dữ liệu.")
                 for doc in payload.get("review_docs",[]):
                     record_document_trace(doc,"delivery","date_review_queue_acknowledged","Apps Script xác nhận tiếp nhận hồ sơ chờ xác minh ngày.")
-            print(f"[SHEETS] Đã xác nhận xuất {len(pending_exports)} gói dữ liệu: "
+            print(f"[SHEETS] Đã xác nhận {acknowledged_packages} gói FIFO và {fresh_result['confirmed']} gói nhanh: "
                   f"{saved} văn bản mới, {review_saved} hồ sơ xác minh ngày mới, "
                   f"{review_updated} hồ sơ cũ cập nhật trạng thái.")
         except Exception as exc:
@@ -1388,8 +1400,8 @@ def main():
             print("[OPERATIONS-SUMMARY] "+str(report.get("status","unknown")))
         except Exception as exc:
             print(f"[OPERATIONS-SUMMARY] Chưa xác nhận bảng tổng quan ({type(exc).__name__}); không ảnh hưởng đồng bộ chính.")
-    delivery_inputs=fast_delivery.stats["acknowledged"]+sum(len(payload.get("new_docs",[])) for payload in pending_exports)
-    review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in pending_exports)
+    delivery_inputs=fast_delivery.stats["acknowledged"]+sum(len(payload.get("new_docs",[])) for payload in delivery_snapshot)
+    review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in delivery_snapshot)
     stage_ledger.record("delivery", input_count=delivery_inputs+review_update_inputs,
                         output_count=saved+review_updated,
                         rejected_count=max(0,delivery_inputs+review_update_inputs-saved-review_updated),

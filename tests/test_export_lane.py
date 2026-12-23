@@ -1,0 +1,62 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from scanner import persistent_memory as memory
+from scanner.export_lane import enqueue_scan_exports, drain_fresh, is_fresh_package
+
+
+class FreshExportTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        root = Path(self.dir.name)
+        for name, file in (("EXPORT_QUEUE_PATH","exports.json"),("STATE_PATH","seen.json"),("REVIEW_QUEUE_PATH","reviews.json")):
+            p = patch.object(memory,name,root/file)
+            p.start()
+            self.addCleanup(p.stop)
+        p = patch("scanner.export_lane.record_document_trace")
+        p.start()
+        self.addCleanup(p.stop)
+
+    def doc(self, i):
+        return {"identity":f"id-{i}","link":f"https://chinhphu.vn/doc/{i}",
+                "title":f"Quy định chính sách số {i}", "doc_type":"Thông tư", "doc_number":f"{i}/2026/TT-BTC",
+                "agency":"Bộ Tài chính", "category":"Văn bản quy phạm pháp luật"}
+
+    def test_split_keeps_metadata_in_fifo(self):
+        enqueue_scan_exports({"new_docs":[self.doc(1),self.doc(2)],"source_status":[{"url":"old"}]},batch_size=1)
+        queue=memory.load_sheets_export_queue()
+        self.assertEqual(len(queue),3)
+        self.assertTrue(is_fresh_package(queue[0]))
+        self.assertTrue(is_fresh_package(queue[1]))
+        self.assertEqual(queue[2]["source_status"],[{"url":"old"}])
+        self.assertEqual(len({x["package_id"] for x in queue[:2]}),2)
+
+    def test_failed_old_package_does_not_block_new_documents(self):
+        memory.enqueue_sheets_export({"new_docs":[self.doc(1)],"source_status":[{"url":"old"}]})
+        enqueue_scan_exports({"new_docs":[self.doc(2)],"review_updates":[{"link":"review"}]})
+        with patch("scanner.export_lane.save_results_in_batches",return_value={"added":1}) as send:
+            result=drain_fresh(memory.load_state(),{},deadline=100,clock=lambda:0)
+        self.assertEqual(result["confirmed"],1)
+        self.assertEqual(send.call_args.args[0],[self.doc(2)])
+        queue=memory.load_sheets_export_queue()
+        self.assertEqual(len(queue),2)
+        self.assertEqual(queue[0]["new_docs"],[self.doc(1)])
+        self.assertEqual(queue[1]["review_updates"],[{"link":"review"}])
+        self.assertIn("id-2",memory.load_state()["documents"])
+
+    def test_failed_fresh_batch_retained_but_next_acked(self):
+        enqueue_scan_exports({"new_docs":[self.doc(1),self.doc(2)]},batch_size=1)
+        with patch("scanner.export_lane.save_results_in_batches",side_effect=[RuntimeError("network"),{"added":1}]):
+            result=drain_fresh(memory.load_state(),{},deadline=100,clock=lambda:0)
+        self.assertEqual((result["failed"],result["confirmed"]),(1,1))
+        self.assertEqual(len(memory.load_sheets_export_queue()),1)
+        self.assertEqual(len(memory.load_state()["documents"]),1)
+
+    def test_expired_budget_sends_nothing(self):
+        enqueue_scan_exports({"new_docs":[self.doc(1)]})
+        with patch("scanner.export_lane.save_results_in_batches") as send:
+            drain_fresh(memory.load_state(),{},deadline=1,clock=lambda:0)
+            send.assert_not_called()
+        self.assertEqual(len(memory.load_sheets_export_queue()),1)
