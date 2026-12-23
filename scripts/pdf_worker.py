@@ -1,7 +1,7 @@
 """Verify an isolated snapshot. Only the serialized publisher touches shared state."""
 import json, sys, time
 from pathlib import Path
-from scanner.pdf_completion import load_queue, save_queue, process_queue
+from scanner.pdf_completion import load_queue, save_queue, process_queue, triage_pdf_backlog
 
 def merge(queue, changes):
     accepted=0
@@ -72,7 +72,11 @@ def main():
     else:
         changes=json.loads(path.read_text())
         count=merge(queue,changes)
-        if count: save_queue(queue)
-        print("accepted",count,"stale",len(changes)-count)
+        # Re-evaluate audited historical exclusions against the current queue
+        # under the serialized publisher lock. Never publish a stale snapshot
+        # as a terminal exclusion or drop a newly scheduled reference.
+        triage=triage_pdf_backlog(queue)
+        if count or triage["excluded_old"] or triage["number_conflict"]: save_queue(queue)
+        print("accepted",count,"stale",len(changes)-count,"triage",triage)
 
 if __name__=="__main__": main()

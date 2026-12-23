@@ -351,7 +351,7 @@ def pdf_candidate_hints():
 
 def untried_pdf_hint(ref,row,hints):
     hint=hints.get(ref)
-    if not isinstance(hint,dict) or row.get("status")!="pending":
+    if not isinstance(hint,dict) or hint.get("triage_only") or row.get("status")!="pending":
         return ""
     url=public_url(hint.get("url"))
     if not url or not urlsplit(url).path.lower().endswith(".pdf"):
@@ -360,7 +360,7 @@ def untried_pdf_hint(ref,row,hints):
     return url if not candidate_count(row.get("candidate_checks",{}),url) else ""
 
 
-def audited_pdf_proof(ref,row,hints,now=None):
+def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     """Reuse a separately inspected first-page original, never a filename hint.
 
     The audit registry records actual downloaded bytes (SHA-256, size, pages)
@@ -368,9 +368,11 @@ def audited_pdf_proof(ref,row,hints,now=None):
     with an approved official file host and issuing identity are eligible.
     Delivery still requires a receiver acknowledgement of the actual Sheet.
     """
-    if row.get("status")!="pending" or row.get("doc_number",ref)!=ref:
+    if row.get("status") not in ({"pending","manual_review"} if triage_only else {"pending"}) or row.get("doc_number",ref)!=ref:
         return {}
     hint=hints.get(ref,{})
+    if not isinstance(hint,dict) or bool(hint.get("triage_only"))!=triage_only:
+        return {}
     audit=hint.get("first_page_audit") if isinstance(hint,dict) else None
     if not isinstance(audit,dict) or audit.get("method") not in {"pdf_text_header","pdf_ocr_header"}:
         return {}
@@ -386,7 +388,13 @@ def audited_pdf_proof(ref,row,hints,now=None):
     day=parse_date(audit.get("date"))
     checked=parse_date(hint.get("checked_at"))
     now=now or datetime.now(timezone.utc)
-    if not day or not checked or not 0<=(now.date()-day.date()).days<=60 or not 0<=(now.date()-checked.date()).days<=7:
+    if not day or not checked or not 0<=(now.date()-checked.date()).days<=7:
+        return {}
+    age=(now.date()-day.date()).days
+    if triage_only:
+        if age<=60 or not official_catalog_key(hint.get("catalog_url","")) or urlsplit(link).hostname!="datafiles.chinhphu.vn":
+            return {}
+    elif not 0<=age<=60:
         return {}
     return {"doc_number":ref,"date":day.date().isoformat(),"agency":audit["agency"],
             "doc_type":document_type_from_number(ref),"title":audit["title"],
@@ -693,6 +701,7 @@ def triage_pdf_backlog(queue,now=None):
     """Close only proven out-of-window records; preserve mismatched hints for review."""
     now=now or datetime.now(timezone.utc)
     stats={"excluded_old":0,"number_conflict":0}
+    hints=pdf_candidate_hints()
     for ref,row in list(queue.get("items",{}).items()):
         if row.get("status") not in {"pending","manual_review","ready"}:
             continue
@@ -708,6 +717,12 @@ def triage_pdf_backlog(queue,now=None):
             stats["excluded_old"]+=1
             continue
         proof=row.get("proof") or {}
+        if not proof:
+            proof=audited_pdf_proof(ref,row,hints,now,triage_only=True)
+            if proof:
+                row["proof"]=proof
+                row["lookup_status"]="verified"
+                merge_pdf_candidates(row,(proof["attachment_url"],hints[ref]["catalog_url"]))
         day=parse_date(proof.get("date"))
         if not day or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf" or normalize_document_number(proof.get("doc_number"))!=ref or not public_url(proof.get("attachment_url")):
             continue

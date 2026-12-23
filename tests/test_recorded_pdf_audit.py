@@ -40,17 +40,65 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_all_audited_pending_refs_precede_unrelated_ministry_searches(self):
         items={ref:{"doc_number":ref,"status":"pending","attempts":80,
                     "retry_after":"2026-12-24T15:00:00+00:00"}
-               for ref in self.hints}
+               for ref,hint in self.hints.items() if not hint.get("triage_only")}
         for index,issuer in enumerate(("BTP","BTC","BXD","BCA","BNV","BCT","BKHCN","BGDĐT","BYT","BNNMT")):
             ref=f"{200+index}/2026/TT-{issuer}"
             items[ref]={"doc_number":ref,"status":"pending","attempts":0}
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
             picked=select_due({"items":items},8,self.now,include_ready=False)
-            self.assertEqual(set(ref for ref,_ in picked[:6]),set(self.hints))
+            self.assertEqual(set(ref for ref,_ in picked[:6]),{ref for ref,hint in self.hints.items() if not hint.get("triage_only")})
             self.assertEqual(len(picked),8)
             self.assertEqual(len(set(ref for ref,_ in picked)),8)
             self.assertEqual(len(select_due({"items":items},0,self.now,include_ready=False)),0)
         self.assertTrue(all(row["status"]=="pending" for row in items.values()))
+
+    def test_historical_audits_are_triage_only_and_preserve_evidence(self):
+        from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
+        refs=("04/2026/TT-TANDTC","05/2026/TT-BVHTTDL","07/2026/NĐ-CP","145/2026/TT-BTC")
+        items={ref:{"doc_number":ref,"status":"pending","title":ref,
+                    "sources":[],"last_error":"SourceLookupError"} for ref in refs}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
+            for ref,row in items.items():
+                self.assertEqual(audited_pdf_proof(ref,row,self.hints,self.now),{})
+                self.assertEqual(untried_pdf_hint(ref,row,self.hints),"")
+                self.assertEqual(audited_pdf_proof(ref,row,self.hints,self.now,triage_only=True)["doc_number"],ref)
+            result=triage_pdf_backlog({"items":items},self.now)
+            self.assertEqual(result["excluded_old"],4)
+            self.assertEqual(triage_pdf_backlog({"items":items},self.now)["excluded_old"],0)
+            for ref,row in items.items():
+                self.assertEqual(row["status"],"excluded_old")
+                self.assertEqual(row["proof"]["audit_sha256"],self.hints[ref]["sha256"])
+                self.assertIn(self.hints[ref]["url"],row["sources"])
+                self.assertIsNone(completion_document(row,self.now,{}))
+                self.assertNotIn("receipt_status",row)
+
+    def test_historical_audit_does_not_close_incorrect_or_recent_reference(self):
+        from scanner.pdf_completion import triage_pdf_backlog
+        ref="04/2026/TT-TANDTC"
+        for field,value in (("catalog_url","https://example.com/?docid=217248"),("checked_at","2026-12-01"),
+                            ("sha256","unknown"),("date","2026-12-20")):
+            h=copy.deepcopy(self.hints)
+            h[ref][field]=value
+            if field=="date":h[ref]["first_page_audit"]["date"]=value
+            row={"doc_number":ref,"status":"pending","title":ref}
+            with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=h):
+                self.assertEqual(triage_pdf_backlog({"items":{ref:row}},self.now)["excluded_old"],0)
+                self.assertEqual(row["status"],"pending")
+        h=copy.deepcopy(self.hints)
+        h[ref]["first_page_audit"]["doc_number"]="05/2026/TT-TANDTC"
+        self.assertEqual(audited_pdf_proof(ref,{"doc_number":ref,"status":"pending"},h,self.now,triage_only=True),{})
+
+    def test_historical_audit_preserves_newer_reference_lead(self):
+        from scanner.pdf_completion import triage_pdf_backlog
+        ref="07/2026/NĐ-CP"
+        row={"doc_number":ref,"status":"pending","title":"435/2026/NĐ-CP"}
+        q={"items":{ref:row}}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
+            result=triage_pdf_backlog(q,self.now)
+        self.assertEqual(result["excluded_old"],1)
+        self.assertEqual(result["number_conflict"],1)
+        self.assertIn("435/2026/NĐ-CP",q["items"])
+        self.assertEqual(row["proof"]["doc_number"],ref)
 
     def test_no_proof_from_incomplete_wrong_or_stale_audit(self):
         for field,value in (("doc_number","107/2026/TT-BGDĐT"),("agency","Bộ Y tế"),
