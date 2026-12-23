@@ -2540,6 +2540,7 @@
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-107-2026-TT-BGDDT-chuong-trinh-boi-duong-chuan-nghe-nghiep-giang-vien-738072.aspx": 17
       },
       "created_at": "2026-12-12T06:05:24+00:00",
+      "delivery_attempts": 1,
       "doc_number": "107/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-12T06:05:24+00:00",
       "last_discovered_at": "2026-12-21T15:34:03+00:00",
@@ -2560,6 +2561,7 @@
         "header_evidence": true,
         "title": "Quy định chương trình bồi dưỡng chuẩn nghề nghiệp giảng viên"
       },
+      "receipt_status": "pdf_already_present",
       "source_posted_day": "2027-01-18",
       "sources": [
         "https://moet.gov.vn/upload/2007219/20261212/107_2026_TT_BGDDT.signed_9666_2fd69.pdf",
@@ -2571,9 +2573,9 @@
         "https://luatvietnam.vn/tin-van-ban-moi/chuong-trinh-boi-duong-chuan-nghe-nghiep-giang-vien-keo-dai-120-gio-toi-da-6-tuan-186-117214-article.html",
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-1072026tt-bgddt-ve-chuong-trinh-boi-duong-chuan-nghe-nghiep-giang-vien-chi-tiet-70177.html"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Thông tư 107/2026/TT-BGDĐT",
-      "updated_at": "2026-12-23T14:06:20+00:00"
+      "updated_at": "2026-12-23T14:07:37+00:00"
     },
     "107/2026/TT-BTC": {
       "attempts": 2,
@@ -15874,6 +15876,7 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220280&classid=1&typegroupid=4": 2
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
       "doc_number": "410/2026/NĐ-CP",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
       "last_discovered_at": "2026-12-23T14:06:01+00:00",
@@ -15895,6 +15898,7 @@
         "header_evidence": true,
         "title": "Sửa đổi, bổ sung một số điều của Nghị định số 113/2013/NĐ-CP ngày 02 tháng 10 năm 2013 của Chính phủ về hoạt động mỹ thuật"
       },
+      "receipt_status": "pdf_already_present",
       "source_posted_day": "2026-11-12",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220280&classid=0",
@@ -15907,9 +15911,9 @@
         "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Nghi-dinh-410-2026-ND-CP-sua-doi-Nghi-dinh-113-2013-ND-CP-ve-hoat-dong-my-thuat-734311.aspx",
         "https://bvhttdl.gov.vn/uploads/pdf/2026/11/19/410-2026-ndcp-12112026-signed-signed.pdf"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Nghị định số 410/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 113/2013/NĐ-CP ngày 02 tháng 10 năm 2013 của Chính phủ về hoạt động mỹ thuật",
-      "updated_at": "2026-12-23T14:06:20+00:00"
+      "updated_at": "2026-12-23T14:07:31+00:00"
     },
     "411/2026/NĐ-CP": {
       "attempts": 5,
@@ -19538,9 +19542,12 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220413&typegroupid=6": 9
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "PDF_CONFLICT",
       "doc_number": "54/2026/TT-BYT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
       "last_discovered_at": "2026-12-23T13:50:57+00:00",
+      "last_error": "ReceiverRejected",
       "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/y-te/thong-tu-54-2026-tt-byt-sua-doi-quy-dinh-cap-giay-chung-nhan-luong-y-va-bai-thuoc-gia-truyen-458306-d1.html",
@@ -19559,6 +19566,7 @@
         "header_evidence": true,
         "title": "Sửa đổi, bổ sung một số điều của Thông tư số 02/2024/TT-BYT về cấp giấy chứng nhận lương y, bài thuốc gia truyền và phương pháp chữa bệnh gia truyền"
       },
+      "retry_after": "2026-12-23T20:07:37+00:00",
       "source_posted_day": "2026-11-29",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220413&classid=0",
@@ -19569,7 +19577,7 @@
       ],
       "status": "ready",
       "title": "Thông tư 54/2026/TT-BYT sửa đổi bổ sung Thông tư 02/2024/TT-BYT về cấp giấy chứng nhận lương y và bài thuốc gia truyền",
-      "updated_at": "2026-12-23T14:06:20+00:00"
+      "updated_at": "2026-12-23T14:07:31+00:00"
     },
     "54/2026/TT-NHNN": {
       "attempts": 7,
@@ -22499,6 +22507,7 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220435&classid=1&typegroupid=6": 5
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
       "doc_number": "68/2026/TT-BNNMT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
       "last_discovered_at": "2026-12-18T08:40:50+00:00",
@@ -22519,6 +22528,7 @@
         "header_evidence": true,
         "title": "Bãi bỏ một số quy định của Thông tư số 48/2012/TT-BNNPTNT về chứng nhận sản phẩm phù hợp với Quy trình thực hành sản xuất nông nghiệp tốt"
       },
+      "receipt_status": "pdf_already_present",
       "source_posted_day": "2026-11-28",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220435&classid=1&orggroupid=4",
@@ -22531,9 +22541,9 @@
         "https://congbao.chinhphu.vn/van-ban/thong-tu-so-68-2026-tt-bnnmt-472060.htm",
         "https://mae.gov.vn/van-ban-phap-luat-942.htm"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Thông tư số 68/2026/TT-BNNMT ngày 28/11/2026 của Bộ Nông nghiệp và Môi trường Bãi bỏ một số quy định của Thông tư số 48/2012/TT-BNNPTNT ngày 26 tháng 9 năm 2012 của Bộ trưởng Bộ Nông nghiệp và Phát triển nông thôn quy định về chứng nhận sản phẩm thủy sản, trồng trọt, chăn nuôi được sản xuất, sơ chế phù hợp với Quy trình thực hành sản xuất nông nghiệp tốt được sửa đổi, bổ sung bởi Thông tư số 06/2018/TT-BNNPTNT",
-      "updated_at": "2026-12-23T14:06:20+00:00"
+      "updated_at": "2026-12-23T14:07:37+00:00"
     },
     "68/2026/TT-BXD": {
       "attempts": 15,
