@@ -37,7 +37,9 @@ def prepare_fast_document(source, item, pdf_queue, today=None):
     group=effective_group(item,group)
     header=bool(item.get("date_source")=="document_first_page" and has_verified_original_attachment(item)
                 and public_url(item.get("attachment_url")))
-    catalog=bool(item.get("structured_issue_date_evidence") and
+    signed=bool(item.get("official_signing_statement") and item.get("date_source")=="government_signing_statement"
+                and str(item.get("discovery_article_url","")).startswith("https://baochinhphu.vn/"))
+    catalog=bool((signed or item.get("structured_issue_date_evidence")) and
                  (item.get("catalog_number_evidence") or item.get("structured_number_evidence")))
     # A source-posted date or a date merely cited in a headline is not fast-lane proof.
     day=parse_date(item.get("issue_date"))
@@ -90,7 +92,7 @@ def prepare_fast_document(source, item, pdf_queue, today=None):
             "source_published_date":item.get("source_published_date") or "",
             "attachment_status":candidate.get("attachment_status") or "",
             "attachment_url":link if header else "","attachment_kind":item.get("attachment_kind","") if header else "",
-            "date_source":item.get("date_source","") if header else "",
+            "date_source":item.get("date_source","") if header or signed else "",
             "discovery_article_url":item.get("discovery_article_url") or ""}
 
 

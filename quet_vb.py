@@ -412,7 +412,7 @@ def main():
                 pool=list(topics)[:12]
                 refs.insert(0,pool[int(time.time()//1800)%len(pool)])
                 topics={refs[0]:topics[refs[0]]}
-            verified,waiting=press_search(list(dict.fromkeys(refs))[:3],min(supplement_deadline,time.monotonic()+35),seen_index,topics)
+            verified,waiting=press_search(list(dict.fromkeys(refs))[:3],min(supplement_deadline,time.monotonic()+35),seen_index,topics,(pdf_queue,fast_delivery))
             if verified:
                 fast_delivery.offer({"name":"Đối chiếu PDF báo chí","group":"Văn Bản TW"},{"items":verified})
             for row in verified:

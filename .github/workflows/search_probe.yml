@@ -1,4 +1,4 @@
-name: Blind public PDF search
+name: Catalogue recovery check
 on:
   workflow_dispatch:
   push:
@@ -19,18 +19,18 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: pip install -r requirements.txt
-      - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr-vie
       - run: |
           python - <<'PY'
-          import requests,re
-          from bs4 import BeautifulSoup
-          from urllib.parse import urljoin
-          url="https://baochinhphu.vn/quy-dinh-moi-ve-giay-chung-nhan-xuat-xu-hang-hoa-102261223093137804.htm"
-          page=BeautifulSoup(requests.get(url,timeout=10).content,"html.parser")
-          for p in page.select("p,h2"):
-              if "449" in p.text: print("[PRESS-SEARCH]",str(p)[:650])
-          print("[PRESS-SEARCH]",[a["href"] for a in page.select('a[href*=".pdf"],a[href*="docid="]')][:4])
-          from scanner.press_search import search
-          import time
-          search(["449/2026/NĐ-CP"],time.monotonic()+50,topics={"449/2026/NĐ-CP":"Nghị định xuất xứ hàng hóa"})
+          from scanner.catalog_recovery import reported
+          from scanner.pdf_completion import load_queue
+          from scanner.fast_lane import prepare_fast_document
+          from datetime import date
+          q=load_queue()
+          row=reported(q)
+          if row:
+              doc=prepare_fast_document({"group":"Văn Bản TW"},row,q,date(2026,12,23))
+              print("[PRESS-SEARCH]",row,doc)
+              assert doc and doc["document_date"]=="2026-12-22"
+          else:
+              print("[PRESS-SEARCH] no pending match")
           PY

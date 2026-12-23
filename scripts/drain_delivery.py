@@ -44,6 +44,8 @@ def main():
         print("[PDF-READY]",stats)
     if not quick:
         from scripts.reviewed_files import deliver
+        from scanner.catalog_recovery import recover_reported
+        recover_reported(state,queue,health)
         deliver(state,queue,health)
         triage=triage_pdf_backlog(queue)
         if triage["excluded_old"] or triage["number_conflict"]:save_queue(queue)

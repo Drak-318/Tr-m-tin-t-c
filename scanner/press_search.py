@@ -39,7 +39,7 @@ def pending_topics(queue,known,year):
         result[ref]=row["title"]
     return result
 
-def search(refs,deadline,seen=None,topics=None):
+def search(refs,deadline,seen=None,topics=None,recovery=None):
     refs={canonical_number(n) for n in refs if n}
     if not refs:return [],[]
     articles=[]; candidates={}; errors=[]
@@ -82,6 +82,13 @@ def search(refs,deadline,seen=None,topics=None):
                 host=urlsplit(url).hostname.removeprefix("www.")
                 if host not in PAPERS or not safe_public_url(url,FEED,[host]):continue
                 soup=BeautifulSoup(read(session,url),"html.parser")
+                if recovery and host=="baochinhphu.vn":
+                    from .catalog_recovery import corroborate
+                    queue,writer=recovery
+                    for ref in refs:
+                        row=corroborate(queue.get("items",{}).get(ref,{}),url,soup)
+                        if row:
+                            send_catalog(writer,queue,row)
                 for item in discover_candidates(soup,url,PAPERS[host],limit=12,entire_page=True,literal_files=True):
                     if not item.get("conflict") and not item.get("draft_candidate"):add(item["url"],url)
             except Exception as exc:errors.append("article-"+type(exc).__name__)
@@ -94,3 +101,10 @@ def search(refs,deadline,seen=None,topics=None):
                             "doc_number":row.get("doc_number",""),"title":row.get("title","")})
     print("[PRESS-SEARCH]",len(articles),"articles",len(candidates),"files",[(r["doc_number"],r["issue_date"]) for r in verified],"pending",len(pending),"errors",errors)
     return verified,pending
+
+def send_catalog(writer,queue,row):
+    from .pdf_completion import schedule,save_queue
+    docs=writer.offer({"name":"Đối chiếu Báo Chính phủ và danh mục","group":"Văn Bản TW"},{"items":[row]})
+    for doc in docs:
+        schedule(queue,doc,existing=True)
+        save_queue(queue)
