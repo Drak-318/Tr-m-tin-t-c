@@ -57,6 +57,11 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
                     result={"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":None,
                             "pages":0,"duration":0,"error":str(exc)[:500],"fallback_used":False,
                             "primary_access_ok":False}
+                # Refill freed collection slots before the coordinator performs
+                # synchronous persistence/delivery. Source workers remain read-only
+                # and the coordinator still owns every callback and Sheet write.
+                while len(active)<workers and submit_next():
+                    pass
                 on_complete(i,attempted[i],result)
             while len(active)<workers and submit_next():
                 pass

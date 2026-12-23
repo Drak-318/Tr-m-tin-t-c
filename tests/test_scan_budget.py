@@ -44,3 +44,19 @@ class ScanBudgetTests(unittest.TestCase):
         self.assertEqual([r["url"] for r in done],[urls[0],urls[1],urls[3],urls[2]])
         self.assertEqual(remaining,[])
         self.assertEqual(dict(events),{i:r["url"] for i,r in enumerate(done)})
+
+    def test_collection_continues_while_coordinator_delivers(self):
+        import threading
+        import time
+        next_started=threading.Event()
+        sources=[{"url":"https://a.gov.vn/1"},{"url":"https://b.gov.vn/2"}]
+        def scan(source):
+            if source==sources[1]:
+                next_started.set()
+            return {"items":[source]}
+        def completed(index,source,result):
+            if index==0:
+                self.assertTrue(next_started.wait(2))
+        done,left=collect_with_budget(sources,scan,completed,1,time.monotonic()+10)
+        self.assertEqual(done,sources)
+        self.assertEqual(left,[])
