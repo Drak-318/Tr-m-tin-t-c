@@ -496,13 +496,27 @@ def audited_existing_pdf(entry, receipts):
             or audit.get("date")!=proof.get("date")
             or audit.get("doc_number")!=entry.get("doc_number")
             or audit.get("agency")!=issuer_from_document_number(entry.get("doc_number",""))
-            or audit.get("method")!="all_page_image_match"
             or not isinstance(audit.get("pages"),int) or audit["pages"]<1):
         return ""
     if not all(re.fullmatch(r"[a-f0-9]{64}",str(audit.get(k,""))) for k in ("source_sha256","existing_sha256")):
         return ""
     link=public_url(audit.get("url"))
-    return link if link and urlsplit(link).path.lower().endswith(".pdf") else ""
+    if not link or not urlsplit(link).path.lower().endswith(".pdf"):
+        return ""
+    if audit.get("method")=="all_page_image_match":
+        return link
+    # A Gazette typeset edition and the signed original can differ in layout.
+    # Require independently confirmed first-page identity and subject, and an
+    # official catalogue ID tying the signed attachment to the same instrument.
+    # Never use a filename or a number-only match as proof.
+    key=official_catalog_key(entry.get("previous_link",""))
+    if (audit.get("method")=="official_catalog_original"
+            and key and official_catalog_key(audit.get("catalog_url",""))==key
+            and proof.get("title") and audit.get("title")==proof["title"]
+            and urlsplit(link).hostname=="datafiles.chinhphu.vn"
+            and urlsplit(proof.get("attachment_url","")).hostname=="g7.cdnchinhphu.vn"):
+        return link
+    return ""
 
 
 def completion_document(entry,now=None,receipts=None):

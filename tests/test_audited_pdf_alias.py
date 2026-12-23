@@ -65,5 +65,26 @@ class AuditedPdfAliasTests(unittest.TestCase):
             self.assertEqual(doc["link"], audit["url"])
             self.assertEqual(row["proof"]["attachment_url"], entry["url"])
 
+    def test_independently_verified_signed_original_of_gazette_document(self):
+        ref = "406/2026/NĐ-CP"
+        receipts = repair_receipts()
+        audit = receipts[ref]["equivalent_pdf"]
+        row = {"doc_number": ref, "status": "ready", "delivery_error": "PDF_CONFLICT",
+               "retry_after": "2026-12-24T00:00:00+00:00",
+               "previous_link": "https://chinhphu.vn/?pageid=27160&docid=220300",
+               "proof": {"doc_number": ref, "attachment_url": receipts[ref]["url"],
+                         "date": "2026-11-11", "attachment_kind": "pdf",
+                         "date_source": "document_first_page", "title": audit["title"]}}
+        snapshot = copy.deepcopy(row)
+        self.assertEqual(completion_document(row, self.now, receipts)["link"], audit["url"])
+        self.assertEqual(row, snapshot)
+        self.assertEqual(len(select_ready_delivery({"items": {ref: row}}, self.now, receipts)), 1)
+        for key, value in (("catalog_url", "https://vanban.chinhphu.vn/?pageid=27160&docid=220301"),
+                           ("title", "Unrelated subject"), ("url", "https://moet.gov.vn/406.pdf")):
+            invalid = copy.deepcopy(receipts)
+            invalid[ref]["equivalent_pdf"][key] = value
+            self.assertEqual(completion_document(row, self.now, invalid)["link"],
+                             completion_document(row, self.now, {})["link"])
+
 if __name__ == "__main__":
     unittest.main()
