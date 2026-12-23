@@ -14,7 +14,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
                   "retry_after":"2026-12-24T12:00:00+00:00"}
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
-        active=tuple(ref for ref,hint in self.hints.items() if not hint.get("triage_only"))
+        active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
         self.assertEqual(len(active),15)
         for ref in active:
             with self.subTest(ref=ref):
@@ -41,12 +41,12 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_all_audited_pending_refs_precede_unrelated_ministry_searches(self):
         items={ref:{"doc_number":ref,"status":"pending","attempts":80,
                     "retry_after":"2026-12-24T15:00:00+00:00"}
-               for ref,hint in self.hints.items() if not hint.get("triage_only")}
+               for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only")}
         for index,issuer in enumerate(("BTP","BTC","BXD","BCA","BNV","BCT","BKHCN","BGDĐT","BYT","BNNMT")):
             ref=f"{200+index}/2026/TT-{issuer}"
             items[ref]={"doc_number":ref,"status":"pending","attempts":0}
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
-            audited={ref for ref,hint in self.hints.items() if not hint.get("triage_only")}
+            audited={ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only")}
             picked=select_due({"items":items},len(audited)+2,self.now,include_ready=False)
             self.assertEqual(set(ref for ref,_ in picked[:len(audited)]),audited)
             self.assertEqual(len(picked),len(audited)+2)
@@ -137,6 +137,29 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
             self.assertEqual(audited_pdf_proof(other,{"doc_number":other,"status":"pending"},h,self.now),{})
             h[ref]["triage_only"]=True
             self.assertEqual(audited_pdf_proof(ref,row,h,self.now,triage_only=True),{})
+
+    def test_catalogue_leads_are_not_proof_and_require_matching_header_date(self):
+        from scanner.pdf_completion import untried_pdf_hint,triage_pdf_backlog
+        leads={ref:hint for ref,hint in self.hints.items() if hint.get("catalog_lead")}
+        self.assertEqual(len(leads),42)
+        for ref,hint in leads.items():
+            self.assertEqual(audited_pdf_proof(ref,{"doc_number":ref,"status":"pending"},self.hints,self.now),{})
+            self.assertEqual(untried_pdf_hint(ref,{"status":"pending"},self.hints),hint["url"])
+        ref="134/2026/TT-BTC"
+        hint=leads[ref]
+        row={"doc_number":ref,"status":"pending","sources":[]}
+        proof={"date":hint["date"],"doc_number":ref,"attachment_url":hint["url"],"attachment_kind":"pdf","date_source":"document_first_page","agency":"Bộ Tài chính"}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints), patch("scanner.review_evidence.verify_review_evidence",return_value=proof), patch("scanner.collectors.search_central_reference_web") as search:
+            self.assertEqual(triage_pdf_backlog({"items":{ref:row}},self.now)["excluded_old"],0)
+            actual=find_pdf(row)
+            self.assertEqual(actual["catalog_url"],hint["catalog_url"])
+            search.assert_not_called()
+            row.update(status="ready",proof=actual)
+            self.assertEqual(triage_pdf_backlog({"items":{ref:row}},self.now)["excluded_old"],1)
+        row={"doc_number":ref,"status":"pending","sources":[]}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints), patch("scanner.review_evidence.verify_review_evidence",return_value={**proof,"date":"2026-12-20"}), patch("scanner.collectors.search_central_reference_web",return_value=([],"")):
+            self.assertEqual(find_pdf(row),{})
+            self.assertEqual(row["last_attachment_error"],"ATTACHMENT_CATALOG_DATE_MISMATCH")
 
     def test_attachment_network_error_is_not_not_found(self):
         row={"doc_number":"99/2026/TT-BYT","status":"pending","sources":["https://moh.gov.vn/a.pdf"]}

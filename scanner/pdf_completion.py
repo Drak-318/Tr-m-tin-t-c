@@ -532,6 +532,15 @@ def pending_original_reviews(queue,existing_reviews,new_reviews=(),limit=15,now=
         known_urls.add(url)
     return result
 
+def known_candidate_rank(url,checks):
+    """Rotate exhausted catalogue aliases behind unused public alternatives."""
+    host=urlsplit(url).hostname or ""
+    file=urlsplit(url).path.lower().endswith(".pdf")
+    official=host.endswith(".gov.vn") or host=="gov.vn"
+    kind=0 if (file and official) or official_catalog_key(url) else 1 if official else 2 if file else 3
+    return candidate_count(checks,url),kind
+
+
 def find_pdf(entry):
     """Rotate through public candidates rather than retry the same first two forever."""
     from .collectors import search_central_reference_web
@@ -562,6 +571,21 @@ def find_pdf(entry):
             failures.append(url)
             return None
         if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")):
+            # A previously labelled official catalogue attachment is a lead,
+            # not proof. Require both the independently extracted header date
+            # and the exact file link to agree with the catalogue lead.
+            lead=hints.get(ref,{})
+            if lead.get("catalog_lead") and public_url(lead.get("url")) in {url,public_url(evidence.get("attachment_url"))}:
+                day=parse_date(evidence.get("date"))
+                catalogue_day=parse_date(lead.get("date"))
+                if (not official_catalog_key(lead.get("catalog_url","")) or not day or not catalogue_day
+                        or day.date()!=catalogue_day.date()
+                        or public_url(evidence.get("attachment_url"))!=public_url(lead["url"])
+                        or (evidence.get("agency") and evidence["agency"]!=issuer_from_document_number(ref))):
+                    entry["last_attachment_error"]="ATTACHMENT_CATALOG_DATE_MISMATCH"
+                    observed_attachment_error="ATTACHMENT_CATALOG_DATE_MISMATCH"
+                    return None
+                evidence={**evidence,"catalog_url":lead["catalog_url"],"catalog_issue_date":lead["date"]}
             entry["lookup_status"]="verified"
             return evidence
         error=str(evidence.get("attachment_error") or evidence.get("error") or "")
@@ -581,19 +605,37 @@ def find_pdf(entry):
         if evidence:return evidence
     # Try a known candidate before external search; a broken search provider
     # must not block a usable original link already held in the queue.
-    known=sorted((url for url in entry["sources"] if urlsplit(url).path.lower().endswith(".pdf")),key=lambda url:(checked.get(url,0),entry["sources"].index(url)))
-    catalog=[u for u in entry["sources"] if official_catalog_key(u)]
-    direct_official=[u for u in known if (urlsplit(u).hostname or "").endswith(".chinhphu.vn")]
-    if catalog and not direct_official:
-        known=sorted(catalog,key=lambda u:candidate_count(checked,u))
-    elif direct_official:
-        known=direct_official
-    if not known:
-        known=[url for url in entry["sources"] if not candidate_count(checked,url)]
-    known=[u for u in known if candidate_key(u) not in {candidate_key(v) for v in attempted}]
-    if known and not attempted:
+    def candidates_left():
+        keys={candidate_key(v) for v in attempted}
+        return sorted((u for u in entry["sources"] if candidate_key(u) not in keys),
+                      key=lambda u:known_candidate_rank(u,checked))
+    # A new candidate should not wait behind a repeatedly failed Government
+    # URL. Use at most two known links; seek an independent untried official
+    # alternative before spending a call on a flaky metasearch provider.
+    known=candidates_left()
+    if known and not attempted and not candidate_count(checked,known[0]):
         evidence=check(known[0])
         if evidence:return evidence
+    known=candidates_left()
+    if len(attempted)==1:
+        first_host=urlsplit(next(iter(attempted))).hostname
+        alternative=next((u for u in known if not candidate_count(checked,u)
+                          and (urlsplit(u).hostname or "").endswith(".gov.vn")
+                          and urlsplit(u).hostname!=first_host),None)
+        if alternative:
+            evidence=check(alternative)
+            if evidence:return evidence
+    # If both bounded checks were spent on real known links, defer discovery
+    # until a later retry; never mistake a prior search failure for absence.
+    if len(attempted)>=2:
+        if failures or entry.get("lookup_status")=="source_error":
+            entry["lookup_status"]="source_error"
+            entry["last_error"]="SourceLookupError"
+        elif observed_attachment_error in {"ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_CATALOG_DATE_MISMATCH"}:
+            entry["lookup_status"]="header_unverified"
+        else:
+            entry["lookup_status"]="known_candidates_pending"
+        return {}
     hits=[]
     try:
         context=entry.get("title","") if int(entry.get("attempts",0))%2 else ""
@@ -612,7 +654,7 @@ def find_pdf(entry):
             merge_pdf_candidates(entry,(row.get("link") for row in result.get("items",[]) if normalize_document_number(row.get("doc_number"))==ref or ref in str(row.get("title",""))))
         except Exception:
             pass
-    candidates=sorted((u for u in entry["sources"] if candidate_key(u) not in {candidate_key(v) for v in attempted}),key=lambda url:(candidate_count(checked,url),entry["sources"].index(url)))
+    candidates=candidates_left()
     for url in candidates[:max(0,2-len(attempted))]:
         evidence=check(url)
         if evidence:return evidence
