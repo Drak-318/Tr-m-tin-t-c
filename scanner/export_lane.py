@@ -15,7 +15,7 @@ from .document_trace import record_document_trace
 
 
 def is_fresh_package(payload):
-    return str(payload.get("package_id", "")).startswith("fresh-") and bool(payload.get("new_docs")) and not any(
+    return str(payload.get("package_id", "")).startswith(("fresh-", "fast-")) and bool(payload.get("new_docs")) and not any(
         payload.get(key) for key in ("source_status", "review_docs", "review_updates")
     )
 
