@@ -13,3 +13,11 @@ class HiddenFiles(unittest.TestCase):
         self.assertEqual(self.files('<iframe src="https://docs.google.com/gview?url=https%3A%2F%2Fninhbinh.gov.vn%2Fa.pdf"></iframe>'),["https://ninhbinh.gov.vn/a.pdf"])
     def test_unapproved(self):
         self.assertFalse(self.files("""<button onclick="window.open('https://bad.example/a.pdf')"></button><div data-pdf="/a.pdf?token=1"></div><a onclick="window.open('/x.pdf'+other)">x</a>"""))
+    def test_one_bad_file_does_not_block_sibling(self):
+        from unittest.mock import patch
+        from scanner.deep_document_discovery import inspect_candidates
+        files=[{"url":f"https://ninhbinh.gov.vn/{i}.pdf","number":"","label":"Tại đây"} for i in range(2)]
+        with patch("scanner.deep_document_discovery.verify_document_attachment",side_effect=[ValueError(),(files[1]["url"],"pdf","")]),patch("scanner.deep_document_discovery.fetch_document_header",return_value={"doc_number":"123/2026/TT-BTC","issue_date":"2026-12-20","doc_type":"Thông tư","header_evidence":True}):
+            rows,review,count=inspect_candidates(None,files,"https://ninhbinh.gov.vn/",["ninhbinh.gov.vn"],{},lambda:False)
+        self.assertEqual((len(rows),len(review),count),(1,1,2))
+        self.assertEqual(rows[0]["link"],files[1]["url"])

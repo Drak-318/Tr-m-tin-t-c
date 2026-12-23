@@ -250,7 +250,11 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check,max_c
             pending("DEEP_BATCH_DEFERRED")
             continue
         checks+=1
-        verified, kind, error = verify_document_attachment(session, url, domains, config)
+        try:
+            verified, kind, error = verify_document_attachment(session, url, domains, config)
+        except Exception as exc:
+            pending("DEEP_FILE_ERROR_"+type(exc).__name__)
+            continue
         if not verified:
             pending(error)
             continue
@@ -263,7 +267,11 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check,max_c
         if budget_check():
             pending("DEEP_HEADER_DEFERRED")
             continue
-        header = fetch_document_header(session, verified, kind, domains, config)
+        try:
+            header = fetch_document_header(session, verified, kind, domains, config)
+        except Exception as exc:
+            pending("DEEP_FILE_ERROR_"+type(exc).__name__)
+            continue
         actual = canonical_number(header.get("doc_number", ""))
         if not actual or not header.get("issue_date"):
             pending("DEEP_HEADER_UNVERIFIED")

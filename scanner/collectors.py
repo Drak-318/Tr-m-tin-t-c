@@ -697,15 +697,13 @@ def enrich_items_from_detail(session, items, base_url, config):
                 candidates=discover_candidates(soup,final_url,domains,limit=24,literal_files=True)
                 if candidates:
                     passive_checks+=1
-                    until=time.monotonic()+8
-                    rows,review,count=inspect_candidates(session,candidates,final_url,domains,config,
-                        lambda:time.monotonic()>=until or optional_budget_exhausted(config),max_checks=1)
-                    config.setdefault("_deep_items",[]).extend(rows)
+                    # The detail parser owns the active request. Hand off extra
+                    # files for bounded verification without fetching them twice.
+                    _,review,count=inspect_candidates(session,candidates,final_url,domains,config,
+                        lambda:False,max_checks=0)
                     config.setdefault("_deep_review",[]).extend(review)
                     config["_deep_count"]=config.get("_deep_count",0)+count
-                    print("[INLINE-FILES]",count,"verified",len(rows),"pending",len(review))
-                    # Continue ordinary detail parsing to retain its metadata.
-                    if rows: item["_deep_parent"]=True
+                    print("[INLINE-FILES]",count,"pending",len(review))
             if deep_article and allowed_host(final_url,allowed_detail) and deep_articles<max(1,min(20,int(config.get("deep_max_articles",8)))) and time.monotonic()<deep_deadline:
                 deep_articles+=1
                 # An in-progress multi-file article resumes its unprocessed
