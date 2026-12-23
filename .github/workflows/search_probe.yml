@@ -24,12 +24,16 @@ jobs:
           python - <<'PY'
           import requests,re
           from bs4 import BeautifulSoup
-          url="https://luatvietnam.vn/thuong-mai/nghi-dinh-449-2026-nd-cp-ve-to-chuc-thi-hanh-luat-quan-ly-ngoai-thuong-461803-d1.html"
-          r=requests.get(url,timeout=15)
-          soup=BeautifulSoup(r.content,"html.parser")
-          print("[PRESS-SEARCH]",r.status_code,soup.title)
-          for tr in soup.select("tr,li"):
-              t=" ".join(tr.stripped_strings)
-              if len(t)<250 and re.search("Số hiệu|Ngày ban hành|449/2026|Ngày ký",t,re.I): print("[PRESS-SEARCH]",t)
-          print("[PRESS-SEARCH]", " ".join(soup.stripped_strings)[:500])
+          from urllib.parse import urljoin
+          url="https://baochinhphu.vn/chi-dao-dieu-hanh.htm"
+          soup=BeautifulSoup(requests.get(url,timeout=12).content,"html.parser")
+          print("[PRESS-SEARCH]",soup.title)
+          for link in dict.fromkeys(urljoin(url,a["href"]) for a in soup.select('a[href*="xuat-xu"]')):
+              if not link.startswith("https://baochinhphu.vn/"):continue
+              page=BeautifulSoup(requests.get(link,timeout=10).content,"html.parser")
+              print("[PRESS-SEARCH]",link)
+              for p in page.select("p"):
+                  if "449" in p.text: print("[PRESS-SEARCH]",p.text[:500])
+              print("[PRESS-SEARCH]",[a["href"] for a in page.select('a[href*=".pdf"]')][:3])
+              break
           PY
