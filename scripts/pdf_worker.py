@@ -42,10 +42,32 @@ def deliver_ready(queue):
     if not eligible:
         print("[PDF-PUBLISH] No eligible ready PDF")
         return
-    stats=process_queue(queue,load_state(),limit=0,delivery_limit=min(len(eligible),4),
+    stats=process_queue(queue,load_state(),limit=0,delivery_limit=min(len(eligible),6),
                         deadline=time.monotonic()+45)
     flush_document_trace()
     print("[PDF-PUBLISH]",stats)
+    return stats
+
+def refresh_backlog_snapshot(queue,delivery_stats=None):
+    """Reflect the latest serialized queue in Sheets even after triage-only runs.
+
+    This publishes the dedicated backlog tab, not a partial operations summary
+    that would overwrite unrelated scanner counters. The receiver must confirm
+    the exact row count; snapshot failure never undoes a delivery receipt.
+    """
+    from scanner.pdf_backlog_report import publish_snapshot
+    from scanner.sheets import check_receiver_version
+    try:
+        if delivery_stats is None:
+            receiver=check_receiver_version("15.5",timeout=10)
+        else:
+            receiver={"pdf_backlog_snapshot":delivery_stats.get("pdf_backlog_snapshot",0)}
+        saved=publish_snapshot(queue,receiver)
+        print("[PDF-SNAPSHOT]", "confirmed" if saved else "receiver unsupported")
+        return saved
+    except Exception as exc:
+        print("[PDF-SNAPSHOT] pending:",type(exc).__name__)
+        return False
 
 def main():
     if sys.argv[1]=="one":
@@ -59,7 +81,8 @@ def main():
     path=Path("changes.json")
     queue=load_queue()
     if sys.argv[1]=="deliver":
-        deliver_ready(queue)
+        stats=deliver_ready(queue)
+        refresh_backlog_snapshot(queue,stats)
         return
     if sys.argv[1]=="verify":
         from copy import deepcopy
