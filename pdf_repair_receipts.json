@@ -130,5 +130,23 @@
       "audited_at": "2026-12-23",
       "evidence": "All embedded page images match; all pages except the first render identically. First page difference is the additional Government signature header; header number, issuing authority, date and subject independently confirmed."
     }
+  },
+  "406/2026/NĐ-CP": {
+    "revision": "2026-12-23-audited-original-1",
+    "url": "https://g7.cdnchinhphu.vn/api/download/stream?Url=tm-8mq6BhNw0NbrKRhTDAaHMpvrqWaeHuYm7lW3HNfzTzww8Myg35dDL_fJB4izwBxmUCprvGc52sIk9gXztO6uqY90rOleLMxWkgZH6fuR2GsU2LzeSuR-9MGvvxFd3tr8etujg3fpgxyE9BIsZbg~~&file_name=2026_587_406%2F2026%2FN%C4%90-CP.pdf",
+    "equivalent_pdf": {
+      "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/406_2026_ndcp_11112026-signed.signed.pdf",
+      "doc_number": "406/2026/NĐ-CP",
+      "agency": "Chính phủ",
+      "date": "2026-11-11",
+      "method": "official_catalog_original",
+      "pages": 30,
+      "source_sha256": "6fe80ec3789c9d4a49c7439b2d7738e4498bf7dd207fa76b8daf9b1f41b9abda",
+      "existing_sha256": "436be3ce5fd76920d1431eb291e86a219eda14450e7cd089d389a6d235f1e1ed",
+      "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220300",
+      "title": "Về quản lý, sử dụng số lượng người làm việc trong đơn vị sự nghiệp công lập",
+      "audited_at": "2026-12-23",
+      "evidence": "Both official PDFs downloaded HTTP 200, 30 pages each. OCR of signed original and text of Gazette independently confirm exact reference, Government issuer, 11 November 2026 issue date and subject. Typeset Gazette differs in layout; not an image-match claim. Official catalogue docid 220300 identifies signed original already visible in Sheets; retain Gazette proof and await receiver acknowledgement."
+    }
   }
 }
