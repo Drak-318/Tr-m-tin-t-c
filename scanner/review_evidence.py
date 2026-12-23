@@ -124,6 +124,9 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             return {"date":date.strftime("%Y-%m-%d"),"basis":"issue_date_attachment","evidence":"Trang đầu tệp công khai đã xác minh","attachment_url":verified,"attachment_kind":kind,"date_source":"document_first_page","header_evidence":True,"doc_number":actual,"doc_type":doc_type,"title":header.get("title") or doc_type+" số "+actual,**({"agency":header["agency"]} if header.get("agency") else {})}
     candidates=[]
     result={"date":"","basis":"unknown","evidence":""}
+    exact_catalog=False
+    catalog_issue_date=None
+    attachment_error=""
     session=make_session()
     try:
         for value in (row.get("attachment_url"),row.get("pdf_url")):
@@ -164,6 +167,15 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     if vote:
                         result.update({"date":vote,"basis":"session_vote_date_detail","evidence":"Ngày Quốc hội thông qua ghi trong toàn văn luật, không phải ngày đăng."})
                 if expected and check_attachments:
+                    # Only the recognized exact Government detail page may
+                    # authorize the larger bounded PDF read. The final URL and
+                    # labelled number must both match the expected reference.
+                    if row.get("official_catalog_pdf"):
+                        from .pdf_completion import official_catalog_key
+                        key=official_catalog_key(page)
+                        exact_catalog=bool(key and official_catalog_key(final)==key and actual==expected and not metadata.get("conflict"))
+                        if exact_catalog and result.get("basis")=="issue_date_detail":
+                            catalog_issue_date=parse_date(result.get("date"))
                     candidates.extend(attachment_candidates(soup,final,domains,expected))
             except SourceFetchError as exc:
                 result={"date":"","basis":"fetch_error","error":f"{exc.kind}: {exc}"[:240]}
@@ -180,16 +192,26 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 checked.add(url)
                 verified,kind,error=verify_document_attachment(session,url,domains,settings,allow_scan=bool(candidate.get("scan")))
                 if not verified:
+                    if exact_catalog and re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",str(error or "")):
+                        attachment_error=error
                     if error in {"ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429"}:
                         break
                     continue
-                header=fetch_document_header(session,verified,kind,domains,settings)
+                official_pdf=exact_catalog and kind=="pdf" and urlsplit(verified).hostname=="datafiles.chinhphu.vn"
+                header=fetch_document_header(session,verified,kind,domains,{**settings,"large_numbered_pdf":True} if official_pdf else settings)
                 date=parse_date(header.get("issue_date"))
                 vote=None
                 if not date:
                     vote=law_attachment_vote(header,row)
                     date=vote
                 if not header.get("header_evidence") or canonical_number(header.get("doc_number"))!=expected or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
+                    if exact_catalog and not attachment_error:
+                        attachment_error="ATTACHMENT_HEADER_UNVERIFIED"
+                    continue
+                # A signing date or misread OCR date must not outweigh the
+                # independently labelled issue date on the same exact catalogue.
+                if official_pdf and catalog_issue_date and date.date()!=catalog_issue_date.date():
+                    attachment_error="ATTACHMENT_CATALOG_DATE_MISMATCH"
                     continue
                 # QH numbers can belong to both a law and a resolution.
                 if row.get("doc_type") in {"Luật","Bộ luật"}:
@@ -202,7 +224,12 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         "date_source":"document_law_vote" if vote else "document_first_page","doc_number":expected,
                         **{k:header[k] for k in ("doc_type","agency","title") if header.get(k)}}
         if row.get("require_original_header"):
-            return {"date":"","basis":"unknown","evidence":"Chờ trang đầu bản gốc khớp số hiệu.","attachment_pending":True}
+            if result.get("basis")=="fetch_error":
+                return {**result,"attachment_pending":True}
+            return {"date":"","basis":"unknown","evidence":"Chờ trang đầu bản gốc khớp số hiệu.","attachment_pending":True,
+                    **({"attachment_error":attachment_error} if attachment_error else {})}
+        if attachment_error:
+            result["attachment_error"]=attachment_error
         if is_legal_news_article(page):
             return {"date":"","basis":"unknown","evidence":"Bài tin chưa có bản gốc khớp số hiệu.","attachment_pending":True}
         # Only allow a labelled publication date on the matched official detail.

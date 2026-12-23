@@ -462,7 +462,7 @@ def retry_minutes(row,now):
     if row.get("status")=="ready":
         return 30
     attempts=int(row.get("attempts",0))
-    if attempts>=10 and (row.get("last_error") or row.get("lookup_status")=="not_found"):
+    if attempts>=10 and (row.get("last_error") or row.get("lookup_status") in {"not_found","header_unverified"}):
         return 1440 if attempts>=30 else 360
     if row.get("last_error"):
         return 120
@@ -509,7 +509,9 @@ def find_pdf(entry):
     checked=entry.setdefault("candidate_checks",{})
     failures=[]
     attempted=set()
+    observed_attachment_error=""
     def check(url):
+        nonlocal observed_attachment_error
         attempted.add(url)
         checked[url]=int(checked.get(url,0))+1
         try:
@@ -518,17 +520,18 @@ def find_pdf(entry):
                 evidence=verify_review_evidence({"link":url,"doc_number":ref,"deep_file":True,"provincial_mirror":True},
                                                 allowed_domains=[urlsplit(url).hostname])
             else:
-                evidence=verify_review_evidence({"link":url,"doc_number":ref,**({"deep_file":True} if urlsplit(url).path.lower().endswith(".pdf") else {})},allowed_domains=DOMAINS)
+                evidence=verify_review_evidence({"link":url,"doc_number":ref,**({"deep_file":True} if urlsplit(url).path.lower().endswith(".pdf") else {}),**({"official_catalog_pdf":True,"require_original_header":True} if official_catalog_key(url) else {})},allowed_domains=DOMAINS)
         except Exception:
             failures.append(url)
             return None
         if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")):
             entry["lookup_status"]="verified"
             return evidence
-        error=str(evidence.get("error") or "")
+        error=str(evidence.get("attachment_error") or evidence.get("error") or "")
         if re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",error):
             entry["last_attachment_error"]=error
-            if error.startswith("ATTACHMENT_HTTP_") or error not in {"ATTACHMENT_SIGNATURE_MISSING","ATTACHMENT_HOST_NOT_ALLOWED"}:
+            observed_attachment_error=error
+            if error.startswith("ATTACHMENT_HTTP_") or error not in {"ATTACHMENT_SIGNATURE_MISSING","ATTACHMENT_HOST_NOT_ALLOWED","ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_CATALOG_DATE_MISMATCH"}:
                 failures.append(url)
         elif evidence.get("basis")=="fetch_error" or evidence.get("access_restricted"):
             failures.append(url)
@@ -577,7 +580,7 @@ def find_pdf(entry):
         evidence=check(url)
         if evidence:return evidence
     # Search-provider errors and access restrictions are not evidence of absence.
-    entry["lookup_status"]="source_error" if failures or error else "not_found"
+    entry["lookup_status"]="source_error" if failures or error else ("header_unverified" if observed_attachment_error in {"ATTACHMENT_HEADER_UNVERIFIED","ATTACHMENT_CATALOG_DATE_MISMATCH"} else "not_found")
     if failures or error:
         entry["last_error"]="SourceLookupError"
     return {}

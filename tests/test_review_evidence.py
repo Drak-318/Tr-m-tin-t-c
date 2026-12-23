@@ -74,6 +74,31 @@ class ReviewEvidenceTests(unittest.TestCase):
         self.assertTrue(result["attachment_pending"])
         self.assertNotIn("attachment_url",result)
 
+    def test_exact_catalog_allows_bounded_large_pdf_and_corroborates_issue_date(self):
+        page="https://vanban.chinhphu.vn/?pageid=27160&docid=218201"
+        file="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/09-bnv.pdf"
+        row={"link":page,"doc_number":"09/2026/TT-BNV","official_catalog_pdf":True,"require_original_header":True}
+        html="<table><tr><td>Số ký hiệu</td><td>09/2026/TT-BNV</td></tr><tr><td>Ngày ban hành</td><td>15-05-2026</td></tr><tr><td>Tài liệu đính kèm</td><td><a href='"+file+"'>09-bnv.pdf</a></td></tr></table>"
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.fetch_response",return_value=Mock(url=page,text=html)), patch("scanner.review_evidence.attachment_candidates",return_value=[{"url":file}]), patch("scanner.review_evidence.verify_document_attachment",return_value=(file,"pdf","")), patch("scanner.review_evidence.fetch_document_header",return_value={"header_evidence":True,"doc_number":"09/2026/TT-BNV","issue_date":"2026-05-15","doc_type":"Thông tư"}) as header:
+            result=verify_review_evidence(row)
+            self.assertEqual(result["date"],"2026-05-15")
+            self.assertTrue(header.call_args.args[4]["large_numbered_pdf"])
+            header.return_value["issue_date"]="2026-05-19"
+            result=verify_review_evidence(row)
+            self.assertNotIn("attachment_url",result)
+            self.assertEqual(result["attachment_error"],"ATTACHMENT_CATALOG_DATE_MISMATCH")
+
+    def test_exact_catalog_reports_attachment_failure_without_promoting_detail(self):
+        page="https://vanban.chinhphu.vn/?pageid=27160&docid=218201"
+        file="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/09-bnv.pdf"
+        row={"link":page,"doc_number":"09/2026/TT-BNV","official_catalog_pdf":True,"require_original_header":True}
+        html="<table><tr><td>Số ký hiệu</td><td>09/2026/TT-BNV</td></tr><tr><td>Ngày ban hành</td><td>15-05-2026</td></tr></table>"
+        with patch("scanner.review_evidence.make_session",return_value=Mock()),patch("scanner.review_evidence.fetch_response",return_value=Mock(url=page,text=html)),patch("scanner.review_evidence.attachment_candidates",return_value=[{"url":file}]),patch("scanner.review_evidence.verify_document_attachment",return_value=("","","ATTACHMENT_HTTP_429")):
+            result=verify_review_evidence(row)
+        self.assertEqual(result["attachment_error"],"ATTACHMENT_HTTP_429")
+        self.assertEqual(result["date"],"")
+        self.assertNotIn("attachment_url",result)
+
     def test_browser_title_from_exact_labelled_detail(self):
         page="https://chinhphu.vn/?pageid=27160&docid=220457"
         row={"link":page,"doc_number":"432/2026/NĐ-CP","title":"432/2026/NĐ-CP","worker_origin":"Browser B"}
