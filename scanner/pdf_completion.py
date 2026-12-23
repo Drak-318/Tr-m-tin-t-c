@@ -479,7 +479,33 @@ def find_pdf(entry):
         entry["last_error"]="SourceLookupError"
     return {}
 
-def completion_document(entry,now=None):
+def audited_existing_pdf(entry, receipts):
+    """Use an explicitly audited equivalent PDF already on Sheets.
+
+    The original first-page proof stays unchanged in the queue. An operator's
+    equivalence audit is not a delivery receipt: the receiver must still confirm
+    the exact existing URL on the visible sheet. Mismatched or incomplete audit
+    records cannot change the requested file.
+    """
+    proof=entry.get("proof",{})
+    repair=receipts.get(entry.get("doc_number"),{})
+    audit=repair.get("equivalent_pdf")
+    if not isinstance(audit,dict) or not repair.get("revision"):
+        return ""
+    if (repair.get("url")!=proof.get("attachment_url")
+            or audit.get("date")!=proof.get("date")
+            or audit.get("doc_number")!=entry.get("doc_number")
+            or audit.get("agency")!=issuer_from_document_number(entry.get("doc_number",""))
+            or audit.get("method")!="all_page_image_match"
+            or not isinstance(audit.get("pages"),int) or audit["pages"]<1):
+        return ""
+    if not all(re.fullmatch(r"[a-f0-9]{64}",str(audit.get(k,""))) for k in ("source_sha256","existing_sha256")):
+        return ""
+    link=public_url(audit.get("url"))
+    return link if link and urlsplit(link).path.lower().endswith(".pdf") else ""
+
+
+def completion_document(entry,now=None,receipts=None):
     now=now or datetime.now(timezone.utc)
     proof=entry.get("proof",{})
     ref=entry["doc_number"]
@@ -493,6 +519,7 @@ def completion_document(entry,now=None):
     agency=issuer_from_document_number(ref) or {"TT-BVHTTDL":"Bộ Văn hóa, Thể thao và Du lịch","TT-TANDTC":"Tòa án nhân dân tối cao"}.get(ref.split("/")[-1],"")
     if not agency:
         return None
+    url=audited_existing_pdf(entry,repair_receipts() if receipts is None else receipts) or url
     title=proof.get("title") or entry.get("title") or ref
     return {"doc_number":ref,"doc_type":kind,"agency":agency,"title":title,
         "link":url,"source_url":url,"attachment_url":url,"attachment_kind":"pdf",
@@ -662,7 +689,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                 row["delivery_attempts"]=int(row.get("delivery_attempts",0))+1
                 row["updated_at"]=now_iso()
                 try:
-                    doc=completion_document(row)
+                    doc=completion_document(row,receipts=receipts_for_retry)
                     if not doc:
                         row["status"]="manual_review"
                         row["last_error"]="Bằng chứng ngày/tệp không đạt bộ lọc hoặc cơ quan chưa rõ."
