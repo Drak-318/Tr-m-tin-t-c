@@ -119374,6 +119374,42 @@
       "title": "Quy định chính sách hỗ trợ kinh phí chăm sóc, nuôi dưỡng đối tượng là con đẻ của người hoạt động kháng chiến bị nhiễm chất độc hóa học đang được nuôi dưỡng tập trung tại Trung tâm Nuôi dưỡng, điều dưỡng người có công Thanh Hóa",
       "url": "https://dbndthanhhoa.gov.vn/portal/home/van-ban/details.aspx?v=2286"
     },
+    "6c6081842742e5f3cc0ba8e286e2dda0f2f35f39058915d99ced2efabbf8ada1": {
+      "category": "Văn bản quy phạm pháp luật",
+      "doc_number": "113/2026/TT-BGDĐT",
+      "events": [
+        {
+          "at": "2026-12-23T06:11:53+00:00",
+          "reason": "Lô ưu tiên đã lưu vào hàng đợi trước khi gửi.",
+          "stage": "fast_delivery",
+          "status": "queued"
+        },
+        {
+          "at": "2026-12-23T06:12:08+00:00",
+          "reason": "Apps Script xác nhận lô ưu tiên.",
+          "stage": "delivery",
+          "status": "sheets_acknowledged"
+        }
+      ],
+      "first_seen_at": "2026-12-23T06:11:53+00:00",
+      "key": "6c6081842742e5f3cc0ba8e286e2dda0f2f35f39058915d99ced2efabbf8ada1",
+      "last_updated_at": "2026-12-23T06:12:08+00:00",
+      "latest_status": "sheets_acknowledged",
+      "stages": {
+        "delivery": {
+          "at": "2026-12-23T06:12:08+00:00",
+          "reason": "Apps Script xác nhận lô ưu tiên.",
+          "status": "sheets_acknowledged"
+        },
+        "fast_delivery": {
+          "at": "2026-12-23T06:11:53+00:00",
+          "reason": "Lô ưu tiên đã lưu vào hàng đợi trước khi gửi.",
+          "status": "queued"
+        }
+      },
+      "title": "Thông tư 113/2026/TT-BGDĐT ban hành Quy chế tiếp nhận học sinh đầu cấp giáo dục phổ thông",
+      "url": "https://media.vietnamplus.vn/files/V-ZOuEWJhd7ewdS9h6JJQbr_dWmlR5XVmNMEiKdGGH2honNUQOeOo3H6QxDGOvVhpAQs7e6CX4ugOFkTS__Elw/thong-tu-ve-tuyen-sinh-lop.pdf"
+    },
     "6c6bfd7d576049e00b1f5070b48ceaf360902dae581f369882bbaebc32f5beb8": {
       "category": "Văn bản địa phương",
       "discovered_at": "2026-12-23T03:55:32+00:00",
@@ -130433,47 +130469,6 @@
       },
       "title": "Nâng cao trách nhiệm, bảo đảm công khai, minh bạch trong giải quyết thủ tục hành chính về đất đai",
       "url": "https://qldd.mae.gov.vn/thanh-tra-kiem-tra-dat-dai/nang-cao-trach-nhiem-bao-dam-cong-khai-minh-bach-trong-giai-quyet-thu-tuc-hanh-chinh-ve-dat-dai-3661.htm"
-    },
-    "764b950a66c3e1de25b77e5198f13cd5ab6a2880ddc665229626c6d36e9fae5a": {
-      "category": "",
-      "discovered_at": "2026-12-23T03:54:57+00:00",
-      "doc_number": "",
-      "events": [
-        {
-          "at": "2026-12-23T03:54:57+00:00",
-          "metadata": {
-            "source_name": "Công an TP. Cần Thơ"
-          },
-          "stage": "collection",
-          "status": "collected"
-        },
-        {
-          "at": "2026-12-23T03:54:57+00:00",
-          "reason": "Không trích xuất được loại văn bản từ tiêu đề.",
-          "stage": "classification",
-          "status": "unrecognized"
-        }
-      ],
-      "first_seen_at": "2026-12-23T03:54:57+00:00",
-      "key": "764b950a66c3e1de25b77e5198f13cd5ab6a2880ddc665229626c6d36e9fae5a",
-      "last_updated_at": "2026-12-23T03:54:57+00:00",
-      "latest_status": "unrecognized",
-      "stages": {
-        "classification": {
-          "at": "2026-12-23T03:54:57+00:00",
-          "reason": "Không trích xuất được loại văn bản từ tiêu đề.",
-          "status": "unrecognized"
-        },
-        "collection": {
-          "at": "2026-12-23T03:54:57+00:00",
-          "metadata": {
-            "source_name": "Công an TP. Cần Thơ"
-          },
-          "status": "collected"
-        }
-      },
-      "title": "Công an phường Thới Long thăm hỏi, chúc mừng các cơ sở tôn giáo nhân dịp lễ giáng sinh năm 2026",
-      "url": "https://congan.cantho.gov.vn/hoat-dong-cong-an-co-so/cong-an-phuong-thoi-long-tham-hoi-chuc-mung-cac-co-so-ton-giao-nhan-dip-le-giang-sinh-nam-2026-12805.html"
     },
     "764cae4e6fd208690b1d811de9b30d3a4c6146bdfe361c3ef6a13bc33bb8ac85": {
       "category": "",
@@ -285261,6 +285256,6 @@
       "url": "https://qldd.mae.gov.vn/luat-dat-dai-472026qh16-an-toan-phap-ly-va-phong-ngua-rui-ro-trong-giao-dich-dat-dai-3837.htm"
     }
   },
-  "updated_at": "2026-12-23T05:13:47+00:00",
+  "updated_at": "2026-12-23T06:12:08+00:00",
   "version": 1
 }
