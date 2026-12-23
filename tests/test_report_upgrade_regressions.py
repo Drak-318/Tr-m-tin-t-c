@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from datetime import date, datetime, timezone
-from scanner.date_verifier import resolve_document_date
+from scanner.date_verifier import resolve_document_date, extract_issue_date
 from scanner.classification import classify_document
 from scanner.pdf_completion import seed_existing, schedule, retry_minutes
 
@@ -18,8 +18,10 @@ def verified(receipt=False):
     return row
 
 class ReportUpgradeTests(unittest.TestCase):
-    def test_conflicting_future_issue_kept_unknown(self):
-        self.assertEqual(resolve_document_date("", "2026-12-20", "2027-01-01", today=date(2026,12,23)),(None,"unknown"))
+    def test_date_range_is_not_issue_date(self):
+        self.assertIsNone(extract_issue_date("Thông báo cấp dự báo cháy rừng (từ ngày 22/12/2026 đến ngày 31/12/2026)"))
+        d,basis=resolve_document_date("", "2026-12-20", "2027-01-01", today=date(2026,12,23))
+        self.assertEqual((d.date(),basis),(date(2026,12,20),"source_posted_date"))
     def test_valid_issue_precedes_post(self):
         value,basis=resolve_document_date("", "2026-12-22", "2026-12-20", today=date(2026,12,23))
         self.assertEqual((value.date(),basis),(date(2026,12,20),"issue_date"))

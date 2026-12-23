@@ -64,7 +64,16 @@ class PdfCompletionTests(unittest.TestCase):
     def test_verified_pdf_in_memory_finishes_pending_discovery(self):
         queue={"items":{}}
         schedule(queue,self.news)
+        # Verified first-page metadata alone is not a Sheets receipt.
         seed_existing(queue,[self.pdf],now=self.now)
+        self.assertEqual(queue["items"][self.news["doc_number"]]["status"],"ready")
+        # A separate pending job with the same confirmed PDF may close.
+        queue={"items":{}}
+        schedule(queue,self.news)
+        link=self.pdf["attachment_url"]
+        confirmed={**self.pdf,"link":link,
+                   "sheets_receipt":[self.pdf["doc_number"],self.pdf["agency"],link]}
+        seed_existing(queue,[confirmed],now=self.now)
         self.assertEqual(queue["items"][self.news["doc_number"]]["status"],"delivered")
 
     def test_fresh_independent_discoveries_beat_operator_examples(self):
@@ -286,3 +295,4 @@ class PdfRepairRetryTests(unittest.TestCase):
             self.assertEqual(document_delivery_link({"link":link,"doc_number":"435/2026/NĐ-CP"}),"")
         self.assertTrue(document_delivery_link({"link":"https://thuvienphapluat.vn/van-ban/example.aspx","doc_number":"80/2026/TT-BYT"}))
         self.assertTrue(document_delivery_link({"link":"https://luatvietnam.vn/y-te/example-123-d1.html","doc_number":"80/2026/TT-BYT"}))
+
