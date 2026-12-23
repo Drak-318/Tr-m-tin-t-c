@@ -18,7 +18,7 @@ def _canonicalize_url(url):
         parsed = urlsplit(str(url).strip())
         query = [
             (key, value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)
-            if not is_sbv_return_link(parsed,key,value) and not key.lower().startswith("utm_") and key.lower() not in {"fbclid", "gclid", "ref", "source"}
+            if not is_sbv_return_link(parsed,key,value) and not key.lower().startswith("utm_") and key.lower() not in {"_gl","_ga","fbclid", "gclid", "ref", "source"}
         ]
         return urlunsplit((parsed.scheme.lower(), parsed.netloc.lower(), parsed.path or "/", urlencode(query, doseq=True), ""))
     except Exception:
