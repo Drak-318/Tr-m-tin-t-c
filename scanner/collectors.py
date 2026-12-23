@@ -694,7 +694,7 @@ def enrich_items_from_detail(session, items, base_url, config):
                     and soup.select_one("article, .article-content, .article__body, .content-detail, .news-content, .attachments, .file-dinh-kem")):
                 from .deep_document_discovery import discover_candidates,inspect_candidates,PUBLIC_STORAGE
                 domains=list(dict.fromkeys([urlsplit(final_url).hostname,*attachment_domains,*PUBLIC_STORAGE,*(config.get("deep_attachment_domains") or [])]))
-                candidates=discover_candidates(soup,final_url,domains,limit=24)
+                candidates=discover_candidates(soup,final_url,domains,limit=24,literal_files=True)
                 if candidates:
                     passive_checks+=1
                     until=time.monotonic()+8
@@ -704,8 +704,8 @@ def enrich_items_from_detail(session, items, base_url, config):
                     config.setdefault("_deep_review",[]).extend(review)
                     config["_deep_count"]=config.get("_deep_count",0)+count
                     print("[INLINE-FILES]",count,"verified",len(rows),"pending",len(review))
-                    item["_deep_parent"]=True
-                    continue
+                    # Continue ordinary detail parsing to retain its metadata.
+                    if rows: item["_deep_parent"]=True
             if deep_article and allowed_host(final_url,allowed_detail) and deep_articles<max(1,min(20,int(config.get("deep_max_articles",8)))) and time.monotonic()<deep_deadline:
                 deep_articles+=1
                 # An in-progress multi-file article resumes its unprocessed

@@ -4,7 +4,7 @@ from scanner.deep_document_discovery import discover_candidates
 
 class HiddenFiles(unittest.TestCase):
     def files(self,html):
-        return [x["url"] for x in discover_candidates(BeautifulSoup(html,"html.parser"),"https://ninhbinh.gov.vn/news/abc-123",["ninhbinh.gov.vn"])]
+        return [x["url"] for x in discover_candidates(BeautifulSoup(html,"html.parser"),"https://ninhbinh.gov.vn/news/abc-123",["ninhbinh.gov.vn"],literal_files=True)]
     def test_multiple(self):
         result=self.files("""<article><a href="/a.pdf">tại đây</a><button onclick="window.open('/b.docx', '_blank')">xem</button></article>
         <div class="attachments"><span data-file-path="/c.pdf"></span><a href="/a.pdf">lặp</a></div>""")

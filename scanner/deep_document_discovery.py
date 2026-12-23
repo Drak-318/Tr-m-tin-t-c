@@ -94,7 +94,7 @@ def contextual_identity(node, label, url):
             "draft_candidate":draft,
             "number_basis":"link_label" if number else "nearby_text" if context_number else "filename_hint" if filename_number else ""}
 
-def discover_candidates(soup, page, domains, limit=12, entire_page=False):
+def discover_candidates(soup, page, domains, limit=12, entire_page=False, literal_files=False):
     """Collect each distinct file URL, including multiple attributes on one node."""
     root = soup if entire_page else (soup.select_one("article, .article-content, .article__body, .content-detail, .news-content") or soup)
     found = {}
@@ -119,7 +119,7 @@ def discover_candidates(soup, page, domains, limit=12, entire_page=False):
         mime = str(node.get("type") or "").lower()
         targets=[node.get(attr) for attr in ATTRS]
         # Read literal public paths only. Never run handlers or concatenate code.
-        for handler in (node.get("onclick"),node.get("href")):
+        for handler in ((node.get("onclick"),node.get("href")) if literal_files else ()):
             if not isinstance(handler,str): continue
             literal=re.fullmatch(r"""\s*(?:javascript:\s*)?(?:return\s+)?(?:window\.open|openFile|downloadFile|viewFile|openPdf|showPdf)\s*\(\s*(['"])([^'"\\\s]+)\1(?:\s*,\s*['"]_blank['"])?\s*\)\s*;?\s*(?:return false;?)?\s*""",handler,re.I)
             if literal and FILE.search(literal[2]): targets.append(literal[2])
@@ -194,7 +194,7 @@ def inspect_article(session, soup, page, config, budget_check, previous=None):
     # validation batch is still a real discovery lead, never silently absent.
     discovery_limit=max(20,min(200,int(config.get("deep_discovery_limit",100))))
     batch_limit=max(1,min(20,int(config.get("deep_max_files_per_article",6))))
-    candidates=discover_candidates(soup,page,domains,discovery_limit+1,entire_page=bool(config.get("scan_body_files")))
+    candidates=discover_candidates(soup,page,domains,discovery_limit+1,entire_page=bool(config.get("scan_body_files")),literal_files=True)
     if len(candidates)>discovery_limit:
         print(f"[DEEP-DISCOVERY-LIMIT] {page}: vượt {discovery_limit} liên kết; cần chia trang hoặc tăng hạn mức riêng.")
         candidates=candidates[:discovery_limit]

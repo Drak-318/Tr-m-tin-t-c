@@ -1,9 +1,6 @@
 name: Test portal attachments
 on:
   workflow_dispatch:
-  push:
-    branches: [upgrade/inline-files]
-    paths: [.github/workflows/hidden_probe.yml]
 permissions:
   contents: read
 jobs:
@@ -27,7 +24,7 @@ jobs:
           with make_session() as session:
               r=fetch_response(session,page,{"timeout_read":15})
               soup=BeautifulSoup(r.text,"html.parser")
-              rows=discover_candidates(soup,page,["ninhbinh.gov.vn","storage-vnportal.vnpt.vn"])
+              rows=discover_candidates(soup,page,["ninhbinh.gov.vn","storage-vnportal.vnpt.vn"],literal_files=True)
               print("FILES",len(rows),[(x["url"].split("?")[0],x["number"]) for x in rows])
               assert len(rows)>=2
           PY
