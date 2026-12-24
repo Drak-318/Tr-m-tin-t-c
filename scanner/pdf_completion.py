@@ -398,6 +398,40 @@ def official_audit_origin(ref,link,catalog):
     return False
 
 
+def official_gazette_historical_origin(ref, link, hint):
+    """A compact, full official Gazette PDF can establish historical issue date.
+
+    This is a narrowly scoped alternative to a very large signed scan, never
+    authority to deliver a current PDF. Both exact catalogue routes, issue
+    number, download filename and first-page audit must agree.
+    """
+    try:
+        number,year,suffix=ref.split("/")
+        if not re.fullmatch(r"\d+",number) or not re.fullmatch(r"20\d{2}",year) or suffix!="NĐ-CP":
+            return False
+        if not public_url(hint.get("catalog_url")) or not official_catalog_key(hint["catalog_url"]):
+            return False
+        gazette=urlsplit(str(hint.get("gazette_catalog_url") or ""))
+        if (gazette.scheme!="https" or gazette.hostname!="congbao.chinhphu.vn"
+                or gazette.username or gazette.password or gazette.port not in (None,443)
+                or gazette.query or gazette.fragment
+                or not re.fullmatch(r"/van-ban/nghi-dinh-so-"+str(int(number))+"-"+year+r"-nd-cp-\d+\.htm",gazette.path)):
+            return False
+        file=urlsplit(link)
+        if (file.scheme!="https" or file.hostname!="g7.cdnchinhphu.vn"
+                or file.username or file.password or file.port not in (None,443)
+                or file.path!="/api/download/stream" or file.fragment):
+            return False
+        params=parse_qs(file.query,keep_blank_values=True,strict_parsing=True)
+        issue=hint.get("gazette_issue")
+        if type(issue) is not int or issue<=0 or set(params)!={"Url","file_name"}:
+            return False
+        return (len(params["Url"])==1 and bool(params["Url"][0])
+                and params["file_name"]==[f"{year}_{issue}_{ref}.pdf"])
+    except (TypeError, ValueError):
+        return False
+
+
 def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     """Reuse a separately inspected first-page original, never a filename hint.
 
@@ -415,13 +449,16 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     if not isinstance(audit,dict) or audit.get("method") not in {"pdf_text_header","pdf_ocr_header"}:
         return {}
     link=public_url(hint.get("url"))
-    if (not link or not official_audit_origin(ref,link,hint.get("catalog_url"))
-            or not urlsplit(link).path.lower().endswith(".pdf")
+    gazette=bool(triage_only and link and official_gazette_historical_origin(ref,link,hint))
+    ordinary=bool(link and official_audit_origin(ref,link,hint.get("catalog_url"))
+                  and urlsplit(link).path.lower().endswith(".pdf"))
+    if (not (ordinary or gazette)
             or audit.get("doc_number")!=ref or audit.get("date")!=hint.get("date")
             or audit.get("agency")!=issuer_from_document_number(ref)
             or not audit.get("title") or not re.fullmatch(r"[a-f0-9]{64}",str(hint.get("sha256","")))
             or not isinstance(audit.get("size_bytes"),int) or not 0<audit["size_bytes"]<=32*1024*1024
-            or not isinstance(audit.get("pages"),int) or audit["pages"]<1):
+            or not isinstance(audit.get("pages"),int) or audit["pages"]<1
+            or (gazette and audit["pages"]<2)):
         return {}
     day=parse_date(audit.get("date"))
     checked=parse_date(hint.get("checked_at"))
@@ -430,7 +467,7 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
         return {}
     age=(now.date()-day.date()).days
     if triage_only:
-        if age<=60 or not official_catalog_key(hint.get("catalog_url","")) or urlsplit(link).hostname!="datafiles.chinhphu.vn":
+        if age<=60 or not official_catalog_key(hint.get("catalog_url","")) or (urlsplit(link).hostname!="datafiles.chinhphu.vn" and not gazette):
             return {}
     elif not 0<=age<=60:
         return {}
@@ -908,7 +945,8 @@ def triage_pdf_backlog(queue,now=None):
             if proof:
                 row["proof"]=proof
                 row["lookup_status"]="verified"
-                merge_pdf_candidates(row,(proof["attachment_url"],hints[ref]["catalog_url"]))
+                merge_pdf_candidates(row,(proof["attachment_url"],hints[ref]["catalog_url"],
+                                          hints[ref].get("gazette_catalog_url","")))
         day=parse_date(proof.get("date"))
         if not day or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf" or normalize_document_number(proof.get("doc_number"))!=ref or not public_url(proof.get("attachment_url")):
             continue
