@@ -24,6 +24,12 @@ class WorkerRoutingTests(unittest.TestCase):
         audit=audit_source_outcomes([],deferred)
         self.assertTrue(audit["counts"]["reconciled"])
         self.assertEqual(audit["counts"]["deferred_worker"],1)
+    def test_supplemental_gazette_browser_success_does_not_defer_github(self):
+        url="https://congbao.lamdong.gov.vn/"
+        sources=[{"url":url},{"url":self.a}]
+        cfg={"fixed_sources":[self.a],"browser_fixed_sources":[url],"hold_sources":[],"supplemental_sources":[url]}
+        self.assertEqual(defer_covered_sources(sources,[],[self.obs(url,"B")],self.now,cfg),(sources,[]))
+
     def test_stale_failed_wrong_owner_fail_open(self):
         self.assertEqual(self.route([self.obs(self.a,"A",100),self.obs(self.b,"A")]),(self.src,[]))
         self.assertEqual(self.route([self.obs(self.b,"B",1,False),self.obs(self.b,"B",2)]),(self.src,[]))

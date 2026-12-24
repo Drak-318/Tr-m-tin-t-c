@@ -49,7 +49,8 @@
     "https://moit.gov.vn/van-ban-phap-luat",
     "https://nhandan.vn/van-ban-tu-lieu/",
     "https://giaoducthoidai.vn/chinh-sach/",
-    "https://quochoi.vn/"
+    "https://quochoi.vn/",
+    "https://congbao.lamdong.gov.vn/"
   ],
   "hold_sources": [
     "https://snnmt.bacninh.gov.vn/vanbanchidaodieuhanh",
@@ -102,5 +103,8 @@
     "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=3",
     "https://thuvienphapluat.vn/van-ban-moi/Thong-tu"
   ],
-  "routing_note": "2026-12-05: evidence-based supplemental ownership. Hold means no automatic A/B assignment; primary registry retained. Public catalog experiments remain subject to access restrictions.; v3: fresh per-source coverage, fallback when unavailable, no automatic access-denial escalation."
+  "routing_note": "2026-12-05: evidence-based supplemental ownership. Hold means no automatic A/B assignment; primary registry retained. Public catalog experiments remain subject to access restrictions.; v3: fresh per-source coverage, fallback when unavailable, no automatic access-denial escalation. 2026-12-24: new official Lâm Đồng Gazette assigned B as supplemental; GitHub retains strict attachment verification and does not defer on browser listing success.",
+  "supplemental_sources": [
+    "https://congbao.lamdong.gov.vn/"
+  ]
 }
