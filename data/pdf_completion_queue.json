@@ -2823,9 +2823,12 @@
         "https://thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-109-2026-TT-BGDDT-chuong-trinh-boi-duong-cong-nhan-nang-luc-su-pham-cho-giao-vien-giang-vien-giao-duc-nghe-nghiep-740227.aspx": 9
       },
       "created_at": "2026-12-19T15:13:53+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "RECEIVER_UNREACHABLE",
       "doc_number": "109/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-19T15:13:53+00:00",
       "last_discovered_at": "2026-12-24T03:02:09+00:00",
+      "last_error": "RuntimeError",
       "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/giao-duc/thong-tu-109-2026-tt-bgddt-ve-nang-luc-su-pham-giao-vien-461406-d1.html",
@@ -2842,6 +2845,7 @@
         "header_evidence": true,
         "title": "Quy định chương trình bồi dưỡng, đánh giá, công nhận năng lực sư phạm cho giáo viên, giảng viên giáo dục nghệ nghiệp"
       },
+      "retry_after": "2026-12-24T04:03:14+00:00",
       "source_posted_day": "2026-12-24",
       "sources": [
         "https://kiemtra-phapche.hcm.edu.vn/tai/0mtEmlZ3rgJDr7uHyVpmlq5Is-zNFhLInu1YHVaP4u0PByiHy3pfa67u1GDMNfnwAkkkK74Gr91OoFY8fQOBcM45vRqfzAjm8cRW6LUxYdm6x2wiKTsTI0ocOSG_TJ5tpRupK7YET0BibiZfMTPwp38KyNyIzY9gHrP9nE3nJTv7JqdvUFKwEKtLefEX5XaYTxeqmaCv/of5psNvIthUyx2N6lRVTKWgaz_6N2DZsUoFEsIfPusu-t3ZW_d-EOUvrnaJa99KQX2SMUPXEX7N3lyqaFTc/1092026ttbgddtf18118121745signed59098e0ac.pdf",
@@ -2855,7 +2859,7 @@
       ],
       "status": "ready",
       "title": "Thông tư 109/2026/TT-BGDĐT của Bộ Giáo dục và Đào tạo quy định chương trình bồi dưỡng, đánh giá, công nhận năng lực sư phạm cho giáo viên, giảng viên giáo dục nghề nghiệp",
-      "updated_at": "2026-12-24T03:30:42+00:00"
+      "updated_at": "2026-12-24T03:33:09+00:00"
     },
     "11/2015/TT-BKHCN": {
       "attempts": 22,
@@ -22317,6 +22321,7 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220562&classid=1&typegroupid=6": 7
       },
       "created_at": "2026-12-10T03:37:58+00:00",
+      "delivery_attempts": 1,
       "doc_number": "59/2026/TT-NHNN",
       "first_discovered_at": "2026-12-10T03:37:58+00:00",
       "last_discovered_at": "2026-12-24T03:31:19+00:00",
@@ -22335,6 +22340,7 @@
         "evidence": "Trang đầu tệp công khai: số hiệu trùng khớp",
         "title": "Sửa đổi, bổ sung một số điều của Thông tư số 26/2013/TT-NHNN ban hành Biểu phí dịch vụ thanh toán qua Ngân hàng Nhà nước Việt Nam được sửa đổi, bổ sung bởi Thông tư số 33/2018/TT-NHNN, Thông tư số 15/2020/TT- NHNN và Thông tư số 12/2023/TT-NHNN"
       },
+      "receipt_status": "pdf_updated",
       "source_posted_day": "2026-12-09",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220562&classid=1&orggroupid=4",
@@ -22346,9 +22352,9 @@
         "https://sbv.gov.vn/w/th%C3%B4ng-t%C6%B0-s%E1%BB%91-59/2026/tt-nhnn-s%E1%BB%ADa-%C4%91%E1%BB%95i-b%E1%BB%95-sung-m%E1%BB%99t-s%E1%BB%91-%C4%91i%E1%BB%81u-c%E1%BB%A7a-th%C3%B4ng-t%C6%B0-s%E1%BB%91-26/2013/tt-nhnn",
         "https://luatvietnam.vn/goi-dich-vu/goi-tra-cuu-tieu-chuan.html"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Thông tư 59/2026/TT-NHNN sửa đổi bổ sung Thông tư 26/2013/TT-NHNN về biểu phí dịch vụ",
-      "updated_at": "2026-12-24T03:31:19+00:00"
+      "updated_at": "2026-12-24T03:33:00+00:00"
     },
     "60/2026/TT-BCT": {
       "attempts": 2,
@@ -28666,9 +28672,12 @@
         "https://xaydungchinhsach.chinhphu.vn/tieu-chuan-danh-gia-muc-do-trien-khai-de-an-dua-tieng-anh-thanh-ngon-ngu-thu-hai-trong-truong-hoc-119261110143301771.htm": 1
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "DUPLICATE_ROWS",
       "doc_number": "94/2026/TT-BGDĐT",
       "first_discovered_at": "2026-12-03T07:00:37+00:00",
       "last_discovered_at": "2026-12-24T03:31:19+00:00",
+      "last_error": "ReceiverRejected",
       "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-942026tt-bgddt-ve-quy-dinh-tieu-chuan-tieu-chi-va-viec-danh-gia-muc/vbct/41014/91088",
@@ -28685,6 +28694,7 @@
         "header_evidence": true,
         "title": "Thông tư số 94/2026/TT-BGDĐT"
       },
+      "retry_after": "2026-12-24T09:33:08+00:00",
       "source_posted_day": "2026-11-10",
       "sources": [
         "https://kiemtra-phapche.hcm.edu.vn/tai/iW68rNducVnF2P2GQHO8v-hz2rkV4SKDv4xJh9uAs7EdmL4u_4dqL9_dqGS0M2g-AQldEJBYPH2xuDrJYh-XujdTNOT3DRUn2FnMhyeicvrEBQY-JDsswzpps4I-iH3ZYWHqLcCwLapaHxV5rQt518Eb2VBw0xoFBu2q-OFFIwI6cwOroY1ShDwIVaiycmdn6XgKpvJd/GBhtrcXlYFGMa8qCW_Ihr6tNBaHL3u9IQ8ZljvgiNRJ7BNqD8Q/942026ttbgddtsignedbe6717576.pdf",
@@ -28706,7 +28716,7 @@
       ],
       "status": "ready",
       "title": "Thông tư số 94/2026/TT-BGDĐT về Quy định tiêu chuẩn, tiêu chí và việc đánh giá mức độ triển khai thực hiện Đề án \"Đưa tiếng Anh thành ngôn ngữ thứ hai trong trường học\"",
-      "updated_at": "2026-12-24T03:31:39+00:00"
+      "updated_at": "2026-12-24T03:33:00+00:00"
     },
     "95/2024/NĐ-CP": {
       "attempts": 1,
