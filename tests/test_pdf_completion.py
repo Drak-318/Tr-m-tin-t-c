@@ -111,6 +111,58 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(entry["first_discovered_at"],stamp)
         self.assertNotIn("operator_reported",entry)
 
+    @staticmethod
+    def hcm_signed_url(letter, filename="3092026nd-cp05082026-signed.pdf", host="kiemtra-phapche.hcm.edu.vn"):
+        # Synthetic opaque components replicate the observed public route.
+        return f"https://{host}/tai/{letter*200}/{letter*32}/{filename}"
+
+    def test_school_signed_url_retry_family_is_narrow(self):
+        from scanner.pdf_completion import candidate_key, candidate_count
+        a,b=self.hcm_signed_url("A"),self.hcm_signed_url("B")
+        self.assertNotEqual(a,b)
+        self.assertEqual(candidate_key(a),candidate_key(b))
+        self.assertEqual(candidate_count({a:3,b:2},a),5)
+        for other in (
+                self.hcm_signed_url("B","3092026nd-cp06082026-signed.pdf"),
+                self.hcm_signed_url("B","3092026nd-cp05082026-annex.pdf"),
+                self.hcm_signed_url("B",host="www.hcm.edu.vn"),
+                self.hcm_signed_url("B")+"?download=1",
+                self.hcm_signed_url("B").replace("/tai/","/other/")):
+            self.assertNotEqual(candidate_key(a),candidate_key(other))
+        tt="942026ttbgddtsignedbe6717576.pdf"
+        self.assertEqual(candidate_key(self.hcm_signed_url("A",tt)),candidate_key(self.hcm_signed_url("B",tt)))
+        self.assertNotEqual(candidate_key(self.hcm_signed_url("A",tt)),candidate_key(self.hcm_signed_url("B","942026ttbgddtsignedbe6717577.pdf")))
+
+    def test_alias_churn_preserves_backoff_and_actual_proof(self):
+        from scanner.pdf_completion import merge_pdf_candidates
+        from copy import deepcopy
+        aliases=[self.hcm_signed_url(chr(65+i)) for i in range(16)]
+        catalog="https://kiemtra-phapche.hcm.edu.vn/van-ban/nghi-dinh-309/vbct/41014/90935"
+        proof={"attachment_url":aliases[0],"date":"2026-08-05"}
+        original_checks={u:1 for u in aliases}
+        entry={"sources":aliases[:15]+[catalog],"candidate_checks":deepcopy(original_checks),"proof":deepcopy(proof)}
+        fresh=self.hcm_signed_url("Z")
+        merge_pdf_candidates(entry,[fresh])
+        self.assertEqual(set(entry["sources"]),{fresh,catalog})
+        self.assertEqual(entry["candidate_checks"],original_checks)
+        self.assertEqual(entry["proof"],proof)
+        queue={"items":{"309/2026/NĐ-CP":{**entry,"status":"pending","retry_after":"2026-12-25T07:00:00+00:00"}}}
+        schedule(queue,{**self.news,"doc_number":"309/2026/NĐ-CP","title":"Nghị định 309/2026/NĐ-CP","link":self.hcm_signed_url("Y")},now=self.now)
+        self.assertEqual(queue["items"]["309/2026/NĐ-CP"]["retry_after"],"2026-12-25T07:00:00+00:00")
+        self.assertEqual(queue["items"]["309/2026/NĐ-CP"]["proof"],proof)
+
+    def test_legacy_school_aliases_share_one_attempt_slot(self):
+        from scanner.pdf_completion import find_pdf
+        a,b=self.hcm_signed_url("A"),self.hcm_signed_url("B")
+        independent="https://luatvietnam.vn/van-ban/309-d1.html"
+        entry={"doc_number":"309/2026/NĐ-CP","attempts":1,"sources":[a,b,independent]}
+        with patch("scanner.collectors.search_central_reference_web",return_value=([],"")), patch("scanner.review_evidence.verify_review_evidence",return_value={}) as verify:
+            self.assertEqual(find_pdf(entry),{})
+        actual=[c.args[0]["link"] for c in verify.call_args_list]
+        self.assertEqual(len(actual),2)
+        self.assertIn(independent,actual)
+        self.assertEqual(len(set(actual)&{a,b}),1)
+
     def test_candidate_rotation_eventually_reaches_third_public_source(self):
         from scanner.pdf_completion import find_pdf
         sources=["https://moh.gov.vn/doc/"+str(n) for n in range(4)]
