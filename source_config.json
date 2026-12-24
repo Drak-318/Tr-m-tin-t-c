@@ -2645,6 +2645,33 @@
       "timeout_connect": 5,
       "timeout_read": 8,
       "quality_recovery": true
+    },
+    "https://congbao.lamdong.gov.vn/": {
+      "mode": "html",
+      "public_document_catalog": "lamdong_gazette",
+      "allowed_final_domains": [
+        "congbao.lamdong.gov.vn"
+      ],
+      "attachment_allowed_domains": [
+        "storage-vnportal.vnpt.vn"
+      ],
+      "item_selector": "tr:has(td.t2):has(td.t3):has(td.t5)",
+      "title_selector": "td.t3 a[href]",
+      "link_selector": "td.t3 a[href]",
+      "document_number_selector": "td.t3 a[href]",
+      "issue_date_selector": "td.t2",
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "deep_document_discovery": false,
+      "max_header_checks": 12,
+      "max_pages": 3,
+      "max_items": 45,
+      "follow_pagination": true,
+      "optional_work_budget_seconds": 45,
+      "timeout_connect": 5,
+      "timeout_read": 8,
+      "browser_fallback": false,
+      "browser_fallback_auto": false
     }
   }
 }
