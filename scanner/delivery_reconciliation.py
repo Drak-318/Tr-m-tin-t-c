@@ -15,6 +15,9 @@ def audit(documents):
         # Apps Script strips trailing slashes on the path before echoing URLs.
         # Do this ONLY for receipt matching, never global document deduplication.
         parts=urlsplit(canonicalize_url(link))
+        if parts.hostname=="dbndthanhhoa.gov.vn":
+            from .deduplication import document_url_key
+            return document_url_key(link)
         return urlunsplit((parts.scheme,parts.netloc,parts.path.rstrip("/") or "/",parts.query,""))
     requested={}
     for d in documents:

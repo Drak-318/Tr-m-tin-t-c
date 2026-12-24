@@ -24,6 +24,15 @@ class ReadbackTests(unittest.TestCase):
         with patch("scanner.delivery_reconciliation._post",return_value={"status":"delivery_audit","results":[receipt]}):
             self.assertEqual(audit([doc]),{(doc["identity"],doc["link"]):"visible"})
 
+    def test_thanh_hoa_receiver_alias_keeps_original_requested_url(self):
+        doc={"identity":"a","link":"https://dbndthanhhoa.gov.vn/portal/home/van-ban/details.aspx?v=2292"}
+        receipt={**doc,"link":doc["link"].replace("/home/","/Home/"),"status":"visible"}
+        with patch("scanner.delivery_reconciliation._post",return_value={"status":"delivery_audit","results":[receipt]}):
+            self.assertEqual(audit([doc]),{("a",doc["link"]):"visible"})
+        receipt["link"]=receipt["link"].replace("2292","2293")
+        with patch("scanner.delivery_reconciliation._post",return_value={"status":"delivery_audit","results":[receipt]}):
+            with self.assertRaises(RuntimeError): audit([doc])
+
     def test_different_path_still_rejected(self):
         doc={"identity":"a","link":"https://example.gov.vn/a/"}
         receipt={**doc,"link":"https://example.gov.vn/b","status":"visible"}

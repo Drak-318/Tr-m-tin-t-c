@@ -5,6 +5,16 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+    def test_hard_routing_unreachable_defers_to_source_retry_queue(self):
+        from scanner.collectors import ScanRetry
+        from urllib3.exceptions import NewConnectionError, MaxRetryError, ReadTimeoutError
+        retry=ScanRetry(total=2,connect=2,read=2)
+        for cause in ("[Errno 101] Network is unreachable","[Errno 113] No route to host"):
+            with self.assertRaises(MaxRetryError):
+                retry.increment(method="GET",url="/",error=NewConnectionError(None,cause))
+        self.assertEqual(retry.increment(method="GET",url="/",error=NewConnectionError(None,"[Errno 111] Connection refused")).total,1)
+        self.assertEqual(retry.increment(method="GET",url="/",error=ReadTimeoutError(None,"/","timed out")).total,1)
+
     def test_invalid_redirect_encoding_is_classified_source_error(self):
         from unittest.mock import Mock
         from scanner.collectors import fetch_response,SourceFetchError

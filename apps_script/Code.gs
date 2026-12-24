@@ -766,6 +766,10 @@ function cleanAgency_(value) {
 function normalizeUrl_(value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
+  // Same official Thanh Hóa document ID is served at Home/home.
+  // Keep every existing row and the raw displayed link; compare one key.
+  const thanhHoa = raw.match(/^https?:\/\/dbndthanhhoa\.gov\.vn\/portal\/(?:Home|home)\/van-ban\/details\.aspx\?v=(\d+)(?:#.*)?$/);
+  if (thanhHoa) return "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=" + thanhHoa[1];
   try {
     const parsed = new URL(raw);
     parsed.hash = "";

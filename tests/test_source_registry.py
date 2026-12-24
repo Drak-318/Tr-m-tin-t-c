@@ -4,6 +4,19 @@ from scanner.source_registry import filter_priority_sources, filter_non_priority
 
 
 class PrioritySourceTests(unittest.TestCase):
+    def test_disabled_fixed_source_cannot_reappear_as_discovered(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        disabled="https://congbao.lamdong.gov.vn/congbao/congbao.nsf/TrangChu"
+        enabled="https://congbao.lamdong.gov.vn/"
+        other="https://other.gov.vn/van-ban"
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"registry.csv"
+            path.write_text("name,url,group,enabled\nOld,"+disabled+",Địa phương,false\nNew,"+enabled+",Địa phương,true\n",encoding="utf-8")
+            with patch("scanner.source_discovery.active_sources",return_value=[{"url":disabled},{"url":other}]):
+                self.assertEqual([x["url"] for x in load_sources_from_csv(path)],[enabled,other])
+
     def test_filter_keeps_only_configured_priority_sources(self):
         sources = [
             {"name": "Other", "url": "https://other.gov.vn/list"},

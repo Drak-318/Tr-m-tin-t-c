@@ -17,6 +17,18 @@ class SourceDiscoveryTests(unittest.TestCase):
         self.patch.stop()
         self.temp.cleanup()
 
+    def test_legacy_active_details_are_not_recurring_sources(self):
+        detail_urls=[
+            "http://csdl.ubdt.gov.vn/noidung/vanban/Pages/chi-tiet-vbpq.aspx?ItemId=21157",
+            "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2292",
+            "https://luatvietnam.vn/van-hoa/van-ban-hop-nhat-21-2026-vbhn-tt-bvhttdl-2026-quy-dinh-to-chuc-thi-lien-hoan-van-nghe-quan-chung-456790-d5.html"
+        ]
+        listing="https://luatvietnam.vn/van-ban-luat-viet-nam.html?PageSize=20&PageIndex=2"
+        rows={u:{"status":"active","name":"Test"} for u in detail_urls+[listing]}
+        discovery._write({"items":rows},self.path)
+        self.assertEqual([r["url"] for r in discovery.active_sources(path=self.path)],[listing])
+        self.assertEqual(len(discovery._read(self.path)["items"]),4)
+
     def test_extracts_same_site_listing_link_only(self):
         html = """
         <a href="/van-ban-phap-luat">Văn bản pháp luật</a>

@@ -30,6 +30,14 @@ def document_url_key(url):
     canonical=_canonicalize_url(url)
     try:
         parsed=urlsplit(canonical)
+        # Thanh Hóa HĐND exposes the same detail ID through Home/home.
+        # Match only this exact public ASP.NET route, never other path casing.
+        if (parsed.scheme in {"http","https"} and parsed.hostname=="dbndthanhhoa.gov.vn"
+                and not parsed.username and not parsed.password and parsed.port in (None,80,443)
+                and parsed.path in {"/portal/Home/van-ban/details.aspx","/portal/home/van-ban/details.aspx"}):
+            values=parse_qsl(parsed.query,keep_blank_values=True)
+            if len(values)==1 and values[0][0]=="v" and re.fullmatch(r"\d+",values[0][1]):
+                return "https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v="+values[0][1]
         # MOIT appends a feedback-view suffix directly to the draft path.
         # It is not a new draft, unlike an unrelated document revision URL.
         if parsed.hostname in {"moit.gov.vn","www.moit.gov.vn"} and parsed.path.startswith("/du-thao-van-ban/"):
