@@ -99,6 +99,20 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             return {"date":"","basis":"unknown","error":"Tệp nén hoặc dự thảo cần hậu kiểm riêng."}
         if not check_attachments:
             return {"date":"","basis":"unknown","error":"Chờ lượt xác minh tệp gốc."}
+        if row.get("ninhbinh_catalogue"):
+            from .ninhbinh_hdnd import fetch_ninhbinh_original, verified_ninhbinh_header, AGENCY
+            header,error=fetch_ninhbinh_original(page)
+            if not verified_ninhbinh_header({"doc_number":expected,"issue_date":row.get("catalogue_issue_date")},header,page):
+                return {"date":"","basis":"unknown","error":error or "NINHBINH_HEADER_UNVERIFIED: ngày/cơ quan chưa khớp"}
+            actual=canonical_number(header.get("doc_number"))
+            date=parse_date(header.get("issue_date"))
+            if not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
+                return {"date":"","basis":"unknown","error":"NINHBINH_HEADER_UNVERIFIED"}
+            subject=clean_title(header.get("title"))
+            title=subject if subject and re.match(r"^Nghị quyết\s+(?:số\s*)?"+re.escape(actual)+r"(?![\w/])",subject,re.I) else f"Nghị quyết số {actual} {subject}".strip()
+            return {"date":date.strftime("%Y-%m-%d"),"basis":"issue_date_attachment","evidence":"Trang đầu tệp công khai đã xác minh",
+                    "attachment_url":page,"attachment_kind":"pdf","date_source":"document_first_page","header_evidence":True,
+                    "doc_number":actual,"doc_type":"Nghị quyết","title":title,"agency":AGENCY}
         with make_session() as session:
             verified,kind,error=verify_document_attachment(session,page,domains,settings)
             # Preserve case-sensitive file paths. Try only one explicitly supplied
@@ -120,16 +134,6 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
                 return {"date":"","basis":"unknown","error":header_config.get("_header_error") or ("ATTACHMENT_HEADER_NUMBER_MISMATCH" if expected and actual and actual!=expected else "ATTACHMENT_HEADER_UNVERIFIED")}
-            if row.get("ninhbinh_catalogue"):
-                from .ninhbinh_hdnd import verified_ninhbinh_header, AGENCY
-                if not verified_ninhbinh_header({"doc_number":expected,"issue_date":row.get("catalogue_issue_date")},header,verified):
-                    return {"date":"","basis":"unknown","error":"NINHBINH_HEADER_UNVERIFIED: ngày/cơ quan chưa khớp"}
-                header["agency"]=AGENCY
-                subject=clean_title(header.get("title"))
-                if subject and not re.match(r"^Nghị quyết\s+(?:số\s*)?"+re.escape(actual)+r"(?![\w/])",subject,re.I):
-                    header["title"]=f"Nghị quyết số {actual} {subject}"
-                elif not subject:
-                    header["title"]=f"Nghị quyết số {actual}"
             if row.get("gazette_catalogue")=="lamdong":
                 # The operator located the exact public issue row, not a
                 # guessed filename. Require its own provincial identity and

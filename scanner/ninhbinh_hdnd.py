@@ -90,3 +90,48 @@ def ninhbinh_review_lead(item, source):
             "catalogue_issue_date":listed.strftime("%Y-%m-%d"),"ninhbinh_catalogue":True,
             "review_lead":True,"deep_file":True,"require_original_header":True,
             "verification_priority":80,"reason":"Danh mục HĐND Ninh Bình: chờ đối chiếu trang đầu PDF gốc."}
+
+def fetch_ninhbinh_original(url):
+    """Verify signature and header from ONE bounded full request; never reuse a partial GET.
+
+    No redirects, retry loops, or stale audit acceptance here. The persistent
+    review queue handles retries, and the exact reviewed SHA is recognized
+    only after current complete bytes arrive.
+    """
+    import time
+    import requests
+    from .collectors import HEADERS
+    from .document_header import cached_header_bytes
+    target=urlsplit(url)
+    if (target.scheme!="https" or target.netloc!=FILE_HOST or target.query or target.fragment
+            or not re.fullmatch(r"/cttpostdocument/\d+_[^/]+\.pdf",target.path,re.I)):
+        return {},"NINHBINH_FILE_OUTSIDE_CATALOGUE"
+    cap=12*1024*1024
+    deadline=time.monotonic()+50
+    try:
+        # requests.Session defaults to no HTTP retries. Do not turn a 403/429
+        # into additional requests, and let unrelated sources finish.
+        with requests.Session() as session:
+            session.headers.update(HEADERS)
+            with session.get(url,stream=True,allow_redirects=False,timeout=(8,25),headers={"Accept":"application/pdf,*/*"}) as response:
+                if response.status_code!=200:
+                    return {},f"NINHBINH_FILE_HTTP_{response.status_code}"
+                data=bytearray()
+                for chunk in response.iter_content(65536):
+                    if time.monotonic()>deadline:
+                        return {},"NINHBINH_FILE_DEADLINE"
+                    if len(data)+len(chunk)>cap:
+                        return {},"NINHBINH_FILE_SIZE_LIMIT"
+                    data.extend(chunk)
+                if not data.lstrip().startswith(b"%PDF-") or b"%%EOF" not in data[-4096:]:
+                    return {},"NINHBINH_FILE_INCOMPLETE_OR_NOT_PDF"
+                if not response.headers.get("Content-Encoding") and response.headers.get("Content-Length"):
+                    try:
+                        if int(response.headers["Content-Length"])!=len(data):
+                            return {},"NINHBINH_FILE_INCOMPLETE_OR_NOT_PDF"
+                    except ValueError:
+                        return {},"NINHBINH_FILE_LENGTH_INVALID"
+                header=cached_header_bytes(bytes(data),"pdf",enable_ocr=True)
+                return (header,"") if header.get("header_evidence") else ({},"NINHBINH_FILE_HEADER_UNVERIFIED")
+    except requests.RequestException as exc:
+        return {},"NINHBINH_FILE_"+type(exc).__name__
