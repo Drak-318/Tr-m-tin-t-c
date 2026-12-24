@@ -33,12 +33,10 @@ def bounded_lookup(row,timeout=45):
     return proof
 
 def deliver_ready(queue):
-    from scanner.pdf_completion import select_ready_delivery,repair_receipts,repair_retry_token,MANUAL_CONFLICT_CODES
+    from scanner.pdf_completion import eligible_ready_delivery
     from scanner.persistent_memory import load_state
     from scanner.document_trace import flush_document_trace
-    receipts=repair_receipts()
-    eligible=[ref for ref,row in select_ready_delivery(queue,receipts=receipts)
-              if row.get("delivery_error") not in MANUAL_CONFLICT_CODES or repair_retry_token(ref,row,receipts)]
+    eligible=eligible_ready_delivery(queue)
     if not eligible:
         print("[PDF-PUBLISH] No eligible ready PDF")
         return

@@ -26,12 +26,12 @@ def report_rows(queue):
     rows.sort(key=lambda r:(order[r[1]],-r[6],r[0]))
     return rows
 
-def publish_snapshot(queue,receiver):
+def publish_snapshot(queue,receiver,*,timeout=25):
     if not isinstance(receiver,dict) or receiver.get("pdf_backlog_snapshot")!=1:
         return False
     from .sheets import _post
     rows=report_rows(queue)
-    response=_post({"action":"pdf_backlog_snapshot","rows":rows},timeout=25,attempts=1)
+    response=_post({"action":"pdf_backlog_snapshot","rows":rows},timeout=timeout,attempts=1)
     if response.get("status")!="pdf_backlog_saved" or response.get("rows")!=len(rows):
         raise RuntimeError("PDF backlog snapshot receipt mismatch")
     return True
