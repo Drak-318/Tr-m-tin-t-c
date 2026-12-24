@@ -113,6 +113,10 @@ def parse_header(text, allow_undated_law=False):
         masthead=" ".join(fold(masthead).split())
         if re.search(r"\bban chi dao ra soat,? hoan thien he thong vi tri viec lam gan voi xay dung doi ngu can bo va quan ly bien che thuoc pham vi quan ly cua chinh phu\b",masthead):
             agency="Ban Chỉ đạo rà soát, hoàn thiện hệ thống vị trí việc làm gắn với xây dựng đội ngũ cán bộ và quản lý biên chế thuộc phạm vi quản lý của Chính phủ"
+        elif re.search(r"\bban chi dao\b",masthead):
+            # A wrapped committee name may contain a continuation beginning
+            # with BỘ; that fragment does not establish a ministry issuer.
+            agency=""
     title=""
     for i,line in enumerate(head):
         subject = re.search(r"(?:^|\s)(v\s*/\s*v\b.*)", line,re.I)
