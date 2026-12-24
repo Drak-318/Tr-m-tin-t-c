@@ -222,6 +222,33 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(pdf_delivery_error_code(RuntimeError("secret https://example.test/private")), "DELIVERY_UNCLASSIFIED")
         self.assertEqual(pdf_delivery_error_code(RuntimeError("Đã có PDF khác; cần đối chiếu.")), "PDF_CONFLICT")
 
+
+    def test_foreign_affairs_circular_not_omitted_from_pdf_queue(self):
+        from scanner.pdf_completion import pdf_reference, lead_reference, DOMAINS
+        from scanner.normalizer import issuer_from_document_number, extract_central_references
+        title="Thông tư 16/2026/TT-BNG quy định thủ tục cấp Giấy phép nhập cảnh thi thể, hài cốt, tro cốt về Việt Nam"
+        row={"doc_number":"16/2026/TT-BNG","title":title,"doc_type":"Thông tư","agency":"Bộ Ngoại giao"}
+        self.assertEqual(issuer_from_document_number(row["doc_number"]),"Bộ Ngoại giao")
+        self.assertEqual(pdf_reference(row),row["doc_number"])
+        self.assertEqual(lead_reference(title,"https://vanban.chinhphu.vn/?pageid=27160&docid=220836"),row["doc_number"])
+        self.assertIn(row["doc_number"],extract_central_references(title))
+        self.assertFalse(pdf_reference({**row,"title":"Dự thảo "+title}))
+        self.assertFalse(pdf_reference({**row,"agency":"UBND tỉnh Nghệ An"}))
+        self.assertIn("mofa.gov.vn",DOMAINS)
+        for ref in ("61/2026/TT-NHNN","21/2026/TT-BDTTG","32/2026/TT-BVHTTDL","12/2026/TT-TANDTC"):
+            self.assertIn(ref,extract_central_references("Thông tư số "+ref))
+
+    def test_reported_183_audit_has_real_header_and_no_receipt_claim(self):
+        from scanner.pdf_completion import audited_pdf_proof, pdf_candidate_hints
+        from datetime import datetime,timezone
+        ref="183/2026/TT-BTC"
+        proof=audited_pdf_proof(ref,{"doc_number":ref,"status":"pending"},pdf_candidate_hints(),datetime(2026,12,24,tzinfo=timezone.utc))
+        self.assertEqual(proof.get("doc_number"),ref)
+        self.assertEqual(proof.get("date"),"2026-12-23")
+        self.assertTrue(proof.get("header_evidence"))
+        self.assertEqual(proof.get("audit_sha256"),"03d406d98403f94a8533f9254461313a8ec943b2427088f077d3a2aeee9acb49")
+        self.assertNotIn("receipt_status",proof)
+
     def test_pdf_reference_recovers_matching_truncated_listing_number_not_header(self):
         from scanner.pdf_completion import pdf_reference
         row={"title":"Thông tư 101/2026/TT-BGDĐT sửa đổi chương trình","doc_number":"101/2026/TT-BGD","doc_type":"Thông tư"}

@@ -13,14 +13,14 @@ from .date_verifier import parse_date
 
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
 DOMAINS=("media.vietnamplus.vn","phapluat.gov.vn","sav.gov.vn","toaan.gov.vn","quochoi.vn","chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
-         "mof.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
+         "mof.gov.vn","mofa.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
          "sbv.gov.vn","mae.gov.vn","bvhttdl.gov.vn","mst.gov.vn","mps.gov.vn",
          "mod.gov.vn","thanhtra.gov.vn","bdttg.gov.vn","bocongan.gov.vn","media.bcy.gov.vn","thuvienphapluat.vn","luatvietnam.vn","giaoduc.net.vn","daibieunhandan.vn","dbnd.1cdn.vn","dienbien.tnu.edu.vn","tnu.edu.vn","hcm.edu.vn","hanoi.edu.vn")
 
 def pdf_reference(row):
     n=(normalize_document_number(row.get("doc_number")) if row.get("date_source")=="document_first_page" else reconcile_listing_number(row.get("title",""),row.get("doc_number")))
     n=re.sub(r"/TT-BGDDT$","/TT-BGDĐT",n)
-    if not re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-(?:BTC|BTP|BYT|BXD|BCT|BNV|BGDĐT|BCA|BQP|TTCP|BKHCN|BNNMT|BNN|BTNMT|BTTTT|NHNN|BDTTG|BVHTTDL|KTNN|TANDTC|VPCP))",n):
+    if not re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-(?:BTC|BTP|BYT|BXD|BCT|BNV|BNG|BGDĐT|BCA|BQP|TTCP|BKHCN|BNNMT|BNN|BTNMT|BTTTT|NHNN|BDTTG|BVHTTDL|KTNN|TANDTC|VPCP))",n):
         return ""
     kind=document_type_from_number(n)
     if row.get("doc_type") and row["doc_type"]!=kind:
