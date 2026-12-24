@@ -1821,5 +1821,74 @@
       "pages": 5,
       "method": "pdf_ocr_header"
     }
+  },
+  "07/2026/TT-BNG": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/07-bng.signed.pdf",
+    "date": "2026-06-30",
+    "sha256": "236b56091a17ecf140a71438c9da87ac72b7cafba502a8d4de6664c2331c07ac",
+    "provenance": "Exact Government catalogue main signed PDF downloaded HTTP 200 in full; independently rendered first page confirms own number, signing agency, issue day and subject. Digital signature overlay is publication evidence, not the issue date. Historical triage only, never a delivery. Handwritten 07 visually confirmed; OCR dropped the final digit. Catalogue date 30/06 differs from July signature overlay.",
+    "checked_at": "2026-12-24",
+    "triage_only": true,
+    "catalog_url": "https://vanban.chinhphu.vn/?classid=1&docid=219004&orggroupid=4&pageid=27160",
+    "first_page_audit": {
+      "doc_number": "07/2026/TT-BNG",
+      "date": "2026-06-30",
+      "agency": "Bộ Ngoại giao",
+      "title": "Bãi bỏ một số văn bản quy phạm pháp luật do Bộ trưởng Bộ Ngoại giao ban hành",
+      "size_bytes": 755050,
+      "pages": 3,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "14/2026/TT-BNG": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/14-bng.signed.pdf",
+    "date": "2026-12-08",
+    "sha256": "acdadf3a48fda0692e10d76f5ad57949cba7d36b98691be6637bc9a0aa79f446",
+    "provenance": "Exact Government catalogue main signed PDF downloaded HTTP 200 in full; independently rendered first page confirms own number, signing agency, issue day and subject. Digital signature overlay is publication evidence, not the issue date. Confirmed existing Sheet catalogue row; update only through receiver acknowledgment.",
+    "checked_at": "2026-12-24",
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220837&classid=1&orggroupid=4",
+    "first_page_audit": {
+      "doc_number": "14/2026/TT-BNG",
+      "date": "2026-12-08",
+      "agency": "Bộ Ngoại giao",
+      "title": "Bãi bỏ Thông tư liên ngành số 1665/TTLN-NG-NV-DL-VKTW ngày 22 tháng 12 năm 1988 của Bộ Ngoại giao, Bộ Nội vụ, Tổng cục Du lịch, Ban Việt kiều Trung ương về giải quyết cho người nước ngoài và người Việt Nam định cư ở nước ngoài vào Việt Nam du lịch",
+      "size_bytes": 559677,
+      "pages": 2,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "15/2026/TT-BNG": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/15-bng.signed.pdf",
+    "date": "2026-12-21",
+    "sha256": "39e083cb1573775407c3c2252463d602c768dee6f4035bfc8d31c38ef0848844",
+    "provenance": "Exact Government catalogue main signed PDF downloaded HTTP 200 in full; independently rendered first page confirms own number, signing agency, issue day and subject. Digital signature overlay is publication evidence, not the issue date. Confirmed existing Sheet catalogue row; update only through receiver acknowledgment. OCR misreads handwritten digits; visual inspection and labelled catalogue independently agree on 15 and 21/12.",
+    "checked_at": "2026-12-24",
+    "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=220846&classid=1",
+    "first_page_audit": {
+      "doc_number": "15/2026/TT-BNG",
+      "date": "2026-12-21",
+      "agency": "Bộ Ngoại giao",
+      "title": "Quy định về phân cấp quản lý trong công tác tổ chức, cán bộ của Bộ Ngoại giao",
+      "size_bytes": 754294,
+      "pages": 8,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "62/2026/TT-NHNN": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/62-nhnn.signed.pdf",
+    "date": "2026-12-23",
+    "sha256": "40a487070797db7b42061cfc54a31c27b83f76488d9813110e0a731e2e39a66b",
+    "provenance": "Exact Government catalogue main signed PDF downloaded HTTP 200 in full; independently rendered first page confirms own number, signing agency, issue day and subject. Digital signature overlay is publication evidence, not the issue date. Confirmed existing Sheet catalogue row; update only through receiver acknowledgment. Embedded text layer misreads the handwritten number and date; visual inspection and official catalogue independently confirm 62 and 23/12.",
+    "checked_at": "2026-12-24",
+    "catalog_url": "https://vanban.chinhphu.vn/?classid=1&docid=220847&orggroupid=4&pageid=27160",
+    "first_page_audit": {
+      "doc_number": "62/2026/TT-NHNN",
+      "date": "2026-12-23",
+      "agency": "Ngân hàng Nhà nước Việt Nam",
+      "title": "Quy định xếp hạng quỹ tín dụng nhân dân",
+      "size_bytes": 8820067,
+      "pages": 22,
+      "method": "pdf_ocr_header"
+    }
   }
 }
