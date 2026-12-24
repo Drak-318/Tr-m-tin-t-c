@@ -67,3 +67,23 @@ the shared scanner lock; lossless cross-branch operation therefore requires
 a coordinated generation check, lock and a single authoritative publisher.
 Do not enable dual live writes or cut over until every producer and consumer
 uses the same generation/authority and current-state parity is proven.
+
+## Immutable generation and writer scope preflight
+
+`python -m scripts.state_generation prove --ref HEAD` records a generation
+fingerprint from the exact 14 runtime Git blobs at one immutable commit; CI
+runs it against the real checkout and prints only the aggregate fingerprint.
+Before a future branch publisher commits to the authoritative ref, construct
+a candidate whose sole parent is the freshly read authority commit and run:
+
+`python -m scripts.state_generation check --expected BASE --current AUTHORITY --candidate CANDIDATE --writer delivery`
+
+The preflight rejects stale state even if a different writer changed it,
+missing runtime paths, unexpected commit ancestry, any code/config change
+or file out of the writer's declared scope, and malformed changed state.
+Code-only advances are allowed only if the candidate is rebuilt atop current
+authority and the state blobs are unchanged. It reports the expected head
+for a subsequent compare-and-swap; checking alone does not provide locking.
+The publisher must still hold the shared lock and perform a conditional
+ref update against that exact expected head. No live workflow calls this
+preflight for publishing yet; no cutover or data deletion has occurred.
