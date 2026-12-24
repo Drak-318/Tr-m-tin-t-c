@@ -194,6 +194,53 @@ def _publisher_family(item):
     return ""
 
 
+def historical_coverage_audit(gaps, dates, today, registry=None):
+    """Report exact year-qualified official catalogue date audits separately.
+
+    No delivery proof, queue removal or global exclusion. Keep raw gaps and
+    never resolve a conflict between an observed own issue date and the audit.
+    Bare dispatch numbers can recur in different years, so are not eligible.
+    """
+    import json
+    from pathlib import Path
+    from urllib.parse import urlsplit
+    from .normalizer import issuer_from_document_number
+    from .pdf_completion import official_catalog_key
+    if registry is None:
+        try:
+            registry=json.loads((Path(__file__).resolve().parents[1]/"coverage_historical_audits.json").read_text(encoding="utf-8"))
+        except (OSError,ValueError):
+            registry={}
+    result=[]
+    if not isinstance(registry,dict):
+        return result
+    for n in sorted(gaps):
+        match=re.fullmatch(r"\d{1,7}/(20\d{2})/(?:NĐ-CP|QĐ-TTG)",n)
+        row=registry.get(n)
+        if not match or not isinstance(row,dict) or row.get("agency")!=issuer_from_document_number(n):
+            continue
+        stamp=row.get("date")
+        if not isinstance(stamp,str) or not re.fullmatch(r"20\d{2}-\d{2}-\d{2}",stamp):
+            continue
+        day=parse_date(stamp)
+        if not day or day.year!=int(match[1]) or (today-day.date()).days<=60:
+            continue
+        if dates.get(n) and dates[n]!={day.date()}:
+            continue
+        catalogue=row.get("catalogue")
+        if not isinstance(catalogue,str):
+            continue
+        try:
+            parts=urlsplit(catalogue)
+            if (parts.scheme!="https" or parts.username or parts.password
+                    or parts.port is not None or not official_catalog_key(catalogue)):
+                continue
+        except ValueError:
+            continue
+        result.append({"number":n,"date":stamp,"catalogue":catalogue})
+    return result
+
+
 def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     """Observed exact-number accounting and independent-publisher corroboration.
 
@@ -265,6 +312,8 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     eligible={n for n in independent if len(dates.get(n,()))==1
               and 0<=(today-next(iter(dates[n]))).days<=60}
     unresolved=eligible-known-waiting
+    historical=historical_coverage_audit(missing,dates,today)
+    historical_refs={r["number"] for r in historical}
 
     def evidence_partition(refs):
         total=len(refs)
@@ -288,7 +337,8 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
                            "dated_independent_receipt_evidence":evidence_partition(corroborated),
                            "unacknowledged_pct":round(100*len(refs-known)/len(refs),1),
                            "corroborated_unacknowledged":sorted(corroborated-known)[:10],
-                           "unaccounted":len(gaps),"gap_pct":round(100*len(gaps)/len(refs),1),
+                           "unaccounted":len(gaps),"audited_historical_gaps":len(gaps&historical_refs),
+                           "unaccounted_after_historical_audit":len(gaps-historical_refs),"gap_pct":round(100*len(gaps)/len(refs),1),
                            "dated_independent":len(corroborated),
                            "dated_independent_gap_pct":round(100*len(corroborated&unresolved)/len(corroborated),1) if corroborated else None,
                            "sample":sorted(gaps)[:5]})
@@ -300,6 +350,9 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
             "dated_multi_publisher_receipt_evidence":evidence_partition(eligible),
             "in_pending_queues":len((observed-known)&waiting),"not_accounted_for":len(missing),
             "not_accounted_for_sample":missing[:30],
+            "audited_historical_gaps":historical,
+            "unaccounted_after_historical_audit":len(set(missing)-historical_refs),
+            "unaccounted_after_historical_audit_sample":sorted(set(missing)-historical_refs)[:30],
             "missing_no_single_issue_date":[n for n in missing if len(dates.get(n,()))!=1][:30],
             "dated_multi_publisher_count":len(eligible),
             "dated_multi_publisher_unaccounted":sorted(unresolved)[:30],
