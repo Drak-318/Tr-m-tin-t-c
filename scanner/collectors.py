@@ -198,6 +198,9 @@ def parse_html_items(html,page_url,config):
     if config.get("parser")=="vbpl_central":
         from .vbpl_central import parse_vbpl_central
         return parse_vbpl_central(html,page_url)
+    if config.get("parser")=="ninhbinh_hdnd":
+        from .ninhbinh_hdnd import parse_ninhbinh_hdnd
+        return parse_ninhbinh_hdnd(html,page_url)
     if config.get("parser")=="dien_bien":
         from .dien_bien import parse_dien_bien_table
         return parse_dien_bien_table(html,page_url,config)
@@ -1617,6 +1620,14 @@ def scan_source(source,config):
                     if header_checks<header_limit and kind in {"pdf","docx","jpeg","png","tiff"}:
                         header_checks+=1
                         header=fetch_document_header(session,verified,kind,attachment_domains,config)
+                    if config.get("parser")=="ninhbinh_hdnd":
+                        from .ninhbinh_hdnd import verified_ninhbinh_header, AGENCY
+                        if not verified_ninhbinh_header(item,header,verified):
+                            errors.append("NINHBINH_HEADER_UNVERIFIED: số hiệu/ngày/cơ quan chưa khớp")
+                            continue
+                        item["catalogue_issue_date"]=item["issue_date"]
+                        header["agency"]=AGENCY
+                        header["title"]=item["title"]
                     if config.get("public_document_catalog")=="lamdong_gazette":
                         from .normalizer import parse_date
                         # The numbered file is accepted only after its own first-page
