@@ -871,6 +871,14 @@ def select_ready_delivery(queue,now=None,receipts=None):
                                 not fresh_discovery(p[1],now),p[1].get("delivery_attempts",0),p[1].get("created_at",""),p[0]))
 
 
+def eligible_ready_delivery(queue,now=None,receipts=None):
+    """Manual conflicts require a new, matching repair revision before retry."""
+    receipts=repair_receipts() if receipts is None else receipts
+    return [(ref,row) for ref,row in select_ready_delivery(queue,now,receipts)
+            if row.get("delivery_error") not in MANUAL_CONFLICT_CODES
+            or repair_retry_token(ref,row,receipts)]
+
+
 def triage_pdf_backlog(queue,now=None):
     """Close only proven out-of-window records; preserve mismatched hints for review."""
     now=now or datetime.now(timezone.utc)
@@ -970,7 +978,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
         if not stats["receiver_compatible"]:
             return
         receipts_for_retry=repair_receipts()
-        due=select_ready_delivery(pdf_lane_view(queue,lane,lane_now),receipts=receipts_for_retry)
+        due=eligible_ready_delivery(pdf_lane_view(queue,lane,lane_now),receipts=receipts_for_retry)
         batch_size=4 if stats["batch_delivery"] else 1
         if stats["batch_delivery"] and isinstance(receiver,dict) and _version_parts(receiver.get("version"))>=(15,12):
             batch_size=2  # limit lock contention on the faster receiver
