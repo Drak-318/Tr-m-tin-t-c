@@ -44,3 +44,19 @@ class ScanWindowTests(unittest.TestCase):
                 self.assertEqual(text.count("always() && steps.window.outputs.allowed == 'true'"), len(names) + (1 if file == "recovery_scan_once.yml" else 0))
             if file in ("auto_scan.yml", "priority_backup.yml"):
                 self.assertEqual(text.count("id: collection_window"), len(names))
+
+    def test_pdf_verifier_skips_late_start_but_preserves_admitted_receipts(self):
+        text = (ROOT / ".github/workflows/pdf_worker.yml").read_text()
+        verify, publish = text.split("  publish:", 1)
+        self.assertIn("id: window", verify)
+        self.assertIn("id: scanner_window", verify)
+        self.assertLess(verify.index("id: scanner_window"), verify.index("name: Verify pending public PDFs"))
+        self.assertIn("steps.scanner_window.outputs.allowed == 'true'", verify.split("name: Verify pending public PDFs", 1)[1].split("uses: actions/upload-artifact", 1)[0])
+        upload = verify.split("uses: actions/upload-artifact", 1)[1]
+        self.assertIn("id: upload", upload)
+        self.assertIn("steps.scanner_window.outputs.allowed == 'true'", upload)
+        self.assertIn("artifact_id: ${{ steps.upload.outputs.artifact-id }}", verify)
+        self.assertIn("needs.verify.outputs.artifact_id != ''", publish)
+        self.assertNotIn("scan_window", publish)
+        self.assertIn("if: always()", publish)
+        self.assertIn("Persist delivery receipts", publish)
