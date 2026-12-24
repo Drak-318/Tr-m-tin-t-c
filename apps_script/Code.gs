@@ -1,5 +1,5 @@
 /**
- * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.17
+ * TRẠM VĂN BẢN PHÁP LUẬT - CỔNG NHẬN KẾT QUẢ V15.18
  * Vai trò: API nhận dữ liệu duy nhất từ GitHub Actions.
  * Không chạy bộ quét nguồn độc lập tại Apps Script để tránh hai bộ quét ghi trùng.
  *
@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.17", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1});
 }
 
 function doPost(e) {
@@ -76,6 +76,8 @@ function doPost(e) {
     if (data.action === "complete_pdf") {
       return jsonOutput_(completePdf_(ss, data.document || {}));
     }
+    if (data.action === "pdf_identity_repair_preview") return jsonOutput_(pdfIdentityRepair_(ss,data,false));
+    if (data.action === "pdf_identity_repair_apply") return jsonOutput_(pdfIdentityRepair_(ss,data,true));
     if (data.action === "complete_pdf_batch") return jsonOutput_(completePdfBatch_(ss,data.documents));
     if (data.action === "archive_preview") {
       return jsonOutput_(previewResultArchive_(ss, data));
@@ -294,6 +296,103 @@ function planPdfCompletion_(rows, d) {
   }
   if(matches.length===1)return {status:"pdf_updated",row:matches[0].row};
   throw new Error("Nhiều dòng cùng số hiệu; cần hậu kiểm trước khi cập nhật.");
+}
+
+
+/** Explicit, audited legacy PDF number repair. Runs under doPost's script lock.
+ * No row or identifier is silently discarded; only the specified cells change.
+ * The preview binds the exact live result and memory rows; a changed snapshot
+ * is rejected before any data write. This is not a PDF delivery receipt.
+ */
+function planPdfIdentityRepair_(rows,saved,repairs) {
+  if (!Array.isArray(repairs)||!repairs.length||repairs.length>10) throw new Error("Lô đối soát không hợp lệ.");
+  const seen=new Set(),plan=[];
+  for(const e of repairs){
+    const ref=String(e.ref||""),old=String(e.old_number||""),url=String(e.url||"");
+    const catalogKey=governmentDocumentKey_(e.catalog_url);
+    const pdf=String(e.pdf_url||"");
+    if(!/^\d+\/20\d{2}\/NĐ-CP$/.test(ref)||!old||old===ref||
+       !catalogKey||!/^https:\/\/datafiles\.chinhphu\.vn\/[^?#]+\.pdf$/i.test(pdf)||
+       !/^20\d{2}-\d{2}-\d{2}$/.test(String(e.issue_date||""))||
+       !/^[a-f0-9]{64}$/.test(String(e.pdf_sha256||""))||
+       !/^[a-f0-9]{64}$/.test(String(e.fingerprint||""))||!e.title||!e.verified_title||!e.memory_identity)
+      throw new Error("Thiếu bằng chứng đối soát số hiệu.");
+    const direct=url===pdf;
+    if(direct){
+      // The only direct PDF repair allowed here is an exact truncated suffix.
+      if(old!==ref.slice(0,-1)||e.title!==e.verified_title)throw new Error("PDF không khớp lỗi số hiệu đã xác minh.");
+    }else{
+      const parts=e.issue_date.split("-");
+      const label=ref+" "+parts[2]+"/"+parts[1]+"/"+parts[0];
+      if(governmentDocumentKey_(url)!==catalogKey||e.title!==label)
+        throw new Error("Trang danh mục không khớp số hiệu và ngày đã xác minh.");
+    }
+    if(seen.has(url))throw new Error("Trùng liên kết trong lô đối soát.");
+    seen.add(url);
+    // Exact raw URLs, fingerprints, numbers and titles; do not use alias-only
+    // or positional matching to identify a historical row.
+    const resultMatches=rows.map((r,i)=>({r,i})).filter(x=>String(x.r[5])===url);
+    const memoryMatches=saved.map((r,i)=>({r,i})).filter(x=>String(x.r[0])===url);
+    if(resultMatches.length!==1||memoryMatches.length!==1)throw new Error("Không tìm thấy đúng một dòng kết quả và bộ nhớ.");
+    const a=resultMatches[0],b=memoryMatches[0];
+    const identity="number:"+ref+"|issuer:NĐ-CP|locality:|authority:";
+    if(a.r[1]!=="Nghị định"||a.r[3]!==e.title||a.r[6]!==e.fingerprint||
+       b.r[3]!==e.fingerprint||b.r[4]!=="Nghị định"||b.r[2]!==e.title.toLowerCase()||b.r[7])
+      throw new Error("Dữ liệu lịch sử đã thay đổi; lập đối soát mới.");
+    if(a.r[4]===ref&&b.r[1]===ref&&b.r[6]===identity)continue;
+    if(a.r[4]!==old||b.r[1]!==old||b.r[6]!==e.memory_identity)
+      throw new Error("Số hiệu hoặc định danh không còn khớp bản kiểm toán; dừng sửa.");
+    plan.push({ref,url,fingerprint:e.fingerprint,proof:e.pdf_sha256,pdf,issue_date:e.issue_date,
+      result_row:a.i+2,memory_row:b.i+2,result_before:a.r.slice(),memory_before:b.r.slice(),identity});
+  }
+  return plan;
+}
+function pdfIdentityRepair_(ss,data,apply) {
+  const result=ss.getSheetByName(CONFIG.SHEET_RESULTS),memory=ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  if(!result||!memory)throw new Error("Thiếu bảng kết quả hoặc bộ nhớ.");
+  const rows=result.getLastRow()>1?result.getRange(2,1,result.getLastRow()-1,8).getDisplayValues():[];
+  const saved=memory.getLastRow()>1?memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues():[];
+  const plan=planPdfIdentityRepair_(rows,saved,data.repairs);
+  const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(plan))
+      .map(byte=>(byte&255).toString(16).padStart(2,"0")).join("");
+  if(!apply)return {status:"pdf_identity_repair_preview",count:plan.length,digest,plan};
+  if(!plan.length)return {status:"pdf_identity_repair_applied",count:0,already_corrected:true};
+  if(data.confirm!=="REPAIR_PDF_IDENTITY"||data.digest!==digest)
+    throw new Error("Bản đối soát đã thay đổi; cần xem trước lại.");
+  const journalName="_Nhật ký sửa định danh PDF";
+  let journal=ss.getSheetByName(journalName);
+  if(!journal)journal=ss.insertSheet(journalName);
+  const headers=["Thời điểm","Mã đối soát","Số hiệu đúng","Liên kết","Kết quả trước sửa (JSON)","Bộ nhớ trước sửa (JSON)","SHA-256 PDF","PDF gốc","Ngày ban hành"];
+  if(journal.getLastRow()===0)journal.getRange(1,1,1,headers.length).setValues([headers]);
+  if(JSON.stringify(journal.getRange(1,1,1,headers.length).getDisplayValues()[0])!==JSON.stringify(headers))
+    throw new Error("Bảng lưu bản gốc không đúng cấu trúc.");
+  const stamp=Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss");
+  const backups=plan.map(p=>[stamp,digest,p.ref,p.url,JSON.stringify(p.result_before),JSON.stringify(p.memory_before),p.proof,p.pdf,p.issue_date]);
+  const start=journal.getLastRow()+1,range=journal.getRange(start,1,backups.length,headers.length);
+  range.setNumberFormat("@");range.setValues(backups);SpreadsheetApp.flush();
+  // The complete preimage must exist before touching either production table.
+  if(JSON.stringify(range.getDisplayValues())!==JSON.stringify(backups))
+    throw new Error("Chưa xác nhận bản sao lưu; không sửa số hiệu.");
+  for(const p of plan){
+    // Revalidate row contents immediately before each pair; script lock
+    // serializes all receiver writes. External manual edits fail closed.
+    if(JSON.stringify(result.getRange(p.result_row,1,1,8).getDisplayValues()[0])!==JSON.stringify(p.result_before)||
+       JSON.stringify(memory.getRange(p.memory_row,1,1,8).getDisplayValues()[0])!==JSON.stringify(p.memory_before))
+      throw new Error("Dòng đã thay đổi; giữ nguyên bản lưu để phục hồi.");
+    result.getRange(p.result_row,5).setValue(p.ref);
+    memory.getRange(p.memory_row,2).setValue(p.ref);
+    memory.getRange(p.memory_row,7).setValue(p.identity);
+  }
+  SpreadsheetApp.flush();
+  for(const p of plan){
+    const a=result.getRange(p.result_row,1,1,8).getDisplayValues()[0];
+    const b=memory.getRange(p.memory_row,1,1,8).getDisplayValues()[0];
+    const expectedA=p.result_before.slice(),expectedB=p.memory_before.slice();
+    expectedA[4]=p.ref;expectedB[1]=p.ref;expectedB[6]=p.identity;
+    if(JSON.stringify(a)!==JSON.stringify(expectedA)||JSON.stringify(b)!==JSON.stringify(expectedB))
+      throw new Error("Chưa xác nhận sửa định danh; bản gốc đã lưu, cần đối soát phục hồi.");
+  }
+  return {status:"pdf_identity_repair_applied",count:plan.length,digest};
 }
 
 function readPdfSnapshot_(ss) {

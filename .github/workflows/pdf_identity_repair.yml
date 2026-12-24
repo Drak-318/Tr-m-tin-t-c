@@ -1,0 +1,38 @@
+name: Tram Tin Tuc - Audited PDF Identity Repair
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply six exact audited legacy number corrections (preview only by default)"
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  repair:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: tram-tin-tuc-scan
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: |
+          node --check < apps_script/Code.gs
+          node scripts/test_apps_script_receiver.js
+          python -m unittest discover -s tests -p 'test_pdf_identity_repair.py' -v
+      - name: Preview or apply audited corrections
+        env:
+          SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
+          SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
+          APPLY_REPAIR: ${{ inputs.apply }}
+        run: |
+          args=()
+          if [[ "$APPLY_REPAIR" == "true" ]]; then args+=(--apply); fi
+          python -m scripts.pdf_identity_repair "${args[@]}"
