@@ -35,6 +35,8 @@ jobs:
           node scripts/test_github_scheduler.js
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
+      - name: Prove lossless runtime state compression and recovery
+        run: python -m scripts.state_snapshot prove --ref HEAD
       - name: Test isolated MCP client and server
         run: |
           python -m venv "$RUNNER_TEMP/mcp"
