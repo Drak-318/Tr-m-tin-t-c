@@ -127,6 +127,8 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
     result={"date":"","basis":"unknown","evidence":""}
     exact_catalog=False
     catalog_issue_date=None
+    catalogue_leads=[]
+    catalogue_checked=[]
     attachment_error=""
     session=make_session()
     try:
@@ -177,7 +179,18 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         exact_catalog=bool(key and official_catalog_key(final)==key and actual==expected and not metadata.get("conflict"))
                         if exact_catalog and result.get("basis")=="issue_date_detail":
                             catalog_issue_date=parse_date(result.get("date"))
-                    candidates.extend(attachment_candidates(soup,final,domains,expected))
+                    discovered=attachment_candidates(soup,final,domains,expected)
+                    candidates.extend(discovered)
+                    if exact_catalog and catalog_issue_date and catalog_issue_date.date()<=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
+                        from .pdf_completion import validated_catalogue_lead
+                        for candidate in discovered:
+                            lead=validated_catalogue_lead(expected,{"doc_number":expected,
+                                "url":candidate.get("url"),"catalog_url":final,
+                                "date":catalog_issue_date.date().isoformat()})
+                            if lead and lead not in catalogue_leads:
+                                catalogue_leads.append(lead)
+                            if len(catalogue_leads)>=4:
+                                break
             except SourceFetchError as exc:
                 result={"date":"","basis":"fetch_error","error":f"{exc.kind}: {exc}"[:240]}
         # Prefer a matching original file over any HTML date. Never trust an
@@ -191,6 +204,14 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 if len(checked)>=2:
                     break
                 checked.add(url)
+                # Mark actual attempts, not merely discovered candidates. A
+                # failed catalogue attachment must not be fetched twice in
+                # the same outer PDF verification batch.
+                if catalogue_leads:
+                    from .pdf_completion import public_url
+                    checked_url=public_url(url)
+                    if any(lead["url"]==checked_url for lead in catalogue_leads):
+                        catalogue_checked.append(checked_url)
                 verified,kind,error=verify_document_attachment(session,url,domains,settings,allow_scan=bool(candidate.get("scan")))
                 if not verified:
                     if exact_catalog and re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",str(error or "")):
@@ -223,12 +244,14 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         "evidence":"Trang đầu khớp số hiệu; ngày thông qua ở cuối tệp luật công khai" if vote else "Trang đầu tệp công khai: số hiệu trùng khớp",
                         "attachment_url":verified,"attachment_kind":kind,
                         "date_source":"document_law_vote" if vote else "document_first_page","doc_number":expected,
-                        **{k:header[k] for k in ("doc_type","agency","title") if header.get(k)}}
+                        **{k:header[k] for k in ("doc_type","agency","title") if header.get(k)},
+                        **({"catalogue_pdf_leads":catalogue_leads,"catalogue_checked_pdf_urls":catalogue_checked} if catalogue_leads else {})}
         if row.get("require_original_header"):
             if result.get("basis")=="fetch_error":
                 return {**result,"attachment_pending":True}
             return {"date":"","basis":"unknown","evidence":"Chờ trang đầu bản gốc khớp số hiệu.","attachment_pending":True,
-                    **({"attachment_error":attachment_error} if attachment_error else {})}
+                    **({"attachment_error":attachment_error} if attachment_error else {}),
+                    **({"catalogue_pdf_leads":catalogue_leads,"catalogue_checked_pdf_urls":catalogue_checked} if catalogue_leads else {})}
         if attachment_error:
             result["attachment_error"]=attachment_error
         if is_legal_news_article(page):

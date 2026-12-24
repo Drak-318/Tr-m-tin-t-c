@@ -499,6 +499,11 @@ def retry_minutes(row,now):
     if row.get("status")=="ready":
         return 30
     attempts=int(row.get("attempts",0))
+    # A newly discovered exact direct lead is useful at the next normal
+    # cadence, but do not accelerate denied/rate-limited requests.
+    if (row.get("last_attachment_error") not in {"ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429"}
+            and any(not candidate_count(row.get("candidate_checks",{}),v["url"]) for v in runtime_catalogue_leads(row))):
+        return 30
     if attempts>=10 and (row.get("last_error") or row.get("lookup_status") in {"not_found","header_unverified"}):
         return 1440 if attempts>=30 else 360
     if row.get("last_error"):
@@ -535,6 +540,58 @@ def pending_original_reviews(queue,existing_reviews,new_reviews=(),limit=15,now=
 def official_candidate_host(url):
     host=urlsplit(url).hostname or ""
     return host=="chinhphu.vn" or host.endswith((".gov.vn",".chinhphu.vn"))
+
+
+def validated_catalogue_lead(ref,lead):
+    """Known exact catalogue metadata is a lead, never document proof."""
+    if not isinstance(lead,dict) or lead.get("doc_number")!=ref:
+        return {}
+    url=public_url(lead.get("url"))
+    catalogue=public_url(lead.get("catalog_url"))
+    day=parse_date(lead.get("date"))
+    if (not url or not catalogue or not day or not official_catalog_key(catalogue)
+            or not re.fullmatch(r"20\d{2}-\d{2}-\d{2}",str(lead.get("date","")))):
+        return {}
+    parts=urlsplit(url)
+    try:
+        port=parts.port
+    except ValueError:
+        return {}
+    if (parts.hostname!="datafiles.chinhphu.vn" or port not in (None,443)
+            or parts.query or not parts.path.lower().endswith(".pdf")):
+        return {}
+    return {"doc_number":ref,"url":url,"catalog_url":catalogue,"date":day.date().isoformat()}
+
+
+def runtime_catalogue_leads(entry):
+    ref=entry.get("doc_number")
+    records=entry.get("catalogue_pdf_leads")
+    if not isinstance(records,list):
+        return []
+    return [lead for raw in records[:4]
+            if (lead:=validated_catalogue_lead(ref,raw))]
+
+
+def remember_catalogue_leads(entry,evidence,catalogue_url):
+    """Only accept exact labelled leads returned from the matching page."""
+    key=official_catalog_key(catalogue_url)
+    if not key:
+        return []
+    fresh=[lead for raw in (evidence.get("catalogue_pdf_leads") or [])[:4]
+           if (lead:=validated_catalogue_lead(entry.get("doc_number"),raw))
+           and official_catalog_key(lead["catalog_url"])==key]
+    if not fresh:
+        return []
+    leads=runtime_catalogue_leads(entry)
+    for lead in fresh:
+        if lead not in leads and len(leads)<4:
+            leads.append(lead)
+    entry["catalogue_pdf_leads"]=leads
+    merge_pdf_candidates(entry,(lead["url"] for lead in leads))
+    # Report only attempts on the exact recorded file. Preserve cooldown on
+    # restricted responses, and never count a filename as successful proof.
+    checked=set(evidence.get("catalogue_checked_pdf_urls") or [])
+    return list(dict.fromkeys(lead["url"] for lead in fresh if lead["url"] in checked))
 
 
 def known_candidate_rank(url,checks):
@@ -578,10 +635,26 @@ def find_pdf(entry):
         except Exception:
             failures.append(url)
             return None
+        for tried in remember_catalogue_leads(entry,evidence,url):
+            if tried not in attempted:
+                attempted.add(tried)
+                checked[tried]=int(checked.get(tried,0))+1
         if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")):
             # A previously labelled official catalogue attachment is a lead,
             # not proof. Require both the independently extracted header date
             # and the exact file link to agree with the catalogue lead.
+            # Runtime leads preserve the independently labelled issue date;
+            # all matching provenance must agree with the extracted header.
+            runtime=[v for v in runtime_catalogue_leads(entry)
+                     if v["url"] in {url,public_url(evidence.get("attachment_url"))}]
+            if runtime:
+                day=parse_date(evidence.get("date"))
+                if (not day or any(v["date"]!=day.date().isoformat() or v["url"]!=public_url(evidence.get("attachment_url")) for v in runtime)
+                        or evidence.get("agency")!=issuer_from_document_number(ref)):
+                    entry["last_attachment_error"]="ATTACHMENT_CATALOG_DATE_MISMATCH"
+                    observed_attachment_error="ATTACHMENT_CATALOG_DATE_MISMATCH"
+                    return None
+                evidence={**evidence,"catalog_url":runtime[0]["catalog_url"],"catalog_issue_date":runtime[0]["date"]}
             lead=hints.get(ref,{})
             if lead.get("catalog_lead") and public_url(lead.get("url")) in {url,public_url(evidence.get("attachment_url"))}:
                 day=parse_date(evidence.get("date"))
@@ -609,6 +682,14 @@ def find_pdf(entry):
         return None
     # Collapse redundant catalogue filters even for historical queue entries.
     hint=untried_pdf_hint(ref,entry,hints)
+    runtime=runtime_catalogue_leads(entry)
+    merge_pdf_candidates(entry, (v["url"] for v in runtime))
+    if not hint:
+        # Once the exact catalogue has provided its direct file, retry that
+        # file before fetching the same catalogue filter again. Limited to
+        # two direct retry slots; other independent routes then rotate.
+        available=sorted(runtime,key=lambda v:candidate_count(checked,v["url"]))
+        hint=next((v["url"] for v in available if candidate_count(checked,v["url"])<=2),"")
     merge_pdf_candidates(entry, (hint,))
     if hint:
         evidence=check(hint)
@@ -627,7 +708,8 @@ def find_pdf(entry):
         evidence=check(known[0])
         if evidence:return evidence
     known=candidates_left()
-    if len(attempted)==1:
+    restricted={"ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429"}
+    if len(attempted)==1 and observed_attachment_error not in restricted:
         first_host=urlsplit(next(iter(attempted))).hostname
         alternative=next((u for u in known if not candidate_count(checked,u)
                           and official_candidate_host(u)
@@ -637,7 +719,7 @@ def find_pdf(entry):
             if evidence:return evidence
     # If both bounded checks were spent on real known links, defer discovery
     # until a later retry; never mistake a prior search failure for absence.
-    if len(attempted)>=2:
+    if len(attempted)>=2 or observed_attachment_error in restricted:
         if failures or entry.get("lookup_status")=="source_error":
             entry["lookup_status"]="source_error"
             entry["last_error"]="SourceLookupError"
