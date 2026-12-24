@@ -29,3 +29,23 @@ shadow versus main by state fingerprints and receipt sets. Preserve
 all static configuration and audited PDF evidence on the code branch.
 Do not change production routing or remove state from main until parity,
 rollback and a coordinated cutover are proven.
+
+## Writer inventory and preflight
+
+The two auto scan jobs, priority backup and manual recovery all use the same
+13-file state list. The manual recovery writer previously omitted
+`deep_article_memory.json`, losing its changes after reset-to-main. A CI
+contract now checks those full writer lists against the snapshot inventory
+(excluding scheduler health). Source access audit is a scoped retry-state
+writer, independent PDF verification produces changes from a read-only
+snapshot and its serialized publisher persists PDF state and delivery
+receipts; the standalone delivery job persists its five delivery files.
+Watchdog reads scan history and is currently contents-read only; the
+scheduler health file remains in the recovery inventory as historical state.
+
+Before a merge, validate all existing remote and scoped local state
+containers. An unreadable or invalid authoritative collection must abort
+before writing any state, not be interpreted as an empty acknowledged
+queue. Restore from an independently verified current snapshot if needed;
+never initialize an existing corrupt queue to empty. No branch routing
+has changed.

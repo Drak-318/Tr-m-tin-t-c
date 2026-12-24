@@ -19,14 +19,62 @@ STATE_FILES = (
     "data/document_trace.json",
     "data/pdf_completion_queue.json",
     "data/deep_article_memory.json",
+    "data/sheets_bootstrap.json",
 )
 
 
 def _read(path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, TypeError):
+    except FileNotFoundError:
+        # Partial writer snapshots intentionally omit files they do not own.
         return default
+    except (OSError, ValueError, TypeError) as exc:
+        # Never substitute an empty queue for an existing unreadable file.
+        raise ValueError(f"Cannot read runtime state: {path.name}") from exc
+
+
+# Top-level containers for each state file. Older queue versions may omit
+# optional fields (e.g. PDF subjects), but an existing file must have its
+# authoritative collection; an empty object is not an acknowledged empty queue.
+STATE_COLLECTIONS = {
+    "seen_documents": {"documents": dict, "urls": dict},
+    "review_queue": {"items": dict},
+    "sheets_export_queue": {"items": list},
+    "discovered_sources": {"items": dict},
+    "source_retry_queue": {"items": dict},
+    "sequence_audit_state": {"references": dict},
+    "document_trace": {"documents": dict},
+    "pdf_completion_queue": {"items": dict},
+    "deep_article_memory": {"items": dict},
+}
+LIST_STATES = {"scan_history", "document_relationships"}
+
+
+def validate_state_tree(root):
+    """Read-only preflight; reject corrupted or invalid snapshots before writes."""
+    root = Path(root)
+    for relative in STATE_FILES:
+        path = root / relative
+        try:
+            raw = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            # A scoped writer may not have copied this file.
+            continue
+        except (OSError, UnicodeError) as exc:
+            raise ValueError(f"Cannot read runtime state: {path.name}") from exc
+        try:
+            value = json.loads(raw)
+        except (ValueError, TypeError) as exc:
+            raise ValueError(f"Invalid JSON runtime state: {path.name}") from exc
+        expected = list if path.stem in LIST_STATES else dict
+        if not isinstance(value, expected):
+            raise ValueError(f"Invalid runtime state container: {path.name}")
+        for key, kind in STATE_COLLECTIONS.get(path.stem, {}).items():
+            if not isinstance(value.get(key), kind):
+                raise ValueError(f"Invalid runtime state collection: {path.name}:{key}")
+        if path.stem == "pdf_completion_queue" and "subjects" in value and not isinstance(value["subjects"], dict):
+            raise ValueError("Invalid runtime state collection: pdf_completion_queue.json:subjects")
 
 
 def _write(path, value):
@@ -62,6 +110,10 @@ def merge_scan_history(remote, local, limit=SCAN_HISTORY_LIMIT):
 def merge_state_files(local_dir, repo_root="."):
     local_root = Path(local_dir)
     root = Path(repo_root)
+    # Preflight both complete remote state and scoped local snapshot before
+    # touching any file, including the last authoritative receipt queue.
+    validate_state_tree(root)
+    validate_state_tree(local_root)
     seen_path = root / "data/seen_documents.json"
     local_seen_path = local_root / "data/seen_documents.json"
     remote_seen = _read(seen_path, {"version": 1, "documents": {}, "urls": {}})
@@ -98,8 +150,9 @@ def merge_state_files(local_dir, repo_root="."):
     review_items = dict(remote_review.get("items", {}))
     for url, row in local_review.get("items", {}).items():
         current = dict(review_items.get(url, {}))
+        attempts = max(int(current.get("attempts", 0)), int(row.get("attempts", 0)))
         current.update(row)
-        current["attempts"] = max(int(current.get("attempts", 0)), int(row.get("attempts", 0)))
+        current["attempts"] = attempts
         review_items[url] = current
     _write(review_path, {"version": 1, "items": review_items,
                          "updated_at": max(str(remote_review.get("updated_at", "")), str(local_review.get("updated_at", "")))})
@@ -126,9 +179,10 @@ def merge_state_files(local_dir, repo_root="."):
     discovered_items = dict(remote_discovered.get("items", {}))
     for url, row in local_discovered.get("items", {}).items():
         current = dict(discovered_items.get(url, {}))
+        attempts = max(int(current.get("attempts", 0)), int(row.get("attempts", 0)))
         if current.get("status") != "active" or row.get("status") == "active":
             current.update(row)
-        current["attempts"] = max(int(current.get("attempts", 0)), int(row.get("attempts", 0)))
+        current["attempts"] = attempts
         discovered_items[url] = current
     _write(discovered_path, {"version": 1, "items": discovered_items,
                              "updated_at": max(str(remote_discovered.get("updated_at", "")),
