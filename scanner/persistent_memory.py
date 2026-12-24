@@ -262,6 +262,13 @@ def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7,s
         attempts=int(row.get("attempts",0))
         if status in {"pending","fetch_error","not_found"} and attempts<max_attempts:
             eligible.append({**row,"link":url})
+        elif (row.get("ninhbinh_catalogue") and status in {"fetch_error","manual_review"}
+              and row.get("verification_status") in {"fetch_error","manual_review"}
+              and row.get("last_error") in {"ATTACHMENT_HEADER_ConnectionError","ATTACHMENT_HEADER_ReadTimeout","ATTACHMENT_ConnectionError","ATTACHMENT_ReadTimeout"}):
+            # The old two-request verifier failed; permit one attempt with the
+            # new single-request method. New failures have NINHBINH_FILE_*
+            # codes and go back to normal cooldown, never resetting attempts.
+            eligible.append({**row,"link":url,"retry_after_method_change":True})
         elif (worker_retry_hours and row.get("worker_origin") in {"Browser B","Apps Script A","Manual"}
               and status in {"fetch_error","not_found","manual_review"}
               and (status!="manual_review" or row.get("verification_status")=="manual_review")

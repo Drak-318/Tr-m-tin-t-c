@@ -86,15 +86,15 @@ class NinhBinhHDNDTests(unittest.TestCase):
         self.assertIsNotNone(lead)
         self.assertIsNone(ninhbinh_review_lead(row,{"url":"https://other.gov.vn"}))
         header={"doc_number":"47/2026/NQ-HĐND","doc_type":"Nghị quyết","issue_date":"2026-12-04","agency":"HĐND tỉnh Ninh Bình","header_evidence":True,"title":TITLE}
-        with patch("scanner.review_evidence.verify_document_attachment",return_value=(FILE,"pdf","")),patch("scanner.review_evidence.fetch_document_header",return_value=header):
+        with patch("scanner.ninhbinh_hdnd.fetch_ninhbinh_original",return_value=(header,"")):
             proof=verify_review_evidence(lead)
         self.assertEqual(proof["date"],"2026-12-04")
         self.assertEqual(proof["agency"],"HĐND tỉnh Ninh Bình")
         self.assertEqual(proof["attachment_url"],FILE)
         for bad in ({**header,"issue_date":"2026-12-09"},{**header,"agency":"HĐND tỉnh Bắc Ninh"},{**header,"doc_number":"48/2026/NQ-HĐND"},{**header,"header_evidence":False}):
-            with patch("scanner.review_evidence.verify_document_attachment",return_value=(FILE,"pdf","")),patch("scanner.review_evidence.fetch_document_header",return_value=bad):
+            with patch("scanner.ninhbinh_hdnd.fetch_ninhbinh_original",return_value=(bad,"")):
                 self.assertFalse(verify_review_evidence(lead).get("date"))
-        with patch("scanner.review_evidence.verify_document_attachment",return_value=("","","ATTACHMENT_TIMEOUT")):
+        with patch("scanner.ninhbinh_hdnd.fetch_ninhbinh_original",return_value=({},"NINHBINH_FILE_TIMEOUT")):
             self.assertFalse(verify_review_evidence(lead).get("date"))
 
     def test_reviewed_47_transcription_bound_to_exact_file_hash(self):
@@ -108,3 +108,50 @@ class NinhBinhHDNDTests(unittest.TestCase):
         self.assertEqual(proof["verification_method"],"reviewed_scan_sha256")
         with patch("scanner.document_header.extract_header_bytes",return_value={}),patch("scanner.document_header.hashlib.sha256",return_value=Mock(hexdigest=Mock(return_value="a"*64))):
             self.assertFalse(cached_header_bytes(b"changed","pdf").get("header_evidence"))
+
+    def test_original_single_full_request_and_exact_bytes(self):
+        from scanner.ninhbinh_hdnd import fetch_ninhbinh_original
+        from unittest.mock import MagicMock,patch
+        body=b"%PDF-1.7\nexample\n%%EOF"
+        session=MagicMock()
+        session.__enter__.return_value=session
+        response=MagicMock(status_code=200,headers={"Content-Length":str(len(body))})
+        response.__enter__.return_value=response
+        response.iter_content.return_value=iter([body[:8],body[8:]])
+        session.get.return_value=response
+        proof={"header_evidence":True,"doc_number":"47/2026/NQ-HĐND"}
+        with patch("requests.Session",return_value=session),patch("scanner.document_header.cached_header_bytes",return_value=proof) as parse:
+            self.assertEqual(fetch_ninhbinh_original(FILE),(proof,""))
+        session.get.assert_called_once_with(FILE,stream=True,allow_redirects=False,timeout=(8,25),headers={"Accept":"application/pdf,*/*"})
+        parse.assert_called_once_with(body,"pdf",enable_ocr=True)
+        # A denied, rate-limited, redirecting, or truncated response never
+        # supplies identity proof, even when its URL or filename is familiar.
+        for status,data in ((403,body),(429,body),(302,body),(200,body[:-5]),(206,body)):
+            session.reset_mock()
+            response.status_code=status
+            response.iter_content.return_value=iter([data])
+            with patch("requests.Session",return_value=session),patch("scanner.document_header.cached_header_bytes") as parse:
+                header,error=fetch_ninhbinh_original(FILE)
+            self.assertFalse(header)
+            self.assertTrue(error)
+            session.get.assert_called_once()
+            parse.assert_not_called()
+        with patch("requests.Session") as open_session:
+            self.assertFalse(fetch_ninhbinh_original("https://other.gov.vn/47.pdf")[0])
+        open_session.assert_not_called()
+
+    def test_only_legacy_transport_failure_eligible_for_method_change_retry(self):
+        from scanner.persistent_memory import pending_review_documents
+        from datetime import datetime,timezone
+        from unittest.mock import patch
+        now=datetime.now(timezone.utc).isoformat()
+        row={"ninhbinh_catalogue":True,"status":"manual_review","verification_status":"manual_review",
+             "last_error":"ATTACHMENT_HEADER_ConnectionError","last_checked":now,"attempts":3}
+        with patch("scanner.persistent_memory.load_review_queue",return_value={FILE:row}):
+            due=pending_review_documents(limit=10)
+        self.assertEqual(len(due),1)
+        self.assertTrue(due[0]["retry_after_method_change"])
+        self.assertEqual(due[0]["attempts"],3)
+        for changed in ({**row,"last_error":"NINHBINH_FILE_ConnectionError"},{**row,"last_error":"ATTACHMENT_HEADER_HTTP_403"},{**row,"ninhbinh_catalogue":False}):
+            with patch("scanner.persistent_memory.load_review_queue",return_value={FILE:changed}):
+                self.assertEqual(pending_review_documents(limit=10),[])
