@@ -49,3 +49,21 @@ before writing any state, not be interpreted as an empty acknowledged
 queue. Restore from an independently verified current snapshot if needed;
 never initialize an existing corrupt queue to empty. No branch routing
 has changed.
+
+## Offline branch rehearsal
+
+`python -m unittest discover -s tests -p test_state_branch_rehearsal.py -v`
+uses a throwaway local Git repository with two worktrees and all 14 runtime
+files. It compares byte fingerprints after a serialized scanner and publisher
+fixture, retains the unacknowledged item and PDF conflict, verifies the ACK
+trace and restores an immutable snapshot to a third directory. A stale
+complete-queue writer is rejected before any write by the test-only generation
+gate. The rehearsal uses synthetic receipts, not actual Sheets requests.
+The existing CI snapshot proof separately checks real committed state.
+
+This is a rehearsal, not a production CAS implementation. Existing merge
+logic intentionally treats complete export/PDF queues as authoritative under
+the shared scanner lock; lossless cross-branch operation therefore requires
+a coordinated generation check, lock and a single authoritative publisher.
+Do not enable dual live writes or cut over until every producer and consumer
+uses the same generation/authority and current-state parity is proven.
