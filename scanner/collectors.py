@@ -172,6 +172,19 @@ def _safe_listing_link(page_url,href):
         return ""
 
 
+def _gazette_agency(raw, number, page_url):
+    """Qualify only an explicitly labelled provincial body on its own Gazette."""
+    agency=clean_title(raw)
+    if (urlsplit(page_url).hostname or "").lower()!="congbao.nghean.gov.vn":
+        return agency
+    generic={"ủy ban nhân dân tỉnh":"UBND","ubnd tỉnh":"UBND",
+             "hội đồng nhân dân tỉnh":"HĐND","hđnd tỉnh":"HĐND"}
+    body=generic.get(agency.casefold())
+    if body:
+        return f"{body} tỉnh Nghệ An" if str(number or "").upper().endswith("-"+body) else ""
+    return agency
+
+
 def parse_html_items(html,page_url,config):
     if config.get("parser") in {"bhxh_catalog","vbpl_legacy"}:
         from .official_catalogs import parse_official_catalog
@@ -275,6 +288,19 @@ def parse_html_items(html,page_url,config):
                     item["issue_date"]=issue_date
                     item["structured_issue_date_evidence"]=True
                     item["published_date"]=None
+            agency_selector=config.get("document_agency_selector")
+            agency_node=container.select_one(agency_selector) if agency_selector else None
+            if agency_node and item.get("structured_number_evidence"):
+                agency=_gazette_agency(agency_node.get_text(" ",strip=True),item["doc_number"],page_url)
+                if agency:
+                    item["agency"]=agency
+                    item["structured_agency_evidence"]=True
+            if config.get("public_document_catalog")=="nghean_gazette":
+                target=urlsplit(item["link"])
+                if (target.hostname!="congbao.nghean.gov.vn" or
+                        not re.fullmatch(r"/[0-9]+-[0-9]{4}-[a-z]+-(?:ubnd|hdnd)-[0-9]+\.html",target.path,re.I) or
+                        not item.get("structured_number_evidence") or not item.get("structured_agency_evidence")):
+                    continue
             if config.get("require_document_attachment") and item.get("doc_number"):
                 domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [urlsplit(page_url).hostname]
                 item["attachment_candidates"]=attachment_candidates(container,page_url,domains,item["doc_number"])
@@ -370,7 +396,7 @@ def parse_html_items(html,page_url,config):
 _DETAIL_DATE = r"(?:\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{4}-\d{2}-\d{2}|(?:ngày\s+)?\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+\d{4})"
 _ISSUE_LABEL = r"ngày\s*(?:ban\s*hành|ký\s*ban\s*hành|ký)"
 _POST_LABEL = r"(?:ngày\s*đăng|đăng\s*ngày)"
-_NUMBER_LABEL = r"(?:số\s*(?:ký\s*)?hiệu|số\s*(?:văn\s*bản|ký\s*hiệu))"
+_NUMBER_LABEL = r"(?:số\s*,?\s*(?:ký\s*)?hiệu|số\s*(?:văn\s*bản|ký\s*hiệu))"
 _AGENCY_LABEL = r"(?:cơ\s*quan\s*ban\s*hành|cơ\s*quan\s*phát\s*hành)"
 
 
@@ -669,7 +695,8 @@ def enrich_items_from_detail(session, items, base_url, config):
             continue
         # A known number/type does not establish the actual issuance date.
         needs_issue_date = not item.get("issue_date")
-        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not needs_issue_date and not config.get("collect_linked_references") and not deep_article:
+        verify_gazette=(config.get("public_document_catalog")=="nghean_gazette" and item_host=="congbao.nghean.gov.vn")
+        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not needs_issue_date and not config.get("collect_linked_references") and not deep_article and not verify_gazette:
             continue
         checked+=1
         try:
@@ -774,7 +801,7 @@ def enrich_items_from_detail(session, items, base_url, config):
                         break
             # Prefer a specific document heading over a generic listing/article title.
             heading_node=soup.select_one("h1")
-            if heading_node:
+            if heading_node and not verify_gazette:
                 heading=clean_title(heading_node.get_text(" ",strip=True))
                 heading_type,heading_number=extract_doc_info(heading)
                 current_type,current_number=extract_doc_info(item.get("title",title))
@@ -807,6 +834,14 @@ def enrich_items_from_detail(session, items, base_url, config):
             metadata=extract_detail_identity(soup)
             current_number=normalize_document_number(item.get("doc_number")) or normalize_document_number(extract_doc_info(item.get("title",title))[1])
             own_number=metadata.get("number")
+            if verify_gazette and own_number==current_number:
+                from .normalizer import parse_date
+                listing_day=parse_date(old_issue_date)
+                detail_day=parse_date(evidence.get("date"))
+                detail_agency=_gazette_agency(metadata.get("agency"),own_number,final_url)
+                if (listing_day and detail_day and listing_day.date()!=detail_day.date()) or (
+                        detail_agency and item.get("agency") and detail_agency.casefold()!=item["agency"].casefold()):
+                    metadata["conflict"]=True
             if metadata.get("conflict") or (own_number and current_number and own_number!=current_number):
                 item["detail_identity_conflict"]=True
                 # A date on an incompatible page must not attach to another instrument.
@@ -822,8 +857,9 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["metadata_extracted_from"]="detail_attributes"
                 if item.get("date_source")=="issue_date_detail":
                     item["structured_issue_date_evidence"]=True
-                if metadata.get("agency"):
-                    item["agency"]=metadata["agency"]
+                detail_agency=_gazette_agency(metadata.get("agency"),own_number,final_url)
+                if detail_agency:
+                    item["agency"]=detail_agency
                     item["structured_agency_evidence"]=True
             elif not requires_attachment and not config.get("require_pdf_attachment"):
                 # A positive statement explicitly identifying who issued which
@@ -852,6 +888,20 @@ def enrich_items_from_detail(session, items, base_url, config):
     return items
 
 def find_next_page(soup,page_url,config):
+    if config.get("public_document_catalog")=="nghean_gazette":
+        current=urlsplit(page_url)
+        query=parse_qs(current.query,keep_blank_values=True)
+        page=query.pop("page",["1"])
+        if (current.hostname!="congbao.nghean.gov.vn" or current.path not in {"","/"} or
+                query!={"cattype":["group"],"id":["1"]} or len(page)!=1 or not page[0].isdigit()):
+            return None
+        for node in soup.find_all("a",href=True):
+            target=urlsplit(urljoin(page_url,node["href"]))
+            params=parse_qs(target.query,keep_blank_values=True)
+            if (target.scheme in {"http","https"} and target.netloc==current.netloc and target.path==current.path
+                    and params=={**query,"page":[str(int(page[0])+1)]}):
+                return canonicalize_url(target.geturl())
+        return None
     if config.get("public_document_catalog")=="luatvietnam":
         # The public list displays numeric PageIndex links, often without
         # rel=next. Only follow a real link to the adjacent page on the
