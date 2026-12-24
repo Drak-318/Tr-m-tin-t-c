@@ -2623,6 +2623,28 @@
       "optional_work_budget_seconds": 45,
       "max_detail_enrichment": 15,
       "mirror_immediate_checks": 2
+    },
+    "https://congbao.nghean.gov.vn/?cattype=group&id=1": {
+      "mode": "html",
+      "public_document_catalog": "nghean_gazette",
+      "allowed_final_domains": [
+        "congbao.nghean.gov.vn"
+      ],
+      "item_selector": ".group-doc-table tr",
+      "title_selector": "td.col-abstract a.doc-abstract-link",
+      "link_selector": "td.col-abstract a.doc-abstract-link",
+      "document_number_selector": "td.col-code a.doc-code-link",
+      "issue_date_selector": "td.col-date",
+      "document_agency_selector": "td.col-org",
+      "max_pages": 3,
+      "max_items": 45,
+      "follow_pagination": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 8,
+      "optional_work_budget_seconds": 30,
+      "timeout_connect": 5,
+      "timeout_read": 8,
+      "quality_recovery": true
     }
   }
 }
