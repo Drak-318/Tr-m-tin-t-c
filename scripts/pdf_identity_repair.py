@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from scanner.sheets import _post, check_receiver_version
+from scanner.normalizer import issuer_from_document_number, document_type_from_number
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,7 +17,9 @@ def load_repairs():
     for e in repairs:
         h = hints[e["ref"]]
         a = h["first_page_audit"]
-        if (a["doc_number"] != e["ref"] or a["agency"] != "Chính phủ"
+        kind = document_type_from_number(e["ref"])
+        if (kind not in {"Nghị định","Thông tư"} or not issuer_from_document_number(e["ref"])
+                or a["doc_number"] != e["ref"] or a["agency"] != issuer_from_document_number(e["ref"])
                 or a["title"] != e["verified_title"] or a["date"] != e["issue_date"]
                 or h["url"] != e["pdf_url"] or h["date"] != e["issue_date"]
                 or h["catalog_url"] != e["catalog_url"] or h["sha256"] != e["pdf_sha256"]

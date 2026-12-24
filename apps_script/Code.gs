@@ -311,7 +311,9 @@ function planPdfIdentityRepair_(rows,saved,repairs) {
     const ref=String(e.ref||""),old=String(e.old_number||""),url=String(e.url||"");
     const catalogKey=governmentDocumentKey_(e.catalog_url);
     const pdf=String(e.pdf_url||"");
-    if(!/^\d+\/20\d{2}\/NĐ-CP$/.test(ref)||!old||old===ref||
+    const issuerSuffix=ref.split("/").pop();
+    const kind=issuerSuffix==="NĐ-CP"?"Nghị định":"Thông tư";
+    if(!/^\d+\/20\d{2}\/(?:NĐ-CP|TT-BQP)$/.test(ref)||!old||old===ref||
        !catalogKey||!/^https:\/\/datafiles\.chinhphu\.vn\/[^?#]+\.pdf$/i.test(pdf)||
        !/^20\d{2}-\d{2}-\d{2}$/.test(String(e.issue_date||""))||
        !/^[a-f0-9]{64}$/.test(String(e.pdf_sha256||""))||
@@ -320,12 +322,14 @@ function planPdfIdentityRepair_(rows,saved,repairs) {
     const direct=url===pdf;
     if(direct){
       // The only direct PDF repair allowed here is an exact truncated suffix.
-      if(old!==ref.slice(0,-1)||e.title!==e.verified_title)throw new Error("PDF không khớp lỗi số hiệu đã xác minh.");
+      if(kind!=="Nghị định"||old!==ref.slice(0,-1)||e.title!==e.verified_title)throw new Error("PDF không khớp lỗi số hiệu đã xác minh.");
     }else{
       const parts=e.issue_date.split("-");
       const label=ref+" "+parts[2]+"/"+parts[1]+"/"+parts[0];
       if(governmentDocumentKey_(url)!==catalogKey||e.title!==label)
         throw new Error("Trang danh mục không khớp số hiệu và ngày đã xác minh.");
+      if(kind==="Thông tư"&&(!/^\d+\/20\d{2}\/TT-BQP$/.test(old)||!String(e.verified_title).includes("Thông tư số "+old+" ")))
+        throw new Error("Thông tư lịch sử không khớp số hiệu bị dẫn chiếu.");
     }
     if(seen.has(url))throw new Error("Trùng liên kết trong lô đối soát.");
     seen.add(url);
@@ -335,9 +339,9 @@ function planPdfIdentityRepair_(rows,saved,repairs) {
     const memoryMatches=saved.map((r,i)=>({r,i})).filter(x=>String(x.r[0])===url);
     if(resultMatches.length!==1||memoryMatches.length!==1)throw new Error("Không tìm thấy đúng một dòng kết quả và bộ nhớ.");
     const a=resultMatches[0],b=memoryMatches[0];
-    const identity="number:"+ref+"|issuer:NĐ-CP|locality:|authority:";
-    if(a.r[1]!=="Nghị định"||a.r[3]!==e.title||a.r[6]!==e.fingerprint||
-       b.r[3]!==e.fingerprint||b.r[4]!=="Nghị định"||b.r[2]!==e.title.toLowerCase()||b.r[7])
+    const identity="number:"+ref+"|issuer:"+issuerSuffix+"|locality:|authority:";
+    if(a.r[1]!==kind||a.r[3]!==e.title||a.r[6]!==e.fingerprint||
+       b.r[3]!==e.fingerprint||b.r[4]!==kind||b.r[2]!==e.title.toLowerCase()||b.r[7])
       throw new Error("Dữ liệu lịch sử đã thay đổi; lập đối soát mới.");
     if(a.r[4]===ref&&b.r[1]===ref&&b.r[6]===identity)continue;
     if(a.r[4]!==old||b.r[1]!==old||b.r[6]!==e.memory_identity)
