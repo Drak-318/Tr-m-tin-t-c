@@ -36,6 +36,14 @@ const context = {
 
 vm.createContext(context);
 vm.runInContext(source, context);
+const thLower="https://dbndthanhhoa.gov.vn/portal/home/van-ban/details.aspx?v=2292";
+const thUpper="https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2292";
+if(context.normalizeUrl_(thLower)!==thUpper||context.normalizeUrl_(thUpper)!==thUpper)
+  throw new Error("Thanh Hoa exact detail alias must match");
+if(context.normalizeUrl_(thLower.replace("2292","2293"))===thUpper||
+   context.normalizeUrl_(thLower+"&year=2026")===thUpper||
+   context.normalizeUrl_(thLower.replace("dbndthanhhoa.gov.vn","other.gov.vn"))===thUpper)
+  throw new Error("Avoid merging different Thanh Hoa IDs, query filters or other hosts");
 
 // Isolate the receiver contract from Sheets service side effects.
 context.xoaTriggerDieuPhoiCu_ = () => {};

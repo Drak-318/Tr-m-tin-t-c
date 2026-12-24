@@ -57,7 +57,17 @@ def looks_like_document_detail_url(url, label=""):
     document-like patterns rather than the extension alone.
     """
     parsed = urlsplit(str(url or ""))
+    # The extraction gate already rejects numeric per-document query IDs.
+    # Apply the same rule to historical activated sources without erasing them.
+    if re.search(r"(?:^|&)(?:docid|itemid|documentid)=\d+(?:&|$)",parsed.query,re.I):
+        return True
+    if (parsed.hostname=="dbndthanhhoa.gov.vn"
+            and parsed.path in {"/portal/Home/van-ban/details.aspx","/portal/home/van-ban/details.aspx"}
+            and re.search(r"(?:^|&)v=\d+(?:&|$)",parsed.query)):
+        return True
     slug = (parsed.path or "").rstrip("/").rsplit("/", 1)[-1].casefold()
+    if parsed.hostname=="luatvietnam.vn" and re.search(r"-\d+-d[1-9]\.html?$",slug):
+        return True
     if not slug:
         return False
     if re.search(r"\.(?:pdf|docx?)$", slug):

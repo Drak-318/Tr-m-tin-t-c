@@ -7,7 +7,7 @@ from urllib.parse import urlsplit, parse_qs
 import requests
 from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
-from urllib3.exceptions import InvalidHeader, MaxRetryError, ResponseError
+from urllib3.exceptions import InvalidHeader, MaxRetryError, ResponseError, NewConnectionError
 from urllib3.util.retry import Retry
 
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
@@ -32,6 +32,12 @@ class SourceFetchError(RuntimeError):
 class ScanRetry(Retry):
     """Leave long server-requested cooldowns to the source retry queue."""
     def increment(self, method=None, url=None, response=None, error=None, _pool=None, _stacktrace=None):
+        # A hard routing failure is not a transient timeout. Retrying the
+        # same socket twice in this scan wastes scarce collection time;
+        # surface the true CONNECTION failure for the persistent retry queue.
+        if isinstance(error,NewConnectionError) and re.search(
+                r"\[Errno (?:101|113)\]\s+(?:Network is unreachable|No route to host)",str(error),re.I):
+            raise MaxRetryError(_pool,url,error)
         if response is not None:
             try:
                 delay = self.get_retry_after(response)

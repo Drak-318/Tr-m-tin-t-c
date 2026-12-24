@@ -3,6 +3,18 @@ from scanner.deduplication import document_identity
 
 
 class DeduplicationIdentityTests(unittest.TestCase):
+    def test_thanh_hoa_document_detail_case_alias_only(self):
+        from scanner.deduplication import document_url_key
+        from scanner.persistent_memory import RunSeenIndex
+        a="https://dbndthanhhoa.gov.vn/portal/home/van-ban/details.aspx?v=2292"
+        b="https://dbndthanhhoa.gov.vn/portal/Home/van-ban/details.aspx?v=2292"
+        self.assertEqual(document_url_key(a),b)
+        self.assertEqual(document_url_key(b),b)
+        self.assertTrue(RunSeenIndex({"urls":{a:"old"}}).contains("",b))
+        for other in (b.replace("2292","2293"),b+"&year=2026",b.replace("dbndthanhhoa.gov.vn","other.gov.vn")):
+            self.assertNotEqual(document_url_key(other),b)
+        self.assertNotEqual(document_url_key("https://other.gov.vn/portal/Home/van-ban/details.aspx?v=2292"),document_url_key("https://other.gov.vn/portal/home/van-ban/details.aspx?v=2292"))
+
     def test_same_local_number_in_different_provinces_is_not_duplicate(self):
         dong_nai = document_identity("12/2026/QĐ-UBND", "Quyết định về học phí", "UBND tỉnh Đồng Nai", "https://dongnai.gov.vn/a")
         binh_duong = document_identity("12/2026/QĐ-UBND", "Quyết định về học phí", "UBND tỉnh Bình Dương", "https://binhduong.gov.vn/a")

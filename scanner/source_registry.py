@@ -25,6 +25,7 @@ def load_sources_from_csv(path=REGISTRY_PATH):
 
     sources = []
     seen = set()
+    disabled = set()
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"name", "url"}
@@ -37,6 +38,7 @@ def load_sources_from_csv(path=REGISTRY_PATH):
                 continue
             enabled = (raw.get("enabled") or "true").strip().lower()
             if enabled in {"false", "0", "no", "off", "không"}:
+                disabled.add(_source_key(url))
                 continue
             parsed = urlparse(url)
             if parsed.scheme not in {"http", "https"} or not parsed.netloc:
@@ -61,7 +63,7 @@ def load_sources_from_csv(path=REGISTRY_PATH):
         url = (discovered.get("url") or "").strip()
         parsed = urlparse(url)
         canonical = _source_key(url)
-        if parsed.scheme in {"http", "https"} and parsed.netloc and canonical not in known:
+        if parsed.scheme in {"http", "https"} and parsed.netloc and canonical not in known and canonical not in disabled:
             sources.append({
                 "name": discovered.get("name") or f"Nguồn tự phát hiện: {parsed.netloc}",
                 "url": url,
