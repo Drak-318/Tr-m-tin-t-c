@@ -228,10 +228,10 @@ context.Utilities.DigestAlgorithm={SHA_256:"sha256"};
 context.Utilities.computeDigest=(_alg,value)=>Array.from(crypto.createHash("sha256").update(value).digest());
 context.SpreadsheetApp.flush=()=>{};
 const repairManifest=JSON.parse(fs.readFileSync("pdf_identity_repair_manifest.json","utf8")).repairs;
-const resultRows=repairManifest.map(e=>["","Nghị định","Hệ thống Văn bản Chính phủ",e.title,e.old_number,e.url,e.fingerprint,"Văn bản quy phạm pháp luật"]);
-const memoryRows=repairManifest.map(e=>[e.url,e.old_number,e.title.toLowerCase(),e.fingerprint,"Nghị định","2026-12-03",e.memory_identity,""]);
+const resultRows=repairManifest.map(e=>["",e.ref.endsWith("/NĐ-CP")?"Nghị định":"Thông tư","Hệ thống Văn bản Chính phủ",e.title,e.old_number,e.url,e.fingerprint,"Văn bản quy phạm pháp luật"]);
+const memoryRows=repairManifest.map(e=>[e.url,e.old_number,e.title.toLowerCase(),e.fingerprint,e.ref.endsWith("/NĐ-CP")?"Nghị định":"Thông tư","2026-12-03",e.memory_identity,""]);
 const planRepair=context.planPdfIdentityRepair_(resultRows,memoryRows,repairManifest);
-if(planRepair.length!==6)throw Error("Six audited legacy rows must have exact plans");
+if(planRepair.length!==7)throw Error("Seven audited legacy rows must have exact plans");
 function shouldReject(rs,ms,rr) {
   let rejected=false;
   try{context.planPdfIdentityRepair_(rs,ms,rr);}catch(e){rejected=true;}
@@ -245,6 +245,7 @@ shouldReject([...resultRows,resultRows[0]],memoryRows,repairManifest);
 let bad=clone(repairManifest);bad[0].catalog_url="https://chinhphu.vn/?pageid=27160&docid=999";shouldReject(resultRows,memoryRows,bad);
 bad=clone(repairManifest);bad[5].pdf_url="https://datafiles.chinhphu.vn/other.pdf";shouldReject(resultRows,memoryRows,bad);
 bad=clone(repairManifest);bad[0].pdf_sha256="not-evidence";shouldReject(resultRows,memoryRows,bad);
+bad=clone(repairManifest);bad[6].verified_title="Sửa đổi một thông tư khác";shouldReject(resultRows,memoryRows,bad);
 // Exercise full preview/apply using a memory sheet mock; no deletion or
 // unrelated writes. A rejected stale digest must leave tables unchanged.
 function mockSheet(data) {
@@ -260,17 +261,17 @@ const memoryMock=mockSheet([Array(8).fill("header"),...memoryRows]);
 const tables={"Văn Bản Mới":resultMock,"_Bộ Nhớ Văn Bản":memoryMock};
 const repairSS={getSheetByName:k=>tables[k]||null,insertSheet:k=>tables[k]=mockSheet([])};
 const preview=context.pdfIdentityRepair_(repairSS,{repairs:repairManifest},false);
-if(preview.count!==6||tables["_Nhật ký sửa định danh PDF"])throw Error("Preview must not write");
+if(preview.count!==7||tables["_Nhật ký sửa định danh PDF"])throw Error("Preview must not write");
 let stale=false;
 try{context.pdfIdentityRepair_(repairSS,{repairs:repairManifest,confirm:"REPAIR_PDF_IDENTITY",digest:"bad"},true);}catch(e){stale=true;}
 if(!stale||tables["_Nhật ký sửa định danh PDF"]||resultMock.v[1][4]!==repairManifest[0].old_number)throw Error("Stale repair must not write");
 const applied=context.pdfIdentityRepair_(repairSS,{repairs:repairManifest,confirm:"REPAIR_PDF_IDENTITY",digest:preview.digest},true);
-if(applied.count!==6||tables["_Nhật ký sửa định danh PDF"].getLastRow()!==7)throw Error("Audited rows must be backed up and corrected");
-for(let i=0;i<6;i++){
+if(applied.count!==7||tables["_Nhật ký sửa định danh PDF"].getLastRow()!==8)throw Error("Audited rows must be backed up and corrected");
+for(let i=0;i<repairManifest.length;i++){
   if(resultMock.v[i+1][4]!==repairManifest[i].ref||memoryMock.v[i+1][1]!==repairManifest[i].ref||resultMock.v[i+1][5]!==repairManifest[i].url)throw Error("Repair changed wrong data");
 }
 if(context.pdfIdentityRepair_(repairSS,{repairs:repairManifest,confirm:"REPAIR_PDF_IDENTITY",digest:preview.digest},true).count!==0)throw Error("Repair retry must be idempotent");
-console.log("[APPS SCRIPT TEST] Six scoped number repairs, exact preview, backup, readback, idempotence and stale rejection passed.");
+console.log("[APPS SCRIPT TEST] Seven scoped number repairs, exact preview, backup, readback, idempotence and stale rejection passed.");
 
 const backupFailResult=mockSheet([Array(8).fill("header"),...resultRows]);
 const backupFailMemory=mockSheet([Array(8).fill("header"),...memoryRows]);

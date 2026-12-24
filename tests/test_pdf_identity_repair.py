@@ -5,9 +5,9 @@ from scripts import pdf_identity_repair as repair
 class AuditedIdentityRepairTests(unittest.TestCase):
     def test_manifest_matches_independent_pdf_audits(self):
         rows=repair.load_repairs()
-        self.assertEqual(len(rows),6)
-        self.assertEqual(len({r["ref"] for r in rows}),5)
-        self.assertEqual(len({r["url"] for r in rows}),6)
+        self.assertEqual(len(rows),7)
+        self.assertEqual(len({r["ref"] for r in rows}),6)
+        self.assertEqual(len({r["url"] for r in rows}),7)
 
     @patch.object(repair,"_post")
     @patch.object(repair,"check_receiver_version",return_value={"version":"15.17"})
