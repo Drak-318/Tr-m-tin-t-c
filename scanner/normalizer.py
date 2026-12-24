@@ -677,7 +677,7 @@ def issuer_from_document_number(doc_number):
     parts=suffix.split("-")
     issuer=parts[1] if parts[0] in {"TT","QĐ","QD","CT","TB","BC","KH","HD","CD","CĐ","CV"} and len(parts)>1 else parts[0]
     agencies={
-        "BTC":"Bộ Tài chính","BTP":"Bộ Tư pháp","BYT":"Bộ Y tế",
+        "BTC":"Bộ Tài chính","BTP":"Bộ Tư pháp","BYT":"Bộ Y tế","BNG":"Bộ Ngoại giao",
         "BXD":"Bộ Xây dựng","BCT":"Bộ Công Thương","BNV":"Bộ Nội vụ",
         "BGDĐT":"Bộ Giáo dục và Đào tạo","BCA":"Bộ Công an","BQP":"Bộ Quốc phòng",
         "BHXH":"Bảo hiểm xã hội Việt Nam","TTCP":"Thanh tra Chính phủ",
