@@ -37,6 +37,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Prove lossless runtime state compression and recovery
         run: python -m scripts.state_snapshot prove --ref HEAD
+      - name: Prove immutable runtime generation
+        run: python -m scripts.state_generation prove --ref HEAD
       - name: Test isolated MCP client and server
         run: |
           python -m venv "$RUNNER_TEMP/mcp"
