@@ -8,6 +8,7 @@ from .collectors import make_session, fetch_response, extract_detail_date, extra
 from .document_header import fetch_document_header, canonical_number, law_vote_date
 from .normalizer import is_legal_news_article, canonicalize_url, clean_title, extract_doc_info, document_type_from_number
 from .date_verifier import parse_date
+from .pdf_file_roles import is_supplement_pdf
 
 
 import re
@@ -220,6 +221,8 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 url=candidate.get("url")
                 if not url or url in checked or not allowed_host(url,domains):
                     continue
+                if row.get("official_catalog_pdf") and is_supplement_pdf(url):
+                    continue  # Forms/annexes remain discoverable, never main PDF proof.
                 if len(checked)>=2:
                     break
                 checked.add(url)

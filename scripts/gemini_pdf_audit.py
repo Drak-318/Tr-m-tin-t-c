@@ -13,9 +13,10 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from scanner.document_header import parse_header, canonical_number
+from scanner.pdf_file_roles import is_supplement_pdf
 
 OFFICIAL = ("chinhphu.vn", "cdnchinhphu.vn", "vbpl.vn", "moet.gov.vn", "moh.gov.vn",
-            "mof.gov.vn", "moj.gov.vn", "moha.gov.vn", "moit.gov.vn", "moc.gov.vn",
+            "mof.gov.vn", "mofa.gov.vn", "moj.gov.vn", "moha.gov.vn", "moit.gov.vn", "moc.gov.vn",
             "sbv.gov.vn", "mae.gov.vn", "bvhttdl.gov.vn", "mst.gov.vn", "mps.gov.vn")
 MAX_CALLS = 3
 MAX_BYTES = 12 * 1024 * 1024
@@ -37,7 +38,12 @@ def select_candidates(queue):
     for ref, row in queue.get("items", {}).items():
         if row.get("status") != "pending" or not re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ]+)", ref):
             continue
-        links = [url for url in row.get("sources", []) if public_pdf(url)]
+        # Exact labelled catalogue file leads outrank arbitrary source URLs.
+        # They are still only candidates and may lack readable first-page digits.
+        catalogue=[lead.get("url","") for lead in row.get("catalogue_pdf_leads",[])
+                   if isinstance(lead,dict) and lead.get("doc_number")==ref]
+        links=list(dict.fromkeys(url for url in catalogue+row.get("sources",[])
+                                if public_pdf(url) and not is_supplement_pdf(url)))
         if links:
             rows.append((ref, links[0], row.get("first_discovered_at", ""), int(row.get("attempts", 0))))
     rows.sort(key=lambda row: (row[2], -row[3]), reverse=True)
@@ -70,11 +76,22 @@ def read_header(url):
         return image, parse_header(page.get_text("text", sort=True))
 
 
+class GeminiHTTPError(RuntimeError):
+    def __init__(self,status_code):
+        self.status_code=int(status_code)
+        super().__init__("Gemini HTTP "+str(self.status_code))
+
+
+class GeminiTransportError(RuntimeError):
+    pass
+
+
 def gemini_transcribe(image, key, model):
     import requests
     if not re.fullmatch(r"gemini-[a-z0-9.-]{1,80}", model):
         raise ValueError("invalid model")
-    response = requests.post(
+    try:
+        response = requests.post(
         "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
         headers={"x-goog-api-key": key, "Content-Type": "application/json"},
         json={"contents":[{"parts":[
@@ -82,9 +99,11 @@ def gemini_transcribe(image, key, model):
             {"inlineData":{"mimeType":"image/png","data":base64.b64encode(image).decode("ascii")}}
         ]}],"generationConfig":{"maxOutputTokens":600}},
         timeout=(5, 20), allow_redirects=False,
-    )
+        )
+    except requests.RequestException as exc:
+        raise GeminiTransportError("Gemini endpoint unavailable") from exc
     if response.status_code != 200:
-        raise RuntimeError("Gemini HTTP " + str(response.status_code))
+        raise GeminiHTTPError(response.status_code)
     parts = response.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
     return "\n".join(p.get("text", "") for p in parts if not p.get("thought"))[:3000]
 
@@ -111,6 +130,9 @@ def main():
         print("Gemini audit disabled: GEMINI_API_KEY missing.")
         return
     model = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
+    if not re.fullmatch(r"gemini-[a-z0-9.-]{1,80}", model):
+        print("Gemini audit disabled: invalid configured model.")
+        return
     queue = json.loads(Path("data/pdf_completion_queue.json").read_text(encoding="utf-8"))
     report = []
     pending=Path("data/review_queue.json")
@@ -121,7 +143,7 @@ def main():
             if (row.get("deep_file") and row.get("status") in {"pending","fetch_error","not_found","manual_review"}
                     and not row.get("deep_number_conflict") and not row.get("exported_to_sheets")
                     and re.fullmatch(r"\d{1,7}/BGDĐT-[A-ZĐ]{2,12}",ref)
-                    and public_pdf(link) and urlsplit(link).hostname=="dbnd.1cdn.vn"
+                    and public_pdf(link) and not is_supplement_pdf(link) and urlsplit(link).hostname=="dbnd.1cdn.vn"
                     and urlsplit(row.get("discovery_article_url") or "").hostname in {"daibieunhandan.vn","www.daibieunhandan.vn"}):
                 extra.append((ref,link))
     if extra:
@@ -131,10 +153,23 @@ def main():
         result = {"number": expected, "source": url}
         try:
             image, local = read_header(url)
-            if local.get("header_evidence") and canonical_number(local.get("doc_number", "")) == expected:
-                result["status"] = "local_header_already_readable"
+            if local.get("header_evidence") and canonical_number(local.get("doc_number", "")):
+                result["status"] = ("local_header_already_readable" if canonical_number(local["doc_number"])==expected
+                                    else "local_header_mismatch")
             else:
                 result.update(assess(expected, gemini_transcribe(image, key, model)))
+        except GeminiTransportError:
+            result.update(status="audit_error",error="GeminiTransportError")
+            report.append(result)
+            break
+        except GeminiHTTPError as exc:
+            # Status only; an invalid/unauthorized model or rate limit applies
+            # to the remainder of the batch. Do not issue redundant AI calls.
+            result.update(status="audit_error",error="GeminiHTTPError",http_status=exc.status_code)
+            report.append(result)
+            if exc.status_code in {400,401,403,404,429}:
+                break
+            continue
         except Exception as exc:
             # Never log API response body, key, raw PDF, or raw AI transcript.
             result.update(status="audit_error", error=type(exc).__name__)
