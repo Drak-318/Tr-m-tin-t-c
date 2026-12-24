@@ -68,6 +68,33 @@ def load_state():
     return state
 
 
+def _lamdong_catalogue_alias(row):
+    """Read-time alias for actual historical LuatVietnam Lâm Đồng title+slug matches.
+    No persistent key changes; a place mentioned elsewhere is not issuing evidence.
+    """
+    import re
+    from urllib.parse import urlsplit
+    from .deduplication import document_identity
+    from .normalizer import normalize_document_number, clean_title
+    link=row.get("link","")
+    u=urlsplit(link)
+    if u.hostname!="luatvietnam.vn" or not str(row.get("agency","")).startswith("LuatVietnam"):
+        return ""
+    number=normalize_document_number(row.get("doc_number",""))
+    if not re.fullmatch(r"\d+/20\d{2}/(?:NQ-HĐND|QĐ-UBND)",number):
+        return ""
+    decision=number.endswith("QĐ-UBND")
+    kind="Quyết định" if decision else "Nghị quyết"
+    body="UBND" if decision else "HĐND"
+    prefix=("quyet-dinh-" if decision else "nghi-quyet-")+number.lower().replace("đ","d").replace("/","-")+"-lam-dong-"
+    slug=u.path.rsplit("/",1)[-1]
+    title=clean_title(row.get("title",""))
+    if not (slug.startswith(prefix) and re.search(r"-\d+-d[12]\.html$",slug)
+            and re.match(r"^"+kind+r"\s+(?:số\s*)?"+re.escape(number)+r"\s+Lâm Đồng(?![\w])",title,re.I)):
+        return ""
+    return document_identity(number,title,f"{body} tỉnh Lâm Đồng",link)
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
@@ -80,6 +107,9 @@ class RunSeenIndex:
                 # Keep its URL in memory; do not erase the historical record.
                 continue
             self.identities.add(identity)
+            if isinstance(row,dict):
+                alias=_lamdong_catalogue_alias(row)
+                if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
     def contains(self, identity, url, *aliases):

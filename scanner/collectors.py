@@ -301,9 +301,23 @@ def parse_html_items(html,page_url,config):
                         not re.fullmatch(r"/[0-9]+-[0-9]{4}-[a-z]+-(?:ubnd|hdnd)-[0-9]+\.html",target.path,re.I) or
                         not item.get("structured_number_evidence") or not item.get("structured_agency_evidence")):
                     continue
+            if config.get("public_document_catalog")=="lamdong_gazette":
+                target=urlsplit(item["link"])
+                q=parse_qs(target.query,keep_blank_values=True)
+                own=item.get("doc_number","")
+                if (urlsplit(page_url).hostname!="congbao.lamdong.gov.vn" or target.hostname!="congbao.lamdong.gov.vn"
+                        or target.path!="/" or set(q)!={"pageid","p_Gazette"} or q["pageid"]!=["56212"]
+                        or len(q["p_Gazette"])!=1 or not q["p_Gazette"][0].isdigit()
+                        or not re.fullmatch(r"\d+(?:/20\d{2})?/(?:NQ-HĐND|QĐ-UBND|KH-UBND)",own)
+                        or not re.match(r"^(?:Nghị quyết|Quyết định|Kế hoạch)\s+(?:số\s*)?"+re.escape(own)+r"(?![\w/])",title,re.I)):
+                    continue
             if config.get("require_document_attachment") and item.get("doc_number"):
                 domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [urlsplit(page_url).hostname]
                 item["attachment_candidates"]=attachment_candidates(container,page_url,domains,item["doc_number"])
+                if config.get("public_document_catalog")=="lamdong_gazette":
+                    item["attachment_candidates"]=[c for c in item["attachment_candidates"]
+                        if urlsplit(c["url"]).hostname=="storage-vnportal.vnpt.vn"
+                        and urlsplit(c["url"]).path.startswith("/gov-ldg/")]
             results.append(item)
         return results,soup
     for anchor in soup.find_all("a",href=True):
@@ -888,6 +902,28 @@ def enrich_items_from_detail(session, items, base_url, config):
     return items
 
 def find_next_page(soup,page_url,config):
+    if config.get("public_document_catalog")=="lamdong_gazette":
+        current=urlsplit(page_url)
+        if current.hostname!="congbao.lamdong.gov.vn" or current.path!="/":
+            return None
+        pages={}
+        for node in soup.find_all("a",href=True):
+            target=urlsplit(urljoin(page_url,node["href"]))
+            q=parse_qs(target.query,keep_blank_values=True)
+            if (target.scheme in {"http","https"} and target.netloc==current.netloc and target.path=="/"
+                    and set(q)=={"pageid","num"} and q["pageid"]==["56211"] and len(q["num"])==1
+                    and q["num"][0].isdigit() and re.match(r"^Số\s+\d",clean_title(node.get_text(" ",strip=True)),re.I)):
+                pages[int(q["num"][0])]=canonicalize_url(target.geturl())
+        q=parse_qs(current.query,keep_blank_values=True)
+        if not q and pages:
+            # Homepage already displays the most recent issue.
+            ceiling=max(pages)
+        elif set(q)=={"pageid","num"} and q["pageid"]==["56211"] and len(q["num"])==1 and q["num"][0].isdigit():
+            ceiling=int(q["num"][0])
+        else:
+            return None
+        older=[num for num in pages if num<ceiling]
+        return pages[max(older)] if older else None
     if config.get("public_document_catalog")=="nghean_gazette":
         current=urlsplit(page_url)
         query=parse_qs(current.query,keep_blank_values=True)
@@ -1575,6 +1611,20 @@ def scan_source(source,config):
                     if header_checks<header_limit and kind in {"pdf","docx","jpeg","png","tiff"}:
                         header_checks+=1
                         header=fetch_document_header(session,verified,kind,attachment_domains,config)
+                    if config.get("public_document_catalog")=="lamdong_gazette":
+                        from .normalizer import parse_date
+                        # The numbered file is accepted only after its own first-page
+                        # number, date and provincial issuing authority agree.
+                        listed=parse_date(item.get("issue_date"))
+                        actual_day=parse_date(header.get("issue_date"))
+                        body="HĐND" if number.endswith("-HĐND") else "UBND"
+                        expected_body=r"(?:HĐND|Hội đồng nhân dân)" if body=="HĐND" else r"(?:UBND|Ủy ban nhân dân)"
+                        if (not header or not listed or not actual_day or listed.date()!=actual_day.date()
+                                or not re.fullmatch(expected_body+r"\s+tỉnh\s+Lâm Đồng",clean_title(header.get("agency")),re.I)):
+                            errors.append("GAZETTE_HEADER_UNVERIFIED: số hiệu/ngày/cơ quan chưa khớp")
+                            continue
+                        header["agency"]=f"{body} tỉnh Lâm Đồng"
+                        header["title"]=item["title"]  # Preserve the own numbered Gazette heading.
                     if header:
                         header_verified_count+=1
                         actual=header["doc_number"]
