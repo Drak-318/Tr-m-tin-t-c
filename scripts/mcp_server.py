@@ -98,7 +98,8 @@ def duplicate_candidates(title: str, agency: str, number: str) -> dict:
 
 def coverage_report() -> dict:
     """Dated multi-publisher sample and unresolved references, not global recall."""
-    return {"reports":[dict(run=r.get("run_id"),coverage=r.get("observed_reference_coverage"))
+    return {"interpretation":"Observed sample only. Exact receipts are historical recorded ACKs, not live Sheet readback. Legacy in_acknowledged_memory may include rows without exact receipts; accounted includes pending. Neither proves web-wide recall.",
+            "reports":[dict(run=r.get("run_id"),finished_at=r.get("finished_at"),coverage=r.get("observed_reference_coverage"))
                        for r in read("scan_history")[-5:]]}
 
 

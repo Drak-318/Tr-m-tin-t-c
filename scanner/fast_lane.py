@@ -203,7 +203,26 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     from .normalizer import issuer_from_document_number
     def number(row):
         return normalize_document_number(row.get("doc_number"))
-    known={number(r) for r in state.get("documents",{}).values() if not is_local_scope("",r.get("agency",""))}
+    central_memory=[r for r in state.get("documents",{}).values()
+                    if isinstance(r,dict) and not is_local_scope("",r.get("agency",""))]
+    known={number(r) for r in central_memory}
+    # Historical/bootstrap memory may have come from Sheets but need not have
+    # an exact per-document ACK. Do not count a mismatched or missing receipt
+    # as equivalent to a current, recorded successful delivery.
+    receipt_backed=set()
+    for row in central_memory:
+        raw_number=row.get("doc_number")
+        agency=row.get("agency")
+        link=row.get("link")
+        if not (isinstance(raw_number,str) and raw_number and isinstance(agency,str)
+                and agency and isinstance(link,str) and link):
+            continue
+        try:
+            canonical=canonicalize_url(link)
+        except (ValueError,TypeError,AttributeError):
+            continue
+        if canonical and row.get("sheets_receipt")==[raw_number,agency,canonical]:
+            receipt_backed.add(number(row))
     waiting={number(r) for r in reviews.values() if r.get("status") in {"pending","manual_review","needs_manual_review","date_found","not_found","fetch_error"}}
     waiting.update(number(r) for p in exports for r in p.get("new_docs",[]))
     waiting.update(ref for ref,r in pdf_queue.get("items",{}).items() if r.get("status") in {"pending","ready","manual_review"})
@@ -246,12 +265,27 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     eligible={n for n in independent if len(dates.get(n,()))==1
               and 0<=(today-next(iter(dates[n]))).days<=60}
     unresolved=eligible-known-waiting
+
+    def evidence_partition(refs):
+        total=len(refs)
+        ack=len(refs&receipt_backed)
+        memory_only=len((refs&known)-receipt_backed)
+        pending=len((refs-known)&waiting)
+        unaccounted=len(refs-known-waiting)
+        return {"sample_size":total,"recorded_exact_receipt":ack,
+                "memory_without_exact_receipt":memory_only,
+                "pending_without_memory":pending,"unaccounted":unaccounted,
+                "exact_receipt_pct":round(100*ack/total,2) if total else None,
+                "accounted_pct":round(100*(total-unaccounted)/total,2) if total else None}
+
     per_source=[]
     for url,refs in source_refs.items():
         gaps=refs-known-waiting
         corroborated=refs&eligible
         per_source.append({"source":url.split("?")[0][:200],"observed":len(refs),
                            "waiting":len((refs-known)&waiting),
+                           "receipt_evidence":evidence_partition(refs),
+                           "dated_independent_receipt_evidence":evidence_partition(corroborated),
                            "unacknowledged_pct":round(100*len(refs-known)/len(refs),1),
                            "corroborated_unacknowledged":sorted(corroborated-known)[:10],
                            "unaccounted":len(gaps),"gap_pct":round(100*len(gaps)/len(refs),1),
@@ -259,6 +293,11 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
                            "dated_independent_gap_pct":round(100*len(corroborated&unresolved)/len(corroborated),1) if corroborated else None,
                            "sample":sorted(gaps)[:5]})
     return {"by_source":per_source,"observed":len(observed),"in_acknowledged_memory":len(observed & known),
+            # Legacy memory-based counters above remain for dashboards. The
+            # explicit partitions distinguish accounting from receipt evidence.
+            # Neither is a live Sheet readback or web-wide completeness proof.
+            "receipt_evidence":evidence_partition(observed),
+            "dated_multi_publisher_receipt_evidence":evidence_partition(eligible),
             "in_pending_queues":len((observed-known)&waiting),"not_accounted_for":len(missing),
             "not_accounted_for_sample":missing[:30],
             "missing_no_single_issue_date":[n for n in missing if len(dates.get(n,()))!=1][:30],
