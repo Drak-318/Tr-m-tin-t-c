@@ -9246,9 +9246,12 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220373&classid=1&typegroupid=6": 12
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "URL_CONFLICT",
       "doc_number": "204/2026/TT-BQP",
       "first_discovered_at": "2026-12-02T07:06:52+00:00",
       "last_discovered_at": "2026-12-10T04:52:31+00:00",
+      "last_error": "ReceiverRejected",
       "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220373&classid=1&orggroupid=4",
@@ -9264,6 +9267,7 @@
         "evidence": "Trang đầu tệp công khai: số hiệu trùng khớp",
         "title": "Sửa đổi, bổ sung một số điều của Thông tư số 142/2020/TT-BQP ngày 20 tháng 11 năm 2020 của Bộ trưởng Bộ Quốc phòng quy định nội dung và phương pháp tổ chức kiểm tra, đánh giá nâng bậc trình độ kỹ năng nghề; cấp chứng chỉ kỹ năng nghề, điều kiện miễn kiểm tra đánh giá trình độ kỹ năng nghề đối với công nhân quốc phòng"
       },
+      "retry_after": "2026-12-24T12:37:14+00:00",
       "source_posted_day": "2026-11-23",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220373&classid=1&orggroupid=4",
@@ -9274,7 +9278,7 @@
       ],
       "status": "ready",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 142/2020/TT-BQP ngày 20 tháng 11 năm 2020 của Bộ trưởng Bộ Quốc phòng quy định nội dung và phương pháp tổ chức kiểm tra, đánh giá nâng bậc trình độ kỹ năng nghề; cấp chứng chỉ kỹ năng nghề, điều kiện miễn kiểm tra đánh giá trình độ kỹ năng nghề đối với công nhân quốc phòng ngày 23/11/2026",
-      "updated_at": "2026-12-24T06:12:26+00:00"
+      "updated_at": "2026-12-24T06:37:10+00:00"
     },
     "205/2026/TT-BQP": {
       "attempts": 12,
