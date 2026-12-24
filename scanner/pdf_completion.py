@@ -194,8 +194,31 @@ def official_catalog_key(url):
     return ""
 
 
+def school_attachment_retry_family(url):
+    """Group retry aliases only, for the observed HCM public attachment route.
+
+    The rotating opaque path components are never removed for retrieval. A
+    repeated signed filename is not evidence of byte equality, identity, or
+    a verified header; this key only prevents one likely file consuming all
+    retry slots and resetting backoff. Limit to the two observed filename
+    formats and this exact host/path; other attachments remain independent.
+    """
+    try:
+        p=urlsplit(url)
+        if (p.scheme!="https" or p.hostname!="kiemtra-phapche.hcm.edu.vn"
+                or p.username or p.password or p.port is not None or p.query or p.fragment):
+            return ""
+    except ValueError:
+        return ""
+    m=re.fullmatch(
+        r"/tai/[A-Za-z0-9_-]{80,512}/[A-Za-z0-9_-]{20,128}/"
+        r"(\d{1,5}20\d{2}(?:ttbgddtsigned[0-9a-f]{9}|nd-cp\d{8}-signed)\.pdf)",
+        p.path)
+    return "hcm-attachment-retry:"+m[1] if m else ""
+
+
 def candidate_key(url):
-    return official_catalog_key(url) or url
+    return official_catalog_key(url) or school_attachment_retry_family(url) or url
 
 
 def candidate_count(checks,url):
@@ -214,6 +237,8 @@ def merge_pdf_candidates(entry, incoming):
     for url in old+new:
         key=candidate_key(url)
         if key not in candidates or (not checks.get(url) and not official_catalog_key(url)):
+            # Select the unchanged, actually discovered URL; the retry family
+            # is not fetchable and must never replace a proof or stored receipt.
             candidates[key]=url
     urls=list(candidates.values())
     # Reserve two catalogue entries, including a possible conflicting docid;
@@ -739,8 +764,18 @@ def find_pdf(entry):
     # must not block a usable original link already held in the queue.
     def candidates_left():
         keys={candidate_key(v) for v in attempted}
-        return sorted((u for u in entry["sources"] if candidate_key(u) not in keys and not is_supplement_pdf(u)),
-                      key=lambda u:known_candidate_rank(u,checked))
+        # Legacy queue rows can still contain many live aliases before their
+        # next merge. Deduplicate the *attempt plan*, including the final
+        # post-search slice, without rewriting the actual transport URL.
+        representatives={}
+        for u in entry["sources"]:
+            key=candidate_key(u)
+            if key in keys or is_supplement_pdf(u):
+                continue
+            if key not in representatives or (school_attachment_retry_family(u)
+                    and not checked.get(u) and checked.get(representatives[key])):
+                representatives[key]=u
+        return sorted(representatives.values(),key=lambda u:known_candidate_rank(u,checked))
     # A new candidate should not wait behind a repeatedly failed Government
     # URL. Use at most two known links; seek an independent untried official
     # alternative before spending a call on a flaky metasearch provider.
