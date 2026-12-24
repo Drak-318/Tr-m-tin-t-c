@@ -47,6 +47,15 @@ LOCAL_RELEVANCE_TOPICS = (
     "giá đất", "quy hoạch sử dụng đất", "kế hoạch sử dụng đất",
     "đấu giá quyền sử dụng đất", "nhà ở xã hội", "nhà ở", "quy hoạch xây dựng",
     "quy hoạch đô thị", "quy hoạch tỉnh", "quy hoạch phân khu",
+    # Other public policy fields requested for provincial coverage. Use
+    # specific phrases (not a bare "phí", "đất" or "hỗ trợ").
+    "phòng cháy", "chữa cháy", "cứu nạn cứu hộ", "cứu nạn, cứu hộ",
+    "an toàn giao thông", "trật tự an toàn giao thông", "giao thông đường bộ",
+    "đăng kiểm", "quản lý vận tải", "đăng ký xe",
+    "mức thu phí", "thu phí", "lệ phí", "miễn, giảm phí", "phí sử dụng",
+    "an sinh xã hội", "chính sách hỗ trợ", "trợ giúp xã hội", "định mức hỗ trợ",
+    "quản lý nhà nước trong lĩnh vực xây dựng", "quản lý vật liệu xây dựng",
+    "quy định về đấu thầu", "quy định lựa chọn nhà thầu", "quy trình lựa chọn nhà thầu",
 )
 
 PERSONAL_OR_ONE_OFF_PATTERNS = (
@@ -75,6 +84,22 @@ def is_local_scope(group="", agency="", source_url=""):
         return True
     return False
 
+def _person_name_in_parentheses(title):
+    """A conservative name cue, only for individual personnel decisions."""
+    surnames={"nguyễn","trần","lê","phạm","hoàng","huỳnh","phan","vũ","võ",
+              "đặng","bùi","đỗ","ngô","hồ","dương","đinh","lý","trương","mai",
+              "tạ","chu","cao","lưu","đoàn","trịnh","vương","hà","tô","phùng"}
+    for part in re.findall(r"\(([^()]{3,90})\)",clean_title(title)):
+        # A job title or organizational abbreviation is not a person's name.
+        name=part.split(",",1)[0].strip()
+        words=name.split()
+        if (2<=len(words)<=6 and words[0].casefold() in surnames
+                and all(re.fullmatch(r"[^\W\d_]+",w,re.UNICODE)
+                        and w[0].isupper() and w[1:].islower() for w in words)):
+            return True
+    return False
+
+
 def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
     """Reject individual administrative outcomes, not generally applicable rules."""
     text = clean_title(f"{title} {doc_type} {doc_number}").casefold()
@@ -94,6 +119,22 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
     # Explicit administrative outcomes override broad topic keywords such as land.
     # General rules about these procedures are not outcomes.
     general_rule = bool(re.search(r"\b(?:quy định|quy chế|quy trình|trình tự|thủ tục|chính sách|tiêu chí|định mức|mức thu)\b", text))
+    # Salary adjustments and personnel transfers for one named employee are
+    # implementation decisions, not generally applicable salary policy.
+    personnel_action=r"(?:nâng\s+(?:bậc\s+)?lương|xếp\s+lương|bổ nhiệm(?: lại)?|điều động|luân chuyển|miễn nhiệm|tiếp nhận)"
+    if is_decision and not general_rule and re.search(r"\b"+personnel_action+r"\b",text):
+        explicit_person=bool(re.search(r"\b(?:đối với|cho)\s+(?:ông|bà|đồng chí)\s+[^\W\d_]+",text)
+                             or re.search(r"\((?:ông|bà|đồng chí)\s+[^\W\d_]+",text)
+                             or _person_name_in_parentheses(title))
+        if explicit_person:
+            return True
+        if re.match(r"^(?:(?:quyết định)(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+|v/v\s*)?"
+                    r"(?:luân chuyển|điều động|bổ nhiệm(?: lại)?|miễn nhiệm|tiếp nhận)\s+đối với\s+viên chức quản lý(?:\s+(?:chủ tịch|ủy ban nhân dân)\b|\s*$)",clean_title(title).casefold()):
+            return True
+    if kind=="thông báo" and not general_rule and re.match(
+        r"^(?:thông báo\s+)?(?:về\s+)?trường hợp (?:không )?đủ điều kiện nâng\s+(?:bậc\s+)?lương\b",
+        clean_title(title).casefold()):
+        return True
     if re.search(r"\b(?:thông báo\s+)?kết quả\s+(?:đăng ký đất đai|đăng ký biến động đất đai|cấp giấy chứng nhận|đấu giá|đấu thầu|lựa chọn nhà thầu|tuyển dụng|thi tuyển|xét tuyển)\b", text) and not general_rule:
         return True
     if re.search(r"\b(?:bổ nhiệm(?: lại)?|điều động|luân chuyển|miễn nhiệm|tiếp nhận)\s+(?:ông|bà|đồng chí)\b", text) and not general_rule:

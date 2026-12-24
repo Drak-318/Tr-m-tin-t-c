@@ -322,6 +322,49 @@ class NormalizerTests(unittest.TestCase):
         )
         self.assertFalse(keep)
 
+
+    def test_individual_salary_and_manager_transfer_records_rejected(self):
+        from scanner.normalizer import classify_for_delivery
+        examples=[
+            ("Quyết định nâng bậc lương thường xuyên đối với viên chức giữ ngạch Trợ giúp viên pháp lý hạng II (Bùi Thị Hạnh)", "Quyết định", "", "Sở Tư pháp Lâm Đồng"),
+            ("Về việc nâng bậc lương thường xuyên đối với viên chức (ông Đặng Thái Sơn, Hiệu trưởng Trường Đại học Hà Tĩnh)", "Quyết định", "3019/QĐ-UBND", "UBND tỉnh Hà Tĩnh"),
+            ("V/v nâng bậc lương thường xuyên đối với ông Trần Văn Lườm, Phó Giám đốc Sở Y tế", "Quyết định", "09/QĐ-UBND-TCCB", "UBND tỉnh Đồng Tháp"),
+            ("Về việc luân chuyển đối với viên chức quản lý CHỦ TỊCH ỦY BAN NHÂN DÂN TỈNH ĐẮK LẮK", "Quyết định", "4025/QĐ-UBND", "UBND tỉnh Đắk Lắk"),
+            ("Thông báo trường hợp không đủ điều kiện nâng bậc lương trước thời hạn do lập thành tích xuất sắc năm 2026. Bệnh viện Đa khoa Bình Thuận", "Thông báo", "", "Sở Y tế Lâm Đồng"),
+        ]
+        for title,kind,number,agency in examples:
+            with self.subTest(title=title):
+                keep,score=classify_for_delivery(title,agency,kind,number,"Địa phương",
+                    issue_date="2026-12-23",evidence={"structured_number_evidence":True,"structured_issue_date_evidence":True})
+                self.assertFalse(keep)
+                self.assertEqual(score,98)
+
+    def test_general_salary_and_appointment_rules_remain_collectable(self):
+        examples=[
+            "Quyết định 1890/QĐ-KTNN 2026 về việc ban hành quy định nâng bậc lương trước thời hạn đối với công chức, viên chức và người lao động lập thành tích xuất sắc",
+            "Quyết định 2930/QĐ-CHK 2026 về quy chế xét nâng bậc lương thường xuyên, nâng phụ cấp thâm niên vượt khung và nâng bậc lương trước thời hạn đối với công chức, viên chức và người lao động thuộc Cục Hàng không Việt Nam",
+            "Quyết định quy định việc luân chuyển đối với viên chức quản lý",
+            "Quyết định hướng dẫn nâng bậc lương với công chức (Bộ Nội vụ)",
+        ]
+        for title in examples:
+            with self.subTest(title=title):
+                self.assertTrue(classify_and_score(title,"UBND tỉnh Lâm Đồng","Quyết định","","Địa phương")[0])
+
+    def test_requested_local_public_policy_fields_are_kept_without_broad_keywords(self):
+        examples=[
+            "Quy định mức chi hỗ trợ người dân trong công tác phòng cháy, chữa cháy",
+            "Quy định mức thu phí sử dụng công trình kết cấu hạ tầng",
+            "Quy định quy trình lựa chọn nhà thầu",
+            "Ban hành Quy định phân cấp, phân công, phân giao trách nhiệm một số nội dung công tác quản lý nhà nước trong lĩnh vực xây dựng trên địa bàn tỉnh Nghệ An",
+            "Quy định chính sách hỗ trợ người chấp hành xong hình phạt tù",
+            "Quy định quản lý vận tải trên địa bàn tỉnh",
+        ]
+        for title in examples:
+            with self.subTest(title=title):
+                self.assertTrue(classify_and_score(title,"UBND tỉnh Nghệ An","Quyết định","86/2026/QĐ-UBND","Địa phương")[0])
+        self.assertFalse(classify_and_score("Thông báo kinh phí tổ chức lễ hội", "UBND tỉnh Nghệ An","Thông báo","","Địa phương")[0])
+        self.assertFalse(classify_and_score("Quyết định phê duyệt kết quả lựa chọn nhà thầu gói thầu A", "UBND tỉnh Nghệ An","Quyết định","","Địa phương")[0])
+
     def test_local_individual_award_is_excluded(self):
         keep, _ = classify_and_score(
             "Quyết định về việc khen thưởng cho các cá nhân có thành tích",
