@@ -1323,6 +1323,35 @@ def scan_source(source,config):
         from .egp_catalog import LIST_URL, scan_catalog
         if source.get("url")==LIST_URL:
             return scan_catalog(session,config)
+    if config.get("parser")=="ninhbinh_hdnd":
+        # This table includes direct files with slow servers. Stage all exact
+        # numbered leads once, then let the bounded review lane verify bytes.
+        # Never run broad provincial mirrors / sitemap scans on this catalogue.
+        from .ninhbinh_hdnd import ninhbinh_review_lead
+        try:
+            items,pages,status=_collect_primary(session,source["url"],config,10,1)
+            leads=[lead for item in items if (lead:=ninhbinh_review_lead(item,source))]
+            return {"items":[],"document_leads":leads,"http_status":status,"pages":pages,
+                    "duration":round(time.monotonic()-started,2),
+                    "listing_metrics":config.get("_listing_metrics",{}),
+                    "status":"Đã truy cập, chưa xác minh được tệp văn bản" if leads else "Đã truy cập, chưa tìm thấy mục",
+                    "attachment_missing_count":len(leads),"header_verified_count":0,
+                    "primary_access_ok":True,"primary_error":"","error":"","fallback_used":False,
+                    "retrieval_method":"direct","browser_attempted":False,"browser_status":"not_needed"}
+        except SourceFetchError as exc:
+            return {"items":[],"document_leads":[],"status":f"Lỗi: {exc.kind}",
+                    "http_status":exc.http_status,"pages":0,"duration":round(time.monotonic()-started,2),
+                    "error":str(exc)[:500],"primary_error":f"{exc.kind}: {exc}"[:350],
+                    "primary_access_ok":False,"fallback_used":False,"retrieval_method":"none",
+                    "browser_attempted":False,"browser_status":"not_needed"}
+        except Exception as exc:
+            return {"items":[],"document_leads":[],"status":f"Lỗi: {type(exc).__name__}",
+                    "http_status":None,"pages":0,"duration":round(time.monotonic()-started,2),
+                    "error":type(exc).__name__,"primary_error":type(exc).__name__,
+                    "primary_access_ok":False,"fallback_used":False,"retrieval_method":"none",
+                    "browser_attempted":False,"browser_status":"not_needed"}
+        finally:
+            session.close()
     # Some official portals expose document tables on a dedicated subpage while
     # the registered source URL is the department homepage. Keep the registry
     # URL unchanged and let source_config.json select the actual listing page.

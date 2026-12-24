@@ -254,6 +254,21 @@
       "deep_file": true,
       "reason": "Tệp công khai hiển thị tại Tải về; HTTP 200, 4 trang; kiểm tra lại số hiệu, ngày và cơ quan trên trang đầu trước ghi.",
       "verification_priority": 90
+    },
+    {
+      "title": "Nghị quyết số 47/2026/NQ-HĐND Quy định chế độ ưu đãi miễn tiền thuê đất đối với dự án sử dụng đất đầu tư hoạt động trong lĩnh vực xã hội hóa, mục tiêu phi lợi nhuận trên địa bàn tỉnh Ninh Bình",
+      "doc_number": "47/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "agency": "HĐND tỉnh Ninh Bình",
+      "link": "https://file-hdnd.ninhbinh.gov.vn/cttpostdocument/1796885881861_nq_47.2026.pdf",
+      "discovery_article_url": "https://hdnd.ninhbinh.gov.vn/van-ban-tai-lieu/Ngh%E1%BB%8B%20quy%E1%BA%BFt%20k%E1%BB%B3%20h%E1%BB%8Dp%20th%E1%BB%A9%20b%E1%BA%A3y%20H%C4%90ND%20t%E1%BB%89nh",
+      "deep_file": true,
+      "require_original_header": true,
+      "source_group": "Địa phương",
+      "ninhbinh_catalogue": true,
+      "catalogue_issue_date": "2026-12-03",
+      "reason": "Bản sao y công khai 6 trang, SHA256 đã đối chiếu trực quan trang đầu; ngày 04/12 khác danh mục 03/12. Phải đọc đúng bytes và xác minh trước gửi.",
+      "verification_priority": 95
     }
   ]
 }

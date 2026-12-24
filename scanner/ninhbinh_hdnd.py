@@ -65,3 +65,28 @@ def verified_ninhbinh_header(item,header,verified_url):
         and header.get("header_evidence")
         and listed and actual and abs((listed.date()-actual.date()).days)<=1
         and re.fullmatch(r"(?:HĐND|Hội đồng nhân dân)\s+tỉnh\s+Ninh Bình",clean_title(header.get("agency")),re.I))
+
+def ninhbinh_review_lead(item, source):
+    """Durable unverified lead from the exact public list; no date or PDF receipt."""
+    from .normalizer import is_too_old, document_identity
+    number=item.get("doc_number","")
+    title=clean_title(item.get("title",""))
+    link=item.get("link","")
+    target=urlsplit(link)
+    page=urlsplit(source.get("url",""))
+    listed=parse_date(item.get("issue_date"))
+    kind,own=extract_doc_info(title)
+    if (page.scheme!="https" or page.netloc!="hdnd.ninhbinh.gov.vn" or unquote(page.path)!=LIST_PATH
+            or page.query or page.fragment or target.scheme!="https" or target.netloc!=FILE_HOST
+            or target.query or target.fragment or not re.fullmatch(r"/cttpostdocument/\d+_[^/]+\.pdf",target.path,re.I)
+            or not re.fullmatch(r"\d+/20\d{2}/NQ-HĐND",number) or kind!="Nghị quyết"
+            or normalize_document_number(own)!=number or not item.get("structured_number_evidence")
+            or not item.get("structured_issue_date_evidence") or not listed
+            or is_too_old(title,number,60,None,issue_date=item.get("issue_date"))):
+        return None
+    return {"title":title,"link":link,"doc_number":number,"doc_type":"Nghị quyết",
+            "agency":AGENCY,"identity":document_identity(number,title,AGENCY,link),
+            "source_group":"Địa phương","discovery_article_url":source["url"],
+            "catalogue_issue_date":listed.strftime("%Y-%m-%d"),"ninhbinh_catalogue":True,
+            "review_lead":True,"deep_file":True,"require_original_header":True,
+            "verification_priority":80,"reason":"Danh mục HĐND Ninh Bình: chờ đối chiếu trang đầu PDF gốc."}
