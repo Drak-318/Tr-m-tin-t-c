@@ -213,3 +213,67 @@ const early=JSON.parse(context.doPost({postData:{contents:JSON.stringify({token:
 if(early.status!=="early_review_saved"||early.links.length!==1)throw Error("Fast review action failed");
 const noAuth=JSON.parse(context.doPost({postData:{contents:JSON.stringify({action:"early_review"})}}).text);
 if(noAuth.status!=="error")throw Error("Early review must require receiver token");
+
+/* Real audited identity repair manifest, exact legacy rows, and safety gates. */
+const crypto=require("crypto");
+context.Utilities.DigestAlgorithm={SHA_256:"sha256"};
+context.Utilities.computeDigest=(_alg,value)=>Array.from(crypto.createHash("sha256").update(value).digest());
+context.SpreadsheetApp.flush=()=>{};
+const repairManifest=JSON.parse(fs.readFileSync("pdf_identity_repair_manifest.json","utf8")).repairs;
+const resultRows=repairManifest.map(e=>["","Nghị định","Hệ thống Văn bản Chính phủ",e.title,e.old_number,e.url,e.fingerprint,"Văn bản quy phạm pháp luật"]);
+const memoryRows=repairManifest.map(e=>[e.url,e.old_number,e.title.toLowerCase(),e.fingerprint,"Nghị định","2026-12-03",e.memory_identity,""]);
+const planRepair=context.planPdfIdentityRepair_(resultRows,memoryRows,repairManifest);
+if(planRepair.length!==6)throw Error("Six audited legacy rows must have exact plans");
+function shouldReject(rs,ms,rr) {
+  let rejected=false;
+  try{context.planPdfIdentityRepair_(rs,ms,rr);}catch(e){rejected=true;}
+  if(!rejected)throw Error("Unsafe identity repair was accepted");
+}
+const clone=v=>JSON.parse(JSON.stringify(v));
+let changed=clone(resultRows);changed[0][6]="wrong-fingerprint";shouldReject(changed,memoryRows,repairManifest);
+changed=clone(memoryRows);changed[0][6]="wrong-identity";shouldReject(resultRows,changed,repairManifest);
+changed=clone(memoryRows);changed[0][7]="archived:"+"a".repeat(40);shouldReject(resultRows,changed,repairManifest);
+shouldReject([...resultRows,resultRows[0]],memoryRows,repairManifest);
+let bad=clone(repairManifest);bad[0].catalog_url="https://chinhphu.vn/?pageid=27160&docid=999";shouldReject(resultRows,memoryRows,bad);
+bad=clone(repairManifest);bad[5].pdf_url="https://datafiles.chinhphu.vn/other.pdf";shouldReject(resultRows,memoryRows,bad);
+bad=clone(repairManifest);bad[0].pdf_sha256="not-evidence";shouldReject(resultRows,memoryRows,bad);
+// Exercise full preview/apply using a memory sheet mock; no deletion or
+// unrelated writes. A rejected stale digest must leave tables unchanged.
+function mockSheet(data) {
+  const v=clone(data);
+  return {v,getLastRow:()=>v.length,getRange:(r,c,n=1,w=1)=>({
+    getDisplayValues:()=>Array.from({length:n},(_,i)=>Array.from({length:w},(_,j)=>String(v[r+i-1]?.[c+j-1]??""))),
+    setValues:values=>{values.forEach((line,i)=>{v[r+i-1]??=[];line.forEach((value,j)=>v[r+i-1][c+j-1]=value);});},
+    setValue:value=>{v[r-1][c-1]=value;},setNumberFormat:()=>{}
+  })};
+}
+const resultMock=mockSheet([Array(8).fill("header"),...resultRows]);
+const memoryMock=mockSheet([Array(8).fill("header"),...memoryRows]);
+const tables={"Văn Bản Mới":resultMock,"_Bộ Nhớ Văn Bản":memoryMock};
+const repairSS={getSheetByName:k=>tables[k]||null,insertSheet:k=>tables[k]=mockSheet([])};
+const preview=context.pdfIdentityRepair_(repairSS,{repairs:repairManifest},false);
+if(preview.count!==6||tables["_Nhật ký sửa định danh PDF"])throw Error("Preview must not write");
+let stale=false;
+try{context.pdfIdentityRepair_(repairSS,{repairs:repairManifest,confirm:"REPAIR_PDF_IDENTITY",digest:"bad"},true);}catch(e){stale=true;}
+if(!stale||tables["_Nhật ký sửa định danh PDF"]||resultMock.v[1][4]!==repairManifest[0].old_number)throw Error("Stale repair must not write");
+const applied=context.pdfIdentityRepair_(repairSS,{repairs:repairManifest,confirm:"REPAIR_PDF_IDENTITY",digest:preview.digest},true);
+if(applied.count!==6||tables["_Nhật ký sửa định danh PDF"].getLastRow()!==7)throw Error("Audited rows must be backed up and corrected");
+for(let i=0;i<6;i++){
+  if(resultMock.v[i+1][4]!==repairManifest[i].ref||memoryMock.v[i+1][1]!==repairManifest[i].ref||resultMock.v[i+1][5]!==repairManifest[i].url)throw Error("Repair changed wrong data");
+}
+if(context.pdfIdentityRepair_(repairSS,{repairs:repairManifest,confirm:"REPAIR_PDF_IDENTITY",digest:preview.digest},true).count!==0)throw Error("Repair retry must be idempotent");
+console.log("[APPS SCRIPT TEST] Six scoped number repairs, exact preview, backup, readback, idempotence and stale rejection passed.");
+
+const backupFailResult=mockSheet([Array(8).fill("header"),...resultRows]);
+const backupFailMemory=mockSheet([Array(8).fill("header"),...memoryRows]);
+const backupFailTables={"Văn Bản Mới":backupFailResult,"_Bộ Nhớ Văn Bản":backupFailMemory};
+const badJournalSS={getSheetByName:k=>backupFailTables[k]||null,insertSheet:k=>{
+  const sh=mockSheet([]),get=sh.getRange;
+  sh.getRange=(r,c,n,w)=>{const range=get(r,c,n,w);if(r>1)range.setValues=()=>{};return range;};
+  return backupFailTables[k]=sh;
+}};
+let backupRejected=false;
+try{context.pdfIdentityRepair_(badJournalSS,{repairs:repairManifest,confirm:"REPAIR_PDF_IDENTITY",digest:preview.digest},true);}
+catch(e){backupRejected=true;}
+if(!backupRejected||backupFailResult.v[1][4]!==repairManifest[0].old_number||backupFailMemory.v[1][1]!==repairManifest[0].old_number)
+  throw Error("Failed backup must not modify either production table");
