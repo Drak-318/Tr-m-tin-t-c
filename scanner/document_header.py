@@ -79,7 +79,10 @@ def parse_header(text, allow_undated_law=False):
     # PDF text layers often interleave the two columns of the official
     # letterhead. Keep the issuing body separate from the national motto.
     def authority_line(line):
-        return re.split(r"\s+(?:CỘNG\s+H[ÒO]A\s+XÃ\s+HỘI|ĐỘC\s+LẬP\s*[-–—])",line,maxsplit=1,flags=re.I)[0].strip()
+        # Accent loss is common in scanned PDF layers (e.g. XÃ HOI).
+        # Fold only for locating the motto; retain the original agency spelling.
+        m=re.search(r"(?:^|\s)(?:cong\s+hoa\s+xa\s+hoi\b|doc\s+lap\s*(?:[-–—]\s*)?tu\s+do\b)",fold(line))
+        return line[:m.start()].strip() if m else line.strip()
     for original_line in head[:10]:
         line=authority_line(original_line)
         match=re.match(r"^(BỘ\s+[^,]+?|CHÍNH PHỦ|QUỐC HỘI|ỦY BAN NHÂN DÂN(?:\s+.*)?|HỘI ĐỒNG NHÂN DÂN(?:\s+.*)?|SỞ\s+[^,]+|UBND(?:\s+.*)?|HĐND(?:\s+.*)?)(?=\s+CỘNG H[ÒO]A|$)",line,re.I)
@@ -93,7 +96,27 @@ def parse_header(text, allow_undated_law=False):
         at=next((i for i,x in enumerate(head) if authority_line(x)==local),-1)
         if at>=0 and at+1<len(head) and re.match(r"^(TỈNH|THÀNH PHỐ)\b",head[at+1],re.I):
             local+=" "+authority_line(head[at+1])
+        # An explicit parent UBND masthead can supply the province for a
+        # subordinate department, unlike a province merely in the subject.
+        if re.match(r"^SỞ\s+",local,re.I) and not re.search(r"\b(?:tỉnh|thành phố)\b",local,re.I):
+            parents=[re.match(r"^(?:UBND|ỦY BAN NHÂN DÂN)\s+((?:TỈNH|THÀNH PHỐ)\s+.+)$",a,re.I)
+                     for a in agencies[:-1]]
+            provinces={m[1].strip() for m in parents if m}
+            if len(provinces)==1:
+                local+=" "+next(iter(provinces))
         agency=local
+    # Exact multi-line steering committee masthead from a public signed
+    # dispatch. The watermark "Cơ quan phát hành: Văn phòng Chính phủ" is
+    # not the signing body. Do not assign this issuer from BCĐCP alone.
+    if number.endswith("/BCĐCP"):
+        masthead=" ".join(authority_line(line) for line in identity_head[:12])
+        masthead=" ".join(fold(masthead).split())
+        if re.search(r"\bban chi dao ra soat,? hoan thien he thong vi tri viec lam gan voi xay dung doi ngu can bo va quan ly bien che thuoc pham vi quan ly cua chinh phu\b",masthead):
+            agency="Ban Chỉ đạo rà soát, hoàn thiện hệ thống vị trí việc làm gắn với xây dựng đội ngũ cán bộ và quản lý biên chế thuộc phạm vi quản lý của Chính phủ"
+        elif re.search(r"\bban chi dao\b",masthead):
+            # A wrapped committee name may contain a continuation beginning
+            # with BỘ; that fragment does not establish a ministry issuer.
+            agency=""
     title=""
     for i,line in enumerate(head):
         subject = re.search(r"(?:^|\s)(v\s*/\s*v\b.*)", line,re.I)

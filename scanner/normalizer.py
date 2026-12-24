@@ -218,6 +218,7 @@ def normalize_document_number(value):
     number=re.sub(r"(?<=/)ND-CP$", "NĐ-CP",number)
     number=re.sub(r"(?<=/)QD-", "QĐ-",number)
     number=re.sub(r"(?<=/)TT-BGDDT$", "TT-BGDĐT",number)
+    number=re.sub(r"(?<=/)BCDCP$", "BCĐCP",number)
     return re.sub(r"(?<=/)NQ-HDND$", "NQ-HĐND",number)
 
 
