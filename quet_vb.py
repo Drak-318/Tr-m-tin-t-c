@@ -191,7 +191,7 @@ def main():
         host=split_source(source["url"]).hostname or ""
         province=next((d for d in ("ninhbinh.gov.vn","lamdong.gov.vn","bacninh.gov.vn")
                        if host==d or host.endswith("."+d)),None)
-        if province or source["url"] in retry_empty:
+        if source_config.get("parser")!="ninhbinh_hdnd" and (province or source["url"] in retry_empty):
             source_config.setdefault("browser_fallback",True)
             source_config["network_documents"]=True
             source_config.setdefault("browser_settle_ms",2200)
@@ -200,7 +200,7 @@ def main():
             elif province:
                 source_config.update(detail_metadata_enrichment=True,collect_linked_references=True)
         source_config["_deep_memory_source"]=source["url"]
-        if source.get("owner_group","").startswith("Địa phương/"):
+        if source_config.get("parser")!="ninhbinh_hdnd" and source.get("owner_group","").startswith("Địa phương/"):
             source_config.setdefault("collect_linked_references",True)
             source_config.setdefault("deep_document_discovery",True)
             source_config.setdefault("deep_max_articles",5)
@@ -208,7 +208,7 @@ def main():
             source_config.setdefault("detail_metadata_enrichment",True)
             source_config.setdefault("max_detail_enrichment",12)
         from scanner.provincial_mirrors import configure_backfill
-        if profile in {"full","remaining"} and source.get("url") in mirror_backfill_urls:
+        if source_config.get("parser")!="ninhbinh_hdnd" and profile in {"full","remaining"} and source.get("url") in mirror_backfill_urls:
             source_config=configure_backfill(source_config)
         if profile == "priority":
             source_config["max_pages"]=min(max(1,int(source_config.get("max_pages",1))),5 if source_config.get("priority_deep_scan") else 2)
@@ -1114,7 +1114,7 @@ def main():
     deep_review_limit=4 if profile=="priority" else 10
     if supplemental_allowed("date_review"):
         # Reserve at most half the deep-header slots for fresh provincial originals.
-        mirror_due=[row for row in due_reviews if row.get("provincial_mirror") and int(row.get("attempts") or 0)==0]
+        mirror_due=[row for row in due_reviews if (row.get("provincial_mirror") or row.get("ninhbinh_catalogue")) and int(row.get("attempts") or 0)==0]
         mirror_due.sort(key=lambda row:(-int(row.get("verification_priority") or 0),row.get("first_seen","")))
         mirror_selected=mirror_due[:max(1,deep_review_limit//2)]
         mirror_urls={row["link"] for row in mirror_selected}

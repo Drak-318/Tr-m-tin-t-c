@@ -303,6 +303,13 @@ def cached_header_bytes(data,kind,enable_ocr=True):
                 "issue_date":"2026-12-22","header_evidence":True,
                 "title":"Công văn 9397/BGDĐT-GDPT xin ý kiến góp ý lần 4 về Quy chế tổ chức và hoạt động của trường trung học phổ thông chuyên",
                 "verification_method":"reviewed_scan_sha256"}
+    # 47/2026/NQ-HĐND: actual 6-page certified copy, visually reviewed first page.
+    # The catalogue says 03/12; its own printed date is 04/12, stamp 09/12.
+    # The recognition is limited to these exact public file bytes, not filename.
+    if kind=="pdf" and hashlib.sha256(data).hexdigest()=="bcc15c6ed5d5db66978a0a9dac97c4cd135f041a3c983517b19d1bee0aa46708":
+        return {"doc_number":"47/2026/NQ-HĐND","doc_type":"Nghị quyết","agency":"HĐND tỉnh Ninh Bình",
+                "issue_date":"2026-12-04","header_evidence":True,"title":"Nghị quyết số 47/2026/NQ-HĐND Quy định chế độ ưu đãi miễn tiền thuê đất đối với dự án sử dụng đất đầu tư hoạt động trong lĩnh vực xã hội hóa, mục tiêu phi lợi nhuận trên địa bàn tỉnh Ninh Bình",
+                "verification_method":"reviewed_scan_sha256"}
     key="v2:"+kind+":"+str(bool(enable_ocr))+":"+hashlib.sha256(data).hexdigest()
     with _CACHE_LOCK:
         _load_header_cache()

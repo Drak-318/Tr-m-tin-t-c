@@ -49,6 +49,8 @@ def config_for_source(source, config_data):
     merged.update(source_map.get(raw_url) or source_map.get(url_key)
                   or (source_map.get(url_key + "/") if "?" not in raw_url and "#" not in raw_url else None)
                   or source_map.get(name_key) or {})
+    if merged.get("parser")=="ninhbinh_hdnd":
+        return merged  # Dedicated catalogue; no auto mirror or sitemap expansion.
     # Provincial portals distribute copies of central originals in their public
     # download cells and in implementation articles. Inspect even title-less files.
     import re

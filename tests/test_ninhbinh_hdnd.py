@@ -48,3 +48,63 @@ class NinhBinhHDNDTests(unittest.TestCase):
         self.assertFalse(RunSeenIndex(state).contains(other,FILE))
         self.assertFalse(RunSeenIndex({"documents":{"url:"+link:{**row,"title":"Unrelated"}}}).contains(own,FILE))
         self.assertEqual(list(state["documents"]),["url:"+link])
+
+    def test_durable_staging_without_inline_pdf_requests(self):
+        from scanner.collectors import scan_source, SourceFetchError
+        from scanner.config import config_for_source
+        from unittest.mock import patch
+        source={"url":URL,"name":"HĐND tỉnh Ninh Bình","group":"Địa phương","owner_group":"Địa phương/Ninh Bình/HĐND"}
+        config=config_for_source(source,{"sources":{URL:CONFIG}})
+        self.assertFalse(config.get("provincial_mirror_discovery"))
+        self.assertFalse(config.get("sitemap_path_regex"))
+        rows,_=parse_html_items(LIST,URL,CONFIG)
+        with patch("scanner.normalizer.is_too_old",return_value=False),patch("scanner.collectors._collect_primary",return_value=(rows,1,200)),patch("scanner.collectors.verify_document_attachment") as inline:
+            result=scan_source(source,config)
+        inline.assert_not_called()
+        self.assertTrue(result["primary_access_ok"])
+        self.assertEqual(result["items"],[])
+        self.assertEqual(result["attachment_missing_count"],1)
+        lead=result["document_leads"][0]
+        self.assertEqual(lead["link"],FILE)
+        self.assertEqual(lead["catalogue_issue_date"],"2026-12-03")
+        self.assertTrue(lead["review_lead"] and lead["deep_file"] and lead["require_original_header"])
+        self.assertFalse(lead.get("header_evidence"))
+        self.assertFalse(lead.get("verified_date"))
+        with patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("TIMEOUT","read timeout")),patch("scanner.collectors.verify_document_attachment") as inline:
+            fail=scan_source(source,config)
+        inline.assert_not_called()
+        self.assertFalse(fail["primary_access_ok"])
+        self.assertEqual(fail["document_leads"],[])
+
+    def test_review_still_requires_exact_actual_header(self):
+        from scanner.ninhbinh_hdnd import ninhbinh_review_lead
+        from scanner.review_evidence import verify_review_evidence
+        from unittest.mock import patch
+        row=parse_html_items(LIST,URL,CONFIG)[0][0]
+        with patch("scanner.normalizer.is_too_old",return_value=False):
+            lead=ninhbinh_review_lead(row,{"url":URL})
+        self.assertIsNotNone(lead)
+        self.assertIsNone(ninhbinh_review_lead(row,{"url":"https://other.gov.vn"}))
+        header={"doc_number":"47/2026/NQ-HĐND","doc_type":"Nghị quyết","issue_date":"2026-12-04","agency":"HĐND tỉnh Ninh Bình","header_evidence":True,"title":TITLE}
+        with patch("scanner.review_evidence.verify_document_attachment",return_value=(FILE,"pdf","")),patch("scanner.review_evidence.fetch_document_header",return_value=header):
+            proof=verify_review_evidence(lead)
+        self.assertEqual(proof["date"],"2026-12-04")
+        self.assertEqual(proof["agency"],"HĐND tỉnh Ninh Bình")
+        self.assertEqual(proof["attachment_url"],FILE)
+        for bad in ({**header,"issue_date":"2026-12-09"},{**header,"agency":"HĐND tỉnh Bắc Ninh"},{**header,"doc_number":"48/2026/NQ-HĐND"},{**header,"header_evidence":False}):
+            with patch("scanner.review_evidence.verify_document_attachment",return_value=(FILE,"pdf","")),patch("scanner.review_evidence.fetch_document_header",return_value=bad):
+                self.assertFalse(verify_review_evidence(lead).get("date"))
+        with patch("scanner.review_evidence.verify_document_attachment",return_value=("","","ATTACHMENT_TIMEOUT")):
+            self.assertFalse(verify_review_evidence(lead).get("date"))
+
+    def test_reviewed_47_transcription_bound_to_exact_file_hash(self):
+        from scanner.document_header import cached_header_bytes
+        from unittest.mock import patch, Mock
+        sha="bcc15c6ed5d5db66978a0a9dac97c4cd135f041a3c983517b19d1bee0aa46708"
+        with patch("scanner.document_header.hashlib.sha256",return_value=Mock(hexdigest=Mock(return_value=sha))):
+            proof=cached_header_bytes(b"fixture","pdf")
+        self.assertEqual(proof["doc_number"],"47/2026/NQ-HĐND")
+        self.assertEqual(proof["issue_date"],"2026-12-04")
+        self.assertEqual(proof["verification_method"],"reviewed_scan_sha256")
+        with patch("scanner.document_header.extract_header_bytes",return_value={}),patch("scanner.document_header.hashlib.sha256",return_value=Mock(hexdigest=Mock(return_value="a"*64))):
+            self.assertFalse(cached_header_bytes(b"changed","pdf").get("header_evidence"))
