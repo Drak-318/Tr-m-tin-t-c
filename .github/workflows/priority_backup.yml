@@ -31,16 +31,23 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Check Vietnam scan window before setup
+        id: window
+        run: python3 -m scripts.scan_window
+
       - name: Set up Python
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
 
       - name: Install dependencies
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         run: pip install -r requirements.txt
 
       - name: Install optional Vietnamese OCR
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         continue-on-error: true
         run: |
           if command -v tesseract >/dev/null && tesseract --list-langs 2>/dev/null | grep -qx vie; then
@@ -50,6 +57,7 @@ jobs:
           fi
 
       - name: Cache Chromium browser
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         id: playwright-cache
         uses: actions/cache@v4
         with:
@@ -57,6 +65,7 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ hashFiles('requirements.txt') }}
 
       - name: Install Playwright system dependencies if needed
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         continue-on-error: true
         run: |
           if timeout --kill-after=5s 20s python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"; then
@@ -66,10 +75,12 @@ jobs:
           fi
 
       - name: Install Chromium runtime
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         continue-on-error: true
         run: timeout --kill-after=10s 120s python -m playwright install chromium
 
       - name: Validate code and regression tests
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         run: |
           python -m compileall -q scanner quet_vb.py
           python -m json.tool source_config.json > /dev/null
@@ -81,6 +92,7 @@ jobs:
           node scripts/test_apps_script_receiver.js
 
       - name: Restore verified public document header cache
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         uses: actions/cache@v4
         with:
           path: .scanner-cache/header-cache.json
@@ -88,7 +100,13 @@ jobs:
           restore-keys: |
             public-header-v1-${{ runner.os }}-
 
+      - name: Check Vietnam scan window before delivery
+        id: collection_window
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: python3 -m scripts.scan_window
+
       - name: Retry eligible batches before priority collection
+        if: ${{ steps.collection_window.outputs.allowed == 'true' }}
         continue-on-error: true
         timeout-minutes: 2
         env:
@@ -96,7 +114,13 @@ jobs:
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
         run: python -m scripts.drain_delivery --urgent
 
+      - name: Check Vietnam scan window before scanner
+        id: scanner_window
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: python3 -m scripts.scan_window
+
       - name: Run priority sources only
+        if: ${{ steps.scanner_window.outputs.allowed == 'true' }}
         timeout-minutes: 13
         env:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
@@ -107,7 +131,7 @@ jobs:
         run: python quet_vb.py
 
       - name: Save persistent scanner memory
-        if: always()
+        if: ${{ always() && steps.window.outputs.allowed == 'true' }}
         run: |
           MEMORY_FILES="data/seen_documents.json data/scan_history.json data/document_relationships.json data/relationship_scan_state.json data/review_queue.json data/sheets_export_queue.json data/discovered_sources.json data/source_retry_queue.json data/sequence_audit_state.json data/document_trace.json data/sheets_bootstrap.json data/pdf_completion_queue.json data/deep_article_memory.json"
           if [[ -n "$(git status --porcelain $MEMORY_FILES)" ]]; then

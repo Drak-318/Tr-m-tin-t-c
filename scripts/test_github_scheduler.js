@@ -284,3 +284,20 @@ runSchedulerTests().catch(error => {
 });
 
 require("./test_sheet_health_monitor");
+
+{
+  const deferred = {profile: "priority", job: {
+    completed_at: "2026-12-01T17:46:00Z", conclusion: "success", steps: [
+      {name: "Check Vietnam scan window before setup", conclusion: "success"},
+      {name: "Run priority-source scanner", conclusion: "skipped"}
+    ]
+  }};
+  const prior = {profile: "priority", job: {completed_at: "2026-12-01T16:49:00Z", conclusion: "success"}};
+  assert.equal(scheduler.isScanAttempt(deferred.job), false);
+  assert.equal(latestCompletedJob([deferred, prior], "priority"), prior);
+  assert.equal(scheduler.isScanAttempt({...deferred.job, conclusion:"failure"}), true);
+  assert.equal(scheduler.isScanAttempt({...deferred.job, steps: [
+    {name:"Check Vietnam scan window before setup", conclusion:"success"},
+    {name:"Run priority-source scanner", conclusion:"success"}
+  ]}), true);
+}
