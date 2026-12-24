@@ -16713,7 +16713,7 @@
       "doc_number": "346/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-22T12:34:54+00:00",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://chinhphu.vn/?pageid=27160&docid=219420",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -31446,7 +31446,7 @@
       "identity": "number:26/2026/TT-BNNMT|issuer:TT-BNNMT|locality:|authority:",
       "last_checked": "2026-12-21T12:29:52+00:00",
       "last_error": "",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://chinhphu.vn/?pageid=27160&docid=220724&classid=0",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "source_group": "Văn Bản TW",
@@ -36175,6 +36175,31 @@
       "title": "Truyền thông dự thảo văn bản quy phạm pháp luật",
       "verification_status": "manual_review"
     },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/area/Du-thao-van-ban-QPPL/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "date_basis": "unknown",
+      "date_evidence": "Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.",
+      "doc_type": "Dự thảo",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "draft-url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/area/Du-thao-van-ban-QPPL/",
+      "last_checked": "2026-12-24T10:14:18+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/area/Du-thao-van-ban-QPPL/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/area/Du-thao-van-ban-QPPL/",
+      "status": "pending",
+      "title": "Dự thảo văn bản QPPL",
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "405f0b361fcfc35172618162677efac20636f5c640c5dbc19c7006e079c69e65",
+      "worker_inbox_ids": [
+        "405f0b361fcfc35172618162677efac20636f5c640c5dbc19c7006e079c69e65"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Huong-dan-so-02-HD-TW-cua-Ban-Bi-thu-ve-mot-so-van-de-cu-the-thi-hanh-Dieu-le-Dang-155/": {
       "agency": "Công an Thái Nguyên",
       "attempts": 1,
@@ -36198,28 +36223,600 @@
       "title": "Hướng dẫn số 02-HD/TW của Ban Bí thư về một số vấn đề cụ thể thi hành Điều lệ Đảng",
       "verification_status": "not_found"
     },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-An-ninh-du-lieu-224/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Không đạt bộ lọc nội dung/phân loại; không phải kết luận quá 60 ngày.",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-An-ninh-du-lieu-224/",
+      "last_checked": "2026-12-24T10:14:19+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-An-ninh-du-lieu-224/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-An-ninh-du-lieu-224/",
+      "status": "excluded_by_filter",
+      "title": "Luật An ninh dữ liệu",
+      "verification_priority": 45,
+      "verification_status": "excluded_by_filter",
+      "verified_date": "2026-11-20",
+      "worker_inbox_id": "d2c83338c946503c3872871f616a3b6b4ffbd5e026b0e3f4d702c0568a53337e",
+      "worker_inbox_ids": [
+        "d2c83338c946503c3872871f616a3b6b4ffbd5e026b0e3f4d702c0568a53337e"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Bao-ve-cong-trinh-quan-trong-lien-quan-den-an-ninh-quoc-gia-226/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Không đạt bộ lọc nội dung/phân loại; không phải kết luận quá 60 ngày.",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Bao-ve-cong-trinh-quan-trong-lien-quan-den-an-ninh-quoc-gia-226/",
+      "last_checked": "2026-12-24T10:14:19+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Bao-ve-cong-trinh-quan-trong-lien-quan-den-an-ninh-quoc-gia-226/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Bao-ve-cong-trinh-quan-trong-lien-quan-den-an-ninh-quoc-gia-226/",
+      "status": "excluded_by_filter",
+      "title": "Luật Bảo vệ công trình quan trọng liên quan đến an ninh quốc gia",
+      "verification_priority": 45,
+      "verification_status": "excluded_by_filter",
+      "verified_date": "2026-11-20",
+      "worker_inbox_id": "6a1a51eaba176aa46d52c6f5506cc924b115256dd99662bd5b0f5d5c95d0183a",
+      "worker_inbox_ids": [
+        "6a1a51eaba176aa46d52c6f5506cc924b115256dd99662bd5b0f5d5c95d0183a"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Dinh-danh-va-xac-thuc-dien-tu-228/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Không đạt bộ lọc nội dung/phân loại; không phải kết luận quá 60 ngày.",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Dinh-danh-va-xac-thuc-dien-tu-228/",
+      "last_checked": "2026-12-24T10:14:20+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Dinh-danh-va-xac-thuc-dien-tu-228/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Dinh-danh-va-xac-thuc-dien-tu-228/",
+      "status": "excluded_by_filter",
+      "title": "Luật Định danh và xác thực điện tử",
+      "verification_priority": 45,
+      "verification_status": "excluded_by_filter",
+      "verified_date": "2026-11-20",
+      "worker_inbox_id": "4f5d8492d4eb397835fbb897bc91951b2ec4322b452fca5d73857ba4a3f8c36b",
+      "worker_inbox_ids": [
+        "4f5d8492d4eb397835fbb897bc91951b2ec4322b452fca5d73857ba4a3f8c36b"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-To-chuc-co-quan-dieu-tra-hinh-su-223/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Không đạt bộ lọc nội dung/phân loại; không phải kết luận quá 60 ngày.",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-To-chuc-co-quan-dieu-tra-hinh-su-223/",
+      "last_checked": "2026-12-24T10:14:20+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-To-chuc-co-quan-dieu-tra-hinh-su-223/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-To-chuc-co-quan-dieu-tra-hinh-su-223/",
+      "status": "excluded_by_filter",
+      "title": "Luật Tổ chức cơ quan điều tra hình sự",
+      "verification_priority": 45,
+      "verification_status": "excluded_by_filter",
+      "verified_date": "2026-11-20",
+      "worker_inbox_id": "e540ffb5da49fc481990dae62227e2a4143345d3faf97fbb1b549402b994aa4c",
+      "worker_inbox_ids": [
+        "e540ffb5da49fc481990dae62227e2a4143345d3faf97fbb1b549402b994aa4c"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Xu-ly-vi-pham-hanh-chinh-225/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Không đạt bộ lọc nội dung/phân loại; không phải kết luận quá 60 ngày.",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Xu-ly-vi-pham-hanh-chinh-225/",
+      "last_checked": "2026-12-24T10:14:20+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Xu-ly-vi-pham-hanh-chinh-225/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-Xu-ly-vi-pham-hanh-chinh-225/",
+      "status": "excluded_by_filter",
+      "title": "Luật Xử lý vi phạm hành chính",
+      "verification_priority": 45,
+      "verification_status": "excluded_by_filter",
+      "verified_date": "2026-11-20",
+      "worker_inbox_id": "e088b9477a59465fe6fd8baff4a0becddbff11827c3fe2b4ec52ddf91d4984de",
+      "worker_inbox_ids": [
+        "e088b9477a59465fe6fd8baff4a0becddbff11827c3fe2b4ec52ddf91d4984de"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-12-2026-QH16-cua-Quoc-hoi-Luat-Pho-bien-giao-duc-phap-luat-177/": {
-      "agency": "Quốc hội",
+      "agency": "Công an Thái Nguyên",
       "attempts": 1,
       "date_basis": "unknown",
       "date_evidence": "Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.",
       "doc_number": "12/2026/QH16",
       "doc_type": "Luật",
       "first_seen": "2026-12-20T16:50:48+00:00",
-      "identity": "number:12/2026/QH16|issuer:QH16|locality:|authority:|type:luật",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-12-2026-QH16-cua-Quoc-hoi-Luat-Pho-bien-giao-duc-phap-luat-177/",
       "last_checked": "2026-12-20T16:51:13+00:00",
       "last_error": "",
-      "last_seen": "2026-12-20T16:52:22+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-12-2026-QH16-cua-Quoc-hoi-Luat-Pho-bien-giao-duc-phap-luat-177/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-12-2026-QH16-cua-Quoc-hoi-Luat-Pho-bien-giao-duc-phap-luat-177/",
       "status": "pending",
       "title": "Luật số 12/2026/QH16 của Quốc hội: Luật Phổ biến, giáo dục pháp luật",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "71a7916eff90669e0f1eb4a742ce576666d905ddf4ea5cf00ee5325d84a3920a",
+      "worker_inbox_ids": [
+        "71a7916eff90669e0f1eb4a742ce576666d905ddf4ea5cf00ee5325d84a3920a"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-15-2026-QH16-cua-Quoc-hoi-Luat-sua-doi-bo-sung-mot-so-dieu-cua-Luat-Trach-nhiem-boi-thuong-cua-Nha-nuoc-175/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "date_basis": "unknown",
+      "date_evidence": "Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.",
+      "doc_number": "15/2026/QH16",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-15-2026-QH16-cua-Quoc-hoi-Luat-sua-doi-bo-sung-mot-so-dieu-cua-Luat-Trach-nhiem-boi-thuong-cua-Nha-nuoc-175/",
+      "last_checked": "2026-12-24T10:14:22+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-15-2026-QH16-cua-Quoc-hoi-Luat-sua-doi-bo-sung-mot-so-dieu-cua-Luat-Trach-nhiem-boi-thuong-cua-Nha-nuoc-175/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-15-2026-QH16-cua-Quoc-hoi-Luat-sua-doi-bo-sung-mot-so-dieu-cua-Luat-Trach-nhiem-boi-thuong-cua-Nha-nuoc-175/",
+      "status": "pending",
+      "title": "Luật số 15/2026/QH16 của Quốc hội: Luật sửa đổi, bổ sung một số điều của Luật Trách nhiệm bồi thường của Nhà nước",
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "b67fa2420de45427bdf0f1bf1f5d01282a873c70c401b34cddb6c2a6050b85e5",
+      "worker_inbox_ids": [
+        "b67fa2420de45427bdf0f1bf1f5d01282a873c70c401b34cddb6c2a6050b85e5"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-16-2026-QH16-cua-Quoc-hoi-Luat-Hoa-giai-o-co-so-176/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "date_basis": "unknown",
+      "date_evidence": "Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.",
+      "doc_number": "16/2026/QH16",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-16-2026-QH16-cua-Quoc-hoi-Luat-Hoa-giai-o-co-so-176/",
+      "last_checked": "2026-12-24T10:14:22+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-16-2026-QH16-cua-Quoc-hoi-Luat-Hoa-giai-o-co-so-176/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-so-16-2026-QH16-cua-Quoc-hoi-Luat-Hoa-giai-o-co-so-176/",
+      "status": "pending",
+      "title": "Luật số 16/2026/QH16 của Quốc hội: Luật Hòa giải ở cơ sở",
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "9f48c1ce4c5f13f419cf6bf22bc4a4092c3559d56840b26e0c8a92d9151cbf6b",
+      "worker_inbox_ids": [
+        "9f48c1ce4c5f13f419cf6bf22bc4a4092c3559d56840b26e0c8a92d9151cbf6b"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-sua-doi-bo-sung-mot-so-dieu-cua-Luat-Quan-ly-su-dung-vu-khi-vat-lieu-no-va-cong-cu-ho-tro-Luat-Phong-chay-chua-chay-va-cuu-nan-cuu-ho-227/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 1,
+      "category": "Văn bản quy phạm pháp luật",
+      "date_basis": "issue_date_detail",
+      "date_evidence": "Chờ xác minh tên chính thức và số hiệu của luật.",
+      "doc_type": "Luật",
+      "document_date": "2026-11-20",
+      "fingerprint": "78b73404ad28916640ed9038ae6b4d10b9b2ba9aca24efa11817c16c5d6a5179",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-sua-doi-bo-sung-mot-so-dieu-cua-Luat-Quan-ly-su-dung-vu-khi-vat-lieu-no-va-cong-cu-ho-tro-Luat-Phong-chay-chua-chay-va-cuu-nan-cuu-ho-227/",
+      "last_checked": "2026-12-24T10:14:23+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-sua-doi-bo-sung-mot-so-dieu-cua-Luat-Quan-ly-su-dung-vu-khi-vat-lieu-no-va-cong-cu-ho-tro-Luat-Phong-chay-chua-chay-va-cuu-nan-cuu-ho-227/",
+      "priority": 30,
+      "published_date": "2026-11-20",
+      "reason": "Chờ xác minh tên chính thức và số hiệu của luật.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Luat-sua-doi-bo-sung-mot-so-dieu-cua-Luat-Quan-ly-su-dung-vu-khi-vat-lieu-no-va-cong-cu-ho-tro-Luat-Phong-chay-chua-chay-va-cuu-nan-cuu-ho-227/",
+      "status": "manual_review",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ, Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ",
+      "verification_priority": 45,
+      "verification_status": "manual_review",
+      "verified_date": "2026-11-20",
+      "worker_inbox_id": "d4921207e10cc36cdc3dfdf981aedee789a9a5e2ec2d2d804dfe58e4c69706df",
+      "worker_inbox_ids": [
+        "d4921207e10cc36cdc3dfdf981aedee789a9a5e2ec2d2d804dfe58e4c69706df"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-319-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-thiet-bi-giam-sat-hanh-trinh-thiet-bi-ghi-nhan-hinh-anh-nguoi-lai-xe-thiet-bi-ghi-nhan-hinh-anh-khoang-cho-khach-tren-phuong-tien-giao-thong-duong-bo-161/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "319/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-319-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-thiet-bi-giam-sat-hanh-trinh-thiet-bi-ghi-nhan-hinh-anh-nguoi-lai-xe-thiet-bi-ghi-nhan-hinh-anh-khoang-cho-khach-tren-phuong-tien-giao-thong-duong-bo-161/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-319-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-thiet-bi-giam-sat-hanh-trinh-thiet-bi-ghi-nhan-hinh-anh-nguoi-lai-xe-thiet-bi-ghi-nhan-hinh-anh-khoang-cho-khach-tren-phuong-tien-giao-thong-duong-bo-161/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-319-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-thiet-bi-giam-sat-hanh-trinh-thiet-bi-ghi-nhan-hinh-anh-nguoi-lai-xe-thiet-bi-ghi-nhan-hinh-anh-khoang-cho-khach-tren-phuong-tien-giao-thong-duong-bo-161/",
+      "status": "pending",
+      "title": "Nghị định số 319/2026/NĐ-CP của Chính phủ: Quy định về thiết bị giám sát hành trình, thiết bị ghi nhận hình ảnh người lái xe, thiết bị ghi nhận hình ảnh khoang chở khách trên phương tiện giao thông đường bộ",
+      "verification_priority": 45,
+      "worker_inbox_id": "907a8d80f9f72cb95fad3efdd434213900602410f8c224717059a0280fd49390",
+      "worker_inbox_ids": [
+        "907a8d80f9f72cb95fad3efdd434213900602410f8c224717059a0280fd49390"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-320-2026-ND-C-cua-Chinh-phu-Sua-doi-bo-sung-mot-so-dieu-cua-Nghi-dinh-so-69-2024-ND-C-ngay-25-thang-6-nam-2024-cua-Chinh-phu-quy-dinh-ve-dinh-danh-va-xac-thuc-dien-tu-160/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "320/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-320-2026-ND-C-cua-Chinh-phu-Sua-doi-bo-sung-mot-so-dieu-cua-Nghi-dinh-so-69-2024-ND-C-ngay-25-thang-6-nam-2024-cua-Chinh-phu-quy-dinh-ve-dinh-danh-va-xac-thuc-dien-tu-160/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-320-2026-ND-C-cua-Chinh-phu-Sua-doi-bo-sung-mot-so-dieu-cua-Nghi-dinh-so-69-2024-ND-C-ngay-25-thang-6-nam-2024-cua-Chinh-phu-quy-dinh-ve-dinh-danh-va-xac-thuc-dien-tu-160/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-320-2026-ND-C-cua-Chinh-phu-Sua-doi-bo-sung-mot-so-dieu-cua-Nghi-dinh-so-69-2024-ND-C-ngay-25-thang-6-nam-2024-cua-Chinh-phu-quy-dinh-ve-dinh-danh-va-xac-thuc-dien-tu-160/",
+      "status": "pending",
+      "title": "Nghị định số 320/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 69/2024/NĐ-CP ngày 25 tháng 6 năm 2024 của Chính phủ quy định về định danh và xác thực điện tử",
+      "verification_priority": 45,
+      "worker_inbox_id": "92743179c02fd6276852ace62c4eee12e10d946725e1eb22adfc031e60b803fc",
+      "worker_inbox_ids": [
+        "92743179c02fd6276852ace62c4eee12e10d946725e1eb22adfc031e60b803fc"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-326-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-dinh-danh-dia-diem-162/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "326/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-326-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-dinh-danh-dia-diem-162/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-326-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-dinh-danh-dia-diem-162/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-326-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-dinh-danh-dia-diem-162/",
+      "status": "pending",
+      "title": "Nghị định số 326/2026/NĐ-CP của Chính phủ: Quy định về định danh địa điểm",
+      "verification_priority": 45,
+      "worker_inbox_id": "6a6ef911d2931474702ad42a6ccc396dc591a35fe97efaafe425dc799697c39a",
+      "worker_inbox_ids": [
+        "6a6ef911d2931474702ad42a6ccc396dc591a35fe97efaafe425dc799697c39a"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-327-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-phong-ngua-xu-ly-thong-tin-va-hanh-vi-su-dung-cong-nghe-thong-tin-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-xam-pham-an-ninh-quoc-gia-trat-tu-an-toan-xa-hoi-tren-khong-gian-mang-163/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "327/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-327-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-phong-ngua-xu-ly-thong-tin-va-hanh-vi-su-dung-cong-nghe-thong-tin-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-xam-pham-an-ninh-quoc-gia-trat-tu-an-toan-xa-hoi-tren-khong-gian-mang-163/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-327-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-phong-ngua-xu-ly-thong-tin-va-hanh-vi-su-dung-cong-nghe-thong-tin-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-xam-pham-an-ninh-quoc-gia-trat-tu-an-toan-xa-hoi-tren-khong-gian-mang-163/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-327-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-phong-ngua-xu-ly-thong-tin-va-hanh-vi-su-dung-cong-nghe-thong-tin-mang-may-tinh-mang-vien-thong-phuong-tien-dien-tu-xam-pham-an-ninh-quoc-gia-trat-tu-an-toan-xa-hoi-tren-khong-gian-mang-163/",
+      "status": "pending",
+      "title": "Nghị định số 327/2026/NĐ-CP của Chính phủ: Quy định về phòng ngừa, xử lý thông tin và hành vi sử dụng công nghệ thông tin, mạng máy tính, mạng viễn thông, phương tiện điện tử xâm phạm an ninh quốc gia, trật tự, an toàn xã hội trên không gian mạng",
+      "verification_priority": 45,
+      "worker_inbox_id": "08f0616282962f115fcac9de93b8cc169473a1dca0ae6c9f712073941730d9aa",
+      "worker_inbox_ids": [
+        "08f0616282962f115fcac9de93b8cc169473a1dca0ae6c9f712073941730d9aa"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-328-2026-ND-CP-cua-Chinh-phu-Quy-dinh-phong-chong-tin-gia-tin-sai-su-that-164/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "328/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-328-2026-ND-CP-cua-Chinh-phu-Quy-dinh-phong-chong-tin-gia-tin-sai-su-that-164/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-328-2026-ND-CP-cua-Chinh-phu-Quy-dinh-phong-chong-tin-gia-tin-sai-su-that-164/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-328-2026-ND-CP-cua-Chinh-phu-Quy-dinh-phong-chong-tin-gia-tin-sai-su-that-164/",
+      "status": "pending",
+      "title": "Nghị định số 328/2026/NĐ-CP của Chính phủ: Quy định phòng, chống tin giả, tin sai sự thật",
+      "verification_priority": 45,
+      "worker_inbox_id": "f850befbf1c4db9cb9cef96344057f76063c3cb14b81864aefe75f2d755cf747",
+      "worker_inbox_ids": [
+        "f850befbf1c4db9cb9cef96344057f76063c3cb14b81864aefe75f2d755cf747"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-329-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-luc-luong-bao-ve-an-ninh-mang-165/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "329/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-329-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-luc-luong-bao-ve-an-ninh-mang-165/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-329-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-luc-luong-bao-ve-an-ninh-mang-165/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-329-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-luc-luong-bao-ve-an-ninh-mang-165/",
+      "status": "pending",
+      "title": "Nghị định số 329/2026/NĐ-CP của Chính phủ: Quy định về lực lượng bảo vệ an ninh mạng",
+      "verification_priority": 45,
+      "worker_inbox_id": "d2ca48effb86b08c75d0be8f67c4cc4f7ea9938ba0d5ab86c691714299f58eba",
+      "worker_inbox_ids": [
+        "d2ca48effb86b08c75d0be8f67c4cc4f7ea9938ba0d5ab86c691714299f58eba"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-331-2026-ND-CP-cua-Chinh-phu-Ve-bao-ve-an-ninh-mang-doi-voi-he-thong-thong-tin-166/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "331/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-331-2026-ND-CP-cua-Chinh-phu-Ve-bao-ve-an-ninh-mang-doi-voi-he-thong-thong-tin-166/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-331-2026-ND-CP-cua-Chinh-phu-Ve-bao-ve-an-ninh-mang-doi-voi-he-thong-thong-tin-166/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-331-2026-ND-CP-cua-Chinh-phu-Ve-bao-ve-an-ninh-mang-doi-voi-he-thong-thong-tin-166/",
+      "status": "pending",
+      "title": "Nghị định số 331/2026/NĐ-CP của Chính phủ: Về bảo vệ an ninh mạng đối với hệ thống thông tin",
+      "verification_priority": 45,
+      "worker_inbox_id": "5dd2b522f5eec95927942915db85cd09a0e81082d92fdf6ed4431b3687367e99",
+      "worker_inbox_ids": [
+        "5dd2b522f5eec95927942915db85cd09a0e81082d92fdf6ed4431b3687367e99"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-332-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-hoat-dong-kinh-doanh-san-pham-dich-vu-an-ninh-mang-189/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "332/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-332-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-hoat-dong-kinh-doanh-san-pham-dich-vu-an-ninh-mang-189/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-332-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-hoat-dong-kinh-doanh-san-pham-dich-vu-an-ninh-mang-189/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-332-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-hoat-dong-kinh-doanh-san-pham-dich-vu-an-ninh-mang-189/",
+      "status": "pending",
+      "title": "Nghị định số 332/2026/NĐ-CP của Chính phủ: Quy định về hoạt động kinh doanh sản phẩm, dịch vụ an ninh mạng",
+      "verification_priority": 45,
+      "worker_inbox_id": "6d38de330ebb1de63f495898e73711f57cb8e51ccbcc6fe91f1f25f59d244232",
+      "worker_inbox_ids": [
+        "6d38de330ebb1de63f495898e73711f57cb8e51ccbcc6fe91f1f25f59d244232"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-333-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-An-ninh-mang-167/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "333/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-333-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-An-ninh-mang-167/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-333-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-An-ninh-mang-167/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-333-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-An-ninh-mang-167/",
+      "status": "pending",
+      "title": "Nghị định số 333/2026/NĐ-CP của Chính phủ: Quy định chi tiết một số điều và biện pháp thi hành Luật An ninh mạng",
+      "verification_priority": 45,
+      "worker_inbox_id": "f736bf889b22b3f9a8f5933110aedd7b16303e872bd1995efab0ac1a17357786",
+      "worker_inbox_ids": [
+        "f736bf889b22b3f9a8f5933110aedd7b16303e872bd1995efab0ac1a17357786"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-337-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Tiep-can-thong-tin-168/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "337/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-337-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Tiep-can-thong-tin-168/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-337-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Tiep-can-thong-tin-168/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-337-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Tiep-can-thong-tin-168/",
+      "status": "pending",
+      "title": "Nghị định số 337/2026/NĐ-CP của Chính phủ: Quy định chi tiết một số điều và biện pháp thi hành Luật Tiếp cận thông tin",
+      "verification_priority": 45,
+      "worker_inbox_id": "34772b968ed32bfcd171d71016a25a5b59e201fdec9a491e0162e7f31ba478f0",
+      "worker_inbox_ids": [
+        "34772b968ed32bfcd171d71016a25a5b59e201fdec9a491e0162e7f31ba478f0"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-340-2026-ND-CP-cua-Chinh-phu-Sua-doi-bo-sung-mot-so-dieu-cua-Nghi-dinh-so-140-2004-ND-CP-ngay-25-thang-6-nam-2004-cua-Chinh-phu-quy-dinh-chi-tiet-mot-so-dieu-cua-Luat-Bien-gioi-quoc-gia-169/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "340/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-340-2026-ND-CP-cua-Chinh-phu-Sua-doi-bo-sung-mot-so-dieu-cua-Nghi-dinh-so-140-2004-ND-CP-ngay-25-thang-6-nam-2004-cua-Chinh-phu-quy-dinh-chi-tiet-mot-so-dieu-cua-Luat-Bien-gioi-quoc-gia-169/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-340-2026-ND-CP-cua-Chinh-phu-Sua-doi-bo-sung-mot-so-dieu-cua-Nghi-dinh-so-140-2004-ND-CP-ngay-25-thang-6-nam-2004-cua-Chinh-phu-quy-dinh-chi-tiet-mot-so-dieu-cua-Luat-Bien-gioi-quoc-gia-169/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-340-2026-ND-CP-cua-Chinh-phu-Sua-doi-bo-sung-mot-so-dieu-cua-Nghi-dinh-so-140-2004-ND-CP-ngay-25-thang-6-nam-2004-cua-Chinh-phu-quy-dinh-chi-tiet-mot-so-dieu-cua-Luat-Bien-gioi-quoc-gia-169/",
+      "status": "pending",
+      "title": "Nghị định số 340/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 140/2004/NĐ-CP ngày 25 tháng 6 năm 2004 của Chính phủ quy định chi tiết một số điều của Luật Biên giới quốc gia",
+      "verification_priority": 45,
+      "worker_inbox_id": "4bb5dccf51842e2cf2401ec646ae9de2200c85fec8f1867a29e8a2e50a03ccaf",
+      "worker_inbox_ids": [
+        "4bb5dccf51842e2cf2401ec646ae9de2200c85fec8f1867a29e8a2e50a03ccaf"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-341-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-An-ninh-mang-ve-hoat-dong-mat-ma-dan-su-170/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "341/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-341-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-An-ninh-mang-ve-hoat-dong-mat-ma-dan-su-170/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-341-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-An-ninh-mang-ve-hoat-dong-mat-ma-dan-su-170/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-341-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-An-ninh-mang-ve-hoat-dong-mat-ma-dan-su-170/",
+      "status": "pending",
+      "title": "Nghị định số 341/2026/NĐ-CP của Chính phủ: Quy định chi tiết một số điều và biện pháp thi hành Luật An ninh mạng về hoạt động mật mã dân sự",
+      "verification_priority": 45,
+      "worker_inbox_id": "2c07d35c4b6d59f4dd9cb224a394e8829d0c4480a8bdf3b86dcd4530a6a4c487",
+      "worker_inbox_ids": [
+        "2c07d35c4b6d59f4dd9cb224a394e8829d0c4480a8bdf3b86dcd4530a6a4c487"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-347-2026-ND-CP-cua-Chinh-phu-186/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "347/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-347-2026-ND-CP-cua-Chinh-phu-186/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-347-2026-ND-CP-cua-Chinh-phu-186/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-347-2026-ND-CP-cua-Chinh-phu-186/",
+      "status": "pending",
+      "title": "Nghị định số 347/2026/NĐ-CP của Chính phủ",
+      "verification_priority": 45,
+      "worker_inbox_id": "f42bbc87609f3e1dc3884938716fd6522dcd933b187589490fc9024412c70bfd",
+      "worker_inbox_ids": [
+        "f42bbc87609f3e1dc3884938716fd6522dcd933b187589490fc9024412c70bfd"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-356-2026-ND-CP-cua-Chinh-phu-Bai-bo-mot-so-nghi-dinh-cua-Chinh-phu-187/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "356/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-356-2026-ND-CP-cua-Chinh-phu-Bai-bo-mot-so-nghi-dinh-cua-Chinh-phu-187/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-356-2026-ND-CP-cua-Chinh-phu-Bai-bo-mot-so-nghi-dinh-cua-Chinh-phu-187/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-356-2026-ND-CP-cua-Chinh-phu-Bai-bo-mot-so-nghi-dinh-cua-Chinh-phu-187/",
+      "status": "pending",
+      "title": "Nghị định số 356/2026/NĐ-CP của Chính phủ: Bãi bỏ một số nghị định của Chính phủ",
+      "verification_priority": 45,
+      "worker_inbox_id": "02795f4faac6e5e8b52a23bf400d689a4629351c85e4c10fd705128ea99b9b16",
+      "worker_inbox_ids": [
+        "02795f4faac6e5e8b52a23bf400d689a4629351c85e4c10fd705128ea99b9b16"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-368-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-de-to-chuc-huong-dan-thi-hanh-Luat-Thi-dua-khen-thuong-188/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "368/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-368-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-de-to-chuc-huong-dan-thi-hanh-Luat-Thi-dua-khen-thuong-188/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-368-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-de-to-chuc-huong-dan-thi-hanh-Luat-Thi-dua-khen-thuong-188/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-368-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-de-to-chuc-huong-dan-thi-hanh-Luat-Thi-dua-khen-thuong-188/",
+      "status": "pending",
+      "title": "Nghị định số 368/2026/NĐ-CP của Chính phủ: Quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Thi đua, khen thưởng",
+      "verification_priority": 45,
+      "worker_inbox_id": "2fbdf7d8e6bb59ee8e869c70c8390af79902bbbcfb78efee24105939f08d5965",
+      "worker_inbox_ids": [
+        "2fbdf7d8e6bb59ee8e869c70c8390af79902bbbcfb78efee24105939f08d5965"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-372-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-hoat-dong-dinh-danh-xac-thuc-truy-xuat-nguon-goc-san-pham-hang-hoa-190/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "372/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-372-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-hoat-dong-dinh-danh-xac-thuc-truy-xuat-nguon-goc-san-pham-hang-hoa-190/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-372-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-hoat-dong-dinh-danh-xac-thuc-truy-xuat-nguon-goc-san-pham-hang-hoa-190/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-372-2026-ND-CP-cua-Chinh-phu-Quy-dinh-ve-hoat-dong-dinh-danh-xac-thuc-truy-xuat-nguon-goc-san-pham-hang-hoa-190/",
+      "status": "pending",
+      "title": "Nghị định số 372/2026/NĐ-CP của Chính phủ: Quy định về hoạt động định danh, xác thực, truy xuất nguồn gốc sản phẩm, hàng hoá",
+      "verification_priority": 45,
+      "worker_inbox_id": "aae1c5f5f729868624dfbbe574b0bbfe8639b5c7b23c436388214f5d35fe8227",
+      "worker_inbox_ids": [
+        "aae1c5f5f729868624dfbbe574b0bbfe8639b5c7b23c436388214f5d35fe8227"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-378-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Phat-trien-do-thi-192/": {
       "agency": "Công an Thái Nguyên",
@@ -36232,17 +36829,46 @@
       "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-378-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Phat-trien-do-thi-192/",
       "last_checked": "2026-12-13T07:50:42+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T04:51:28+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-378-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Phat-trien-do-thi-192/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-378-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Phat-trien-do-thi-192/",
+      "status": "pending",
       "title": "[378/2026/NĐ-CP] Nghị định số 378/2026/NĐ-CP của Chính phủ: Quy định chi tiết một số điều và biện pháp thi hành Luật Phát triển đô thị",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "864e121fede209deae3c4f2639d30dcf0d23919948000077b8f5738216b3233e",
+      "worker_inbox_ids": [
+        "864e121fede209deae3c4f2639d30dcf0d23919948000077b8f5738216b3233e"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-386-2026-ND-CP-cua-Chinh-phu-Quy-dinh-co-che-dot-pha-phat-trien-cho-hoat-dong-sang-tao-khai-thac-du-lieu-quoc-gia-hoat-dong-sang-tao-khai-thac-du-lieu-tai-Trung-tam-Sang-tao-khai-thac-du-lieu-thuoc-Trung-tam-du-lieu-quoc-gia-191/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "386/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-386-2026-ND-CP-cua-Chinh-phu-Quy-dinh-co-che-dot-pha-phat-trien-cho-hoat-dong-sang-tao-khai-thac-du-lieu-quoc-gia-hoat-dong-sang-tao-khai-thac-du-lieu-tai-Trung-tam-Sang-tao-khai-thac-du-lieu-thuoc-Trung-tam-du-lieu-quoc-gia-191/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-386-2026-ND-CP-cua-Chinh-phu-Quy-dinh-co-che-dot-pha-phat-trien-cho-hoat-dong-sang-tao-khai-thac-du-lieu-quoc-gia-hoat-dong-sang-tao-khai-thac-du-lieu-tai-Trung-tam-Sang-tao-khai-thac-du-lieu-thuoc-Trung-tam-du-lieu-quoc-gia-191/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-386-2026-ND-CP-cua-Chinh-phu-Quy-dinh-co-che-dot-pha-phat-trien-cho-hoat-dong-sang-tao-khai-thac-du-lieu-quoc-gia-hoat-dong-sang-tao-khai-thac-du-lieu-tai-Trung-tam-Sang-tao-khai-thac-du-lieu-thuoc-Trung-tam-du-lieu-quoc-gia-191/",
+      "status": "pending",
+      "title": "Nghị định số 386/2026/NĐ-CP của Chính phủ: Quy định cơ chế đột phá phát triển cho hoạt động sáng tạo, khai thác dữ liệu quốc gia; hoạt động sáng tạo, khai thác dữ liệu tại Trung tâm Sáng tạo, khai thác dữ liệu thuộc Trung tâm dữ liệu quốc gia",
+      "verification_priority": 45,
+      "worker_inbox_id": "c3c220c4b74d33d0577e5d1b32a163ad119b4b89a97bc000386f012d238d29aa",
+      "worker_inbox_ids": [
+        "c3c220c4b74d33d0577e5d1b32a163ad119b4b89a97bc000386f012d238d29aa"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-397-2026-ND-CP-cua-Chinh-phu-195/": {
       "agency": "Công an Thái Nguyên",
@@ -36255,17 +36881,24 @@
       "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-397-2026-ND-CP-cua-Chinh-phu-195/",
       "last_checked": "2026-12-13T08:45:16+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T04:51:28+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-397-2026-ND-CP-cua-Chinh-phu-195/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-397-2026-ND-CP-cua-Chinh-phu-195/",
+      "status": "pending",
       "title": "[397/2026/NĐ-CP] Nghị định số 397/2026/NĐ-CP của Chính phủ",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "d9cd4ac2d427c3d94b7d616357c8dc84c708778c143a98685aa1f7816f7d2bb2",
+      "worker_inbox_ids": [
+        "d9cd4ac2d427c3d94b7d616357c8dc84c708778c143a98685aa1f7816f7d2bb2"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-400-2026-ND-CP-cua-Chinh-phu-Quy-dinh-che-do-nghi-duong-cham-soc-khi-mac-benh-hiem-ngheo-che-do-thong-tin-ho-tro-tang-le-khi-tu-tran-doi-voi-si-quan-Cong-an-nhan-dan-nghi-huu-196/": {
       "agency": "Công an Thái Nguyên",
@@ -36278,17 +36911,24 @@
       "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-400-2026-ND-CP-cua-Chinh-phu-Quy-dinh-che-do-nghi-duong-cham-soc-khi-mac-benh-hiem-ngheo-che-do-thong-tin-ho-tro-tang-le-khi-tu-tran-doi-voi-si-quan-Cong-an-nhan-dan-nghi-huu-196/",
       "last_checked": "2026-12-13T09:17:36+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T04:51:28+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-400-2026-ND-CP-cua-Chinh-phu-Quy-dinh-che-do-nghi-duong-cham-soc-khi-mac-benh-hiem-ngheo-che-do-thong-tin-ho-tro-tang-le-khi-tu-tran-doi-voi-si-quan-Cong-an-nhan-dan-nghi-huu-196/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-400-2026-ND-CP-cua-Chinh-phu-Quy-dinh-che-do-nghi-duong-cham-soc-khi-mac-benh-hiem-ngheo-che-do-thong-tin-ho-tro-tang-le-khi-tu-tran-doi-voi-si-quan-Cong-an-nhan-dan-nghi-huu-196/",
+      "status": "pending",
       "title": "[400/2026/NĐ-CP] Nghị định số 400/2026/NĐ-CP của Chính phủ: Quy định chế độ nghỉ dưỡng, chăm sóc khi mắc bệnh hiểm nghèo, chế độ thông tin, hỗ trợ tang lễ khi từ trần đối với sĩ quan Công an nhân dân nghỉ hưu",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "788eb49c776ad40e6eb70662cf02f510cd1e04e9ddd3820d2a847ebaf034882b",
+      "worker_inbox_ids": [
+        "788eb49c776ad40e6eb70662cf02f510cd1e04e9ddd3820d2a847ebaf034882b"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-401-2026-ND-CP-cua-Chinh-phu-Quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-cong-nghiep-cong-nghe-so-197/": {
       "agency": "Công an Thái Nguyên",
@@ -36301,17 +36941,24 @@
       "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-401-2026-ND-CP-cua-Chinh-phu-Quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-cong-nghiep-cong-nghe-so-197/",
       "last_checked": "2026-12-11T16:50:43+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T03:47:53+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-401-2026-ND-CP-cua-Chinh-phu-Quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-cong-nghiep-cong-nghe-so-197/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-401-2026-ND-CP-cua-Chinh-phu-Quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-cong-nghiep-cong-nghe-so-197/",
+      "status": "pending",
       "title": "[401/2026/NĐ-CP] Nghị định số 401/2026/NĐ-CP của Chính phủ: Quy định xử phạt vi phạm hành chính trong lĩnh vực công nghiệp công nghệ số",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "d6e0adc0b092a535e952674b12994c5fdac476ab5579c70f8f53b6e55e9e7f2d",
+      "worker_inbox_ids": [
+        "d6e0adc0b092a535e952674b12994c5fdac476ab5579c70f8f53b6e55e9e7f2d"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-409-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Tro-giup-phap-ly-198/": {
       "agency": "Công an Thái Nguyên",
@@ -36324,17 +36971,24 @@
       "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-409-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Tro-giup-phap-ly-198/",
       "last_checked": "2026-12-12T00:09:34+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T03:47:53+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-409-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Tro-giup-phap-ly-198/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-409-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-Luat-Tro-giup-phap-ly-198/",
+      "status": "pending",
       "title": "[409/2026/NĐ-CP] Nghị định số 409/2026/NĐ-CP của Chính phủ: Quy định chi tiết một số điều và biện pháp thi hành Luật Trợ giúp pháp lý",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "12426dc6e0c1ff82ed6edcd2ab8983aefbce95d3a151f35d3605b1fefe2e5f04",
+      "worker_inbox_ids": [
+        "12426dc6e0c1ff82ed6edcd2ab8983aefbce95d3a151f35d3605b1fefe2e5f04"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-414-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-de-to-chuc-huong-dan-thi-hanh-Luat-Tin-nguong-ton-giao-221/": {
       "agency": "Công an Thái Nguyên",
@@ -36347,17 +37001,24 @@
       "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-414-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-de-to-chuc-huong-dan-thi-hanh-Luat-Tin-nguong-ton-giao-221/",
       "last_checked": "2026-12-20T16:51:14+00:00",
       "last_error": "",
-      "last_seen": "2026-12-20T16:52:22+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-414-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-de-to-chuc-huong-dan-thi-hanh-Luat-Tin-nguong-ton-giao-221/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-414-2026-ND-CP-cua-Chinh-phu-Quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-de-to-chuc-huong-dan-thi-hanh-Luat-Tin-nguong-ton-giao-221/",
       "status": "pending",
       "title": "[414/2026/NĐ-CP] Nghị định số 414/2026/NĐ-CP của Chính phủ: Quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Tín ngưỡng, tôn giáo",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "84ede68c2cec594b2ec2d7753353b2f12c12a6c47ccf6c397d392efd1ab7268c",
+      "worker_inbox_ids": [
+        "84ede68c2cec594b2ec2d7753353b2f12c12a6c47ccf6c397d392efd1ab7268c"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-426-2026-ND-CP-Sua-doi-bo-sung-mot-so-dieu-cua-ND-so-49-2019-ND-CP-ngay-6-6-2019-cua-Chinh-phu-quy-dinh-chi-tiet-va-bien-phap-thi-hanh-mot-so-dieu-cua-Luat-CAND-duoc-sua-doi-bo-sung-boi-ND-so-57-2023-ND-CP-ND-so-184-2025-ND-CP-220/": {
       "agency": "Công an Thái Nguyên",
@@ -36370,86 +37031,136 @@
       "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-426-2026-ND-CP-Sua-doi-bo-sung-mot-so-dieu-cua-ND-so-49-2019-ND-CP-ngay-6-6-2019-cua-Chinh-phu-quy-dinh-chi-tiet-va-bien-phap-thi-hanh-mot-so-dieu-cua-Luat-CAND-duoc-sua-doi-bo-sung-boi-ND-so-57-2023-ND-CP-ND-so-184-2025-ND-CP-220/",
       "last_checked": "2026-12-20T16:51:14+00:00",
       "last_error": "",
-      "last_seen": "2026-12-20T16:52:22+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-426-2026-ND-CP-Sua-doi-bo-sung-mot-so-dieu-cua-ND-so-49-2019-ND-CP-ngay-6-6-2019-cua-Chinh-phu-quy-dinh-chi-tiet-va-bien-phap-thi-hanh-mot-so-dieu-cua-Luat-CAND-duoc-sua-doi-bo-sung-boi-ND-so-57-2023-ND-CP-ND-so-184-2025-ND-CP-220/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-dinh-so-426-2026-ND-CP-Sua-doi-bo-sung-mot-so-dieu-cua-ND-so-49-2019-ND-CP-ngay-6-6-2019-cua-Chinh-phu-quy-dinh-chi-tiet-va-bien-phap-thi-hanh-mot-so-dieu-cua-Luat-CAND-duoc-sua-doi-bo-sung-boi-ND-so-57-2023-ND-CP-ND-so-184-2025-ND-CP-220/",
       "status": "pending",
       "title": "[426/2026/NĐ-CP] Nghị định số 426/2026/NĐ-CP: Sửa đổi, bổ sung một số điều của NĐ số 49/2019/NĐ-CP ngày 6/6/2019 của Chính phủ quy định chi tiết và biện pháp thi hành một số điều của Luật CAND được sửa đổi, bổ sung bởi NĐ số 57/2023/NĐ-CP, NĐ số 184/2025/NĐ-CP",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "74a6e61c5fc09a4a6626505b0be2665f2909c3e869be54740c948192af9dfe1d",
+      "worker_inbox_ids": [
+        "74a6e61c5fc09a4a6626505b0be2665f2909c3e869be54740c948192af9dfe1d"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-37-2026-QH16-cua-Quoc-hoi-Ve-co-che-chinh-sach-dac-thu-de-xu-ly-vi-pham-phap-luat-lien-quan-den-kinh-te-nha-nuoc-kinh-te-tu-nhan-va-ung-dung-khoa-hoc-cong-nghe-doi-moi-sang-tao-chuyen-doi-so-185/": {
-      "agency": "Quốc hội",
+      "agency": "Công an Thái Nguyên",
       "attempts": 1,
       "date_basis": "unknown",
       "date_evidence": "Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.",
       "doc_number": "37/2026/QH16",
       "doc_type": "Nghị quyết",
       "first_seen": "2026-12-20T16:50:48+00:00",
-      "identity": "number:37/2026/QH16|issuer:QH16|locality:|authority:|type:nghị quyết",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-37-2026-QH16-cua-Quoc-hoi-Ve-co-che-chinh-sach-dac-thu-de-xu-ly-vi-pham-phap-luat-lien-quan-den-kinh-te-nha-nuoc-kinh-te-tu-nhan-va-ung-dung-khoa-hoc-cong-nghe-doi-moi-sang-tao-chuyen-doi-so-185/",
       "last_checked": "2026-12-20T16:51:14+00:00",
       "last_error": "",
-      "last_seen": "2026-12-20T16:52:22+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-37-2026-QH16-cua-Quoc-hoi-Ve-co-che-chinh-sach-dac-thu-de-xu-ly-vi-pham-phap-luat-lien-quan-den-kinh-te-nha-nuoc-kinh-te-tu-nhan-va-ung-dung-khoa-hoc-cong-nghe-doi-moi-sang-tao-chuyen-doi-so-185/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-37-2026-QH16-cua-Quoc-hoi-Ve-co-che-chinh-sach-dac-thu-de-xu-ly-vi-pham-phap-luat-lien-quan-den-kinh-te-nha-nuoc-kinh-te-tu-nhan-va-ung-dung-khoa-hoc-cong-nghe-doi-moi-sang-tao-chuyen-doi-so-185/",
       "status": "pending",
       "title": "Nghị quyết số 37/2026/QH16 của Quốc hội: Về cơ chế, chính sách đặc thù để xử lý vi phạm pháp luật liên quan đến kinh tế nhà nước, kinh tế tư nhân và ứng dụng khoa học, công nghệ, đổi mới sáng tạo, chuyển đổi số",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "1bfbe2966afe94e60df3a471d472a4e38412bfed32de54c7ab30a465f93f310e",
+      "worker_inbox_ids": [
+        "1bfbe2966afe94e60df3a471d472a4e38412bfed32de54c7ab30a465f93f310e"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-54-2026-QH16-cua-Quoc-hoi-Ve-viec-thi-hanh-Bo-luat-Hinh-su-so-36-2026-QH16-218/": {
-      "agency": "Quốc hội",
+      "agency": "Công an Thái Nguyên",
       "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.",
       "doc_number": "54/2026/QH16",
       "doc_type": "Nghị quyết",
       "first_seen": "2026-12-10T06:04:21+00:00",
-      "identity": "number:54/2026/QH16|issuer:QH16|locality:|authority:|type:nghị quyết",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-54-2026-QH16-cua-Quoc-hoi-Ve-viec-thi-hanh-Bo-luat-Hinh-su-so-36-2026-QH16-218/",
       "last_checked": "2026-12-14T16:16:52+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T06:06:55+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-54-2026-QH16-cua-Quoc-hoi-Ve-viec-thi-hanh-Bo-luat-Hinh-su-so-36-2026-QH16-218/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-54-2026-QH16-cua-Quoc-hoi-Ve-viec-thi-hanh-Bo-luat-Hinh-su-so-36-2026-QH16-218/",
+      "status": "pending",
       "title": "Nghị quyết số 54/2026/QH16 của Quốc hội: Về việc thi hành Bộ luật Hình sự số 36/2026/QH16",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "911036ed7a1fa1b809ff812cf89ae0597075e6d2053a59bf95b51a4ed43d0e2f",
+      "worker_inbox_ids": [
+        "911036ed7a1fa1b809ff812cf89ae0597075e6d2053a59bf95b51a4ed43d0e2f"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-60-2026-QH16-cua-Quoc-hoi-Ve-viec-thi-hanh-Bo-luat-To-tung-hinh-su-so-50-2026-QH16-219/": {
-      "agency": "Quốc hội",
+      "agency": "Công an Thái Nguyên",
       "attempts": 2,
       "date_basis": "unknown",
       "date_evidence": "Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.",
       "doc_number": "60/2026/QH16",
       "doc_type": "Nghị quyết",
       "first_seen": "2026-12-10T03:45:44+00:00",
-      "identity": "number:60/2026/QH16|issuer:QH16|locality:|authority:|type:nghị quyết",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-60-2026-QH16-cua-Quoc-hoi-Ve-viec-thi-hanh-Bo-luat-To-tung-hinh-su-so-50-2026-QH16-219/",
       "last_checked": "2026-12-12T00:42:40+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T03:47:53+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-60-2026-QH16-cua-Quoc-hoi-Ve-viec-thi-hanh-Bo-luat-To-tung-hinh-su-so-50-2026-QH16-219/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Nghi-quyet-so-60-2026-QH16-cua-Quoc-hoi-Ve-viec-thi-hanh-Bo-luat-To-tung-hinh-su-so-50-2026-QH16-219/",
+      "status": "pending",
       "title": "Nghị quyết số 60/2026/QH16 của Quốc hội: Về việc thi hành Bộ luật Tố tụng hình sự số 50/2026/QH16",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "6f1318e1a51ab394e82f86a183781688c844fa93fca8e31c7258b86c414301af",
+      "worker_inbox_ids": [
+        "6f1318e1a51ab394e82f86a183781688c844fa93fca8e31c7258b86c414301af"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Quyet-dinh-so-662-QD-TW-ngay-16-11-2026-cua-Ban-Bi-thu-217/": {
+      "agency": "Công an Thái Nguyên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "662-QĐ/TW",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Quyet-dinh-so-662-QD-TW-ngay-16-11-2026-cua-Ban-Bi-thu-217/",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Quyet-dinh-so-662-QD-TW-ngay-16-11-2026-cua-Ban-Bi-thu-217/",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Quyet-dinh-so-662-QD-TW-ngay-16-11-2026-cua-Ban-Bi-thu-217/",
+      "status": "pending",
+      "title": "Quyết định số 662-QĐ/TW, ngày 16/11/2026 của Ban Bí thư",
+      "verification_priority": 45,
+      "worker_inbox_id": "532c0b2616864bc624c560e3ff0f8893153f8a9edb14e7b17b946f97081a79d2",
+      "worker_inbox_ids": [
+        "532c0b2616864bc624c560e3ff0f8893153f8a9edb14e7b17b946f97081a79d2"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Thong-tu-Ban-hanh-Quy-chuan-ky-thuat-quoc-gia-ve-sinh-trac-hoc-ADN-nhan-dang-ca-the-nguoi-213/": {
       "agency": "Công an Thái Nguyên",
@@ -36807,17 +37518,24 @@
       "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Thong-tu-so-59-2026-TT-BKHCN-cua-Bo-Khoa-hoc-va-Cong-nghe-Bai-bo-mot-so-thong-tu-do-Bo-truong-Bo-Thong-tin-va-Truyen-thong-ban-hanh-trong-linh-vuc-chu-ky-dien-tu-va-dich-vu-tin-cay-193/",
       "last_checked": "2026-12-12T02:12:59+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T03:47:53+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Thong-tu-so-59-2026-TT-BKHCN-cua-Bo-Khoa-hoc-va-Cong-nghe-Bai-bo-mot-so-thong-tu-do-Bo-truong-Bo-Thong-tin-va-Truyen-thong-ban-hanh-trong-linh-vuc-chu-ky-dien-tu-va-dich-vu-tin-cay-193/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Thong-tu-so-59-2026-TT-BKHCN-cua-Bo-Khoa-hoc-va-Cong-nghe-Bai-bo-mot-so-thong-tu-do-Bo-truong-Bo-Thong-tin-va-Truyen-thong-ban-hanh-trong-linh-vuc-chu-ky-dien-tu-va-dich-vu-tin-cay-193/",
+      "status": "pending",
       "title": "[59/2026/TT-BKHCN] Thông tư số 59/2026/TT-BKHCN của Bộ Khoa học và Công nghệ: Bãi bỏ một số thông tư do Bộ trưởng Bộ Thông tin và Truyền thông ban hành trong lĩnh vực chữ ký điện tử và dịch vụ tin cậy",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "844a0ec2fb9bc683fffc3957a764c9929075079a2c43ac3e3b2ac0584f61a0bd",
+      "worker_inbox_ids": [
+        "844a0ec2fb9bc683fffc3957a764c9929075079a2c43ac3e3b2ac0584f61a0bd"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Thong-tu-sua-doi-bo-sung-mot-so-dieu-cua-Thong-tu-so-28-2026-TT-BC-ngay-28-thang-3-nam-2026-cua-Bo-truong-Bo-Cong-an-quy-dinh-ve-phat-ngon-va-cung-cap-thong-tin-cho-bao-chi-cua-Cong-an-nhan-dan-207/": {
       "agency": "Công an Thái Nguyên",
@@ -36872,20 +37590,27 @@
       "date_evidence": "Nhiều ngày ban hành khác nhau; cần xác minh bản gốc.",
       "doc_type": "Dự thảo",
       "first_seen": "2026-12-10T03:45:44+00:00",
-      "identity": "url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/du-thao-Quyet-dinh-Ban-hanh-Quy-che-phoi-hop-giua-cac-so-ban-nganh-va-Uy-ban-nhan-dan-cac-xa-phuong-trong-quan-ly-nguoi-nuoc-ngoai-cu-tru-hoat-dong-tren-dia-ban-tinh-Thai-Nguyen-216/",
+      "identity": "draft-url:https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/du-thao-Quyet-dinh-Ban-hanh-Quy-che-phoi-hop-giua-cac-so-ban-nganh-va-Uy-ban-nhan-dan-cac-xa-phuong-trong-quan-ly-nguoi-nuoc-ngoai-cu-tru-hoat-dong-tren-dia-ban-tinh-Thai-Nguyen-216/",
       "last_checked": "2026-12-12T03:17:23+00:00",
       "last_error": "",
-      "last_seen": "2026-12-10T03:47:53+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/du-thao-Quyet-dinh-Ban-hanh-Quy-che-phoi-hop-giua-cac-so-ban-nganh-va-Uy-ban-nhan-dan-cac-xa-phuong-trong-quan-ly-nguoi-nuoc-ngoai-cu-tru-hoat-dong-tren-dia-ban-tinh-Thai-Nguyen-216/",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/du-thao-Quyet-dinh-Ban-hanh-Quy-che-phoi-hop-giua-cac-so-ban-nganh-va-Uy-ban-nhan-dan-cac-xa-phuong-trong-quan-ly-nguoi-nuoc-ngoai-cu-tru-hoat-dong-tren-dia-ban-tinh-Thai-Nguyen-216/",
+      "status": "pending",
       "title": "[(dự thảo)] dự thảo Quyết định Ban hành Quy chế phối hợp giữa các sở, ban, ngành và Ủy ban nhân dân các xã, phường trong quản lý người nước ngoài cư trú, hoạt động trên địa bàn tỉnh Thái Nguyên",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "390ee6324c5c0d41a96b4064cb84154679a9687a3e9dbcd32dd3acc5186b2c58",
+      "worker_inbox_ids": [
+        "390ee6324c5c0d41a96b4064cb84154679a9687a3e9dbcd32dd3acc5186b2c58"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://congbao.chinhphu.vn/van-ban-dang-cong-bao/cong-van-dieu-hanh-l69.htm": {
       "agency": "Công báo Chính phủ - Văn bản mới nhất (trang đầu)",
@@ -48558,7 +49283,7 @@
       "worker_origin": "Apps Script A"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/van-ban-tuyen-truyen/nghi-quyet-so-27--nqtu-cua-ban-thuong-vu-tinh-uy-quan-diem-muc-tieu-chi-tieu.html": {
-      "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
+      "agency": "Đại Biểu nhân dân Hưng yên",
       "attempts": 1,
       "date_basis": "unknown",
       "date_evidence": "",
@@ -48567,20 +49292,27 @@
       "identity": "url:https://ddbqhhdnd.hungyen.gov.vn/van-ban-tuyen-truyen/nghi-quyet-so-27--nqtu-cua-ban-thuong-vu-tinh-uy-quan-diem-muc-tieu-chi-tieu.html",
       "last_checked": "2026-12-21T09:57:40+00:00",
       "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /van-ban-tuyen-truyen/nghi-quyet-so-27--nqtu-cua-ban-thuong-vu-tinh-uy-quan-diem-muc-tieu-chi-tieu.html (",
-      "last_seen": "2026-12-21T09:59:38+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/van-ban-tuyen-truyen/nghi-quyet-so-27--nqtu-cua-ban-thuong-vu-tinh-uy-quan-diem-muc-tieu-chi-tieu.html",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://ddbqhhdnd.hungyen.gov.vn/van-ban-tuyen-truyen/nghi-quyet-so-27--nqtu-cua-ban-thuong-vu-tinh-uy-quan-diem-muc-tieu-chi-tieu.html",
       "status": "pending",
       "title": "Nghị quyết số 27- NQ/TU của Ban Thường vụ Tỉnh ủy: Quan điểm, mục tiêu, chỉ tiêu",
-      "verification_status": "fetch_error"
+      "verification_priority": 45,
+      "verification_status": "fetch_error",
+      "worker_inbox_id": "18c78630458c56200b452d53d8e2f433f176a453a2bf5af9cc9503545a3c8086",
+      "worker_inbox_ids": [
+        "18c78630458c56200b452d53d8e2f433f176a453a2bf5af9cc9503545a3c8086"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/van-ban-tuyen-truyen/nghi-quyet-so-27-nqtu-cua-ban-thuong-vu-tinh-uy-nhiem-vu-va-giai-phap.html": {
-      "agency": "Đoàn ĐBQH và HĐND tỉnh Hưng Yên",
+      "agency": "Đại Biểu nhân dân Hưng yên",
       "attempts": 1,
       "date_basis": "unknown",
       "date_evidence": "",
@@ -48590,17 +49322,24 @@
       "identity": "number:27-NQ/TU|issuer:TU|locality:|authority:",
       "last_checked": "2026-12-21T09:57:41+00:00",
       "last_error": "SSL: Không xác minh được chứng chỉ TLS: HTTPSConnectionPool(host='ddbqhhdnd.hungyen.gov.vn', port=443): Max retries exceeded with url: /van-ban-tuyen-truyen/nghi-quyet-so-27-nqtu-cua-ban-thuong-vu-tinh-uy-nhiem-vu-va-giai-phap.html (Caused ",
-      "last_seen": "2026-12-21T09:59:38+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://ddbqhhdnd.hungyen.gov.vn/van-ban-tuyen-truyen/nghi-quyet-so-27-nqtu-cua-ban-thuong-vu-tinh-uy-nhiem-vu-va-giai-phap.html",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://ddbqhhdnd.hungyen.gov.vn/van-ban-tuyen-truyen/nghi-quyet-so-27-nqtu-cua-ban-thuong-vu-tinh-uy-nhiem-vu-va-giai-phap.html",
       "status": "pending",
       "title": "Nghị quyết số 27-NQ/TU của Ban Thường vụ Tỉnh ủy: Nhiệm vụ và giải pháp",
-      "verification_status": "fetch_error"
+      "verification_priority": 45,
+      "verification_status": "fetch_error",
+      "worker_inbox_id": "b3305e944268c0c4d224a21459d8f00b59e83f912e9c555ccc29f1b1a27f425e",
+      "worker_inbox_ids": [
+        "b3305e944268c0c4d224a21459d8f00b59e83f912e9c555ccc29f1b1a27f425e"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://ddbqhhdnd.hungyen.gov.vn/van-ban/luat-dat-dai.html": {
       "agency": "HĐND Hưng Yên - Tra cứu văn bản",
@@ -48653,6 +49392,48 @@
       "worker_inbox_id": "2ecd2ab382368c87a66e70ef849f09cd3d16642dd75c4140b81d0eea16ff344a",
       "worker_inbox_ids": [
         "2ecd2ab382368c87a66e70ef849f09cd3d16642dd75c4140b81d0eea16ff344a"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-ban-hanh-quy-dinh-nguyen-tac-tieu-chi-va-dinh-muc-phan-bo-du-toan-chi-thuong-xuyen-ngan-sach-dia-phuong-tinh-hung-yen-tu-nam-2027.html": {
+      "agency": "Đại Biểu nhân dân Hưng yên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-ban-hanh-quy-dinh-nguyen-tac-tieu-chi-va-dinh-muc-phan-bo-du-toan-chi-thuong-xuyen-ngan-sach-dia-phuong-tinh-hung-yen-tu-nam-2027.html",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-ban-hanh-quy-dinh-nguyen-tac-tieu-chi-va-dinh-muc-phan-bo-du-toan-chi-thuong-xuyen-ngan-sach-dia-phuong-tinh-hung-yen-tu-nam-2027.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-ban-hanh-quy-dinh-nguyen-tac-tieu-chi-va-dinh-muc-phan-bo-du-toan-chi-thuong-xuyen-ngan-sach-dia-phuong-tinh-hung-yen-tu-nam-2027.html",
+      "status": "pending",
+      "title": "Nghị quyết ban hành quy định nguyên tắc, tiêu chí và định mức phân bổ dự toán chi thường xuyên ngân sách địa phương tỉnh Hưng Yên từ năm 2027",
+      "verification_priority": 45,
+      "worker_inbox_id": "28991486150acb520957b17bbfa9b91074465c5c2306c4489388935094896e64",
+      "worker_inbox_ids": [
+        "28991486150acb520957b17bbfa9b91074465c5c2306c4489388935094896e64"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-ban-hanh-quy-dinh-phan-cap-nguon-thu-nhiem-vu-chi-va-ty-le-phan-tram-phan-chia-nguon-thu-giua-cac-cap-ngan-sach-tinh-hung-yen-tu-nam-2027.html": {
+      "agency": "Đại Biểu nhân dân Hưng yên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-ban-hanh-quy-dinh-phan-cap-nguon-thu-nhiem-vu-chi-va-ty-le-phan-tram-phan-chia-nguon-thu-giua-cac-cap-ngan-sach-tinh-hung-yen-tu-nam-2027.html",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-ban-hanh-quy-dinh-phan-cap-nguon-thu-nhiem-vu-chi-va-ty-le-phan-tram-phan-chia-nguon-thu-giua-cac-cap-ngan-sach-tinh-hung-yen-tu-nam-2027.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-ban-hanh-quy-dinh-phan-cap-nguon-thu-nhiem-vu-chi-va-ty-le-phan-tram-phan-chia-nguon-thu-giua-cac-cap-ngan-sach-tinh-hung-yen-tu-nam-2027.html",
+      "status": "pending",
+      "title": "Nghị quyết ban hành quy định phân cấp nguồn thu, nhiệm vụ chi và tỷ lệ phần trăm (%) phân chia nguồn thu giữa các cấp ngân sách tỉnh Hưng Yên từ năm 2027",
+      "verification_priority": 45,
+      "worker_inbox_id": "9ba830cbbb51d6d609ae78858cdda98662ca6b97b34a28e1626f5db0043473a7",
+      "worker_inbox_ids": [
+        "9ba830cbbb51d6d609ae78858cdda98662ca6b97b34a28e1626f5db0043473a7"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -48913,6 +49694,27 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-muc-chi-tiep-khach-nuoc-ngoai-to-chuc-hoi-nghi-hoi-thao-quoc-te-va-muc-chi-tiep-khach-trong-nuoc-tren-dia-ban-tinh-hung-yen.html": {
+      "agency": "Đại Biểu nhân dân Hưng yên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-muc-chi-tiep-khach-nuoc-ngoai-to-chuc-hoi-nghi-hoi-thao-quoc-te-va-muc-chi-tiep-khach-trong-nuoc-tren-dia-ban-tinh-hung-yen.html",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-muc-chi-tiep-khach-nuoc-ngoai-to-chuc-hoi-nghi-hoi-thao-quoc-te-va-muc-chi-tiep-khach-trong-nuoc-tren-dia-ban-tinh-hung-yen.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-muc-chi-tiep-khach-nuoc-ngoai-to-chuc-hoi-nghi-hoi-thao-quoc-te-va-muc-chi-tiep-khach-trong-nuoc-tren-dia-ban-tinh-hung-yen.html",
+      "status": "pending",
+      "title": "Nghị quyết quy định mức chi tiếp khách nước ngoài, tổ chức hội nghị, hội thảo quốc tế và mức chi tiếp khách trong nước trên địa bàn tỉnh Hưng Yên",
+      "verification_priority": 45,
+      "worker_inbox_id": "2d7afb4b14ccf0063613404e76e54950827a0e35bc04702af9e672a1e363b4bf",
+      "worker_inbox_ids": [
+        "2d7afb4b14ccf0063613404e76e54950827a0e35bc04702af9e672a1e363b4bf"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-muc-ho-tro-dang-ky-bao-ho-tai-san-tri-tue-den-nam-2030-tren-dia-ban-tinh-hung-yen.html": {
       "agency": "HĐND Hưng Yên - Tra cứu văn bản",
       "attempts": 10,
@@ -48995,6 +49797,27 @@
       "worker_inbox_id": "ae0c7ca39dffb9a5c1fcd5851e967ba985b4630ca089622ab6bda30b05258da8",
       "worker_inbox_ids": [
         "ae0c7ca39dffb9a5c1fcd5851e967ba985b4630ca089622ab6bda30b05258da8"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-ve-qua-tang-cua-tinh-hung-yen-nhan-dip-tet-nguyen-dan-va-ngay-thuong-binh-liet-si-doi-voi-doi-tuong-chinh-sach-nguoi-co-cong-voi-cach-mang-co-so-nuoi-duong-dieu-duong-nguoi-co-cong-trong-nam-2027.html": {
+      "agency": "Đại Biểu nhân dân Hưng yên",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-ve-qua-tang-cua-tinh-hung-yen-nhan-dip-tet-nguyen-dan-va-ngay-thuong-binh-liet-si-doi-voi-doi-tuong-chinh-sach-nguoi-co-cong-voi-cach-mang-co-so-nuoi-duong-dieu-duong-nguoi-co-cong-trong-nam-2027.html",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-ve-qua-tang-cua-tinh-hung-yen-nhan-dip-tet-nguyen-dan-va-ngay-thuong-binh-liet-si-doi-voi-doi-tuong-chinh-sach-nguoi-co-cong-voi-cach-mang-co-so-nuoi-duong-dieu-duong-nguoi-co-cong-trong-nam-2027.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://ddbqhhdnd.hungyen.gov.vn/van-ban/nghi-quyet-quy-dinh-ve-qua-tang-cua-tinh-hung-yen-nhan-dip-tet-nguyen-dan-va-ngay-thuong-binh-liet-si-doi-voi-doi-tuong-chinh-sach-nguoi-co-cong-voi-cach-mang-co-so-nuoi-duong-dieu-duong-nguoi-co-cong-trong-nam-2027.html",
+      "status": "pending",
+      "title": "Nghị quyết quy định về quà tặng của tỉnh Hưng Yên nhân dịp Tết Nguyên đán và Ngày Thương binh - Liệt sĩ đối với đối tượng chính sách người có công với cách mạng; cơ sở nuôi dưỡng, điều dưỡng người có công trong năm 2027",
+      "verification_priority": 45,
+      "worker_inbox_id": "574fd6f344e0c96ecb0f8c5c362bdea5b215bfc75f9a0aa3e8d34ebba68d9b72",
+      "worker_inbox_ids": [
+        "574fd6f344e0c96ecb0f8c5c362bdea5b215bfc75f9a0aa3e8d34ebba68d9b72"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -71857,7 +72680,7 @@
       "first_seen": "2026-12-15T14:20:38+00:00",
       "last_checked": "2026-12-15T14:23:19+00:00",
       "last_error": "",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://luatvietnam.vn/hanh-chinh/thong-tu-35-2026-tt-btc-quy-dinh-che-do-tiep-khach-va-to-chuc-hoi-nghi-tai-viet-nam-430995-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -72124,7 +72947,7 @@
       "identity": "number:184/2026/TT-BCA|issuer:TT-BCA|locality:|authority:",
       "last_checked": "2026-12-12T12:18:21+00:00",
       "last_error": "",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:13:19+00:00",
       "link": "https://luatvietnam.vn/hinh-su/thong-tu-184-2026-tt-bca-quy-trinh-giam-dinh-ky-thuat-hinh-su-moi-nhat-tu-bo-cong-an-458427-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "sequence_hint": {
@@ -72154,7 +72977,7 @@
       "first_seen": "2026-12-16T13:25:36+00:00",
       "last_checked": "2026-12-20T10:59:28+00:00",
       "last_error": "",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://luatvietnam.vn/hinh-su/thong-tu-73-2026-tt-bca-quy-dinh-to-chuc-bo-may-thi-hanh-an-hinh-su-tam-giu-tam-giam-446719-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -81107,7 +81930,7 @@
       "first_seen": "2026-12-16T09:18:29+00:00",
       "last_checked": "2026-12-20T09:12:17+00:00",
       "last_error": "",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://luatvietnam.vn/vi-pham-hanh-chinh/thong-tu-150-2026-tt-bca-danh-muc-thiet-bi-ky-thuat-can-kiem-dinh-trong-cong-an-446718-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "excluded_old",
@@ -83741,7 +84564,7 @@
       "doc_number": "156/2026/TT-BCA",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-23T18:26:07+00:00",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-156-2026-TT-BCA-sua-doi-Thong-tu-28-2026-TT-BC%2525D0%252590-phat-ngon-va-cung-cap-thong-tin-cho-bao-chi-726568.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -92492,14 +93315,14 @@
     },
     "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/thong-tu-sua-doi-bo-sung-mot-so-dieu-cua-quy-dinh-danh-gia-hoc-sinh-tieu-hoc-ban-hanh-kem-theo-thong-tu-so-27-2020-tt-bg.html?categoryId=101914860": {
       "agency": "Bộ Giáo dục và Đào tạo",
-      "attempts": 14,
+      "attempts": 15,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "89/2026/TT-BGDĐT",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-03T09:56:12+00:00",
       "identity": "number:89/2026/TT-BGDĐT|issuer:TT-BGDĐT|locality:|authority:",
-      "last_checked": "2026-12-21T09:59:03+00:00",
+      "last_checked": "2026-12-24T10:14:20+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moet.gov.vn', port=443): Max retries exceeded with url: /van-ban/van-ban-quy-pham-phap-luat/thong-tu-sua-doi-bo-sung-mot-so-dieu-cua-quy-dinh-danh-gia-hoc-sinh-tieu-hoc-ban-hanh-kem-theo-th",
       "last_seen": "2026-12-03T09:56:12+00:00",
       "link": "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/thong-tu-sua-doi-bo-sung-mot-so-dieu-cua-quy-dinh-danh-gia-hoc-sinh-tieu-hoc-ban-hanh-kem-theo-thong-tu-so-27-2020-tt-bg.html?categoryId=101914860",
@@ -92561,14 +93384,14 @@
     },
     "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-nghi-dinh-quy-dinh-viec-cong-dan-viet-nam-ra-nuoc-ngoai-hoc-tap-giang-day-nghien-cuu-khoa-hoc-va-trao-d.html?categoryId=101914860": {
       "agency": "Bộ Giáo dục và Đào tạo - Văn bản QPPL",
-      "attempts": 14,
+      "attempts": 15,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "10/VBHN-NĐ-BGDĐT",
       "doc_type": "Văn bản hợp nhất",
       "first_seen": "2026-12-03T09:56:12+00:00",
       "identity": "number:10/VBHN-NĐ-BGDĐT|issuer:VBHN-NĐ-BGDĐT|locality:|authority:",
-      "last_checked": "2026-12-21T09:59:03+00:00",
+      "last_checked": "2026-12-24T10:14:21+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moet.gov.vn', port=443): Max retries exceeded with url: /van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-nghi-dinh-quy-dinh-viec-cong-dan-viet-nam-ra-nuoc-ngoai-hoc-tap-giang-day-nghien",
       "last_seen": "2026-12-03T09:56:12+00:00",
       "link": "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-nghi-dinh-quy-dinh-viec-cong-dan-viet-nam-ra-nuoc-ngoai-hoc-tap-giang-day-nghien-cuu-khoa-hoc-va-trao-d.html?categoryId=101914860",
@@ -92584,14 +93407,14 @@
     },
     "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-thong-tu-ban-hanh-chuong-trinh-boi-duong-giao-vien-day-tieng-ba-na-e-de-va-cham.html?categoryId=101914860": {
       "agency": "Bộ Giáo dục và Đào tạo",
-      "attempts": 14,
+      "attempts": 15,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "12/VBHN-TT-BGDĐT",
       "doc_type": "Văn bản hợp nhất",
       "first_seen": "2026-12-03T09:56:12+00:00",
       "identity": "number:12/VBHN-TT-BGDĐT|issuer:VBHN-TT-BGDĐT|locality:|authority:",
-      "last_checked": "2026-12-21T09:59:03+00:00",
+      "last_checked": "2026-12-24T10:14:21+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moet.gov.vn', port=443): Max retries exceeded with url: /van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-thong-tu-ban-hanh-chuong-trinh-boi-duong-giao-vien-day-tieng-ba-na-e-de-va-cham.",
       "last_seen": "2026-12-03T09:56:12+00:00",
       "link": "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-thong-tu-ban-hanh-chuong-trinh-boi-duong-giao-vien-day-tieng-ba-na-e-de-va-cham.html?categoryId=101914860",
@@ -92607,14 +93430,14 @@
     },
     "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-thong-tu-ban-hanh-chuong-trinh-boi-duong-giao-vien-day-tieng-jrai-khmer-va-mong.html?categoryId=101914860": {
       "agency": "Bộ Giáo dục và Đào tạo",
-      "attempts": 14,
+      "attempts": 15,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_number": "11/VBHN-TT-BGDĐT",
       "doc_type": "Văn bản hợp nhất",
       "first_seen": "2026-12-03T09:56:12+00:00",
       "identity": "number:11/VBHN-TT-BGDĐT|issuer:VBHN-TT-BGDĐT|locality:|authority:",
-      "last_checked": "2026-12-21T09:59:04+00:00",
+      "last_checked": "2026-12-24T10:14:22+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='moet.gov.vn', port=443): Max retries exceeded with url: /van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-thong-tu-ban-hanh-chuong-trinh-boi-duong-giao-vien-day-tieng-jrai-khmer-va-mong.",
       "last_seen": "2026-12-03T09:56:12+00:00",
       "link": "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-thong-tu-ban-hanh-chuong-trinh-boi-duong-giao-vien-day-tieng-jrai-khmer-va-mong.html?categoryId=101914860",
@@ -100291,6 +101114,50 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://nghean.gov.vn/?pageid=71897&p_steering=169177": {
+      "agency": "UBND tỉnh Nghệ An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "1215/TB-BTC",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://nghean.gov.vn/?p_steering=169177&pageid=71897",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://nghean.gov.vn/?pageid=71897&p_steering=169177",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://nghean.gov.vn/?pageid=71897&p_steering=169177",
+      "status": "pending",
+      "title": "V/v thực hiện Thông báo số 1215/TB-BTC ngày 21/12/2026 của Bộ Tài chính về việc công khai kết quả xử lý, khai thác nhà, đất dôi dư sau khi sắp xếp tổ chức bộ máy, sắp xếp đơn vị hành chính (đến ngày 21/12/2026)",
+      "verification_priority": 45,
+      "worker_inbox_id": "6583a6d2118676a982de9c942e93b79024b337b7719203b96ee10b731bbdb167",
+      "worker_inbox_ids": [
+        "6583a6d2118676a982de9c942e93b79024b337b7719203b96ee10b731bbdb167"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://nghean.gov.vn/?pageid=71897&p_steering=169180": {
+      "agency": "UBND tỉnh Nghệ An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "20893/BTC-CNTT",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://nghean.gov.vn/?p_steering=169180&pageid=71897",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://nghean.gov.vn/?pageid=71897&p_steering=169180",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://nghean.gov.vn/?pageid=71897&p_steering=169180",
+      "status": "pending",
+      "title": "V/v thực hiện Công văn số 20893/BTC-CNTT ngày 21/12/2026 của Bộ Tài chính (về việc chuẩn hóa dữ liệu phần mềm Quản lý tài sản công)",
+      "verification_priority": 45,
+      "worker_inbox_id": "3531a443e2f33da612c7c7b2d0d9409e6f74801da63be067aac7d9ccb992c445",
+      "worker_inbox_ids": [
+        "3531a443e2f33da612c7c7b2d0d9409e6f74801da63be067aac7d9ccb992c445"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://nghean.gov.vn/?pageid=71913&p_cate=10403": {
       "agency": "UBND tỉnh Nghệ An",
       "attempts": 15,
@@ -105099,21 +105966,32 @@
     },
     "https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-lich-lay-nuoc-phuc-vu-san-xuat-nong-nghiep-vu-dong-xuan-nam-2026-2027-tren-dia-ban-phu-1039277": {
       "agency": "Phường Phù Liễn",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết.",
       "doc_type": "Thông báo",
       "first_seen": "2026-12-23T10:42:12+00:00",
       "identity": "url:https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-lich-lay-nuoc-phuc-vu-san-xuat-nong-nghiep-vu-dong-xuan-nam-2026-2027-tren-dia-ban-phu-1039277",
-      "last_seen": "2026-12-23T10:44:06+00:00",
+      "last_checked": "2026-12-24T10:14:18+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-lich-lay-nuoc-phuc-vu-san-xuat-nong-nghiep-vu-dong-xuan-nam-2026-2027-tren-dia-ban-phu-1039277",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-lich-lay-nuoc-phuc-vu-san-xuat-nong-nghiep-vu-dong-xuan-nam-2026-2027-tren-dia-ban-phu-1039277",
       "status": "pending",
-      "title": "Thông báo lịch lấy nước phục vụ sản xuất nông nghiệp vụ Đông Xuân năm 2026–2027 trên địa bàn phường Phù Liễn"
+      "title": "Thông báo lịch lấy nước phục vụ sản xuất nông nghiệp vụ Đông Xuân năm 2026–2027 trên địa bàn phường Phù Liễn",
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "12ecd6d83db8f51b5b74116c19a67062be9ff4f2b1035e533aa8b83861d29a28",
+      "worker_inbox_ids": [
+        "12ecd6d83db8f51b5b74116c19a67062be9ff4f2b1035e533aa8b83861d29a28"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-ve-viec-cong-khai-thu-tuc-hanh-chinh-moi-ban-hanh-linh-vuc-nguoi-co-cong-thuoc-pham-vi-1039237": {
       "agency": "Phường Phù Liễn",
@@ -105135,21 +106013,32 @@
     },
     "https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-ve-viec-day-nhanh-tien-do-lam-dat-phuc-vu-san-xuat-vu-xuan-nam-2027-1039294": {
       "agency": "Phường Phù Liễn",
-      "attempts": 0,
+      "attempts": 1,
       "date_basis": "unknown",
+      "date_evidence": "Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết.",
       "doc_type": "Thông báo",
       "first_seen": "2026-12-23T10:42:12+00:00",
       "identity": "url:https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-ve-viec-day-nhanh-tien-do-lam-dat-phuc-vu-san-xuat-vu-xuan-nam-2027-1039294",
-      "last_seen": "2026-12-23T10:44:06+00:00",
+      "last_checked": "2026-12-24T10:14:18+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-ve-viec-day-nhanh-tien-do-lam-dat-phuc-vu-san-xuat-vu-xuan-nam-2027-1039294",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/chi-dao-dieu-hanh/thong-bao-ve-viec-day-nhanh-tien-do-lam-dat-phuc-vu-san-xuat-vu-xuan-nam-2027-1039294",
       "status": "pending",
-      "title": "Thông báo về việc đẩy nhanh tiến độ làm đất phục vụ sản xuất vụ Xuân năm 2027"
+      "title": "Thông báo về việc đẩy nhanh tiến độ làm đất phục vụ sản xuất vụ Xuân năm 2027",
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "7161b5785b695859d4c163f322ec06979f67be9fa53cc66b8f806dd0c6d150fc",
+      "worker_inbox_ids": [
+        "7161b5785b695859d4c163f322ec06979f67be9fa53cc66b8f806dd0c6d150fc"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://phulien.haiphong.gov.vn/huong-dan-su-dung-dich-vu-cong-truc-tuyen": {
       "agency": "Phường Phù Liễn",
@@ -105172,6 +106061,262 @@
       "status": "pending",
       "title": "Hướng dẫn sử dụng Dịch vụ công Trực tuyến",
       "verification_status": "not_found"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-v-v-tang-cuong-chi-dao-san-xuat-ung-pho-voi-thoi-tiet-ret-dam-ret-hai-1039288": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-v-v-tang-cuong-chi-dao-san-xuat-ung-pho-voi-thoi-tiet-ret-dam-ret-hai-1039288",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-v-v-tang-cuong-chi-dao-san-xuat-ung-pho-voi-thoi-tiet-ret-dam-ret-hai-1039288",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-v-v-tang-cuong-chi-dao-san-xuat-ung-pho-voi-thoi-tiet-ret-dam-ret-hai-1039288",
+      "status": "pending",
+      "title": "Công văn v/v tăng cường chỉ đạo sản xuất ứng phó với thời tiết rét đậm, rét hại",
+      "verification_priority": 45,
+      "worker_inbox_id": "a7d4c041855c8f82d8b354bfd607c7104d9657a7e9f951648e35296d6b559365",
+      "worker_inbox_ids": [
+        "a7d4c041855c8f82d8b354bfd607c7104d9657a7e9f951648e35296d6b559365"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-dang-ky-tai-khoan-su-dung-cong-thong-tin-quy-hoach-quoc-gia-1038627": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-dang-ky-tai-khoan-su-dung-cong-thong-tin-quy-hoach-quoc-gia-1038627",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-dang-ky-tai-khoan-su-dung-cong-thong-tin-quy-hoach-quoc-gia-1038627",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-dang-ky-tai-khoan-su-dung-cong-thong-tin-quy-hoach-quoc-gia-1038627",
+      "status": "pending",
+      "title": "Công văn về việc đăng ký tài khoản sử dụng Cổng thông tin quy hoạch quốc gia",
+      "verification_priority": 45,
+      "worker_inbox_id": "84bb4066d0d169fa8e754739169bf7b758f0ce8da7695b8e07dcd4be698eeefe",
+      "worker_inbox_ids": [
+        "84bb4066d0d169fa8e754739169bf7b758f0ce8da7695b8e07dcd4be698eeefe"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-thuc-hien-quy-dinh-ve-phong-chong-dich-benh-dong-vat-1040124": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-thuc-hien-quy-dinh-ve-phong-chong-dich-benh-dong-vat-1040124",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-thuc-hien-quy-dinh-ve-phong-chong-dich-benh-dong-vat-1040124",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-thuc-hien-quy-dinh-ve-phong-chong-dich-benh-dong-vat-1040124",
+      "status": "pending",
+      "title": "Công văn Về việc thực hiện quy định về phòng, chống dịch bệnh động vật",
+      "verification_priority": 45,
+      "worker_inbox_id": "528ff1cb791a0a1cdbee49ce95180829961cc9c65fdc4e194ca22366f7371de7",
+      "worker_inbox_ids": [
+        "528ff1cb791a0a1cdbee49ce95180829961cc9c65fdc4e194ca22366f7371de7"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-trien-khai-nghi-dinh-so-344-2026-nd-cp-ngay-04-9-2026-cua-chinh-phu-quy-dinh-ve-1038633": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "344/2026/NĐ-CP",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "number:344/2026/NĐ-CP|issuer:NĐ-CP|locality:|authority:",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-trien-khai-nghi-dinh-so-344-2026-nd-cp-ngay-04-9-2026-cua-chinh-phu-quy-dinh-ve-1038633",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-trien-khai-nghi-dinh-so-344-2026-nd-cp-ngay-04-9-2026-cua-chinh-phu-quy-dinh-ve-1038633",
+      "status": "pending",
+      "title": "Công văn về việc triển khai Nghị định số 344/2026/NĐ-CP ngày 04/9/2026 của Chính Phủ quy định về ứng dụng khoa học, công nghệ và phát triển công nghiệp chế tạo trong lĩnh vực điện lực.",
+      "verification_priority": 45,
+      "worker_inbox_id": "4b4eb903b36f2071c44a3a4ecb59068ce8305cd735e3e2b23522e70bfee727d5",
+      "worker_inbox_ids": [
+        "4b4eb903b36f2071c44a3a4ecb59068ce8305cd735e3e2b23522e70bfee727d5"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-trien-khai-thuc-hien-nghi-quyet-cua-hoi-dong-nhan-dan-thanh-pho-1038637": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-trien-khai-thuc-hien-nghi-quyet-cua-hoi-dong-nhan-dan-thanh-pho-1038637",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-trien-khai-thuc-hien-nghi-quyet-cua-hoi-dong-nhan-dan-thanh-pho-1038637",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/cong-van-ve-viec-trien-khai-thuc-hien-nghi-quyet-cua-hoi-dong-nhan-dan-thanh-pho-1038637",
+      "status": "pending",
+      "title": "Công văn về việc triển khai thực hiện Nghị quyết của Hội đồng nhân dân thành phố",
+      "verification_priority": 45,
+      "worker_inbox_id": "817d5b718f42fffbea75802ad36923a90ae757ac07113b917de1aaee5a29f2e9",
+      "worker_inbox_ids": [
+        "817d5b718f42fffbea75802ad36923a90ae757ac07113b917de1aaee5a29f2e9"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-37-2026-nq-hdnd-ngay-08-12-2026-ve-phan-cap-nguon-thu-nhiem-vu-chi-va-ty-le-phan-t-1038646": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "37/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-37-2026-nq-hdnd-ngay-08-12-2026-ve-phan-cap-nguon-thu-nhiem-vu-chi-va-ty-le-phan-t-1038646",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-37-2026-nq-hdnd-ngay-08-12-2026-ve-phan-cap-nguon-thu-nhiem-vu-chi-va-ty-le-phan-t-1038646",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-37-2026-nq-hdnd-ngay-08-12-2026-ve-phan-cap-nguon-thu-nhiem-vu-chi-va-ty-le-phan-t-1038646",
+      "status": "pending",
+      "title": "Nghị quyết số 37/2026/NQ-HĐND ngày 08/12/2026 về phân cấp nguồn thu, nhiệm vụ chi và tỷ lệ phần trăm (%) phân chia các khoản thu giữa ngân sách thành phố và ngân sách cấp xã thành phố Hải Phòng từ năm 2027",
+      "verification_priority": 45,
+      "worker_inbox_id": "9364c296173948effa1f6bb667880c9ed8b67590258cc40f845840362d8530c1",
+      "worker_inbox_ids": [
+        "9364c296173948effa1f6bb667880c9ed8b67590258cc40f845840362d8530c1"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-65-2026-nq-hdnd-sua-doi-bo-sung-mot-so-dieu-cua-quy-dinh-tieu-chi-xac-dinh-vi-tri--1038863": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "65/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-65-2026-nq-hdnd-sua-doi-bo-sung-mot-so-dieu-cua-quy-dinh-tieu-chi-xac-dinh-vi-tri--1038863",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-65-2026-nq-hdnd-sua-doi-bo-sung-mot-so-dieu-cua-quy-dinh-tieu-chi-xac-dinh-vi-tri--1038863",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-65-2026-nq-hdnd-sua-doi-bo-sung-mot-so-dieu-cua-quy-dinh-tieu-chi-xac-dinh-vi-tri--1038863",
+      "status": "pending",
+      "title": "Nghị quyết số 65/2026/NQ-HĐND sửa đổi, bổ sung một số điều của Quy định tiêu chí xác định vị trí đối với từng loại đất, số lượng vị trí đất trong Bảng giá đất trên địa bàn thành phố ban hành kèm theo Nghị quyết số 33/2025/NQ-HĐND ngày 10/12/2025",
+      "verification_priority": 45,
+      "worker_inbox_id": "8a01fda1c665d0fb6d9b62b9d5289175f222a6e99fec7fcddb31612bc0cb60d9",
+      "worker_inbox_ids": [
+        "8a01fda1c665d0fb6d9b62b9d5289175f222a6e99fec7fcddb31612bc0cb60d9"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-66-nq-hdnd-sua-doi-bo-sung-bang-gia-dat-lan-dau-tren-dia-ban-thanh-pho-tai-nghi-qu-1038864": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "85/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-66-nq-hdnd-sua-doi-bo-sung-bang-gia-dat-lan-dau-tren-dia-ban-thanh-pho-tai-nghi-qu-1038864",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-66-nq-hdnd-sua-doi-bo-sung-bang-gia-dat-lan-dau-tren-dia-ban-thanh-pho-tai-nghi-qu-1038864",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/nghi-quyet-so-66-nq-hdnd-sua-doi-bo-sung-bang-gia-dat-lan-dau-tren-dia-ban-thanh-pho-tai-nghi-qu-1038864",
+      "status": "pending",
+      "title": "Nghị quyết số 66 /NQ-HĐND sửa đổi, bổ sung bảng giá đất lần đầu trên địa bàn thành phố tại Nghị quyết số 85/NQ-HĐND ngày 11/12/2025 (sửa đổi, bổ sung tại Nghị quyết số 34/NQ-HĐND ngày 26/7/2026) của HĐND thành phố",
+      "verification_priority": 45,
+      "worker_inbox_id": "5b947af35377ce5dea0302eb6141024df7d94cdfce7cb7926ef959d34183d4ce",
+      "worker_inbox_ids": [
+        "5b947af35377ce5dea0302eb6141024df7d94cdfce7cb7926ef959d34183d4ce"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/quyet-dinh-ve-viec-phe-duyet-phuong-an-boi-thuong-ho-tro-bo-sung-khi-nha-nuoc-thu-hoi-dat-de-thu-1037812": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/quyet-dinh-ve-viec-phe-duyet-phuong-an-boi-thuong-ho-tro-bo-sung-khi-nha-nuoc-thu-hoi-dat-de-thu-1037812",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/quyet-dinh-ve-viec-phe-duyet-phuong-an-boi-thuong-ho-tro-bo-sung-khi-nha-nuoc-thu-hoi-dat-de-thu-1037812",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/quyet-dinh-ve-viec-phe-duyet-phuong-an-boi-thuong-ho-tro-bo-sung-khi-nha-nuoc-thu-hoi-dat-de-thu-1037812",
+      "status": "pending",
+      "title": "Quyết định Về việc phê duyệt phương án bồi thường, hỗ trợ (bổ sung) khi Nhà nước thu hồi đất để thực hiện Dự án đầu tư xây dựng tuyến đường nối Quốc lộ 5 với Quốc lộ 10 đoạn qua địa bàn quận Kiến An",
+      "verification_priority": 45,
+      "worker_inbox_id": "636bd63ae1f19a566348d0d61c5083c5d4307f6723b997c049a41ebcd48e7163",
+      "worker_inbox_ids": [
+        "636bd63ae1f19a566348d0d61c5083c5d4307f6723b997c049a41ebcd48e7163"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-dau-gia-quyen-su-dung-dat-08-thua-dat-tai-ngo-63-duong-tran-tat-van-phuong-phu-lien-1039909": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông báo",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-dau-gia-quyen-su-dung-dat-08-thua-dat-tai-ngo-63-duong-tran-tat-van-phuong-phu-lien-1039909",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-dau-gia-quyen-su-dung-dat-08-thua-dat-tai-ngo-63-duong-tran-tat-van-phuong-phu-lien-1039909",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-dau-gia-quyen-su-dung-dat-08-thua-dat-tai-ngo-63-duong-tran-tat-van-phuong-phu-lien-1039909",
+      "status": "pending",
+      "title": "THÔNG BÁO ĐẤU GIÁ QUYỀN SỬ DỤNG ĐẤT 08 THỬA ĐẤT TẠI NGÕ 63 ĐƯỜNG TRẦN TẤT VĂN, PHƯỜNG PHÙ LIỄN",
+      "verification_priority": 45,
+      "worker_inbox_id": "f5b81f3bf57a8745ca309f2eb61086fe4e1d209f2af74aedee6487ad34212995",
+      "worker_inbox_ids": [
+        "f5b81f3bf57a8745ca309f2eb61086fe4e1d209f2af74aedee6487ad34212995"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-lich-lam-viec-cua-lanh-dao-uy-ban-nhan-dan-phuong-tu-ngay-21-12-2026-den-ngay-25-12-20-1039256": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông báo",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-lich-lam-viec-cua-lanh-dao-uy-ban-nhan-dan-phuong-tu-ngay-21-12-2026-den-ngay-25-12-20-1039256",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-lich-lam-viec-cua-lanh-dao-uy-ban-nhan-dan-phuong-tu-ngay-21-12-2026-den-ngay-25-12-20-1039256",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-lich-lam-viec-cua-lanh-dao-uy-ban-nhan-dan-phuong-tu-ngay-21-12-2026-den-ngay-25-12-20-1039256",
+      "status": "pending",
+      "title": "Thông báo lịch làm việc của lãnh đạo Ủy ban nhân dân phường (Từ ngày 21/12/2026 đến ngày 25/12/2026)",
+      "verification_priority": 45,
+      "worker_inbox_id": "642a756590457661a883929fa4c74d1cb5210de50b80f8ee5e93090640bbbca6",
+      "worker_inbox_ids": [
+        "642a756590457661a883929fa4c74d1cb5210de50b80f8ee5e93090640bbbca6"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-ve-viec-day-nhanh-tien-do-lam-dat-phuc-vu-san-xuat-vu-xuan-nam-2027-1039294": {
+      "agency": "Phường Phù Liễn",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Thông báo",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-ve-viec-day-nhanh-tien-do-lam-dat-phuc-vu-san-xuat-vu-xuan-nam-2027-1039294",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-ve-viec-day-nhanh-tien-do-lam-dat-phuc-vu-san-xuat-vu-xuan-nam-2027-1039294",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://phulien.haiphong.gov.vn/tiep-can-thong-tin/thong-bao-ve-viec-day-nhanh-tien-do-lam-dat-phuc-vu-san-xuat-vu-xuan-nam-2027-1039294",
+      "status": "pending",
+      "title": "Thông báo về việc đẩy nhanh tiến độ làm đất phục vụ sản xuất vụ Xuân năm 2027",
+      "verification_priority": 45,
+      "worker_inbox_id": "5dd4485490fce0b91fc88dc23b59fd0d563a39dd3534902df7731e14288fccf7",
+      "worker_inbox_ids": [
+        "5dd4485490fce0b91fc88dc23b59fd0d563a39dd3534902df7731e14288fccf7"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://portalmedia.moj.gov.vn/api/v1/files/1-thong-tu-01a24473345e7de99804be673825bbc0.pdf": {
       "attempts": 0,
@@ -147504,64 +148649,89 @@
       "verification_status": "fetch_error"
     },
     "https://sxd.quangngai.gov.vn/upload/2006772/20250102/ca6f572814bfbabb1737c87ab7ec2a4d0_20200331084732.pdf": {
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "deep_file": true,
       "deep_number_conflict": false,
       "discovery_article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/bao-cao-cua-so-xay-dung",
       "discovery_error": "DEEP_BATCH_DEFERRED",
       "first_seen": "2026-12-23T07:51:25+00:00",
+      "last_checked": "2026-12-24T10:14:16+00:00",
+      "last_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_seen": "2026-12-23T07:51:25+00:00",
       "link": "https://sxd.quangngai.gov.vn/upload/2006772/20250102/ca6f572814bfbabb1737c87ab7ec2a4d0_20200331084732.pdf",
       "require_original_header": true,
       "review_lead": true,
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Tải về",
-      "verification_priority": 55
+      "verification_priority": 55,
+      "verification_status": "fetch_error"
     },
     "https://sxd.quangngai.gov.vn/upload/2006772/20250102/ca9d312253d84571a3fdb203c8a326c90_20221018101903.pdf": {
-      "attempts": 0,
+      "agency": "SỞ XÂY DỰNG",
+      "attachment_kind": "pdf",
+      "attachment_url": "https://sxd.quangngai.gov.vn/upload/2006772/20250102/ca9d312253d84571a3fdb203c8a326c90_20221018101903.pdf",
+      "attempts": 1,
+      "date_basis": "issue_date_attachment",
+      "date_evidence": "Trang đầu tệp công khai đã xác minh",
+      "date_source": "document_first_page",
       "deep_file": true,
       "deep_number_conflict": false,
       "discovery_article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/bao-cao-cua-so-xay-dung",
       "discovery_error": "DEEP_BATCH_DEFERRED",
+      "doc_number": "2207/HD-SXD",
+      "doc_type": "Hướng dẫn",
       "first_seen": "2026-12-23T07:51:25+00:00",
+      "header_evidence": true,
+      "last_checked": "2026-12-24T10:14:17+00:00",
+      "last_error": "",
       "last_seen": "2026-12-23T07:51:25+00:00",
       "link": "https://sxd.quangngai.gov.vn/upload/2006772/20250102/ca9d312253d84571a3fdb203c8a326c90_20221018101903.pdf",
       "require_original_header": true,
       "review_lead": true,
-      "status": "pending",
-      "title": "Tải về",
-      "verification_priority": 55
+      "status": "excluded_old",
+      "title": "Kiểm tra công tác nghiệm thu công trình xây dựng trên địa bàn tỉnh Quảng Ngãi theo quy định tại Điều 24 Nghị định số 06/2021/NĐ-CP ngày 26/01/2021 của Chính phủ",
+      "verification_priority": 55,
+      "verification_status": "excluded_old",
+      "verified_date": "2022-10-17"
     },
     "https://sxd.quangngai.gov.vn/upload/2006772/20250102/cac9d5a5e4c3363ee4737ce5c9b6b3c71583997129445_1035__x20%3BHD__x20%3BBC__x20%3Bkinh__x20%3Bte__x20%3Bky__x20%3Bthuat.pdf": {
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "deep_file": true,
       "deep_number_conflict": false,
       "discovery_article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/bao-cao-cua-so-xay-dung",
       "discovery_error": "DEEP_BATCH_DEFERRED",
       "first_seen": "2026-12-23T07:51:25+00:00",
+      "last_checked": "2026-12-24T10:14:17+00:00",
+      "last_error": "ATTACHMENT_SIGNATURE_MISSING",
       "last_seen": "2026-12-23T07:51:25+00:00",
       "link": "https://sxd.quangngai.gov.vn/upload/2006772/20250102/cac9d5a5e4c3363ee4737ce5c9b6b3c71583997129445_1035__x20%3BHD__x20%3BBC__x20%3Bkinh__x20%3Bte__x20%3Bky__x20%3Bthuat.pdf",
       "require_original_header": true,
       "review_lead": true,
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Tải về",
-      "verification_priority": 55
+      "verification_priority": 55,
+      "verification_status": "fetch_error"
     },
     "https://sxd.quangngai.gov.vn/upload/2006772/20250102/cc656a16c6080c52688e9c49d5adcf241583996541392_2827.pdf": {
-      "attempts": 0,
+      "attempts": 1,
+      "date_evidence": "",
       "deep_file": true,
       "deep_number_conflict": false,
       "discovery_article_url": "https://sxd.quangngai.gov.vn/chi-dao-dieu-hanh/bao-cao-cua-so-xay-dung",
       "discovery_error": "DEEP_BATCH_DEFERRED",
       "first_seen": "2026-12-23T07:51:25+00:00",
+      "last_checked": "2026-12-24T10:14:18+00:00",
+      "last_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_seen": "2026-12-23T07:51:25+00:00",
       "link": "https://sxd.quangngai.gov.vn/upload/2006772/20250102/cc656a16c6080c52688e9c49d5adcf241583996541392_2827.pdf",
       "require_original_header": true,
       "review_lead": true,
-      "status": "pending",
+      "status": "fetch_error",
       "title": "Tải về",
-      "verification_priority": 55
+      "verification_priority": 55,
+      "verification_status": "fetch_error"
     },
     "https://sxd.quangngai.gov.vn/upload/2006772/20250102/ce143b61bb6d0bc2f7ab042d645b671b1583997194863_816-huong__x20%3Bhan__x20%3B663.pdf": {
       "attempts": 0,
@@ -155130,17 +156300,46 @@
       "identity": "url:https://thptcanduoc.longan.edu.vn/cong-van-tiep-tuc-thuc-hien-nghiem-ket-luan-so-226-kltw-va-chi-thi-so-18-cttu.html",
       "last_checked": "2026-12-23T16:11:18+00:00",
       "last_error": "",
-      "last_seen": "2026-12-20T16:52:22+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thptcanduoc.longan.edu.vn/cong-van-tiep-tuc-thuc-hien-nghiem-ket-luan-so-226-kltw-va-chi-thi-so-18-cttu.html",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://thptcanduoc.longan.edu.vn/cong-van-tiep-tuc-thuc-hien-nghiem-ket-luan-so-226-kltw-va-chi-thi-so-18-cttu.html",
+      "status": "pending",
       "title": "Công văn tiếp tục thực hiện nghiêm Kết luận số 226-KLTW và Chỉ thị số 18-CTTU",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "9efa5ab0042dc9d68990618410fec056ce525483758837aee3e937efce2af50d",
+      "worker_inbox_ids": [
+        "9efa5ab0042dc9d68990618410fec056ce525483758837aee3e937efce2af50d"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://thptcanduoc.longan.edu.vn/huong-dan-trien-khai-thuc-hien-thong-tu-so-93-2026-tt-bgddt.html": {
+      "agency": "Trường Cần Đước - Long An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "93/2026/TT-BGDĐT",
+      "doc_type": "Hướng dẫn",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "number:93/2026/TT-BGDĐT|issuer:TT-BGDĐT|locality:|authority:",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://thptcanduoc.longan.edu.vn/huong-dan-trien-khai-thuc-hien-thong-tu-so-93-2026-tt-bgddt.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/huong-dan-trien-khai-thuc-hien-thong-tu-so-93-2026-tt-bgddt.html",
+      "status": "pending",
+      "title": "Hướng dẫn triển khai thực hiện Thông tư số 93/2026/TT-BGDĐT",
+      "verification_priority": 45,
+      "worker_inbox_id": "2cab991b2c761207a95379ff5577ef6f15c8a27b9e956abeb0b72c931adb4906",
+      "worker_inbox_ids": [
+        "2cab991b2c761207a95379ff5577ef6f15c8a27b9e956abeb0b72c931adb4906"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://thptcanduoc.longan.edu.vn/ke-hoach-chien-luoc.html": {
       "agency": "Trường Cần Đước - Long An",
@@ -155185,6 +156384,28 @@
       "status": "pending",
       "title": "Kế hoạch nhà trường",
       "verification_status": "not_found"
+    },
+    "https://thptcanduoc.longan.edu.vn/ke-hoach-so-5399-kh-ubnd-ngay-23-11-2026-cua-uy-ban-nhan-dan-tinh-tay-ninh.html": {
+      "agency": "Trường Cần Đước - Long An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "5399/KH-UBND",
+      "doc_type": "Kế hoạch",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "url:https://thptcanduoc.longan.edu.vn/ke-hoach-so-5399-kh-ubnd-ngay-23-11-2026-cua-uy-ban-nhan-dan-tinh-tay-ninh.html",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://thptcanduoc.longan.edu.vn/ke-hoach-so-5399-kh-ubnd-ngay-23-11-2026-cua-uy-ban-nhan-dan-tinh-tay-ninh.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/ke-hoach-so-5399-kh-ubnd-ngay-23-11-2026-cua-uy-ban-nhan-dan-tinh-tay-ninh.html",
+      "status": "pending",
+      "title": "Kế hoạch số 5399/KH-UBND ngày 23/11/2026 của Ủy ban nhân dân tỉnh Tây Ninh",
+      "verification_priority": 45,
+      "worker_inbox_id": "b684dd18e67652b35b63adc7837e97a0d10dfd00cd2327aa22ee46c130f69ae1",
+      "worker_inbox_ids": [
+        "b684dd18e67652b35b63adc7837e97a0d10dfd00cd2327aa22ee46c130f69ae1"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://thptcanduoc.longan.edu.vn/ke-hoach-thang-11-nam-hoc-2024-2025.html": {
       "agency": "Trường Cần Đước - Long An",
@@ -155252,6 +156473,72 @@
       "title": "Kế hoạch tháng năm học 2026-2027",
       "verification_status": "fetch_error"
     },
+    "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-405-2026-nd-cp-cua-chinh-phu-ve-quan-ly-su-dung-bien-che-cong-chuc.html": {
+      "agency": "Trường Cần Đước - Long An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "405/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "number:405/2026/NĐ-CP|issuer:NĐ-CP|locality:|authority:",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-405-2026-nd-cp-cua-chinh-phu-ve-quan-ly-su-dung-bien-che-cong-chuc.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-405-2026-nd-cp-cua-chinh-phu-ve-quan-ly-su-dung-bien-che-cong-chuc.html",
+      "status": "pending",
+      "title": "Nghị định số 405/2026/NĐ-CP của Chính phủ: Về quản lý, sử dụng biên chế công chức",
+      "verification_priority": 45,
+      "worker_inbox_id": "efd02f4a8063459b9c09662002578e493bf90b35837b1ab4d385014178f526b8",
+      "worker_inbox_ids": [
+        "efd02f4a8063459b9c09662002578e493bf90b35837b1ab4d385014178f526b8"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-406-2026-nd-cp-cua-chinh-phu-ve-quan-ly-su-dung-so-luong-nguoi-lam-viec-trong-don-vi-su-nghiep-cong-lap.html": {
+      "agency": "Trường Cần Đước - Long An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "406/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "number:406/2026/NĐ-CP|issuer:NĐ-CP|locality:|authority:",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-406-2026-nd-cp-cua-chinh-phu-ve-quan-ly-su-dung-so-luong-nguoi-lam-viec-trong-don-vi-su-nghiep-cong-lap.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-406-2026-nd-cp-cua-chinh-phu-ve-quan-ly-su-dung-so-luong-nguoi-lam-viec-trong-don-vi-su-nghiep-cong-lap.html",
+      "status": "pending",
+      "title": "Nghị định số 406/2026/NĐ-CP của Chính phủ: Về quản lý, sử dụng số lượng người làm việc trong đơn vị sự nghiệp công lập",
+      "verification_priority": 45,
+      "worker_inbox_id": "0497898e301e70cf0501ddbe722b7717640164cfe685a71f678b36803b7ea8f0",
+      "worker_inbox_ids": [
+        "0497898e301e70cf0501ddbe722b7717640164cfe685a71f678b36803b7ea8f0"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-410-2026-nd-cp-cua-chinh-phu-sua-doi-bo-sung-mot-so-dieu-cua-nghi-dinh-so-113-2013-nd-cp-ngay-02-thang-10-nam-2013-cua-chinh-phu-ve-hoat.html": {
+      "agency": "Trường Cần Đước - Long An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "410/2026/NĐ-CP",
+      "doc_type": "Nghị định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "number:410/2026/NĐ-CP|issuer:NĐ-CP|locality:|authority:",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-410-2026-nd-cp-cua-chinh-phu-sua-doi-bo-sung-mot-so-dieu-cua-nghi-dinh-so-113-2013-nd-cp-ngay-02-thang-10-nam-2013-cua-chinh-phu-ve-hoat.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/nghi-dinh-so-410-2026-nd-cp-cua-chinh-phu-sua-doi-bo-sung-mot-so-dieu-cua-nghi-dinh-so-113-2013-nd-cp-ngay-02-thang-10-nam-2013-cua-chinh-phu-ve-hoat.html",
+      "status": "pending",
+      "title": "Nghị định số 410/2026/NĐ-CP của Chính phủ: Sửa đổi, bổ sung một số điều của Nghị định số 113/2013/NĐ-CP ngày 02 tháng 10 năm 2013 của Chính phủ về hoạt động mỹ thuật",
+      "verification_priority": 45,
+      "worker_inbox_id": "9f485afc4cfc05c6140f1c813fbe1e50e8820405e9097b314751cef4bc85d16a",
+      "worker_inbox_ids": [
+        "9f485afc4cfc05c6140f1c813fbe1e50e8820405e9097b314751cef4bc85d16a"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://thptcanduoc.longan.edu.vn/nghi-quyet-so-278-nq-cp-cua-chinh-phu-phien-hop-chuyen-de-ve-xay-dung-phap-luat-thang-9-nam-2026-va-mot-so-nhiem-vu-trong-tam-phat-trien-kinh-te-xa-ho.html": {
       "agency": "Trường Cần Đước - Long An",
       "attempts": 9,
@@ -155304,6 +156591,28 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://thptcanduoc.longan.edu.vn/quyet-dinh-so-2396-qd-ttg-cua-thu-tuong-chinh-phu-ban-hanh-bo-chi-so-van-hoa-quoc-gia-v-culture-index.html": {
+      "agency": "Trường Cần Đước - Long An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "2396/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "number:2396/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://thptcanduoc.longan.edu.vn/quyet-dinh-so-2396-qd-ttg-cua-thu-tuong-chinh-phu-ban-hanh-bo-chi-so-van-hoa-quoc-gia-v-culture-index.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/quyet-dinh-so-2396-qd-ttg-cua-thu-tuong-chinh-phu-ban-hanh-bo-chi-so-van-hoa-quoc-gia-v-culture-index.html",
+      "status": "pending",
+      "title": "Quyết định số 2396/QĐ-TTg của Thủ tướng Chính phủ: Ban hành Bộ chỉ số văn hóa quốc gia (V-Culture Index)",
+      "verification_priority": 45,
+      "worker_inbox_id": "faa46ad7c8159ef80373618121f8072bec609b6b9b31bb27a538c6d73089996b",
+      "worker_inbox_ids": [
+        "faa46ad7c8159ef80373618121f8072bec609b6b9b31bb27a538c6d73089996b"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://thptcanduoc.longan.edu.vn/thong-bao-chuan-bi-nam-hoc-2026-2027-doi-voi-lop-10.html": {
       "agency": "Trường Cần Đước - Long An",
       "attempts": 10,
@@ -155343,39 +156652,98 @@
       "identity": "url:https://thptcanduoc.longan.edu.vn/thong-bao-nghi-tet-duong-lich-1-1-2027.html",
       "last_checked": "2026-12-23T16:11:19+00:00",
       "last_error": "",
-      "last_seen": "2026-12-20T16:52:22+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thptcanduoc.longan.edu.vn/thong-bao-nghi-tet-duong-lich-1-1-2027.html",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
-      "status": "not_found",
+      "source_url": "https://thptcanduoc.longan.edu.vn/thong-bao-nghi-tet-duong-lich-1-1-2027.html",
+      "status": "pending",
       "title": "Thông báo nghỉ tết dương lịch 1/1/2027",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "f39b5cc40280b8dd01ab86c07ef00d7d8d5b71468a54fa0c8b8efa0a0b23d965",
+      "worker_inbox_ids": [
+        "f39b5cc40280b8dd01ab86c07ef00d7d8d5b71468a54fa0c8b8efa0a0b23d965"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://thptcanduoc.longan.edu.vn/thong-tu-quy-dinh-chi-tiet-mot-so-dieu-cua-nghi-dinh-so-88-2026-nd-cp-ngay-28-thang-3-nam-2026-cua-chinh-phu-quy-dinh-quan-ly-du-lieu-giao-duc-va-dao-.html": {
       "agency": "Trường Cần Đước - Long An",
       "attempts": 1,
       "date_basis": "unknown",
       "date_evidence": "Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết.",
+      "doc_number": "88/2026/NĐ-CP",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-22T10:08:16+00:00",
-      "identity": "url:https://thptcanduoc.longan.edu.vn/thong-tu-quy-dinh-chi-tiet-mot-so-dieu-cua-nghi-dinh-so-88-2026-nd-cp-ngay-28-thang-3-nam-2026-cua-chinh-phu-quy-dinh-quan-ly-du-lieu-giao-duc-va-dao-.html",
+      "identity": "number:88/2026/NĐ-CP|issuer:NĐ-CP|locality:|authority:",
       "last_checked": "2026-12-22T10:08:36+00:00",
       "last_error": "",
-      "last_seen": "2026-12-22T10:10:13+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thptcanduoc.longan.edu.vn/thong-tu-quy-dinh-chi-tiet-mot-so-dieu-cua-nghi-dinh-so-88-2026-nd-cp-ngay-28-thang-3-nam-2026-cua-chinh-phu-quy-dinh-quan-ly-du-lieu-giao-duc-va-dao-.html",
-      "reason": "Chưa có ngày xác minh; giữ lại để hậu kiểm.",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
       "sequence_hint": {
         "kind": "unclassified",
         "priority": 0
       },
       "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/thong-tu-quy-dinh-chi-tiet-mot-so-dieu-cua-nghi-dinh-so-88-2026-nd-cp-ngay-28-thang-3-nam-2026-cua-chinh-phu-quy-dinh-quan-ly-du-lieu-giao-duc-va-dao-.html",
       "status": "pending",
       "title": "Thông tư Quy định chi tiết một số điều của Nghị định số 88/2026/NĐ-CP ngày 28 tháng 3 năm 2026 của Chính phủ quy định quản lý dữ liệu giáo dục và đào tạo",
-      "verification_status": "not_found"
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "bc1add72ae4f8189758c60cd2f99d66b936107a86e3f2205b2d619f63b51683e",
+      "worker_inbox_ids": [
+        "bc1add72ae4f8189758c60cd2f99d66b936107a86e3f2205b2d619f63b51683e"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://thptcanduoc.longan.edu.vn/thong-tu-so-101-2026-tt-bgddt-sua-doi-bo-sung-mot-so-noi-dung-trong-chuong-trinh-giao-duc-pho-thong-thong-tu-nay-co-hieu-luc-thi-hanh-ke-tu-ngay-15-01.html": {
+      "agency": "Trường Cần Đước - Long An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "101/2026/TT-BGDĐT",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "number:101/2026/TT-BGDĐT|issuer:TT-BGDĐT|locality:|authority:",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://thptcanduoc.longan.edu.vn/thong-tu-so-101-2026-tt-bgddt-sua-doi-bo-sung-mot-so-noi-dung-trong-chuong-trinh-giao-duc-pho-thong-thong-tu-nay-co-hieu-luc-thi-hanh-ke-tu-ngay-15-01.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/thong-tu-so-101-2026-tt-bgddt-sua-doi-bo-sung-mot-so-noi-dung-trong-chuong-trinh-giao-duc-pho-thong-thong-tu-nay-co-hieu-luc-thi-hanh-ke-tu-ngay-15-01.html",
+      "status": "pending",
+      "title": "Thông tư số 101/2026/TT-BGDĐT sửa đổi, bổ sung một số nội dung trong Chương trình giáo dục phổ thông. Thông tư này có hiệu lực thi hành kể từ ngày 15/01/2026.",
+      "verification_priority": 45,
+      "worker_inbox_id": "6bc93a4bd01bbe5b3d62c3d073f23dd0aedd15ae9a133c64bb0ca121964a31da",
+      "worker_inbox_ids": [
+        "6bc93a4bd01bbe5b3d62c3d073f23dd0aedd15ae9a133c64bb0ca121964a31da"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://thptcanduoc.longan.edu.vn/thong-tu-so-172-2026-tt-btc-cua-bo-tai-chinh-huong-dan-dang-ky-cap-va-su-dung-ma-so-don-vi-co-quan-he-voi-ngan-sach.html": {
+      "agency": "Trường Cần Đước - Long An",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "172/2026/TT-BTC",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-24T10:11:09+00:00",
+      "identity": "number:172/2026/TT-BTC|issuer:TT-BTC|locality:|authority:",
+      "last_seen": "2026-12-24T10:14:24+00:00",
+      "link": "https://thptcanduoc.longan.edu.vn/thong-tu-so-172-2026-tt-btc-cua-bo-tai-chinh-huong-dan-dang-ky-cap-va-su-dung-ma-so-don-vi-co-quan-he-voi-ngan-sach.html",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Địa phương",
+      "source_url": "https://thptcanduoc.longan.edu.vn/thong-tu-so-172-2026-tt-btc-cua-bo-tai-chinh-huong-dan-dang-ky-cap-va-su-dung-ma-so-don-vi-co-quan-he-voi-ngan-sach.html",
+      "status": "pending",
+      "title": "Thông tư số 172/2026/TT-BTC của Bộ Tài chính: Hướng dẫn đăng ký, cấp và sử dụng mã số đơn vị có quan hệ với ngân sách",
+      "verification_priority": 45,
+      "worker_inbox_id": "4e0cee4863ab46411502fac8b28da2492d8ddcc2da8152ac95486eeddac9e9a8",
+      "worker_inbox_ids": [
+        "4e0cee4863ab46411502fac8b28da2492d8ddcc2da8152ac95486eeddac9e9a8"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://ththanhan.hcm.edu.vn/van-ban-cua-bo/thong-tu-572026tt-bgddt-ngay-07072026-quy-dinh-ve-bao-dam-chat-luong-giao-duc-d/vbct/148465/1418301": {
       "agency": "Bộ Giáo dục và Đào tạo",
@@ -155418,7 +156786,7 @@
       "first_seen": "2026-12-21T12:44:33+00:00",
       "last_checked": "2026-12-24T10:06:21+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -155731,7 +157099,7 @@
       "first_seen": "2026-12-20T17:47:38+00:00",
       "last_checked": "2026-12-24T08:00:27+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -156297,7 +157665,7 @@
       "first_seen": "2026-12-12T07:01:13+00:00",
       "last_checked": "2026-12-12T11:26:56+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-09-2026-TT-BCA-to-chuc-le-tang-trong-Cong-an-nhan-dan-702006.aspx",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:13:19+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-09-2026-TT-BCA-to-chuc-le-tang-trong-Cong-an-nhan-dan-702006.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -156600,7 +157968,7 @@
       "identity": "number:176/2026/TT-BCA|issuer:TT-BCA|locality:|authority:",
       "last_checked": "2026-12-12T12:18:22+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-176-2026-TT-BCA-tiep-nhan-phan-loai-xu-ly-don-trong-Cong-an-nhan-dan-735040.aspx",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:13:19+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-176-2026-TT-BCA-tiep-nhan-phan-loai-xu-ly-don-trong-Cong-an-nhan-dan-735040.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "sequence_hint": {
@@ -156732,7 +158100,7 @@
       "first_seen": "2026-12-12T15:36:07+00:00",
       "last_checked": "2026-12-12T15:59:10+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-33-2026-TT-BCA-huong-dan-Nghi-dinh-289-2025-ND-CP-huong-dan-197-2025-QH15-707625.aspx",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-33-2026-TT-BCA-huong-dan-Nghi-dinh-289-2025-ND-CP-huong-dan-197-2025-QH15-707625.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -157357,7 +158725,7 @@
       "first_seen": "2026-12-12T12:11:10+00:00",
       "last_checked": "2026-12-12T12:38:39+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-55-2026-TT-BTC-mau-van-ban-bao-cao-lien-quan-den-hoat-dong-dau-tu-tai-Viet-Nam-705723.aspx",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-55-2026-TT-BTC-mau-van-ban-bao-cao-lien-quan-den-hoat-dong-dau-tu-tai-Viet-Nam-705723.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -157405,7 +158773,7 @@
       "doc_number": "08/2026/TT-BTP",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-23T03:03:20+00:00",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Dich-vu-phap-ly/Thong-tu-08-2026-TT-BTP-huong-dan-Nghi-dinh-151-2026-ND-CP-706911.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -158244,7 +159612,7 @@
       "doc_number": "135/2026/TT-BQP",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-23T03:51:49+00:00",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -160277,7 +161645,7 @@
       "identity": "number:186/2026/TT-BCA|issuer:TT-BCA|locality:|authority:",
       "last_checked": "2026-12-11T16:50:43+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-186-2026-TT-BCA-bieu-mau-so-theo-doi-trong-ho-tro-tai-hoa-nhap-cong-dong-nguoi-chua-thanh-nien-736",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:13:19+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-186-2026-TT-BCA-bieu-mau-so-theo-doi-trong-ho-tro-tai-hoa-nhap-cong-dong-nguoi-chua-thanh-nien-736176.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "sequence_hint": {
@@ -167446,7 +168814,7 @@
       "doc_number": "37/2026/TT-BKHCN",
       "doc_type": "Thông tư",
       "first_seen": "2026-12-23T13:20:12+00:00",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=218887&classid=1",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -168410,16 +169778,22 @@
     },
     "https://vanban.chinhphu.vn/?pageid=27160&docid=219420&classid=1&typegroupid=4": {
       "agency": "Chính phủ",
-      "attempts": 0,
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "05-09-2026",
       "doc_number": "346/2026/NĐ-CP",
       "doc_type": "Nghị định",
       "first_seen": "2026-12-21T15:19:01+00:00",
+      "last_checked": "2026-12-24T10:14:23+00:00",
+      "last_error": "",
       "last_seen": "2026-12-21T19:20:56+00:00",
       "link": "https://vanban.chinhphu.vn/?pageid=27160&docid=219420&classid=1&typegroupid=4",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Nghị định số 346/2026/NĐ-CP của Chính phủ về việc sửa đổi, bổ sung một số điều của Nghị định số 58/2018/NĐ-CP ngày 18/4/2018 của Chính phủ về bảo hiểm nông nghiệp, có hiệu lực thi hành từ ngày 20/10/2026 .CÔNG AN BẠC LIÊU - CÔNG AN TỈNH CÀ MAU",
-      "verification_priority": 40
+      "verification_priority": 40,
+      "verification_status": "excluded_old",
+      "verified_date": "2026-09-05"
     },
     "https://vanban.chinhphu.vn/?pageid=27160&docid=219429": {
       "agency": "Bộ Khoa học và Công nghệ",
@@ -185572,7 +186946,7 @@
       "first_seen": "2026-12-12T14:09:27+00:00",
       "last_checked": "2026-12-12T14:27:36+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/van-ban/chi-tiet/61973760-8038-11f1-928b-d7c51d7d74f2",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://vbpl.vn/van-ban/chi-tiet/61973760-8038-11f1-928b-d7c51d7d74f2",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -185708,7 +187082,7 @@
       "first_seen": "2026-12-12T04:44:57+00:00",
       "last_checked": "2026-12-12T11:26:55+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-09-2026-tt-btp-quy-dinh-che-do-bao-cao-ve-cong-tac-kiem-soat-thu-tuc-hanh-chinh--ab8b6980-6dd8-11f1-9c30-c9294581c42b",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:13:19+00:00",
       "link": "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-09-2026-tt-btp-quy-dinh-che-do-bao-cao-ve-cong-tac-kiem-soat-thu-tuc-hanh-chinh--ab8b6980-6dd8-11f1-9c30-c9294581c42b",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -185799,7 +187173,7 @@
       "first_seen": "2026-12-13T08:07:25+00:00",
       "last_checked": "2026-12-13T08:26:27+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-2-2026-tt-nhnn-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-35-2025-tt-nhnn-quy-dinh-ve-cho-vay-dac-biet-doi-voi-to-ch",
-      "last_seen": "2026-12-24T10:06:24+00:00",
+      "last_seen": "2026-12-24T10:14:24+00:00",
       "link": "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-2-2026-tt-nhnn-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-35-2025-tt-nhnn-quy-dinh-ve-cho-vay-dac-biet-doi-voi-to-chuc-tin-dung--187667",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -208322,6 +209696,6 @@
       "verified_date": "2026-12-14"
     }
   },
-  "updated_at": "2026-12-24T10:07:29+00:00",
+  "updated_at": "2026-12-24T10:14:24+00:00",
   "version": 1
 }
