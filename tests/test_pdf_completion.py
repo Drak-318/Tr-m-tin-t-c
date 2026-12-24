@@ -223,6 +223,27 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(pdf_delivery_error_code(RuntimeError("Đã có PDF khác; cần đối chiếu.")), "PDF_CONFLICT")
 
 
+    def test_main_original_search_skips_form_without_erasing_candidate(self):
+        from scanner.pdf_completion import find_pdf
+        from scanner.pdf_file_roles import is_supplement_pdf
+        ref="16/2026/TT-BNG"
+        form="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/2.1._mau_so_01-ng-ls-33493b20ef6f41dba4cc7c35bdcd66.pdf"
+        original="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/16-bng.signed.pdf"
+        catalogue="https://chinhphu.vn/?pageid=27160&docid=220836"
+        row={"status":"pending","doc_number":ref,"sources":[form,original],
+             "catalogue_pdf_leads":[{"doc_number":ref,"catalog_url":catalogue,"date":"2026-12-23","url":url} for url in (form,original)]}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value={}), \
+             patch("scanner.review_evidence.verify_review_evidence",return_value={"basis":"unknown","error":"ATTACHMENT_HEADER_UNVERIFIED"}) as verify, \
+             patch("scanner.collectors.search_central_reference_web",return_value=([],"")):
+            self.assertEqual(find_pdf(row),{})
+        urls=[call.args[0]["link"] for call in verify.call_args_list]
+        self.assertIn(original,urls)
+        self.assertNotIn(form,urls)
+        self.assertIn(form,row["sources"])
+        self.assertNotIn(form,row.get("candidate_checks",{}))
+        self.assertTrue(is_supplement_pdf("https://datafiles.chinhphu.vn/54-byt-pl1.pdf"))
+        self.assertFalse(is_supplement_pdf("https://datafiles.chinhphu.vn/thong-tu-quy-dinh-mau-so-don.pdf"))
+
     def test_foreign_affairs_circular_not_omitted_from_pdf_queue(self):
         from scanner.pdf_completion import pdf_reference, lead_reference, DOMAINS
         from scanner.normalizer import issuer_from_document_number, extract_central_references

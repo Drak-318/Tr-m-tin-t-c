@@ -10,6 +10,7 @@ from .normalizer import (normalize_document_number, canonicalize_url,
     is_local_scope, make_fingerprint, document_identity, classify_document,
     has_verified_original_attachment, reconcile_listing_number, is_legal_news_article)
 from .date_verifier import parse_date
+from .pdf_file_roles import is_supplement_pdf
 
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
 DOMAINS=("media.vietnamplus.vn","phapluat.gov.vn","sav.gov.vn","toaan.gov.vn","quochoi.vn","chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
@@ -623,6 +624,8 @@ def find_pdf(entry):
     observed_attachment_error=""
     def check(url):
         nonlocal observed_attachment_error
+        if is_supplement_pdf(url):
+            return None  # Keep the public lead in history; it is not an original-file candidate.
         attempted.add(url)
         checked[url]=int(checked.get(url,0))+1
         try:
@@ -682,13 +685,14 @@ def find_pdf(entry):
         return None
     # Collapse redundant catalogue filters even for historical queue entries.
     hint=untried_pdf_hint(ref,entry,hints)
+    if hint and is_supplement_pdf(hint): hint=""
     runtime=runtime_catalogue_leads(entry)
     merge_pdf_candidates(entry, (v["url"] for v in runtime))
     if not hint:
         # Once the exact catalogue has provided its direct file, retry that
         # file before fetching the same catalogue filter again. Limited to
         # two direct retry slots; other independent routes then rotate.
-        available=sorted(runtime,key=lambda v:candidate_count(checked,v["url"]))
+        available=sorted((v for v in runtime if not is_supplement_pdf(v["url"])),key=lambda v:candidate_count(checked,v["url"]))
         hint=next((v["url"] for v in available if candidate_count(checked,v["url"])<=2),"")
     merge_pdf_candidates(entry, (hint,))
     if hint:
@@ -698,7 +702,7 @@ def find_pdf(entry):
     # must not block a usable original link already held in the queue.
     def candidates_left():
         keys={candidate_key(v) for v in attempted}
-        return sorted((u for u in entry["sources"] if candidate_key(u) not in keys),
+        return sorted((u for u in entry["sources"] if candidate_key(u) not in keys and not is_supplement_pdf(u)),
                       key=lambda u:known_candidate_rank(u,checked))
     # A new candidate should not wait behind a repeatedly failed Government
     # URL. Use at most two known links; seek an independent untried official
