@@ -57,7 +57,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),62)
+        self.assertEqual(len(refs),64)
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
@@ -74,6 +74,35 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
                 self.assertIn(self.hints[ref]["url"],row["sources"])
                 self.assertIsNone(completion_document(row,self.now,{}))
                 self.assertNotIn("receipt_status",row)
+
+    def test_gazette_historical_route_is_exact_and_triage_only(self):
+        from scanner.pdf_completion import official_gazette_historical_origin, completion_document
+        ref="330/2026/NĐ-CP"
+        hint=self.hints[ref]
+        row={"doc_number":ref,"status":"pending"}
+        self.assertTrue(official_gazette_historical_origin(ref,hint["url"],hint))
+        self.assertEqual(audited_pdf_proof(ref,row,self.hints,self.now),{})
+        proof=audited_pdf_proof(ref,row,self.hints,self.now,triage_only=True)
+        self.assertEqual(proof["date"],"2026-08-19")
+        self.assertIsNone(completion_document({**row,"proof":proof},self.now,{}))
+        for k,v in (("gazette_catalog_url",hint["gazette_catalog_url"].replace("330-2026","331-2026")),
+                    ("gazette_catalog_url","https://example.com/van-ban/nghi-dinh-so-330-2026-nd-cp-470339.htm"),
+                    ("gazette_issue",499),
+                    ("catalog_url","https://example.com/?pageid=27160&docid=219266"),
+                    ("url",hint["url"].replace("g7.cdnchinhphu.vn","other.cdnchinhphu.vn")),
+                    ("url",hint["url"].replace("498_330","498_331")),
+                    ("url",hint["url"]+"&file_name=other.pdf"),
+                    ("url",hint["url"]+"&extra=1")):
+            with self.subTest(k=k,v=v):
+                h=copy.deepcopy(self.hints)
+                h[ref][k]=v
+                self.assertEqual(audited_pdf_proof(ref,row,h,self.now,triage_only=True),{})
+        h=copy.deepcopy(self.hints)
+        h[ref]["first_page_audit"]["pages"]=1
+        self.assertEqual(audited_pdf_proof(ref,row,h,self.now,triage_only=True),{})
+        h=copy.deepcopy(self.hints)
+        h[ref]["date"]=h[ref]["first_page_audit"]["date"]="2026-12-10"
+        self.assertEqual(audited_pdf_proof(ref,row,h,self.now,triage_only=True),{})
 
     def test_historical_audit_does_not_close_incorrect_or_recent_reference(self):
         from scanner.pdf_completion import triage_pdf_backlog
