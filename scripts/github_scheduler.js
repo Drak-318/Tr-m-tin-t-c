@@ -5,11 +5,27 @@
  * The workflow invokes this module every five minutes; this module never uses
  * Google Apps Script or Google Sheets to decide when a scan should run.
  */
+// A successful job can be a deliberate no-op if the queued cron starts
+// outside the real Vietnam window. Do not let it reset scan cadence. A failed
+// setup is still a real failed attempt, and old jobs without this gate retain
+// their existing behavior.
+function isScanAttempt(job) {
+  if (job.conclusion === "skipped") return false;
+  const steps = Array.isArray(job.steps) ? job.steps : [];
+  if (job.conclusion !== "success" ||
+      !steps.some(step => step.name === "Check Vietnam scan window before setup")) return true;
+  const scanner = steps.find(step => [
+    "Run non-priority source scanner", "Run priority-source scanner",
+    "Run priority sources only", "Run full live scan and send results to Google Sheets"
+  ].includes(step.name));
+  return !scanner || scanner.conclusion !== "skipped";
+}
+
 function latestCompletedJob(scanJobs, profile) {
   return scanJobs
     .filter(row => row.profile === profile &&
       row.job.completed_at &&
-      row.job.conclusion !== "skipped")
+      isScanAttempt(row.job))
     .sort((a, b) => Date.parse(b.job.completed_at) - Date.parse(a.job.completed_at))[0] || null;
 }
 
@@ -208,7 +224,7 @@ module.exports = async function runScheduler({ github, context, core }) {
     const latestAnyCompleted = scanJobs
       // A skipped matrix/job placeholder is not a scan attempt and must not
       // reset the global post-completion cooldown.
-      .filter(row => row.job.completed_at && row.job.conclusion !== "skipped")
+      .filter(row => row.job.completed_at && isScanAttempt(row.job))
       .sort((a, b) => Date.parse(b.job.completed_at) - Date.parse(a.job.completed_at))[0] || null;
     const globalCooldownAge = latestAnyCompleted
       ? (now - Date.parse(latestAnyCompleted.job.completed_at)) / 60000
@@ -273,3 +289,5 @@ module.exports.latestCompletedJob = latestCompletedJob;
 module.exports.summarizeDataHealth = summarizeDataHealth;
 
 module.exports.scanMinutesBetween = scanMinutesBetween;
+
+module.exports.isScanAttempt = isScanAttempt;
