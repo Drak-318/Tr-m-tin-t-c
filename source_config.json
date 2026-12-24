@@ -9,12 +9,31 @@
   },
   "sources": {
     "https://daibieunhandan.vn/": {
-      "mode":"html","allowed_final_domains":["daibieunhandan.vn"],
-      "attachment_allowed_domains":["daibieunhandan.vn","dbnd.1cdn.vn"],
-      "deep_document_discovery":true,"scan_body_files":true,"enable_header_ocr":true,
-      "require_document_attachment":true,"strict_attachment_identity":true,
-      "max_pages":1,"max_items":100,"max_detail_enrichment":12,"deep_max_articles":12,"deep_budget_seconds":45,
-      "article_backfill":[{"link":"https://daibieunhandan.vn/thi-vao-truong-chuyen-van-theo-phuong-an-cu-hoc-sinh-thi-hai-bai-thi-chung-va-bai-thi-chuyen-he-so-2-10448862.html","title":"Thi vào trường chuyên vẫn theo phương án cũ","until":"2027-01-06"}]
+      "mode": "html",
+      "allowed_final_domains": [
+        "daibieunhandan.vn"
+      ],
+      "attachment_allowed_domains": [
+        "daibieunhandan.vn",
+        "dbnd.1cdn.vn"
+      ],
+      "deep_document_discovery": true,
+      "scan_body_files": true,
+      "enable_header_ocr": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "max_pages": 1,
+      "max_items": 100,
+      "max_detail_enrichment": 12,
+      "deep_max_articles": 12,
+      "deep_budget_seconds": 45,
+      "article_backfill": [
+        {
+          "link": "https://daibieunhandan.vn/thi-vao-truong-chuyen-van-theo-phuong-an-cu-hoc-sinh-thi-hai-bai-thi-chung-va-bai-thi-chuyen-he-so-2-10448862.html",
+          "title": "Thi vào trường chuyên vẫn theo phương án cũ",
+          "until": "2027-01-06"
+        }
+      ]
     },
     "https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%20(%22Th%C3%B4ng%20t%C6%B0%22%20OR%20%22Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh%22)%20when%3A1d&hl=vi&gl=VN&ceid=VN:vi": {
       "mode": "rss",
@@ -1451,7 +1470,8 @@
         "daibieunhandan.vn",
         "dbnd.1cdn.vn"
       ],
-      "deep_document_discovery":true,"enable_header_ocr":true,
+      "deep_document_discovery": true,
+      "enable_header_ocr": true,
       "require_document_attachment": true,
       "strict_attachment_identity": true,
       "detail_metadata_enrichment": true,
@@ -2672,6 +2692,30 @@
       "timeout_read": 8,
       "browser_fallback": false,
       "browser_fallback_auto": false
+    },
+    "https://hdnd.ninhbinh.gov.vn/van-ban-tai-lieu/Ngh%E1%BB%8B%20quy%E1%BA%BFt%20k%E1%BB%B3%20h%E1%BB%8Dp%20th%E1%BB%A9%20b%E1%BA%A3y%20H%C4%90ND%20t%E1%BB%89nh": {
+      "mode": "html",
+      "parser": "ninhbinh_hdnd",
+      "allowed_final_domains": [
+        "hdnd.ninhbinh.gov.vn",
+        "file-hdnd.ninhbinh.gov.vn"
+      ],
+      "attachment_allowed_domains": [
+        "file-hdnd.ninhbinh.gov.vn"
+      ],
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "deep_document_discovery": false,
+      "max_header_checks": 10,
+      "max_pages": 1,
+      "max_items": 10,
+      "follow_pagination": false,
+      "optional_work_budget_seconds": 75,
+      "timeout_connect": 8,
+      "timeout_read": 25,
+      "browser_fallback": false,
+      "browser_fallback_auto": false,
+      "quality_recovery": false
     }
   }
 }

@@ -95,6 +95,19 @@ def _lamdong_catalogue_alias(row):
     return document_identity(number,title,f"{body} tỉnh Lâm Đồng",link)
 
 
+def _ninhbinh_53_catalogue_alias(row):
+    """One verified legacy article row already represents resolution 53.
+    Preserve its key and URL until a separate, audited Sheet enrichment.
+    """
+    from .deduplication import document_identity
+    link=row.get("link","")
+    if (link=="https://ninhbinh.gov.vn/thong-tin-chi-dao-dieu-hanh/trien-khai-chinh-sach-moi-khuyen-khich-can-bo-cong-chuc-vien-chuc-tinh-ninh-binh-nang-cao-trinh--609543"
+            and row.get("doc_number")=="53/2026/NQ-HĐND"
+            and row.get("title")=="Triển khai chính sách mới khuyến khích cán bộ, công chức, viên chức tỉnh Ninh Bình nâng cao trình độ sau đại học"):
+        return document_identity(row["doc_number"],row["title"],"HĐND tỉnh Ninh Bình",link)
+    return ""
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
@@ -108,7 +121,7 @@ class RunSeenIndex:
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
-                alias=_lamdong_catalogue_alias(row)
+                alias=_lamdong_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row)
                 if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
