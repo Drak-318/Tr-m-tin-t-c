@@ -22,11 +22,12 @@ def defer_covered_sources(sources,priority_urls,observations,now=None,routing=No
     fixed={key(u):"A" for u in routing.get("fixed_sources",[])}
     fixed.update({key(u):"B" for u in routing.get("browser_fixed_sources",[])})
     held={key(u) for u in routing.get("hold_sources",[])}
+    supplemental={key(u) for u in routing.get("supplemental_sources",[])}
     latest={}
     for row in observations or []:
         if not isinstance(row,dict):continue
         u=key(row.get("url",""));worker=row.get("worker")
-        if fixed.get(u)!=worker or u in held or u in priority:continue
+        if fixed.get(u)!=worker or u in held or u in priority or u in supplemental:continue
         # Deep-discovery newspapers are supplemental; GitHub retains its own scan.
         from urllib.parse import urlsplit
         if (urlsplit(u).hostname or "").removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn"}:continue

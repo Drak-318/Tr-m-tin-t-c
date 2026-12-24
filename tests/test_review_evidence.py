@@ -5,6 +5,22 @@ from scanner.collectors import extract_detail_date, is_original_central_document
 
 
 class ReviewEvidenceTests(unittest.TestCase):
+    def test_lamdong_gazette_direct_file_requires_matching_date_and_province(self):
+        url="https://storage-vnportal.vnpt.vn/gov-ldg/7074/File%20v%C4%83n%20b%E1%BA%A3n/1.%2084%202026%20NQ-H%C4%90ND.signed.pdf"
+        row={"link":url,"title":"Nghị quyết số 84/2026/NQ-HĐND Quy định mức chi thống kê",
+             "doc_number":"84/2026/NQ-HĐND","doc_type":"Nghị quyết","gazette_catalogue":"lamdong",
+             "catalogue_issue_date":"2026-12-08","deep_file":True,"provincial_mirror":True}
+        header={"header_evidence":True,"doc_number":row["doc_number"],"doc_type":"Nghị quyết",
+                "issue_date":"2026-12-08","agency":"HỘI ĐỒNG NHÂN DÂN TỈNH LÂM ĐỒNG","title":"Quy định mức chi thống kê"}
+        with patch("scanner.review_evidence.verify_document_attachment",return_value=(url,"pdf","")),patch("scanner.review_evidence.fetch_document_header",return_value=header):
+            proof=verify_review_evidence(row)
+        self.assertEqual(proof["date"],"2026-12-08")
+        self.assertEqual(proof["agency"],"HĐND tỉnh Lâm Đồng")
+        self.assertEqual(proof["title"],row["title"])
+        for bad in ({**header,"agency":"HĐND tỉnh Nghệ An"},{**header,"issue_date":"2026-12-23"},{**header,"doc_number":"85/2026/NQ-HĐND"}):
+            with patch("scanner.review_evidence.verify_document_attachment",return_value=(url,"pdf","")),patch("scanner.review_evidence.fetch_document_header",return_value=bad):
+                self.assertFalse(verify_review_evidence(row).get("date"))
+
     def test_review_batch_isolates_one_bad_redirect_without_losing_good_date(self):
         from concurrent.futures import ThreadPoolExecutor
         from scanner.review_evidence import verify_review_safely

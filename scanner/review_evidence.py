@@ -119,6 +119,25 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
                 return {"date":"","basis":"unknown","error":header_config.get("_header_error") or ("ATTACHMENT_HEADER_NUMBER_MISMATCH" if expected and actual and actual!=expected else "ATTACHMENT_HEADER_UNVERIFIED")}
+            if row.get("gazette_catalogue")=="lamdong":
+                # The operator located the exact public issue row, not a
+                # guessed filename. Require its own provincial identity and
+                # issuance date, independently of the portal posting date.
+                target=urlsplit(verified)
+                listed=parse_date(row.get("catalogue_issue_date"))
+                if (target.hostname!="storage-vnportal.vnpt.vn" or not target.path.startswith("/gov-ldg/7074/")
+                        or not expected or not re.fullmatch(r"\d+/20\d{2}/NQ-HĐND",expected)
+                        or not listed or listed.date()!=date.date()
+                        or not re.fullmatch(r"(?:HĐND|Hội đồng nhân dân)\s+tỉnh\s+Lâm Đồng",clean_title(header.get("agency")),re.I)):
+                    return {"date":"","basis":"unknown","error":"GAZETTE_HEADER_UNVERIFIED: ngày/cơ quan chưa khớp danh mục"}
+                header["agency"]="HĐND tỉnh Lâm Đồng"
+                # Retain the own numbered heading so the public-policy
+                # filter sees the exact type; preserve the actual file subject.
+                subject=clean_title(header.get("title"))
+                if subject and not re.match(r"^Nghị quyết\s+(?:số\s*)?"+re.escape(actual)+r"(?![\w/])",subject,re.I):
+                    header["title"]=f"Nghị quyết số {actual} {subject}"
+                elif not subject:
+                    header["title"]=f"Nghị quyết số {actual}"
             doc_type=header.get("doc_type") or document_type_from_number(actual)
             if not doc_type:
                 return {"date":"","basis":"unknown","error":"Chưa xác minh loại văn bản."}
