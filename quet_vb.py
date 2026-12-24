@@ -875,6 +875,11 @@ def main():
             continue
         agency=row.get("agency","")
         number="" if is_draft_title(title) else row.get("doc_number","")
+        # Old unverified review rows may have a truncated education suffix.
+        # Use the same exact own-title reconciliation as the collecting lane.
+        if (re.fullmatch(r"\d+/20\d{2}/TT-BGD",normalize_document_number(number))
+                and row.get("date_source")!="document_first_page" and not row.get("header_evidence")):
+            number=reconcile_listing_number(title,number)
         verified_date=row.get("verified_date","")
         # Undated items stay in the verification queue; they are not "new".
         if not verified_date:
@@ -1157,6 +1162,11 @@ def main():
                 basis=result.get("basis","unknown")
                 title=row.get("title","")
                 number=row.get("doc_number","")
+                if (re.fullmatch(r"\d+/20\d{2}/TT-BGD",normalize_document_number(number))
+                and row.get("date_source")!="document_first_page" and not row.get("header_evidence")):
+                    number=reconcile_listing_number(title,number)
+                    row={**row,"doc_number":number}
+                    update["doc_number"]=number
                 agency=row.get("agency","")
                 doc_type,extracted_number=extract_doc_info(title)
                 doc_type=row.get("doc_type") or doc_type or document_type_from_number(number)

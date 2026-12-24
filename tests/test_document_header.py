@@ -18,6 +18,56 @@ Căn cứ Luật số 15/2017/QH14"""
         self.assertEqual(row["doc_number"],"2807/QĐ-UBND")
         self.assertEqual(row["issue_date"],"2026-12-18")
 
+    def test_public_254_dispatch_masthead_and_ascii_serial(self):
+        # First-page PDF text from the publicly linked original (4 pages).
+        header="""Cơ quan phát hành: VĂN PHÒNG CHÍNH PHỦ
+BAN CHỈ ĐẠO RÀ SOÁT, HOÀN CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+THIỆN HỆ THÓNG VỊ TRÍ VIỆC LÀM Độc lập Tự do Hạnh phúc
+GẮN VỚI XÂY DỰNG ĐỘI NGŨ CÁN
+BỘ VÀ QUẢN LÝ BIÊN CHẾ THUỘC
+PHẠM VI QUẢN LÝ CỦA CHÍNH PHỦ Hà Nội, ngày 19 tháng 12 năm 2026
+SO:254 /BCDCP
+V/v hoàn thiện hệ thống vị trí việc làm gắn với
+xây dựng đội ngũ cán bộ và quản lý biên chế
+Kính gửi:"""
+        row=parse_header(header)
+        self.assertEqual(row["doc_number"],"254/BCĐCP")
+        self.assertEqual(row["issue_date"],"2026-12-19")
+        self.assertEqual(row["doc_type"],"Công văn")
+        self.assertEqual(row["agency"],"Ban Chỉ đạo rà soát, hoàn thiện hệ thống vị trí việc làm gắn với xây dựng đội ngũ cán bộ và quản lý biên chế thuộc phạm vi quản lý của Chính phủ")
+        self.assertNotIn("VĂN PHÒNG CHÍNH PHỦ",row["agency"])
+        other=parse_header(header.replace("RÀ SOÁT, HOÀN","CHUYÊN ĐỀ"))
+        self.assertNotIn("agency",other)
+        from scanner.normalizer import classify_for_delivery
+        with patch("scanner.normalizer.is_too_old", return_value=False):
+            self.assertTrue(classify_for_delivery(row["title"],row["agency"],row["doc_type"],row["doc_number"],"Văn Bản TW",issue_date=row["issue_date"],evidence={**row,"date_source":"document_first_page","attachment_url":"https://cdn.thuvienphapluat.vn/document.pdf"})[0])
+
+    def test_department_under_explicit_provincial_masthead(self):
+        # Public 10955/SYT-NVY, 24/12 from Lâm Đồng Sở Y tế.
+        header="""UBND TỈNH LÂM ĐỒNG CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+SỞ Y TẾ Độc lập - Tự do - Hạnh phúc
+Số: 10955 /SYT-NVY Lâm Đồng, ngày 24 tháng 12 năm 2026
+V/v thống nhất tổ chức khám
+bệnh, chữa bệnh nhân đạo tại xã
+Bảo Lâm 5, tỉnh Lâm Đồng
+Kính gửi:"""
+        row=parse_header(header)
+        self.assertEqual(row["agency"],"SỞ Y TẾ TỈNH LÂM ĐỒNG")
+        self.assertEqual(row["doc_number"],"10955/SYT-NVY")
+        self.assertEqual(row["issue_date"],"2026-12-24")
+        self.assertEqual(parse_header(header.replace("UBND TỈNH LÂM ĐỒNG ",""))["agency"],"SỞ Y TẾ")
+
+    def test_ocr_missing_accent_does_not_pollute_agency(self):
+        header="""SỞ Y TẾ TỈNHLÂM ĐÔNG CỘNG HÒA XÃ HOI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+Số: 966/TB-TTYT
+Lâm Đồng, ngày 24 tháng 12 năm 2026
+THÔNG BÁO
+Danh sách thành viên khám bệnh- chữa bệnh nhân đạo"""
+        row=parse_header(header)
+        self.assertEqual(row["agency"],"SỞ Y TẾ TỈNHLÂM ĐÔNG")
+        self.assertNotIn("CỘNG",row["agency"])
+
     def test_ministry_circular_uses_header_not_citation(self):
         text="""BỘ Y TẾ
 CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
