@@ -6,7 +6,7 @@ from scanner.pdf_completion import audited_pdf_proof, find_pdf, select_due, pdf_
 
 class RecordedFirstPageAuditTests(unittest.TestCase):
     def setUp(self):
-        self.now=datetime(2026,12,23,tzinfo=timezone.utc)
+        self.now=datetime(2026,12,24,tzinfo=timezone.utc)
         self.hints=pdf_candidate_hints()
         self.ref="106/2026/TT-BGDĐT"
         self.row={"doc_number":self.ref,"status":"pending","sources":[],
@@ -15,7 +15,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),41)
+        self.assertEqual(len(active),42)
         for ref in active:
             with self.subTest(ref=ref):
                 row={"doc_number":ref,"status":"pending"}
