@@ -15,16 +15,24 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check Vietnam scan window before setup
+        id: window
+        run: python3 -m scripts.scan_window
       - uses: actions/setup-python@v5
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         with:
           python-version: '3.11'
           cache: pip
       - run: pip install -r requirements.txt
+        if: ${{ steps.window.outputs.allowed == 'true' }}
       - name: Install Vietnamese OCR for scanned originals
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         timeout-minutes: 3
         run: |
           if ! tesseract --list-langs 2>/dev/null | grep -qx vie; then
@@ -33,8 +41,16 @@ jobs:
           fi
           tesseract --list-langs
           tesseract --list-langs | grep -qx vie
-      - run: timeout 210 python -m scripts.pdf_worker verify || timeout 210 python -m scripts.pdf_worker verify
+      - name: Check Vietnam scan window before scanner
+        id: scanner_window
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: python3 -m scripts.scan_window
+      - name: Verify pending public PDFs
+        if: ${{ steps.scanner_window.outputs.allowed == 'true' }}
+        run: timeout 210 python -m scripts.pdf_worker verify || timeout 210 python -m scripts.pdf_worker verify
       - uses: actions/upload-artifact@v4
+        id: upload
+        if: ${{ steps.scanner_window.outputs.allowed == 'true' }}
         with:
           name: pdf-changes
           path: changes.json
@@ -42,6 +58,10 @@ jobs:
           if-no-files-found: error
   publish:
     needs: verify
+    # A denied delayed run produces no artifact; no publisher should start.
+    # An admitted verification can finish after midnight and must still persist
+    # its verified evidence and delivery receipts.
+    if: ${{ needs.verify.outputs.artifact_id != '' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
