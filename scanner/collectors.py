@@ -11,7 +11,8 @@ from urllib3.exceptions import InvalidHeader, MaxRetryError, ResponseError, NewC
 from urllib3.util.retry import Retry
 
 from .normalizer import (clean_title, canonicalize_url, extract_doc_info,
-    document_type_from_number, issuer_from_document_number, normalize_document_number, reconcile_listing_number)
+    document_type_from_number, issuer_from_document_number, normalize_document_number, reconcile_listing_number, danang_number_only_title)
+from .deduplication import danang_detail_key
 from .fallback_policy import should_try_browser_fallback
 from .source_strategy import needs_quality_recovery, document_candidate
 from .document_header import fetch_document_header, canonical_number
@@ -191,6 +192,36 @@ def _gazette_agency(raw, number, page_url):
     return agency
 
 
+
+def danang_listing_row(row,page_url):
+    """Read the two same-ID links, subject, issue date and type from the real SSR table."""
+    if urlsplit(page_url).hostname!="danang.gov.vn":
+        return {}
+    cells=row.find_all("td",recursive=False)
+    if len(cells)!=5:
+        return {}
+    links=[cells[i].find("a",href=True) for i in (1,2)]
+    if not all(links):
+        return {}
+    urls=[_safe_listing_link(page_url,a["href"]) for a in links]
+    key=danang_detail_key(urls[0])
+    if not key or danang_detail_key(urls[1])!=key:
+        return {}
+    number=normalize_document_number(links[0].get_text(" ",strip=True))
+    title=clean_title(links[1].get_text(" ",strip=True))
+    kind=clean_title(cells[4].get_text(" ",strip=True))
+    raw=clean_title(cells[3].get_text(" ",strip=True))
+    from .normalizer import parse_date
+    day=parse_date(raw) if re.fullmatch(r"\d{1,2}/\d{1,2}/20\d{2}",raw) else None
+    if not number or not day or not kind or len(title)<12 or danang_number_only_title(title,number,urls[0]):
+        return {}
+    inferred=document_type_from_number(number)
+    if inferred and inferred!=kind:
+        return {}
+    return {"title":f"{kind} {number} {title}","link":urls[0],"doc_number":number,"doc_type":kind,
+            "issue_date":day.strftime("%Y-%m-%d"),"published_date":None,
+            "structured_number_evidence":True,"structured_issue_date_evidence":True}
+
 def parse_html_items(html,page_url,config):
     if config.get("parser") in {"bhxh_catalog","vbpl_legacy"}:
         from .official_catalogs import parse_official_catalog
@@ -329,7 +360,16 @@ def parse_html_items(html,page_url,config):
                         and urlsplit(c["url"]).path.startswith("/gov-ldg/")]
             results.append(item)
         return results,soup
+    danang_rows={}
+    if urlsplit(page_url).hostname=="danang.gov.vn":
+        for row in soup.select('tr[data-testid="van-ban-bang-dong"]'):
+            item=danang_listing_row(row,page_url)
+            if item:
+                danang_rows[id(row)]=item
+                results.append(item)
     for anchor in soup.find_all("a",href=True):
+        if id(anchor.find_parent("tr")) in danang_rows:
+            continue
         title=clean_title(anchor.get("aria-label") or anchor.get("title") or anchor.get_text(" ",strip=True))
         href=anchor.get("href","").strip()
         # Some official document tables expose only a "Download" link or a
@@ -465,6 +505,28 @@ def extract_detail_identity(soup):
     return {"number":next(iter(numbers)) if len(numbers)==1 else "",
             "conflict":len(numbers)>1,
             "agency":next(iter(agencies)) if len(agencies)==1 else ""}
+
+
+def danang_detail_subject(soup, page_url, expected):
+    """Use separated own-number and subject fields, never a body citation or SEO title."""
+    if not danang_detail_key(page_url) or not expected:
+        return {}
+    metadata=extract_detail_identity(soup)
+    if metadata.get("conflict") or metadata.get("number")!=expected:
+        return {}
+    subjects=set(_field_values(soup,r"(?:trích\s*yếu(?:\s*nội\s*dung)?)"))
+    if len(subjects)!=1:
+        return {}
+    subject=next(iter(subjects))
+    kind=document_type_from_number(expected)
+    if not kind or len(subject)<12 or danang_number_only_title(subject,expected,page_url):
+        return {}
+    result={"title":f"{kind} {expected} {subject}","doc_type":kind,"doc_number":expected,
+            "structured_number_evidence":True}
+    if (metadata.get("agency","").casefold() in {"ủy ban nhân dân thành phố","ubnd thành phố"}
+            and expected.endswith("-UBND")):
+        result.update({"agency":"UBND thành phố Đà Nẵng","structured_agency_evidence":True})
+    return result
 
 
 def extract_detail_date(html):
@@ -707,9 +769,10 @@ def enrich_items_from_detail(session, items, base_url, config):
                     continue
         needs_number=not item.get("doc_number") or str(item.get("doc_number")).strip().casefold()=="đang cập nhật"
         needs_type=not item.get("doc_type")
+        needs_subject=danang_number_only_title(title,normalize_document_number(item.get("doc_number")) or normalize_document_number(extract_doc_info(title)[1]),link)
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
         needs_attachment=requires_attachment
-        if (config.get("discover_structured_document_first") and item.get("structured_number_evidence") and item.get("structured_issue_date_evidence")) or (item.get("catalog_number_evidence") and item.get("issue_date")):
+        if not needs_subject and ((config.get("discover_structured_document_first") and item.get("structured_number_evidence") and item.get("structured_issue_date_evidence")) or (item.get("catalog_number_evidence") and item.get("issue_date"))):
             continue
         if requires_attachment and item.get("_direct_attachment_lead") and item.get("attachment_candidates"):
             continue  # Validate file signature and header once in the attachment gate.
@@ -719,7 +782,7 @@ def enrich_items_from_detail(session, items, base_url, config):
         # A known number/type does not establish the actual issuance date.
         needs_issue_date = not item.get("issue_date")
         verify_gazette=(config.get("public_document_catalog")=="nghean_gazette" and item_host=="congbao.nghean.gov.vn")
-        if not needs_number and not needs_type and not needs_pdf and not needs_attachment and not needs_issue_date and not config.get("collect_linked_references") and not deep_article and not verify_gazette:
+        if not needs_subject and not needs_number and not needs_type and not needs_pdf and not needs_attachment and not needs_issue_date and not config.get("collect_linked_references") and not deep_article and not verify_gazette:
             continue
         checked+=1
         try:
@@ -884,6 +947,12 @@ def enrich_items_from_detail(session, items, base_url, config):
                 if detail_agency:
                     item["agency"]=detail_agency
                     item["structured_agency_evidence"]=True
+                if danang_detail_key(final_url)==danang_detail_key(link) and danang_detail_key(link):
+                    exact=danang_detail_subject(soup,final_url,own_number)
+                    if exact and needs_subject and not evidence.get("date_conflict"):
+                        item.update(exact)
+                    elif exact.get("agency"):
+                        item.update({k:exact[k] for k in ("agency","structured_agency_evidence")})
             elif not requires_attachment and not config.get("require_pdf_attachment"):
                 # A positive statement explicitly identifying who issued which
                 # instrument on what day can retain a discovery lead. It cannot

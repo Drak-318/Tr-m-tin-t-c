@@ -156,3 +156,20 @@ class ReviewEvidenceTests(unittest.TestCase):
             self.assertEqual(result["date_source"],"document_law_vote")
         with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.verify_document_attachment",return_value=(page,"pdf","")), patch("scanner.review_evidence.fetch_document_header",return_value={**proof,"doc_type":"Nghị quyết","issue_date":"2026-11-21"}):
             self.assertFalse(verify_review_evidence(row)["date"])
+
+
+class DanangReviewTests(unittest.TestCase):
+    def test_number_only_review_requires_own_subject_and_date(self):
+        from unittest.mock import patch,Mock
+        from types import SimpleNamespace
+        from scanner.review_evidence import verify_review_evidence
+        url="https://danang.gov.vn/web/dng/trang-chu/-/van-ban/23071"
+        row={"link":url,"title":"666/KH-UBND","doc_number":"666/KH-UBND","doc_type":"Kế hoạch"}
+        html='<table><tr><th>Số văn bản</th><td>666/KH-UBND</td></tr><tr><th>Trích yếu</th><td>Phát triển các ngành công nghiệp văn hoá thành phố Đà Nẵng đến năm 2030</td></tr><tr><th>Ngày ban hành</th><td>24/12/2026</td></tr></table>'
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.fetch_response",return_value=SimpleNamespace(text=html,url=url)):
+            result=verify_review_evidence(row,check_attachments=False)
+        self.assertEqual(result["date"],"2026-12-24")
+        self.assertIn("Phát triển các ngành",result["title"])
+        with patch("scanner.review_evidence.make_session",return_value=Mock()), patch("scanner.review_evidence.fetch_response",return_value=SimpleNamespace(text=html.replace("Trích yếu","Nội dung"),url=url)):
+            result=verify_review_evidence(row,check_attachments=False)
+        self.assertFalse(result["date"])

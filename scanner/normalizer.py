@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from .date_verifier import parse_date, extract_issue_date, resolve_document_date, has_document_date
 from .classification import classify_document
-from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity, is_sbv_return_link
+from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity, is_sbv_return_link, danang_detail_key
 
 DOC_REGEX = re.compile(
     r"\b(Nghị quyết liên tịch|Văn bản hợp nhất|Pháp lệnh|Nghị định|Thông tư|"
@@ -164,6 +164,14 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
         r"\b(?:cấp|cấp lại|thu hồi)\b.{0,100}\b(?:chứng chỉ|bằng(?: tốt nghiệp)?|giấy chứng nhận|giấy phép hành nghề)\b.{0,80}\b(?:cho ông|cho bà|cá nhân|hộ gia đình)\b",
         text, re.I
     ):
+        return True
+
+    # A specific land valuation approval for one named development is an
+    # implementation outcome, not a province-wide land price policy.
+    if is_decision and not general_rule and re.match(
+        r"^(?:(?:quyết định)(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+)?phê duyệt giá đất cụ thể\b",
+        clean_title(title).casefold()) and re.search(
+        r"\bđối với dự án\s+(?:khu\s+du lịch|khu\s+đô thị|khu\s+dân cư)\s+[^\W\d_]+",text):
         return True
 
     # Vehicle plate-specific permit revocations are case outcomes, not
@@ -602,10 +610,28 @@ def land_case_review_lead(item,source):
             "verification_priority":40}
 
 
+def danang_number_only_title(title, number, link):
+    """A portal document number alone says nothing about its policy relevance."""
+    if not danang_detail_key(link):
+        return False
+    own=normalize_document_number(number)
+    if not own:
+        return False
+    text=clean_title(title)
+    kind=document_type_from_number(own)
+    if kind:
+        text=re.sub(r"^"+re.escape(kind)+r"\s+","",text,flags=re.I)
+    text=re.sub(r"^số\s+","",text,flags=re.I)
+    return text.strip(" :.-–").casefold()==own.casefold()
+
+
 def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None,*,evidence=None):
     """Keyword relevance ranks proven local instruments, not their eligibility.
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
+    row=evidence or {}
+    if danang_number_only_title(title,doc_number,row.get("source_url") or row.get("link")):
+        return False,95
     if requires_land_case_header(title,doc_type,doc_number):
         # The generic heading does not establish public policy. Retain the
         # review record unless separate original-file evidence determines scope.

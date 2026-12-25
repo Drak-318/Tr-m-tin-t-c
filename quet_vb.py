@@ -1021,14 +1021,16 @@ def main():
                 record_document_trace({**trace_doc,"category":category},"date_verification",
                                       "excluded_old",f"Quá thời hạn lọc {MAX_AGE_DAYS} ngày.")
                 continue
-            if not has_document_date(title,pub,issue_date=issue_date):
+            from scanner.normalizer import danang_number_only_title
+            opaque_subject=danang_number_only_title(title,number,source_link)
+            if opaque_subject or not has_document_date(title,pub,issue_date=issue_date):
                 # Keep undated documents for review, but deduplicate by identity
                 # across all sources in this run and across prior review-queue URLs.
                 totals["unknown_date"]+=1
                 hint=review_hint({"title":title,"agency":agency,"doc_type":doc_type,"doc_number":number},sequence_index,current_year)
                 sequence_review_stats[hint["kind"]]=sequence_review_stats.get(hint["kind"],0)+1
                 record_document_trace({**trace_doc,"category":category},"date_verification",
-                                      "pending_date_verification","Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
+                                      "pending_date_verification","Chưa xác định trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
                 identity=document_identity(number,title,agency,source_link)
                 if source_link not in existing_review_urls and identity not in review_identity_seen:
                     review_docs.append({"agency":agency,"title":title,"doc_number":number,"link":source_link,
@@ -1038,7 +1040,7 @@ def main():
                                     "identity":identity,"doc_type":doc_type,"published_date":"",
                                     "source_published_date":item.get("source_published_date",""),
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
-                                        "reason":"Chưa có ngày xác minh; giữ lại để hậu kiểm."+(" Ưu tiên số hiệu gần hoặc vượt mốc đã xác minh." if hint["priority"] else ""),
+                                        "reason":("Chưa xác minh trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa có ngày xác minh; giữ lại để hậu kiểm.")+(" Ưu tiên số hiệu gần hoặc vượt mốc đã xác minh." if hint["priority"] else ""),
                                         "sequence_hint":hint,"source_group":group})
                     review_identity_seen.add(identity)
                 # Do not export an undated item to the main results sheet.
@@ -1152,7 +1154,7 @@ def main():
             if result.get("date"):
                 # Carry exact-number first-page proof into classification,
                 # review persistence, and delivery, not just the date.
-                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence") if result.get(k)}
+                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence") if result.get(k)}
                 if result.get("land_case_specific") is True:
                     verified_fields["land_case_specific"]=True
                 if verified_fields:

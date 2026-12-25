@@ -25,9 +25,25 @@ def _canonicalize_url(url):
         return str(url).strip()
 
 
+def danang_detail_key(url):
+    """The official portal declares the same canonical document ID on both routes."""
+    try:
+        p=urlsplit(str(url or ""))
+        match=re.fullmatch(r"/web/dng(?:/(?:trang-chu|van-ban-chi-dao-dieu-hanh))?/-/van-ban/(\d+)",p.path)
+        if (match and p.scheme=="https" and p.hostname=="danang.gov.vn"
+                and not p.username and not p.password and p.port in (None,443)
+                and not p.query and not p.fragment):
+            return "https://danang.gov.vn/web/dng/-/van-ban/"+match[1]
+    except ValueError:
+        pass
+    return ""
+
+
 def document_url_key(url):
     """Compare confirmed Government document IDs across portal aliases, not listing URLs."""
     canonical=_canonicalize_url(url)
+    if key:=danang_detail_key(canonical):
+        return key
     try:
         parsed=urlsplit(canonical)
         # Thanh Hóa HĐND exposes the same detail ID through Home/home.
