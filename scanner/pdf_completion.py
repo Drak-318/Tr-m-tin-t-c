@@ -222,7 +222,7 @@ def audited_subject_catalogues():
     return _read_json(path,{}).get("catalogues",{})
 
 
-def reconcile_audited_subjects(queue,audits=None):
+def reconcile_audited_subjects(queue,audits=None,now=None):
     """Exact operator audits resolve misrouted subjects without a new lookup.
 
     The audit binds the observed queue title and official detail ID to an
@@ -231,26 +231,51 @@ def reconcile_audited_subjects(queue,audits=None):
     numbered queue, rather than treating the catalogue as PDF proof.
     """
     audits=audited_subject_catalogues() if audits is None else audits
+    now=now or datetime.now(timezone.utc)
     count=0
     for row in queue.get("subjects",{}).values():
         if row.get("status")!="pending":
             continue
-        key=official_catalog_key(row.get("link",""))
+        source=public_url(row.get("link",""))
+        key=official_catalog_key(source) or ("source:"+source if source else "")
         audit=audits.get(key,{})
         ref=normalize_document_number(audit.get("doc_number"))
         kind=document_type_from_number(ref)
         day=parse_date(audit.get("issue_date"))
-        if (not key or official_catalog_key(audit.get("catalog_url",""))!=key or not ref or not day
+        catalog=official_catalog_key(audit.get("catalog_url",""))
+        # A separately audited ministry article is an exact URL, not a
+        # lexical match or a wildcard for the ministry's other publications.
+        source_alias=bool(source and key.startswith("source:") and catalog
+                          and public_url(audit.get("source_url"))==source
+                          and audit.get("source_basis")=="explicit_own_reference_date")
+        if (not catalog or (key!=catalog and not source_alias) or not ref or not day
                 or kind!=audit.get("doc_type") or not audit.get("agency")
-                or not re.fullmatch(r"[a-f0-9]{64}",str(audit.get("sheet_fingerprint","")))
-                or not public_url(audit.get("sheet_link",""))
                 or row.get("doc_type")!=audit.get("queued_type")
                 or row.get("title")!=audit.get("queued_title")):
             continue
+        # Exact labelled official issue date is enough to classify a truly
+        # historical catalogue entry, but never to claim a PDF was delivered.
+        if audit.get("historical_only") is True:
+            if (key!=catalog or audit.get("date_basis")!="official_catalogue_issue_date"
+                    or (now.date()-day.date()).days<=60):
+                continue
+            row.update({"status":"excluded_old_subject","resolved_doc_number":ref,
+                        "resolution":{"basis":"independent_exact_historical_catalogue_audit",
+                                      "catalogue_key":catalog,"link":audit["catalog_url"],
+                                      "issue_date":day.date().isoformat(),"doc_type":kind},
+                        "updated_at":now_iso()})
+            row.pop("retry_after",None)
+            count+=1
+            continue
+        if (not re.fullmatch(r"[a-f0-9]{64}",str(audit.get("sheet_fingerprint","")))
+                or not public_url(audit.get("sheet_link",""))):
+            continue
         status="resolved_non_pdf_lane"
-        resolution={"basis":"independent_exact_catalogue_and_sheet_audit","catalogue_key":key,
+        resolution={"basis":"independent_exact_catalogue_and_sheet_audit","catalogue_key":catalog,
                     "link":audit["catalog_url"],"issue_date":day.date().isoformat(),
                     "doc_type":kind,"fingerprint":audit["sheet_fingerprint"]}
+        if source_alias:
+            resolution["source_url"]=source
         if kind in {"Nghị định","Thông tư"}:
             task=queue.get("items",{}).get(ref,{})
             proof=task.get("proof",{})
@@ -264,12 +289,14 @@ def reconcile_audited_subjects(queue,audits=None):
                         and re.fullmatch(r"[a-f0-9]{64}",str(audit.get("pdf_sha256",""))))
             if (task.get("status")!="delivered" or (not legacy and task.get("receipt_status") not in {"pdf_updated","pdf_already_present"})
                     or proof.get("doc_number")!=ref or proof.get("date")!=day.date().isoformat()
+                    or (source_alias and (proof.get("agency")!=audit.get("agency")
+                                         or proof.get("title")!=audit.get("proof_title")))
                     or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf"
                     or public_url(proof.get("attachment_url"))!=public_url(audit["sheet_link"])):
                 continue
             status="resolved_numbered_pdf"
             resolution.update({"receipt_status":task["receipt_status"],"pdf_url":proof["attachment_url"]})
-        elif kind not in {"Văn bản hợp nhất","Nghị quyết"} or official_catalog_key(audit["sheet_link"])!=key:
+        elif source_alias or kind not in {"Văn bản hợp nhất","Nghị quyết"} or official_catalog_key(audit["sheet_link"])!=key:
             continue
         row.update({"status":status,"resolved_doc_number":ref,"resolution":resolution,"updated_at":now_iso()})
         row.pop("retry_after",None)
