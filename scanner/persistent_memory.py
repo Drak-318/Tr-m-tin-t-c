@@ -122,6 +122,18 @@ def _quangngai_vbhn_03_alias(row):
     return document_identity(row["doc_number"],row.get("title",""),"UBND tỉnh Quảng Ngãi",row["link"])
 
 
+def _mst_vbhn_41_alias(row):
+    """Exact official catalogue/PDF pair: retain the received legacy key."""
+    from .deduplication import document_identity
+    link="https://mst.gov.vn/van-ban-phap-luat/35601.htm"
+    agency="Bộ Khoa học và Công nghệ"
+    if (row.get("link")==link and row.get("document_date")=="2026-12-24"
+            and row.get("doc_number")=="41/VBHN-BKHCN" and row.get("agency")==agency
+            and row.get("sheets_receipt")==["41/VBHN-BKHCN",agency,link]):
+        return document_identity("41/2026/VBHN-TT-BKHCN",row.get("title",""),agency,link)
+    return ""
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
@@ -135,7 +147,7 @@ class RunSeenIndex:
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
-                alias=_lamdong_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row)
+                alias=_lamdong_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row)
                 if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
