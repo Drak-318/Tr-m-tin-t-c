@@ -1318,14 +1318,22 @@ def main():
     # Secondary subject check covers all delivery paths, including date backfill.
     # The original identity gate still runs first. Compare against both durable
     # delivered records and pending exports, then index accepted records in order.
-    from scanner.subject_dedup import SubjectIndex
-    subject_index=SubjectIndex(state.get("documents",{}).values())
-    for pending in load_sheets_export_queue():
-        for doc in pending.get("new_docs",[]):
-            subject_index.add(doc)
-    subject_stats={"confirmed":0,"suspected":0,"examples":[]}
+    from scanner.subject_dedup import SubjectIndex, proven_detail_parent_matches
+    delivered_rows=list(state.get("documents",{}).values())
+    pending_rows=[doc for pending in load_sheets_export_queue() for doc in pending.get("new_docs",[])]
+    subject_index=SubjectIndex(delivered_rows)
+    for doc in pending_rows:
+        subject_index.add(doc)
+    wrapper_matches=proven_detail_parent_matches(new_docs,delivered_rows+pending_rows)
+    subject_stats={"confirmed":0,"suspected":0,"verified_detail_wrappers":0,"examples":[]}
     filtered_docs=[]
-    for doc in new_docs:
+    for i,doc in enumerate(new_docs):
+        if i in wrapper_matches:
+            subject_stats["verified_detail_wrappers"]+=1
+            totals["duplicate"]+=1
+            record_document_trace(doc,"subject_deduplication","verified_detail_wrapper",
+                "Trang danh mục không số hiệu cùng trích yếu với PDF gốc xác minh từ chính trang đó.",wrapper_matches[i])
+            continue
         match=subject_index.match(doc)
         if match:
             subject_stats[match["status"]]+=1
