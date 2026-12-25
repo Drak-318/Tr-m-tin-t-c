@@ -131,6 +131,14 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
         if re.match(r"^(?:(?:quyết định)(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+|v/v\s*)?"
                     r"(?:luân chuyển|điều động|bổ nhiệm(?: lại)?|miễn nhiệm|tiếp nhận)\s+đối với\s+viên chức quản lý(?:\s+(?:chủ tịch|ủy ban nhân dân)\b|\s*$)",clean_title(title).casefold()):
             return True
+    # One named registration center's acting-director appointment is a
+    # personnel outcome, even when the individual name is absent from the
+    # headline. Do not generalize to delegation powers or staffing policies.
+    if is_decision and not general_rule and re.match(
+        r"^(?:(?:quyết định)(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+|v/v\s*)?"
+        r"giao quyền\s+giám đốc\s+trung tâm đăng kiểm\s+\d{2}\.\d{2}\.[a-z](?!\w)",
+        clean_title(title).casefold()):
+        return True
     if kind=="thông báo" and not general_rule and re.match(
         r"^(?:thông báo\s+)?(?:về\s+)?trường hợp (?:không )?đủ điều kiện nâng\s+(?:bậc\s+)?lương\b",
         clean_title(title).casefold()):

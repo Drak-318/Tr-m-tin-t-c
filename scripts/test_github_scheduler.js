@@ -338,3 +338,21 @@ require("./test_sheet_health_monitor");
     {name:"Run priority-source scanner", conclusion:"success"}
   ]}), true);
 }
+
+function testHistoricalCoverageWarning() {
+  const now=Date.parse("2026-12-25T01:10:00Z");
+  const row={finished_at:"2026-12-25T01:02:00Z",sources:36,failed_sources:0,new_to_sheets:0,pending_sheets_exports:0};
+  const coverage={not_accounted_for:7,unaccounted_after_historical_audit:0,
+    audited_historical_gaps:Array.from({length:7},(_,i)=>({number:String(i)+"/2026/NĐ-CP"}))};
+  const resolved=scheduler.summarizeDataHealth([{...row,observed_reference_coverage:coverage}],now);
+  assert.equal(resolved.warnings.length,0);
+  assert.equal(resolved.rows.find(r=>r[0].includes("(thô)"))[1],"7");
+  assert.equal(resolved.rows.find(r=>r[0].includes("sau kiểm toán"))[1],"0");
+  for(const bad of [{...coverage,audited_historical_gaps:[]},{...coverage,unaccounted_after_historical_audit:-1},
+    {...coverage,audited_historical_gaps:Array(7).fill({number:"same"})}]) {
+    assert.ok(scheduler.summarizeDataHealth([{...row,observed_reference_coverage:bad}],now).warnings.some(w=>w.includes("7 số hiệu")));
+  }
+  const partial={...coverage,unaccounted_after_historical_audit:2,audited_historical_gaps:coverage.audited_historical_gaps.slice(0,5)};
+  assert.ok(scheduler.summarizeDataHealth([{...row,observed_reference_coverage:partial}],now).warnings.some(w=>w.includes("2 số hiệu")));
+}
+testHistoricalCoverageWarning();

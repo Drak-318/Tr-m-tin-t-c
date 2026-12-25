@@ -60,3 +60,13 @@ class ScanWindowTests(unittest.TestCase):
         self.assertNotIn("scan_window", publish)
         self.assertIn("if: always()", publish)
         self.assertIn("Persist delivery receipts", publish)
+
+    def test_pdf_completion_wakes_existing_source_watchdog(self):
+        text = (ROOT / ".github/workflows/watchdog.yml").read_text()
+        trigger = text.split("  workflow_run:", 1)[1].split("  schedule:", 1)[0]
+        pdf = (ROOT / ".github/workflows/pdf_worker.yml").read_text().splitlines()[0].split("name: ", 1)[1]
+        self.assertIn('"' + pdf + '"', trigger)
+        self.assertIn("branches: [main]", trigger)
+        self.assertIn("types: [completed]", trigger)
+        self.assertIn("sleep 300", text)
+        self.assertIn("group: tram-tin-tuc-scheduler-controller", text)

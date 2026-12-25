@@ -565,6 +565,19 @@ class NormalizerTests(unittest.TestCase):
         )
         self.assertFalse(keep)
 
+    def test_single_registration_center_acting_director_excluded(self):
+        title = "Về việc giao quyền Giám đốc Trung tâm đăng kiểm 82.01.S GIÁM ĐỐC SỞ XÂY DỰNG TỈNH QUẢNG NGÃI"
+        keep, priority = classify_and_score(title, "Sở Xây dựng tỉnh Quảng Ngãi", "Quyết định", "1636/QĐ-SXD", "Địa phương")
+        self.assertFalse(keep)
+        self.assertEqual(priority, 98)
+
+    def test_registration_center_general_delegation_stays_eligible_for_review(self):
+        from scanner.normalizer import is_personal_or_one_off_document
+        self.assertFalse(is_personal_or_one_off_document(
+            "Quyết định quy định về giao quyền Giám đốc Trung tâm đăng kiểm trong quản lý giao thông", "Quyết định"))
+        self.assertFalse(is_personal_or_one_off_document(
+            "Quyết định về giao quyền Giám đốc Trung tâm đăng kiểm", "Quyết định"))
+
     def test_vehicle_plate_specific_revocation_excluded(self):
         title = "Quyết định Về việc thu hồi phù hiệu xe ô tô không còn kinh doanh vận tải 72A32042 50E02271"
         keep, priority = classify_and_score(

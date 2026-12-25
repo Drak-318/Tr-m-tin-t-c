@@ -80,8 +80,18 @@ function summarizeDataHealth(history, now = Date.now()) {
   }
   const quietMinutes = zeroRuns.length ? scanMinutesBetween(Date.parse(zeroRuns[zeroRuns.length - 1].finished_at), now) : 0;
   if (zeroRuns.length >= 2 && quietMinutes >= 90) warnings.push("Nhiều lượt liên tiếp ghi 0 văn bản mới trong ít nhất 90 phút quét; cần đối chiếu nguồn và Sheets, chưa phải lỗi đã chứng minh.");
-  const uncovered = latest.observed_reference_coverage?.not_accounted_for;
-  if (Number.isInteger(uncovered) && uncovered > 0) warnings.push("Có " + uncovered + " số hiệu quan sát được chưa đối chiếu với kho hoặc hàng đợi; cần xác minh, không tự kết luận bỏ sót.");
+  const coverage = latest.observed_reference_coverage;
+  const uncovered = coverage?.not_accounted_for;
+  const adjusted = coverage?.unaccounted_after_historical_audit;
+  const audits = coverage?.audited_historical_gaps;
+  // Preserve raw counts; suppress a gap warning only when the report's
+  // supplemental arithmetic is complete and reconciles exactly.
+  const auditValid = Number.isInteger(uncovered) && uncovered >= 0 &&
+    Number.isInteger(adjusted) && adjusted >= 0 && adjusted <= uncovered &&
+    Array.isArray(audits) && audits.length === uncovered - adjusted &&
+    new Set(audits.map(a => a?.number).filter(n => typeof n === "string" && n)).size === audits.length;
+  const unresolved = auditValid ? adjusted : uncovered;
+  if (Number.isInteger(unresolved) && unresolved > 0) warnings.push("Có " + unresolved + " số hiệu quan sát được còn chưa đối chiếu; cần xác minh, không tự kết luận bỏ sót.");
   if (failed > 0) warnings.push("Lượt báo cáo có nguồn lỗi: " + failed + ".");
   if (pending > 0) warnings.push("Còn gói dữ liệu Sheets chưa được xác nhận: " + pending + ".");
   if (pending === null || added === null) warnings.push("Báo cáo thiếu số liệu xác nhận Sheets.");
@@ -91,7 +101,8 @@ function summarizeDataHealth(history, now = Date.now()) {
     ["Tuổi báo cáo trong giờ quét (phút)", String(Math.round(activeAge))],
     ["Lượt liên tiếp ghi 0 văn bản mới", String(zeroRuns.length)],
     ["Thời gian dãy lượt 0 trong giờ quét (phút)", String(Math.round(quietMinutes))],
-    ["Số hiệu quan sát chưa đối chiếu", label(Number.isInteger(uncovered) && uncovered >= 0 ? uncovered : null)],
+    ["Số hiệu quan sát chưa đối chiếu (thô)", label(Number.isInteger(uncovered) && uncovered >= 0 ? uncovered : null)],
+    ["Số hiệu còn chưa đối chiếu sau kiểm toán lịch sử", label(auditValid ? adjusted : null)],
     ["Profile báo cáo", typeof latest.scan_profile === "string" ? latest.scan_profile : "Chưa ghi nhận"],
     ["Nguồn đã quét", label(scanned)],
     ["Nguồn lỗi", label(failed)],
