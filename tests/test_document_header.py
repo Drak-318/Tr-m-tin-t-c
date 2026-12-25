@@ -5,6 +5,34 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_generic_land_notice_operational_recipient_not_just_title(self):
+        header="""ỦY BAN NHÂN DÂN CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+TỈNH ĐỒNG THÁP Độc lập - Tự do - Hạnh phúc
+Số: 444 /TB-UBND Đồng Tháp, ngày 24 tháng 12 năm 2026
+THÔNG BÁO
+Về việc thu hồi đất do vi phạm pháp luật về đất đai
+Kính gửi: Công ty Cổ phần Đầu tư Vạn Thành Công
+Căn cứ Luật Đất đai ngày 18 tháng 01 năm 2024;
+1. Thu hồi đất: của Công ty Cổ phần Đầu tư Vạn Thành Công"""
+        row=parse_header(header)
+        self.assertEqual(row.get("doc_number"),"444/TB-UBND")
+        self.assertIs(row.get("land_case_specific"),True)
+        self.assertNotIn("land_case_specific",parse_header(header.replace("1. Thu hồi đất: của","1. Thông tin về")))
+        from scanner.normalizer import classify_for_delivery, land_case_review_lead
+        args=(row["title"],row["agency"],row["doc_type"],row["doc_number"],"Địa phương")
+        with patch("scanner.normalizer.is_too_old",return_value=False):
+            self.assertEqual(classify_for_delivery(*args,evidence=row),(False,98))
+            self.assertEqual(classify_for_delivery(*args,evidence={}),(False,95))
+        item={**row,"link":"https://www.dongthap.gov.vn/web/cong-thong-tin-dtp/chi-tiet?id=13179532"}
+        self.assertEqual(land_case_review_lead(item,{}),{})
+        item.pop("land_case_specific")
+        lead=land_case_review_lead(item,{"group":"Địa phương"})
+        self.assertTrue(lead["require_original_header"])
+        self.assertTrue(lead["require_land_case_header"])
+        self.assertEqual(lead["link"],item["link"])
+        from scanner.normalizer import requires_land_case_header
+        self.assertFalse(requires_land_case_header("Thông báo quy định trình tự thu hồi đất do vi phạm pháp luật về đất đai","Thông báo","444/TB-UBND"))
+
     def test_interleaved_provincial_header_does_not_pollute_issuer(self):
         header="""ỦY BAN NHÂN DÂN CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
 TỈNH ĐIỆN BIÊN Độc lập - Tự do - Hạnh phúc

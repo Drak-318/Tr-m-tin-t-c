@@ -60,7 +60,8 @@ def prepare_fast_document(source, item, pdf_queue, today=None):
     kind=resolve_ambiguous_dispatch_type(title,number,inferred or kind)
     if title_type in {"Luật","Nghị quyết"} and normalize_document_number(title_number)==number and re.fullmatch(r"\d+/20\d{2}/QH\d+",number):
         kind=title_type
-    if not kind or is_personal_or_one_off_document(title,kind,number):
+    from .normalizer import requires_land_case_header
+    if not kind or requires_land_case_header(title,kind,number) or is_personal_or_one_off_document(title,kind,number):
         return None
     agency,_=resolve_document_agency(title,number,kind,item.get("agency"),name,item)
     if not agency or is_local_scope(group,agency,source_link) or not normalize_document_number(number):
