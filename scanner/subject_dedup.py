@@ -3,6 +3,8 @@ import re
 import unicodedata
 from collections import defaultdict
 from difflib import SequenceMatcher
+from urllib.parse import urlsplit
+from .deduplication import document_url_key
 from .normalizer import normalize_document_number, is_draft_title, is_legal_news_article, has_verified_original_attachment
 from .date_verifier import parse_date
 
@@ -41,6 +43,79 @@ def number_key(row):
         raw=suffix[1]
     n=normalize_document_number(raw)
     return re.sub(r"/TT-BGDDT$","/TT-BGDĐT",n)
+
+
+def proven_detail_parent_matches(rows, known_rows=()):
+    """Identify unnumbered Đắk Lắk detail wrappers with a verified own PDF.
+
+    A document detail may be collected from several listing routes: one
+    enrichment emits a signed original, another emits the HTML wrapper.
+    Do not apply this rule to arbitrary articles, numbered parents, different
+    subjects, or pages with multiple relevant verified original files.
+    Existing delivery rows are never edited or removed.
+    """
+    def detail_key(url):
+        try:
+            p=urlsplit(str(url or ""))
+            if (p.scheme=="https" and p.hostname=="vpubnd.daklak.gov.vn"
+                    and not p.username and not p.password and p.port in (None,443)
+                    and re.fullmatch(r"/Documents/Detail/\d+",p.path)
+                    and not p.query):
+                return document_url_key(url)
+        except ValueError:
+            pass
+        return ""
+    children=defaultdict(dict)
+    for row in (*known_rows,*rows):
+        key=detail_key(row.get("discovery_article_url"))
+        if not key or not has_verified_original_attachment(row) or not issue_day(row):
+            continue
+        if row.get("date_source")!="document_first_page" or row.get("attachment_kind")!="pdf":
+            continue
+        if is_draft_title(row.get("title","")):
+            continue
+        try:
+            file=urlsplit(row.get("attachment_url",""))
+            if (file.scheme!="https" or file.hostname!="vpubnd.daklak.gov.vn"
+                    or file.username or file.password or file.port not in (None,443)
+                    or not file.path.startswith("/CMS/Content/VanBan/")
+                    or not file.path.lower().endswith(".pdf")):
+                continue
+        except ValueError:
+            continue
+        issuer=agency_key(row.get("agency"))
+        if issuer!="ủy ban nhân dân tỉnh đắk lắk":
+            continue
+        kind=row.get("doc_type","")
+        title=subject_text(row.get("title",""),row.get("doc_number",""),kind)
+        # PDF text extraction can include the repeated masthead at the end.
+        if title.endswith(" "+issuer):
+            title=title[:-len(issuer)-1]
+        if len(title)<45 or len(title.split())<9:
+            continue
+        children[key][document_url_key(row["attachment_url"])]=(kind,title,row)
+    matches={}
+    for i,row in enumerate(rows):
+        key=detail_key(row.get("source_url") or row.get("link"))
+        if (not key or detail_key(row.get("link"))!=key
+                or row.get("doc_number") or row.get("attachment_url")
+                or row.get("structured_number_evidence") or row.get("catalog_number_evidence")
+                or is_draft_title(row.get("title",""))):
+            continue
+        issuer=str(row.get("agency") or "").strip()
+        issuer=re.sub(r"^văn phòng\s+","",issuer,flags=re.I)
+        if agency_key(issuer)!="ủy ban nhân dân tỉnh đắk lắk":
+            continue
+        options=children.get(key,{})
+        if len(options)!=1:
+            continue
+        kind,title,child=next(iter(options.values()))
+        if (row.get("doc_type")==kind
+                and subject_text(row.get("title",""),"",kind)==title
+                and (not issue_day(row) or issue_day(row)==issue_day(child))):
+            matches[i]={"matched_url":child["attachment_url"],"matched_number":child["doc_number"],
+                        "status":"verified_detail_wrapper"}
+    return matches
 
 class SubjectIndex:
     def __init__(self,rows=()):
