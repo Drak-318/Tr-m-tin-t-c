@@ -1174,6 +1174,9 @@ def _collect_primary(session,base_url,config,max_items,max_pages,initial_respons
             break
         next_url=find_next_page(soup,page_url,config)
         if not next_url or next_url in seen_pages: break
+        from .source_urls import migrated_danang_policy_source
+        if migrated_danang_policy_source(next_url) and migrated_danang_policy_source(next_url)==migrated_danang_policy_source(page_url):
+            break
         seen_pages.add(next_url)
         try:
             nr=fetch_response(session,next_url,config)

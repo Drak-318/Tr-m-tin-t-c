@@ -207,3 +207,39 @@ class PrioritySourceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DanangMigratedSourceTests(unittest.TestCase):
+    def old(self,cur=("1","8"),extra=""):
+        prefix="com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_upbt"
+        query="p_p_id="+prefix+"&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_"+prefix+"_delta=20&p_r_p_resetCur=false"
+        return "https://danang.gov.vn/chinh-sach-moi?"+query+"".join("&_"+prefix+"_cur="+v for v in cur)+extra
+
+    def test_only_verified_pagination_aliases(self):
+        from scanner.source_urls import migrated_danang_policy_source,DANANG_POLICY_SOURCE
+        for cur in (("1","1"),("1","3"),("1","8"),("2",),("8",)):
+            self.assertEqual(migrated_danang_policy_source(self.old(cur)),DANANG_POLICY_SOURCE)
+        for url in (self.old(("1","9")),self.old(("3",)),self.old(extra="&page=9"),
+                    self.old().replace("danang.gov.vn","other.gov.vn"),
+                    self.old().replace("/chinh-sach-moi?","/chinh-sach-moi/-/document?"),
+                    "https://danang.gov.vn/web/dng/chinh-sach-moi?page=2"):
+            self.assertEqual(migrated_danang_policy_source(url),"")
+    def test_registry_preserves_real_pages_and_collapses_legacy_aliases(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from scanner.source_urls import DANANG_POLICY_SOURCE
+        unknown="https://danang.gov.vn/web/dng/chinh-sach-moi?page=2"
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"registry.csv"
+            path.write_text("name,url,group,enabled\nCurrent,"+DANANG_POLICY_SOURCE+",Địa phương,true\n",encoding="utf-8")
+            with patch("scanner.source_discovery.active_sources",return_value=[
+                {"url":"https://danang.gov.vn/chinh-sach-moi"},{"url":self.old()},{"url":unknown}]):
+                self.assertEqual([x["url"] for x in load_sources_from_csv(path)],[DANANG_POLICY_SOURCE,unknown])
+    def test_discovery_does_not_register_same_ignored_pagination(self):
+        from scanner.source_discovery import extract_source_candidates
+        from scanner.source_urls import DANANG_POLICY_SOURCE
+        import html
+        fragment='<a href="'+html.escape(self.old())+'">Chính sách mới</a><a href="/web/dng/chinh-sach-moi?page=2">Chính sách mới</a>'
+        result=extract_source_candidates(fragment,DANANG_POLICY_SOURCE,"Đà Nẵng","Địa phương")
+        self.assertEqual([r["url"] for r in result],["https://danang.gov.vn/web/dng/chinh-sach-moi?page=2"])
