@@ -458,6 +458,12 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    # Both official Party portal copies are byte-identical (5 pages).
+    # First-page visual review establishes the printed date, not the stamp.
+    if kind=="pdf" and digest=="0de1e546fe024d2653f39f997ad290d59c307de93e92720ce2533d2c946f4e0c":
+        return {"doc_number":"22-CT/TW","doc_type":"Chỉ thị","agency":"Bộ Chính trị","issue_date":"2026-12-22",
+                "header_evidence":True,"title":"Chỉ thị số 22-CT/TW ngày 22/12/2026 của Bộ Chính trị về tăng cường vai trò lãnh đạo của Đảng đối với hoạt động giám sát của Quốc hội, Hội đồng nhân dân",
+                "verification_method":"reviewed_scan_sha256"}
     if kind=="pdf" and digest=="0d508a940a4de35534b028f221f1a92c89e1f9e1e60581e08ddc9f75110a9f2f":
         return {"doc_number":"424/NQ-CP","doc_type":"Nghị quyết","agency":"Chính phủ",
                 "issue_date":"2026-12-23","header_evidence":True,

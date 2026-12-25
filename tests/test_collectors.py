@@ -5,6 +5,29 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+    def test_party_detail_own_number_from_real_layout(self):
+        from scanner.collectors import party_detail_metadata
+        title="Chỉ thị số 22-CT/TW ngày 22/12/2026 của Bộ Chính trị về tăng cường vai trò lãnh đạo của Đảng đối với hoạt động giám sát của Quốc hội, Hội đồng nhân dân"
+        doc='<div class="docummnent-detail-type2"><div class="title-doccumnent">'+title+'</div><div class="cont-document">'
+        for label,value in [("Số hiệu","22-CT/TW"),("Loại văn bản","Chỉ thị"),("Ngày ban hành","22/12/2026"),("Ngày hiệu lực","23/12/2026"),("Cơ quan BH","Bộ Chính trị")]:
+            doc+='<div class="layout-info d-flex"><div class="col-left"><span>'+label+':</span></div><div class="flex-1">'+value+'</div></div>'
+        doc+='</div></div>'
+        url="https://tulieuvankien.dangcongsan.vn/he-thong-van-ban/van-ban-cua-dang/chi-thi-so-22-ct-tw-ngay-22-12-2026-cua-bo-chinh-tri-ve-tang-cuong-vai-tro-lanh-dao-cua-dang-doi-voi-hoat-dong-giam-sat-.html?categoryId=102000092"
+        result=party_detail_metadata(BeautifulSoup(doc,"html.parser"),url)
+        self.assertEqual(result["doc_number"],"22-CT/TW")
+        self.assertEqual(result["agency"],"Bộ Chính trị")
+        self.assertEqual(result["issue_date"],"2026-12-22")
+        self.assertEqual(result["title"],title)
+        self.assertTrue(result["structured_number_evidence"])
+        from scanner.normalizer import document_type_from_number
+        self.assertEqual(document_type_from_number("22-CT/TW"),"Chỉ thị")
+        self.assertEqual(document_type_from_number("29-NQ/TW"),"Nghị quyết")
+        self.assertEqual(document_type_from_number("15-HD/TW"),"Hướng dẫn")
+        self.assertFalse(party_detail_metadata(BeautifulSoup(doc.replace("22-CT/TW </div>","23-CT/TW </div>").replace(">22-CT/TW<",">23-CT/TW<"),"html.parser"),url))
+        self.assertFalse(party_detail_metadata(BeautifulSoup(doc,"html.parser"),url.replace("tulieuvankien.dangcongsan.vn","example.com")))
+        self.assertFalse(party_detail_metadata(BeautifulSoup(doc.replace(">22/12/2026<",">24/12/2026<"),"html.parser"),url))
+
+
     def test_hard_routing_unreachable_defers_to_source_retry_queue(self):
         from scanner.collectors import ScanRetry
         from urllib3.exceptions import NewConnectionError, MaxRetryError, ReadTimeoutError

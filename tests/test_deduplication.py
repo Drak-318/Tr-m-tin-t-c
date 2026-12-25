@@ -3,6 +3,22 @@ from scanner.deduplication import document_identity
 
 
 class DeduplicationIdentityTests(unittest.TestCase):
+    def test_audited_party_duplicate_urls_only(self):
+        from scanner.deduplication import document_url_key
+        from scanner.persistent_memory import RunSeenIndex
+        slug="chi-thi-so-22-ct-tw-ngay-22-12-2026-cua-bo-chinh-tri-ve-tang-cuong-vai-tro-lanh-dao-cua-dang-doi-voi-hoat-dong-giam-sat-.html"
+        a="https://tulieuvankien.dangcongsan.vn/he-thong-van-ban/van-ban-cua-dang/"+slug
+        b="https://dangcongsan.vn/van-ban-cua-dang/"+slug
+        news="https://tulieuvankien.dangcongsan.vn/chu-chuong-chinh-sach-moi/chi-thi-cua-bo-chinh-tri-ve-tang-cuong-vai-tro-lanh-dao-cua-dang-doi-voi-hoat-dong-giam-sat-cua-quoc-hoi-hoi-dong-nhan-d.html"
+        f="https://dangcongsan.vn/upload/2006988/20261225/cttw22_signed_45c6d_c8b39.pdf"
+        index=RunSeenIndex({"urls":{a+"?categoryId=102000092":True}})
+        for url in (a,b,news,f):
+            self.assertEqual(document_url_key(url),a)
+            self.assertTrue(index.contains("",url))
+        self.assertFalse(index.contains("",b.replace("2026","2023")))
+        self.assertFalse(index.contains("",b+"?version=2"))
+        self.assertFalse(index.contains("",f.replace("c8b39","other")))
+
     def test_thanh_hoa_document_detail_case_alias_only(self):
         from scanner.deduplication import document_url_key
         from scanner.persistent_memory import RunSeenIndex

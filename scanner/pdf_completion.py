@@ -254,7 +254,15 @@ def reconcile_audited_subjects(queue,audits=None):
         if kind in {"Nghị định","Thông tư"}:
             task=queue.get("items",{}).get(ref,{})
             proof=task.get("proof",{})
-            if (task.get("status")!="delivered" or task.get("receipt_status") not in {"pdf_updated","pdf_already_present"}
+            # A separately read live Sheet PDF can corroborate an older
+            # memory-only receipt when the exact legacy serial/date cell and
+            # URL were audited. No arbitrary receipt is promoted.
+            legacy=bool(task.get("receipt_status")=="confirmed_memory_receipt"
+                        and audit.get("sheet_number")==ref+" "+day.strftime("%d/%m/%Y")
+                        and audit.get("legacy_pdf_row_audited") is True
+                        and proof.get("audit_sha256")==audit.get("pdf_sha256")
+                        and re.fullmatch(r"[a-f0-9]{64}",str(audit.get("pdf_sha256",""))))
+            if (task.get("status")!="delivered" or (not legacy and task.get("receipt_status") not in {"pdf_updated","pdf_already_present"})
                     or proof.get("doc_number")!=ref or proof.get("date")!=day.date().isoformat()
                     or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf"
                     or public_url(proof.get("attachment_url"))!=public_url(audit["sheet_link"])):
