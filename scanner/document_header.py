@@ -13,7 +13,7 @@ import subprocess
 import unicodedata
 import zipfile
 from xml.etree import ElementTree as ET
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from .normalizer import normalize_document_number, document_type_from_number, issuer_from_document_number, requires_land_case_header
@@ -108,7 +108,37 @@ def needs_header_subject_refresh(result):
         and not result.get("title") and result.get("decision_subject_parser")!=1)
 
 
+def signed_resolution_number_conflicts(url, result):
+    """A tightly scoped filename is a contradiction signal, never identity proof."""
+    u=urlsplit(url)
+    if u.scheme!="https" or u.hostname!="datafiles.chinhphu.vn":
+        return False
+    m=re.fullmatch(r"/cpp/files/vbpq/20\d{2}/(?:0?[1-9]|1[0-2])/(\d{1,7})_nq-cp_\d{8}-signed\.signed\.pdf",u.path,re.I)
+    own=canonical_number(result.get("doc_number",""))
+    if not m or not own:
+        return False
+    n=re.fullmatch(r"(\d{1,7})(?:/20\d{2})?/NQ-CP",own)
+    return not n or int(n[1])!=int(m[1])
+
+
+def needs_exact_review_refresh(url,result,sha256):
+    """Invalidate old URL validators only on the three independently audited files."""
+    expected={
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/424_nq-cp_23122026-signed.signed.pdf":("424/NQ-CP","reviewed_scan_sha256","0d508a940a4de35534b028f221f1a92c89e1f9e1e60581e08ddc9f75110a9f2f"),
+        "https://kcb.vn/upload/2005611/20261225/QD__Ban_hanh_Huong_dan_CD__va_DT_DTD_tip2_2026.12.22_final.signed_8290c.pdf":("4031/QĐ-BYT","reviewed_scan_sha256","68aa2bf19fd28f5cf0c4ef5c5e47ca15745edb155a5a7d99845690c752788f58"),
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/03-vbhn-ubnd-quang-ngai.signed.pdf":("03/2026/VBHN-QĐ-UBND","reviewed_header_catalogue_sha256","ee5a9c5ce61138dd41a7aa9a721e20fdaf910b7bf5872219f29f5545a90704a8"),
+    }.get(url)
+    return bool(expected and sha256==expected[2] and (result.get("doc_number"),result.get("verification_method"))!=expected[:2])
+
+
+def header_timestamp_cleanup(text):
+    # Observed KCB watermark directly adjacent to a printed Ministry of
+    # Health decision code. Only remove a complete valid time on a Số line.
+    return re.sub(r"(?im)^(\s*(?:số|so)\s*[:：]?\s*\d+\s*/\s*QĐ-BYT)(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?=\s|$)",r"\1 ",text)
+
+
 def parse_header(text, allow_undated_law=False):
+    text=header_timestamp_cleanup(text or "")
     lines=[" ".join(x.split()) for x in unicodedata.normalize("NFC",text or "").splitlines() if x.strip()]
     head=[]
     for line in lines[:65]:
@@ -425,7 +455,25 @@ def cached_header_bytes(data,kind,enable_ocr=True):
         return {"doc_number":"47/2026/NQ-HĐND","doc_type":"Nghị quyết","agency":"HĐND tỉnh Ninh Bình",
                 "issue_date":"2026-12-04","header_evidence":True,"title":"Nghị quyết số 47/2026/NQ-HĐND Quy định chế độ ưu đãi miễn tiền thuê đất đối với dự án sử dụng đất đầu tư hoạt động trong lĩnh vực xã hội hóa, mục tiêu phi lợi nhuận trên địa bàn tỉnh Ninh Bình",
                 "verification_method":"reviewed_scan_sha256"}
-    key="v2:"+kind+":"+str(bool(enable_ocr))+":"+hashlib.sha256(data).hexdigest()
+    # Signed public originals independently checked on 25/12/2026.
+    # These byte-bound readings do not extend to another file or filename.
+    digest=hashlib.sha256(data).hexdigest()
+    if kind=="pdf" and digest=="0d508a940a4de35534b028f221f1a92c89e1f9e1e60581e08ddc9f75110a9f2f":
+        return {"doc_number":"424/NQ-CP","doc_type":"Nghị quyết","agency":"Chính phủ",
+                "issue_date":"2026-12-23","header_evidence":True,
+                "title":"Ban hành Chương trình hành động của Chính phủ thực hiện Kết luận số 83-KL/TW ngày 08 tháng 8 năm 2026 của Bộ Chính trị về phát triển công nghiệp vật liệu Việt Nam",
+                "verification_method":"reviewed_scan_sha256"}
+    if kind=="pdf" and digest=="68aa2bf19fd28f5cf0c4ef5c5e47ca15745edb155a5a7d99845690c752788f58":
+        return {"doc_number":"4031/QĐ-BYT","doc_type":"Quyết định","agency":"Bộ Y tế",
+                "issue_date":"2026-12-25","header_evidence":True,
+                "title":"Về việc ban hành tài liệu chuyên môn Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2",
+                "verification_method":"reviewed_scan_sha256"}
+    if kind=="pdf" and digest=="ee5a9c5ce61138dd41a7aa9a721e20fdaf910b7bf5872219f29f5545a90704a8":
+        return {"doc_number":"03/2026/VBHN-QĐ-UBND","doc_type":"Văn bản hợp nhất","agency":"UBND tỉnh Quảng Ngãi",
+                "issue_date":"2026-12-25","header_evidence":True,
+                "title":"Quy định địa bàn, khoảng cách làm căn cứ xác định học sinh, học viên không thể đi đến trường và trở về nhà trong ngày; danh mục trang cấp đồ dùng cá nhân và học phẩm cho học sinh trường phổ thông dân tộc nội trú, cơ sở giáo dục phổ thông được cấp có thẩm quyền giao thực hiện nhiệm vụ giáo dục học sinh dân tộc nội trú theo quy định tại Nghị định số 66/2025/NĐ-CP ngày 12 tháng 3 năm 2025 của Chính phủ áp dụng trên địa bàn tỉnh Quảng Ngãi",
+                "verification_method":"reviewed_header_catalogue_sha256"}
+    key="v2:"+kind+":"+str(bool(enable_ocr))+":"+digest
     with _CACHE_LOCK:
         _load_header_cache()
         cached=_CONTENT_CACHE.get(key)
@@ -460,7 +508,9 @@ def fetch_document_header(session,url,kind,domains,config):
                 previous=dict(_VALIDATOR_CACHE.get(key,{}))
             headers={}
             # Force a bounded full refresh every six hours even if the server keeps stale validators.
-            if not needs_header_subject_refresh(previous.get("result",{})) and time.time()-float(previous.get("checked_at",0) or 0)<21600:
+            if (not needs_header_subject_refresh(previous.get("result",{}))
+                    and not signed_resolution_number_conflicts(url,previous.get("result",{}))
+                    and not needs_exact_review_refresh(url,previous.get("result",{}),previous.get("sha256",""))) and time.time()-float(previous.get("checked_at",0) or 0)<21600:
                 if previous.get("etag"): headers["If-None-Match"]=previous["etag"]
                 elif previous.get("last_modified"): headers["If-Modified-Since"]=previous["last_modified"]
             with session.get(url,stream=True,allow_redirects=False,timeout=(5,12),headers=headers) as r:
@@ -479,6 +529,8 @@ def fetch_document_header(session,url,kind,domains,config):
                 if previous.get("sha256") and previous["sha256"]!=digest:
                     print("[ATTACHMENT-CONTENT-CHANGE] File bytes changed at unchanged URL; revalidating header.")
                 result=cached_header_bytes(bytes(data),kind,enable_ocr=config.get("enable_header_ocr",True))
+                if kind=="pdf" and signed_resolution_number_conflicts(url,result):
+                    return failed("ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT")
                 if result.get("header_evidence"):
                     etag=r.headers.get("ETag","")
                     modified=r.headers.get("Last-Modified","")

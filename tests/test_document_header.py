@@ -5,6 +5,54 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_signed_resolution_filename_only_blocks_contradiction(self):
+        from scanner.document_header import signed_resolution_number_conflicts
+        url="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/424_nq-cp_23122026-signed.signed.pdf"
+        self.assertTrue(signed_resolution_number_conflicts(url,{"doc_number":"42/NQ-CP"}))
+        self.assertFalse(signed_resolution_number_conflicts(url,{"doc_number":"424/NQ-CP"}))
+        self.assertFalse(signed_resolution_number_conflicts(url,{}))
+        self.assertFalse(signed_resolution_number_conflicts(url.replace("datafiles.chinhphu.vn","other.gov.vn"),{"doc_number":"42/NQ-CP"}))
+        self.assertFalse(signed_resolution_number_conflicts(url.replace("-signed.signed.pdf","-pl1.pdf"),{"doc_number":"42/NQ-CP"}))
+    
+    def test_watermark_not_part_of_health_ministry_decision_number(self):
+        from scanner.document_header import header_timestamp_cleanup
+        text="""BỘ Y TẾ    CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+Số: 4031 /QĐ-BYT11:16:44     Hà Nội, ngày 25 tháng12năm 2026
+QUYẾT ĐỊNH
+Về việc ban hành tài liệu chuyên môn
+Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2
+Căn cứ Luật Khám bệnh, chữa bệnh năm 2023;"""
+        row=parse_header(text)
+        self.assertEqual(row["doc_number"],"4031/QĐ-BYT")
+        self.assertEqual(row["agency"],"Bộ Y tế")
+        self.assertEqual(row["issue_date"],"2026-12-25")
+        self.assertEqual(header_timestamp_cleanup("Số: 4031/QĐ-BYT11"),"Số: 4031/QĐ-BYT11")
+        self.assertEqual(header_timestamp_cleanup("Số: 4031/QĐ-BYT99:16:44"),"Số: 4031/QĐ-BYT99:16:44")
+        self.assertEqual(header_timestamp_cleanup("Số: 4031/QĐ-BCT11:16:44"),"Số: 4031/QĐ-BCT11:16:44")
+
+    def test_exact_audit_validator_refresh(self):
+        from scanner.document_header import needs_exact_review_refresh
+        url="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/424_nq-cp_23122026-signed.signed.pdf"
+        digest="0d508a940a4de35534b028f221f1a92c89e1f9e1e60581e08ddc9f75110a9f2f"
+        self.assertTrue(needs_exact_review_refresh(url,{"doc_number":"42/NQ-CP"},digest))
+        self.assertFalse(needs_exact_review_refresh(url,{"doc_number":"42/NQ-CP"},"changed"))
+        self.assertFalse(needs_exact_review_refresh(url,{"doc_number":"424/NQ-CP","verification_method":"reviewed_scan_sha256"},digest))
+        self.assertFalse(needs_exact_review_refresh(url.replace("424_","425_"),{"doc_number":"42/NQ-CP"},digest))
+
+    def test_quangngai_local_consolidated_alias_only_exact_audited_pair(self):
+        from scanner.persistent_memory import RunSeenIndex
+        from scanner.deduplication import document_identity
+        link="https://chinhphu.vn/?pageid=27160&docid=220867"
+        file="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/03-vbhn-ubnd-quang-ngai.signed.pdf"
+        row={"doc_number":"03/2026/VBHN-QĐ-UBND","document_date":"2026-12-25","link":link,"title":"Văn bản hợp nhất"}
+        idx=RunSeenIndex({"documents":{"legacy":row}})
+        qn=document_identity(row["doc_number"],row["title"],"UBND tỉnh Quảng Ngãi",file)
+        other=document_identity(row["doc_number"],row["title"],"UBND tỉnh Bắc Ninh","https://example.gov.vn/other")
+        self.assertTrue(idx.contains(qn,file))
+        self.assertFalse(idx.contains(other,"https://example.gov.vn/other"))
+        self.assertFalse(RunSeenIndex({"documents":{"legacy":{**row,"link":"https://example.gov.vn/other"}}}).contains(qn,file))
+
     def test_real_vbhn_decree_masthead_and_subject(self):
         # Public signed 142/2026/VBHN-NĐ-BXD; first-page text in reading order.
         header="""Người ký: CỤC THÔNG TIN VÀ TRUYỀN THÔNG CHÍNH PHỦ

@@ -108,6 +108,20 @@ def _ninhbinh_53_catalogue_alias(row):
     return ""
 
 
+def _quangngai_vbhn_03_alias(row):
+    """Exact catalogue/file pair independently checked against the signed PDF.
+    No alias for the same number in another province or an unverified link.
+    """
+    from .deduplication import document_identity
+    if (row.get("doc_number")!="03/2026/VBHN-QĐ-UBND"
+            or row.get("document_date")!="2026-12-25"
+            or document_url_key(row.get("link","")) not in {
+                document_url_key("https://chinhphu.vn/?pageid=27160&docid=220867"),
+                document_url_key("https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/03-vbhn-ubnd-quang-ngai.signed.pdf")}):
+        return ""
+    return document_identity(row["doc_number"],row.get("title",""),"UBND tỉnh Quảng Ngãi",row["link"])
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
@@ -121,7 +135,7 @@ class RunSeenIndex:
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
-                alias=_lamdong_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row)
+                alias=_lamdong_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row)
                 if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 

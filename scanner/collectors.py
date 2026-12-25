@@ -1721,6 +1721,16 @@ def scan_source(source,config):
                     if header_checks<header_limit and kind in {"pdf","docx","jpeg","png","tiff"}:
                         header_checks+=1
                         header=fetch_document_header(session,verified,kind,attachment_domains,config)
+                        if config.get("_header_error")=="ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT":
+                            errors.append("ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT")
+                            if opaque_count<3:
+                                lead=opaque_pdf_review_lead(item,verified,source)
+                                if lead:
+                                    document_leads.append(lead)
+                                    opaque_count+=1
+                            if len(access_review)<15:
+                                access_review.append({"title":item.get("title","")[:180],"url":verified,"status":"attachment_unverified","error":"ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT"})
+                            continue
                     if config.get("parser")=="ninhbinh_hdnd":
                         from .ninhbinh_hdnd import verified_ninhbinh_header, AGENCY
                         if not verified_ninhbinh_header(item,header,verified):
