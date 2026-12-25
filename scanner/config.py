@@ -54,6 +54,13 @@ def config_for_source(source, config_data):
     # Provincial portals distribute copies of central originals in their public
     # download cells and in implementation articles. Inspect even title-less files.
     import re
+    # This school-law catalogue and its discovered pagination aliases can
+    # occupy two workers for several minutes of optional detail requests.
+    # Keep primary listings and ordinary review leads; bound only optional
+    # pagination/enrichment rather than disabling sources or loosening proof.
+    if (host=="kiemtra-phapche.hcm.edu.vn"
+            and re.fullmatch(r"/van-ban/vbplus/41014/0/0/0/?",urlsplit(raw_url).path)):
+        merged.setdefault("optional_work_budget_seconds",55)
     from .provincial_mirrors import provincial_host
     province=provincial_host(raw_url)
     if province and merged.get("mode")!="rss" and re.search(r"van-ban|vanban|docfile|vanbanquanly|chi-dao|dieu-hanh|chinh-sach|tracuuvanban|tin-tuc",urlsplit(raw_url).path,re.I):

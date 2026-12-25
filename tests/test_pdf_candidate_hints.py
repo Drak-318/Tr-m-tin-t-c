@@ -53,4 +53,20 @@ class PdfCandidateHintTests(unittest.TestCase):
              "attachment_kind":"pdf","date_source":"document_first_page","date":"2026-11-12"}}
         self.assertIn("bvhttdl.gov.vn/uploads/pdf/",completion_document(row,self.now)["link"])
 
+    def test_exact_mst_cdn_original_requires_matching_ministry_catalogue(self):
+        from scanner.pdf_completion import audited_pdf_proof, public_url
+        ref="78/2026/TT-BKHCN"
+        h=pdf_candidate_hints()[ref]
+        row={"doc_number":ref,"status":"pending"}
+        now=datetime(2026,12,25,tzinfo=timezone.utc)
+        self.assertEqual(audited_pdf_proof(ref,row,{ref:h},now)["attachment_url"],h["url"])
+        for change in ({"url":h["url"].replace("tt782026","tt792026")},
+                       {"url":h["url"].replace("tt782026","phuluc-tt78")},
+                       {"catalog_url":"https://other.gov.vn/van-ban-phap-luat/35602.htm"},
+                       {"url":h["url"]+"?token=secret"},
+                       {"url":h["url"].replace("mic.mediacdn.vn","other.mediacdn.vn")}):
+            self.assertEqual(audited_pdf_proof(ref,row,{ref:{**h,**change}},now),{})
+        self.assertEqual(public_url(h["url"].replace("/document/","/unrelated/")),"")
+        self.assertEqual(row["status"],"pending")
+
 if __name__=="__main__": unittest.main()

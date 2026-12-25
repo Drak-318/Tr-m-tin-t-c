@@ -99,6 +99,12 @@ def public_url(value):
         if p.scheme!="https" or p.username or p.password or re.search(r"(?:token|secret|password|api[_-]?key|signature|session)=",p.query,re.I):
             return ""
         from .provincial_mirrors import mirror_public_file
+        # The Ministry of Science and Technology links its public circulars
+        # from mst.gov.vn to this narrowly defined CDN file route.
+        if (p.hostname=="mic.mediacdn.vn" and p.port in (None,443)
+                and not p.query and not p.fragment
+                and re.fullmatch(r"/document/20\d{2}/\d{2}/\d{2}/tt\d{1,5}20\d{2}-\d{13,25}\.pdf",p.path,re.I)):
+            return canonicalize_url(value)
         return canonicalize_url(value) if allowed_host(value,DOMAINS) else mirror_public_file(value)
     except ValueError:
         return ""
@@ -258,6 +264,34 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
         ref=normalize_document_number(audit.get("doc_number"))
         kind=document_type_from_number(ref)
         day=parse_date(audit.get("issue_date"))
+        # An exact public archive can have an indexed first-page header
+        # independently corroborated by labelled official Party metadata
+        # even when the original server is temporarily unavailable. This
+        # is history classification only, not a verified file or receipt.
+        if audit.get("source_basis")=="indexed_own_header_and_independent_catalogue":
+            indexed=urlsplit(audit.get("indexed_header_url",""))
+            cat=urlsplit(audit.get("catalog_url",""))
+            if (key.startswith("source:") and audit.get("historical_only") is True
+                    and source==public_url(audit.get("source_url"))==public_url(audit.get("indexed_header_url"))
+                    and indexed.fragment=="page=1" and indexed.hostname=="vimda.moh.gov.vn"
+                    and indexed.path.startswith("/documents/")
+                    and cat.scheme=="https" and cat.netloc=="tulieuvankien.dangcongsan.vn"
+                    and cat.path.startswith("/he-thong-van-ban/van-ban-quy-pham-phap-luat/")
+                    and not cat.query and not cat.fragment and ref and day
+                    and ref==audit.get("indexed_number")==audit.get("catalogue_number")
+                    and day.date().isoformat()==audit.get("indexed_issue_date")==audit.get("catalogue_issue_date")
+                    and kind==audit.get("doc_type") and audit.get("agency")
+                    and row.get("title")==audit.get("queued_title")
+                    and row.get("doc_type")==audit.get("queued_type")
+                    and (now.date()-day.date()).days>60):
+                row.update({"status":"excluded_old_subject","resolved_doc_number":ref,
+                            "resolution":{"basis":"independent_indexed_header_and_labelled_catalogue",
+                                          "link":audit["catalog_url"],"source_url":source,
+                                          "issue_date":day.date().isoformat(),"doc_type":kind},
+                            "updated_at":now_iso()})
+                row.pop("retry_after",None)
+                count+=1
+            continue
         catalog=official_catalog_key(audit.get("catalog_url",""))
         # A separately audited ministry article is an exact URL, not a
         # lexical match or a wildcard for the ministry's other publications.
@@ -621,6 +655,10 @@ def official_audit_origin(ref,link,catalog):
                     and page.hostname=="bcy.gov.vn" and page.path in ("","/")
                     and params.get("pageid")==["27218"]
                     and len(params.get("p_steering",[]))==1 and params["p_steering"][0].isdigit())
+        if file.hostname=="mic.mediacdn.vn" and suffix=="TT-BKHCN":
+            return (bool(re.fullmatch(r"/document/"+year+r"/\d{2}/\d{2}/tt"+str(int(number))+year+r"-\d{13,25}\.pdf",path))
+                    and page.hostname=="mst.gov.vn" and not page.query and not page.fragment
+                    and bool(re.fullmatch(r"/van-ban-phap-luat/\d+\.htm",page.path)))
         if file.hostname=="bvhttdl.gov.vn" and suffix=="TT-BVHTTDL":
             return (bool(re.fullmatch(r"/uploads/pdf/"+year+r"/\d{2}/\d{2}/tt-"+str(int(number))+r"\.pdf",path))
                     and page.hostname=="bvhttdl.gov.vn"
