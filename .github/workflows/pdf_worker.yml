@@ -74,6 +74,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           name: pdf-changes
@@ -81,28 +82,64 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - run: |
+      - name: Persist verified PDF checkpoints
+        id: publish_checkpoints
+        run: |
+          VERIFY_BASE="$(git rev-parse HEAD)"
           python -m scripts.pdf_worker publish
-          git add data/pdf_completion_queue.json
-          if git diff --cached --quiet; then exit 0; fi
+          if [[ -z "$(git status --porcelain data/pdf_completion_queue.json)" ]]; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Save verified PDF checkpoints [skip ci]"
-          git push origin HEAD:main
+          mkdir -p /tmp/pdf-checkpoints/data
+          printf '%s\n' "$VERIFY_BASE" > /tmp/pdf-checkpoints/base_commit.txt
+          cp data/pdf_completion_queue.json /tmp/pdf-checkpoints/data/
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            # A full queue is not a delta. The generation preflight below
+            # must confirm the original authority before any remote write.
+            cp /tmp/pdf-checkpoints/data/pdf_completion_queue.json data/pdf_completion_queue.json
+            git add data/pdf_completion_queue.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Save verified PDF checkpoints [skip ci]"
+            if python -m scripts.state_publish --expected "$VERIFY_BASE" --current HEAD^ --candidate HEAD --writer pdf_publish --branch main; then
+              exit 0
+            else
+              rc=$?
+              if [[ "$rc" -eq 2 ]]; then exit 2; fi
+            fi
+            sleep 3
+          done
+          exit 1
+      - name: Retain unsaved verification checkpoints
+        if: ${{ always() && steps.publish_checkpoints.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsaved-pdf-checkpoints-${{ github.run_attempt }}
+          path: /tmp/pdf-checkpoints/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Deliver verified PDFs without waiting for another scan
+        id: deliver
+        if: ${{ steps.publish_checkpoints.outcome == 'success' }}
         timeout-minutes: 2
         env:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
-        run: python -m scripts.pdf_worker deliver
+        run: |
+          git rev-parse HEAD > /tmp/pdf-delivery-base.txt
+          python -m scripts.pdf_worker deliver
       - name: Persist delivery receipts
-        if: always()
+        id: save_receipts
+        if: ${{ always() && steps.publish_checkpoints.outcome == 'success' && steps.deliver.outcome != 'skipped' && steps.deliver.outcome != '' }}
         run: |
           files="data/seen_documents.json data/pdf_completion_queue.json data/document_trace.json"
           if [[ -z "$(git status --porcelain $files)" ]]; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          DELIVERY_BASE="$(cat /tmp/pdf-delivery-base.txt)"
           mkdir -p /tmp/pdf-delivery/data
+          printf '%s\n' "$DELIVERY_BASE" > /tmp/pdf-delivery/base_commit.txt
           for file in $files; do if [[ -f "$file" ]]; then cp "$file" "/tmp/pdf-delivery/$file"; fi; done
           for attempt in 1 2 3; do
             git fetch origin main
@@ -111,10 +148,23 @@ jobs:
             git add $files
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Persist PDF delivery receipts [skip ci]"
-            if git push origin HEAD:main; then exit 0; fi
+            if python -m scripts.state_publish --expected "$DELIVERY_BASE" --current HEAD^ --candidate HEAD --writer pdf_publish --branch main; then
+              exit 0
+            else
+              rc=$?
+              if [[ "$rc" -eq 2 ]]; then exit 2; fi
+            fi
             sleep 3
           done
           exit 1
+      - name: Retain unsaved PDF delivery receipts
+        if: ${{ always() && steps.save_receipts.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsaved-pdf-delivery-${{ github.run_attempt }}
+          path: /tmp/pdf-delivery/
+          if-no-files-found: warn
+          retention-days: 7
 
   # Dispatches initiated with GITHUB_TOKEN may not produce a workflow_run
   # event. Wake the existing controller explicitly after the recovery chain.
