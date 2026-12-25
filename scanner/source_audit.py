@@ -49,18 +49,18 @@ def main() -> int:
                 "error": "Không thử lại mã từ chối truy cập/giới hạn tốc độ.",
                 "primary_access_ok": False, "retrieval_method": "skipped",
                 "browser_attempted": False, "browser_status": "blocked_by_policy",
-            }, True
+            }, True, None
         cfg = config_for_source(source, config_data)
         cfg["browser_fallback_auto"] = True
         cfg["browser_timeout_ms"] = min(30000, max(10000, int(cfg.get("browser_timeout_ms", 20000))))
         result = scan_source(source, cfg)
-        return source, result, False
+        return source, result, False, datetime.now(timezone.utc)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [pool.submit(run_one, row) for row in pending]
         for future in as_completed(futures):
             try:
-                source, result, skipped = future.result()
+                source, result, skipped, observed_at = future.result()
             except Exception as exc:
                 results.append({
                     "name": "Lỗi khi chạy audit", "url": "", "status": "audit_exception",
@@ -68,7 +68,7 @@ def main() -> int:
                 })
                 continue
             if not skipped:
-                to_persist.append((source, result))
+                to_persist.append((source, result, observed_at))
             results.append({
                 "name": source.get("name", ""), "url": source.get("url", ""),
                 "status": result.get("status", ""),
@@ -81,6 +81,7 @@ def main() -> int:
                 "duration_seconds": result.get("duration", 0),
                 "error": result.get("error", "")[:500],
                 "skipped_by_policy": skipped,
+                "observed_at": observed_at.isoformat(timespec="seconds") if observed_at else None,
             })
             print(
                 f"[AUDIT] {source.get('name')}: {result.get('status')} | "
@@ -90,8 +91,8 @@ def main() -> int:
 
     # Persist sequentially: the queue is one JSON file and must not be written
     # concurrently by worker threads.
-    for source, result in to_persist:
-        record_source_scan_result(source, result)
+    for source, result, observed_at in to_persist:
+        record_source_scan_result(source, result, observed_at=observed_at)
 
     results.sort(key=lambda row: (row.get("skipped_by_policy", False), row.get("name", "")))
     summary = {

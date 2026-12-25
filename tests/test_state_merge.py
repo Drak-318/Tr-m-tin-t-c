@@ -6,6 +6,25 @@ from pathlib import Path
 from scanner.state_merge import merge_seen_documents, merge_scan_history, merge_state_files
 
 class StateMergeTests(unittest.TestCase):
+    def test_retry_state_audit_older_or_tied_observation_cannot_overwrite_authority(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)/"repo"; local=Path(temp)/"local"
+            (root/"data").mkdir(parents=True); (local/"data").mkdir(parents=True)
+            url="https://example.gov.vn/van-ban"
+            remote={"status":"recovered","recovered_at":"2026-12-25T10:00:00+00:00","attempts":3}
+            def write(at):
+                (local/"data/source_retry_queue.json").write_text(json.dumps({"items":{url:{
+                    "status":"retry_pending","last_failed_at":at,"attempts":2}}}))
+            path=root/"data/source_retry_queue.json"
+            path.write_text(json.dumps({"items":{url:remote}}))
+            for at in ("2026-12-25T09:59:59+00:00","2026-12-25T10:00:00+00:00"):
+                write(at)
+                merge_state_files(local,root)
+                self.assertEqual(json.loads(path.read_text())["items"][url],remote)
+            write("2026-12-25T10:00:01+00:00")
+            merge_state_files(local,root)
+            self.assertEqual(json.loads(path.read_text())["items"][url]["status"],"retry_pending")
+
     def test_sequence_audit_retry_state_merges_latest_attempt(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)/"repo"; local=Path(temp)/"local"
