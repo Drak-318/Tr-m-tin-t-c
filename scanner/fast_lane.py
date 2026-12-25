@@ -215,7 +215,7 @@ def historical_coverage_audit(gaps, dates, today, registry=None):
     if not isinstance(registry,dict):
         return result
     for n in sorted(gaps):
-        match=re.fullmatch(r"\d{1,7}/(20\d{2})/(?:NĐ-CP|QĐ-TTG)",n)
+        match=re.fullmatch(r"\d{1,7}/(20\d{2})/(?:NĐ-CP|QĐ-TTG|TT-(?:BGDĐT|BCT|BNNMT))",n)
         row=registry.get(n)
         if not match or not isinstance(row,dict) or row.get("agency")!=issuer_from_document_number(n):
             continue
