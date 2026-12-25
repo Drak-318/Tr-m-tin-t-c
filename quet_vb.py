@@ -14,7 +14,7 @@ from scanner.config import load_source_config, config_for_source, WEB_APP_URL
 from scanner.collectors import (scan_source, verify_document_detail_date,
     search_central_reference_web, is_original_central_document_result)
 from scanner.normalizer import (
-    is_local_central_rollout, land_case_review_lead, requires_land_case_header,
+    is_local_central_rollout, land_case_review_lead, requires_land_case_header, daklak_pdf_missing_subject, verified_local_policy_plan,
     extract_doc_info, classify_for_delivery, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
     is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number, resolve_document_agency,
@@ -1000,7 +1000,8 @@ def main():
                 doc_type="Dự thảo"
                 number=""
             item_group=effective_group(item,group)
-            if (not verified_central_mirror(item) and is_local_scope(group,name,source_link) and is_local_central_rollout(title,doc_type,number)):
+            if (not verified_central_mirror(item) and is_local_scope(group,name,source_link) and is_local_central_rollout(title,doc_type,number)
+                    and not verified_local_policy_plan(title,doc_type,number,agency,item)):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Thông báo triển khai địa phương; số hiệu Trung ương được chuyển sang truy tìm bản gốc.")
                 continue
             if not doc_type:
@@ -1022,7 +1023,8 @@ def main():
                                       "excluded_old",f"Quá thời hạn lọc {MAX_AGE_DAYS} ngày.")
                 continue
             from scanner.normalizer import danang_number_only_title
-            opaque_subject=danang_number_only_title(title,number,source_link)
+            opaque_pdf=daklak_pdf_missing_subject(title,doc_type,number,item.get("attachment_url") or link)
+            opaque_subject=opaque_pdf or danang_number_only_title(title,number,source_link)
             if opaque_subject or not has_document_date(title,pub,issue_date=issue_date):
                 # Keep undated documents for review, but deduplicate by identity
                 # across all sources in this run and across prior review-queue URLs.
@@ -1032,6 +1034,8 @@ def main():
                 record_document_trace({**trace_doc,"category":category},"date_verification",
                                       "pending_date_verification","Chưa xác định trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
                 identity=document_identity(number,title,agency,source_link)
+                if opaque_pdf and seen_index.contains(identity,source_link,link):
+                    continue  # Historical row retained; no duplicate delivery/review flood.
                 if source_link not in existing_review_urls and identity not in review_identity_seen:
                     review_docs.append({"agency":agency,"title":title,"doc_number":number,"link":source_link,
                                     "pdf_url":item.get("pdf_url",""),
@@ -1041,7 +1045,7 @@ def main():
                                     "source_published_date":item.get("source_published_date",""),
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
                                         "reason":("Chưa xác minh trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa có ngày xác minh; giữ lại để hậu kiểm.")+(" Ưu tiên số hiệu gần hoặc vượt mốc đã xác minh." if hint["priority"] else ""),
-                                        "sequence_hint":hint,"source_group":group})
+                                        "sequence_hint":hint,"source_group":group,**({"deep_file":True,"require_original_header":True} if opaque_pdf else {})})
                     review_identity_seen.add(identity)
                 # Do not export an undated item to the main results sheet.
                 # It remains visible only in the dedicated date-verification queue.
@@ -1213,7 +1217,10 @@ def main():
                     delivery_link=canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else row.get("link",""))
                     match_urls=delivery_match_urls(row.get("link",""),delivery_link,has_verified_original_attachment(row))
                     identity=document_identity(number,title,agency,match_urls[0],issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
-                    if not keep and requires_land_case_header(title,doc_type,number) and row.get("land_case_specific") is not True:
+                    if not keep and daklak_pdf_missing_subject(title,doc_type,number,row.get("attachment_url") or row.get("link")):
+                        record_document_trace(row,"classification","needs_manual_review","Tệp gốc đã xác minh số/ngày nhưng thiếu trích yếu.")
+                        update.update({"status":"manual_review","verification_status":"needs_manual_review"})
+                    elif not keep and requires_land_case_header(title,doc_type,number) and row.get("land_case_specific") is not True:
                         record_document_trace(row,"classification","needs_manual_review",
                                               "Thông báo thu hồi đất chưa xác minh phạm vi áp dụng.")
                         update.update({"status":"manual_review","verification_status":"needs_manual_review"})

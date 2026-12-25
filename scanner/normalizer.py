@@ -174,6 +174,27 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
         r"\bđối với dự án\s+(?:khu\s+du lịch|khu\s+đô thị|khu\s+dân cư)\s+[^\W\d_]+",text):
         return True
 
+
+    # Operational individual investment/licence/land decisions and one-off
+    # annual department payments, rather than public regulatory policies.
+    heading=clean_title(title).casefold()
+    heading=re.sub(r"^quyết định(?:\s+(?:số\s*)?\d[^\s]*)?\s+","",heading)
+    heading=re.sub(r"^về việc\s+","",heading)
+    if is_decision and not general_rule:
+        own=normalize_document_number(doc_number)
+        if (own.endswith("/QĐ-BCT") and re.fullmatch(
+                r"thu hồi giấy xác nhận đủ điều kiện làm thương nhân phân phối xăng dầu[.]?",heading)):
+            return True
+        if (own.endswith("/QĐ-UBND") and re.fullmatch(
+                r"chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư[.]?",heading)):
+            return True
+        if (own.endswith("/QĐ-STP") and re.fullmatch(
+                r"hỗ trợ tiền thưởng năm 20\d{2} cho hợp đồng lao động(?:\s+giám đốc sở tư pháp tỉnh .+)?[.]?",heading)):
+            return True
+        if re.match(r"^giao đất cho trường (?:mầm non|tiểu học|trung học cơ sở|trung học phổ thông)\s+[^\W\d_]",heading) and re.search(
+                r"\bđể thực hiện dự án\b",heading):
+            return True
+
     # Vehicle plate-specific permit revocations are case outcomes, not
     # general transport regulation. Require an actual registration identifier
     # rather than matching every title about transport permits.
@@ -625,13 +646,53 @@ def danang_number_only_title(title, number, link):
     return text.strip(" :.-–").casefold()==own.casefold()
 
 
+
+def daklak_pdf_missing_subject(title,doc_type,number,link):
+    """Keep a verified-file lead, not a number-only result, on this exact portal."""
+    try:
+        p=urlsplit(str(link or ""))
+        if (p.scheme!="https" or p.hostname!="vpubnd.daklak.gov.vn"
+                or p.username or p.password or p.port not in (None,443)
+                or not p.path.startswith("/CMS/Content/VanBan/") or not p.path.lower().endswith(".pdf")):
+            return False
+    except ValueError:
+        return False
+    own=normalize_document_number(number)
+    if doc_type not in {"Quyết định","Kế hoạch"} or not own:
+        return False
+    text=re.sub(r"^"+re.escape(doc_type)+r"\s+","",clean_title(title),flags=re.I)
+    text=re.sub(r"^số\s+","",text,flags=re.I)
+    return text.strip(" :.-–").casefold()==own.casefold()
+
+
+def verified_local_policy_plan(title,doc_type,number,agency,evidence):
+    """Keep verified local implementation plans with concrete social policy scope.
+
+    A source article citing a central decision is not equivalent to a signed
+    provincial plan with its own number and public-welfare subject.
+    """
+    return bool(doc_type=="Kế hoạch" and re.fullmatch(r"\d{1,7}/KH-UBND",normalize_document_number(number))
+                and re.match(r"^(?:ubnd|ủy ban nhân dân)\s+(?:tỉnh|thành phố)\s+\S",clean_title(agency),re.I)
+                and (evidence or {}).get("date_source")=="document_first_page"
+                and (evidence or {}).get("header_evidence") is True
+                and normalize_document_number((evidence or {}).get("doc_number"))==normalize_document_number(number)
+                and has_verified_original_attachment(evidence or {})
+                and re.search(r"\ban sinh xã hội\b",title,re.I)
+                and re.search(r"\bhỗ trợ người yếu thế\b",title,re.I)
+                and not is_draft_title(title) and not is_personal_or_one_off_document(title,doc_type,number))
+
+
 def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None,*,evidence=None):
     """Keyword relevance ranks proven local instruments, not their eligibility.
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
     row=evidence or {}
-    if danang_number_only_title(title,doc_number,row.get("source_url") or row.get("link")):
+    if (danang_number_only_title(title,doc_number,row.get("source_url") or row.get("link"))
+            or daklak_pdf_missing_subject(title,doc_type,doc_number,row.get("attachment_url") or row.get("link"))):
         return False,95
+    if (verified_local_policy_plan(title,doc_type,doc_number,agency,row) and parse_date(issue_date)
+            and not is_too_old(title,doc_number,60,published_date,issue_date=issue_date)):
+        return True,30
     if requires_land_case_header(title,doc_type,doc_number):
         # The generic heading does not establish public policy. Retain the
         # review record unless separate original-file evidence determines scope.

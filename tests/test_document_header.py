@@ -247,7 +247,7 @@ a) Tổ chức thực hiện đầy đủ các quan điểm, mục tiêu, nhiệ
             self.assertEqual(row["issue_date"],"2026-12-24")
             self.assertEqual(row["agency"],"ỦY BAN NHÂN DÂN TỈNH ĐẮK LẮK")
             self.assertEqual(row["title"],self.subject)
-            self.assertEqual(row["plan_subject_parser"],1)
+            self.assertEqual(row["plan_subject_parser"],2)
     def test_title_can_itself_reference_a_decision(self):
         head=self.prefix.split("KẾ HOẠCH")[0]+"KẾ HOẠCH\nThực hiện Quyết định số 2238/QĐ-TTg\ntrên địa bàn tỉnh Đắk Lắk"
         self.assertEqual(parse_header(head+"\n\n"+self.body)["title"],
@@ -259,3 +259,82 @@ a) Tổ chức thực hiện đầy đủ các quan điểm, mục tiêu, nhiệ
         self.assertTrue(needs_plan_subject_refresh({"doc_type":"Kế hoạch","header_evidence":True}))
         self.assertFalse(needs_plan_subject_refresh(row))
         self.assertFalse(needs_plan_subject_refresh({"doc_type":"Thông tư","header_evidence":True}))
+
+
+class RealLocalScopeTests(unittest.TestCase):
+    plan="""ỦY BAN NHÂN DÂN   CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+TỈNH ĐẮK LẮK            Độc lập - Tự do - Hạnh phúc
+Số: 537 /KH-UBND       Đắk Lắk, ngày 17 tháng 12 năm 2026
+
+KẾ HOẠCH
+Triển khai thực hiện Quyết định số 1960/QĐ-TTg ngày 09/10/2026 của
+Thủ tướng Chính phủ về việc ban hành Kế hoạch triển khai thực hiện kết
+luận của đồng chí Tổng Bí thư, Chủ tịch nước Tô Lâm tại buổi làm việc
+với Đảng ủy Chính phủ và các cơ quan về tình hình thực hiện chính sách
+an sinh xã hội, hỗ trợ người yếu thế trên địa bàn tỉnh Đắk Lắk
+
+Căn cứ Quyết định số 1960/QĐ-TTg ngày 09/10/2026 của Thủ tướng
+Chính phủ về việc ban hành Kế hoạch triển khai thực hiện kết luận của đồng chí
+I. MỤC ĐÍCH, YÊU CẦU CỦA KẾ HOẠCH"""
+    investment="""ỦY BAN NHÂN DÂN CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+TỈNH ĐẮK LẮK Độc lập - Tự do - Hạnh phúc
+Số: 4093 /QĐ-UBND
+
+QUYẾT ĐỊNH CHẤP THUẬN CHỦ TRƯƠNG ĐẦU TƯ
+ĐỒNG THỜI CHẤP THUẬN NHÀ ĐẦU TƯ
+(Cấp lần đầu: Ngày 25 tháng 12 năm 2026)
+
+CHỦ TỊCH ỦY BAN NHÂN DÂN TỈNH ĐẮK LẮK
+Căn cứ Luật Tổ chức chính quyền địa phương số 72/2025/QH15 ngày
+16/6/2025;
+Điều 1. Chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư"""
+    plan_url="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/537_KH_UBND.pdf"
+
+    def test_actual_long_welfare_plan_is_not_rollout_article(self):
+        from scanner.normalizer import classify_for_delivery,verified_local_policy_plan
+        row=parse_header(self.plan)
+        self.assertEqual(row["doc_number"],"537/KH-UBND")
+        self.assertEqual(row["issue_date"],"2026-12-17")
+        self.assertEqual(len(row["title"]),341)
+        self.assertTrue(row["title"].endswith("an sinh xã hội, hỗ trợ người yếu thế trên địa bàn tỉnh Đắk Lắk"))
+        self.assertNotIn("Căn cứ",row["title"])
+        proof={**row,"date_source":"document_first_page","attachment_url":self.plan_url}
+        self.assertTrue(verified_local_policy_plan(row["title"],row["doc_type"],row["doc_number"],row["agency"],proof))
+        args=(row["title"],row["agency"],row["doc_type"],row["doc_number"],"Địa phương")
+        with patch("scanner.normalizer.is_too_old",return_value=False):
+            self.assertTrue(classify_for_delivery(*args,issue_date=row["issue_date"],evidence=proof)[0])
+            self.assertFalse(classify_for_delivery(*args,issue_date=row["issue_date"],evidence={})[0])
+            self.assertFalse(classify_for_delivery("Triển khai thực hiện Quyết định số 1960/QĐ-TTg",*args[1:],issue_date=row["issue_date"],evidence=proof)[0])
+
+    def test_investment_decision_composite_heading_is_case(self):
+        from scanner.normalizer import is_personal_or_one_off_document
+        row=parse_header(self.investment)
+        self.assertEqual(row["doc_number"],"4093/QĐ-UBND")
+        self.assertEqual(row["issue_date"],"2026-12-25")
+        self.assertEqual(row["title"],"QUYẾT ĐỊNH CHẤP THUẬN CHỦ TRƯƠNG ĐẦU TƯ ĐỒNG THỜI CHẤP THUẬN NHÀ ĐẦU TƯ")
+        self.assertTrue(is_personal_or_one_off_document(row["title"],row["doc_type"],row["doc_number"]))
+        self.assertFalse(is_personal_or_one_off_document("Quy định thủ tục chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư","Quyết định","1/QĐ-UBND"))
+
+    def test_case_filters_are_scoped_and_number_only_pdf_is_review(self):
+        from scanner.normalizer import is_personal_or_one_off_document,daklak_pdf_missing_subject,classify_for_delivery
+        samples=[
+          ("Quyết định số 3499/QĐ-BCT về việc thu hồi Giấy xác nhận đủ điều kiện làm thương nhân phân phối xăng dầu","3499/QĐ-BCT"),
+          ("Về việc hỗ trợ tiền thưởng năm 2026 cho Hợp đồng lao động GIÁM ĐỐC SỞ TƯ PHÁP TỈNH LÂM ĐỒNG","368/QĐ-STP"),
+          ("Quyết định về việc giao đất cho Trường Mầm non Minh Khai để thực hiện dự án Phân hiệu 2","")]
+        for title,number in samples:
+            self.assertTrue(is_personal_or_one_off_document(title,"Quyết định",number),title)
+        for title in ("Quy định điều kiện thu hồi Giấy xác nhận đủ điều kiện làm thương nhân phân phối xăng dầu",
+                      "Quy định chế độ hỗ trợ tiền thưởng năm 2026 cho hợp đồng lao động",
+                      "Quy định thủ tục giao đất cho trường mầm non để thực hiện dự án"):
+            self.assertFalse(is_personal_or_one_off_document(title,"Quyết định","3499/QĐ-BCT"),title)
+        self.assertTrue(daklak_pdf_missing_subject("Kế hoạch số 537/KH-UBND","Kế hoạch","537/KH-UBND",self.plan_url))
+        self.assertFalse(daklak_pdf_missing_subject("Kế hoạch số 537/KH-UBND","Kế hoạch","537/KH-UBND","https://example.gov.vn/file.pdf"))
+        with patch("scanner.normalizer.is_too_old",return_value=False):
+            self.assertEqual(classify_for_delivery("Kế hoạch số 537/KH-UBND","UBND tỉnh Đắk Lắk","Kế hoạch","537/KH-UBND","Địa phương",evidence={"link":self.plan_url}),(False,95))
+
+    def test_selective_cache_refresh(self):
+        from scanner.document_header import needs_header_subject_refresh
+        self.assertTrue(needs_header_subject_refresh({"doc_type":"Kế hoạch","plan_subject_parser":1}))
+        self.assertFalse(needs_header_subject_refresh({"doc_type":"Kế hoạch","plan_subject_parser":1,"title":"Valid"}))
+        self.assertTrue(needs_header_subject_refresh({"doc_type":"Quyết định","doc_number":"4093/QĐ-UBND"}))
+        self.assertFalse(needs_header_subject_refresh({"doc_type":"Quyết định","doc_number":"4093/QĐ-UBND","decision_subject_parser":1}))

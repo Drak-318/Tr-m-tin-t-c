@@ -1,7 +1,7 @@
 """Optional receiver readback; repair verified deliveries without trusting memory alone."""
 from datetime import datetime, timezone
 from .normalizer import (is_too_old, classify_and_score, has_verified_original_attachment, is_legal_news_article,
-    normalize_document_number, reconcile_listing_number, danang_number_only_title, canonicalize_url)
+    normalize_document_number, reconcile_listing_number, danang_number_only_title, daklak_pdf_missing_subject, canonicalize_url)
 from .date_verifier import parse_date
 from .session_watch import active_law_scope as law_scope
 from .sheets import _post, check_receiver_version
@@ -72,7 +72,8 @@ def replay_block_reason(row, retired):
         return "truncated_own_number"
     if (number,canonicalize_url(row.get("link",""))) in retired:
         return "replaced_pdf_catalogue"
-    if danang_number_only_title(row.get("title",""),raw,row.get("link","")):
+    if (danang_number_only_title(row.get("title",""),raw,row.get("link",""))
+            or daklak_pdf_missing_subject(row.get("title",""),row.get("doc_type",""),raw,row.get("attachment_url") or row.get("link"))):
         return "missing_subject"
     return ""
 
