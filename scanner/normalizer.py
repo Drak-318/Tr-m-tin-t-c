@@ -808,6 +808,10 @@ def issuer_from_document_number(doc_number):
         return "Thủ tướng Chính phủ"
     if suffix.startswith("VBHN-"):
         suffix=suffix[len("VBHN-"):]
+        # A composite consolidated decree/circular names the consolidating
+        # Ministry in the final code, not the original instrument's issuer.
+        if re.fullmatch(r"(?:NĐ|ND|TT)-[A-ZĐ0-9]+",suffix):
+            suffix=suffix.split("-",1)[1]
     parts=suffix.split("-")
     issuer=parts[1] if parts[0] in {"TT","QĐ","QD","CT","TB","BC","KH","HD","CD","CĐ","CV"} and len(parts)>1 else parts[0]
     agencies={

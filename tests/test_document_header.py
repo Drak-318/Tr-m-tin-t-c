@@ -5,6 +5,47 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_real_vbhn_decree_masthead_and_subject(self):
+        # Public signed 142/2026/VBHN-NĐ-BXD; first-page text in reading order.
+        header="""Người ký: CỤC THÔNG TIN VÀ TRUYỀN THÔNG CHÍNH PHỦ
+Cơ quan: VĂN PHÒNG CHÍNH PHỦ
+Thời gian ký: 25.12.2026 14:25:19 +07:00
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+VĂN BẢN HỢP NHẤT             Độc lập - Tự do - Hạnh phúc
+Số: 142 /2026/VBHN-NĐ-BXD      Hà Nội, ngày 24  tháng 12 năm 2026
+NGHỊ ĐỊNH
+Quy định về thu phí sử dụng đường bộ cao tốc đối với phương tiện lưu thông
+trên tuyến đường bộ cao tốc thuộc sở hữu toàn dân do nhà nước đại diện chủ
+sở hữu và trực tiếp quản lý, khai thác
+Nghị định số 130/2024/NĐ-CP ngày 10 tháng 10 năm 2024 của Chính phủ
+quy định về thu phí sử dụng đường bộ cao tốc
+Nghị định số 435/2026/NĐ-CP ngày 05 tháng 12 năm 2026
+Căn cứ Luật Tổ chức Chính phủ ngày 19 tháng 6 năm 2015"""
+        row=parse_header(header)
+        self.assertEqual(row["doc_number"],"142/2026/VBHN-NĐ-BXD")
+        self.assertEqual(row["issue_date"],"2026-12-24")
+        self.assertEqual(row["agency"],"Bộ Xây dựng")
+        self.assertEqual(row["doc_type"],"Văn bản hợp nhất")
+        self.assertTrue(row["title"].startswith("Quy định về thu phí sử dụng đường bộ cao tốc"))
+        self.assertNotIn("130/2024",row["title"])
+        self.assertNotIn("435/2026",row["title"])
+        self.assertEqual(parse_header(header.replace("VĂN BẢN HỢP NHẤT             Độc lập","VĂN BẢN HỢP NHẤT\nĐộc lập")),row)
+        from scanner.document_header import needs_header_subject_refresh
+        self.assertFalse(needs_header_subject_refresh(row))
+        self.assertTrue(needs_header_subject_refresh({"doc_number":row["doc_number"],"doc_type":row["doc_type"]}))
+        self.assertFalse(needs_header_subject_refresh({"doc_number":"12/VBHN-BTP","doc_type":row["doc_type"],"title":"Hợp nhất"}))
+
+    def test_consolidated_circular_requires_own_masthead_and_heading(self):
+        from scanner.document_header import consolidated_heading
+        lines=["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM","VĂN BẢN HỢP NHẤT","Số: 5/2026/VBHN-TT-BTC","Hà Nội, ngày 24 tháng 12 năm 2026","THÔNG TƯ","Quy định mức thu phí","Thông tư số 9/2024/TT-BTC ngày 1 tháng 2 năm 2024"]
+        row=parse_header("\n".join(lines))
+        self.assertEqual(row["doc_number"],"5/2026/VBHN-TT-BTC")
+        self.assertEqual(row["title"],"Quy định mức thu phí")
+        self.assertEqual(row["agency"],"Bộ Tài chính")
+        self.assertIsNone(consolidated_heading(lines[:1]+lines[2:]))
+        self.assertIsNone(consolidated_heading(lines[:4]+["NGHỊ ĐỊNH"]+lines[5:]))
+        self.assertEqual(parse_header("\n".join(lines[:2]+lines[3:])),{})
+
     def test_generic_land_notice_operational_recipient_not_just_title(self):
         header="""ỦY BAN NHÂN DÂN CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
 TỈNH ĐỒNG THÁP Độc lập - Tự do - Hạnh phúc
