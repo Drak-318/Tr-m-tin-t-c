@@ -1373,7 +1373,7 @@ def main():
     if WEB_APP_URL and profile=="priority":
         try:
             from scanner.delivery_reconciliation import reconcile
-            repair_docs=reconcile(state)
+            repair_docs=reconcile(state,pdf_queue=pdf_queue)
             queued={d.get("identity") for p in load_sheets_export_queue() for d in p.get("new_docs",[])}
             repair_docs=[d for d in repair_docs if d["identity"] not in queued]
             if repair_docs:

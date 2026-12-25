@@ -220,3 +220,42 @@ Căn cứ Luật số 30/2025/QH15"""
 
 if __name__=="__main__":
     unittest.main()
+
+
+class PlanSubjectTests(unittest.TestCase):
+    # Public signed 549/KH-UBND, first-page layout/text.
+    prefix="""ỦY BAN NHÂN DÂN                  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+TỈNH ĐẮK LẮK                         Độc lập – Tự do – Hạnh phúc
+Số: 549    /KH-UBND                   Đắk Lắk, ngày 24 tháng 12 năm 2026
+
+
+KẾ HOẠCH
+Thực hiện Chiến lược phát triển gia đình Việt Nam
+đến năm 2030 trên địa bàn tỉnh Đắk Lắk"""
+    body="""Thực hiện Quyết định số 2238/QĐ-TTg ngày 30/12/2021 của Thủ tướng
+Chính phủ phê duyệt Chiến lược phát triển gia đình Việt Nam đến năm 2030, UBND
+tỉnh ban hành Kế hoạch triển khai thực hiện Chiến lược phát triển gia đình Việt Nam
+đến năm 2030 trên địa bàn tỉnh Đắk Lắk (gọi tắt là Kế hoạch), cụ thể như sau:
+I. MỤC ĐÍCH, YÊU CẦU
+1. Mục đích
+a) Tổ chức thực hiện đầy đủ các quan điểm, mục tiêu, nhiệm vụ và giải pháp"""
+    subject="Thực hiện Chiến lược phát triển gia đình Việt Nam đến năm 2030 trên địa bàn tỉnh Đắk Lắk"
+    def test_real_plan_subject_with_and_without_blank_lines(self):
+        for sep in ("\n\n","\n"):
+            row=parse_header(self.prefix+sep+self.body)
+            self.assertEqual(row["doc_number"],"549/KH-UBND")
+            self.assertEqual(row["issue_date"],"2026-12-24")
+            self.assertEqual(row["agency"],"ỦY BAN NHÂN DÂN TỈNH ĐẮK LẮK")
+            self.assertEqual(row["title"],self.subject)
+            self.assertEqual(row["plan_subject_parser"],1)
+    def test_title_can_itself_reference_a_decision(self):
+        head=self.prefix.split("KẾ HOẠCH")[0]+"KẾ HOẠCH\nThực hiện Quyết định số 2238/QĐ-TTg\ntrên địa bàn tỉnh Đắk Lắk"
+        self.assertEqual(parse_header(head+"\n\n"+self.body)["title"],
+                         "Thực hiện Quyết định số 2238/QĐ-TTg trên địa bàn tỉnh Đắk Lắk")
+    def test_missing_subject_and_cached_plan_refresh(self):
+        from scanner.document_header import needs_plan_subject_refresh
+        row=parse_header(self.prefix.split("KẾ HOẠCH")[0]+"KẾ HOẠCH\nI. MỤC ĐÍCH, YÊU CẦU\n1. Mục đích")
+        self.assertNotIn("title",row)
+        self.assertTrue(needs_plan_subject_refresh({"doc_type":"Kế hoạch","header_evidence":True}))
+        self.assertFalse(needs_plan_subject_refresh(row))
+        self.assertFalse(needs_plan_subject_refresh({"doc_type":"Thông tư","header_evidence":True}))
