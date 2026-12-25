@@ -41,6 +41,8 @@ jobs:
         run: python -m scripts.state_generation prove --ref HEAD
       - name: Rehearse compressed-only data branch with actual committed state
         run: python -m scripts.state_branch_bundle --ref HEAD
+      - name: Inventory current runtime-state consumers before any migration
+        run: python -m scripts.state_consumer_inventory --ref HEAD
       - name: Test isolated MCP client and server
         run: |
           python -m venv "$RUNNER_TEMP/mcp"
