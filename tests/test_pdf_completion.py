@@ -61,6 +61,63 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(reverse_subject_key(title,"Nghị định"),
           reverse_subject_key("Nghị định 414/2026/NĐ-CP Quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Tín ngưỡng, tôn giáo ngày 17/11/2026","Nghị định","414/2026/NĐ-CP"))
 
+    def test_verified_vbhn_does_not_queue_cited_decree(self):
+        from scanner.pdf_completion import discovery_pdf_lead, schedule_subject
+        subject="Quy định địa bàn, khoảng cách làm căn cứ xác định học sinh, học viên không thể đi đến trường và trở về nhà trong ngày; danh mục trang cấp đồ dùng cá nhân và học phẩm cho học sinh trường phổ thông dân tộc nội trú, cơ sở giáo dục phổ thông được cấp có thẩm quyền giao thực hiện nhiệm vụ giáo dục học sinh dân tộc nội trú theo quy định tại Nghị định số 66/2025/NĐ-CP ngày 12 tháng 3 năm 2025 của Chính phủ áp dụng trên địa bàn tỉnh Quảng Ngãi"
+        page="https://chinhphu.vn/?pageid=27160&docid=220867"
+        row={"title":subject,"doc_type":"Văn bản hợp nhất","doc_number":"03/2026/VBHN-QĐ-UBND",
+             "link":page,"structured_number_evidence":True}
+        self.assertIsNone(discovery_pdf_lead(row))
+        self.assertIsNone(discovery_pdf_lead({**row,"doc_number":""}))
+        q={"items":{}}
+        candidate={"title":subject,"doc_type":"Nghị định","link":page}
+        self.assertTrue(schedule_subject(q,candidate))
+        self.assertTrue(schedule_subject(q,{**candidate,"link":page+"&classid=0"}))
+        self.assertEqual(len(q["subjects"]),1)
+        self.assertTrue(schedule_subject(q,{**candidate,"link":page.replace("220867","220868")}))
+        self.assertEqual(len(q["subjects"]),2)
+
+    def test_confirmed_vbhn_reconciles_subject_without_pdf_receipt(self):
+        from scanner.pdf_completion import reconcile_consolidated_subjects
+        subject="Quy định địa bàn, khoảng cách làm căn cứ xác định học sinh, học viên không thể đi đến trường và trở về nhà trong ngày; danh mục trang cấp đồ dùng cá nhân và học phẩm cho học sinh trường phổ thông dân tộc nội trú, cơ sở giáo dục phổ thông được cấp có thẩm quyền giao thực hiện nhiệm vụ giáo dục học sinh dân tộc nội trú theo quy định tại Nghị định số 66/2025/NĐ-CP ngày 12 tháng 3 năm 2025 của Chính phủ áp dụng trên địa bàn tỉnh Quảng Ngãi"
+        page="https://chinhphu.vn/?pageid=27160&docid=220867"
+        ref="03/2026/VBHN-QĐ-UBND"
+        row={"title":"Văn bản hợp nhất "+ref+" "+subject,"doc_type":"Văn bản hợp nhất",
+             "doc_number":ref,"link":page,"agency":"Hệ thống Văn bản Chính phủ",
+             "document_date":"2026-12-25","date_basis":"issue_date_detail",
+             "sheets_receipt":[ref,"Hệ thống Văn bản Chính phủ",page]}
+        q={"items":{},"subjects":{"a":{"title":subject,"doc_type":"Nghị định","link":page,"status":"pending"},
+            "b":{"title":subject,"doc_type":"Nghị định","link":page+"&classid=0","status":"pending"},
+            "other":{"title":subject,"doc_type":"Nghị định","link":page.replace("220867","220868"),"status":"pending"}}}
+        self.assertEqual(reconcile_consolidated_subjects(q,[{**row,"sheets_receipt":[]}]),0)
+        self.assertEqual(reconcile_consolidated_subjects(q,[row]),2)
+        self.assertEqual(len(q["subjects"]),3)
+        self.assertEqual(q["subjects"]["a"]["status"],"resolved_non_pdf_lane")
+        self.assertEqual(q["subjects"]["other"]["status"],"pending")
+        self.assertEqual(q["items"],{})
+
+    def test_audited_subject_uses_existing_exact_numbered_pdf_receipt(self):
+        from scanner.pdf_completion import reconcile_audited_subjects, audited_subject_catalogues
+        audits=audited_subject_catalogues()
+        a=audits["gov:220775"]; b=audits["gov:220728"]
+        ref=a["doc_number"]
+        q={"items":{ref:{"status":"delivered","receipt_status":"pdf_updated",
+            "proof":{"date":a["issue_date"],"date_source":"document_first_page","doc_number":ref,
+                "attachment_kind":"pdf","attachment_url":a["sheet_link"]}}},
+            "subjects":{"a":{"title":a["queued_title"],"doc_type":a["queued_type"],"link":a["catalog_url"],"status":"pending"},
+                "b":{"title":b["queued_title"],"doc_type":b["queued_type"],"link":b["catalog_url"],"status":"pending"},
+                "wrong":{"title":a["queued_title"]+" unrelated","doc_type":a["queued_type"],"link":a["catalog_url"],"status":"pending"}}}
+        q["items"][ref]["receipt_status"]="confirmed_memory_receipt"
+        self.assertEqual(reconcile_audited_subjects(q),1)
+        self.assertEqual(q["subjects"]["a"]["status"],"pending")
+        q["items"][ref]["receipt_status"]="pdf_updated"
+        self.assertEqual(reconcile_audited_subjects(q),1)
+        self.assertEqual(q["subjects"]["a"]["status"],"resolved_numbered_pdf")
+        self.assertEqual(q["subjects"]["b"]["status"],"resolved_non_pdf_lane")
+        self.assertEqual(q["subjects"]["wrong"]["status"],"pending")
+        self.assertEqual(len(q["items"]),1)
+        self.assertEqual(len(q["subjects"]),3)
+
     def test_verified_pdf_in_memory_finishes_pending_discovery(self):
         queue={"items":{}}
         schedule(queue,self.news)

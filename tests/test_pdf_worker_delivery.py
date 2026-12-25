@@ -9,6 +9,17 @@ class DirectDelivery(unittest.TestCase):
             deliver_ready(q)
             process.assert_not_called()
 
+    def test_audited_subjects_reconciled_without_ready_delivery(self):
+        from scanner.pdf_completion import audited_subject_catalogues
+        a=audited_subject_catalogues()["gov:220728"]
+        q={"items":{},"subjects":{"old":{"title":a["queued_title"],"doc_type":a["queued_type"],
+            "link":a["catalog_url"],"status":"pending"}}}
+        with patch("scripts.pdf_worker.process_queue") as process,patch("scripts.pdf_worker.save_queue") as save,patch("scanner.persistent_memory.load_state",return_value={}),patch("scanner.pdf_completion.repair_receipts",return_value={}):
+            deliver_ready(q)
+            process.assert_not_called()
+            save.assert_called_once_with(q)
+            self.assertEqual(q["subjects"]["old"]["status"],"resolved_non_pdf_lane")
+
     def test_send_ready_without_network_search(self):
         q={"items":{"a":{"status":"ready"},"b":{"status":"pending"},"c":{"status":"ready","delivery_error":"PDF_CONFLICT"}}}
         with patch("scripts.pdf_worker.process_queue",return_value={"delivered":1}) as process,patch("scanner.persistent_memory.load_state",return_value={}),patch("scanner.document_trace.flush_document_trace"),patch("scanner.pdf_completion.repair_receipts",return_value={}):
