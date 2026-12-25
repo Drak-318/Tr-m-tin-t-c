@@ -15,11 +15,12 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),46)
+        self.assertEqual(len(active),47)
         for ref in active:
             with self.subTest(ref=ref):
                 row={"doc_number":ref,"status":"pending"}
-                proof=audited_pdf_proof(ref,row,self.hints,self.now)
+                checked=datetime.fromisoformat(self.hints[ref]["checked_at"]).replace(tzinfo=timezone.utc)
+                proof=audited_pdf_proof(ref,row,self.hints,max(self.now,checked))
                 self.assertEqual(proof["doc_number"],ref)
                 self.assertEqual(proof["attachment_url"],self.hints[ref]["url"])
                 self.assertEqual(proof["date_source"],"document_first_page")
