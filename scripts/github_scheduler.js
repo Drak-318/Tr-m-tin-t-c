@@ -112,7 +112,54 @@ function readDataHealth(now) {
   }
 }
 
-module.exports = async function runScheduler({ github, context, core }) {
+// Recovery for the independently scheduled PDF verifier. This is a fallback,
+// not another cron: only an idle scanner tick may request one overdue attempt.
+// Its publisher already shares the scanner's serialization lock.
+function hasDuePdfBacklog(queue, now) {
+  const items = queue?.items;
+  if (!items || typeof items !== "object" || Array.isArray(items)) return false;
+  return Object.values(items).some(row => row && row.status === "pending" &&
+    (!row.retry_after || (Number.isFinite(Date.parse(row.retry_after)) && Date.parse(row.retry_after) <= now)));
+}
+
+function pdfRecoveryDecision(runs, queue, now) {
+  if (!isWithinVietnamScanWindow(now) || !hasDuePdfBacklog(queue, now)) return false;
+  if (!Array.isArray(runs) || runs.some(r => r.status !== "completed")) return false;
+  const recent = runs.map(r => Date.parse(r.updated_at || r.created_at));
+  if (recent.some(t => !Number.isFinite(t) || t > now)) return false;
+  // Count unsuccessful completed attempts too; never hot-loop because of a
+  // failing worker. With no history, allow a normal morning schedule first.
+  const local = new Date(now + 420 * 60_000);
+  const opening = Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate(),6)-420*60_000;
+  const last = recent.length ? Math.max(...recent) : opening;
+  return scanMinutesBetween(last,now) >= 90;
+}
+
+function readPdfQueue() {
+  try {
+    const fs=require("node:fs"), path=require("node:path");
+    return JSON.parse(fs.readFileSync(path.join(__dirname,"../data/pdf_completion_queue.json"),"utf8"));
+  } catch { return null; }
+}
+
+async function recoverIndependentPdf({github, owner, repo, core, now, queue}) {
+  if (!isWithinVietnamScanWindow(now) || !hasDuePdfBacklog(queue,now)) return false;
+  try {
+    const response=await github.rest.actions.listWorkflowRuns({
+      owner,repo,workflow_id:"pdf_worker.yml",branch:"main",per_page:15
+    });
+    if (!pdfRecoveryDecision(response.data.workflow_runs,queue,now)) return false;
+    await github.rest.actions.createWorkflowDispatch({owner,repo,workflow_id:"pdf_worker.yml",ref:"main"});
+    core.info("GitHub accepted one overdue independent PDF verification attempt.");
+    return true;
+  } catch (error) {
+    // Uncertain dispatch response is not a reason to retry in the same tick.
+    core.warning("Independent PDF recovery unavailable: " + (error.name || "Error"));
+    return false;
+  }
+}
+
+module.exports = async function runScheduler({ github, context, core, pdfQueue = readPdfQueue }) {
   const { owner, repo } = context.repo;
   // All scan workflows share the same scanner concurrency lock. Inspect
   // every one so a recovery/backup run cannot be invisible to this controller.
@@ -236,6 +283,9 @@ module.exports = async function runScheduler({ github, context, core }) {
     } else if (globalCooldownAge < 5) {
       action = "POST_COMPLETION_COOLDOWN";
       reason = `Last scan completed ${Math.round(globalCooldownAge)}m ago; wait until 5 minutes after completion`;
+    } else if (await recoverIndependentPdf({github,owner,repo,core,now,queue:pdfQueue()})) {
+      action = "DISPATCH_PDF_RECOVERY";
+      reason = "Independent PDF verification overdue by at least 90 operating minutes; pending work is due. Resume source cadence next controller tick.";
     } else if (fullDue) {
       dispatchedProfile = "full";
       action = "DISPATCH_FULL";
@@ -291,3 +341,6 @@ module.exports.summarizeDataHealth = summarizeDataHealth;
 module.exports.scanMinutesBetween = scanMinutesBetween;
 
 module.exports.isScanAttempt = isScanAttempt;
+
+module.exports.pdfRecoveryDecision = pdfRecoveryDecision;
+module.exports.recoverIndependentPdf = recoverIndependentPdf;
