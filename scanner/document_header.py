@@ -45,7 +45,7 @@ def plan_subject(text):
                 break
             continue
         label=fold(line).lstrip(" _–—-")
-        if re.match(r"^(?:can cu|theo de nghi|noi nhan|kinh gui|dieu\s+\d+|[ivxlcdm]+[.)]\s+[a-z]|\d+[.)]\s+(?:muc dich|yeu cau|muc tieu|noi dung))\b",label):
+        if re.match(r"^(?:can cu|theo de nghi|noi nhan|kinh gui|dieu\s+\d+|[ivxlcdm]+[.)]\s+[a-z]+|\d+[.)]\s+(?:muc dich|yeu cau|muc tieu|noi dung))\b",label):
             break
         # Some text layers omit blank lines. A second issuance-reference
         # sentence starting the body cannot extend the heading's subject.
