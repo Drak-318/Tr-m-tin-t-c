@@ -70,3 +70,14 @@ class ScanWindowTests(unittest.TestCase):
         self.assertIn("types: [completed]", trigger)
         self.assertIn("sleep 300", text)
         self.assertIn("group: tram-tin-tuc-scheduler-controller", text)
+
+    def test_dispatched_pdf_recovery_explicitly_wakes_watchdog_after_publisher(self):
+        text = (ROOT / ".github/workflows/pdf_worker.yml").read_text()
+        notify = text.split("  notify-watchdog:", 1)[1]
+        self.assertIn("needs: [verify, publish]", notify)
+        self.assertIn("always() && !cancelled() && github.event_name == 'workflow_dispatch'", notify)
+        self.assertIn("actions: write", notify)
+        self.assertIn("hour < 6", notify)
+        self.assertIn('workflow_id: "watchdog.yml", ref: "main"', notify)
+        self.assertIn('inputs: {after_scan: "true"}', notify)
+        self.assertNotIn("auto_scan.yml", notify)
