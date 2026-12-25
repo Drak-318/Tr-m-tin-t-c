@@ -39,9 +39,39 @@ def danang_detail_key(url):
     return ""
 
 
+def audited_party_document_key(url):
+    """Only the verified December 2026 directive's public representations.
+
+    Both detail pages gave the same own number/date/issuer and their signed
+    PDF files were byte-identical. The news page directly links that detail.
+    Do not collapse different-year directives, other articles or new files.
+    """
+    try:
+        p=urlsplit(str(url or ""))
+        if p.scheme!="https" or p.username or p.password or p.port not in (None,443):
+            return ""
+        slug="chi-thi-so-22-ct-tw-ngay-22-12-2026-cua-bo-chinh-tri-ve-tang-cuong-vai-tro-lanh-dao-cua-dang-doi-voi-hoat-dong-giam-sat-.html"
+        canonical="https://tulieuvankien.dangcongsan.vn/he-thong-van-ban/van-ban-cua-dang/"+slug
+        pairs=parse_qsl(p.query,keep_blank_values=True)
+        if p.hostname=="tulieuvankien.dangcongsan.vn" and p.path=="/he-thong-van-ban/van-ban-cua-dang/"+slug and pairs in ([],[("categoryId","102000092")]):
+            return canonical
+        if p.hostname=="dangcongsan.vn" and p.path=="/van-ban-cua-dang/"+slug and not pairs:
+            return canonical
+        if not pairs and (p.hostname,p.path) in {
+            ("tulieuvankien.dangcongsan.vn","/chu-chuong-chinh-sach-moi/chi-thi-cua-bo-chinh-tri-ve-tang-cuong-vai-tro-lanh-dao-cua-dang-doi-voi-hoat-dong-giam-sat-cua-quoc-hoi-hoi-dong-nhan-d.html"),
+            ("tulieuvankien.dangcongsan.vn","/upload/3000006/20261225/cttw22_signed_45c6d.pdf"),
+            ("dangcongsan.vn","/upload/2006988/20261225/cttw22_signed_45c6d_c8b39.pdf")}:
+            return canonical
+    except ValueError:
+        pass
+    return ""
+
+
 def document_url_key(url):
     """Compare confirmed Government document IDs across portal aliases, not listing URLs."""
     canonical=_canonicalize_url(url)
+    if key:=audited_party_document_key(canonical):
+        return key
     if key:=danang_detail_key(canonical):
         return key
     try:

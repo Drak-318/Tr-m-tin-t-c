@@ -749,6 +749,13 @@ def document_type_from_number(doc_number):
         return ""
     parts=number.split("/")
     suffix=parts[-1]
+    if re.fullmatch(r"\d+-(?:NQ|CT|KL|TB|KH|BC|HD|QĐ|QD|NQLT|CV|QC)/TW",number):
+        # Party numbers use a type code before /TW, rather than a suffix
+        # such as CT-TTg. Exact own identifiers only.
+        return {"NQ":"Nghị quyết","CT":"Chỉ thị","KL":"Kết luận","TB":"Thông báo",
+                "KH":"Kế hoạch","BC":"Báo cáo","HD":"Hướng dẫn","QĐ":"Quyết định",
+                "QD":"Quyết định","NQLT":"Nghị quyết liên tịch","CV":"Công văn",
+                "QC":"Quy chế"}.get(parts[-2].split("-")[-1],"")
     if suffix=="TW" and len(parts)>1:
         suffix=parts[-2].split("-")[-1]
     if suffix.startswith("VBHN-"): return "Văn bản hợp nhất"

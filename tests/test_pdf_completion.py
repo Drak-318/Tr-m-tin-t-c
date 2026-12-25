@@ -118,6 +118,21 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(len(q["items"]),1)
         self.assertEqual(len(q["subjects"]),3)
 
+    def test_memory_receipt_requires_exact_audited_legacy_pdf_row(self):
+        from scanner.pdf_completion import reconcile_audited_subjects, audited_subject_catalogues
+        a=audited_subject_catalogues()["gov:220435"]
+        ref=a["doc_number"]
+        q={"items":{ref:{"status":"delivered","receipt_status":"confirmed_memory_receipt",
+            "proof":{"date":a["issue_date"],"date_source":"document_first_page","doc_number":ref,
+                "attachment_kind":"pdf","attachment_url":a["sheet_link"],"audit_sha256":a["pdf_sha256"]}}},
+            "subjects":{"a":{"title":a["queued_title"],"doc_type":a["queued_type"],"link":a["catalog_url"],"status":"pending"}}}
+        self.assertEqual(reconcile_audited_subjects(q,{"gov:220435":{**a,"legacy_pdf_row_audited":False}}),0)
+        self.assertEqual(reconcile_audited_subjects(q,{"gov:220435":{**a,"sheet_number":"68/2026/TT-BNNMT 29/11/2026"}}),0)
+        self.assertEqual(reconcile_audited_subjects(q,{"gov:220435":{**a,"sheet_link":"https://mae.gov.vn/unknown.pdf"}}),0)
+        self.assertEqual(reconcile_audited_subjects(q),1)
+        self.assertEqual(q["subjects"]["a"]["status"],"resolved_numbered_pdf")
+        self.assertEqual(q["items"][ref]["receipt_status"],"confirmed_memory_receipt")
+
     def test_verified_pdf_in_memory_finishes_pending_discovery(self):
         queue={"items":{}}
         schedule(queue,self.news)

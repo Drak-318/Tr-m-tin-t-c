@@ -194,7 +194,9 @@
       "max_pages": 6,
       "max_items": 250,
       "priority_deep_scan": true,
-      "browser_fallback": true
+      "browser_fallback": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 12
     },
     "https://vnpa.moh.gov.vn/he-thong-van-ban/": {
       "max_pages": 4,
@@ -344,7 +346,9 @@
         "https://news.google.com/rss/search?q=site%3Atulieuvankien.dangcongsan.vn%2Fhe-thong-van-ban%20(%22KL%2FTW%22%20OR%20%22NQ%2FTW%22%20OR%20%22Q%C4%90%22)%20when%3A60d&hl=vi&gl=VN&ceid=VN%3Avi"
       ],
       "priority_deep_scan": true,
-      "browser_fallback": true
+      "browser_fallback": true,
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 12
     },
     "https://baohiemxahoi.gov.vn/vanban/pages/default.aspx": {
       "mode": "auto",

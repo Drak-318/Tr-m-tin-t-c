@@ -494,6 +494,65 @@ def _field_values(soup,label_pattern):
     return list(dict.fromkeys(values))
 
 
+def party_document_route(page_url):
+    try:
+        p=urlsplit(page_url)
+        return bool(p.scheme=="https" and p.hostname in {"dangcongsan.vn","tulieuvankien.dangcongsan.vn"}
+                    and not p.username and not p.password and p.port in (None,443)
+                    and re.fullmatch(r"/(?:he-thong-van-ban/)?van-ban-cua-dang/[^/]+\.html",p.path))
+    except ValueError:
+        return False
+
+
+def party_detail_metadata(soup,page_url):
+    """Read only the official Party portal's labelled document detail block.
+
+    The article headline may omit the own number while the document heading
+    and adjacent labelled fields contain it. Do not take a cited number from
+    prose or infer identity from the slug alone.
+    """
+    from .normalizer import parse_date
+    if not party_document_route(page_url):
+        return {}
+    blocks=soup.select(".docummnent-detail-type2")
+    if len(blocks)!=1:
+        return {}
+    block=blocks[0]
+    headings=block.select(".title-doccumnent")
+    if len(headings)!=1:
+        return {}
+    title=clean_title(headings[0].get_text(" ",strip=True))
+    fields={}
+    for row in block.select(".cont-document .layout-info"):
+        label=row.select_one(".col-left")
+        value=row.select_one(".flex-1")
+        if not label or not value:
+            continue
+        key=clean_title(label.get_text(" ",strip=True)).rstrip(":").casefold()
+        fields.setdefault(key,set()).add(clean_title(value.get_text(" ",strip=True)))
+    def own(key):
+        values=fields.get(key,set())
+        return next(iter(values)) if len(values)==1 else ""
+    number=normalize_document_number(own("số hiệu"))
+    kind=own("loại văn bản")
+    date=own("ngày ban hành")
+    day=parse_date(date)
+    agency=own("cơ quan bh")
+    title_kind,title_number=extract_doc_info(title)
+    if (not re.fullmatch(r"\d+-[A-ZĐ]+/TW",number) or not day or not kind
+            or document_type_from_number(number)!=kind or title_kind!=kind or normalize_document_number(title_number)!=number
+            or agency not in {"Bộ Chính trị","Ban Bí thư","Ban Chấp hành Trung ương"}):
+        return {}
+    # Heading must print the same own date, not the catalogue posting day.
+    heading_date=re.match(r"^\s*"+re.escape(kind)+r"\s+(?:số\s*)?"+re.escape(number)
+                          +r"\s+ngày\s+(\d{1,2}/\d{1,2}/20\d{2})(?!\d)",title,re.I)
+    if not heading_date or not parse_date(heading_date[1]) or parse_date(heading_date[1]).date()!=day.date():
+        return {}
+    return {"title":title,"doc_number":number,"doc_type":kind,"issue_date":day.date().isoformat(),"agency":agency,
+            "structured_number_evidence":True,"structured_issue_date_evidence":True,"structured_agency_evidence":True,
+            "date_source":"issue_date_detail","metadata_extracted_from":"detail_attributes"}
+
+
 def extract_detail_identity(soup):
     """Only dedicated number/authority fields; ambiguous fields remain unverified."""
     numbers=set()
@@ -770,6 +829,8 @@ def enrich_items_from_detail(session, items, base_url, config):
         needs_number=not item.get("doc_number") or str(item.get("doc_number")).strip().casefold()=="đang cập nhật"
         needs_type=not item.get("doc_type")
         needs_subject=danang_number_only_title(title,normalize_document_number(item.get("doc_number")) or normalize_document_number(extract_doc_info(title)[1]),link)
+        if party_document_route(link) and not item.get("structured_agency_evidence"):
+            needs_subject=True  # bounded detail fetch supplies own labelled agency/number/date
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
         needs_attachment=requires_attachment
         if not needs_subject and ((config.get("discover_structured_document_first") and item.get("structured_number_evidence") and item.get("structured_issue_date_evidence")) or (item.get("catalog_number_evidence") and item.get("issue_date"))):
@@ -805,6 +866,13 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_access_status"]="outside_approved_source"
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            party=party_detail_metadata(soup,final_url)
+            if party:
+                current=normalize_document_number(item.get("doc_number"))
+                if not current or current==party["doc_number"]:
+                    item.update(party)
+                else:
+                    item["detail_identity_conflict"]=True
             # Reuse detail HTML fetched by the ordinary scanner, including URLs
             # that have no recognizable article slug. Never schedule extra pages.
             if (not deep_article and passive_checks<3 and not optional_budget_exhausted(config)
