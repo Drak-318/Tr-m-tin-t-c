@@ -169,6 +169,58 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(q["subjects"]["other"]["status"],"pending")
         self.assertEqual(q["items"],{})
 
+    def test_exact_old_draft_consultation_not_a_document(self):
+        from scanner.pdf_completion import reconcile_audited_subjects, audited_subject_catalogues
+        from datetime import datetime, timezone
+        a=audited_subject_catalogues()["source:https://dinre.mae.gov.vn/tai-lieu-122.htm"]
+        row={"title":a["queued_title"],"doc_type":a["queued_type"],"link":a["source_url"],"status":"pending","attempts":42}
+        q={"items":{},"subjects":{"a":dict(row),"wrong":{**row,"link":row["link"].replace("122","123")}}}
+        self.assertEqual(reconcile_audited_subjects(q,now=datetime(2021,8,20,tzinfo=timezone.utc)),0)
+        self.assertEqual(reconcile_audited_subjects(q,now=datetime(2026,12,25,tzinfo=timezone.utc)),1)
+        self.assertEqual(q["subjects"]["a"]["status"],"excluded_non_issued_subject")
+        self.assertNotIn("receipt_status",q["subjects"]["a"]["resolution"])
+        self.assertNotIn("resolved_doc_number",q["subjects"]["a"])
+        self.assertEqual(q["subjects"]["a"]["attempts"],42)
+        self.assertEqual(q["subjects"]["wrong"]["status"],"pending")
+        self.assertEqual(q["items"],{})
+
+    def test_historical_archive_requires_full_own_reference_and_date(self):
+        from scanner.pdf_completion import reconcile_audited_subjects, audited_subject_catalogues
+        from datetime import datetime, timezone
+        audits=audited_subject_catalogues()
+        key=next(k for k,a in audits.items() if a.get("doc_number")=="05/VBHN-BYT")
+        a=audits[key]
+        row={"title":a["queued_title"],"doc_type":a["queued_type"],"link":a["source_url"],"status":"pending"}
+        q={"items":{},"subjects":{"a":dict(row)}}
+        now=datetime(2026,12,25,tzinfo=timezone.utc)
+        self.assertEqual(reconcile_audited_subjects(q,{key:{**a,"issue_date":"2024-06-15"}},now=now),0)
+        self.assertEqual(reconcile_audited_subjects(q,{key:{**a,"doc_number":"06/VBHN-BYT"}},now=now),0)
+        self.assertEqual(reconcile_audited_subjects(q,audits,now=now),1)
+        self.assertEqual(q["subjects"]["a"]["status"],"excluded_old_subject")
+        self.assertEqual(q["subjects"]["a"]["resolved_doc_number"],"05/VBHN-BYT")
+        self.assertNotIn("receipt_status",q["subjects"]["a"]["resolution"])
+
+    def test_exact_pdf_and_ministry_catalogue_subjects_require_real_numbered_receipts(self):
+        from scanner.pdf_completion import reconcile_audited_subjects, audited_subject_catalogues
+        audits=audited_subject_catalogues()
+        items={}
+        subjects={}
+        for ref in ("61/2026/TT-BNNMT","387/2026/NĐ-CP"):
+            a=next(a for a in audits.values() if a.get("doc_number")==ref)
+            items[ref]={"status":"delivered","receipt_status":"pdf_already_present",
+                        "proof":{"doc_number":ref,"date":a["issue_date"],"date_source":"document_first_page",
+                                 "attachment_kind":"pdf","attachment_url":a["sheet_link"],"title":a["proof_title"],"agency":a["agency"]}}
+            subjects[ref]={"title":a["queued_title"],"doc_type":a["queued_type"],"link":a["source_url"],"status":"pending"}
+        q={"items":items,"subjects":subjects}
+        items["61/2026/TT-BNNMT"]["receipt_status"]="confirmed_memory_receipt"
+        items["387/2026/NĐ-CP"]["proof"]["date"]="2026-10-13"
+        self.assertEqual(reconcile_audited_subjects(q),0)
+        items["61/2026/TT-BNNMT"]["receipt_status"]="pdf_already_present"
+        items["387/2026/NĐ-CP"]["proof"]["date"]="2026-10-12"
+        self.assertEqual(reconcile_audited_subjects(q),2)
+        self.assertEqual(len(q["items"]),2)
+        self.assertTrue(all(r["status"]=="resolved_numbered_pdf" for r in q["subjects"].values()))
+
     def test_verified_pdf_in_memory_finishes_pending_discovery(self):
         queue={"items":{}}
         schedule(queue,self.news)

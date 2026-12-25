@@ -239,6 +239,22 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
         source=public_url(row.get("link",""))
         key=official_catalog_key(source) or ("source:"+source if source else "")
         audit=audits.get(key,{})
+        # An independently audited exact consultation page with a labelled
+        # old meeting date is not an issued instrument or a PDF receipt.
+        if (key.startswith("source:") and audit.get("source_basis")=="official_draft_consultation"
+                and source==public_url(audit.get("source_url"))==public_url(audit.get("evidence_url"))
+                and (urlsplit(source).hostname or "").endswith(".gov.vn")
+                and audit.get("agency") and row.get("title")==audit.get("queued_title")
+                and row.get("doc_type")==audit.get("queued_type")):
+            meeting=parse_date(audit.get("meeting_date"))
+            if meeting and (now.date()-meeting.date()).days>60:
+                row.update({"status":"excluded_non_issued_subject",
+                            "resolution":{"basis":"independent_exact_draft_consultation_audit",
+                                          "link":source,"meeting_date":meeting.date().isoformat()},
+                            "updated_at":now_iso()})
+                row.pop("retry_after",None)
+                count+=1
+            continue
         ref=normalize_document_number(audit.get("doc_number"))
         kind=document_type_from_number(ref)
         day=parse_date(audit.get("issue_date"))
@@ -247,7 +263,7 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
         # lexical match or a wildcard for the ministry's other publications.
         source_alias=bool(source and key.startswith("source:") and catalog
                           and public_url(audit.get("source_url"))==source
-                          and audit.get("source_basis")=="explicit_own_reference_date")
+                          and audit.get("source_basis") in {"explicit_own_reference_date","exact_historical_title_and_reference"})
         if (not catalog or (key!=catalog and not source_alias) or not ref or not day
                 or kind!=audit.get("doc_type") or not audit.get("agency")
                 or row.get("doc_type")!=audit.get("queued_type")
@@ -256,7 +272,13 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
         # Exact labelled official issue date is enough to classify a truly
         # historical catalogue entry, but never to claim a PDF was delivered.
         if audit.get("historical_only") is True:
-            if (key!=catalog or audit.get("date_basis")!="official_catalogue_issue_date"
+            # In an exact separately audited archive the queued label itself
+            # must give the full own reference and issue date; never infer
+            # age from a bare filename or an attachment's upload timestamp.
+            historic_source=bool(source_alias and audit.get("source_basis")=="exact_historical_title_and_reference"
+                                 and ref in row["title"] and day.strftime("%d/%m/%Y") in row["title"]
+                                 and public_url(audit.get("listing_url")))
+            if ((key!=catalog and not historic_source) or audit.get("date_basis")!="official_catalogue_issue_date"
                     or (now.date()-day.date()).days<=60):
                 continue
             row.update({"status":"excluded_old_subject","resolved_doc_number":ref,
@@ -264,8 +286,12 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
                                       "catalogue_key":catalog,"link":audit["catalog_url"],
                                       "issue_date":day.date().isoformat(),"doc_type":kind},
                         "updated_at":now_iso()})
+            if historic_source:
+                row["resolution"]["source_url"]=source
             row.pop("retry_after",None)
             count+=1
+            continue
+        if source_alias and audit.get("source_basis")!="explicit_own_reference_date":
             continue
         if (not re.fullmatch(r"[a-f0-9]{64}",str(audit.get("sheet_fingerprint","")))
                 or not public_url(audit.get("sheet_link",""))):

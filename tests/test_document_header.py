@@ -5,6 +5,20 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_actual_agriculture_circular_overlay_sorted_header(self):
+        text="""BỘ NÔNG NGHIỆP VÀ MÔI TRƯỜNG  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+Số: 61 /2026/TT-BNNMT             Hà Nội, ngày 27tháng 11năm 2026
+THÔNG TƯ
+Quy định Kiến trúc dữ liệu, Khung quản trị, quản lý dữ liệu và
+Từ điển dữ liệu lĩnh vực bảo tồn thiên nhiên và đa dạng sinh học
+Căn cứ Luật Đa dạng sinh học số 20/2008/QH12 được sửa đổi, bổ sung"""
+        row=parse_header(text)
+        self.assertEqual(row["doc_number"],"61/2026/TT-BNNMT")
+        self.assertEqual(row["issue_date"],"2026-11-27")
+        self.assertEqual(row["agency"],"Bộ Nông nghiệp và Môi trường")
+        self.assertEqual(row["title"],"Quy định Kiến trúc dữ liệu, Khung quản trị, quản lý dữ liệu và Từ điển dữ liệu lĩnh vực bảo tồn thiên nhiên và đa dạng sinh học")
+
     def test_signed_resolution_filename_only_blocks_contradiction(self):
         from scanner.document_header import signed_resolution_number_conflicts
         url="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/424_nq-cp_23122026-signed.signed.pdf"
