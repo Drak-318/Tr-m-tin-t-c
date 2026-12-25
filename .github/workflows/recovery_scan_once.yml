@@ -1,7 +1,6 @@
 name: Tram Tin Tuc - One-time Recovery Scan
 
-# Post-source-discovery live verification run. It is triggered only when this workflow
-# file is changed on main; it is not a recurring schedule.
+# Explicit one-time recovery verification; never launched by source changes.
 on:
   workflow_dispatch:
     inputs:
@@ -21,6 +20,7 @@ jobs:
     timeout-minutes: 45
     concurrency:
       group: tram-tin-tuc-scan
+      queue: max
       cancel-in-progress: false
 
     steps:
@@ -114,13 +114,16 @@ jobs:
           retention-days: 14
 
       - name: Save persistent scanner memory
+        id: save_state
         if: ${{ always() && steps.window.outputs.allowed == 'true' }}
         run: |
           MEMORY_FILES="data/seen_documents.json data/scan_history.json data/document_relationships.json data/relationship_scan_state.json data/review_queue.json data/sheets_export_queue.json data/discovered_sources.json data/source_retry_queue.json data/sequence_audit_state.json data/document_trace.json data/sheets_bootstrap.json data/pdf_completion_queue.json data/deep_article_memory.json"
           if [[ -n "$(git status --porcelain $MEMORY_FILES)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            SCAN_BASE="$(git rev-parse HEAD)"
             mkdir -p /tmp/scanner-memory-local
+            printf '%s\n' "$SCAN_BASE" > /tmp/scanner-memory-local/base_commit.txt
             for file in $MEMORY_FILES; do
               if [[ -f "$file" ]]; then
                 mkdir -p "/tmp/scanner-memory-local/$(dirname "$file")"
@@ -139,9 +142,15 @@ jobs:
                 exit 0
               fi
               git commit -m "Persist one-time recovery scan memory [skip ci]"
-              if git push origin HEAD:main; then
+              if python -m scripts.state_publish --expected "$SCAN_BASE" --current HEAD^ --candidate HEAD --writer scanner --branch main; then
                 echo "Đã lưu bộ nhớ lượt quét phục hồi."
                 exit 0
+              else
+                rc=$?
+                if [[ "$rc" -eq 2 ]]; then
+                  echo "Trạng thái gốc đã thay đổi hoặc ứng viên không hợp lệ; giữ gói khôi phục, không ghi đè."
+                  exit 2
+                fi
               fi
               echo "Push bộ nhớ thất bại lần ${attempt}/3; thử lại."
               sleep $((attempt * 3))
@@ -149,3 +158,12 @@ jobs:
             echo "Không thể lưu bộ nhớ sau 3 lần thử."
             exit 1
           fi
+
+      - name: Retain unsaved scanner state for recovery
+        if: ${{ always() && steps.save_state.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsaved-scanner-state-${{ github.job }}-${{ github.run_attempt }}
+          path: /tmp/scanner-memory-local/
+          if-no-files-found: warn
+          retention-days: 7

@@ -93,6 +93,33 @@ class StatePublishTests(unittest.TestCase):
         self.assertEqual(remote_head(self.root,"main"),self.base)
         self.assertEqual(self.git("rev-parse","HEAD"),child)
 
+    def test_scanner_cannot_replay_complete_queue_after_authority_ack(self):
+        self.put("data/sheets_export_queue.json",{"items":[{"id":"pending"}]})
+        scan_base=self.commit("pending queue")
+        self.git("push","-q","origin",scan_base+":refs/heads/main")
+        self.put("data/sheets_export_queue.json",{"items":[]})
+        self.put("data/pdf_completion_queue.json",{"items":{"pdf":{"status":"delivered"}}})
+        current=self.commit("authority acknowledged")
+        self.git("push","-q","origin",current+":refs/heads/main")
+        # A stale scanner's complete queue is not a delta. It cannot resurrect
+        # the acknowledged export or replace the authoritative PDF outcome.
+        self.put("data/sheets_export_queue.json",{"items":[{"id":"pending"}]})
+        self.put("data/pdf_completion_queue.json",{"items":{"pdf":{"status":"ready"}}})
+        child=self.commit("stale complete queues")
+        with self.assertRaisesRegex(ValueError,"Stale runtime generation"):
+            publish_candidate(self.root,scan_base,current,child,"scanner","main")
+        self.assertEqual(remote_head(self.root,"main"),current)
+
+    def test_scanner_can_rebase_after_code_only_main_advance(self):
+        self.put("code.json",{"revision":2})
+        current=self.commit("code-only update")
+        self.git("push","-q","origin",current+":refs/heads/main")
+        self.put("data/sheets_export_queue.json",{"items":[{"id":"new pending"}]})
+        child=self.commit("new scanner queue")
+        proof=publish_candidate(self.root,self.base,current,child,"scanner","main")
+        self.assertTrue(proof["published"])
+        self.assertEqual(remote_head(self.root,"main"),child)
+
     def test_reject_unapproved_destination(self):
         child=self.retry_candidate()
         with self.assertRaisesRegex(ValueError,"Unknown authority branch"):
