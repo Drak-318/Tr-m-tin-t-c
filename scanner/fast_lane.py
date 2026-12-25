@@ -242,6 +242,46 @@ def historical_coverage_audit(gaps, dates, today, registry=None):
     return result
 
 
+
+def scoped_legacy_sheet_coverage(observed_urls,dates,state,today,registry=None):
+    """Only recent exact Sheet observations of legacy bootstrap entries.
+
+    Bare refs are not globally equivalent across years or URLs. The exact
+    observed source URL and both historical Sheet keys must match the audited
+    row. Report as memory without exact receipt; never fabricate a receipt.
+    """
+    import json
+    from pathlib import Path
+    from .normalizer import issuer_from_document_number
+    if registry is None:
+        try:
+            registry=json.loads((Path(__file__).resolve().parents[1]/"coverage_legacy_sheet_audits.json").read_text(encoding="utf-8"))
+        except (OSError,ValueError):
+            return []
+    if not isinstance(registry,dict):
+        return []
+    found=[]
+    for n,row in registry.items():
+        if not isinstance(row,dict) or n not in observed_urls:
+            continue
+        agency=issuer_from_document_number(n)
+        link=row.get("link")
+        day=parse_date(row.get("issue_date"))
+        checked=parse_date(row.get("checked_on"))
+        key=row.get("legacy_key")
+        memory=state.get("documents",{}).get(key,{})
+        if not (isinstance(link,str) and public_url(link)==link and agency and agency==row.get("agency")
+                and day and checked and 0<=(today-day.date()).days<=60 and 0<=(today-checked.date()).days<=7
+                and re.fullmatch(r"[a-f0-9]{64}",str(row.get("fingerprint","")))
+                and key=="number:"+n+"|issuer:"+n.rsplit("/",1)[-1]+"|locality:"
+                and isinstance(memory,dict) and memory.get("migrated_from")=="Google Sheets" and memory.get("category")=="legacy_sheet_record"
+                and not memory.get("doc_number") and state.get("urls",{}).get(link)=="legacy_sheet_url:"+link):
+            continue
+        if observed_urls[n]!={link} or (dates.get(n) and dates[n]!={day.date()}):
+            continue
+        found.append({"number":n,"link":link,"date":day.date().isoformat(),"checked_on":checked.date().isoformat()})
+    return found
+
 def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     """Observed exact-number accounting and independent-publisher corroboration.
 
@@ -275,6 +315,7 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     waiting.update(number(r) for p in exports for r in p.get("new_docs",[]))
     waiting.update(ref for ref,r in pdf_queue.get("items",{}).items() if r.get("status") in {"pending","ready","manual_review"})
     observed=set()
+    observed_urls={}
     dates={}
     publishers={}
     source_refs={}
@@ -299,6 +340,7 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
             if is_too_old(title,n,60,item.get("published_date"),issue_date=item.get("issue_date")):
                 continue
             observed.add(n)
+            observed_urls.setdefault(n,set()).add(public_url(item.get("source_url") or item.get("link")) or "")
             if source.get("url"):
                 source_refs.setdefault(source["url"],set()).add(n)
             issued=parse_date(item.get("issue_date"))
@@ -306,10 +348,12 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
                 dates.setdefault(n,set()).add(issued.date())
             if explicit and (family:=_publisher_family(item)):
                 publishers.setdefault(n,set()).add(family)
+    today=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+    legacy_audited=scoped_legacy_sheet_coverage(observed_urls,dates,state,today)
+    known.update(r["number"] for r in legacy_audited)
     missing=sorted(observed-known-waiting)
     independent={n for n,families in publishers.items() if len(families)>=2}
     independent_missing=sorted(independent-known-waiting)
-    today=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
     eligible={n for n in independent if len(dates.get(n,()))==1
               and 0<=(today-next(iter(dates[n]))).days<=60}
     unresolved=eligible-known-waiting
@@ -348,6 +392,7 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
             # explicit partitions distinguish accounting from receipt evidence.
             # Neither is a live Sheet readback or web-wide completeness proof.
             "receipt_evidence":evidence_partition(observed),
+            "legacy_sheet_audited_refs":legacy_audited,
             "dated_multi_publisher_receipt_evidence":evidence_partition(eligible),
             "in_pending_queues":len((observed-known)&waiting),"not_accounted_for":len(missing),
             "not_accounted_for_sample":missing[:30],

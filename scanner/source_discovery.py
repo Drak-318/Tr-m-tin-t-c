@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 from .normalizer import canonicalize_url, clean_title, extract_doc_info
+from .source_urls import migrated_danang_policy_source
 
 ROOT = Path(__file__).resolve().parent.parent
 DISCOVERY_PATH = ROOT / "data" / "discovered_sources.json"
@@ -116,11 +117,12 @@ def extract_source_candidates(html, page_url, source_name="", source_group="Văn
         if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
             continue
         url = canonicalize_url(urljoin(page_url, href))
+        url = migrated_danang_policy_source(url) or url
         parsed = urlsplit(url)
         host = (parsed.hostname or "").lower()
         if (parsed.scheme not in {"http", "https"} or not host or host in EXCLUDED_HOSTS
                 or parsed.username or parsed.password or parsed.port not in {None, 80, 443}
-                or canonicalize_url(url) == canonicalize_url(page_url)):
+                or canonicalize_url(url) == (migrated_danang_policy_source(page_url) or canonicalize_url(page_url))):
             continue
 
         same_site = _same_site(url, page_url)
@@ -200,6 +202,7 @@ def record_candidates(candidates, path=DISCOVERY_PATH, max_total=500):
     added = 0
     for candidate in candidates:
         url = canonicalize_url(candidate.get("url", ""))
+        url = migrated_danang_policy_source(url) or url
         if not url:
             continue
         current = items.get(url)
@@ -207,7 +210,7 @@ def record_candidates(candidates, path=DISCOVERY_PATH, max_total=500):
             current["last_seen"] = now
             continue
         if current is None:
-            current = dict(candidate)
+            current = {**candidate,"url":url}
             current.update({"first_seen": now, "attempts": 0})
             items[url] = current
             added += 1
@@ -228,7 +231,8 @@ def record_candidates(candidates, path=DISCOVERY_PATH, max_total=500):
 def pending_candidates(limit=3, path=DISCOVERY_PATH):
     items = _read(path).get("items", {})
     rows = [dict(row, url=url) for url, row in items.items()
-            if row.get("status") == "pending" and int(row.get("attempts", 0)) < 3]
+            if row.get("status") == "pending" and int(row.get("attempts", 0)) < 3
+            and (not migrated_danang_policy_source(url) or migrated_danang_policy_source(url)==url)]
     rows.sort(key=lambda row: (not bool(row.get("operator_candidate")), int(row.get("attempts", 0)), str(row.get("first_seen", ""))))
     return rows[:max(0, int(limit))]
 

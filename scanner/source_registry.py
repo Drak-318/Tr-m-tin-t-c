@@ -3,13 +3,15 @@
 import csv
 from pathlib import Path
 from urllib.parse import urlparse
+from .source_urls import migrated_danang_policy_source
 
 REGISTRY_PATH = Path(__file__).resolve().parent.parent / "danh_sach_nguon.csv"
 
 
 def _source_key(value):
     """Normalize only scheme/host and a trailing path slash; path case and query stay distinct."""
-    parsed = urlparse(str(value or "").strip())
+    value=migrated_danang_policy_source(value) or str(value or "").strip()
+    parsed = urlparse(value)
     if not parsed.scheme or not parsed.netloc:
         return str(value or "").strip()
     path = parsed.path.rstrip("/") or "/"

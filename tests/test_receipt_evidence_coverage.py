@@ -41,3 +41,37 @@ class ReceiptEvidenceCoverageTests(unittest.TestCase):
             self.assertEqual(result[key]["sample_size"],0)
             self.assertIsNone(result[key]["exact_receipt_pct"])
             self.assertIsNone(result[key]["accounted_pct"])
+
+
+class LegacyExactSheetAuditTests(unittest.TestCase):
+    def setUp(self):
+        from datetime import date
+        self.today=date(2026,12,25)
+        self.number="9589/BCT-TTTN"
+        self.key="number:9589/BCT-TTTN|issuer:BCT-TTTN|locality:"
+        self.url="https://moit.gov.vn/van-ban-phap-luat/van-ban-dieu-hanh/cong-van-so-9589-bct-tttn-thong-bao-dieu-hanh-gia-ban-xang-dau.html"
+        self.registry={self.number:{"agency":"Bộ Công Thương","issue_date":"2026-11-12","checked_on":"2026-12-25",
+            "link":self.url,"fingerprint":"230b64037538c641c37d615b37e1aa51e012855b0139e2dbff562331a7cfc33a","legacy_key":self.key}}
+        self.state={"documents":{self.key:{"doc_number":"","category":"legacy_sheet_record","migrated_from":"Google Sheets"}},
+                    "urls":{self.url:"legacy_sheet_url:"+self.url}}
+    def test_exact_legacy_observation_only(self):
+        from scanner.fast_lane import scoped_legacy_sheet_coverage
+        from datetime import date
+        self.assertEqual(len(scoped_legacy_sheet_coverage({self.number:{self.url}},{},self.state,self.today,self.registry)),1)
+        for urls,dates in (({self.number:{self.url,self.url+"-2027"}},{}),({self.number:{self.url+"-other"}},{}),
+                           ({self.number:{self.url}},{self.number:{date(2026,11,13)}})):
+            self.assertEqual(scoped_legacy_sheet_coverage(urls,dates,self.state,self.today,self.registry),[])
+        self.assertEqual(scoped_legacy_sheet_coverage({self.number:{self.url}},{},self.state,date(2027,1,5),self.registry),[])
+        self.assertEqual(scoped_legacy_sheet_coverage({self.number:{self.url}},{},{"documents":{},"urls":{}},self.today,self.registry),[])
+    def test_accounting_keeps_exact_receipt_zero(self):
+        from unittest.mock import patch
+        from scanner.fast_lane import scoped_legacy_sheet_coverage
+        row={"doc_number":self.number,"doc_type":"Công văn","title":"Công văn số 9589/BCT-TTTN thông báo điều hành giá bán xăng dầu",
+             "link":self.url,"agency":"Bộ Công Thương","structured_number_evidence":True}
+        source={"url":"https://moit.gov.vn/van-ban-phap-luat/van-ban-dieu-hanh","group":"Văn Bản TW","name":"Bộ Công Thương"}
+        with patch("scanner.fast_lane.scoped_legacy_sheet_coverage",side_effect=lambda urls,dates,state,today:scoped_legacy_sheet_coverage(urls,dates,state,self.today,self.registry)):
+            result=observed_reference_coverage({0:(source,{"items":[row]})},self.state,{},{"items":{}},[])
+        self.assertEqual(result["receipt_evidence"]["memory_without_exact_receipt"],1)
+        self.assertEqual(result["receipt_evidence"]["recorded_exact_receipt"],0)
+        self.assertEqual(result["not_accounted_for"],0)
+        self.assertEqual(result["legacy_sheet_audited_refs"][0]["number"],self.number)
