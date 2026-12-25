@@ -39,6 +39,8 @@ jobs:
         run: python -m scripts.state_snapshot prove --ref HEAD
       - name: Prove immutable runtime generation
         run: python -m scripts.state_generation prove --ref HEAD
+      - name: Rehearse compressed-only data branch with actual committed state
+        run: python -m scripts.state_branch_bundle --ref HEAD
       - name: Test isolated MCP client and server
         run: |
           python -m venv "$RUNNER_TEMP/mcp"
