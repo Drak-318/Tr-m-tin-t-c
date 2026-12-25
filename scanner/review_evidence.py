@@ -156,7 +156,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             doc_type=header.get("doc_type") or document_type_from_number(actual)
             if not doc_type:
                 return {"date":"","basis":"unknown","error":"Chưa xác minh loại văn bản."}
-            return {"date":date.strftime("%Y-%m-%d"),"basis":"issue_date_attachment","evidence":"Trang đầu tệp công khai đã xác minh","attachment_url":verified,"attachment_kind":kind,"date_source":"document_first_page","header_evidence":True,"doc_number":actual,"doc_type":doc_type,"title":header.get("title") or doc_type+" số "+actual,**({"agency":header["agency"]} if header.get("agency") else {})}
+            return {"date":date.strftime("%Y-%m-%d"),"basis":"issue_date_attachment","evidence":"Trang đầu tệp công khai đã xác minh","attachment_url":verified,"attachment_kind":kind,"date_source":"document_first_page","header_evidence":True,"doc_number":actual,"doc_type":doc_type,"title":header.get("title") or doc_type+" số "+actual,**({"agency":header["agency"]} if header.get("agency") else {}),**({"land_case_specific":True} if header.get("land_case_specific") is True else {})}
     candidates=[]
     result={"date":"","basis":"unknown","evidence":""}
     exact_catalog=False
@@ -280,7 +280,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         "evidence":"Trang đầu khớp số hiệu; ngày thông qua ở cuối tệp luật công khai" if vote else "Trang đầu tệp công khai: số hiệu trùng khớp",
                         "attachment_url":verified,"attachment_kind":kind,
                         "date_source":"document_law_vote" if vote else "document_first_page","doc_number":expected,
-                        **{k:header[k] for k in ("doc_type","agency","title") if header.get(k)},
+                        **{k:header[k] for k in ("doc_type","agency","title","land_case_specific") if header.get(k)},
                         **({"catalogue_pdf_leads":catalogue_leads,"catalogue_checked_pdf_urls":catalogue_checked} if catalogue_leads else {})}
         if row.get("require_original_header"):
             if result.get("basis")=="fetch_error":

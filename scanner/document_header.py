@@ -16,7 +16,7 @@ from xml.etree import ElementTree as ET
 from urllib.parse import urljoin
 
 import requests
-from .normalizer import normalize_document_number, document_type_from_number, issuer_from_document_number
+from .normalizer import normalize_document_number, document_type_from_number, issuer_from_document_number, requires_land_case_header
 
 def fold(value):
     return "".join(c for c in unicodedata.normalize("NFD",value.lower().replace("đ","d")) if unicodedata.category(c)!="Mn")
@@ -146,6 +146,14 @@ def parse_header(text, allow_undated_law=False):
     if agency: result["agency"]=agency
     if kind: result["doc_type"]=kind
     if title and len(title)<=800: result["title"]=title
+    if requires_land_case_header(title,kind,number) and dates:
+        # Only an explicit addressee plus an operative land-recovery clause
+        # establishes a case. Do not treat cited legislation as a recipient.
+        body=fold(text or "")
+        recipient=re.search(r"(?m)^\s*kinh gui\s*:\s*(?:cong ty|doanh nghiep|hop tac xa|ong|ba|ho gia dinh)\b",body)
+        outcome=re.search(r"(?m)^\s*\d+\.\s*thu hoi dat\s*:\s*cua\s+(?:cong ty|doanh nghiep|hop tac xa|ong|ba|ho gia dinh)\b",body)
+        if recipient and outcome:
+            result["land_case_specific"]=True
     return result
 
 def law_vote_date(text):

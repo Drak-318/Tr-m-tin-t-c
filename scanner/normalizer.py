@@ -576,10 +576,40 @@ def classify_and_score(title,agency,doc_type,doc_number,group,published_date=Non
     return True,20
 
 
+def requires_land_case_header(title, doc_type="", doc_number=""):
+    """An opaque notice headline needs the actual administrative scope."""
+    number=normalize_document_number(doc_number)
+    if clean_title(doc_type).casefold()!="thông báo" or not re.fullmatch(r"\d{1,7}/TB-UBND",number):
+        return False
+    text=clean_title(title).casefold()
+    text=re.sub(r"^thông báo(?:\s+(?:số\s*)?\d+/tb-ubnd)?\s*[:.\-–]?\s*","",text)
+    return bool(re.fullmatch(r"(?:về việc\s+|v/v\s*)?thu hồi đất do vi phạm pháp luật về đất đai[.]?",text))
+
+
+def land_case_review_lead(item,source):
+    """Keep ambiguous notices in the original-file review lane, not main Sheet."""
+    number=normalize_document_number(item.get("doc_number"))
+    kind=item.get("doc_type") or document_type_from_number(number)
+    if not requires_land_case_header(item.get("title",""),kind,number) or item.get("land_case_specific") is True:
+        return {}
+    link=canonicalize_url(item.get("source_url") or item.get("link"))
+    if not link or not urlsplit(link).scheme in {"http","https"}:
+        return {}
+    return {**item,"link":link,"doc_number":number,"doc_type":kind,
+            "source_group":source.get("group","Địa phương"),
+            "require_original_header":True,"require_land_case_header":True,
+            "review_lead":True,"reason":"Thông báo thu hồi đất chưa rõ phạm vi áp dụng; cần đối chiếu bản gốc.",
+            "verification_priority":40}
+
+
 def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None,*,evidence=None):
     """Keyword relevance ranks proven local instruments, not their eligibility.
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
+    if requires_land_case_header(title,doc_type,doc_number):
+        # The generic heading does not establish public policy. Retain the
+        # review record unless separate original-file evidence determines scope.
+        return False,98 if (evidence or {}).get("land_case_specific") is True else 95
     keep,priority=classify_and_score(title,agency,doc_type,doc_number,group,published_date,issue_date)
     if keep or priority!=97:
         return keep,priority
