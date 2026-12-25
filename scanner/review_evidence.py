@@ -4,7 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 from .attachments import allowed_host, attachment_candidates, verify_document_attachment, FILE_SUFFIXES
-from .collectors import make_session, fetch_response, extract_detail_date, extract_detail_identity, SourceFetchError
+from .collectors import make_session, fetch_response, extract_detail_date, extract_detail_identity, danang_detail_subject, SourceFetchError
 from .document_header import fetch_document_header, canonical_number, law_vote_date
 from .normalizer import is_legal_news_article, canonicalize_url, clean_title, extract_doc_info, document_type_from_number
 from .date_verifier import parse_date
@@ -195,6 +195,14 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     if metadata.get("agency"):
                         result["agency"]=metadata["agency"]
                         result["structured_agency_evidence"]=True
+                from .normalizer import danang_number_only_title
+                from .deduplication import danang_detail_key
+                if danang_number_only_title(row.get("title",""),expected,page):
+                    exact=danang_detail_subject(soup,final,expected) if danang_detail_key(final)==danang_detail_key(page) else {}
+                    if not exact or result.get("basis")!="issue_date_detail" or result.get("date_conflict"):
+                        return {"date":"","basis":"unknown","error":"Đà Nẵng: chưa xác minh đồng thời số hiệu, trích yếu và ngày ban hành."}
+                    result.update(exact)
+                    result["structured_issue_date_evidence"]=True
                 if row.get("worker_origin") in {"Browser B","Apps Script A"} or expected.endswith("/QH16"):
                     title=matching_detail_title(soup,expected,row.get("title",""))
                     if title:

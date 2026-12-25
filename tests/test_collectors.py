@@ -997,3 +997,46 @@ class CollectorTests(unittest.TestCase):
 
 
 if __name__=="__main__": unittest.main()
+
+
+class DanangCatalogueTests(unittest.TestCase):
+    url="https://danang.gov.vn/web/dng/van-ban-chi-dao-dieu-hanh/-/van-ban/23071"
+    homepage="https://danang.gov.vn/web/dng/trang-chu/-/van-ban/23071"
+    subject="Phát triển các ngành công nghiệp văn hoá thành phố Đà Nẵng đến năm 2030"
+    html='<table class="bang"><tr><th>Số văn bản</th><td>666/KH-UBND</td></tr><tr><th>Trích yếu</th><td>'+subject+'</td></tr><tr><th>Hình thức văn bản</th><td>Kế hoạch</td></tr><tr><th>Ngày ban hành</th><td>24/12/2026</td></tr><tr><th>Cơ quan ban hành</th><td>Ủy ban Nhân dân thành phố</td></tr></table>'
+    def test_real_ssr_listing_pairs_number_and_subject(self):
+        fragment='<table><tr data-testid="van-ban-bang-dong"><td>1</td><td><a href="'+self.url+'">666/KH-UBND</a></td><td><a href="'+self.url+'">'+self.subject+'</a></td><td>24/12/2026</td><td>Kế hoạch</td></tr></table>'
+        rows,_=parse_html_items(fragment,"https://danang.gov.vn/web/dng/van-ban-chi-dao-dieu-hanh",{})
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["title"],"Kế hoạch 666/KH-UBND "+self.subject)
+        self.assertEqual(rows[0]["issue_date"],"2026-12-24")
+        self.assertTrue(rows[0]["structured_number_evidence"])
+        self.assertIsNone(rows[0]["published_date"])
+    def test_detail_subject_does_not_require_heading_number(self):
+        from scanner.collectors import danang_detail_subject
+        result=danang_detail_subject(BeautifulSoup(self.html,"html.parser"),self.homepage,"666/KH-UBND")
+        self.assertEqual(result["title"],"Kế hoạch 666/KH-UBND "+self.subject)
+        self.assertEqual(result["agency"],"UBND thành phố Đà Nẵng")
+        self.assertEqual(danang_detail_subject(BeautifulSoup(self.html,"html.parser"),self.homepage,"665/KH-UBND"),{})
+        self.assertEqual(danang_detail_subject(BeautifulSoup(self.html,"html.parser"),"https://example.gov.vn/web/dng/-/van-ban/23071","666/KH-UBND"),{})
+    def test_number_only_title_forces_detail_even_when_other_fields_known(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scanner.collectors import enrich_items_from_detail
+        item={"link":self.homepage,"title":"666/KH-UBND","doc_number":"666/KH-UBND","doc_type":"Kế hoạch","issue_date":"2026-12-24","structured_number_evidence":True,"structured_issue_date_evidence":True}
+        with patch("scanner.collectors.fetch_response",return_value=SimpleNamespace(text=self.html,url=self.homepage,headers={})):
+            rows=enrich_items_from_detail(SimpleNamespace(),[item],self.homepage,{"detail_metadata_enrichment":True,"discover_structured_document_first":True})
+        self.assertEqual(rows[0]["title"],"Kế hoạch 666/KH-UBND "+self.subject)
+        self.assertEqual(rows[0]["agency"],"UBND thành phố Đà Nẵng")
+    def test_number_only_is_not_delivery_and_named_land_case_excluded(self):
+        from scanner.normalizer import danang_number_only_title, classify_for_delivery, is_personal_or_one_off_document
+        self.assertTrue(danang_number_only_title("Kế hoạch số 666/KH-UBND","666/KH-UBND",self.homepage))
+        self.assertFalse(danang_number_only_title(self.subject,"666/KH-UBND",self.homepage))
+        self.assertFalse(classify_for_delivery("666/KH-UBND","UBND thành phố Đà Nẵng","Kế hoạch","666/KH-UBND","Địa phương",issue_date="2026-12-24",evidence={"link":self.homepage,"structured_number_evidence":True,"structured_issue_date_evidence":True})[0])
+        self.assertTrue(is_personal_or_one_off_document("Phê duyệt giá đất cụ thể làm cơ sở tính nghĩa vụ tài chính phát sinh (nếu có) do điều chỉnh quy hoạch đối với dự án Khu du lịch sinh thái Nam Ô thời điểm ngày 30/6/2025","Quyết định","5988/QĐ-UBND"))
+        self.assertFalse(is_personal_or_one_off_document("Quy định trình tự phê duyệt giá đất cụ thể đối với dự án khu dân cư trên địa bàn thành phố","Quyết định","999/QĐ-UBND"))
+    def test_exact_alias_does_not_remove_other_url_ids(self):
+        from scanner.deduplication import document_url_key
+        self.assertEqual(document_url_key(self.url),document_url_key(self.homepage))
+        self.assertNotEqual(document_url_key(self.url),document_url_key(self.homepage.replace("23071","23044")))
+        self.assertNotEqual(document_url_key(self.url),document_url_key(self.homepage+"?id=22"))
