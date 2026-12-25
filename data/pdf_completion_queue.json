@@ -99,7 +99,7 @@
       "updated_at": "2026-12-10T04:52:31+00:00"
     },
     "02/2026/TT-BCA": {
-      "attempts": 9,
+      "attempts": 10,
       "candidate_checks": {},
       "created_at": "2026-12-24T09:03:45+00:00",
       "doc_number": "02/2026/TT-BCA",
@@ -107,11 +107,11 @@
       "last_discovered_at": "2026-12-25T09:26:05+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
-      "retry_after": "2026-12-25T08:46:19+00:00",
+      "retry_after": "2026-12-25T16:10:50+00:00",
       "sources": [],
       "status": "pending",
       "title": "Thông tư số 02/2026/TT-BCA Sửa đổi, bổ sung một số điều của Thông tư số 75/2024/TT-BCA ngày 15 tháng 11 năm 2024 của Bộ trưởng Bộ Công an quy định chi tiết một số điều của Luật Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ; Thông tư số 77/ - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-25T09:26:05+00:00"
+      "updated_at": "2026-12-25T10:10:49+00:00"
     },
     "02/2026/TT-KTNN": {
       "attempts": 3,
@@ -10497,7 +10497,7 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "22/2026/TT-BTP": {
-      "attempts": 22,
+      "attempts": 23,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220739": 3,
         "https://chinhphu.vn/?pageid=27160&docid=220739&classid=0": 2,
@@ -10506,7 +10506,8 @@
         "https://chinhphu.vn/?pageid=27160&docid=220739&classid=1&typegroupid=6": 2,
         "https://luatvietnam.vn/hanh-chinh/thong-tu-22-2026-tt-btp-ve-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-461525-d1.html": 4,
         "https://luatvietnam.vn/tin-van-ban-moi/thong-tu-22-2026-tt-btp-khong-duoc-tu-choi-tiep-nhan-ho-so-vi-thu-tuc-hanh-chinh-chua-duoc-cong-bo-cong-khai-186-117578-article.html": 5,
-        "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=926": 1,
+        "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=926": 2,
+        "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=926&TypeVB=1": 1,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-22-2026-TT-BTP-huong-dan-ve-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-740366.aspx": 5,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-22-2026-TT-BTP-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-740366.aspx": 4,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220739": 3,
@@ -10524,10 +10525,11 @@
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=1&orggroupid=4",
-      "retry_after": "2026-12-25T09:08:43+00:00",
+      "retry_after": "2026-12-25T16:10:57+00:00",
       "source_posted_day": "2026-12-20",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=1&orggroupid=4",
+        "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=926&TypeVB=1",
         "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=926",
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-22-2026-TT-BTP-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-740366.aspx",
         "https://luatvietnam.vn/hanh-chinh/thong-tu-22-2026-tt-btp-ve-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-461525-d1.html",
@@ -10884,15 +10886,15 @@
       "updated_at": "2026-12-25T10:07:35+00:00"
     },
     "231/2026/TT-BQP": {
-      "attempts": 18,
+      "attempts": 19,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220759": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220759&classid=0": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220759&classid=1": 3,
         "https://chinhphu.vn/?pageid=27160&docid=220759&classid=1&orggroupid=4": 1,
         "https://chinhphu.vn/?pageid=27160&docid=220759&classid=1&typegroupid=6": 2,
-        "https://luatvietnam.vn/y-te/thong-tu-231-2026-tt-bqp-sua-doi-bo-sung-thong-tu-ve-quan-doi-461609-d1.html": 3,
-        "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-231-2026-TT-BQP-sua-doi-Thong-tu-dan-quan-tu-ve-kham-suc-khoe-phong-khong-nhan-dan-740422.aspx": 1,
+        "https://luatvietnam.vn/y-te/thong-tu-231-2026-tt-bqp-sua-doi-bo-sung-thong-tu-ve-quan-doi-461609-d1.html": 4,
+        "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-231-2026-TT-BQP-sua-doi-Thong-tu-dan-quan-tu-ve-kham-suc-khoe-phong-khong-nhan-dan-740422.aspx": 2,
         "https://m.thuvienphapluat.vn/van-ban/Quyen-dan-su/Thong-tu-231-2026-TT-BQP-sua-doi-Thong-tu-dan-quan-tu-ve-kham-suc-khoe-phong-khong-nhan-dan-740422.aspx": 4,
         "https://thuvienphapluat.vn/van-ban/Quyen-dan-su/Thong-tu-231-2026-TT-BQP-sua-doi-Thong-tu-dan-quan-tu-ve-kham-suc-khoe-phong-khong-nhan-dan-740422.aspx": 4,
         "https://thuvienphapluat.vn/van-ban/Quyen-dan-su/Thong-tu-231-2026-TT-BQP-sua-doi-Thong-tu-ve-dan-quan-tu-ve-kham-suc-khoe-phong-khong-nhan-dan-740422.aspx": 4,
@@ -10911,7 +10913,7 @@
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220759&classid=1&orggroupid=4",
-      "retry_after": "2026-12-25T09:08:42+00:00",
+      "retry_after": "2026-12-25T16:10:52+00:00",
       "source_posted_day": "2026-12-18",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=220759&classid=1",
