@@ -222,6 +222,43 @@ def danang_listing_row(row,page_url):
             "issue_date":day.strftime("%Y-%m-%d"),"published_date":None,
             "structured_number_evidence":True,"structured_issue_date_evidence":True}
 
+def mst_catalogue_row(row, page_url):
+    """Read the ministry's own table cells; the anchor is only a view-more label."""
+    from .normalizer import parse_date
+    page=urlsplit(page_url)
+    if page.hostname!="mst.gov.vn" or not re.fullmatch(r"/van-ban-phap-luat(?:/\d+)?\.htm",page.path):
+        return {}
+    def cell(selector):
+        values=row.select(selector)
+        return clean_title(values[0].get_text(" ",strip=True)) if len(values)==1 else ""
+    number=normalize_document_number(cell("td.sh"))
+    kind=cell("td.ht")
+    subject=cell("td.nd > p")
+    agency=cell("td.cq")
+    date=cell("td.nbh")
+    day=parse_date(date) if re.fullmatch(r"\d{1,2}/\d{1,2}/20\d{2}",date) else None
+    links=row.select("td.nd > a.view-more[href]")
+    if (len(links)!=1 or not number or document_type_from_number(number)!=kind
+            or not day or len(subject)<12 or not agency):
+        return {}
+    anchor=links[0]
+    label=clean_title(anchor.get("aria-label",""))
+    if label!=f"Xem chi tiết văn bản {number}":
+        return {}
+    target=_safe_listing_link(page_url,anchor["href"])
+    url=urlsplit(target or "")
+    if (url.hostname!="mst.gov.vn" or url.query or url.fragment
+            or not re.fullmatch(r"/van-ban-phap-luat/\d+\.htm",url.path)):
+        return {}
+    # A cited serial inside the subject is not the row's own serial.
+    # Keep the authoritative prefix, removing only a redundant form label.
+    subject=re.sub(r"^"+re.escape(kind)+r"\s+(?!số\s+\d)","",subject,flags=re.I)
+    return {"title":f"{kind} {number} {subject}","link":target,"doc_number":number,
+            "doc_type":kind,"agency":agency,"issue_date":day.date().isoformat(),
+            "published_date":None,"structured_number_evidence":True,
+            "structured_issue_date_evidence":True,"structured_agency_evidence":True}
+
+
 def parse_html_items(html,page_url,config):
     if config.get("parser") in {"bhxh_catalog","vbpl_legacy"}:
         from .official_catalogs import parse_official_catalog
@@ -367,8 +404,15 @@ def parse_html_items(html,page_url,config):
             if item:
                 danang_rows[id(row)]=item
                 results.append(item)
+    mst_rows={}
+    if urlsplit(page_url).hostname=="mst.gov.vn":
+        for row in soup.select("tr.row"):
+            item=mst_catalogue_row(row,page_url)
+            if item:
+                mst_rows[id(row)]=item
+                results.append(item)
     for anchor in soup.find_all("a",href=True):
-        if id(anchor.find_parent("tr")) in danang_rows:
+        if id(anchor.find_parent("tr")) in danang_rows or id(anchor.find_parent("tr")) in mst_rows:
             continue
         title=clean_title(anchor.get("aria-label") or anchor.get("title") or anchor.get_text(" ",strip=True))
         href=anchor.get("href","").strip()
