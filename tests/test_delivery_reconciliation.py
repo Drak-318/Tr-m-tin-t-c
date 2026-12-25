@@ -38,3 +38,36 @@ class ReadbackTests(unittest.TestCase):
         receipt={**doc,"link":"https://example.gov.vn/b","status":"visible"}
         with patch("scanner.delivery_reconciliation._post",return_value={"status":"delivery_audit","results":[receipt]}):
             with self.assertRaises(RuntimeError):audit([doc])
+
+
+class RetiredCatalogueTests(unittest.TestCase):
+    previous="https://kiemtra-phapche.hcm.edu.vn/van-ban/thong-tu-so-972026tt-bgddt-quy-dinh-to-chuc-va-hoat-dong-giam-sat-danh-gia-to-c/vbct/41014/91256"
+    pdf="https://kiemtra-phapche.hcm.edu.vn/tai/abc/def/972026ttbgddtsigned81d0197b5.pdf"
+    title="Thông tư số 97/2026/TT-BGDĐT quy định tổ chức và hoạt động; giám sát, đánh giá tổ chức kiểm định chất lượng giáo dục"
+
+    def setUp(self):
+        self.row={"identity":"legacy","link":self.previous,"doc_number":"97/2026/TT-BGD","title":self.title,"agency":"Phòng Kiểm tra - Pháp chế TP.HCM",
+                  "category":"Văn bản quy phạm pháp luật","date_basis":"source_posted_date","document_date":"2026-12-03","doc_type":"Thông tư","fingerprint":"74bd3c9fe22fb4c6e799df485b43ef22d5bc31d2b47756860a764271d0b89f85"}
+        self.original={**self.row,"identity":"correct","link":self.pdf,"doc_number":"97/2026/TT-BGDĐT","agency":"Bộ Giáo dục và Đào tạo","document_date":"2026-11-26","date_basis":"issue_date_attachment"}
+        self.item={"status":"delivered","receipt_status":"pdf_updated","previous_link":self.previous,
+                   "proof":{"doc_number":"97/2026/TT-BGDĐT","attachment_url":self.pdf,"date_source":"document_first_page","date":"2026-11-26","agency":"Bộ Giáo dục và Đào tạo"}}
+        self.queue={"items":{"97/2026/TT-BGDĐT":self.item}}
+
+    def test_exact_replacement_and_bad_number_not_replayed(self):
+        from scanner.delivery_reconciliation import retired_pdf_catalogues,replay_block_reason
+        retired=retired_pdf_catalogues(self.queue)
+        self.assertEqual(replay_block_reason(self.row,retired),"truncated_own_number")
+        self.assertEqual(replay_block_reason({**self.row,"doc_number":"97/2026/TT-BGDĐT"},retired),"replaced_pdf_catalogue")
+        self.assertEqual(replay_block_reason(self.original,retired),"")
+        self.assertEqual(replay_block_reason({**self.original,"link":self.previous+"7"},retired),"")
+    def test_no_receipt_no_retirement(self):
+        from scanner.delivery_reconciliation import retired_pdf_catalogues
+        for delta in ({"receipt_status":""},{"status":"ready"},{"proof":{**self.item["proof"],"doc_number":"98/2026/TT-BGDĐT"}},
+                      {"proof":{**self.item["proof"],"date_source":"filename"}}):
+            self.assertEqual(retired_pdf_catalogues({"items":{"97/2026/TT-BGDĐT":{**self.item,**delta}}}),set())
+    def test_audit_keeps_current_pdf_and_preserves_memory(self):
+        state={"documents":{"legacy":self.row,"correct":self.original}}
+        with patch("scanner.delivery_reconciliation.check_receiver_version",return_value={"delivery_audit":1}), patch("scanner.delivery_reconciliation.eligible",return_value=True), patch("scanner.delivery_reconciliation.audit",return_value={("correct",self.pdf):"missing"}) as audit_mock:
+            self.assertEqual(reconcile(state,pdf_queue=self.queue),[self.original])
+            self.assertEqual(audit_mock.call_args.args[0],[self.original])
+        self.assertEqual(state["documents"]["legacy"],self.row)

@@ -26,6 +26,41 @@ def canonical_number(value):
     # Only normalize known instrument codes, not arbitrary issuer abbreviations.
     return re.sub(r"(?<=/)ND-CP$", "NĐ-CP", re.sub(r"(?<=/)QD-", "QĐ-", re.sub(r"(?<=/)NQ-HDND$", "NQ-HĐND", n)))
 
+
+def plan_subject(text):
+    """Extract only the heading's subject block, not the plan's opening body.
+
+    A plan may begin with 'Thực hiện Quyết định số ...' rather than 'Căn cứ'.
+    The body is not part of the subject. Preserve wrapped subject lines,
+    using the original blank-line boundary and explicit section markers.
+    """
+    raw=[" ".join(line.split()) for line in unicodedata.normalize("NFC",text or "").splitlines()]
+    heading=next((i for i,line in enumerate(raw[:55]) if fold(line).strip(" .:;–—-")=="ke hoach"),None)
+    if heading is None:
+        return ""
+    collected=[]
+    for line in raw[heading+1:heading+18]:
+        if not line:
+            if collected:
+                break
+            continue
+        label=fold(line).lstrip(" _–—-")
+        if re.match(r"^(?:can cu|theo de nghi|noi nhan|kinh gui|dieu\s+\d+|[ivxlcdm]+[.)]\s+[a-z]+|\d+[.)]\s+(?:muc dich|yeu cau|muc tieu|noi dung))\b",label):
+            break
+        # Some text layers omit blank lines. A second issuance-reference
+        # sentence starting the body cannot extend the heading's subject.
+        if collected and re.match(r"^(?:thuc hien|trien khai thuc hien)\s+(?:quyet dinh|nghi quyet|chi thi|ke hoach|thong tu|nghi dinh)\s+so\s+\d",label):
+            break
+        collected.append(line)
+        if len(" ".join(collected))>320:
+            return ""
+    subject=" ".join(collected).strip()
+    return subject if 12<=len(subject)<=320 else ""
+
+
+def needs_plan_subject_refresh(result):
+    return result.get("doc_type")=="Kế hoạch" and result.get("plan_subject_parser")!=1
+
 def parse_header(text, allow_undated_law=False):
     lines=[" ".join(x.split()) for x in unicodedata.normalize("NFC",text or "").splitlines() if x.strip()]
     head=[]
@@ -145,6 +180,10 @@ def parse_header(text, allow_undated_law=False):
     else: result["header_identity"]=True
     if agency: result["agency"]=agency
     if kind: result["doc_type"]=kind
+    if kind=="Kế hoạch":
+        if boundary is not None and fold(head[boundary]).strip(" .:;–—-")=="ke hoach":
+            title=plan_subject(text)
+        result["plan_subject_parser"]=1
     if title and len(title)<=800: result["title"]=title
     if requires_land_case_header(title,kind,number) and dates:
         # Only an explicit addressee plus an operative land-recovery clause
@@ -322,7 +361,7 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     with _CACHE_LOCK:
         _load_header_cache()
         cached=_CONTENT_CACHE.get(key)
-        if cached: return dict(cached)
+        if cached and not needs_plan_subject_refresh(cached): return dict(cached)
     result=extract_header_bytes(data,kind,enable_ocr)
     if result and result.get("header_evidence"):
         with _CACHE_LOCK:
@@ -353,7 +392,7 @@ def fetch_document_header(session,url,kind,domains,config):
                 previous=dict(_VALIDATOR_CACHE.get(key,{}))
             headers={}
             # Force a bounded full refresh every six hours even if the server keeps stale validators.
-            if time.time()-float(previous.get("checked_at",0) or 0)<21600:
+            if not needs_plan_subject_refresh(previous.get("result",{})) and time.time()-float(previous.get("checked_at",0) or 0)<21600:
                 if previous.get("etag"): headers["If-None-Match"]=previous["etag"]
                 elif previous.get("last_modified"): headers["If-Modified-Since"]=previous["last_modified"]
             with session.get(url,stream=True,allow_redirects=False,timeout=(5,12),headers=headers) as r:
