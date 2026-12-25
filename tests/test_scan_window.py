@@ -58,8 +58,10 @@ class ScanWindowTests(unittest.TestCase):
         self.assertIn("artifact_id: ${{ steps.upload.outputs.artifact-id }}", verify)
         self.assertIn("needs.verify.outputs.artifact_id != ''", publish)
         self.assertNotIn("scan_window", publish)
-        self.assertIn("if: always()", publish)
-        self.assertIn("Persist delivery receipts", publish)
+        receipt=publish.split("name: Persist delivery receipts",1)[1].split("\n      - ",1)[0]
+        self.assertIn("always() && steps.publish_checkpoints.outcome == 'success'",receipt)
+        self.assertIn("steps.deliver.outcome != 'skipped'",receipt)
+        self.assertNotIn("scan_window",receipt)
 
     def test_pdf_completion_wakes_existing_source_watchdog(self):
         text = (ROOT / ".github/workflows/watchdog.yml").read_text()
