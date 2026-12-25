@@ -20,3 +20,11 @@ A bare dispatch number can recur in another year. Do not globally exclude
 these three without exact file/row and issue-date reconciliation. They remain
 unresolved in the automated coverage audit. No actual new Sheet rows were
 created by this audit.
+
+## 07:00 ICT – first morning runtime audit
+
+The first normal priority run (51682967720) and later priority run (51688672879) observed the same seven raw gaps, all with no single own issue date. Eight more year-qualified references (the seven priority gaps and 37/2026/NĐ-CP from the full scan) have exact official catalogue issue dates older than 60 days. The new entries are supplemental coverage evidence only.
+
+The full run reported two independently observed bare numbers. The Government catalogue confirms [1685/QĐ-TTg](https://vanban.chinhphu.vn/?pageid=27160&docid=219346) dated 30 August 2026 (labour productivity plan), and [336/QĐ-TTg](https://vanban.chinhphu.vn/?pageid=27160&docid=217025) dated 25 February 2026 (student entrepreneurship program). The numbers have no year component; the observed RSS item needs exact context before excluding it. Neither is added to the global registry.
+
+Actual morning receiver: version 15.17, durable FIFO queue cleared. The coverage report's exact ACK subset and local-memory subset are not the same as an actual independent Sheet readback. No PDF deliveries were reported; 99 numbered records remain including 10 conflicts. No data rows changed by this audit.
