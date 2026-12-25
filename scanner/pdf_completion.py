@@ -51,6 +51,43 @@ def lead_reference(title,link,number=""):
     return pdf_reference({"doc_number":f"{m[1]}/{m[2]}/{suffix}","title":title})
 
 
+def discovery_pdf_lead(item):
+    """Keep an own typed catalogue identity separate from a cited NĐ/TT.
+
+    The numbered/unnumbered PDF queue is only for central decrees/circulars.
+    A positively identified other instrument remains available to ordinary
+    discovery, but must not create a second search from its subject citation.
+    """
+    from .normalizer import extract_doc_info
+    title=item.get("title","")
+    page=public_url(item.get("source_url") or item.get("link"))
+    supplied=normalize_document_number(item.get("doc_number"))
+    own_kind=document_type_from_number(supplied)
+    verified=bool(item.get("structured_number_evidence") or item.get("catalog_number_evidence")
+                  or item.get("header_evidence") or item.get("date_source")=="document_first_page")
+    if not page or (verified and supplied and own_kind and own_kind not in {"Nghị định","Thông tư"}):
+        return None
+    number=lead_reference(title,page,item.get("doc_number",""))
+    lead={"title":title[:500],"link":page,"doc_number":number,
+          "doc_type":item.get("doc_type") or document_type_from_number(number),
+          "agency":issuer_from_document_number(number) or item.get("agency",""),
+          "source_published_date":item.get("source_published_date") or item.get("published_date")}
+    if not number:
+        # An explicitly typed non-NĐ/TT record must not be overwritten
+        # by a reference quoted in its title, even before a number is known.
+        if item.get("doc_type") and item["doc_type"] not in {"Nghị định","Thông tư"}:
+            return None
+        kind,_=extract_doc_info(title)
+        if kind in {"Nghị định","Thông tư"} and not is_legal_news_article(page):
+            lead["doc_type"]=kind
+            return lead
+    if pdf_reference(lead):
+        from .normalizer import is_too_old
+        if not is_too_old(title,number,60,item.get("published_date"),issue_date=item.get("issue_date")):
+            return lead
+    return None
+
+
 def verified_pdf(row):
     return bool(row.get("attachment_kind")=="pdf" and has_verified_original_attachment(row))
 
@@ -118,10 +155,119 @@ def schedule_subject(queue,row):
     subject=reverse_subject_key(title,kind)
     if len(subject)<45 or len(subject.split())<9:
         return False
+    subjects=queue.setdefault("subjects",{})
+    catalog=official_catalog_key(page)
+    # Preserve existing entries (including closed ones). Presentation-only
+    # URL aliases of the same detail and exact subject need no new search.
+    if catalog and any(official_catalog_key(r.get("link",""))==catalog
+                       and r.get("doc_type")==kind and reverse_subject_key(r.get("title",""),kind)==reverse_subject_key(title[:500],kind)
+                       for r in subjects.values()):
+        return True
     key=hashlib.sha256((kind+"|"+subject+"|"+page).encode()).hexdigest()
-    queue.setdefault("subjects",{}).setdefault(key,{"title":title[:500],"doc_type":kind,
+    subjects.setdefault(key,{"title":title[:500],"doc_type":kind,
         "link":page,"status":"pending","attempts":0,"created_at":now_iso()})
     return True
+
+def reconcile_consolidated_subjects(queue,documents):
+    """Close only proven misrouted VBHN subjects, retaining their full history.
+
+    Require a unique exact Government catalogue ID, full normalized subject,
+    issued date and exact confirmed Sheets receipt for the actual VBHN. Do
+    not infer number from an article citation or mark a PDF delivered.
+    """
+    from .subject_dedup import subject_text
+    pending=[r for r in queue.get("subjects",{}).values() if r.get("status")=="pending"]
+    wanted={official_catalog_key(r.get("link","")) for r in pending}
+    wanted.discard("")
+    if not wanted:
+        return 0
+    candidates={}
+    for d in documents:
+        link=public_url(d.get("link"))
+        key=official_catalog_key(link)
+        if key not in wanted:
+            continue
+        ref=normalize_document_number(d.get("doc_number"))
+        day=parse_date(d.get("document_date"))
+        # Any competing confirmed own identity on this exact detail prevents
+        # a terminal decision, even if only one row is a VBHN.
+        agency=d.get("agency")
+        if (not ref or not agency or not day or not str(d.get("date_basis","")).startswith("issue_date")
+                or d.get("sheets_receipt")!=[d.get("doc_number"),agency,canonicalize_url(d["link"])]):
+            continue
+        candidates.setdefault(key,[]).append((ref,subject_text(d.get("title",""),ref,d.get("doc_type","")),d,day))
+    closed=0
+    for row in pending:
+        key=official_catalog_key(row.get("link",""))
+        items=candidates.get(key,[])
+        if not items or len({(n,s) for n,s,_,_ in items})!=1:
+            continue
+        ref,subject,d,day=items[0]
+        if (d.get("doc_type")!="Văn bản hợp nhất" or document_type_from_number(ref)!="Văn bản hợp nhất"
+                or not subject or subject!=subject_text(row.get("title",""),"",row.get("doc_type",""))):
+            continue
+        row.update({"status":"resolved_non_pdf_lane","resolved_doc_number":ref,
+                    "resolution":{"basis":"exact_catalogue_subject_confirmed_sheet",
+                                  "catalogue_key":key,"link":d["link"],
+                                  "issue_date":day.date().isoformat(),"fingerprint":d.get("fingerprint",""),
+                                  "doc_type":"Văn bản hợp nhất"},
+                    "updated_at":now_iso()})
+        row.pop("retry_after",None)
+        closed+=1
+    return closed
+
+
+def audited_subject_catalogues():
+    path=Path(__file__).resolve().parents[1]/"subject_catalogue_audits.json"
+    return _read_json(path,{}).get("catalogues",{})
+
+
+def reconcile_audited_subjects(queue,audits=None):
+    """Exact operator audits resolve misrouted subjects without a new lookup.
+
+    The audit binds the observed queue title and official detail ID to an
+    independently checked own number/date/type and an observed Sheet row.
+    For NĐ/TT require the still-current exact original-PDF receipt in the
+    numbered queue, rather than treating the catalogue as PDF proof.
+    """
+    audits=audited_subject_catalogues() if audits is None else audits
+    count=0
+    for row in queue.get("subjects",{}).values():
+        if row.get("status")!="pending":
+            continue
+        key=official_catalog_key(row.get("link",""))
+        audit=audits.get(key,{})
+        ref=normalize_document_number(audit.get("doc_number"))
+        kind=document_type_from_number(ref)
+        day=parse_date(audit.get("issue_date"))
+        if (not key or official_catalog_key(audit.get("catalog_url",""))!=key or not ref or not day
+                or kind!=audit.get("doc_type") or not audit.get("agency")
+                or not re.fullmatch(r"[a-f0-9]{64}",str(audit.get("sheet_fingerprint","")))
+                or not public_url(audit.get("sheet_link",""))
+                or row.get("doc_type")!=audit.get("queued_type")
+                or row.get("title")!=audit.get("queued_title")):
+            continue
+        status="resolved_non_pdf_lane"
+        resolution={"basis":"independent_exact_catalogue_and_sheet_audit","catalogue_key":key,
+                    "link":audit["catalog_url"],"issue_date":day.date().isoformat(),
+                    "doc_type":kind,"fingerprint":audit["sheet_fingerprint"]}
+        if kind in {"Nghị định","Thông tư"}:
+            task=queue.get("items",{}).get(ref,{})
+            proof=task.get("proof",{})
+            if (task.get("status")!="delivered" or task.get("receipt_status") not in {"pdf_updated","pdf_already_present"}
+                    or proof.get("doc_number")!=ref or proof.get("date")!=day.date().isoformat()
+                    or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf"
+                    or public_url(proof.get("attachment_url"))!=public_url(audit["sheet_link"])):
+                continue
+            status="resolved_numbered_pdf"
+            resolution.update({"receipt_status":task["receipt_status"],"pdf_url":proof["attachment_url"]})
+        elif kind not in {"Văn bản hợp nhất","Nghị quyết"} or official_catalog_key(audit["sheet_link"])!=key:
+            continue
+        row.update({"status":status,"resolved_doc_number":ref,"resolution":resolution,"updated_at":now_iso()})
+        row.pop("retry_after",None)
+        count+=1
+    return count
+
 
 def resolve_subject(row):
     """Search the full subject; accept only a unique original file with matching header."""
@@ -1027,8 +1173,11 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
     delivery_limit=max(0,int(delivery_limit if delivery_limit is not None else limit))
     lane_start=time.monotonic()
     triage=triage_pdf_backlog(queue)
-    if triage["excluded_old"] or triage["number_conflict"]: save_queue(queue)
-    stats={"triage_excluded_old":triage["excluded_old"],"triage_number_conflict":triage["number_conflict"],"checked":0,"verified_checked":0,"delivery_attempted":0,
+    subjects_closed=reconcile_consolidated_subjects(queue,state.get("documents",{}).values())
+    subjects_audited=reconcile_audited_subjects(queue)
+    if subjects_audited: print("[PDF-SUBJECT-AUDIT] resolved",subjects_audited,"exact catalogue subjects")
+    if triage["excluded_old"] or triage["number_conflict"] or subjects_closed or subjects_audited: save_queue(queue)
+    stats={"triage_excluded_old":triage["excluded_old"],"triage_number_conflict":triage["number_conflict"],"subjects_resolved_non_pdf_lane":subjects_closed,"subjects_resolved_exact_audit":subjects_audited,"checked":0,"verified_checked":0,"delivery_attempted":0,
            "delivered":0,"pending":0,"ready":0,"receiver_compatible":False,
            "delivery_errors":{},"batch_delivery":False,"delivery_requests":0}
     lane_now=datetime.now(timezone.utc)

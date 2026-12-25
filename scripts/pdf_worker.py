@@ -33,14 +33,24 @@ def bounded_lookup(row,timeout=45):
     return proof
 
 def deliver_ready(queue):
-    from scanner.pdf_completion import eligible_ready_delivery
+    from scanner.pdf_completion import eligible_ready_delivery, reconcile_consolidated_subjects, reconcile_audited_subjects
     from scanner.persistent_memory import load_state
     from scanner.document_trace import flush_document_trace
+    # The publisher already owns the shared lock, even when there are no
+    # eligible PDFs. Close audited subject misroutes without running a search.
+    state=None
+    if any(r.get("status")=="pending" for r in queue.get("subjects",{}).values()):
+        state=load_state()
+        closed=reconcile_consolidated_subjects(queue,state.get("documents",{}).values())
+        closed+=reconcile_audited_subjects(queue)
+        if closed:
+            save_queue(queue)
+            print("[PDF-SUBJECT-AUDIT] resolved",closed,"exact catalogue subjects")
     eligible=eligible_ready_delivery(queue)
     if not eligible:
         print("[PDF-PUBLISH] No eligible ready PDF")
         return
-    stats=process_queue(queue,load_state(),limit=0,delivery_limit=min(len(eligible),6),
+    stats=process_queue(queue,state if state is not None else load_state(),limit=0,delivery_limit=min(len(eligible),6),
                         deadline=time.monotonic()+45)
     flush_document_trace()
     print("[PDF-PUBLISH]",stats)
