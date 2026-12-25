@@ -39,7 +39,7 @@ async function testExternalScanWorkflowsBlockDuplicateDispatch() {
     async write() { return this; }
   };
   const core = {summary, info() {}, warning() {}};
-  await scheduler({github, context: {repo: {owner: "test", repo: "repo"}, runId: 1}, core});
+  await scheduler({pdfQueue:()=>null,github, context: {repo: {owner: "test", repo: "repo"}, runId: 1}, core});
   assert.deepEqual(
     requestedWorkflows.sort(),
     ["auto_scan.yml", "priority_backup.yml", "recovery_scan_once.yml"].sort(),
@@ -88,7 +88,7 @@ async function testSkippedJobsDoNotResetGlobalCooldown() {
     async write() { return this; }
   };
   const core = {summary, info() {}, warning() {}};
-  await scheduler({
+  await scheduler({pdfQueue:()=>null,
     github,
     context: {repo: {owner: "test", repo: "repo"}, runId: 1},
     core
@@ -126,7 +126,7 @@ async function testQueuedWorkflowWithoutJobsBlocksDispatch() {
         addTable(rows) { summaryRows = rows; return this; },
         async write() { return this; }
       };
-      await scheduler({
+      await scheduler({pdfQueue:()=>null,
         github,
         context: {repo: {owner: "test", repo: "repo"}, runId: 91},
         core: {summary, info() {}, warning() {}}
@@ -193,7 +193,7 @@ async function testActiveRunBetweenJobsBlocksDispatch() {
       cancelWorkflowRun:async ()=>{throw Error("must not cancel between jobs");}
     }}};
     const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
-    await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
+    await scheduler({pdfQueue:()=>null,github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
     assert.equal(dispatches.length,0);
   } finally {Date.now=originalDateNow;}
 }
@@ -213,7 +213,7 @@ async function testQueuedDownstreamJobIsNotCancelled() {
       cancelWorkflowRun:async ()=>{throw Error("must not cancel newly queued downstream job")}
     }}};
     const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
-    await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
+    await scheduler({pdfQueue:()=>null,github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
   } finally {Date.now=originalDateNow;}
 }
 
@@ -262,13 +262,50 @@ async function testPrioritySetupGraceAndStaleCancellation() {
         cancelWorkflowRun:async args=>cancellations.push(args)
       }}};
       const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
-      await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
+      await scheduler({pdfQueue:()=>null,github,context:{repo:{owner:"test",repo:"repo"},runId:1},core:{summary,info(){},warning(){}}});
       assert.equal(cancellations.length,expected?1:0,"Priority watchdog timeout at "+age+" minutes");
     }
   } finally {Date.now=originalDateNow;}
 }
 
+
+// Independent recovery is bounded, skips closed hours, cooldown, active runs,
+// and future-dated or already-completed work. A missing cron does not need a
+// second recurring schedule.
+async function testPdfRecovery() {
+  const now=Date.parse("2026-12-25T01:00:00Z");
+  const queue={items:{a:{status:"pending",retry_after:"2026-12-25T00:00:00Z"}}};
+  const old={status:"completed",created_at:"2026-12-24T19:59:00Z",updated_at:"2026-12-24T20:00:00Z"};
+  const recently={status:"completed",created_at:"2026-12-25T00:23:00Z",updated_at:"2026-12-25T00:30:00Z"};
+  assert.equal(scheduler.pdfRecoveryDecision([old],queue,now),true);
+  assert.equal(scheduler.pdfRecoveryDecision([old,recently],queue,now),false);
+  for(const status of ["queued","requested","pending","waiting","in_progress"]) {
+    assert.equal(scheduler.pdfRecoveryDecision([old,{status}],queue,now),false);
+  }
+  assert.equal(scheduler.pdfRecoveryDecision([],queue,Date.parse("2026-12-24T23:45:00Z")),false);
+  assert.equal(scheduler.pdfRecoveryDecision([],queue,now),true);
+  assert.equal(scheduler.pdfRecoveryDecision([old],queue,Date.parse("2026-12-24T22:00:00Z")),false);
+  assert.equal(scheduler.pdfRecoveryDecision([old],{items:{a:{status:"ready",delivery_error:"URL_CONFLICT"}}},now),false);
+  assert.equal(scheduler.pdfRecoveryDecision([old],{items:{a:{status:"pending",retry_after:"2026-12-25T03:00:00Z"}}},now),false);
+  assert.equal(scheduler.pdfRecoveryDecision([{status:"completed",created_at:"bad"}],queue,now),false);
+  const sent=[];
+  const github={rest:{actions:{
+    listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="pdf_worker.yml"?[old]:[]}}),
+    listJobsForWorkflowRun:async()=>({data:{jobs:[]}}),
+    createWorkflowDispatch:async args=>sent.push(args)
+  }}};
+  const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
+  const real=Date.now; Date.now=()=>now;
+  try {
+    await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},
+      core:{summary,info(){},warning(){}},pdfQueue:()=>queue});
+    assert.equal(sent.length,1);
+    assert.equal(sent[0].workflow_id,"pdf_worker.yml");
+  } finally {Date.now=real;}
+}
+
 async function runSchedulerTests() {
+  await testPdfRecovery();
   await testPrioritySetupGraceAndStaleCancellation();
   await testQueuedDownstreamJobIsNotCancelled();
   await testActiveRunBetweenJobsBlocksDispatch();
