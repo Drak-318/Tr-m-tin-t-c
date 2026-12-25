@@ -565,6 +565,21 @@ class NormalizerTests(unittest.TestCase):
         )
         self.assertFalse(keep)
 
+    def test_vehicle_plate_specific_revocation_excluded(self):
+        title = "Quyết định Về việc thu hồi phù hiệu xe ô tô không còn kinh doanh vận tải 72A32042 50E02271"
+        keep, priority = classify_and_score(
+            title, "Sở Xây dựng tỉnh Quảng Ngãi", "Quyết định", "1742/QĐ-SXD", "Địa phương"
+        )
+        self.assertFalse(keep)
+        self.assertEqual(priority, 98)
+
+    def test_general_transport_permit_rule_not_case_filter(self):
+        from scanner.normalizer import is_personal_or_one_off_document
+        self.assertFalse(is_personal_or_one_off_document(
+            "Quyết định quy định trình tự thu hồi phù hiệu xe ô tô kinh doanh vận tải", "Quyết định"))
+        self.assertFalse(is_personal_or_one_off_document(
+            "Quyết định về thu hồi phù hiệu xe ô tô kinh doanh vận tải", "Quyết định"))
+
     def test_local_resolution_on_broad_education_policy_is_kept(self):
         title = "Nghị quyết quy định mức học phí đối với cơ sở giáo dục công lập"
         keep, _ = classify_and_score(

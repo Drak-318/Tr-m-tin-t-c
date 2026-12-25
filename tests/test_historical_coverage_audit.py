@@ -22,3 +22,15 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
         n="142/2026/NĐ-CP"
         registry={n:{"agency":"Chính phủ","date":"2026-04-30","catalogue":"https://example.invalid/?pageid=27160&docid=218029"}}
         self.assertEqual(historical_coverage_audit([n],{},date(2026,12,25),registry),[])
+
+    def test_morning_audit_exact_old_references_only(self):
+        refs=["08/2026/TT-BGDĐT","09/2026/TT-BGDĐT","10/2026/TT-BGDĐT","14/2026/TT-BCT","259/2026/NĐ-CP","32/2026/TT-BNNMT","349/2026/NĐ-CP","37/2026/NĐ-CP"]
+        gaps=refs+["1685/QĐ-TTG","336/QĐ-TTG"]
+        rows=historical_coverage_audit(gaps,{},date(2026,12,25))
+        self.assertEqual({r["number"] for r in rows},set(refs))
+        self.assertEqual(len(gaps),10)
+
+    def test_circular_requires_exact_canonical_issuer(self):
+        n="14/2026/TT-BCT"
+        registry={n:{"agency":"Bộ Giáo dục và Đào tạo","date":"2026-03-25","catalogue":"https://vanban.chinhphu.vn/?pageid=27160&docid=217885"}}
+        self.assertEqual(historical_coverage_audit([n],{},date(2026,12,25),registry),[])

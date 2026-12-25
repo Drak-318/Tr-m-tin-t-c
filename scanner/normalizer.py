@@ -158,6 +158,14 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
     ):
         return True
 
+    # Vehicle plate-specific permit revocations are case outcomes, not
+    # general transport regulation. Require an actual registration identifier
+    # rather than matching every title about transport permits.
+    if is_decision and not general_rule and re.search(
+        r"\bthu hồi\s+phù hiệu\s+xe\s+ô tô\b",text
+    ) and re.search(r"(?<!\w)\d{2}[a-z]{1,2}(?:[-.\s]*\d){5}(?!\w)",text,re.I):
+        return True
+
     permit_action = re.search(
         r"\b(?:cấp|cấp lại|gia hạn|điều chỉnh|thu hồi|hủy bỏ)\b.{0,100}"
         r"\b(?:giấy phép|giấy chứng nhận|chứng chỉ hành nghề)\b",
