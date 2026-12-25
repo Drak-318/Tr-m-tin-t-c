@@ -62,8 +62,48 @@ def needs_plan_subject_refresh(result):
     return (result.get("doc_type")=="Kế hoạch" and result.get("plan_subject_parser")!=2
             and (result.get("plan_subject_parser")!=1 or not result.get("title")))
 
+def consolidated_heading(head):
+    """A VBHN masthead is not the underlying instrument's heading.
+
+    Require the printed own number before a matching underlying instrument
+    label. Do not let cited original numbers or dates establish identity.
+    """
+    masthead=next((i for i,line in enumerate(head[:12])
+                   if re.match(r"^van ban hop nhat(?:\s+doc lap\b|$)",fold(line))),None)
+    if masthead is None:
+        return None
+    for i,line in enumerate(head[masthead+1:20],masthead+1):
+        own=re.match(r"^(?:số|so)\s*[:：]?\s*(\d[^\n]+)",line,re.I)
+        number=canonical_number(own[1]) if own else ""
+        match=re.fullmatch(r"\d+(?:/20\d{2})?/VBHN-(NĐ|ND|TT)-[A-ZĐ0-9]+",number)
+        if not match:
+            continue
+        label="nghi dinh" if match[1] in {"NĐ","ND"} else "thong tu"
+        for j in range(i+1,min(i+5,len(head))):
+            if fold(head[j]).strip(" .:;–—-")==label:
+                return j
+    return None
+
+
+def consolidated_subject(head,boundary):
+    """Only the subject above the first cited original instrument."""
+    collected=[]
+    for line in head[boundary+1:boundary+12]:
+        if re.match(r"^(?:nghi dinh|thong tu|luat|nghi quyet|quyet dinh)\s+(?:so\s*)?\d+\s*/|^(?:can cu|dieu\s+\d+)\b",fold(line)):
+            break
+        collected.append(line)
+        if len(" ".join(collected))>600:
+            return ""
+    title=" ".join(collected).strip()
+    return title if 12<=len(title)<=600 else ""
+
+
 def needs_header_subject_refresh(result):
     return needs_plan_subject_refresh(result) or (
+        result.get("doc_type")=="Văn bản hợp nhất"
+        and bool(re.fullmatch(r"\d+(?:/20\d{2})?/VBHN-(?:NĐ|ND|TT)-[A-ZĐ0-9]+",str(result.get("doc_number",""))))
+        and result.get("consolidated_subject_parser")!=1 and (not result.get("title") or not result.get("agency"))
+    ) or (
         result.get("doc_type")=="Quyết định" and str(result.get("doc_number","")).endswith("/QĐ-UBND")
         and not result.get("title") and result.get("decision_subject_parser")!=1)
 
@@ -87,6 +127,9 @@ def parse_header(text, allow_undated_law=False):
     kind_heading=r"(?:thong tu|nghi dinh|quyet dinh|nghi quyet(?: lien tich)?|chi thi|thong bao|cong dien|ke hoach|bao cao|huong dan|van ban hop nhat|phap lenh)"
     boundary=next((i for i,line in enumerate(head[:24])
                    if re.fullmatch(kind_heading,fold(line).strip(" .:;\"'’‘–—-"))),None)
+    vbhn_heading=consolidated_heading(head)
+    if vbhn_heading is not None:
+        boundary=vbhn_heading
     investment_heading=None
     for i in range(min(20,max(0,len(head)-2))):
         if (fold(head[i]).strip()=="quyet dinh chap thuan chu truong dau tu"
@@ -202,6 +245,9 @@ def parse_header(text, allow_undated_law=False):
         if investment_heading is not None:
             title=" ".join(head[investment_heading:investment_heading+2])
         result["decision_subject_parser"]=1
+    if kind=="Văn bản hợp nhất" and vbhn_heading is not None:
+        title=consolidated_subject(head,vbhn_heading)
+        result["consolidated_subject_parser"]=1
     if kind=="Kế hoạch":
         if boundary is not None and fold(head[boundary]).strip(" .:;–—-")=="ke hoach":
             title=plan_subject(text)
