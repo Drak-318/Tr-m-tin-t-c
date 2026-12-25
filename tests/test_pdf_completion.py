@@ -221,6 +221,27 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(len(q["items"]),2)
         self.assertTrue(all(r["status"]=="resolved_numbered_pdf" for r in q["subjects"].values()))
 
+    def test_indexed_historical_header_requires_exact_source_and_independent_labels(self):
+        from scanner.pdf_completion import reconcile_audited_subjects, audited_subject_catalogues
+        from datetime import datetime, timezone
+        audits=audited_subject_catalogues()
+        key=next(k for k,a in audits.items() if a.get("doc_number")=="12/2019/TT-BYT")
+        a=audits[key]
+        row={"title":a["queued_title"],"doc_type":a["queued_type"],"link":a["source_url"],"status":"pending","attempts":44}
+        q={"items":{},"subjects":{"a":dict(row),"other":{**row,"link":row["link"].replace("Thongtu12","Thongtu33")}}}
+        now=datetime(2026,12,25,tzinfo=timezone.utc)
+        self.assertEqual(reconcile_audited_subjects(q,{key:{**a,"catalogue_number":"33/2019/TT-BYT"}},now=now),0)
+        self.assertEqual(reconcile_audited_subjects(q,{key:{**a,"indexed_issue_date":"2019-06-29"}},now=now),0)
+        self.assertEqual(reconcile_audited_subjects(q,{key:{**a,"catalog_url":"https://example.org/other"}},now=now),0)
+        self.assertEqual(reconcile_audited_subjects(q,audits,now=datetime(2019,7,1,tzinfo=timezone.utc)),0)
+        self.assertEqual(reconcile_audited_subjects(q,audits,now=now),1)
+        self.assertEqual(q["subjects"]["a"]["status"],"excluded_old_subject")
+        self.assertEqual(q["subjects"]["a"]["resolved_doc_number"],"12/2019/TT-BYT")
+        self.assertEqual(q["subjects"]["a"]["attempts"],44)
+        self.assertNotIn("receipt_status",q["subjects"]["a"]["resolution"])
+        self.assertEqual(q["subjects"]["other"]["status"],"pending")
+        self.assertEqual(q["items"],{})
+
     def test_verified_pdf_in_memory_finishes_pending_discovery(self):
         queue={"items":{}}
         schedule(queue,self.news)
