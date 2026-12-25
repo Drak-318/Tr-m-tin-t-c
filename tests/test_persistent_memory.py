@@ -34,6 +34,17 @@ class PersistentMemoryTests(unittest.TestCase):
             item.stop()
         self.temp.cleanup()
 
+    def test_source_audit_preserves_observed_time_instead_of_batch_completion(self):
+        source={"url":"https://example.gov.vn/van-ban","name":"Fixture"}
+        observed=datetime(2026,12,25,10,0,tzinfo=timezone.utc)
+        memory.record_source_scan_result(source,{"primary_access_ok":False,"error":"TIMEOUT"},observed_at=observed)
+        self.assertEqual(memory.load_source_retry_queue()[source["url"]]["last_failed_at"],observed.isoformat(timespec="seconds"))
+        later=observed+timedelta(minutes=5)
+        memory.record_source_scan_result(source,{"primary_access_ok":True},observed_at=later)
+        row=memory.load_source_retry_queue()[source["url"]]
+        self.assertEqual(row["recovered_at"],later.isoformat(timespec="seconds"))
+        self.assertEqual(row["status"],"recovered")
+
     def test_sequence_audit_persists_no_result_and_retry_after(self):
         row=memory.record_sequence_audit_result("414/2026/NĐ-CP","no_result",retry_days=7,
                                                 detail="Chưa thấy nguồn chính thức")

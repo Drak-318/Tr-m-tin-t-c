@@ -87,3 +87,7 @@ for a subsequent compare-and-swap; checking alone does not provide locking.
 The publisher must still hold the shared lock and perform a conditional
 ref update against that exact expected head. No live workflow calls this
 preflight for publishing yet; no cutover or data deletion has occurred.
+
+## Source-audit publisher isolation
+
+The one-off source access audit no longer launches automatically on changes to its workflow. Default manual batch is 25 (explicit input can be larger), with window checks before setup and live audit. The network probe has read-only repository permissions and cannot push. Its retry-state artifact is consumed only after a successful audited run by a separate publisher using the shared scanner lock and a fresh main checkout, scoped to the source retry queue. The publisher verifies the immutable generation candidate's parent and writer scope before normal fast-forward push. It can finish persisting already observed state after midnight, but does not start a new audit. Audit observations use the actual completion time, not final batch write time. An older/tied audit cannot replace a newer/current authoritative retry state. This closes the remaining unlocked runtime writer; no new data branch routing or cutover yet.

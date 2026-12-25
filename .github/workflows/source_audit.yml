@@ -1,89 +1,141 @@
 name: Source Access Audit
 
+# Manual diagnostic only; a code push must not launch hundreds of requests.
+# Audit network work has no repository write authority. Only the scoped
+# publisher acquires the scanner lock after the audit has completed.
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/source_audit.yml
   workflow_dispatch:
     inputs:
       max_sources:
         description: "Số nguồn lỗi tối đa (500 = toàn bộ hàng đợi)"
         required: true
-        default: "500"
+        default: "25"
         type: string
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: tram-tin-tuc-source-audit-controller
+  cancel-in-progress: false
 
 jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      artifact_id: ${{ steps.retry_state.outputs.artifact-id }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check Vietnam scan window before setup
+        id: window
+        run: python3 -m scripts.scan_window
 
       - name: Set up Python
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
 
       - name: Install dependencies
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         run: pip install -r requirements.txt
 
       - name: Install Chromium runtime
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         run: python -m playwright install --with-deps chromium
 
       - name: Validate scanner before live audit
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         run: |
           python -m compileall -q scanner quet_vb.py
           python -m json.tool source_config.json > /dev/null
           python -m unittest discover -s tests -v
 
-      - name: Audit all failed sources without exporting to Sheets
+      - name: Check Vietnam scan window before audit
+        id: audit_window
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: python3 -m scripts.scan_window
+
+      - name: Audit failed sources without exporting to Sheets
+        if: ${{ steps.audit_window.outputs.allowed == 'true' }}
         env:
-          SOURCE_AUDIT_MAX_SOURCES: ${{ inputs.max_sources || '500' }}
+          SOURCE_AUDIT_MAX_SOURCES: ${{ inputs.max_sources || '25' }}
           SOURCE_AUDIT_WORKERS: "3"
         run: python -m scanner.source_audit
 
-      - name: Persist audited source states safely
-        if: success()
-        run: |
-          if [[ -n "$(git status --porcelain data/source_retry_queue.json)" ]]; then
-            mkdir -p /tmp/source-audit-state/data
-            cp data/source_retry_queue.json /tmp/source-audit-state/data/source_retry_queue.json
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git reset --hard origin/main
-              python -m scanner.state_merge --local-dir /tmp/source-audit-state --repo-root .
-              git add data/source_retry_queue.json
-              if git diff --cached --quiet; then
-                echo "Không có thay đổi trạng thái nguồn cần lưu."
-                exit 0
-              fi
-              git commit -m "Persist source access audit results [skip ci]"
-              if git push origin HEAD:main; then
-                echo "Đã lưu trạng thái kiểm tra nguồn lên main."
-                exit 0
-              fi
-              echo "Push thất bại lần ${attempt}/3; lấy main mới nhất và hợp nhất lại."
-              sleep $((attempt * 3))
-            done
-            echo "Không thể lưu trạng thái nguồn sau 3 lần thử."
-            exit 1
-          fi
-
-      - name: Upload per-source audit report and updated retry state
-        if: always()
+      - name: Upload per-source audit report
+        if: ${{ always() && steps.audit_window.outputs.allowed == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: source-access-audit
-          path: |
-            source_audit_report.json
-            data/source_retry_queue.json
+          path: source_audit_report.json
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Stage audited retry state for serialized publisher
+        id: retry_state
+        if: ${{ steps.audit_window.outputs.allowed == 'true' && success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-access-audit-retry-state
+          path: data/source_retry_queue.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: audit
+    if: ${{ needs.audit.result == 'success' && needs.audit.outputs.artifact_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: tram-tin-tuc-scan
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - name: Checkout current authority after acquiring lock
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-access-audit-retry-state
+          path: /tmp/source-audit-state/data
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Persist audited source states safely
+        run: |
+          test -s /tmp/source-audit-state/data/source_retry_queue.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python -m scanner.state_merge --local-dir /tmp/source-audit-state --repo-root .
+            git add data/source_retry_queue.json
+            if git diff --cached --quiet; then
+              echo "Không có thay đổi trạng thái nguồn cần lưu."
+              exit 0
+            fi
+            git commit -m "Persist source access audit results [skip ci]"
+            python -m scripts.state_generation check --expected HEAD^ --current HEAD^ --candidate HEAD --writer source_audit
+            if git push origin HEAD:main; then
+              echo "Đã lưu trạng thái kiểm tra nguồn lên main."
+              exit 0
+            fi
+            echo "Push thất bại lần ${attempt}/3; lấy main mới nhất và hợp nhất lại."
+            sleep $((attempt * 3))
+          done
+          echo "Không thể lưu trạng thái nguồn sau 3 lần thử."
+          exit 1

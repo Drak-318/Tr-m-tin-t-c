@@ -66,6 +66,23 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn("run: sleep 300", watchdog)
         self.assertIn("cancel-in-progress: false", watchdog)
 
+    def test_source_audit_only_manual_read_only_and_serialized_publish(self):
+        workflow=self.read(".github/workflows/source_audit.yml")
+        audit,publish=workflow.split("  publish:",1)
+        self.assertIn("workflow_dispatch:",audit)
+        self.assertNotIn("  push:",audit)
+        self.assertNotIn("contents: write",audit)
+        self.assertNotIn("git push",audit)
+        self.assertIn("persist-credentials: false",audit)
+        self.assertEqual(audit.count("python3 -m scripts.scan_window"),2)
+        self.assertIn("steps.audit_window.outputs.allowed == 'true'",audit)
+        self.assertIn("group: tram-tin-tuc-scan",publish)
+        self.assertIn("needs.audit.outputs.artifact_id != ''",publish)
+        self.assertIn("ref: main",publish)
+        self.assertIn("git add data/source_retry_queue.json",publish)
+        self.assertIn("--writer source_audit",publish)
+        self.assertIn("git push origin HEAD:main",publish)
+
 
 if __name__ == "__main__":
     unittest.main()

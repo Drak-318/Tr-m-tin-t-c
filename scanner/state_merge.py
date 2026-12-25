@@ -198,8 +198,10 @@ def merge_state_files(local_dir, repo_root="."):
         current = retry_items.get(url)
         local_time = str(row.get("recovered_at") or row.get("last_failed_at") or "")
         remote_time = str((current or {}).get("recovered_at") or (current or {}).get("last_failed_at") or "")
-        if current is None or local_time >= remote_time:
+        if current is None or local_time > remote_time:
             retry_items[url] = row
+        # Seconds-resolution ties cannot prove a later observation. Preserve
+        # the current authoritative event rather than replaying a stale audit.
     _write(retry_path, {"version": 1, "items": retry_items,
                         "updated_at": max(str(remote_retry.get("updated_at", "")),
                                           str(local_retry.get("updated_at", "")))} )

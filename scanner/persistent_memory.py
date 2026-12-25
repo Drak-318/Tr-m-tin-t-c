@@ -414,14 +414,14 @@ def load_source_retry_queue():
     return queue.get("items",{})
 
 
-def record_source_scan_result(source,result):
+def record_source_scan_result(source,result,*,observed_at=None):
     """Persist source-level failures for automatic retry; resolve recovered sources."""
     url=canonicalize_url(source.get("url",""))
     if not url:
         return len(load_source_retry_queue())
     queue=_read_json(SOURCE_RETRY_QUEUE_PATH,{"version":1,"items":{}})
     items=queue.setdefault("items",{})
-    now=datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now=(observed_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds")
     # A fallback feed can provide useful documents while the registered
     # primary URL remains inaccessible. Do not mark that primary source as
     # recovered merely because fallback items were found.
@@ -462,7 +462,7 @@ def record_source_scan_result(source,result):
                      key=lambda pair:str(pair[1].get("recovered_at","")),reverse=True)
     pending={k:v for k,v in items.items() if v.get("status")!="recovered"}
     queue["items"]={**pending,**dict(recovered[:200])}
-    queue["updated_at"]=now
+    queue["updated_at"]=max(str(queue.get("updated_at","")),now)
     _write_json(SOURCE_RETRY_QUEUE_PATH,queue)
     return len(pending)
 
