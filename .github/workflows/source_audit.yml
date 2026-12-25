@@ -129,10 +129,12 @@ jobs:
               exit 0
             fi
             git commit -m "Persist source access audit results [skip ci]"
-            python -m scripts.state_generation check --expected HEAD^ --current HEAD^ --candidate HEAD --writer source_audit
-            if git push origin HEAD:main; then
+            if python -m scripts.state_publish --expected HEAD^ --current HEAD^ --candidate HEAD --writer source_audit --branch main; then
               echo "Đã lưu trạng thái kiểm tra nguồn lên main."
               exit 0
+            else
+              rc=$?
+              if [[ "$rc" -eq 2 ]]; then exit 2; fi
             fi
             echo "Push thất bại lần ${attempt}/3; lấy main mới nhất và hợp nhất lại."
             sleep $((attempt * 3))
