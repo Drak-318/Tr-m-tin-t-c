@@ -21,23 +21,39 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
+      - name: Check Vietnam scan window before setup
+        id: window
+        run: python3 -m scripts.scan_window
       - uses: actions/setup-python@v5
+        if: ${{ steps.window.outputs.allowed == 'true' }}
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+      - name: Check Vietnam scan window before delivery
+        id: delivery_window
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: python3 -m scripts.scan_window
       - name: Retry confirmed PDFs and existing export queue
+        if: ${{ steps.delivery_window.outputs.allowed == 'true' }}
         env:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
-        run: python -m scripts.drain_delivery
+        run: |
+          git rev-parse HEAD > /tmp/delivery-base.txt
+          python -m scripts.drain_delivery
       - name: Persist acknowledged checkpoints
-        if: always()
+        id: save_receipts
+        if: ${{ always() && steps.delivery_window.outputs.allowed == 'true' }}
         run: |
           files="data/seen_documents.json data/review_queue.json data/sheets_export_queue.json data/pdf_completion_queue.json data/document_trace.json"
           if [[ -z "$(git status --porcelain $files)" ]]; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          DELIVERY_BASE="$(cat /tmp/delivery-base.txt)"
           mkdir -p /tmp/delivery-state/data
+          printf '%s\n' "$DELIVERY_BASE" > /tmp/delivery-state/base_commit.txt
           for file in $files; do cp "$file" "/tmp/delivery-state/$file"; done
           for attempt in 1 2 3; do
             git fetch origin main
@@ -46,7 +62,20 @@ jobs:
             git add $files
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Persist delivery checkpoints [skip ci]"
-            if git push origin HEAD:main; then exit 0; fi
+            if python -m scripts.state_publish --expected "$DELIVERY_BASE" --current HEAD^ --candidate HEAD --writer delivery --branch main; then
+              exit 0
+            else
+              rc=$?
+              if [[ "$rc" -eq 2 ]]; then exit 2; fi
+            fi
             sleep 3
           done
           exit 1
+      - name: Retain unsaved delivery receipts
+        if: ${{ always() && steps.save_receipts.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsaved-delivery-state-${{ github.run_attempt }}
+          path: /tmp/delivery-state/
+          if-no-files-found: warn
+          retention-days: 7

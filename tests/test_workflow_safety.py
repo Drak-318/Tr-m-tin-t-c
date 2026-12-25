@@ -85,6 +85,29 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn("--branch main",publish)
         self.assertIn('if [[ "$rc" -eq 2 ]]',publish)
 
+    def test_pdf_publisher_keeps_verification_and_receipt_bases_separate(self):
+        workflow=self.read(".github/workflows/pdf_worker.yml")
+        publish=workflow.split("  publish:",1)[1]
+        self.assertIn("group: tram-tin-tuc-scan",publish)
+        self.assertIn("needs.verify.outputs.artifact_id != ''",publish)
+        self.assertIn('--expected "$VERIFY_BASE" --current HEAD^ --candidate HEAD --writer pdf_publish',publish)
+        self.assertIn('git rev-parse HEAD > /tmp/pdf-delivery-base.txt',publish)
+        self.assertIn('--expected "$DELIVERY_BASE" --current HEAD^ --candidate HEAD --writer pdf_publish',publish)
+        self.assertIn("steps.publish_checkpoints.outcome == 'success'",publish)
+        self.assertIn("steps.publish_checkpoints.outcome == 'failure'",publish)
+        self.assertIn("steps.save_receipts.outcome == 'failure'",publish)
+        self.assertNotIn("git push origin HEAD:main",publish)
+
+    def test_standalone_delivery_window_and_receipt_preservation(self):
+        workflow=self.read(".github/workflows/drain_delivery.yml")
+        self.assertEqual(workflow.count("python3 -m scripts.scan_window"),2)
+        self.assertIn("steps.delivery_window.outputs.allowed == 'true'",workflow)
+        self.assertIn("always() && steps.delivery_window.outputs.allowed == 'true'",workflow)
+        self.assertIn('--expected "$DELIVERY_BASE" --current HEAD^ --candidate HEAD --writer delivery',workflow)
+        self.assertIn("steps.save_receipts.outcome == 'failure'",workflow)
+        self.assertIn("/tmp/delivery-state/base_commit.txt",workflow)
+        self.assertNotIn("git push origin HEAD:main",workflow)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -120,6 +120,20 @@ class StatePublishTests(unittest.TestCase):
         self.assertTrue(proof["published"])
         self.assertEqual(remote_head(self.root,"main"),child)
 
+    def test_pdf_receipt_requires_confirmed_checkpoint_as_its_new_base(self):
+        self.put("data/pdf_completion_queue.json",{"items":{"pdf":{"status":"ready"}}})
+        checkpoints=self.commit("verified checkpoint")
+        self.assertTrue(publish_candidate(self.root,self.base,self.base,checkpoints,"pdf_publish","main")["published"])
+        self.put("data/pdf_completion_queue.json",{"items":{"pdf":{"status":"delivered"}}})
+        self.put("data/document_trace.json",{"documents":{"pdf":{"status":"sheets_acknowledged"}}})
+        receipt=self.commit("receiver acknowledged")
+        # The verification base cannot authorize changing the acknowledged lane.
+        with self.assertRaisesRegex(ValueError,"Stale runtime generation"):
+            publish_candidate(self.root,self.base,checkpoints,receipt,"pdf_publish","main")
+        self.assertEqual(remote_head(self.root,"main"),checkpoints)
+        self.assertTrue(publish_candidate(self.root,checkpoints,checkpoints,receipt,"pdf_publish","main")["published"])
+        self.assertEqual(remote_head(self.root,"main"),receipt)
+
     def test_reject_unapproved_destination(self):
         child=self.retry_candidate()
         with self.assertRaisesRegex(ValueError,"Unknown authority branch"):
