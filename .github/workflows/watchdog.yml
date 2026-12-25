@@ -1,7 +1,7 @@
 name: Tram Tin Tuc - Watchdog
 
-# Independent schedule controller. It dispatches auto_scan.yml only when
-# the last scan completion/cooldown rules say a scan is due.
+# Independent schedule controller. It resumes due source scans and recovers
+# overdue independent PDF verification using completion/cooldown rules.
 on:
   push:
     branches: [main]
@@ -28,6 +28,8 @@ on:
     workflows:
       - "Tram Tin Tuc - Priority Backup Scanner"
       - "Tram Tin Tuc - One-time Recovery Scan"
+      - "Independent PDF verification"
+    branches: [main]
     types: [completed]
   schedule:
     - cron: "*/5 * * * *"
