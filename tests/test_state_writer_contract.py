@@ -26,6 +26,12 @@ class StateWriterContractTests(unittest.TestCase):
                 self.assertEqual(len(paths.split()), len(expected), workflow)
             self.assertIn("group: tram-tin-tuc-scan", text)
             self.assertIn("scanner.state_merge", text)
+            self.assertEqual(text.count('SCAN_BASE="$(git rev-parse HEAD)"'),count,workflow)
+            self.assertEqual(text.count('--expected "$SCAN_BASE" --current HEAD^ --candidate HEAD --writer scanner --branch main'),count,workflow)
+            self.assertEqual(text.count("steps.save_state.outcome == 'failure'"),count,workflow)
+            self.assertEqual(text.count("/tmp/scanner-memory-local/base_commit.txt"),count,workflow)
+            self.assertEqual(text.count("Retain unsaved scanner state for recovery"),count,workflow)
+            self.assertNotIn("git push origin HEAD:main",text)
 
     def test_real_committed_state_schema(self):
         # CI checks actual current state in addition to synthetic fixtures.
