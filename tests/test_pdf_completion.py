@@ -133,6 +133,42 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(q["subjects"]["a"]["status"],"resolved_numbered_pdf")
         self.assertEqual(q["items"][ref]["receipt_status"],"confirmed_memory_receipt")
 
+    def test_exact_ministry_article_requires_matching_existing_pdf_receipt(self):
+        from scanner.pdf_completion import reconcile_audited_subjects, audited_subject_catalogues
+        a=next(a for k,a in audited_subject_catalogues().items() if k.startswith("source:") and a["doc_number"]=="414/2026/NĐ-CP")
+        ref=a["doc_number"]
+        row={"title":a["queued_title"],"doc_type":a["queued_type"],"link":a["source_url"],"status":"pending","attempts":42}
+        task={"status":"delivered","receipt_status":"pdf_updated",
+              "proof":{"date":a["issue_date"],"date_source":"document_first_page","doc_number":ref,
+                       "attachment_kind":"pdf","attachment_url":a["sheet_link"],"agency":a["agency"],"title":a["proof_title"]}}
+        q={"items":{ref:task},"subjects":{"a":dict(row),"other":{**row,"link":row["link"]+"?other=2"}}}
+        task["proof"]["title"]="Unrelated"
+        self.assertEqual(reconcile_audited_subjects(q),0)
+        task["proof"]["title"]=a["proof_title"]
+        self.assertEqual(reconcile_audited_subjects(q),1)
+        self.assertEqual(q["subjects"]["a"]["status"],"resolved_numbered_pdf")
+        self.assertEqual(q["subjects"]["a"]["attempts"],42)
+        self.assertEqual(q["subjects"]["other"]["status"],"pending")
+        self.assertEqual(len(q["items"]),1)
+
+    def test_exact_old_catalogue_subject_preserves_history_not_receipt(self):
+        from scanner.pdf_completion import reconcile_audited_subjects, audited_subject_catalogues
+        from datetime import datetime, timezone
+        a=audited_subject_catalogues()["gov:215369"]
+        row={"title":a["queued_title"],"doc_type":a["queued_type"],"link":a["catalog_url"],"status":"pending","attempts":42}
+        q={"items":{},"subjects":{"a":dict(row),"b":{**row,"link":"https://vanban.chinhphu.vn/?pageid=27160&docid=215369&classid=1"},
+                "wrong":{**row,"title":row["title"]+" mới"},
+                "other":{**row,"link":row["link"].replace("215369","215370")}}}
+        self.assertEqual(reconcile_audited_subjects(q,now=datetime(2025,10,1,tzinfo=timezone.utc)),0)
+        self.assertEqual(reconcile_audited_subjects(q,now=datetime(2026,12,25,tzinfo=timezone.utc)),2)
+        self.assertEqual(q["subjects"]["a"]["status"],"excluded_old_subject")
+        self.assertEqual(q["subjects"]["b"]["status"],"excluded_old_subject")
+        self.assertEqual(q["subjects"]["a"]["attempts"],42)
+        self.assertNotIn("receipt_status",q["subjects"]["a"]["resolution"])
+        self.assertEqual(q["subjects"]["wrong"]["status"],"pending")
+        self.assertEqual(q["subjects"]["other"]["status"],"pending")
+        self.assertEqual(q["items"],{})
+
     def test_verified_pdf_in_memory_finishes_pending_discovery(self):
         queue={"items":{}}
         schedule(queue,self.news)
