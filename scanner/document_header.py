@@ -52,14 +52,21 @@ def plan_subject(text):
         if collected and re.match(r"^(?:thuc hien|trien khai thuc hien)\s+(?:quyet dinh|nghi quyet|chi thi|ke hoach|thong tu|nghi dinh)\s+so\s+\d",label):
             break
         collected.append(line)
-        if len(" ".join(collected))>320:
+        if len(" ".join(collected))>600:
             return ""
     subject=" ".join(collected).strip()
-    return subject if 12<=len(subject)<=320 else ""
+    return subject if 12<=len(subject)<=600 else ""
 
 
 def needs_plan_subject_refresh(result):
-    return result.get("doc_type")=="Kế hoạch" and result.get("plan_subject_parser")!=1
+    return (result.get("doc_type")=="Kế hoạch" and result.get("plan_subject_parser")!=2
+            and (result.get("plan_subject_parser")!=1 or not result.get("title")))
+
+def needs_header_subject_refresh(result):
+    return needs_plan_subject_refresh(result) or (
+        result.get("doc_type")=="Quyết định" and str(result.get("doc_number","")).endswith("/QĐ-UBND")
+        and not result.get("title") and result.get("decision_subject_parser")!=1)
+
 
 def parse_header(text, allow_undated_law=False):
     lines=[" ".join(x.split()) for x in unicodedata.normalize("NFC",text or "").splitlines() if x.strip()]
@@ -80,7 +87,18 @@ def parse_header(text, allow_undated_law=False):
     kind_heading=r"(?:thong tu|nghi dinh|quyet dinh|nghi quyet(?: lien tich)?|chi thi|thong bao|cong dien|ke hoach|bao cao|huong dan|van ban hop nhat|phap lenh)"
     boundary=next((i for i,line in enumerate(head[:24])
                    if re.fullmatch(kind_heading,fold(line).strip(" .:;\"'’‘–—-"))),None)
-    identity_head=head[:boundary] if boundary is not None else head
+    investment_heading=None
+    for i in range(min(20,max(0,len(head)-2))):
+        if (fold(head[i]).strip()=="quyet dinh chap thuan chu truong dau tu"
+                and fold(head[i+1]).strip()=="dong thoi chap thuan nha dau tu"
+                and re.fullmatch(r"\(cap lan dau:\s*ngay\s*\d{1,2}\s*thang\s*\d{1,2}\s*nam\s*20\d{2}\)",fold(head[i+2]))):
+            investment_heading=i
+            break
+    if investment_heading is not None:
+        boundary=investment_heading
+        identity_head=head[:boundary]+[head[boundary+2]]
+    else:
+        identity_head=head[:boundary] if boundary is not None else head
     identity_header="\n".join(identity_head)
     if boundary is not None and not re.search(r"cong hoa xa hoi chu nghia viet nam|doc lap.{0,8}tu do",fold(identity_header)):
         return {}
@@ -180,10 +198,14 @@ def parse_header(text, allow_undated_law=False):
     else: result["header_identity"]=True
     if agency: result["agency"]=agency
     if kind: result["doc_type"]=kind
+    if kind=="Quyết định" and number.endswith("/QĐ-UBND"):
+        if investment_heading is not None:
+            title=" ".join(head[investment_heading:investment_heading+2])
+        result["decision_subject_parser"]=1
     if kind=="Kế hoạch":
         if boundary is not None and fold(head[boundary]).strip(" .:;–—-")=="ke hoach":
             title=plan_subject(text)
-        result["plan_subject_parser"]=1
+        result["plan_subject_parser"]=2
     if title and len(title)<=800: result["title"]=title
     if requires_land_case_header(title,kind,number) and dates:
         # Only an explicit addressee plus an operative land-recovery clause
@@ -361,7 +383,7 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     with _CACHE_LOCK:
         _load_header_cache()
         cached=_CONTENT_CACHE.get(key)
-        if cached and not needs_plan_subject_refresh(cached): return dict(cached)
+        if cached and not needs_header_subject_refresh(cached): return dict(cached)
     result=extract_header_bytes(data,kind,enable_ocr)
     if result and result.get("header_evidence"):
         with _CACHE_LOCK:
@@ -392,7 +414,7 @@ def fetch_document_header(session,url,kind,domains,config):
                 previous=dict(_VALIDATOR_CACHE.get(key,{}))
             headers={}
             # Force a bounded full refresh every six hours even if the server keeps stale validators.
-            if not needs_plan_subject_refresh(previous.get("result",{})) and time.time()-float(previous.get("checked_at",0) or 0)<21600:
+            if not needs_header_subject_refresh(previous.get("result",{})) and time.time()-float(previous.get("checked_at",0) or 0)<21600:
                 if previous.get("etag"): headers["If-None-Match"]=previous["etag"]
                 elif previous.get("last_modified"): headers["If-Modified-Since"]=previous["last_modified"]
             with session.get(url,stream=True,allow_redirects=False,timeout=(5,12),headers=headers) as r:
