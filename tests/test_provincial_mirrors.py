@@ -29,6 +29,29 @@ class ProvincialMirrorPolicy(unittest.TestCase):
                     B.replace("storage-vnportal.vnpt.vn","storage-vnportal.vnpt.vn.evil.example")):
             self.assertFalse(mirror_public_file(url))
             self.assertFalse(public_url(url))
+    def test_exact_daklak_candidate_still_requires_live_header(self):
+        from scanner.pdf_completion import audited_pdf_proof, find_pdf
+        ref="61/2026/TT-BYT"
+        url="https://vubon.daklak.gov.vn/uploads/xa-vubon/tuyentruyen/khammienphi/thong-tu-61-2026-tt-byt.pdf"
+        self.assertEqual(mirror_public_file(url),url)
+        self.assertEqual(public_url(url),url)
+        for bad in (url+"?x=1",url+"#page=1",url.replace("61-2026","62-2026"),
+                    url.replace("vubon.daklak.gov.vn","vubon.daklak.gov.vn.evil.example")):
+            self.assertFalse(mirror_public_file(bad))
+            self.assertFalse(public_url(bad))
+        hint={ref:{"url":url,"date":"2026-12-01"}}
+        entry={"doc_number":ref,"status":"pending","sources":[]}
+        self.assertFalse(audited_pdf_proof(ref,entry,hint))
+        evidence={"doc_number":ref,"attachment_url":url,"attachment_kind":"pdf",
+                  "date_source":"document_first_page","date":"2026-12-01","agency":"Bộ Y tế"}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=hint), \
+             patch("scanner.review_evidence.verify_review_evidence",return_value=evidence) as verifier, \
+             patch("scanner.collectors.search_central_reference_web") as search:
+            self.assertEqual(find_pdf(entry),evidence)
+            verifier.assert_called_once_with({"link":url,"doc_number":ref,"deep_file":True,"provincial_mirror":True},
+                                             allowed_domains=["vubon.daklak.gov.vn"])
+            search.assert_not_called()
+
     def test_own_header_not_local_notice(self):
         item=verified_item()
         self.assertTrue(verified_central_mirror(item))

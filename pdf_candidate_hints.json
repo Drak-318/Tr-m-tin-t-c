@@ -2407,5 +2407,32 @@
       "method": "pdf_ocr_header"
     },
     "triage_only": true
+  },
+  "33/2026/TT-BNV": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/33-bnv.signed.pdf",
+    "date": "2026-11-29",
+    "sha256": "ee1d0ff51fad5b7af15eb996b0b39a74c286489c7f0c67f9a77f2c47a3be2b1b",
+    "provenance": "Official Government catalogue docid 220408 exact linked signed file. Downloaded 4 pages; visual first page and OCR confirm 33/2026/TT-BNV, 29 November 2026, ministry and subject. Byte-identical provincial HCC download; HCC listing date differs by one day, use printed issue date and Government catalogue. pdfsig reports valid Ministry signatures, trust chain unknown.",
+    "checked_at": "2026-12-26",
+    "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=220408",
+    "second_catalog_url": "https://hcc.nghean.gov.vn/laws/detail/Thong-tu-so-33-2026-TT-BNV-cua-Bo-Noi-vu-Quy-dinh-ve-phan-cap-tham-quyen-kiem-tra-chuyen-nganh-mot-so-linh-vuc-thuoc-pham-vi-quan-ly-nha-nuoc-cua-Bo-Noi-vu-2719/",
+    "second_pdf_url": "https://hcc.nghean.gov.vn/laws/detail/Thong-tu-so-33-2026-TT-BNV-cua-Bo-Noi-vu-Quy-dinh-ve-phan-cap-tham-quyen-kiem-tra-chuyen-nganh-mot-so-linh-vuc-thuoc-pham-vi-quan-ly-nha-nuoc-cua-Bo-Noi-vu-2719/?download=1&id=0",
+    "first_page_audit": {
+      "doc_number": "33/2026/TT-BNV",
+      "date": "2026-11-29",
+      "agency": "Bộ Nội vụ",
+      "title": "Quy định về phân cấp thẩm quyền kiểm tra chuyên ngành một số lĩnh vực thuộc phạm vi quản lý nhà nước của Bộ Nội vụ",
+      "size_bytes": 723383,
+      "pages": 4,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "61/2026/TT-BYT": {
+    "url": "https://vubon.daklak.gov.vn/uploads/xa-vubon/tuyentruyen/khammienphi/thong-tu-61-2026-tt-byt.pdf",
+    "date": "2026-12-01",
+    "sha256": "e4caec44e5be83758b71c44b1819deb68ec11ce371feac035f2d6638b9c293b2",
+    "checked_at": "2026-12-26",
+    "catalog_url": "https://vubon.daklak.gov.vn/thong-tu-61-2026-tt-byt-ve-viec-huong-dan-so-luong-nguoi-lam-viec-tai-tram-y-te-xa-phuong-dac-khu-thuoc-tinh-thanh-pho-truc-thuoc-trung-uong-10137.html",
+    "provenance": "Exact iframe-linked provincial public copy; downloaded 869142 bytes, 4 pages. Visual own number, 01 December date, issuer and subject corroborated by OCR and independently observed Gia Lai public copy. No embedded digital signatures and copies not byte-identical; candidate only, no first_page_audit, ordinary live header verification and receiver receipt required."
   }
 }
