@@ -1,5 +1,5 @@
 import unittest
-from scanner.scan_budget import collect_with_budget, prioritize_deferred_sources
+from scanner.scan_budget import collect_with_budget, prioritize_deferred_sources, RunTransportGuard, transport_failure
 from scanner.quality_audit import audit_source_outcomes
 
 
@@ -60,3 +60,46 @@ class ScanBudgetTests(unittest.TestCase):
         done,left=collect_with_budget(sources,scan,completed,1,time.monotonic()+10)
         self.assertEqual(done,sources)
         self.assertEqual(left,[])
+
+    def test_same_exact_origin_dns_failure_defers_only_later_paths(self):
+        sources=[{"url":u} for u in ("https://a.gov.vn/1","https://a.gov.vn/2","https://b.a.gov.vn/3","https://www.a.gov.vn/4","https://a.gov.vn/5")]
+        attempted,remaining=collect_with_budget(
+            sources,lambda s: self.failure("a.gov.vn","NameResolutionError") if s==sources[0] else {"items":[],"primary_access_ok":True},
+            lambda *a:None,1,5,clock=lambda:0)
+        self.assertEqual(attempted,[sources[0],sources[2],sources[3]])
+        self.assertEqual([s["url"] for s in remaining],[sources[1]["url"],sources[4]["url"]])
+        self.assertTrue(all(s["defer_reason"]=="host_transport" for s in remaining))
+        audit=audit_source_outcomes([],deferred_sources=remaining)
+        self.assertEqual(audit["counts"]["deferred_host_transport"],2)
+        self.assertEqual(audit["counts"]["failed"],0)
+        self.assertTrue(audit["counts"]["reconciled"])
+        # A new run starts with no inherited host circuit.
+        self.assertFalse(RunTransportGuard().blocked(sources[0]))
+
+    @staticmethod
+    def failure(host,kind):
+        prefix="TIMEOUT" if kind=="ConnectTimeoutError" or kind=="ReadTimeoutError" else "CONNECTION"
+        return {"items":[],"primary_access_ok":False,"http_status":None,
+                "primary_error":f"{prefix}: HTTPSConnectionPool(host='{host}', port=443): {kind}"}
+
+    def test_two_distinct_connect_timeouts_and_inflight_success_reopens(self):
+        guard=RunTransportGuard()
+        first={"url":"https://a.gov.vn/1"}; second={"url":"https://a.gov.vn/2"}
+        error=self.failure("a.gov.vn","ConnectTimeoutError")
+        guard.observe(first,error); guard.observe(first,error)
+        self.assertFalse(guard.blocked(second))
+        guard.observe(second,error)
+        self.assertTrue(guard.blocked(first))
+        guard.observe(second,{"primary_access_ok":True})
+        self.assertFalse(guard.blocked(first))
+
+    def test_path_local_or_redirect_errors_never_close_origin(self):
+        source={"url":"https://a.gov.vn/1"}
+        for error in (self.failure("b.gov.vn","NameResolutionError"),
+                      self.failure("a.gov.vn","ReadTimeoutError"),
+                      {**self.failure("a.gov.vn","NameResolutionError"),"http_status":429},
+                      {**self.failure("a.gov.vn","NameResolutionError"),"items":[{"title":"fallback"}]},
+                      {**self.failure("a.gov.vn","NameResolutionError"),"document_leads":[{"title":"lead"}]},
+                      {"primary_access_ok":True,"primary_error":"CONNECTION: NameResolutionError"}):
+            with self.subTest(error=error):
+                self.assertEqual(transport_failure(source,error),"")

@@ -1,5 +1,6 @@
 """Soft collection deadline: stop scheduling, drain in-flight sources, then deliver."""
 import time
+import re
 from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 
@@ -11,12 +12,73 @@ def prioritize_deferred_sources(sources, deferred_urls, core_urls=()):
     return sorted(sources,key=lambda source: (0,core[source.get("url")]) if source.get("url") in core else (1,source.get("url") not in pending))
 
 
+def exact_origin(source):
+    """Do not infer shared transport health from parent domains or aliases."""
+    try:
+        u=urlsplit(source.get("url",""))
+        if u.scheme not in ("http","https") or not u.hostname:
+            return None
+        return u.scheme,u.hostname.lower(),u.port or (443 if u.scheme=="https" else 80)
+    except ValueError:
+        return None
+
+
+def transport_failure(source,result):
+    """Classify only initial connection failures tied to the registered host.
+
+    Redirects, read timeouts, denied HTTP, attachment errors and an empty
+    accessible catalogue are not evidence that a different path is unreachable.
+    """
+    origin=exact_origin(source)
+    if (not origin or result.get("primary_access_ok") is not False
+            or result.get("http_status") is not None or result.get("items")
+            or result.get("document_leads") or result.get("fallback_used")
+            or result.get("browser_status")=="success"):
+        return ""
+    error=str(result.get("primary_error") or "")
+    pool=re.search(r"\b(HTTPS?ConnectionPool)\(host=['\"]([^'\"]+)['\"],\s*port=(\d+)",error,re.I)
+    if (not pool or pool[2].lower()!=origin[1] or int(pool[3])!=origin[2]
+            or pool[1].lower()!=origin[0]+"connectionpool"):
+        return ""
+    if error.startswith("CONNECTION:") and re.search(
+            r"NameResolutionError|Failed to resolve|Network is unreachable|No route to host",error,re.I):
+        return "hard_transport"
+    if error.startswith("TIMEOUT:") and "ConnectTimeoutError" in error and "ReadTimeoutError" not in error:
+        return "connect_timeout"
+    return ""
+
+
+class RunTransportGuard:
+    """Defer later paths on the same observed failing origin in this run only."""
+    def __init__(self):
+        self.hard=set()
+        self.timeouts={}
+    def observe(self,source,result):
+        origin=exact_origin(source)
+        if not origin:
+            return
+        if result.get("primary_access_ok") is True:
+            self.hard.discard(origin)
+            self.timeouts.pop(origin,None)
+            return
+        kind=transport_failure(source,result)
+        if kind=="hard_transport":
+            self.hard.add(origin)
+        elif kind=="connect_timeout":
+            # Two distinct URLs, not repeated requests to the same route.
+            self.timeouts.setdefault(origin,set()).add(source.get("url"))
+    def blocked(self,source):
+        origin=exact_origin(source)
+        return bool(origin and (origin in self.hard or len(self.timeouts.get(origin,()))>=2))
+
+
 def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock=None):
     clock=clock or time.monotonic
     sources=list(sources)
     pending=list(sources)
     attempted=[]
     active={}
+    transport=RunTransportGuard()
     def host_of(source):
         host=(urlsplit(source.get("url","")).hostname or "").lower().removeprefix("www.")
         # Related provincial subdomains share one infrastructure budget.
@@ -36,6 +98,8 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
                 host=host_of(attempted[j])
                 counts[host]=counts.get(host,0)+1
             for pos,source in enumerate(pending):
+                if transport.blocked(source):
+                    continue
                 host=host_of(source)
                 if host and counts.get(host,0)>=2:
                     continue
@@ -57,6 +121,7 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
                     result={"items":[],"status":f"Lỗi: {type(exc).__name__}"[:45],"http_status":None,
                             "pages":0,"duration":0,"error":str(exc)[:500],"fallback_used":False,
                             "primary_access_ok":False}
+                transport.observe(attempted[i],result)
                 # Refill freed collection slots before the coordinator performs
                 # synchronous persistence/delivery. Source workers remain read-only
                 # and the coordinator still owns every callback and Sheet write.
@@ -65,4 +130,6 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
                 on_complete(i,attempted[i],result)
             while len(active)<workers and submit_next():
                 pass
-    return attempted,pending
+    # A later successful in-flight path can reopen the origin. Only mark
+    # origins still blocked at end of run, never remove them from the registry.
+    return attempted,[{**row,"defer_reason":"host_transport"} if transport.blocked(row) else row for row in pending]
