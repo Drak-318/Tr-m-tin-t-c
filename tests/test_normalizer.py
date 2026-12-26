@@ -611,6 +611,37 @@ class NormalizerTests(unittest.TestCase):
         )
         self.assertFalse(keep)
 
+    def test_named_clinical_practice_verification_is_case_specific(self):
+        for title in (
+            "xác minh thông tin hành nghề khám bệnh, chữa bệnh của ông Nguyễn Văn A",
+            "Công văn 11007/SYT-NVY V/v xác minh thông tin hành nghề khám bệnh, chữa bệnh Ông Trần Văn B",
+            "xác minh thông tin hành nghề khám bệnh, chữa bệnh của bà Lê Thị C",
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(classify_and_score(title, "Sở Y tế Lâm Đồng", "Công văn",
+                                                  "11007/SYT-NVY", "Địa phương"), (False, 98))
+
+    def test_named_private_clinic_technical_approval_is_case_specific(self):
+        title = ("Quyết định Phê duyệt Danh mục kỹ thuật cho phép thực hiện tại "
+                 "Phòng khám Đa khoa Minh Họa thuộc Công ty Cổ phần Phòng khám Minh Họa")
+        self.assertEqual(classify_and_score(title, "Sở Y tế Lâm Đồng", "Quyết định",
+                                          "2037/QĐ-SYT", "Địa phương"), (False, 98))
+
+    def test_health_case_gate_preserves_general_and_opaque_headings(self):
+        from scanner.normalizer import is_personal_or_one_off_document
+        for title, kind, number in (
+            ("Quy định quy trình xác minh thông tin hành nghề khám bệnh, chữa bệnh", "Quyết định", "100/QĐ-SYT"),
+            ("xác minh thông tin hành nghề khám bệnh, chữa bệnh", "Công văn", "11009/SYT-NVY"),
+            ("xác minh thông tin hành nghề khám bệnh, chữa bệnh của các cơ sở y tế", "Công văn", "11009/SYT-NVY"),
+            ("xác minh thông tin hành nghề khám bệnh, chữa bệnh của ông Nguyễn Văn A", "Công văn", "123/BYT-KCB"),
+            ("Quyết định phê duyệt danh mục kỹ thuật cho phép thực hiện tại các cơ sở khám bệnh, chữa bệnh", "Quyết định", "2037/QĐ-SYT"),
+            ("Quyết định quy định danh mục kỹ thuật tại phòng khám đa khoa thuộc công ty", "Quyết định", "2037/QĐ-SYT"),
+            ("Quyết định phê duyệt danh mục kỹ thuật cho phép thực hiện tại Phòng khám Đa khoa Minh Họa", "Quyết định", "2037/QĐ-SYT"),
+            ("Quyết định phê duyệt giá dịch vụ khám bệnh, chữa bệnh tại các cơ sở y tế", "Quyết định", "2040/QĐ-SYT"),
+        ):
+            with self.subTest(title=title):
+                self.assertFalse(is_personal_or_one_off_document(title, kind, number))
+
     def test_single_registration_center_acting_director_excluded(self):
         title = "Về việc giao quyền Giám đốc Trung tâm đăng kiểm 82.01.S GIÁM ĐỐC SỞ XÂY DỰNG TỈNH QUẢNG NGÃI"
         keep, priority = classify_and_score(title, "Sở Xây dựng tỉnh Quảng Ngãi", "Quyết định", "1636/QĐ-SXD", "Địa phương")
