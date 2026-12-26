@@ -11395,16 +11395,33 @@
       "first_discovered_at": "2026-12-08T09:44:35+00:00",
       "last_discovered_at": "2026-12-10T04:52:31+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T02:12:36+00:00",
+      "proof": {
+        "agency": "Bộ Văn hóa, Thể thao và Du lịch",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://bvhttdl.gov.vn/uploads/pdf/2026/09/29/tt-24.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "392278cce2655e191730aad504e390f391f3f2b0a3867c413ab412eb4545e037",
+        "basis": "issue_date_attachment",
+        "date": "2026-09-29",
+        "date_source": "document_first_page",
+        "doc_number": "24/2026/TT-BVHTTDL",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Sửa đổi, bổ sung một số điều của Thông tư số 20/2025/TT-BVHTTDL ngày 24 tháng 12 năm 2025 của Bộ trưởng Bộ Văn hóa, Thể thao và Du lịch quy định công tác thi đua, khen thưởng trong các lĩnh vực thuộc phạm vi quản lý nhà nước của Bộ Văn hóa, Thể thao và Du lịch"
+      },
       "sources": [
+        "https://bvhttdl.gov.vn/uploads/pdf/2026/09/29/tt-24.pdf",
+        "https://bvhttdl.gov.vn/Pages/van-ban-quan-ly.aspx?Page=2&nhom=1",
         "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-24-2026-TT-BVHTTDL-sua-doi-Thong-tu-20-2025-TT-BVHTTDL-thi-dua-khen-thuong-727149.aspx",
         "https://luatvietnam.vn/thi-dua/thong-tu-24-2026-tt-bvhttdl-sua-doi-cong-tac-thi-dua-khen-thuong-cua-bo-van-hoa-the-thao-va-du-lich-448986-d1.html"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "24/2026/TT-BVHTTDL",
-      "updated_at": "2026-12-26T02:12:32+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T05:10:24+00:00"
     },
     "241/2026/NĐ-CP": {
       "attempts": 25,
@@ -12588,7 +12605,7 @@
       "updated_at": "2026-12-09T03:05:10+00:00"
     },
     "29/2026/TT-BNV": {
-      "attempts": 61,
+      "attempts": 62,
       "candidate_checks": {
         "https://luatvietnam.vn/hanh-chinh/thong-tu-29-2026-tt-bnv-quy-dinh-chuyen-doi-vi-tri-cong-tac-bo-noi-vu-455569-d1.html": 59,
         "https://thcsngoquyentanbinh.hcm.edu.vn/van-ban/thong-tu-so-292026tt-bnv-ngay-30102026-qui-dinh-danh-muc-thoi-han-dinh-ky-chuye/vbct/78941/784382": 4,
@@ -12598,18 +12615,32 @@
       "doc_number": "29/2026/TT-BNV",
       "first_discovered_at": "2026-12-02T07:30:12+00:00",
       "last_discovered_at": "2026-12-26T05:02:16+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T03:10:21+00:00",
+      "proof": {
+        "agency": "Bộ Nội vụ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://thankhe.hungyen.gov.vn/uploads/files/2026/11/10/Th%C3%B4ng%20t%C6%B0%20s%E1%BB%91%2029%20c%E1%BB%A7a%20B%E1%BB%99%20N%E1%BB%99i%20v%E1%BB%A5.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "cdf6900bc6f8ec4706bfad03cac3973ccccf2e86d3e4cb30fb9b5aacfc52a85d",
+        "basis": "issue_date_attachment",
+        "date": "2026-10-30",
+        "date_source": "document_first_page",
+        "doc_number": "29/2026/TT-BNV",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định danh mục và thời hạn định kỳ chuyển đổi vị trí công tác trong các lĩnh vực thuộc phạm vi quản lý của Bộ Nội vụ tại các cơ quan, đơn vị thuộc Bộ Nội vụ và chính quyền địa phương"
+      },
       "sources": [
+        "https://thankhe.hungyen.gov.vn/uploads/files/2026/11/10/Th%C3%B4ng%20t%C6%B0%20s%E1%BB%91%2029%20c%E1%BB%A7a%20B%E1%BB%99%20N%E1%BB%99i%20v%E1%BB%A5.pdf",
         "https://thcsngoquyentanbinh.hcm.edu.vn/van-ban/thong-tu-so-292026tt-bnv-ngay-30102026-qui-dinh-danh-muc-thoi-han-dinh-ky-chuye/vbct/78941/784382",
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-29-2026-TT-BNV-danh-muc-vi-tri-cong-tac-tai-cac-co-quan-don-vi-va-chinh-quyen-dia-phuong-732682.aspx",
         "https://luatvietnam.vn/hanh-chinh/thong-tu-29-2026-tt-bnv-quy-dinh-chuyen-doi-vi-tri-cong-tac-bo-noi-vu-455569-d1.html"
       ],
-      "status": "pending",
+      "status": "ready",
       "title": "Triển khai thực hiện Thông tư số 29/2026/TT-BNV ngày 30/10/2026 của Bộ trưởng Bộ Nội vụ",
-      "updated_at": "2026-12-26T05:02:16+00:00"
+      "updated_at": "2026-12-26T05:07:18+00:00"
     },
     "29/2026/TT-BVHTTDL": {
       "attempts": 0,
@@ -12819,7 +12850,7 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "30/2026/TT-BNV": {
-      "attempts": 60,
+      "attempts": 61,
       "candidate_checks": {
         "https://luatvietnam.vn/lao-dong/thong-tu-30-2026-tt-bnv-huong-dan-chinh-sach-lao-dong-khi-co-cau-lai-von-nha-nuoc-454693-d1.html": 30,
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-302026ttbnv-huong-dan-chinh-sach-lao-dong-khi-co-cau-lai-von-nha-nuoc-tai-doanh-nghiep-cu--68021.html": 30,
@@ -12830,19 +12861,33 @@
       "doc_number": "30/2026/TT-BNV",
       "first_discovered_at": "2026-12-03T04:01:35+00:00",
       "last_discovered_at": "2026-12-15T11:58:02+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-26T06:12:23+00:00",
+      "proof": {
+        "agency": "Bộ Nội vụ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/11.2026/30-2026-TT-BNV.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "4569e181415f50723bbf9c39e0ae6f8ae0aff818e42b7794aff9811edb360aa3",
+        "basis": "issue_date_attachment",
+        "date": "2026-10-30",
+        "date_source": "document_first_page",
+        "doc_number": "30/2026/TT-BNV",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Hướng dẫn thực hiện chính sách lao động khi cơ cấu lại vốn nhà nước tại doanh nghiệp"
+      },
       "sources": [
+        "https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/11.2026/30-2026-TT-BNV.pdf",
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-302026ttbnv-huong-dan-chinh-sach-lao-dong-khi-co-cau-lai-von-nha-nuoc-tai-doanh-nghiep-cu--68021.html",
         "https://luatvietnam.vn/lao-dong/thong-tu-30-2026-tt-bnv-huong-dan-chinh-sach-lao-dong-khi-co-cau-lai-von-nha-nuoc-454693-d1.html",
         "https://thuvienphapluat.vn/ma-so-thue/bai-viet/thong-tu-302026ttbnv-chinh-sach-lao-dong-khi-co-cau-lai-von-nha-nuoc-tai-doanh-nghiep-nhu-the-nao-235747.html",
         "https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Thong-tu-30-2026-TT-BNV-chinh-sach-lao-dong-khi-co-cau-lai-von-Nha-nuoc-tai-doanh-nghiep-731910.aspx"
       ],
-      "status": "pending",
+      "status": "ready",
       "title": "Mẫu Báo cáo kết quả giải quyết chính sách đối với người lao động từ 30/10/2026 theo Thông tư 30/2026/TT-BNV? Tải Mẫu số 09 Thông tư 30/2026/TT-BNV? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-25T06:12:19+00:00"
+      "updated_at": "2026-12-26T05:07:18+00:00"
     },
     "30/2026/TT-BYT": {
       "attempts": 3,
