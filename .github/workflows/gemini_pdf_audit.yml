@@ -26,8 +26,13 @@ jobs:
       - name: Install audit dependencies
         if: ${{ steps.window.outputs.allowed == 'true' }}
         run: pip install 'requests>=2.32,<3' 'PyMuPDF>=1.24,<2'
-      - name: Enable bounded optional Vietnamese OCR
+      - name: Plan due candidates without network requests
+        id: plan
         if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: python -m scripts.gemini_pdf_audit --plan
+
+      - name: Enable bounded optional Vietnamese OCR
+        if: ${{ steps.plan.outputs.has_candidates == 'true' }}
         run: |
           if command -v tesseract >/dev/null && tesseract --list-langs 2>/dev/null | grep -qx vie; then
             exit 0
@@ -36,7 +41,7 @@ jobs:
 
       - name: Check Vietnam scan window before scanner
         id: scanner_window
-        if: ${{ steps.window.outputs.allowed == 'true' }}
+        if: ${{ steps.plan.outputs.has_candidates == 'true' }}
         run: python3 -m scripts.scan_window
 
       - name: Audit up to three public PDF headers

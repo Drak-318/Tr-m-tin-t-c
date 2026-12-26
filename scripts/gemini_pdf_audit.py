@@ -150,17 +150,8 @@ def assess(expected, transcription, today=None):
     return {"status": "ai_suggestion_not_verified", "number": expected, "date": date.isoformat()}
 
 
-def main():
-    key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not key:
-        print("Gemini audit disabled: GEMINI_API_KEY missing.")
-        return
-    model = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
-    if not re.fullmatch(r"gemini-[a-z0-9.-]{1,80}", model):
-        print("Gemini audit disabled: invalid configured model.")
-        return
+def load_candidates():
     queue = json.loads(Path("data/pdf_completion_queue.json").read_text(encoding="utf-8"))
-    report = []
     now = dt.datetime.now(dt.timezone.utc)
     pending=Path("data/review_queue.json")
     extra=[]
@@ -177,7 +168,30 @@ def main():
     if extra:
         slot=int(now.timestamp()//10800)%len(extra)
         extra=[extra[slot]]
-    for expected, url in (extra+select_candidates(queue, now))[:MAX_CALLS]:
+    return (extra+select_candidates(queue, now))[:MAX_CALLS]
+
+
+def plan():
+    """No-download preflight; do not install OCR or call the API for empty work."""
+    count = len(load_candidates())
+    output = os.getenv("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as f:
+            f.write("has_candidates=" + ("true" if count else "false") + "\n")
+    print(json.dumps({"eligible_candidates": count, "maximum_ai_calls": count}))
+
+
+def main():
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
+        print("Gemini audit disabled: GEMINI_API_KEY missing.")
+        return
+    model = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
+    if not re.fullmatch(r"gemini-[a-z0-9.-]{1,80}", model):
+        print("Gemini audit disabled: invalid configured model.")
+        return
+    report = []
+    for expected, url in load_candidates():
         result = {"number": expected, "source": url}
         try:
             image, local = read_header(url)
@@ -213,4 +227,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", action="store_true")
+    if parser.parse_args().plan:
+        plan()
+    else:
+        main()

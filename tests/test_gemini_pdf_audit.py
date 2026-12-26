@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 import json
 from datetime import date, datetime, timezone
-from scripts.gemini_pdf_audit import public_pdf, select_candidates, assess, main, GeminiHTTPError, local_header
+from scripts.gemini_pdf_audit import public_pdf, select_candidates, assess, main, GeminiHTTPError, local_header, plan
 
 class GeminiAuditTests(unittest.TestCase):
     def test_only_official_public_pdf(self):
@@ -92,6 +92,17 @@ class GeminiAuditTests(unittest.TestCase):
             fetch.assert_not_called()
             call.assert_not_called()
             self.assertEqual(json.loads(log.call_args.args[0]),[])
+
+    def test_plan_logs_only_candidate_count_and_calls_no_network(self):
+        queue={"items":{"1/2026/TT-BTC":{"status":"pending","retry_after":"2099-01-01T00:00:00Z","sources":["https://mof.gov.vn/1.pdf"]}}}
+        with patch.dict("os.environ",{},clear=True), \
+             patch("pathlib.Path.read_text",return_value=json.dumps(queue)),patch("pathlib.Path.exists",return_value=False), \
+             patch("scripts.gemini_pdf_audit.read_header") as fetch, \
+             patch("scripts.gemini_pdf_audit.gemini_transcribe") as call,patch("builtins.print") as log:
+            plan()
+            fetch.assert_not_called()
+            call.assert_not_called()
+            self.assertEqual(json.loads(log.call_args.args[0]),{"eligible_candidates":0,"maximum_ai_calls":0})
 
     def test_ai_proposal_not_proof(self):
         text="BỘ TÀI CHÍNH\nCỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nSố: 1/2026/TT-BTC\nHà Nội, ngày 18 tháng 12 năm 2026\nTHÔNG TƯ"

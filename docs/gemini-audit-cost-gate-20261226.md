@@ -12,3 +12,5 @@ HTTP 5xx, request timeout, model/access/quota and transport failures stop the
 remaining AI calls in that batch. Neither OCR nor Gemini suggestions in this
 read-only audit create a Sheet receipt or change the queue. No new paid
 service, schedule, API key, or deployment.
+
+The workflow first runs a no-download, no-AI plan and skips optional OCR installation and the audit itself when there are no eligible candidates. Only aggregate candidate counts are printed in the plan.
