@@ -99,6 +99,10 @@ def public_url(value):
         if p.scheme!="https" or p.username or p.password or re.search(r"(?:token|secret|password|api[_-]?key|signature|session)=",p.query,re.I):
             return ""
         from .provincial_mirrors import mirror_public_file
+        # Exact government-published certified copy, verified against a second
+        # byte-identical public attachment. No general provincial-host grant.
+        if value == "https://bvdk.gialai.gov.vn/wp-content/uploads/2026/12/Thong-tu-34-2026-TT-BNV.pdf":
+            return value
         # The Ministry of Science and Technology links its public circulars
         # from mst.gov.vn to this narrowly defined CDN file route.
         if (p.hostname=="mic.mediacdn.vn" and p.port in (None,443)
