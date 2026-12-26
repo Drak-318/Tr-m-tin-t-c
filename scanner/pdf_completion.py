@@ -9,7 +9,7 @@ from .normalizer import (normalize_document_number, canonicalize_url,
     document_type_from_number, issuer_from_document_number, is_draft_title,
     is_local_scope, make_fingerprint, document_identity, classify_document,
     has_verified_original_attachment, reconcile_listing_number, is_legal_news_article)
-from .date_verifier import parse_date
+from .date_verifier import parse_date, VIETNAM_TZ
 from .pdf_file_roles import is_supplement_pdf
 
 # Exact audited full ministry-signed bytes served from observed public publications.
@@ -274,7 +274,7 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
                 and audit.get("agency") and row.get("title")==audit.get("queued_title")
                 and row.get("doc_type")==audit.get("queued_type")):
             meeting=parse_date(audit.get("meeting_date"))
-            if meeting and (now.date()-meeting.date()).days>60:
+            if meeting and (vietnam_calendar_day(now)-meeting.date()).days>60:
                 row.update({"status":"excluded_non_issued_subject",
                             "resolution":{"basis":"independent_exact_draft_consultation_audit",
                                           "link":source,"meeting_date":meeting.date().isoformat()},
@@ -304,7 +304,7 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
                     and kind==audit.get("doc_type") and audit.get("agency")
                     and row.get("title")==audit.get("queued_title")
                     and row.get("doc_type")==audit.get("queued_type")
-                    and (now.date()-day.date()).days>60):
+                    and (vietnam_calendar_day(now)-day.date()).days>60):
                 row.update({"status":"excluded_old_subject","resolved_doc_number":ref,
                             "resolution":{"basis":"independent_indexed_header_and_labelled_catalogue",
                                           "link":audit["catalog_url"],"source_url":source,
@@ -334,7 +334,7 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
                                  and ref in row["title"] and day.strftime("%d/%m/%Y") in row["title"]
                                  and public_url(audit.get("listing_url")))
             if ((key!=catalog and not historic_source) or audit.get("date_basis")!="official_catalogue_issue_date"
-                    or (now.date()-day.date()).days<=60):
+                    or (vietnam_calendar_day(now)-day.date()).days<=60):
                 continue
             row.update({"status":"excluded_old_subject","resolved_doc_number":ref,
                         "resolution":{"basis":"independent_exact_historical_catalogue_audit",
@@ -515,14 +515,16 @@ def merge_pdf_candidates(entry, incoming):
     return entry["sources"]
 
 
+def vietnam_calendar_day(now=None):
+    """Business day for Vietnamese issue dates; keep UTC retry timestamps."""
+    now=now or datetime.now(VIETNAM_TZ)
+    return now.astimezone(VIETNAM_TZ).date() if now.tzinfo is not None else now.date()
+
+
 def reference_year_expired(ref, now=None):
     """Even the last possible issue day of this numbered year is too old."""
-    from zoneinfo import ZoneInfo
-    now=now or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
-    if now.tzinfo is not None:
-        now=now.astimezone(ZoneInfo("Asia/Ho_Chi_Minh"))
     m=re.fullmatch(r"\d+/(20\d{2})/(?:NĐ-CP|TT-[A-ZĐ0-9-]+)",ref or "")
-    return bool(m and (now.date()-datetime(int(m.group(1)),12,31).date()).days>60)
+    return bool(m and (vietnam_calendar_day(now)-datetime(int(m.group(1)),12,31).date()).days>60)
 
 
 def schedule(queue,row,existing=False,now=None):
@@ -606,7 +608,7 @@ def seed_existing(queue,documents,now=None):
         if urlsplit(link).path.lower().endswith(".pdf"):
             continue  # historical PDFs need a separate audit, not automatic replacement
         stamp=parse_date(row.get("document_date") or str(row.get("first_seen",""))[:10])
-        if not stamp or not 0<=(now.date()-stamp.date()).days<=60:
+        if not stamp or not 0<=(vietnam_calendar_day(now)-stamp.date()).days<=60:
             continue
         count+=int(schedule(queue,row,existing=True,now=now))
     return count
@@ -791,7 +793,7 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     now=now or datetime.now(timezone.utc)
     if not day or not checked or not 0<=(now.date()-checked.date()).days<=7:
         return {}
-    age=(now.date()-day.date()).days
+    age=(vietnam_calendar_day(now)-day.date()).days
     if triage_only:
         if age<=60 or not (signed_ministry or (official_catalog_key(hint.get("catalog_url",""))
                 and (urlsplit(link).hostname=="datafiles.chinhphu.vn" or gazette))):
@@ -1182,7 +1184,7 @@ def completion_document(entry,now=None,receipts=None):
     url=public_url(proof.get("attachment_url"))
     if not day or not url or proof.get("attachment_kind")!="pdf" or proof.get("date_source")!="document_first_page" or proof.get("doc_number")!=ref:
         return None
-    if not 0<=(now.date()-day.date()).days<=60:
+    if not 0<=(vietnam_calendar_day(now)-day.date()).days<=60:
         return None
     kind=document_type_from_number(ref)
     agency=issuer_from_document_number(ref) or {"TT-BVHTTDL":"Bộ Văn hóa, Thể thao và Du lịch","TT-TANDTC":"Tòa án nhân dân tối cao"}.get(ref.split("/")[-1],"")
@@ -1287,7 +1289,7 @@ def triage_pdf_backlog(queue,now=None):
         day=parse_date(proof.get("date"))
         if not day or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf" or normalize_document_number(proof.get("doc_number"))!=ref or not public_url(proof.get("attachment_url")):
             continue
-        if (now.date()-day.date()).days<=60:
+        if (vietnam_calendar_day(now)-day.date()).days<=60:
             continue
         # A conflicting title/number may be a misidentified newer instrument.
         # Preserve the original evidence and independently schedule the explicit reference.

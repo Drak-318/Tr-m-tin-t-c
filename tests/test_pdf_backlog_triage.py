@@ -48,6 +48,42 @@ class PDFBacklogTriageTests(unittest.TestCase):
         self.assertFalse(schedule(q,{"doc_number":"24/2012/NĐ-CP","title":"Nghị định 24/2012/NĐ-CP"},now=now))
         self.assertTrue(schedule(q,{"doc_number":"1/2027/NĐ-CP","title":"Nghị định 1/2027/NĐ-CP"},now=now))
 
+    def test_vietnam_midnight_controls_pdf_age_and_delivery_payload(self):
+        from scanner.pdf_completion import completion_document
+        ref="8/2026/TT-BTC"
+        proof={"date":"2026-11-01","doc_number":ref,"date_source":"document_first_page",
+               "attachment_kind":"pdf","attachment_url":"https://datafiles.chinhphu.vn/fixture.pdf"}
+        before=datetime(2026,12,31,16,59,59,tzinfo=timezone.utc)
+        after=datetime(2026,12,31,17,0,0,tzinfo=timezone.utc)
+        def queue():
+            return {"items":{ref:{"status":"ready","doc_number":ref,"title":"Thông tư "+ref,
+                                 "proof":proof.copy()}}}
+        q=queue()
+        self.assertEqual(triage_pdf_backlog(q,before)["excluded_old"],0)
+        self.assertIsNotNone(completion_document(q["items"][ref],before))
+        q=queue()
+        self.assertIsNone(completion_document(q["items"][ref],after))
+        self.assertEqual(triage_pdf_backlog(q,after)["excluded_old"],1)
+        self.assertEqual(q["items"][ref]["status"],"excluded_old")
+        self.assertEqual(q["items"][ref]["proof"],proof)
+
+    def test_late_december_and_new_year_are_separate_at_local_midnight(self):
+        from scanner.pdf_completion import schedule, reference_year_expired
+        from scanner.normalizer import is_too_old
+        from scanner.deduplication import document_identity
+        now=datetime(2026,12,31,17,0,0,tzinfo=timezone.utc)
+        q={"items":{}}
+        old={"doc_number":"7/2026/TT-BTC","title":"Thông tư 7/2026/TT-BTC","doc_type":"Thông tư"}
+        new={"doc_number":"7/2027/TT-BTC","title":"Thông tư 7/2027/TT-BTC","doc_type":"Thông tư"}
+        self.assertFalse(reference_year_expired(old["doc_number"],now))
+        self.assertFalse(is_too_old(old["title"],old["doc_number"],60,"2027-01-01",now=now,issue_date="2026-12-29"))
+        self.assertTrue(schedule(q,old,now=now))
+        self.assertTrue(schedule(q,new,now=now))
+        self.assertEqual(set(q["items"]),{old["doc_number"],new["doc_number"]})
+        self.assertTrue(all(row["status"]=="pending" for row in q["items"].values()))
+        self.assertNotEqual(document_identity(old["doc_number"],old["title"],"Bộ Tài chính"),
+                            document_identity(new["doc_number"],new["title"],"Bộ Tài chính"))
+
     def test_same_year_old_pdf_with_newer_title_keeps_new_lead(self):
         ref="09/2026/NĐ-CP"
         row={"status":"manual_review","title":"383/2026/NĐ-CP 08/10/2026",
