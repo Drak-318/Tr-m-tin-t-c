@@ -138,6 +138,57 @@ class SourceDiscoveryTests(unittest.TestCase):
         self.assertEqual(saved[detail_url]["status"], "active")
         self.assertIn(detail_url, saved)
 
+    def test_haiphong_short_detail_routes_are_never_recurring_or_validated(self):
+        root="https://sonnmt.haiphong.gov.vn"
+        details=[
+            root+"/van-ban-chi-dao-dieu-hanh/hoi-nghi-tap-huan-kien-thuc-an-toan-thuc-pham-nam-2026-898239",
+            root+"/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-thong-tu-quy-dinh-ve-do-trong-luc-chi-tiet-996732",
+            root+"/van-ban-quy-pham-phap-luat/van-ban-hop-nhat-thong-tu-quy-dinh-ve-kiem-dich-thuc-vat-noi-dia-996698",
+            root+"/van-ban-chi-dao-dieu-hanh/chuong-trinh-cong-tac-nam-2026-cua-so-nong-nghiep-va-moi-truong-1012199"
+        ]
+        listings=[
+            root+"/van-ban-quy-pham-phap-luat",
+            root+"/van-ban-quy-pham-phap-luat?page=2",
+            root+"/van-ban-chi-dao-dieu-hanh",
+            root+"/he-thong-van-ban",
+            root+"/van-ban-hanh-chinh",
+        ]
+        for url in details:
+            self.assertTrue(discovery.looks_like_document_detail_url(url))
+        for url in listings:
+            self.assertFalse(discovery.looks_like_document_detail_url(url))
+        page="".join(f'<a href="{url}">Danh mục văn bản</a>' for url in details+listings)
+        candidates=discovery.extract_source_candidates(page,root+"/")
+        self.assertEqual({r["url"] for r in candidates},set(listings))
+        # Existing active and pending rows are retained verbatim; only their
+        # listing-scheduler view excludes them. A parent still scans attachments.
+        rows={}
+        for index,url in enumerate(details+listings):
+            rows[url]={"status":"active" if index%2==0 else "pending","attempts":0,
+                       "name":"Danh mục văn bản","origin_url":listings[0],
+                       "last_validation_status":"Hoạt động"}
+        discovery._write({"items":rows},self.path)
+        self.assertEqual({r["url"] for r in discovery.active_sources(path=self.path)},
+                         {url for url in listings if rows[url]["status"]=="active"})
+        self.assertEqual({r["url"] for r in discovery.pending_candidates(path=self.path,limit=20)},
+                         {url for url in listings if rows[url]["status"]=="pending"})
+        self.assertEqual(discovery._read(self.path)["items"],rows)
+        self.assertFalse(discovery.looks_like_document_detail_url(
+            "https://example.gov.vn/van-ban-quy-pham-phap-luat/chuyen-muc-123456"))
+
+    def test_legacy_pending_details_do_not_consume_validation_slots(self):
+        details=[
+            "https://vanban.chinhphu.vn/?pageid=27160&docid=220852",
+            "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/64-byt.signed.pdf",
+            "https://luatvietnam.vn/y-te/thong-tu-64-2026-tt-byt-462100-d1.html",
+        ]
+        listing="https://example.gov.vn/van-ban-phap-luat"
+        rows={u:{"status":"pending","attempts":0,"first_seen":"2026-11-01","name":"Văn bản"}
+              for u in details+[listing]}
+        discovery._write({"items":rows},self.path)
+        self.assertEqual([r["url"] for r in discovery.pending_candidates(path=self.path,limit=1)],[listing])
+        self.assertEqual(discovery._read(self.path)["items"],rows)
+
     def test_known_listing_html_urls_are_not_overfiltered(self):
         self.assertFalse(discovery.looks_like_document_detail_url("https://luatvietnam.vn/du-thao-moi.html"))
         self.assertFalse(discovery.looks_like_document_detail_url("https://bdttg.gov.vn/gop-y-du-thao-van-ban.htm"))
