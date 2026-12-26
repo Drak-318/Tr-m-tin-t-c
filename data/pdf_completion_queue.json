@@ -12612,9 +12612,12 @@
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-29-2026-TT-BNV-danh-muc-vi-tri-cong-tac-tai-cac-co-quan-don-vi-va-chinh-quyen-dia-phuong-732682.aspx": 59
       },
       "created_at": "2026-12-02T02:44:31+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "DUPLICATE_ROWS",
       "doc_number": "29/2026/TT-BNV",
       "first_discovered_at": "2026-12-02T07:30:12+00:00",
       "last_discovered_at": "2026-12-26T05:02:16+00:00",
+      "last_error": "ReceiverRejected",
       "lookup_status": "verified",
       "origin": "discovery",
       "proof": {
@@ -12632,6 +12635,7 @@
         "header_evidence": true,
         "title": "Quy định danh mục và thời hạn định kỳ chuyển đổi vị trí công tác trong các lĩnh vực thuộc phạm vi quản lý của Bộ Nội vụ tại các cơ quan, đơn vị thuộc Bộ Nội vụ và chính quyền địa phương"
       },
+      "retry_after": "2026-12-26T11:10:39+00:00",
       "sources": [
         "https://thankhe.hungyen.gov.vn/uploads/files/2026/11/10/Th%C3%B4ng%20t%C6%B0%20s%E1%BB%91%2029%20c%E1%BB%A7a%20B%E1%BB%99%20N%E1%BB%99i%20v%E1%BB%A5.pdf",
         "https://thcsngoquyentanbinh.hcm.edu.vn/van-ban/thong-tu-so-292026tt-bnv-ngay-30102026-qui-dinh-danh-muc-thoi-han-dinh-ky-chuye/vbct/78941/784382",
@@ -12640,7 +12644,7 @@
       ],
       "status": "ready",
       "title": "Triển khai thực hiện Thông tư số 29/2026/TT-BNV ngày 30/10/2026 của Bộ trưởng Bộ Nội vụ",
-      "updated_at": "2026-12-26T05:07:18+00:00"
+      "updated_at": "2026-12-26T05:10:29+00:00"
     },
     "29/2026/TT-BVHTTDL": {
       "attempts": 0,
@@ -12858,6 +12862,7 @@
         "https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Thong-tu-30-2026-TT-BNV-chinh-sach-lao-dong-khi-co-cau-lai-von-Nha-nuoc-tai-doanh-nghiep-731910.aspx": 30
       },
       "created_at": "2026-12-03T04:01:35+00:00",
+      "delivery_attempts": 1,
       "doc_number": "30/2026/TT-BNV",
       "first_discovered_at": "2026-12-03T04:01:35+00:00",
       "last_discovered_at": "2026-12-15T11:58:02+00:00",
@@ -12878,6 +12883,7 @@
         "header_evidence": true,
         "title": "Hướng dẫn thực hiện chính sách lao động khi cơ cấu lại vốn nhà nước tại doanh nghiệp"
       },
+      "receipt_status": "pdf_added",
       "sources": [
         "https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/11.2026/30-2026-TT-BNV.pdf",
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-302026ttbnv-huong-dan-chinh-sach-lao-dong-khi-co-cau-lai-von-nha-nuoc-tai-doanh-nghiep-cu--68021.html",
@@ -12885,9 +12891,9 @@
         "https://thuvienphapluat.vn/ma-so-thue/bai-viet/thong-tu-302026ttbnv-chinh-sach-lao-dong-khi-co-cau-lai-von-nha-nuoc-tai-doanh-nghiep-nhu-the-nao-235747.html",
         "https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Thong-tu-30-2026-TT-BNV-chinh-sach-lao-dong-khi-co-cau-lai-von-Nha-nuoc-tai-doanh-nghiep-731910.aspx"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Mẫu Báo cáo kết quả giải quyết chính sách đối với người lao động từ 30/10/2026 theo Thông tư 30/2026/TT-BNV? Tải Mẫu số 09 Thông tư 30/2026/TT-BNV? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-26T05:07:18+00:00"
+      "updated_at": "2026-12-26T05:10:29+00:00"
     },
     "30/2026/TT-BYT": {
       "attempts": 3,
