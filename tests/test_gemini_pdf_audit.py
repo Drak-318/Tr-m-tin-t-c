@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 import json
-from datetime import date
-from scripts.gemini_pdf_audit import public_pdf, select_candidates, assess, main, GeminiHTTPError
+from datetime import date, datetime, timezone
+from scripts.gemini_pdf_audit import public_pdf, select_candidates, assess, main, GeminiHTTPError, local_header, plan
 
 class GeminiAuditTests(unittest.TestCase):
     def test_only_official_public_pdf(self):
@@ -27,7 +27,7 @@ class GeminiAuditTests(unittest.TestCase):
 
     def test_rate_limit_or_unavailable_model_stops_remaining_paid_calls(self):
         queue={"items":{f"{i}/2026/TT-BTC":{"status":"pending","sources":[f"https://datafiles.chinhphu.vn/{i}.pdf"]} for i in range(1,4)}}
-        for code in (401,403,404,429):
+        for code in (401,403,404,408,429,500,502,503,504):
             with self.subTest(code=code),patch.dict("os.environ",{"GEMINI_API_KEY":"test-key"},clear=True), \
                  patch("pathlib.Path.read_text",return_value=json.dumps(queue)),patch("pathlib.Path.exists",return_value=False), \
                  patch("scripts.gemini_pdf_audit.read_header",return_value=(b"fake",{})), \
@@ -46,6 +46,63 @@ class GeminiAuditTests(unittest.TestCase):
             main()
             call.assert_not_called()
             self.assertEqual(json.loads(log.call_args.args[0])[0]["status"],"local_header_mismatch")
+
+    def test_authoritative_cooldown_skips_future_and_invalid_timestamps(self):
+        now=datetime(2026,12,26,10,0,tzinfo=timezone.utc)
+        rows={}
+        for number, retry in enumerate(("2026-12-26T13:36:21+00:00",
+                                        "2026-12-26T17:00:00+07:00",
+                                        "2026-12-26T09:59:00Z",
+                                        "2026-12-26T10:00:00",
+                                        "invalid", ""),1):
+            rows[f"{number}/2026/TT-BTC"]={"status":"pending","retry_after":retry,
+                                          "sources":[f"https://mof.gov.vn/{number}.pdf"]}
+        self.assertEqual({ref for ref,_ in select_candidates({"items":rows},now)},
+                         {"2/2026/TT-BTC","3/2026/TT-BTC","6/2026/TT-BTC"})
+
+    def test_deterministic_ocr_runs_only_for_unreadable_text(self):
+        proof="BỘ TÀI CHÍNH\nCỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nSố: 1/2026/TT-BTC\nHà Nội, ngày 18 tháng 12 năm 2026\nTHÔNG TƯ"
+        with patch("scripts.gemini_pdf_audit._ocr",return_value=proof) as ocr:
+            self.assertEqual(local_header(proof,b"fake")["audit_method"],"text")
+            ocr.assert_not_called()
+            result=local_header("",b"fake")
+            self.assertEqual(result["audit_method"],"ocr")
+            self.assertEqual(result["doc_number"],"1/2026/TT-BTC")
+            ocr.assert_called_once_with(b"fake")
+
+    def test_local_ocr_header_never_sent_to_gemini(self):
+        queue={"items":{"1/2026/TT-BTC":{"status":"pending","sources":["https://mof.gov.vn/1.pdf"]}}}
+        with patch.dict("os.environ",{"GEMINI_API_KEY":"test-key"},clear=True), \
+             patch("pathlib.Path.read_text",return_value=json.dumps(queue)),patch("pathlib.Path.exists",return_value=False), \
+             patch("scripts.gemini_pdf_audit.read_header",return_value=(b"fake",{"doc_number":"1/2026/TT-BTC","header_evidence":True,"audit_method":"ocr"})), \
+             patch("scripts.gemini_pdf_audit.gemini_transcribe") as call,patch("builtins.print") as log:
+            main()
+            call.assert_not_called()
+            result=json.loads(log.call_args.args[0])[0]
+            self.assertEqual(result["status"],"local_header_already_readable")
+            self.assertEqual(result["method"],"ocr")
+
+    def test_all_cooling_candidates_make_no_fetch_or_ai_call(self):
+        queue={"items":{"1/2026/TT-BTC":{"status":"pending","retry_after":"2099-01-01T00:00:00Z","sources":["https://mof.gov.vn/1.pdf"]}}}
+        with patch.dict("os.environ",{"GEMINI_API_KEY":"test-key"},clear=True), \
+             patch("pathlib.Path.read_text",return_value=json.dumps(queue)),patch("pathlib.Path.exists",return_value=False), \
+             patch("scripts.gemini_pdf_audit.read_header") as fetch, \
+             patch("scripts.gemini_pdf_audit.gemini_transcribe") as call,patch("builtins.print") as log:
+            main()
+            fetch.assert_not_called()
+            call.assert_not_called()
+            self.assertEqual(json.loads(log.call_args.args[0]),[])
+
+    def test_plan_logs_only_candidate_count_and_calls_no_network(self):
+        queue={"items":{"1/2026/TT-BTC":{"status":"pending","retry_after":"2099-01-01T00:00:00Z","sources":["https://mof.gov.vn/1.pdf"]}}}
+        with patch.dict("os.environ",{},clear=True), \
+             patch("pathlib.Path.read_text",return_value=json.dumps(queue)),patch("pathlib.Path.exists",return_value=False), \
+             patch("scripts.gemini_pdf_audit.read_header") as fetch, \
+             patch("scripts.gemini_pdf_audit.gemini_transcribe") as call,patch("builtins.print") as log:
+            plan()
+            fetch.assert_not_called()
+            call.assert_not_called()
+            self.assertEqual(json.loads(log.call_args.args[0]),{"eligible_candidates":0,"maximum_ai_calls":0})
 
     def test_ai_proposal_not_proof(self):
         text="BỘ TÀI CHÍNH\nCỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nSố: 1/2026/TT-BTC\nHà Nội, ngày 18 tháng 12 năm 2026\nTHÔNG TƯ"
