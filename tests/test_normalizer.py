@@ -449,6 +449,52 @@ class NormalizerTests(unittest.TestCase):
         self.assertEqual(document_identity(number,title,agency,"https://a.gov.vn/doc"),document_identity(number,title,"Bộ Giáo dục và Đào tạo","https://b.gov.vn/doc"))
         self.assertEqual(resolve_document_agency("Triển khai "+title,number,"Thông tư","Sở Giáo dục tỉnh Đồng Nai")[1],"unverified_source_or_agency")
 
+    def test_customs_current_decision_series_resolves_only_own_number(self):
+        from scanner.normalizer import resolve_document_agency
+        title="Quyết định 2077/QĐ-CHQ của Cục Hải quan về việc thay đổi chức danh lãnh đạo, quản lý"
+        source="LuatVietnam - Văn bản mới"
+        n="2077/QĐ-CHQ"
+        self.assertEqual(resolve_document_agency(title,n,"Quyết định",source),
+                         ("Cục Hải quan","document_number"))
+        compact="Quyết định 2054/QĐ-CHQ 2026 quy định Văn phòng, Phòng, Đội và Hải quan cửa khẩu"
+        self.assertEqual(resolve_document_agency(compact,"2054/QĐ-CHQ","Quyết định",source)[0],"Cục Hải quan")
+        self.assertEqual(issuer_from_document_number("748/QĐ-CHQ"),"Cục Hải quan")
+        self.assertEqual(issuer_from_document_number("3014/QĐ-TCHQ"),"Tổng cục Hải quan")
+        self.assertEqual(issuer_from_document_number("11867/CHQ-PC"),"")
+        for cited in ("Triển khai "+title,
+                      "Quyết định 99/QĐ-UBND về việc thực hiện "+title,
+                      "Dự thảo "+title):
+            self.assertEqual(resolve_document_agency(cited,n,"Quyết định",source)[0],source)
+        self.assertEqual(document_identity(n,title,source,"https://a.gov.vn/x"),
+                         document_identity(n,title,"Cục Hải quan","https://b.gov.vn/y"))
+        self.assertEqual(classify_document(title,"Cục Hải quan","Quyết định",n),"Văn bản khác")
+
+    def test_hanoi_service_center_exact_issuer_and_local_category(self):
+        from scanner.normalizer import resolve_document_agency
+        source="LuatVietnam - Văn bản mới"
+        n="1451/QĐ-TTPVHCC"
+        title=("Quyết định 1451/QĐ-TTPVHCC của Trung tâm Phục vụ hành chính công Thành phố Hà Nội "
+               "về việc phê duyệt quy trình nội bộ giải quyết thủ tục hành chính lĩnh vực Giáo dục và đào tạo")
+        agency,basis=resolve_document_agency(title,n,"Quyết định",source)
+        self.assertEqual((agency,basis),("Trung tâm Phục vụ hành chính công Thành phố Hà Nội","explicit_title_issuer"))
+        self.assertEqual(classify_document(title,agency,"Quyết định",n),"Văn bản địa phương")
+        # This narrow normalization does not rewrite the existing identity
+        # scheme or allow a known record to be resent under a different key.
+        self.assertEqual(document_identity(n,title,source,"https://a.gov.vn/x"),
+                         document_identity(n,title,agency,"https://b.gov.vn/y"))
+        for unrelated in (
+            title.replace("Thành phố Hà Nội","tỉnh Hà Tĩnh"),
+            "Quyết định 1451/QĐ-TTPVHCC về việc công bố thủ tục tại Trung tâm Phục vụ hành chính công Thành phố Hà Nội",
+            title.replace("1451/QĐ-TTPVHCC","1452/QĐ-TTPVHCC"),
+            "Dự thảo "+title,
+            title.replace("Trung tâm Phục vụ hành chính công","Ủy ban nhân dân"),
+        ):
+            self.assertEqual(resolve_document_agency(unrelated,n,"Quyết định",source)[0],source)
+        self.assertEqual(resolve_document_agency(title,n,"Quyết định","UBND Thành phố Hà Nội",
+                         evidence={"date_source":"document_first_page"}),("UBND Thành phố Hà Nội","document_header"))
+        self.assertEqual(resolve_document_agency(
+            title.replace("1451/QĐ-TTPVHCC","1451/QĐ-TTPVHCC 2026"),n,"Quyết định",source)[0],agency)
+
     def test_issuer_from_header_and_structured_row_but_not_draft(self):
         from scanner.normalizer import resolve_document_agency
         self.assertEqual(resolve_document_agency("Quy định mới","35/2026/TT-BVHTTDL","Thông tư","Nguồn",evidence={"structured_number_evidence":True,"structured_issue_date_evidence":True})[0],"Bộ Văn hóa, Thể thao và Du lịch")
