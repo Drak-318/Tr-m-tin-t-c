@@ -99,6 +99,10 @@ def public_url(value):
         if p.scheme!="https" or p.username or p.password or re.search(r"(?:token|secret|password|api[_-]?key|signature|session)=",p.query,re.I):
             return ""
         from .provincial_mirrors import mirror_public_file
+        # Exact government-published certified copy, verified against a second
+        # byte-identical public attachment. No general provincial-host grant.
+        if value == "https://bvdk.gialai.gov.vn/wp-content/uploads/2026/12/Thong-tu-34-2026-TT-BNV.pdf":
+            return value
         # The Ministry of Science and Technology links its public circulars
         # from mst.gov.vn to this narrowly defined CDN file route.
         if (p.hostname=="mic.mediacdn.vn" and p.port in (None,443)
@@ -702,6 +706,27 @@ def official_gazette_historical_origin(ref, link, hint):
         return False
 
 
+def official_certified_mirror_origin(ref, link, hint):
+    """One independently verified ministry-certified copy, not blanket mirror trust.
+
+    Both public local-government publications served byte-identical complete
+    signed pages. Pin the exact two publication routes and audited file hash.
+    An unrelated government mirror or a partial copy is not trusted.
+    """
+    audit = hint.get("first_page_audit", {})
+    return (
+        ref == "34/2026/TT-BNV"
+        and link == "https://bvdk.gialai.gov.vn/wp-content/uploads/2026/12/Thong-tu-34-2026-TT-BNV.pdf"
+        and hint.get("catalog_url") == "https://bvdk.gialai.gov.vn/thong-tu-so-34-2026-tt-bnv-ngay-02-12-2026-cua-bo-noi-vu-co-hieu-luc-tu-01-02-2027-sua-doi-bo-sung-mot-so-dieu-cuathong-tu-so-11-2011-ttbnv-ngay-26-9-2011-huong-dan-thi-hanh-mot-so-dieu-cua-nghi-di/"
+        and hint.get("second_catalog_url") == "https://nghiata.thainguyen.gov.vn/hoat-dong-ubnd/trien-khai-thuc-hien-thong-tu-so-34-2026-tt-bnv-ngay-02-12-2026-cua-bo-truong-bo-noi-vu-314789"
+        and hint.get("second_pdf_url") == "https://storage-vnportal.vnpt.vn/gov-tnn/10110/FileQuanTriTinTuc/TT%2034.2026%20s%E1%BB%ADa%20TT%2011.2011%20v%E1%BB%81%20t%E1%BB%95%20ch%E1%BB%A9c%20v%C3%A0%20ch%C3%ADnh%20s%C3%A1ch%20%C4%91%E1%BB%91i%20v%E1%BB%9Bi%20TNXP%20tt001.pdf"
+        and hint.get("sha256") == "e918e05a105c40d847f82f5bfc43e5c82bd15082c8895df5d3afbfef0bc0cefa"
+        and isinstance(audit, dict)
+        and audit.get("size_bytes") == 1711994
+        and audit.get("pages") == 6
+    )
+
+
 def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     """Reuse a separately inspected first-page original, never a filename hint.
 
@@ -720,7 +745,8 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
         return {}
     link=public_url(hint.get("url"))
     gazette=bool(triage_only and link and official_gazette_historical_origin(ref,link,hint))
-    ordinary=bool(link and official_audit_origin(ref,link,hint.get("catalog_url"))
+    ordinary=bool(link and (official_audit_origin(ref,link,hint.get("catalog_url"))
+                            or (not triage_only and official_certified_mirror_origin(ref,link,hint)))
                   and urlsplit(link).path.lower().endswith(".pdf"))
     if (not (ordinary or gazette)
             or audit.get("doc_number")!=ref or audit.get("date")!=hint.get("date")

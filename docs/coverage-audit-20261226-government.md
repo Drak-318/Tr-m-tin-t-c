@@ -1,0 +1,16 @@
+# Independent Government catalogue sample — 26 December 2026
+
+Observed at approximately 10:05–10:08 ICT. Sample is the 10 distinct public detail links displayed on the Government catalogue sidebar, fetched individually; this is a bounded, convenience sample, not a representative measurement of all ministries, time-to-delivery, or entire-system coverage. The main Sheet was read at 10:00 ICT. Match by exact normalized instrument number and subject, not catalogue URL alone. Nine of ten are exact main-PDF URLs with completed delivery records; the Prime Minister's decision is represented by an exact catalogue ID in the main Sheet and is outside the existing TT/NĐ PDF completion lane. All 10/10 were present, 9/10 exact main PDFs. No claim of system-wide 98% coverage or 99% sync. Annexes not included in this sample.
+
+| Reference | Catalogue | Exact main Sheet URL | Receipt / row fingerprint |
+|---|---|---|---|
+| 65/2026/TT-BYT | https://vanban.chinhphu.vn/?pageid=27160&docid=220872 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/65-byt.signed.pdf | pdf_already_present / 4605798db90bc4da70a1c3c2b0d891c8529cae17ad43d4e5df09a6cb575e3dfe |
+| 117/2026/TT-BGDĐT | https://vanban.chinhphu.vn/?pageid=27160&docid=220850 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/117-bgddt.signed.pdf | pdf_updated / b3b2d9504a27d8b6b32dcc83e3f7cd4103a0312c9e48e3e6d84b7a5d8ecff45d |
+| 64/2026/TT-BYT | https://vanban.chinhphu.vn/?pageid=27160&docid=220852 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/64-byt.signed.pdf | pdf_updated / 6d80207a799340d4067a3b418b8b7783b9044453660110202b0da696db5b59d1 |
+| 63/2026/TT-BYT | https://vanban.chinhphu.vn/?pageid=27160&docid=220845 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/63-byt.signed.pdf | pdf_updated / f31cf9ca7a62b44a1628a0ece76bdfb705b30046505f0ebef6f04dcbf9bfc38a |
+| 58/2026/QĐ-TTg | https://vanban.chinhphu.vn/?pageid=27160&docid=220870 | https://chinhphu.vn/?pageid=27160&docid=220870 | catalogue row only / d48a3f131f5e3e79ec63c64dd5450d8f9bc2409ed3a22c6b3432e150ded2c396 |
+| 452/2026/NĐ-CP | https://vanban.chinhphu.vn/?pageid=27160&docid=220833 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/452_2026_ndcp_23122026-signed.signed.pdf | pdf_updated / 855aaa42c1ae3d1f218c56fc9d63d6d480bb834f2c9c4f58bc9adeae6afd8d68 |
+| 184/2026/TT-BTC | https://vanban.chinhphu.vn/?pageid=27160&docid=220844 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/184-btc.signed.pdf | pdf_updated / b7ec023848a635f57d8de0bbd8b32a94089d7a482f022969a062fd0fffe6dc95 |
+| 183/2026/TT-BTC | https://vanban.chinhphu.vn/?pageid=27160&docid=220843 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/183-btc.signed.pdf | pdf_updated / b701ab1aa588d2eccffe631b806b4f1685dd3dd5456d366ac19ce1e4d4f182d5 |
+| 77/2026/TT-BKHCN | https://vanban.chinhphu.vn/?pageid=27160&docid=220839 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/77-bkhcn.signed.pdf | pdf_updated / 2aa5a65efaeb6a5ff59d4403c631bb1f04103159f5a4d8d8844feae4f05d730e |
+| 16/2026/TT-BNG | https://vanban.chinhphu.vn/?pageid=27160&docid=220836 | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/16-bng.signed.pdf | pdf_updated / 18133e037781967545f131c6fc29f73ce7b7a44d5b272c804c37f4a81937ebc2 |
