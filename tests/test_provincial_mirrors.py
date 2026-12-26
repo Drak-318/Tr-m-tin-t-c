@@ -52,6 +52,23 @@ class ProvincialMirrorPolicy(unittest.TestCase):
                                              allowed_domains=["vubon.daklak.gov.vn"])
             search.assert_not_called()
 
+    def test_two_archival_quang_ngai_files_are_scoped_live_leads(self):
+        from scanner.pdf_completion import pdf_candidate_hints,audited_pdf_proof,find_pdf
+        from datetime import timezone
+        hints=pdf_candidate_hints()
+        for ref in ("06/2026/TT-BNV","08/2026/TT-BTP"):
+            hint=hints[ref];url=hint["url"]
+            self.assertEqual(mirror_public_file(url),url)
+            for bad in (url+"?x=1",url+"#page=1",url.rsplit("/",1)[0]+"/other.pdf"):
+                self.assertFalse(mirror_public_file(bad))
+                self.assertFalse(public_url(bad))
+            row={"doc_number":ref,"status":"pending","sources":[]}
+            self.assertFalse(audited_pdf_proof(ref,row,hints,datetime(2026,12,26,tzinfo=timezone.utc),triage_only=True))
+            proof={"doc_number":ref,"attachment_url":url,"attachment_kind":"pdf","date_source":"document_first_page","header_evidence":True,"date":hint["date"],"agency":"Bộ Nội vụ" if ref.endswith("BNV") else "Bộ Tư pháp"}
+            with patch("scanner.review_evidence.verify_review_evidence",return_value=proof),patch("scanner.collectors.search_central_reference_web") as search:
+                self.assertEqual(find_pdf(row),proof)
+                search.assert_not_called()
+
     def test_header_parser_repair_retry_is_once_and_never_for_denial(self):
         from scanner.pdf_completion import untried_pdf_hint
         ref="54/2026/TT-BTC"
