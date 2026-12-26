@@ -34,7 +34,7 @@ from scanner.admin_routing import assign_sources, source_route
 from scanner.normalizer import is_personal_or_one_off_document, is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment, extract_government_announcement, unverified_listing_citation
 from scanner.date_verifier import parse_date
 from scanner.deduplication import delivery_match_urls, register_review_leads
-from scanner.gap_scheduler import select_gap_candidates
+from scanner.gap_scheduler import select_gap_candidates, SecondarySearchGate, gap_search_outcome, SECONDARY_DEFERRED
 from scanner.session_watch import active_law_scope as law_scope, session_tracking_enabled
 
 MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 nguồn đồng thời.
@@ -400,7 +400,8 @@ def main():
     # a candidate: it may predate this scanner or have been missed by all feeds.
     # Search exact references on official central domains; never infer that a
     # document does not exist merely because it is absent from persistent memory.
-    gap_audit_stats={"candidates":0,"queried":0,"found":0,"no_result":0,"errors":0,"references":[]}
+    gap_audit_stats={"candidates":0,"queried":0,"found":0,"no_result":0,"errors":0,"deferred":0,"references":[]}
+    secondary_search=SecondarySearchGate()
     def original_memory_record(row):
         title=row.get("title","")
         host=(urlsplit(row.get("source_url") or row.get("link","")).hostname or "").lower()
@@ -540,7 +541,7 @@ def main():
         if WEB_APP_URL:
             from scanner.early_alerts import law_review_leads
             early_review_saved+=publish_early_reviews(law_review_leads(known_law_candidates(entries,catalog["year"])),state,early_urls)
-        law_audit={"targeted":len(exact_targets),"queried":0,"found":0,"no_result":0,"errors":0}
+        law_audit={"targeted":len(exact_targets),"queried":0,"found":0,"no_result":0,"errors":0,"deferred":0}
         for batch in batches:
             if not supplemental_allowed("session_law_lookup"):
                 break
@@ -554,12 +555,15 @@ def main():
                 result=scan_source(lookup,cfg)
                 matched=[item for item in result.get("items",[]) if law_candidate(item,batch,catalog["year"])]
                 search_error=result.get("error","")
-                if not matched and supplemental_allowed("session_law_title_web"):
-                    web_items,web_error=search_session_law_web(batch,catalog["year"])
+                if not matched:
+                    web_items,web_error=secondary_search.search(search_session_law_web,batch,catalog["year"],
+                        allowed=supplemental_allowed("session_law_title_web") and time.monotonic()+12<supplement_deadline)
                     matched=web_items
                     search_error=search_error or web_error
-                if reference and not matched and supplemental_allowed("session_law_exact_web"):
-                    web_items,web_error=search_central_reference_web(reference,list(LAW_DOMAINS),max_results=10,context_title=batch[0].get("query_title",""),expected_type="Luật")
+                if reference and not matched:
+                    web_items,web_error=secondary_search.search(search_central_reference_web,reference,list(LAW_DOMAINS),
+                        max_results=10,context_title=batch[0].get("query_title",""),expected_type="Luật",
+                        allowed=supplemental_allowed("session_law_exact_web") and time.monotonic()+12<supplement_deadline)
                     matched=[item for item in web_items if law_candidate(item,batch,catalog["year"])]
                     search_error=search_error or web_error
                 # Preserve publicly observed catalogue URLs even when external search
@@ -572,7 +576,7 @@ def main():
                 # Do not let aggregator leads bypass the law identity checks.
                 result["document_leads"]=[]
                 if reference:
-                    outcome="found" if matched else "errors" if search_error else "no_result"
+                    outcome="found" if matched else "deferred" if search_error==SECONDARY_DEFERRED else "errors" if search_error else "no_result"
                     law_audit[outcome]+=1
                     print(f"[SESSION-LAW-EXACT] {reference}: {outcome}; {len(matched)} ứng viên bản gốc.")
                 matched.extend(added_hints)
@@ -613,15 +617,18 @@ def main():
             # Google News RSS can miss a freshly published instrument. Use a
             # second exact-reference search restricted to official central hosts
             # before recording a negative result.
+            web_error=""
             if not matched:
-                web_matches,web_error=search_central_reference_web(reference,gap_domains,max_results=10)
+                web_matches,web_error=secondary_search.search(search_central_reference_web,reference,gap_domains,max_results=10,
+                    allowed=time.monotonic()+12<gap_deadline)
                 if web_matches:
                     matched=web_matches
                     lookup_result["items"]=web_matches
                     print(f"[GAP-AUDIT] Exact-reference fallback found {reference} on an official central host.")
                 elif web_error:
                     print(f"[GAP-AUDIT] Secondary search unavailable for {reference}: {web_error}")
-            if matched:
+            outcome=gap_search_outcome(matched,lookup_result.get("error"),web_error)
+            if outcome=="found":
                 # Keep the RSS date as provenance only. Force the official detail page
                 # through the existing review queue so the issuance date is preferred.
                 for item in matched:
@@ -636,10 +643,16 @@ def main():
                 sources.append(lookup_source)
                 results_by_index[next_index]=(lookup_source,lookup_result)
                 print(f"[GAP-AUDIT] Found official result for {reference}; sending it through date verification and deduplication.")
-            elif lookup_result.get("error"):
+            elif outcome=="error":
                 gap_audit_stats["errors"]+=1
-                record_sequence_audit_result(reference,"error",retry_days=1,detail=lookup_result.get("error",""))
-                print(f"[GAP-AUDIT] Could not verify {reference}: {lookup_result.get('error')}")
+                detail=" | ".join(str(x) for x in (lookup_result.get("error"),web_error) if x)
+                record_sequence_audit_result(reference,"error",retry_days=1,detail=detail)
+                print(f"[GAP-AUDIT] Could not verify {reference}: {detail}")
+            elif outcome=="deferred":
+                gap_audit_stats["deferred"]+=1
+                record_sequence_audit_result(reference,"deferred",retry_minutes=60,
+                    detail="RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.")
+                print(f"[GAP-AUDIT] Secondary search deferred for {reference}; retry no earlier than 60 minutes.")
             else:
                 gap_audit_stats["no_result"]+=1
                 record_sequence_audit_result(reference,"no_result",retry_days=1,detail="Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.")
@@ -745,8 +758,8 @@ def main():
                         "date_source":"linked_reference_needs_verification"})
             ddgs_error=""
             if not matched:
-                web_items,ddgs_error=search_central_reference_web(
-                    ref,lookup_domains,max_results=8
+                web_items,ddgs_error=secondary_search.search(search_central_reference_web,
+                    ref,lookup_domains,max_results=8,allowed=time.monotonic()+12<supplement_deadline
                 )
                 if web_items:
                     matched=web_items
@@ -780,6 +793,7 @@ def main():
                 f"có {central_reference_stats['ddgs_fallbacks']} lượt dùng DDGS."
             )
 
+    print("[SECONDARY-SEARCH] "+json.dumps(secondary_search.metrics(),ensure_ascii=False))
     if profile in {"full","remaining"}:
         # Admit discovered listings only after all collection/recovery work,
         # including late fallback results. Validation happens on a later
@@ -1608,7 +1622,7 @@ def main():
              "sequence_review_signals":sequence_review_stats,"sequence_window":WINDOW,
              "gap_audit_candidates":gap_audit_stats["candidates"],"gap_audit_queried":gap_audit_stats["queried"],
              "gap_audit_found":gap_audit_stats["found"],"gap_audit_no_result":gap_audit_stats["no_result"],
-             "gap_audit_errors":gap_audit_stats["errors"],"gap_audit_references":gap_audit_stats["references"],
+             "gap_audit_errors":gap_audit_stats["errors"],"gap_audit_deferred":gap_audit_stats["deferred"],"secondary_search":secondary_search.metrics(),"gap_audit_references":gap_audit_stats["references"],
              "quality_warnings":quality_warnings,"document_trace":trace_summary,
              "discovered_source_candidates_added":discovered_added,
              "discovered_sources_checked":discovery_checked,

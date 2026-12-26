@@ -42,7 +42,7 @@ def load_sequence_audit_state():
     return state
 
 
-def record_sequence_audit_result(reference,status,retry_days=7,detail=""):
+def record_sequence_audit_result(reference,status,retry_days=7,detail="",*,retry_minutes=None):
     """Remember every lookup, including no-result, so the same gaps are not queried every scan."""
     state=load_sequence_audit_state()
     now=datetime.now(timezone.utc)
@@ -50,7 +50,7 @@ def record_sequence_audit_result(reference,status,retry_days=7,detail=""):
     entry.update({
         "status":str(status),
         "last_checked_at":now.isoformat(timespec="seconds"),
-        "retry_after":(now+timedelta(days=max(1,int(retry_days)))).isoformat(timespec="seconds"),
+        "retry_after":(now+(timedelta(minutes=max(60,int(retry_minutes))) if status=="deferred" and retry_minutes is not None else timedelta(days=max(1,int(retry_days))))).isoformat(timespec="seconds"),
         "attempts":int(entry.get("attempts",0))+1,
     })
     if detail:

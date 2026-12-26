@@ -58,3 +58,58 @@ def gap_retry_due(previous,kind,distance,now):
     except (ValueError,TypeError):
         return False
     return now-checked>=timedelta(minutes=15)
+
+
+SECONDARY_DEFERRED="SECONDARY_SEARCH_DEFERRED"
+
+class SecondarySearchGate:
+    """Run-local circuit breaker for public-index transport failures.
+
+    Never changes source access policy. Successful empty lookups reset the
+    consecutive failure counter; a restricted/rate-limited provider or missing
+    dependency stops further web-index attempts for this run. RSS and direct
+    official leads continue using their own existing policies.
+    """
+    def __init__(self):
+        self.consecutive_failures=0
+        self.open=False
+        self.calls=0
+        self.errors=0
+        self.deferred=0
+
+    def search(self, search_fn, *args, allowed=True, **kwargs):
+        if self.open or not allowed:
+            self.deferred+=1
+            return [],SECONDARY_DEFERRED
+        self.calls+=1
+        items,error=search_fn(*args,**kwargs)
+        error=str(error or "")
+        if error:
+            self.errors+=1
+        import re
+        terminal=bool(re.search(r"DDGS_NOT_INSTALLED|rate.?limit|too many requests|(?:http|status)\s*[:=]?\s*(?:401|403|407|429)\b|\b(?:401|403|407|429)\s+(?:client error|forbidden|unauthorized|too many)",error,re.I))
+        transport=bool(re.search(r"timeout|timed out|connection|network|dns|ssl|transport",error,re.I))
+        if terminal:
+            self.open=True
+        elif transport:
+            self.consecutive_failures+=1
+            self.open=self.consecutive_failures>=2
+        else:
+            self.consecutive_failures=0
+        return items,error
+
+    def metrics(self):
+        return {"calls":self.calls,"errors":self.errors,"deferred":self.deferred,"circuit_open":self.open}
+
+
+def gap_search_outcome(matched, primary_error, secondary_error):
+    """A failed/incomplete fallback is not a completed negative search."""
+    if matched:
+        return "found"
+    if primary_error:
+        return "error"
+    if secondary_error==SECONDARY_DEFERRED:
+        return "deferred"
+    if secondary_error:
+        return "error"
+    return "no_result"
