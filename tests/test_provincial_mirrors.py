@@ -82,6 +82,18 @@ class ProvincialMirrorPolicy(unittest.TestCase):
         self.assertFalse(untried_pdf_hint(ref,{**row,"candidate_checks":{url:2}},hints))
         self.assertFalse(untried_pdf_hint("55/2026/TT-BTC",row,{"55/2026/TT-BTC":{"url":url}}))
 
+    def test_bnv_ocr_repair_retries_exact_bytes_once_only(self):
+        from scanner.pdf_completion import untried_pdf_hint,pdf_candidate_hints
+        ref="06/2026/TT-BNV"
+        hints=pdf_candidate_hints();url=hints[ref]["url"]
+        row={"status":"pending","candidate_checks":{url:1},"last_attachment_error":"ATTACHMENT_HEADER_UNVERIFIED","last_direct_attachment_error":"ATTACHMENT_HEADER_UNVERIFIED"}
+        self.assertEqual(untried_pdf_hint(ref,row,hints),url)
+        self.assertFalse(untried_pdf_hint(ref,{**row,"candidate_checks":{url:2}},hints))
+        for error in ("ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429","ATTACHMENT_HEADER_NUMBER_MISMATCH"):
+            self.assertFalse(untried_pdf_hint(ref,{**row,"last_attachment_error":error},hints))
+            self.assertFalse(untried_pdf_hint(ref,{**row,"last_direct_attachment_error":error},hints))
+        self.assertFalse(untried_pdf_hint("08/2026/TT-BTP",row,{"08/2026/TT-BTP":{"url":url}}))
+
     def test_nghe_an_unsigned_mirror_requires_matching_live_header_and_is_historical(self):
         from scanner.pdf_completion import audited_pdf_proof, find_pdf, triage_pdf_backlog, completion_document
         from datetime import timezone

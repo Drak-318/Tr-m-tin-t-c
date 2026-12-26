@@ -330,8 +330,13 @@ def enhance_header(png):
 
 def _normalize_ocr_header(text):
     # Repair common OCR errors only within the explicit issue-date and number labels.
+    # A scanned BNV certified copy rendered "Sô:" and a detached marginal
+    # glyph before the formal heading. Normalize only explicit number labels
+    # and a standalone circular heading, never a cited reference in body text.
+    text = re.sub(r"(?im)^[ \t|.¬;:_=–—\-]*th[oô]ng[ \t]*t[ưu][ \t|.¬;:_=–—\-]*$", "THÔNG TƯ", text)
+    text = re.sub(r"(?im)^[ \t]*[|¬]+[ \t]*(?=(?:căn cứ|theo đề nghị)\b)", "", text)
     text = re.sub(
-        r"(?im)^\s*[$S][6ó]\s*:?[ \t]*(?=\d+_?\s*/\s*20\d{2}\s*/)",
+        r"(?im)^\s*[$S][6óôốo0]\s*:?[ \t]*(?=\d+_?\s*/\s*20\d{2}\s*/)",
         "Số: ", text,
     )
     text = re.sub(

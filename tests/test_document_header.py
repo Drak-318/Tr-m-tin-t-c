@@ -5,6 +5,32 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_actual_bnv_ocr_marginal_glyphs_and_number_label(self):
+        from scanner.document_header import _normalize_ocr_header
+        text=""" . ? SAO Y; Bộ Nội vụ; Thời gian ký: 2026-05-08T 1 1:26:39+07:00
+BỘ NỘI VỤ CONG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+„ Độc lập - Tự do - Hạnh phúc
+Sô: 06 /2026/TT-BNV eT
+Hà Nội, ngày 29 tháng 4 năm 2026
+¬ THÔNG TƯ ;
+Sửa đôi, bồ sung một số điều của Thông tư số 10/2025/TT-BNV
+| ngày 19 thang 6 năm 2025 của Bộ trưởng Bộ Nội vụ hướng dẫn
+| chức năng, nhiệm vụ, quyền hạn của Sở Nội vụ thuộc Ủy ban nhân dân
+| Căn cứ Nghị định số 25/2025/NĐ-CP của Chính Phu quy định chức năng"""
+        for heading in ("¬ THÔNG TƯ ;","| - THÔNGTƯ _"):
+            raw=text.replace("¬ THÔNG TƯ ;",heading)
+            normalized=_normalize_ocr_header(raw)
+            result=parse_header(normalized)
+            self.assertEqual(result["doc_number"],"06/2026/TT-BNV")
+            self.assertEqual(result["issue_date"],"2026-04-29")
+            self.assertEqual(result["agency"],"Bộ Nội vụ")
+            self.assertNotIn("25/2025/NĐ-CP",result["title"])
+            # No promotion of a quoted number/date when own header is missing.
+            self.assertFalse(parse_header(_normalize_ocr_header(raw.replace("Sô: 06 /2026/TT-BNV eT",""))))
+            self.assertFalse(parse_header(_normalize_ocr_header(raw.replace("ngày 29 tháng 4 năm 2026",""))))
+            self.assertFalse(parse_header(_normalize_ocr_header(raw.replace("ngày 29 tháng 4 năm 2026","ngày 31 tháng 4 năm 2026"))))
+        self.assertEqual(_normalize_ocr_header("¬ THÔNG TƯ số 10/2025/TT-BNV ;"),"¬ THÔNG TƯ số 10/2025/TT-BNV ;")
+
     def test_actual_finance_header_slash_in_date_label(self):
         text="""Ký bởi: BỘ TÀI CHÍNH
 Cơ quan: 28 Trần Hưng Đạo
