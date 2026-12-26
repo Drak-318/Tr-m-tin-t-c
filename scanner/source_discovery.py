@@ -66,6 +66,14 @@ def looks_like_document_detail_url(url, label=""):
             and parsed.path in {"/portal/Home/van-ban/details.aspx","/portal/home/van-ban/details.aspx"}
             and re.search(r"(?:^|&)v=\d+(?:&|$)",parsed.query)):
         return True
+    # Observed Hai Phong agriculture portal: numeric article IDs are details,
+    # even when a truncated/title slug is shorter than the generic heuristic.
+    # Keep root listings and their page=N pagination in the registry.
+    if (parsed.hostname == "sonnmt.haiphong.gov.vn"
+            and re.fullmatch(
+                r"/van-ban-(?:quy-pham-phap-luat|chi-dao-dieu-hanh)/[a-z0-9-]+-\d{5,8}/?",
+                parsed.path.casefold())):
+        return True
     slug = (parsed.path or "").rstrip("/").rsplit("/", 1)[-1].casefold()
     if parsed.hostname=="luatvietnam.vn" and re.search(r"-\d+-d[1-9]\.html?$",slug):
         return True
@@ -232,6 +240,7 @@ def pending_candidates(limit=3, path=DISCOVERY_PATH):
     items = _read(path).get("items", {})
     rows = [dict(row, url=url) for url, row in items.items()
             if row.get("status") == "pending" and int(row.get("attempts", 0)) < 3
+            and not looks_like_document_detail_url(url, row.get("anchor_label") or row.get("name", ""))
             and (not migrated_danang_policy_source(url) or migrated_danang_policy_source(url)==url)]
     rows.sort(key=lambda row: (not bool(row.get("operator_candidate")), int(row.get("attempts", 0)), str(row.get("first_seen", ""))))
     return rows[:max(0, int(limit))]
