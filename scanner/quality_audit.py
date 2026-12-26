@@ -1,5 +1,7 @@
 """Independent, source-level quality audit for each scan run."""
 from __future__ import annotations
+from collections import defaultdict, deque
+from urllib.parse import urlsplit
 from .source_strategy import yield_counts
 
 
@@ -116,15 +118,23 @@ def audit_source_outcomes(source_results, deferred_sources=None):
 
 
 def summarize_source_quality(history, current_audit, window=10):
-    """Measure observed source reliability, not completeness or true freshness."""
+    """Last ten *attempts per source*, not last ten mixed-profile runs.
+
+    Inspect at most 50 retained reports; deferred sources are not attempts.
+    This avoids frequent priority reports hiding slower broad-lane streaks.
+    """
     observations={}
-    audits=[row.get("source_outcome_audit",{}) for row in (history or [])[-max(0,window-1):]] if window>1 else []
+    per_source=defaultdict(lambda: deque(maxlen=max(1,int(window))))
+    audits=[row.get("source_outcome_audit",{}) for row in (history or [])[-50:]]
     audits.append(current_audit or {})
     for audit in audits:
         for row in audit.get("sources",[]):
             url=row.get("url")
             if not url or row.get("status") in {"deferred_retry","deferred_budget","deferred_worker"}:
                 continue
+            per_source[url].append(row)
+    for url,rows in per_source.items():
+        for row in rows:
             metric=observations.setdefault(url,{"name":row.get("name",""),"attempts":0,"reachable":0,"with_items":0,"empty":0,"warnings":0,"fallback":0,"duration_total":0.0,"methods":{},"consecutive_empty":0})
             metric["attempts"]+=1
             metric["reachable"]+=int(row.get("status")!="failed")
@@ -144,3 +154,42 @@ def summarize_source_quality(history, current_audit, window=10):
         metric["mean_duration_seconds"]=round(metric.pop("duration_total")/attempts,2)
         metric["preferred_observed_method"]=max(metric["methods"],key=metric["methods"].get) if metric["methods"] else None
     return observations
+
+
+def select_empty_recovery_sources(metrics, sources, epoch_seconds, limit=3, config_for=None):
+    """At most three eligible lane-local sources, one per host, rotating fairly.
+
+    Sources already given provincial recovery, or deferred by the scheduler,
+    do not consume slots. This selects optional recovery candidates, not a new
+    dispatch or permission to bypass a transport/access restriction.
+    """
+    hosts=defaultdict(list)
+    provincial=("ninhbinh.gov.vn","lamdong.gov.vn","bacninh.gov.vn")
+    by_url={s["url"]:s for s in sources if s.get("url")}
+    for url in sorted(by_url):
+        if metrics.get(url,{}).get("consecutive_empty",0)<3:
+            continue
+        host=urlsplit(url).hostname or ""
+        if not host or any(host==p or host.endswith("."+p) for p in provincial):
+            continue
+        if config_for is not None:
+            config=config_for(by_url[url])
+            if (config.get("mode")=="rss" or config.get("parser") in {"ninhbinh_hdnd","egp_public_catalog"}
+                    or config.get("quality_recovery") is False or config.get("network_documents")
+                    or config.get("browser_fallback") is False
+                    or (config.get("browser_fallback_auto") is False and not config.get("browser_fallback"))):
+                continue
+        hosts[host].append(url)
+    names=sorted(hosts)
+    if not names:
+        return []
+    tick=int(epoch_seconds//1800)
+    capacity=min(3,max(0,int(limit)))
+    if not capacity:
+        return []
+    # Rotate hosts by the number of slots. Rotate URLs within each host on
+    # successive host-list cycles instead of concentrating work on one domain.
+    pivot=tick*capacity%len(names)
+    chosen=(names[pivot:]+names[:pivot])[:capacity]
+    cycle=tick*capacity//len(names)
+    return [hosts[h][cycle%len(hosts[h])] for h in chosen]
