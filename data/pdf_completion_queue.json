@@ -7517,9 +7517,12 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220321&orggroupid=4": 14
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "URL_CONFLICT",
       "doc_number": "17/2026/TT-BTP",
       "first_discovered_at": "2026-12-02T07:06:52+00:00",
       "last_discovered_at": "2026-12-26T01:00:55+00:00",
+      "last_error": "ReceiverRejected",
       "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220321&classid=1&orggroupid=4",
@@ -7538,6 +7541,7 @@
         "header_evidence": true,
         "title": "Sửa đổi, bổ sung một số điều của Thông tư số 05/2025/TT-BTP ngày 15 tháng 5 năm 2025 của Bộ trưởng Bộ Tư pháp quy định chi tiết một số điều và biện pháp thi hành Luật Công chứng được sửa đổi, bổ sung bởi Thông tư số 11/2025/TT-BTP và Thông tư số 06/2025/TT-BTP ngày 15 tháng 5 năm 2025 của Bộ trưởng Bộ Tư pháp quy định về tập sự hành nghề công chứng"
       },
+      "retry_after": "2026-12-26T07:08:18+00:00",
       "source_posted_day": "2026-11-16",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220321&classid=1",
@@ -7548,7 +7552,7 @@
       ],
       "status": "ready",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 05/2025/TT-BTP ngày 15 tháng 5 năm 2025 của Bộ trưởng Bộ Tư pháp quy định chi tiết một số điều và biện pháp thi hành Luật Công chứng được sửa đổi, bổ sung bởi Thông tư số 11/2025/TT-BTP và Thông tư số 06/2025/TT-BTP ngày 15 tháng 5 năm 2025 của Bộ trưởng Bộ Tư pháp quy định về tập sự hành nghề công chứng ngày 16/11/2026",
-      "updated_at": "2026-12-26T01:05:50+00:00"
+      "updated_at": "2026-12-26T01:08:12+00:00"
     },
     "17/2026/TT-TANDTC": {
       "attempts": 9,
@@ -10061,6 +10065,7 @@
         "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/1/tt208-2026bqp-17960947066571478798258.pdf": 53
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
       "doc_number": "208/2026/TT-BQP",
       "first_discovered_at": "2026-12-02T07:03:19+00:00",
       "last_discovered_at": "2026-12-09T07:03:19+00:00",
@@ -10082,6 +10087,7 @@
         "header_evidence": true,
         "title": "Quy định chế độ báo cáo, công tác kiểm tra và quản lý, sử dụng biểu mẫu nghiệp vụ về thi hành án dân sự trong Quân đội"
       },
+      "receipt_status": "pdf_updated",
       "source_posted_day": "2026-11-26",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220417",
@@ -10093,9 +10099,9 @@
         "https://luatvietnam.vn/dan-su/thong-tu-208-2026-tt-bqp-quy-dinh-che-do-bao-cao-va-quan-ly-thi-hanh-an-dan-su-trong-quan-doi-458349-d1.html",
         "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/1/tt208-2026bqp-17960947066571478798258.pdf"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Quy định chế độ báo cáo, công tác kiểm tra và quản lý, sử dụng biểu mẫu nghiệp vụ về thi hành án dân sự trong Quân đội ngày 26/11/2026",
-      "updated_at": "2026-12-26T01:05:50+00:00"
+      "updated_at": "2026-12-26T01:08:12+00:00"
     },
     "209/2026/NĐ-CP": {
       "attempts": 1,
@@ -13621,6 +13627,7 @@
         "https://xaydungchinhsach.chinhphu.vn/toan-van-thong-tu-32-2026-tt-bnv-huong-dan-xep-luong-voi-nguoi-duoc-tuyen-dung-tiep-nhan-vao-cong-chuc-va-khi-thay-doi-vi-tri-viec-lam-119261128101921174.htm": 9
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
       "doc_number": "32/2026/TT-BNV",
       "first_discovered_at": "2026-12-02T07:02:36+00:00",
       "last_discovered_at": "2026-12-22T15:19:26+00:00",
@@ -13642,6 +13649,7 @@
         "header_evidence": true,
         "title": "Hướng dẫn việc xếp lương đối với người được tuyển dụng, tiếp nhận vào công chức và khi thay đổi vị trí việc làm đối với công chức"
       },
+      "receipt_status": "pdf_updated",
       "source_posted_day": "2026-12-07",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220385&classid=1&typegroupid=6",
@@ -13653,9 +13661,9 @@
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-322026tt-bnv-huong-dan-xep-luong-doi-voi-nguoi-duoc-tuyen-dung-tiep-nhan-vao-cong-chuc-va-69279.html",
         "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-32-2026-TT-BNV-xep-luong-nguoi-duoc-tuyen-dung-vao-cong-chuc-khi-thay-doi-vi-tri-viec-lam-735613.aspx"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Hướng dẫn việc xếp lương đối với người được tuyển dụng, tiếp nhận vào công chức và khi thay đổi vị trí việc làm đối với công chức ngày 27/11/2026",
-      "updated_at": "2026-12-26T01:05:50+00:00"
+      "updated_at": "2026-12-26T01:08:19+00:00"
     },
     "32/2026/TT-BVHTTDL": {
       "attempts": 20,
@@ -20442,6 +20450,7 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220147&typegroupid=6": 14
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
       "doc_number": "44/2026/TT-BYT",
       "first_discovered_at": "2026-12-02T07:05:29+00:00",
       "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
@@ -20464,6 +20473,7 @@
         "header_evidence": true,
         "title": "Sửa đổi, bổ sung một số điều của Thông tư số 07/2022/TT-BYT của Bộ trưởng Bộ Y tế quy định thuốc phải thử tương đương sinh học và các yêu cầu đối với hồ sơ báo cáo số liệu nghiên cứu tương đương sinh học trong đăng ký lưu hành thuốc tại Việt Nam"
       },
+      "receipt_status": "pdf_updated",
       "source_posted_day": "2026-11-01",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=220147&classid=0",
@@ -20471,9 +20481,9 @@
         "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-44-2026-TT-BYT-sua-doi-Thong-tu-07-2022-TT-BYT-thuoc-phai-thu-tuong-duong-sinh-hoc-731407.aspx",
         "https://luatvietnam.vn/y-te/thong-tu-44-2026-tt-byt-sua-doi-thong-tu-07-2022-tt-byt-ve-thuoc-tuong-duong-sinh-hoc-453996-d1.html"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Sửa đổi, bổ sung một số điều của Thông tư số 07/2022/TT-BYT của Bộ trưởng Bộ Y tế quy định thuốc phải thử tương đương sinh học và các yêu cầu đối với hồ sơ báo cáo số liệu nghiên cứu tương đương sinh học trong đăng ký lưu hành thuốc tại Việt Nam ngày 01/11/2026",
-      "updated_at": "2026-12-26T01:05:51+00:00"
+      "updated_at": "2026-12-26T01:08:19+00:00"
     },
     "44/2026/TT-NHNN": {
       "attempts": 58,
@@ -22416,9 +22426,12 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=1&typegroupid=6": 11
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "RECEIVER_UNREACHABLE",
       "doc_number": "52/2026/TT-BYT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
       "last_discovered_at": "2026-12-21T07:24:18+00:00",
+      "last_error": "RuntimeError",
       "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220411&classid=1&orggroupid=4",
@@ -22437,6 +22450,7 @@
         "header_evidence": true,
         "title": "Hướng dẫn một số điều của Nghị định số 162/2025/NĐ-CP của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Phòng, chống mua bán người"
       },
+      "retry_after": "2026-12-26T01:38:26+00:00",
       "source_posted_day": "2026-11-29",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=220411&classid=0",
@@ -22446,7 +22460,7 @@
       ],
       "status": "ready",
       "title": "Hướng dẫn một số điều của Nghị định số 162/2025/NĐ-CP của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật Phòng, chống mua bán người ngày 29/11/2026",
-      "updated_at": "2026-12-26T01:05:51+00:00"
+      "updated_at": "2026-12-26T01:08:24+00:00"
     },
     "52/2026/TT-NHNN": {
       "attempts": 54,
@@ -29278,9 +29292,12 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220565&classid=1&typegroupid=6": 9
       },
       "created_at": "2026-12-10T02:56:32+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "RECEIVER_UNREACHABLE",
       "doc_number": "86/2026/TT-BXD",
       "first_discovered_at": "2026-12-10T02:56:32+00:00",
       "last_discovered_at": "2026-12-25T23:51:28+00:00",
+      "last_error": "RuntimeError",
       "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220565&classid=1&orggroupid=4",
@@ -29299,6 +29316,7 @@
         "header_evidence": true,
         "title": "Sửa đổi, bổ sung một số điều của Thông tư số 33/2025/TT-BXD ngày 14 tháng 11 năm 2025 của Bộ trưởng Bộ Xây dựng quy định về quản lý, khai thác vận tải đường sắt"
       },
+      "retry_after": "2026-12-26T01:38:26+00:00",
       "source_posted_day": "2026-12-03",
       "sources": [
         "https://vanban.chinhphu.vn/?classid=1&docid=220565&pageid=27160&typegroupid=6&year=2026",
@@ -29311,7 +29329,7 @@
       ],
       "status": "ready",
       "title": "86/2026/TT-BXD - Thông tư số 86/2026/TT-BXD ngày 03/12/2026 ...",
-      "updated_at": "2026-12-26T01:05:51+00:00"
+      "updated_at": "2026-12-26T01:08:24+00:00"
     },
     "87/2026/TT-BGDĐT": {
       "attempts": 52,
