@@ -1741,7 +1741,7 @@ def scan_source(source,config):
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
             # Retain known monthly articles under their canonical listing, not
             # as separate crawlers of repeated sidebar/navigation links.
-            from .source_urls import DANANG_POLICY_SOURCE, migrated_danang_policy_source
+            from .source_urls import DANANG_POLICY_SOURCE, migrated_danang_policy_source, MOIT_ENVIRONMENT_SOURCE
             if primary_access_ok and migrated_danang_policy_source(base_url)==DANANG_POLICY_SOURCE:
                 from .source_discovery import danang_policy_article_seeds
                 existing={canonicalize_url(row.get("link","")) for row in items}
@@ -1751,7 +1751,11 @@ def scan_source(source,config):
             memory_source=config["_deep_memory_source"]
             allowed=config.get("allowed_final_domains") or [urlsplit(base_url).hostname]
             leads=[x for x in items if is_article(x.get("link","")) and allowed_host(x.get("link",""),allowed)]
-            changes=deep_memory.register(memory_source,leads)
+            seeds=[]
+            if primary_access_ok and base_url.rstrip("/")==MOIT_ENVIRONMENT_SOURCE and memory_source.rstrip("/")==MOIT_ENVIRONMENT_SOURCE:
+                from .source_discovery import moit_environment_article_seeds
+                seeds=moit_environment_article_seeds()
+            changes=deep_memory.register(memory_source,leads,seed_items=seeds) if seeds else deep_memory.register(memory_source,leads)
             retries=deep_memory.due(memory_source,limit=3,exclude=[x["link"] for x in leads if x.get("_deep_change")])
             refresh=deep_memory.refresh_due(memory_source,leads,limit=1)
             # One periodic article revisit receives a slot before the old backlog.

@@ -45,3 +45,20 @@ def is_danang_policy_article(url):
                     and re.fullmatch(r"/web/dng/-/(?:cac-chinh-sach-moi-noi-bat-trong-thang|chinh-sach-moi-co-hieu-luc-tu-thang|nhieu-chinh-sach-moi-co-hieu-luc-tu-thang|nhung-chinh-sach-moi-cua-thanh-pho-co-hieu-luc-(?:trong|tu)-thang|nhung-chinh-sach-moi-noi-bat-co-hieu-luc-tu-thang)-(?:[1-9]|1[0-2])-20\d{2}/?",p.path))
     except (ValueError,TypeError):
         return False
+
+
+MOIT_ENVIRONMENT_SOURCE="https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong"
+# Six exact public document detail routes observed in the durable registry and
+# official detail pages/related-document tables. Unknown sibling routes remain.
+_MOIT_ENVIRONMENT_DETAILS=frozenset({
+    "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ban-hanh-danh-muc-cu-the-cong-nghe-thiet-bi-san-pham-nganh-cong-nghiep-moi-truong.html",
+    "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/dang-ky-nhiem-vu-moi-truong-su-dung-kinh-phi-su-nghiep-bao-ve-moi-truong-nam-2025.html",
+    "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/v-v-trien-khai-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2025.html",
+    "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ve-tang-cuong-cong-tac-quan-ly-tin-chi-cac-bon-nham-thuc-hien-dong-gop-do-quoc-gia-tu-quyet-dinh.html",
+    "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ve-viec-giao-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2024.html",
+    "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/vv-chuan-bi-nghiem-thu-cac-nhiem-vu-bao-ve-moi-truong-nam-2023.html",
+})
+
+
+def is_moit_environment_detail(url):
+    return str(url or "") in _MOIT_ENVIRONMENT_DETAILS
