@@ -14,6 +14,9 @@ FILE = re.compile(r"\.(?:pdf|docx?|zip|rar)(?:$|[?&#;])", re.I)
 LABEL = re.compile(r"(?:văn bản|tài liệu|tệp|file)\s*(?:đính kèm|số)|tải\s*(?:về|file|văn bản)|download|toàn văn", re.I)
 
 def is_article(url):
+    from .source_urls import is_danang_policy_article
+    if is_danang_policy_article(url):
+        return True
     p = urlsplit(url)
     if (p.hostname or "").lower().removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn","vietnamplus.vn"}:
         return bool(re.search(r"-post\d+\.(?:html|vnp)$",p.path,re.I))

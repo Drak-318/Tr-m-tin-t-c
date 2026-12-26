@@ -5,6 +5,25 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_actual_finance_header_slash_in_date_label(self):
+        text="""Ký bởi: BỘ TÀI CHÍNH
+Cơ quan: 28 Trần Hưng Đạo
+Thời gian ký: 15/05/2026 16:47:21 +07:00
+BỘ TÀI CHÍNH CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAМ
+Độc lập - Tự do - Hạnh phúc
+Số: 54 /2026/TT-BTC Hà Nội, ngày/15tháng 5 năm 2026
+THÔNG TƯ
+Quy định chế độ quản lý, tính hao mòn, trích khấu hao tài sản kết cấu hạ tầng thủy lợi
+Căn cứ Luật Quản lý, sử dụng tài sản công số 15/2017/QH14"""
+        actual=parse_header(text)
+        self.assertEqual(actual["doc_number"],"54/2026/TT-BTC")
+        self.assertEqual(actual["issue_date"],"2026-05-15")
+        self.assertEqual(actual["agency"],"Bộ Tài chính")
+        for bad in ("ngày//15tháng 5","ngày/32tháng 5","ngày/15tháng 13","ngày/15tháng 5 năm 2026 ngày 16 tháng 5"):
+            changed=text.replace("ngày/15tháng 5",bad)
+            self.assertFalse(parse_header(changed))
+        self.assertFalse(parse_header(text.replace("ngày/15tháng 5 năm 2026","").replace("THÔNG TƯ","THÔNG TƯ\\nThực hiện ngày/15tháng 5 năm 2026")))
+
     def test_actual_agriculture_circular_overlay_sorted_header(self):
         text="""BỘ NÔNG NGHIỆP VÀ MÔI TRƯỜNG  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
 Độc lập - Tự do - Hạnh phúc
