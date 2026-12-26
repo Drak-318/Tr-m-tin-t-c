@@ -611,6 +611,28 @@ class NormalizerTests(unittest.TestCase):
         )
         self.assertFalse(keep)
 
+    def test_named_emergency_social_care_placement_is_case_specific(self):
+        from scanner.normalizer import classify_for_delivery
+        for title in (
+            "Về việc đề nghị tiếp nhận đối tượng cần bảo vệ khẩn cấp vào cơ sở trợ giúp xã hội đối với em Nguyễn Văn A",
+            "Tờ trình 4170/TTR-UBND V/v đề nghị tiếp nhận đối tượng cần bảo vệ khẩn cấp vào cơ sở trợ giúp xã hội cho bà Trần Thị B",
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(classify_for_delivery(title, "Ủy ban nhân dân", "Tờ trình",
+                                                      "4170/TTR-UBND", "Địa phương"), (False, 98))
+
+    def test_emergency_social_care_policy_is_not_a_named_case(self):
+        from scanner.normalizer import is_personal_or_one_off_document
+        for title, kind, number in (
+            ("Tờ trình dự thảo quy định về tiếp nhận đối tượng cần bảo vệ khẩn cấp vào cơ sở trợ giúp xã hội", "Tờ trình", "4170/TTR-UBND"),
+            ("Về việc đề nghị tiếp nhận đối tượng cần bảo vệ khẩn cấp vào cơ sở trợ giúp xã hội đối với em nhỏ gặp khó khăn", "Tờ trình", "4170/TTR-UBND"),
+            ("Về việc đề nghị tiếp nhận đối tượng cần bảo vệ khẩn cấp vào cơ sở trợ giúp xã hội", "Tờ trình", "4170/TTR-UBND"),
+            ("Về việc đề nghị tiếp nhận đối tượng cần bảo vệ khẩn cấp vào cơ sở trợ giúp xã hội đối với em Nguyễn Văn A", "Tờ trình", "123/TTR-SYT"),
+            ("Quy định về đối tượng cần bảo vệ khẩn cấp tại cơ sở trợ giúp xã hội", "Văn bản hợp nhất", "25/2026/VBHN-TT-BYT"),
+        ):
+            with self.subTest(title=title):
+                self.assertFalse(is_personal_or_one_off_document(title, kind, number))
+
     def test_named_clinical_practice_verification_is_case_specific(self):
         for title in (
             "xác minh thông tin hành nghề khám bệnh, chữa bệnh của ông Nguyễn Văn A",
