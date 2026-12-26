@@ -691,11 +691,15 @@ def untried_pdf_hint(ref,row,hints):
     if not url or not urlsplit(url).path.lower().endswith(".pdf"):
         return ""
     count=candidate_count(row.get("candidate_checks",{}),url)
-    # One narrowly scoped retry of the same independently downloaded bytes
-    # after the first-page slash/date parser fix. Never accelerate HTTP denial,
-    # rate limits, repeated attempts or unrelated candidates.
-    if (ref=="54/2026/TT-BTC" and url=="https://datafiles.nghean.gov.vn/nan-ubnd/2920/quantritintuc20265/1475597623thong-tu-so-54_2026_tt-btc.pdf"
-            and count==1 and row.get("last_attachment_error")=="ATTACHMENT_HEADER_UNVERIFIED"
+    # One narrowly scoped retry of independently replayed exact bytes only
+    # after a proven parser repair. Never accelerate HTTP denial, rate
+    # limits, repeated attempts or unrelated candidates.
+    parser_repaired={
+        "54/2026/TT-BTC":"https://datafiles.nghean.gov.vn/nan-ubnd/2920/quantritintuc20265/1475597623thong-tu-so-54_2026_tt-btc.pdf",
+        "06/2026/TT-BNV":"https://dinhcuong.quangngai.gov.vn/upload/2007030/20260519/Thong%20tu%2006_2026_TT-BNV%20ngay%2029.4.2026.pdf",
+    }
+    if (parser_repaired.get(ref)==url and count==1
+            and row.get("last_attachment_error")=="ATTACHMENT_HEADER_UNVERIFIED"
             and row.get("last_direct_attachment_error")=="ATTACHMENT_HEADER_UNVERIFIED"):
         return url
     return url if not count else ""
