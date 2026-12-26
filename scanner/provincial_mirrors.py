@@ -9,6 +9,10 @@ PROVINCES=("lamdong.gov.vn","bacninh.gov.vn","ninhbinh.gov.vn")
 STORAGE="storage-vnportal.vnpt.vn"
 TENANTS=("gov-ldg","nbh-ubnd")
 FILE_RE=re.compile(r"\.(?:pdf|docx?)$",re.I)
+# Exact public article attachment, not a province-wide host grant or issuance proof.
+EXACT_PUBLIC_MIRROR_FILES = frozenset({
+    "https://vubon.daklak.gov.vn/uploads/xa-vubon/tuyentruyen/khammienphi/thong-tu-61-2026-tt-byt.pdf",
+})
 
 def provincial_host(value):
     try:
@@ -29,6 +33,8 @@ def mirror_public_file(value):
         if any(re.search(r"token|signature|credential|authorization|session|password|^key$|^auth$|^sig$|api[_-]?key",k,re.I) for k,_ in parse_qsl(p.query)):
             return ""
         host=(p.hostname or "").lower()
+        if str(value) in EXACT_PUBLIC_MIRROR_FILES and not p.query and not p.fragment:
+            return canonicalize_url(value)
         if provincial_host(value) or (host==STORAGE and path.split("/")[1] in TENANTS and len(path.split("/"))>=4):
             return canonicalize_url(value)
     except (ValueError,IndexError,TypeError):
