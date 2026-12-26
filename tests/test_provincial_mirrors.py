@@ -66,8 +66,8 @@ class ProvincialMirrorPolicy(unittest.TestCase):
         now=datetime(2026,12,26,tzinfo=timezone.utc)
         for change in ({},{"date":"2026-12-20"},{"agency":"Bộ Y tế"},{"header_evidence":False},{"attachment_url":"https://mof.gov.vn/other.pdf"}):
             row={"doc_number":ref,"status":"pending","sources":[],"title":ref}
-            with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=hints), \\
-                 patch("scanner.review_evidence.verify_review_evidence",return_value={**proof,**change}), \\
+            with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=hints), \
+                 patch("scanner.review_evidence.verify_review_evidence",return_value={**proof,**change}), \
                  patch("scanner.collectors.search_central_reference_web",return_value=([],"")):
                 self.assertFalse(audited_pdf_proof(ref,row,hints,now,triage_only=True))
                 result=find_pdf(row)
