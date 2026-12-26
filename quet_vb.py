@@ -259,9 +259,11 @@ def main():
     collect_budget=float(os.getenv("SCAN_COLLECTION_BUDGET_SECONDS","270" if profile=="priority" else "1100"))
     attempted,budget_remaining=collect_with_budget(sources,scan_one,on_source_complete,max_workers,started+max(30,collect_budget))
     budget_deferred_urls=[row["url"] for row in budget_remaining]
+    host_transport_deferred=[row for row in budget_remaining if row.get("defer_reason")=="host_transport"]
+    collection_budget_deferred=len(budget_remaining)-len(host_transport_deferred)
     if budget_remaining:
-        print(f"[SCAN-BUDGET] {len(budget_remaining)} nguồn chưa bắt đầu; ưu tiên lượt kế tiếp.")
-        deferred_sources.extend({**row,"defer_reason":"collection_budget"} for row in budget_remaining)
+        print(f"[SCAN-BUDGET] {collection_budget_deferred} nguồn hết thời gian; {len(host_transport_deferred)} hoãn cùng máy chủ lỗi kết nối; ưu tiên lượt kế tiếp.")
+        deferred_sources.extend({**row,"defer_reason":row.get("defer_reason","collection_budget")} for row in budget_remaining)
     sources=attempted
     registry_scanned_count=len(sources)
     registry_deferred_count=len(deferred_sources)
@@ -1503,8 +1505,10 @@ def main():
     empty_streaks=[m for m in source_quality.values() if m["consecutive_empty"]>=3]
     if empty_streaks:
         quality_warnings.append(f"{len(empty_streaks)} nguồn trả về 0 mục trong ít nhất 3 lần truy cập liên tiếp; cần kiểm tra độ bao phủ.")
-    if budget_deferred_urls:
-        quality_warnings.append(f"{len(budget_deferred_urls)} nguồn chưa quét vì ngân sách thời gian; ưu tiên ở lượt cùng nhóm tiếp theo.")
+    if collection_budget_deferred:
+        quality_warnings.append(f"{collection_budget_deferred} nguồn chưa quét vì ngân sách thời gian; ưu tiên ở lượt cùng nhóm tiếp theo.")
+    if host_transport_deferred:
+        quality_warnings.append(f"{len(host_transport_deferred)} nguồn hoãn trong lượt do lỗi kết nối cùng máy chủ; thử lại lượt cùng nhóm tiếp theo, không đánh dấu nguồn đã quét.")
     if supplemental_deferred:
         quality_warnings.append("Công việc bổ sung hoãn để bảo vệ thời gian đồng bộ: "+", ".join(sorted(supplemental_deferred)))
     recent_delivery=recent_scan_history(2)
@@ -1580,6 +1584,7 @@ def main():
              "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls)-len(worker_deferred),
              "worker_coverage_deferred":len(worker_deferred),"worker_observation_metrics":worker_metrics,"early_review_to_sheets":early_review_saved,
              "budget_deferred_urls":budget_deferred_urls,"budget_deferred_count":len(budget_deferred_urls),
+             "collection_budget_deferred_count":collection_budget_deferred,"host_transport_deferred_count":len(host_transport_deferred),
              "supplemental_deferred":sorted(supplemental_deferred),
              "failed_sources":source_audit["counts"]["failed"],
              "fallback_sources":source_audit["counts"]["fallback_used"],"feed_supplements":totals["feed_supplements"],
@@ -1605,7 +1610,8 @@ def main():
               f"- Nguồn hoãn theo lịch thử lại: **{len(deferred_sources)-len(budget_deferred_urls)-len(worker_deferred)}**",
               f"- Nguồn đã được bộ phụ trách quét gần đây: **{len(worker_deferred)}**",
               f"- Hồ sơ thông báo sớm đã được Sheets xác nhận: **{early_review_saved}**",
-              f"- Nguồn hoãn do ngân sách thời gian: **{len(budget_deferred_urls)}**",
+              f"- Nguồn hoãn do ngân sách thời gian: **{collection_budget_deferred}**",
+              f"- Nguồn hoãn do lỗi kết nối cùng máy chủ: **{len(host_transport_deferred)}**",
               f"- Lượt tra cứu bổ sung theo số hiệu/dẫn chiếu: **{source_counts['supplemental_lookup_sources']}**",
             f"- Tổng mục thu thập: **{totals['items']}**",f"- Nhận diện văn bản: **{totals['recognized']}**",
             f"- Loại do quá 60 ngày: **{totals['old']}**",f"- Chuyển sang danh sách cần xác minh ngày: **{totals['unknown_date']}**",
@@ -1679,7 +1685,7 @@ def main():
             print(f"[RUN-HEALTH-ERROR] {message}", file=sys.stderr)
         raise RuntimeError("Lượt quét chưa đạt điều kiện thành công: " + "; ".join(health_errors))
     if budget_deferred_urls:
-        print("[RUN-EXECUTION-HEALTH] Đã đồng bộ phần quét hoàn thành; còn nguồn hoãn vì ngân sách, không phải lượt quét đầy đủ.")
+        print("[RUN-EXECUTION-HEALTH] Đã đồng bộ phần quét hoàn thành; còn nguồn hoãn vì ngân sách hoặc lỗi kết nối cùng máy chủ, không phải lượt quét đầy đủ.")
     else:
         print("[RUN-EXECUTION-HEALTH] Quét đã hoàn tất và các gói đồng bộ được Google Sheets xác nhận; chất lượng dữ liệu được đánh giá riêng bằng các cảnh báo phía trên.")
 
