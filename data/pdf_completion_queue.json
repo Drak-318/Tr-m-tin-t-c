@@ -14373,9 +14373,12 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220408&classid=1&typegroupid=6": 9
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
+      "delivery_error": "URL_CONFLICT",
       "doc_number": "33/2026/TT-BNV",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
       "last_discovered_at": "2026-12-24T01:24:56+00:00",
+      "last_error": "ReceiverRejected",
       "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220408&classid=1&orggroupid=4",
@@ -14394,6 +14397,7 @@
         "header_evidence": true,
         "title": "Quy định về phân cấp thẩm quyền kiểm tra chuyên ngành một số lĩnh vực thuộc phạm vi quản lý nhà nước của Bộ Nội vụ"
       },
+      "retry_after": "2026-12-26T18:28:16+00:00",
       "source_posted_day": "2026-11-29",
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=220408&classid=1",
@@ -14404,7 +14408,7 @@
       ],
       "status": "ready",
       "title": "Quy định về phân cấp thẩm quyền kiểm tra chuyên ngành một số lĩnh vực thuộc phạm vi quản lý nhà nước của Bộ Nội vụ ngày 29/11/2026",
-      "updated_at": "2026-12-26T12:24:43+00:00"
+      "updated_at": "2026-12-26T12:28:10+00:00"
     },
     "33/2026/TT-BTC": {
       "attempts": 1,
@@ -24860,6 +24864,7 @@
         "https://xaydungchinhsach.chinhphu.vn/thong-tu-61-2026-tt-byt-huong-dan-dinh-muc-so-luong-nguoi-lam-viec-tai-tram-y-te-119261203175146496.htm": 17
       },
       "created_at": "2026-12-02T02:19:06+00:00",
+      "delivery_attempts": 1,
       "doc_number": "61/2026/TT-BYT",
       "first_discovered_at": "2026-12-02T07:02:42+00:00",
       "last_discovered_at": "2026-12-23T10:55:35+00:00",
@@ -24879,6 +24884,7 @@
         "header_evidence": true,
         "title": "Hướng dẫn về định mức số lượng người làm việc tại Trạm Y tế xã, phường, đặc khu thuậc tĩnh, thành phố trực thuộc Trung ương"
       },
+      "receipt_status": "pdf_updated",
       "source_posted_day": "2026-12-07",
       "sources": [
         "https://vubon.daklak.gov.vn/uploads/xa-vubon/tuyentruyen/khammienphi/thong-tu-61-2026-tt-byt.pdf",
@@ -24891,9 +24897,9 @@
         "https://xaydungchinhsach.chinhphu.vn/thong-tu-61-2026-tt-byt-huong-dan-dinh-muc-so-luong-nguoi-lam-viec-tai-tram-y-te-119261203175146496.htm",
         "https://thuvienphapluat.vn/phap-luat/ho-tro-phap-luat/thong-tu-612026tt-byt-huong-dan-ve-dinh-muc-so-luong-nguoi-lam-viec-tai-tram-y-te-xa-phuong-dac-khu-305173.html"
       ],
-      "status": "ready",
+      "status": "delivered",
       "title": "Thông tư 61/2026/TT-BYT hướng dẫn về định mức số lượng người làm việc tại Trạm Y tế xã, phường, đặc khu",
-      "updated_at": "2026-12-26T12:24:43+00:00"
+      "updated_at": "2026-12-26T12:28:10+00:00"
     },
     "61/2026/TT-NHNN": {
       "attempts": 17,
