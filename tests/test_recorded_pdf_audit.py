@@ -15,7 +15,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),61)
+        self.assertEqual(len(active),63)
         for ref in active:
             with self.subTest(ref=ref):
                 row={"doc_number":ref,"status":"pending"}
@@ -59,7 +59,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),73)
+        self.assertEqual(len(refs),74)
         now=max(self.now,*(datetime.fromisoformat(self.hints[ref]['checked_at']).replace(tzinfo=timezone.utc) for ref in refs))
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
@@ -128,6 +128,40 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
             h[ref]["first_page_audit"][field]=value
             self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
         self.assertEqual(row["status"],"pending")
+
+    def test_signed_ministry_publication_pins_full_bytes_and_is_not_a_receipt(self):
+        from scanner.pdf_completion import completion_document, public_url
+        now=datetime(2026,12,26,tzinfo=timezone.utc)
+        for ref in ("29/2026/TT-BNV","30/2026/TT-BNV","24/2026/TT-BVHTTDL"):
+            old=ref.startswith("24/")
+            row={"doc_number":ref,"status":"pending"}
+            hint=self.hints[ref]
+            proof=audited_pdf_proof(ref,row,self.hints,now,triage_only=old)
+            self.assertEqual(proof["doc_number"],ref)
+            self.assertEqual(proof["attachment_url"],hint["url"])
+            self.assertEqual(row["status"],"pending")
+            self.assertNotIn("receipt_status",proof)
+            doc=completion_document({**row,"proof":proof},now,{})
+            if old:
+                self.assertIsNone(doc)
+                self.assertEqual(audited_pdf_proof(ref,row,self.hints,now),{})
+            else:
+                self.assertEqual(doc["link"],hint["url"])
+                self.assertEqual(doc["doc_number"],ref)
+            for field,value in (("sha256","a"*64),
+                                ("signature_integrity","unknown"),
+                                ("signature_cn","Unrelated"),
+                                ("catalog_url","https://example.com/"),
+                                ("url",hint["url"]+"?extra=1")):
+                h=copy.deepcopy(self.hints)
+                h[ref][field]=value
+                self.assertEqual(audited_pdf_proof(ref,row,h,now,triage_only=old),{})
+            for field,value in (("pages",1),("size_bytes",1000),("doc_number","99/2026/TT-BNV")):
+                h=copy.deepcopy(self.hints)
+                h[ref]["first_page_audit"][field]=value
+                self.assertEqual(audited_pdf_proof(ref,row,h,now,triage_only=old),{})
+        self.assertEqual(public_url("https://thankhe.hungyen.gov.vn/unrelated.pdf"),"")
+        self.assertEqual(public_url("https://vpubnd.daklak.gov.vn/unrelated.pdf"),"")
 
     def test_historical_audit_does_not_close_incorrect_or_recent_reference(self):
         from scanner.pdf_completion import triage_pdf_backlog
