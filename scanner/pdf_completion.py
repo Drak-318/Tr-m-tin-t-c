@@ -12,6 +12,21 @@ from .normalizer import (normalize_document_number, canonicalize_url,
 from .date_verifier import parse_date
 from .pdf_file_roles import is_supplement_pdf
 
+# Exact audited full ministry-signed bytes served from observed public publications.
+# Integrity was checked with pdfsig; the local certificate trust chain was not
+# established. This is a pinned provenance exception, not a government-host allowlist.
+SIGNED_MINISTRY_AUDIT_ORIGINS = {
+    "29/2026/TT-BNV": ("https://thankhe.hungyen.gov.vn/uploads/files/2026/11/10/Th%C3%B4ng%20t%C6%B0%20s%E1%BB%91%2029%20c%E1%BB%A7a%20B%E1%BB%99%20N%E1%BB%99i%20v%E1%BB%A5.pdf",
+        "https://thankhe.hungyen.gov.vn/trien-khai-thuc-hien-thong-tu-so-292026tt-bnv-ngay-30102026-cua-bo-truong-bo-noi-vu-c21311.html",
+        "cdf6900bc6f8ec4706bfad03cac3973ccccf2e86d3e4cb30fb9b5aacfc52a85d", 981258, 4, "Bộ Nội vụ"),
+    "30/2026/TT-BNV": ("https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/11.2026/30-2026-TT-BNV.pdf",
+        "https://vpubnd.daklak.gov.vn/Documents/Detail/12601?alias=v-v-trien-khai-thong-tu-so-30-2026-tt-bnv-ngay-30-10-2026-cua-bo-noi-vu",
+        "4569e181415f50723bbf9c39e0ae6f8ae0aff818e42b7794aff9811edb360aa3", 1960423, 21, "Bộ Nội vụ"),
+    "24/2026/TT-BVHTTDL": ("https://bvhttdl.gov.vn/uploads/pdf/2026/09/29/tt-24.pdf",
+        "https://bvhttdl.gov.vn/Pages/van-ban-quan-ly.aspx?Page=2&nhom=1",
+        "392278cce2655e191730aad504e390f391f3f2b0a3867c413ab412eb4545e037", 929758, 10, "Bộ Văn hóa - Thể thao và Du lịch"),
+}
+
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
 DOMAINS=("media.vietnamplus.vn","phapluat.gov.vn","sav.gov.vn","toaan.gov.vn","quochoi.vn","chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
          "mof.gov.vn","mofa.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
@@ -99,6 +114,8 @@ def public_url(value):
         if p.scheme!="https" or p.username or p.password or re.search(r"(?:token|secret|password|api[_-]?key|signature|session)=",p.query,re.I):
             return ""
         from .provincial_mirrors import mirror_public_file
+        if value in {record[0] for record in SIGNED_MINISTRY_AUDIT_ORIGINS.values()}:
+            return value
         # Exact government-published certified copy, verified against a second
         # byte-identical public attachment. No general provincial-host grant.
         if value == "https://bvdk.gialai.gov.vn/wp-content/uploads/2026/12/Thong-tu-34-2026-TT-BNV.pdf":
@@ -727,6 +744,18 @@ def official_certified_mirror_origin(ref, link, hint):
     )
 
 
+def official_signed_ministry_origin(ref, link, hint):
+    """Only exact previously inspected public full-file signed-byte evidence."""
+    expected = SIGNED_MINISTRY_AUDIT_ORIGINS.get(ref)
+    audit = hint.get("first_page_audit")
+    if not expected or not isinstance(audit, dict):
+        return False
+    actual = (link, hint.get("catalog_url"), hint.get("sha256"),
+              audit.get("size_bytes"), audit.get("pages"), hint.get("signature_cn"))
+    return (actual == expected
+            and hint.get("signature_integrity") == "whole_document_valid_chain_unverified")
+
+
 def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     """Reuse a separately inspected first-page original, never a filename hint.
 
@@ -745,7 +774,8 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
         return {}
     link=public_url(hint.get("url"))
     gazette=bool(triage_only and link and official_gazette_historical_origin(ref,link,hint))
-    ordinary=bool(link and (official_audit_origin(ref,link,hint.get("catalog_url"))
+    signed_ministry=bool(link and official_signed_ministry_origin(ref,link,hint))
+    ordinary=bool(link and (signed_ministry or official_audit_origin(ref,link,hint.get("catalog_url"))
                             or (not triage_only and official_certified_mirror_origin(ref,link,hint)))
                   and urlsplit(link).path.lower().endswith(".pdf"))
     if (not (ordinary or gazette)
@@ -763,7 +793,8 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
         return {}
     age=(now.date()-day.date()).days
     if triage_only:
-        if age<=60 or not official_catalog_key(hint.get("catalog_url","")) or (urlsplit(link).hostname!="datafiles.chinhphu.vn" and not gazette):
+        if age<=60 or not (signed_ministry or (official_catalog_key(hint.get("catalog_url",""))
+                and (urlsplit(link).hostname=="datafiles.chinhphu.vn" or gazette))):
             return {}
     elif not 0<=age<=60:
         return {}
