@@ -52,6 +52,34 @@ class ProvincialMirrorPolicy(unittest.TestCase):
                                              allowed_domains=["vubon.daklak.gov.vn"])
             search.assert_not_called()
 
+    def test_nghe_an_unsigned_mirror_requires_matching_live_header_and_is_historical(self):
+        from scanner.pdf_completion import audited_pdf_proof, find_pdf, triage_pdf_backlog, completion_document
+        from datetime import timezone
+        ref="54/2026/TT-BTC"
+        url="https://datafiles.nghean.gov.vn/nan-ubnd/2920/quantritintuc20265/1475597623thong-tu-so-54_2026_tt-btc.pdf"
+        self.assertEqual(public_url(url),url)
+        for bad in (url+"?x=1",url+"#page=1",url.replace("54_2026","55_2026")):
+            self.assertFalse(mirror_public_file(bad))
+            self.assertFalse(public_url(bad))
+        hints={ref:{"url":url,"date":"2026-05-15","mirror_header_lead":True}}
+        proof={"doc_number":ref,"attachment_url":url,"attachment_kind":"pdf","date_source":"document_first_page","header_evidence":True,"date":"2026-05-15","agency":"Bộ Tài chính"}
+        now=datetime(2026,12,26,tzinfo=timezone.utc)
+        for change in ({},{"date":"2026-12-20"},{"agency":"Bộ Y tế"},{"header_evidence":False},{"attachment_url":"https://mof.gov.vn/other.pdf"}):
+            row={"doc_number":ref,"status":"pending","sources":[],"title":ref}
+            with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=hints), \\
+                 patch("scanner.review_evidence.verify_review_evidence",return_value={**proof,**change}), \\
+                 patch("scanner.collectors.search_central_reference_web",return_value=([],"")):
+                self.assertFalse(audited_pdf_proof(ref,row,hints,now,triage_only=True))
+                result=find_pdf(row)
+                if change:
+                    self.assertEqual(result,{})
+                else:
+                    self.assertEqual(result,proof)
+                    row.update(status="ready",proof=result)
+                    self.assertEqual(triage_pdf_backlog({"items":{ref:row}},now)["excluded_old"],1)
+                    self.assertIsNone(completion_document(row,now,{}))
+                    self.assertNotIn("receipt_status",row)
+
     def test_own_header_not_local_notice(self):
         item=verified_item()
         self.assertTrue(verified_central_mirror(item))

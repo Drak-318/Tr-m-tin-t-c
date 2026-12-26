@@ -11,6 +11,7 @@ TENANTS=("gov-ldg","nbh-ubnd")
 FILE_RE=re.compile(r"\.(?:pdf|docx?)$",re.I)
 # Exact public article attachment, not a province-wide host grant or issuance proof.
 EXACT_PUBLIC_MIRROR_FILES = frozenset({
+    "https://datafiles.nghean.gov.vn/nan-ubnd/2920/quantritintuc20265/1475597623thong-tu-so-54_2026_tt-btc.pdf",
     "https://vubon.daklak.gov.vn/uploads/xa-vubon/tuyentruyen/khammienphi/thong-tu-61-2026-tt-byt.pdf",
 })
 

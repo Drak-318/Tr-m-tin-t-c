@@ -60,7 +60,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),74)
+        self.assertEqual(len(refs),76)
         now=max(self.now,*(datetime.fromisoformat(self.hints[ref]['checked_at']).replace(tzinfo=timezone.utc) for ref in refs))
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
@@ -133,8 +133,8 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_signed_ministry_publication_pins_full_bytes_and_is_not_a_receipt(self):
         from scanner.pdf_completion import completion_document, public_url
         now=datetime(2026,12,26,tzinfo=timezone.utc)
-        for ref in ("29/2026/TT-BNV","30/2026/TT-BNV","24/2026/TT-BVHTTDL"):
-            old=ref.startswith("24/")
+        for ref in ("29/2026/TT-BNV","30/2026/TT-BNV","24/2026/TT-BVHTTDL","35/2026/TT-BTC","55/2026/TT-BTC"):
+            old=ref.startswith(("24/","35/","55/"))
             row={"doc_number":ref,"status":"pending"}
             hint=self.hints[ref]
             proof=audited_pdf_proof(ref,row,self.hints,now,triage_only=old)
@@ -163,6 +163,20 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
                 self.assertEqual(audited_pdf_proof(ref,row,h,now,triage_only=old),{})
         self.assertEqual(public_url("https://thankhe.hungyen.gov.vn/unrelated.pdf"),"")
         self.assertEqual(public_url("https://vpubnd.daklak.gov.vn/unrelated.pdf"),"")
+
+    def test_historical_signed_finance_copy_cannot_be_promoted(self):
+        from scanner.pdf_completion import public_url
+        now=datetime(2026,12,26,tzinfo=timezone.utc)
+        for ref in ("35/2026/TT-BTC","55/2026/TT-BTC"):
+            row={"doc_number":ref,"status":"pending"}
+            h=copy.deepcopy(self.hints)
+            h[ref]["triage_only"]=False
+            h[ref]["date"]=h[ref]["first_page_audit"]["date"]="2026-12-20"
+            self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+            h[ref]["triage_only"]=True
+            h[ref]["date"]=h[ref]["first_page_audit"]["date"]="2026-05-14"
+            self.assertEqual(audited_pdf_proof(ref,row,h,now,triage_only=True),{})
+        self.assertEqual(public_url(self.hints["35/2026/TT-BTC"]["url"]+"&extra=1"),"")
 
     def test_historical_audit_does_not_close_incorrect_or_recent_reference(self):
         from scanner.pdf_completion import triage_pdf_backlog
