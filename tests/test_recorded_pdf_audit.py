@@ -15,7 +15,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),60)
+        self.assertEqual(len(active),61)
         for ref in active:
             with self.subTest(ref=ref):
                 row={"doc_number":ref,"status":"pending"}
@@ -59,7 +59,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),69)
+        self.assertEqual(len(refs),73)
         now=max(self.now,*(datetime.fromisoformat(self.hints[ref]['checked_at']).replace(tzinfo=timezone.utc) for ref in refs))
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
@@ -106,6 +106,28 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
         h=copy.deepcopy(self.hints)
         h[ref]["date"]=h[ref]["first_page_audit"]["date"]="2026-12-10"
         self.assertEqual(audited_pdf_proof(ref,row,h,self.now,triage_only=True),{})
+
+    def test_certified_mirror_requires_exact_two_publications_and_complete_bytes(self):
+        ref="34/2026/TT-BNV"
+        row={"doc_number":ref,"status":"pending"}
+        now=datetime(2026,12,26,tzinfo=timezone.utc)
+        proof=audited_pdf_proof(ref,row,self.hints,now)
+        self.assertEqual(proof["doc_number"],ref)
+        self.assertEqual(proof["date"],"2026-12-02")
+        self.assertEqual(proof["attachment_kind"],"pdf")
+        for field,value in (("catalog_url","https://example.com/"),
+                            ("second_catalog_url","https://example.com/"),
+                            ("second_pdf_url","https://example.com/file.pdf"),
+                            ("url","https://bvdk.gialai.gov.vn/wp-content/uploads/2026/12/other.pdf"),
+                            ("sha256","a"*64)):
+            h=copy.deepcopy(self.hints)
+            h[ref][field]=value
+            self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+        for field,value in (("pages",1),("size_bytes",1000),("date","2026-12-04")):
+            h=copy.deepcopy(self.hints)
+            h[ref]["first_page_audit"][field]=value
+            self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+        self.assertEqual(row["status"],"pending")
 
     def test_historical_audit_does_not_close_incorrect_or_recent_reference(self):
         from scanner.pdf_completion import triage_pdf_backlog
