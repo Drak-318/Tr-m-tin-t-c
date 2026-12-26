@@ -3,6 +3,47 @@ from datetime import datetime, timezone
 from scanner.pdf_completion import triage_pdf_backlog
 
 class PDFBacklogTriageTests(unittest.TestCase):
+    def test_exact_misnumbered_pdf_task_retired_without_rewriting_original(self):
+        from scanner.pdf_completion import schedule,completion_document,NUMBER_ALIAS_AUDITS
+        from copy import deepcopy
+        ref="476/2026/TT-BNNMT"
+        correct="46/2026/TT-BNNMT"
+        audit=NUMBER_ALIAS_AUDITS[ref]
+        proof={"doc_number":correct,"date":audit["issue_date"],"agency":audit["agency"],"title":audit["title"],"attachment_kind":"pdf","date_source":"document_first_page","attachment_url":audit["official_pdf"]}
+        wrong={"status":"pending","doc_number":ref,"title":audit["title"],"sources":[],"candidate_checks":{},"attempts":68,"retry_after":"2026-12-27T00:00:00+00:00"}
+        good={"status":"delivered","doc_number":correct,"receipt_status":"pdf_added","proof":proof}
+        now=datetime(2026,12,26,tzinfo=timezone.utc)
+        q={"items":{ref:wrong,correct:good}}
+        untouched=deepcopy(good)
+        self.assertEqual(triage_pdf_backlog(q,now)["number_conflict"],1)
+        self.assertEqual(wrong["status"],"resolved_number_alias")
+        self.assertEqual(wrong["attempts"],68)
+        self.assertEqual(wrong["resolved_doc_number"],correct)
+        self.assertEqual(good,untouched)
+        self.assertNotIn("receipt_status",wrong)
+        self.assertIsNone(completion_document(wrong,now,{}))
+        self.assertEqual(triage_pdf_backlog(q,now)["number_conflict"],0)
+        for url in (audit["source_url"],audit["official_pdf"],audit["official_catalogue"]):
+            self.assertFalse(schedule(q,{"doc_number":ref,"title":audit["title"],"link":url},now=now))
+        self.assertTrue(schedule(q,{"doc_number":ref,"title":"Văn bản mới cần xác minh","link":"https://mae.gov.vn/van-ban/moi"},now=now))
+        self.assertEqual(wrong["status"],"pending")
+        self.assertIn("prior_number_alias_resolution",wrong)
+        self.assertEqual(triage_pdf_backlog(q,now)["number_conflict"],0)
+
+    def test_number_alias_does_not_close_uncertain_or_new_evidence(self):
+        from scanner.pdf_completion import NUMBER_ALIAS_AUDITS
+        from copy import deepcopy
+        ref="476/2026/TT-BNNMT"
+        audit=NUMBER_ALIAS_AUDITS[ref];correct=audit["correct_doc_number"]
+        wrong={"status":"pending","doc_number":ref,"title":audit["title"],"sources":[]}
+        proof={"doc_number":correct,"date":audit["issue_date"],"agency":audit["agency"],"title":audit["title"],"attachment_kind":"pdf","date_source":"document_first_page","attachment_url":audit["official_pdf"]}
+        good={"status":"delivered","doc_number":correct,"receipt_status":"pdf_added","proof":proof}
+        now=datetime(2026,12,26,tzinfo=timezone.utc)
+        for row,target in ((wrong,{**good,"receipt_status":"confirmed_memory_receipt"}), (wrong,{**good,"status":"ready"}),(wrong,{**good,"proof":{**proof,"doc_number":ref}}),({**wrong,"title":"Khác"},good),({**wrong,"sources":["https://mae.gov.vn/other"]},good),({**wrong,"proof":proof},good),({**wrong,"status":"ready"},good)):
+            q={"items":{ref:deepcopy(row),correct:deepcopy(target)}}
+            self.assertEqual(triage_pdf_backlog(q,now)["number_conflict"],0)
+            self.assertNotEqual(q["items"][ref]["status"],"resolved_number_alias")
+
     def test_old_proof_is_retained_as_terminal_not_delivered(self):
         ref="06/2026/TT-BGDĐT"
         row={"status":"manual_review","doc_number":ref,"title":ref,

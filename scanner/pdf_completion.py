@@ -35,6 +35,29 @@ SIGNED_MINISTRY_AUDIT_ORIGINS = {
 # Exact historic copies cannot become active delivery proofs even if a registry flag changes.
 SIGNED_HISTORICAL_ONLY = {"35/2026/TT-BTC": "2026-03-31", "55/2026/TT-BTC": "2026-05-15"}
 
+# Exact independently audited metadata error: the provincial page labels
+# 476 but its own attached full PDF says 46, and pages 2–145 match the
+# official government PDF. Only the old number-only task can be retired.
+NUMBER_ALIAS_AUDITS = {
+    "476/2026/TT-BNNMT": {
+        "correct_doc_number": "46/2026/TT-BNNMT",
+        "title": "Quy định Kiến trúc dữ liệu, Khung quản trị, quản lý dữ liệu và Từ điển dữ liệu lĩnh vực giảm nghèo",
+        "source_url": "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat/quy-dinh-kien-truc-du-lieu-khung-quan-tri-quan-ly-du-lieu-va-tu-dien-du-lieu-linh-vuc-giam-ngheo.html",
+        "source_pdf": "https://snn.quangngai.gov.vn/upload/2006768/20261102/2__du_thao_thong_tu_28102026_-_final_261030085753__30102026090205_signed_9bec9.pdf",
+        "source_fingerprint": "147d947edd3d57e6e4e5d7bbba3dcbdd74948d8445806f36167c3f965058941d",
+        "source_sha256": "6071e03216298a05f72d18a9ac7e0042677c0c755a6c3c30a202c108c8ae0c5d",
+        "official_catalogue": "https://vanban.chinhphu.vn/?pageid=27160&docid=220126",
+        "official_pdf": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/46-bnnmt.signed.pdf",
+        "official_fingerprint": "e66e295e089c1e9f75015bc67fe86e9db3545735e9f9f0a612b3365b7b8bbba6",
+        "official_sha256": "eeabf6bf5c1f0f0202b3a64de24b6a2624ffe0925da04d4b9a67cc1c0550c3f5",
+        "agency": "Bộ Nông nghiệp và Môi trường",
+        "issue_date": "2026-10-29",
+        "pages": 145,
+        "identical_body_render_pages": 144,
+        "audited_on": "2026-12-26"
+    },
+}
+
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
 DOMAINS=("media.vietnamplus.vn","phapluat.gov.vn","sav.gov.vn","toaan.gov.vn","quochoi.vn","chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
          "mof.gov.vn","mofa.gov.vn","moj.gov.vn","moha.gov.vn","moit.gov.vn","moc.gov.vn",
@@ -545,6 +568,19 @@ def schedule(queue,row,existing=False,now=None):
     entry=entries.setdefault(ref,{"status":"pending","attempts":0,"created_at":now_iso(),"sources":[]})
     if entry.get("status") in {"delivered","excluded_old"}:
         return False
+    if entry.get("status")=="resolved_number_alias":
+        alias=NUMBER_ALIAS_AUDITS.get(ref,{})
+        # Reopen only on genuinely independent public evidence; the exact
+        # mislabelled catalogue or its known 46 PDF cannot resurrect 476.
+        incoming=[public_url(row.get(k)) for k in ("attachment_url","pdf_url","source_url","link")]
+        # Non-catalogue URLs have an empty key and remain independent.
+        independent=[v for v in incoming if v and v not in {alias.get("source_url"),alias.get("source_pdf"),alias.get("official_pdf")}
+                     and not (official_catalog_key(v) and official_catalog_key(v)==official_catalog_key(alias.get("official_catalogue","")))]
+        if not independent:
+            return False
+        entry["prior_number_alias_resolution"]=entry.pop("resolution",{})
+        entry.update(status="pending",title=str(row.get("title") or ref)[:500])
+        entry.pop("triage_reason",None)
     # Regression examples are not a production priority signal.
     entry.pop("operator_reported",None)
     if existing:
@@ -1292,12 +1328,38 @@ def eligible_ready_delivery(queue,now=None,receipts=None):
             or repair_retry_token(ref,row,receipts)]
 
 
+def reconcile_known_number_alias(row,ref,queue):
+    """Retire the one proven mislabel without treating it as a PDF receipt."""
+    audit=NUMBER_ALIAS_AUDITS.get(ref)
+    if (not audit or row.get("status")!="pending" or row.get("doc_number")!=ref
+            or row.get("title")!=audit["title"] or row.get("proof") or row.get("sources")
+            or row.get("candidate_checks") or row.get("previous_link") or row.get("prior_number_alias_resolution")):
+        return False
+    target=queue.get("items",{}).get(audit["correct_doc_number"],{})
+    proof=target.get("proof",{})
+    if (target.get("status")!="delivered" or target.get("doc_number")!=audit["correct_doc_number"]
+            or target.get("receipt_status") not in {"pdf_added","pdf_updated","pdf_already_present"}
+            or proof.get("doc_number")!=audit["correct_doc_number"]
+            or proof.get("date")!=audit["issue_date"] or proof.get("agency")!=audit["agency"]
+            or proof.get("title")!=audit["title"] or proof.get("date_source")!="document_first_page"
+            or proof.get("attachment_kind")!="pdf" or proof.get("attachment_url")!=audit["official_pdf"]):
+        return False
+    row.update(status="resolved_number_alias",resolved_doc_number=audit["correct_doc_number"],
+               resolution={"basis":"exact_public_attachment_header_and_existing_pdf_receipt",**audit},
+               triage_reason="Số hiệu trên danh mục sai; tệp đính kèm và bản gốc chính thức đã đối chiếu",updated_at=now_iso())
+    row.pop("retry_after",None)
+    return True
+
+
 def triage_pdf_backlog(queue,now=None):
-    """Close only proven out-of-window records; preserve mismatched hints for review."""
+    """Close proven historical records and exact audited number aliases; preserve other mismatches."""
     now=now or datetime.now(timezone.utc)
     stats={"excluded_old":0,"number_conflict":0}
     hints=pdf_candidate_hints()
     for ref,row in list(queue.get("items",{}).items()):
+        if reconcile_known_number_alias(row,ref,queue):
+            stats["number_conflict"]+=1
+            continue
         if row.get("status") not in {"pending","manual_review","ready"}:
             continue
         if reference_year_expired(ref,now):
