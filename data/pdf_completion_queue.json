@@ -14793,7 +14793,7 @@
       "updated_at": "2026-12-09T01:42:29+00:00"
     },
     "34/2026/TT-BNV": {
-      "attempts": 60,
+      "attempts": 61,
       "candidate_checks": {
         "https://luatvietnam.vn/chinh-sach/thong-tu-34-2026-tt-bnv-sua-doi-thong-tu-11-2011-tt-bnv-460132-d1.html": 39,
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-342026tt-bnv-sua-doi-bo-sung-huong-dan-to-chuc-va-chinh-sach-doi-voi-thanh-nien-xung-phong-70128.html": 39,
@@ -14803,19 +14803,33 @@
       "doc_number": "34/2026/TT-BNV",
       "first_discovered_at": "2026-12-11T07:37:28+00:00",
       "last_discovered_at": "2026-12-21T08:09:07+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/chinh-sach/thong-tu-34-2026-tt-bnv-sua-doi-thong-tu-11-2011-tt-bnv-460132-d1.html",
-      "retry_after": "2026-12-26T08:04:38+00:00",
+      "proof": {
+        "agency": "Bộ Nội vụ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://bvdk.gialai.gov.vn/wp-content/uploads/2026/12/Thong-tu-34-2026-TT-BNV.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "e918e05a105c40d847f82f5bfc43e5c82bd15082c8895df5d3afbfef0bc0cefa",
+        "basis": "issue_date_attachment",
+        "date": "2026-12-02",
+        "date_source": "document_first_page",
+        "doc_number": "34/2026/TT-BNV",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Sửa đổi, bổ sung một số điều của Thông tư số 11/2011/TT-BNV ngày 26 tháng 9 năm 2011 của Bộ trưởng Bộ Nội vụ hướng dẫn thi hành một số điều của Nghị định số 12/2011/NĐ-CP ngày 30 tháng 01 năm 2011 của Chính phủ về tổ chức và chính sách đối với thanh niên xung phong"
+      },
       "sources": [
+        "https://bvdk.gialai.gov.vn/wp-content/uploads/2026/12/Thong-tu-34-2026-TT-BNV.pdf",
         "https://thuvienphapluat.vn/van-ban/Van-hoa-Xa-hoi/Thong-tu-34-2026-TT-BNV-sua-doi-Thong-tu-11-2011-TT-BNV-huong-dan-Nghi-dinh-12-2011-ND-CP-737947.aspx",
         "https://luatvietnam.vn/chinh-sach/thong-tu-34-2026-tt-bnv-sua-doi-thong-tu-11-2011-tt-bnv-460132-d1.html",
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-342026tt-bnv-sua-doi-bo-sung-huong-dan-to-chuc-va-chinh-sach-doi-voi-thanh-nien-xung-phong-70128.html"
       ],
-      "status": "pending",
+      "status": "ready",
       "title": "Thông cáo báo chí văn bản quy phạm pháp luật do Hội đồng nhân dân, Ủy ban nhân dân tỉnh ban hành trong tháng 11 năm 2026",
-      "updated_at": "2026-12-26T03:09:12+00:00"
+      "updated_at": "2026-12-26T03:40:31+00:00"
     },
     "34/2026/TT-NHNN": {
       "attempts": 3,
@@ -15039,11 +15053,26 @@
       "first_discovered_at": "2026-12-14T11:15:33+00:00",
       "last_discovered_at": "2026-12-26T01:00:04+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T01:06:07+00:00",
+      "proof": {
+        "agency": "Chính phủ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/346_2026_nd-cp_05092026-signed.signed.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "ee1d6b89362982bbe57c0455243b3b63d1a59ba8f5ed6215ce6f153d3bc1f63b",
+        "basis": "issue_date_attachment",
+        "date": "2026-09-05",
+        "date_source": "document_first_page",
+        "doc_number": "346/2026/NĐ-CP",
+        "doc_type": "Nghị định",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Sửa đổi, bổ sung một số điều của Nghị định số 58/2018/NĐ-CP ngày 18 tháng 4 năm 2018 của Chính phủ về bảo hiểm nông nghiệp"
+      },
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=219420",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/346_2026_nd-cp_05092026-signed.signed.pdf",
         "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-346-2026-nd-cp-sua-doi-bo-sung-mot-so-dieu-cua-nghi-dinh-so-58-2018-nd-cp-ngay-18-thang-4-nam-2018-cua-chinh-phu-ve-bao-hiem-nong-nghiep--03d18d50-acbc-11f1-8382-17504c34a4f6",
         "https://luatvietnam.vn/bao-hiem/nghi-dinh-346-2026-nd-cp-sua-doi-nghi-dinh-58-2018-nd-cp-ve-bao-hiem-nong-nghiep-446994-d1.html",
         "https://m.thuvienphapluat.vn/van-ban/Bao-hiem/Nghi-dinh-346-2026-ND-CP-sua-doi-Nghi-dinh-58-2018-ND-CP-bao-hiem-nong-nghiep-341080.aspx",
@@ -15051,9 +15080,10 @@
         "https://thuvienphapluat.vn/van-ban/Bao-hiem/Nghi-dinh-346-2026-ND-CP-sua-doi-Nghi-dinh-58-2018-ND-CP-bao-hiem-nong-nghiep-341080.aspx",
         "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-346-2026-nd-cp-470417/68368.htm"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Nghị định số 346/2026/NĐ-CP của Chính phủ về việc sửa đổi, bổ sung một số điều của Nghị định số 58/2018/NĐ-CP ngày 18/4/2018 của Chính phủ về bảo hiểm nông nghiệp, có hiệu lực thi hành từ ngày 20/10/2026 .CÔNG AN BẠC LIÊU - CÔNG AN TỈNH CÀ MAU",
-      "updated_at": "2026-12-26T01:06:03+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T03:43:29+00:00"
     },
     "347/2026/NĐ-CP": {
       "attempts": 28,
@@ -23419,11 +23449,26 @@
       "first_discovered_at": "2026-12-05T08:09:44+00:00",
       "last_discovered_at": "2026-12-26T03:34:17+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-26T11:20:55+00:00",
+      "proof": {
+        "agency": "Bộ Giáo dục và Đào tạo",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/57-bgddt.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "0f94bb2ffc632c687340cee100832901c7fe7309ae08cf74e615bf66821bea1e",
+        "basis": "issue_date_attachment",
+        "date": "2026-07-07",
+        "date_source": "document_first_page",
+        "doc_number": "57/2026/TT-BGDĐT",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định về bảo đảm chất lượng giáo dục đối với cơ sở giáo dục mầm non, cơ sở giáo dục phổ thông, cơ sở giáo dục thường xuyên; công nhận đạt chuẩn quốc gia đối với trường mầm non và trường phổ thông"
+      },
       "sources": [
         "https://vanban.chinhphu.vn/?docid=218991&pageid=27160",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/57-bgddt.pdf",
         "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/chu-de/thong-tu-572026tt-bgddt",
         "https://hcm.edu.vn/van-ban/thong-tu-so-572026tt-bgddt-ngay-07-thang-7-nam-2026-cua-bo-giao-duc-va-dao-tao/vbct/42236/89193",
         "https://m.thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-57-2026-TT-BGDDT-bao-dam-chat-luong-giao-duc-co-so-giao-duc-mam-non-716471.aspx",
@@ -23432,9 +23477,10 @@
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-57-2026-tt-bgddt-quy-dinh-ve-bao-dam-chat-luong-giao-duc-doi-voi-co-so-giao-duc-mam-non-co-so-giao-duc-pho-thong-co-so-giao-duc-thuong-xuyen-cong-nhan-dat-chuan-quoc-gia-doi-voi-truong-mam-non-va-truong-pho-thong--a129d980-c586-11f1-b941-c968f91682ba",
         "https://ththanhan.hcm.edu.vn/van-ban-cua-bo/thong-tu-572026tt-bgddt-ngay-07072026-quy-dinh-ve-bao-dam-chat-luong-giao-duc-d/vbct/148465/1418301"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Sao y Quyết định số 3220/QĐ-BGDĐT ngày 05/11/2026 của Bộ Giáo dục và Đào tạo Về việc đính chính Thông tư số 57/2026/TT-BGDĐT ngày 07 tháng 7 năm 2026 của Bộ trưởng Bộ Giáo dục và Đào tạo quy định về bảo đảm chất lượng giáo dục đối với cơ s - Cổng thông tin điện tử tỉnh Lào Cai",
-      "updated_at": "2026-12-26T03:34:17+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T03:43:29+00:00"
     },
     "57/2026/TT-BKHCN": {
       "attempts": 7,
@@ -27443,19 +27489,35 @@
       "first_discovered_at": "2026-12-11T04:17:56+00:00",
       "last_discovered_at": "2026-12-26T03:33:11+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T03:10:20+00:00",
+      "proof": {
+        "agency": "Bộ Tài chính",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/75-btc.signed.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "ba7d9c1e5687b36c56a8c65846b7925efd7cd0762134515c3693dba60ed53c70",
+        "basis": "issue_date_attachment",
+        "date": "2026-06-25",
+        "date_source": "document_first_page",
+        "doc_number": "75/2026/TT-BTC",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định quản lý, sử dụng và quyết toán kinh phí chi thường xuyên ngân sách nhà nước thực hiện Chương trình mục tiêu quốc gia về phát triển văn hóa giai đoạn 2025 - 2035, giai đoạn I: từ năm 2025 đến năm 2030"
+      },
       "sources": [
         "https://chinhphu.vn/?pageid=27160&docid=218719&classid=1&orggroupid=4",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/75-btc.signed.pdf",
         "https://thuvienphapluat.vn/van-ban/tai-chinh-nha-nuoc/thong-tu-75-2026-tt-btc-quyet-toan-kinh-phi-chi-thuong-xuyen-phat-trien-van-hoa-713160.aspx",
-        "https://m.thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-75-2026-TT-BTC-quyet-toan-kinh-phi-chi-thuong-xuyen-phat-trien-van-hoa-713160.aspx",
         "https://luatvietnam.vn/tai-chinh/thong-tu-75-2026-tt-btc-quy-dinh-quan-ly-kinh-phi-chuong-trinh-phat-trien-van-hoa-2025-2035-439535-d1.html",
-        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-75-2026-tt-btc-quy-dinh-quan-ly-su-dung-va-quyet-toan-kinh-phi-chi-thuong-xuyen-ngan-sach-nha-nuoc-thuc-hien-chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-giai-doan-2025-2035-giai-doan-i-tu-nam-2025-den-nam-2030--e88ba540-80c3-11f1-a804-7d0fce5830fd"
+        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-75-2026-tt-btc-quy-dinh-quan-ly-su-dung-va-quyet-toan-kinh-phi-chi-thuong-xuyen-ngan-sach-nha-nuoc-thuc-hien-chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-giai-doan-2025-2035-giai-doan-i-tu-nam-2025-den-nam-2030--e88ba540-80c3-11f1-a804-7d0fce5830fd",
+        "https://m.thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-75-2026-TT-BTC-quyet-toan-kinh-phi-chi-thuong-xuyen-phat-trien-van-hoa-713160.aspx"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư số 75/2026/TT-BTC Quy định quản lý, sử dụng và quyết toán kinh phí chi thường xuyên ngân sách nhà nước thực hiện Chương trình mục tiêu quốc gia về phát triển văn hóa giai đoạn 2025 - 2035, giai đoạn I: từ năm 2025 đến năm 2030 - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-26T03:33:11+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T03:43:29+00:00"
     },
     "75/2026/TT-BXD": {
       "attempts": 72,
@@ -30154,19 +30216,35 @@
       "first_discovered_at": "2026-12-03T07:23:29+00:00",
       "last_discovered_at": "2026-12-26T03:04:32+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T01:06:22+00:00",
+      "proof": {
+        "agency": "Bộ Tài chính",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/89-btc.signed.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "952c45ffc0f10bfc176bd9ae6b3d204fd3a034294ee270278957b9c11e1471dc",
+        "basis": "issue_date_attachment",
+        "date": "2026-06-30",
+        "date_source": "document_first_page",
+        "doc_number": "89/2026/TT-BTC",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định chi tiết một số điều của Luật Quản lý thuế và Nghị định số 252/2026/NĐ-CP của Chính phủ quy định chi tiết một số điều và biện pháp để tổ chức, hướng dẫn thi hành Luật Quản lý thuế"
+      },
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=218974&classid=1&orggroupid=4",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/89-btc.signed.pdf",
         "https://phapluat.gov.vn/legal-documents/f989a690-80e5-11f1-abb8-b75cd8c90162",
         "https://luatvietnam.vn/thue/thong-tu-89-2026-tt-btc-quy-dinh-chi-tiet-luat-quan-ly-thue-va-nghi-dinh-252-2026-nd-cp-440483-d1.html",
         "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=218974",
         "https://thuvienphapluat.vn/van-ban/Thue-Phi-Le-Phi/Thong-tu-89-2026-TT-BTC-huong-dan-Luat-Quan-ly-thue-va-Nghi-dinh-252-2026-ND-CP-714011.aspx"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Cách điền Mẫu 01/BKNT-KTNT Bảng kê chi tiết số tiền thuế đã nộp thuế thay theo Thông tư 89/2026/TT-BTC ra sao? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-26T03:04:32+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T03:43:29+00:00"
     },
     "89/2026/TT-BXD": {
       "attempts": 1,
