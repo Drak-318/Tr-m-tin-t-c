@@ -111,3 +111,18 @@ Independent PDF verification remains read-only. The serialized publisher pins it
 ## Runtime consumer inventory and blocked cutover gate
 
 `python -m scripts.state_consumer_inventory --ref HEAD` inspects only checked-in source code at one immutable commit (not the state content), enumerates literal runtime paths and names, propagates Python import dependencies and workflow Python/JS entrypoints, and checks critical current reader/writer routes. Use `--full` for complete static evidence. This audit is deliberately conservative and explicitly does not authorize cutover: dynamic paths, function reachability, external browser/Apps Script and manual operator behavior still need review. In particular the watchdog reads raw scan history and PDF queue from the main checkout; the read-only MCP server dynamically opens raw data files, and scanner modules have direct path and write dependencies. A shared hydrated-state route must preserve these consumers and all serialized writers before changing main's role. CI recomputes dependencies on real code, without an external request, Git mutation, or state content export.
+
+## Hydrated read-only consumer parity
+
+The compressed branch CI rehearsal now also compares the actual six MCP reader
+functions and five watchdog outputs (health summary and four PDF recovery
+scenarios) against raw data extracted from the same immutable source commit.
+The evaluation clock is pinned to that commit; no scheduler dispatch or receiver
+calls occur. Missing MCP queue data fails the proof rather than comparing two
+unavailable results. Regression fixtures verify receipt loss and missing queue
+are rejected. Only aggregate counts are logged, and no snapshot is uploaded.
+The repository is public; do not publish an additional persistent runtime backup
+there. A separately authorized private destination and an all-consumer live
+cutover plan remain necessary. This proves local hydrated-reader parity, not
+production routing, actual receiver receipt reconciliation, or live watchdog
+behavior on a new data branch.

@@ -84,7 +84,7 @@ def restore_bundle(source_root, bundle_root, ref, destination):
     return commit, manifest
 
 
-def prove(source_root, ref):
+def prove(source_root, ref, consumer_parity=False):
     with tempfile.TemporaryDirectory(prefix="ttt-compressed-branch-proof-") as tmp:
         root = Path(tmp)
         bundle = root / "runtime-state"
@@ -94,16 +94,21 @@ def prove(source_root, ref):
             raise ValueError("Compressed branch rehearsal mismatch")
         if git(bundle, "remote").strip():
             raise ValueError("Offline bundle unexpectedly has a remote")
-        return {**summary(manifest), "bundle_commit": commit, "bundle_blobs": len(EXPECTED),
-                "location": "disposable local Git only"}
+        result = {**summary(manifest), "bundle_commit": commit, "bundle_blobs": len(EXPECTED),
+                  "location": "disposable local Git only"}
+        if consumer_parity:
+            from scripts.state_consumer_rehearsal import prove_consumers
+            result.update(prove_consumers(source_root, manifest["commit"], root / "rehydrated", root / "raw"))
+        return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--ref", default="HEAD")
+    parser.add_argument("--consumer-parity", action="store_true")
     args = parser.parse_args()
-    print("[COMPRESSED STATE BRANCH VERIFIED]", json.dumps(prove(args.root, args.ref), sort_keys=True))
+    print("[COMPRESSED STATE BRANCH VERIFIED]", json.dumps(prove(args.root, args.ref, args.consumer_parity), sort_keys=True))
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ jobs:
       - name: Prove immutable runtime generation
         run: python -m scripts.state_generation prove --ref HEAD
       - name: Rehearse compressed-only data branch with actual committed state
-        run: python -m scripts.state_branch_bundle --ref HEAD
+        run: python -m scripts.state_branch_bundle --ref HEAD --consumer-parity
       - name: Inventory current runtime-state consumers before any migration
         run: python -m scripts.state_consumer_inventory --ref HEAD
       - name: Test isolated MCP client and server
