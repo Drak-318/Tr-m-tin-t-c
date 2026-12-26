@@ -15523,16 +15523,32 @@
       "first_discovered_at": "2026-12-15T10:52:36+00:00",
       "last_discovered_at": "2026-12-20T15:19:58+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T09:32:58+00:00",
+      "proof": {
+        "agency": "Bộ Tài chính",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://sngv.dongnai.gov.vn/vi/van-ban/detail/Thong-tu-3/?download=1&id=0",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "5bd606819e7caaa50cd2184907fd77d088af0dab13762a39d21ee79305cfc84f",
+        "basis": "issue_date_attachment",
+        "date": "2026-03-31",
+        "date_source": "document_first_page",
+        "doc_number": "35/2026/TT-BTC",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định chế độ tiếp khách nước ngoài vào làm việc tại Việt Nam, chế độ chi tổ chức hội nghị, hội thảo quốc tế tại Việt Nam và chế độ tiếp khách trong nước"
+      },
       "sources": [
+        "https://sngv.dongnai.gov.vn/vi/van-ban/detail/Thong-tu-3/?download=1&id=0",
         "https://luatvietnam.vn/hanh-chinh/thong-tu-35-2026-tt-btc-quy-dinh-che-do-tiep-khach-va-to-chuc-hoi-nghi-tai-viet-nam-430995-d1.html",
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-35-2026-tt-btc-quy-dinh-che-do-tiep-khach-nuoc-ngoai-vao-lam-viec-tai-viet-nam-che-do-chi-to-chuc-hoi-nghi-hoi-thao-quoc-te-tai-viet-nam-va-che-do-tiep-khach-trong-nuoc--035c1540-6007-11f1-ad9a-9502dcef9cad"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Lai Châu quy định mức chi tiếp khách trong nước tối đa 500.000 đồng/suất ăn",
-      "updated_at": "2026-12-26T09:32:52+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T13:30:01+00:00"
     },
     "350/2026/NĐ-CP": {
       "attempts": 3,
@@ -23048,30 +23064,34 @@
       "updated_at": "2026-12-03T06:54:33+00:00"
     },
     "54/2026/TT-BTC": {
-      "attempts": 41,
+      "attempts": 42,
       "candidate_checks": {
+        "https://datafiles.nghean.gov.vn/nan-ubnd/2920/quantritintuc20265/1475597623thong-tu-so-54_2026_tt-btc.pdf": 1,
         "https://luatvietnam.vn/tai-chinh/thong-tu-54-2026-tt-btc-quy-dinh-quan-ly-khau-hao-tai-san-ha-tang-thuy-loi-434835-d1.html": 19,
-        "https://m.thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-54-2026-TT-BTC-che-do-tinh-hao-mon-quan-ly-tai-san-ket-cau-ha-tang-thuy-loi-705763.aspx": 18,
+        "https://m.thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-54-2026-TT-BTC-che-do-tinh-hao-mon-quan-ly-tai-san-ket-cau-ha-tang-thuy-loi-705763.aspx": 19,
         "https://thuvienphapluat.vn/van-ban/tai-chinh-nha-nuoc/Thong-tu-54-2026-TT-BTC-che-do-quan-ly-tinh-hao-mon-tai-san-ket-cau-ha-tang-thuy-loi-705763.aspx": 19,
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-54-2026-tt-btc-quy-dinh-che-do-quan-ly-tinh-hao-mon-trich-khau-hao-tai-san-ket-cau-ha-tang-thuy-loi-va-huong-dan-viec-ke-khai-bao-cao-tai-san-ket-cau-ha-tang-thuy-loi--8485d550-5a46-11f1-85c7-798ecf1c24de": 18
       },
       "created_at": "2026-12-05T07:46:40+00:00",
       "doc_number": "54/2026/TT-BTC",
       "first_discovered_at": "2026-12-05T07:46:40+00:00",
+      "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
+      "last_direct_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_discovered_at": "2026-12-07T09:19:07+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-26T23:08:55+00:00",
+      "retry_after": "2026-12-27T13:28:09+00:00",
       "sources": [
-        "https://thuvienphapluat.vn/van-ban/tai-chinh-nha-nuoc/Thong-tu-54-2026-TT-BTC-che-do-quan-ly-tinh-hao-mon-tai-san-ket-cau-ha-tang-thuy-loi-705763.aspx",
-        "https://luatvietnam.vn/tai-chinh/thong-tu-54-2026-tt-btc-quy-dinh-quan-ly-khau-hao-tai-san-ha-tang-thuy-loi-434835-d1.html",
+        "https://datafiles.nghean.gov.vn/nan-ubnd/2920/quantritintuc20265/1475597623thong-tu-so-54_2026_tt-btc.pdf",
         "https://m.thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-54-2026-TT-BTC-che-do-tinh-hao-mon-quan-ly-tai-san-ket-cau-ha-tang-thuy-loi-705763.aspx",
-        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-54-2026-tt-btc-quy-dinh-che-do-quan-ly-tinh-hao-mon-trich-khau-hao-tai-san-ket-cau-ha-tang-thuy-loi-va-huong-dan-viec-ke-khai-bao-cao-tai-san-ket-cau-ha-tang-thuy-loi--8485d550-5a46-11f1-85c7-798ecf1c24de"
+        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-54-2026-tt-btc-quy-dinh-che-do-quan-ly-tinh-hao-mon-trich-khau-hao-tai-san-ket-cau-ha-tang-thuy-loi-va-huong-dan-viec-ke-khai-bao-cao-tai-san-ket-cau-ha-tang-thuy-loi--8485d550-5a46-11f1-85c7-798ecf1c24de",
+        "https://thuvienphapluat.vn/van-ban/tai-chinh-nha-nuoc/Thong-tu-54-2026-TT-BTC-che-do-quan-ly-tinh-hao-mon-tai-san-ket-cau-ha-tang-thuy-loi-705763.aspx",
+        "https://luatvietnam.vn/tai-chinh/thong-tu-54-2026-tt-btc-quy-dinh-quan-ly-khau-hao-tai-san-ha-tang-thuy-loi-434835-d1.html"
       ],
       "status": "pending",
       "title": "Thông tư 54/2026/TT-BTC: Quy định quản lý, khấu hao tài sản hạ tầng thủy lợi - LuatVietnam",
-      "updated_at": "2026-12-25T23:08:51+00:00"
+      "updated_at": "2026-12-26T13:27:53+00:00"
     },
     "54/2026/TT-BYT": {
       "attempts": 65,
@@ -23264,17 +23284,33 @@
       "first_discovered_at": "2026-12-12T10:25:20+00:00",
       "last_discovered_at": "2026-12-17T13:53:38+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T07:36:12+00:00",
+      "proof": {
+        "agency": "Bộ Tài chính",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://dnieza.dongnai.gov.vn/Shared%20Documents/Thong%20tu%2055%20bieu%20mau%20dau%20tu.pdf",
+        "audit_date": "2026-12-26",
+        "audit_sha256": "a6e6ded7247c2851ce8f258fb857e4a6d48e1da150601bc2f117fb8389ceb93e",
+        "basis": "issue_date_attachment",
+        "date": "2026-05-15",
+        "date_source": "document_first_page",
+        "doc_number": "55/2026/TT-BTC",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định mẫu văn bản, báo cáo liên quan đến hoạt động đầu tư tại Việt Nam và xúc tiến đầu tư"
+      },
       "sources": [
+        "https://dnieza.dongnai.gov.vn/Shared%20Documents/Thong%20tu%2055%20bieu%20mau%20dau%20tu.pdf",
         "https://luatvietnam.vn/dau-tu/thong-tu-55-2026-tt-btc-quy-dinh-mau-van-ban-bao-cao-dau-tu-tai-viet-nam-434846-d1.html",
-        "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-55-2026-TT-BTC-mau-van-ban-bao-cao-lien-quan-den-hoat-dong-dau-tu-tai-Viet-Nam-705723.aspx",
-        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-55-2026-tt-btc-quy-dinh-mau-van-ban-bao-cao-lien-quan-den-hoat-dong-dau-tu-tai-viet-nam-va-xuc-tien-dau-tu--a3a01930-688a-11f1-8a70-7de362cae0fb"
+        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-55-2026-tt-btc-quy-dinh-mau-van-ban-bao-cao-lien-quan-den-hoat-dong-dau-tu-tai-viet-nam-va-xuc-tien-dau-tu--a3a01930-688a-11f1-8a70-7de362cae0fb",
+        "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-55-2026-TT-BTC-mau-van-ban-bao-cao-lien-quan-den-hoat-dong-dau-tu-tai-Viet-Nam-705723.aspx"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Tổng hợp Mẫu Giấy chứng nhận đăng ký đầu tư 2026 theo Thông tư 55/2026/TT-BTC chi tiết thế nào? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-26T07:36:04+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T13:30:01+00:00"
     },
     "55/2026/TT-BYT": {
       "attempts": 65,
