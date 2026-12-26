@@ -25,7 +25,15 @@ SIGNED_MINISTRY_AUDIT_ORIGINS = {
     "24/2026/TT-BVHTTDL": ("https://bvhttdl.gov.vn/uploads/pdf/2026/09/29/tt-24.pdf",
         "https://bvhttdl.gov.vn/Pages/van-ban-quan-ly.aspx?Page=2&nhom=1",
         "392278cce2655e191730aad504e390f391f3f2b0a3867c413ab412eb4545e037", 929758, 10, "Bộ Văn hóa - Thể thao và Du lịch"),
+    "35/2026/TT-BTC": ("https://sngv.dongnai.gov.vn/vi/van-ban/detail/Thong-tu-3/?download=1&id=0",
+        "https://sngv.dongnai.gov.vn/vi/van-ban/detail/Thong-tu-3/",
+        "5bd606819e7caaa50cd2184907fd77d088af0dab13762a39d21ee79305cfc84f", 11132923, 25, "BỘ TÀI CHÍNH"),
+    "55/2026/TT-BTC": ("https://dnieza.dongnai.gov.vn/Shared%20Documents/Thong%20tu%2055%20bieu%20mau%20dau%20tu.pdf",
+        "https://dnieza.dongnai.gov.vn/Pages/newsdetail.aspx?CatId=104&NewsId=4972",
+        "a6e6ded7247c2851ce8f258fb857e4a6d48e1da150601bc2f117fb8389ceb93e", 4773750, 205, "BỘ TÀI CHÍNH"),
 }
+# Exact historic copies cannot become active delivery proofs even if a registry flag changes.
+SIGNED_HISTORICAL_ONLY = {"35/2026/TT-BTC": "2026-03-31", "55/2026/TT-BTC": "2026-05-15"}
 
 QUEUE_PATH=DATA_DIR/"pdf_completion_queue.json"
 DOMAINS=("media.vietnamplus.vn","phapluat.gov.vn","sav.gov.vn","toaan.gov.vn","quochoi.vn","chinhphu.vn","baochinhphu.vn","cdnchinhphu.vn","vbpl.vn","moet.gov.vn","moh.gov.vn",
@@ -777,9 +785,14 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     link=public_url(hint.get("url"))
     gazette=bool(triage_only and link and official_gazette_historical_origin(ref,link,hint))
     signed_ministry=bool(link and official_signed_ministry_origin(ref,link,hint))
+    if ref in SIGNED_HISTORICAL_ONLY and (not triage_only or audit.get("date")!=SIGNED_HISTORICAL_ONLY[ref] or not signed_ministry):
+        return {}
+    # One pinned historical signed download is served by an exact query URL,
+    # not a .pdf path. No such route is allowed for active delivery.
+    historical_download=bool(triage_only and signed_ministry and ref in SIGNED_HISTORICAL_ONLY)
     ordinary=bool(link and (signed_ministry or official_audit_origin(ref,link,hint.get("catalog_url"))
                             or (not triage_only and official_certified_mirror_origin(ref,link,hint)))
-                  and urlsplit(link).path.lower().endswith(".pdf"))
+                  and (urlsplit(link).path.lower().endswith(".pdf") or historical_download))
     if (not (ordinary or gazette)
             or audit.get("doc_number")!=ref or audit.get("date")!=hint.get("date")
             or audit.get("agency")!=issuer_from_document_number(ref)
@@ -1025,6 +1038,19 @@ def find_pdf(entry):
                     return None
                 evidence={**evidence,"catalog_url":runtime[0]["catalog_url"],"catalog_issue_date":runtime[0]["date"]}
             lead=hints.get(ref,{})
+            if lead.get("mirror_header_lead") and public_url(lead.get("url")) in {url,public_url(evidence.get("attachment_url"))}:
+                # An independently observed unsigned public mirror is only a
+                # lead. Date, issuer, and exact attachment must agree with the
+                # ordinary live first-page verifier before historical triage.
+                day=parse_date(evidence.get("date"))
+                expected_day=parse_date(lead.get("date"))
+                if (not day or not expected_day or day.date()!=expected_day.date()
+                        or not evidence.get("header_evidence")
+                        or evidence.get("agency")!=issuer_from_document_number(ref)
+                        or public_url(evidence.get("attachment_url"))!=public_url(lead.get("url"))):
+                    entry["last_attachment_error"]="ATTACHMENT_CATALOG_DATE_MISMATCH"
+                    observed_attachment_error="ATTACHMENT_CATALOG_DATE_MISMATCH"
+                    return None
             if lead.get("catalog_lead") and public_url(lead.get("url")) in {url,public_url(evidence.get("attachment_url"))}:
                 day=parse_date(evidence.get("date"))
                 catalogue_day=parse_date(lead.get("date"))
