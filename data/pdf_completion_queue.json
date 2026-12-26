@@ -1012,9 +1012,9 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "06/2026/TT-BNV": {
-      "attempts": 62,
+      "attempts": 63,
       "candidate_checks": {
-        "https://dinhcuong.quangngai.gov.vn/upload/2007030/20260519/Thong%20tu%2006_2026_TT-BNV%20ngay%2029.4.2026.pdf": 1,
+        "https://dinhcuong.quangngai.gov.vn/upload/2007030/20260519/Thong%20tu%2006_2026_TT-BNV%20ngay%2029.4.2026.pdf": 2,
         "https://luatvietnam.vn/co-cau-to-chuc/thong-tu-06-2026-tt-bnv-sua-doi-bo-sung-huong-dan-chuc-nang-so-noi-vu-434195-d1.html": 24,
         "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-BNV-sua-doi-Thong-tu-10-2025-TT-BNV-huong-dan-nhiem-vu-So-Noi-vu-704808.aspx": 24,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-BNV-sua-doi-Thong-tu-10-2025-TT-BNV-huong-dan-nhiem-vu-So-Noi-vu-704808.aspx": 25,
@@ -1027,21 +1027,33 @@
       "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_direct_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_discovered_at": "2026-12-26T14:34:20+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T15:07:01+00:00",
+      "proof": {
+        "agency": "Bộ Nội vụ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://dinhcuong.quangngai.gov.vn/upload/2007030/20260519/Thong%20tu%2006_2026_TT-BNV%20ngay%2029.4.2026.pdf",
+        "basis": "issue_date_attachment",
+        "date": "2026-04-29",
+        "date_source": "document_first_page",
+        "doc_number": "06/2026/TT-BNV",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu tệp công khai đã xác minh",
+        "header_evidence": true,
+        "title": "Sửa đôi, bồ sung một số điều của Thông tư số 10/2025/TT-BNV | ngày 19 tháng 6 năm 2025 của Bộ trưởng Bộ Nội vụ hướng dẫn | chức năng, nhiệm vụ, quyền hạn của Sở Nội vụ thuộc Ủy ban nhân dân | tỉnh, thành phố trực thuộc trung ương và lĩnh vực nội vụ của phòng chuyên môn thuộc Ủy ban nhân dân xã, phường, đặc khu thuộc tỉnh, thành phố trực thuộc trung ương"
+      },
       "sources": [
         "https://dinhcuong.quangngai.gov.vn/upload/2007030/20260519/Thong%20tu%2006_2026_TT-BNV%20ngay%2029.4.2026.pdf",
-        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-06-2026-tt-bnv-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-10-2025-tt-bnv-ngay-19-thang-6-nam-2025-cua-bo-truong-bo-noi-vu-huong-dan-chuc-nang-nhiem-vu-quyen-han-cua-so-noi-vu-thuoc-uy-ban-nhan-dan-tinh-thanh-pho-truc-thuoc-trung-uong-va-linh-vuc-noi-vu-cua-phong-chuyen-mon-thuoc-uy-ban-nhan-dan-xa-phuong-dac-khu-thuoc-tinh-thanh-pho-truc-thuoc-trung-uong--f6e3f090-4c64-11f1-8c3e-890e6579d608",
         "https://luatvietnam.vn/co-cau-to-chuc/thong-tu-06-2026-tt-bnv-sua-doi-bo-sung-huong-dan-chuc-nang-so-noi-vu-434195-d1.html",
         "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-BNV-sua-doi-Thong-tu-10-2025-TT-BNV-huong-dan-nhiem-vu-So-Noi-vu-704808.aspx",
+        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-06-2026-tt-bnv-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-10-2025-tt-bnv-ngay-19-thang-6-nam-2025-cua-bo-truong-bo-noi-vu-huong-dan-chuc-nang-nhiem-vu-quyen-han-cua-so-noi-vu-thuoc-uy-ban-nhan-dan-tinh-thanh-pho-truc-thuoc-trung-uong-va-linh-vuc-noi-vu-cua-phong-chuyen-mon-thuoc-uy-ban-nhan-dan-xa-phuong-dac-khu-thuoc-tinh-thanh-pho-truc-thuoc-trung-uong--f6e3f090-4c64-11f1-8c3e-890e6579d608",
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-BNV-sua-doi-Thong-tu-10-2025-TT-BNV-huong-dan-nhiem-vu-So-Noi-vu-704808.aspx",
         "https://thuvienphapluat.vn/van-ban/EN/Bo-may-hanh-chinh/Circular-06-2026-TT-BNV-amendments-to-Circular-10-2025-TT-BNV/709531/tieng-anh.aspx"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư số 06/2026/TT-BNV của Bộ Nội vụ về sửa đổi, bổ sung một số quy định về chức năng, nhiệm vụ, quyền hạn trong lĩnh vực nội vụ. - gialai.gov.vn",
-      "updated_at": "2026-12-26T15:06:41+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T16:22:04+00:00"
     },
     "06/2026/TT-BTP": {
       "attempts": 10,
@@ -2206,10 +2218,10 @@
       "updated_at": "2026-12-22T13:05:40+00:00"
     },
     "10/2026/TT-BTC": {
-      "attempts": 41,
+      "attempts": 42,
       "candidate_checks": {
-        "https://luatvietnam.vn/dau-tu/thong-tu-10-2026-tt-btc-bai-bo-thong-tu-huong-dan-nghi-dinh-93-2017-nd-cp-ve-tai-chinh-to-chuc-tin-dung-439537-d1.html": 29,
-        "https://m.thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-10-2026-TT-BTC-bai-bo-Thong-tu-huong-dan-Nghi-dinh-93-2017-ND-CP-697994.aspx": 15,
+        "https://luatvietnam.vn/dau-tu/thong-tu-10-2026-tt-btc-bai-bo-thong-tu-huong-dan-nghi-dinh-93-2017-nd-cp-ve-tai-chinh-to-chuc-tin-dung-439537-d1.html": 30,
+        "https://m.thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-10-2026-TT-BTC-bai-bo-Thong-tu-huong-dan-Nghi-dinh-93-2017-ND-CP-697994.aspx": 16,
         "https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-10-2026-TT-BTC-bai-bo-Thong-tu-huong-dan-Nghi-dinh-93-2017-ND-CP-697994.aspx": 29
       },
       "created_at": "2026-12-05T07:46:40+00:00",
@@ -2219,7 +2231,7 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-26T15:10:01+00:00",
+      "retry_after": "2026-12-27T16:09:28+00:00",
       "sources": [
         "https://m.thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Thong-tu-10-2026-TT-BTC-bai-bo-Thong-tu-huong-dan-Nghi-dinh-93-2017-ND-CP-697994.aspx",
         "https://luatvietnam.vn/dau-tu/thong-tu-10-2026-tt-btc-bai-bo-thong-tu-huong-dan-nghi-dinh-93-2017-nd-cp-ve-tai-chinh-to-chuc-tin-dung-439537-d1.html",
@@ -2227,7 +2239,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 10/2026/TT-BTC: Bãi bỏ Thông tư hướng dẫn Nghị định 93/2017/NĐ-CP về tài chính tổ chức tín dụng - LuatVietnam",
-      "updated_at": "2026-12-25T15:09:57+00:00"
+      "updated_at": "2026-12-26T16:09:22+00:00"
     },
     "10/2026/TT-BTP": {
       "attempts": 1,
@@ -6966,12 +6978,12 @@
       "updated_at": "2026-12-22T13:05:40+00:00"
     },
     "16/2026/TT-TANDTC": {
-      "attempts": 78,
+      "attempts": 79,
       "candidate_checks": {
         "https://luatvietnam.vn/hanh-chinh/thong-tu-16-2026-tt-tandtc-quy-dinh-cong-khai-hoat-dong-toa-an-nhan-dan-448134-d1.html": 32,
-        "https://quangngai.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119": 30,
+        "https://quangngai.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119": 31,
         "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-16-2026-TT-TANDTC-cong-khai-hoat-dong-cua-Toa-an-nhan-dan-726002.aspx": 33,
-        "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119": 29,
+        "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119": 30,
         "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119&Keyword=": 30
       },
       "created_at": "2026-12-05T08:57:07+00:00",
@@ -6981,17 +6993,17 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-26T15:10:07+00:00",
+      "retry_after": "2026-12-27T16:09:46+00:00",
       "sources": [
+        "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119",
         "https://quangngai.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119",
         "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119&Keyword=",
-        "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119",
         "https://luatvietnam.vn/hanh-chinh/thong-tu-16-2026-tt-tandtc-quy-dinh-cong-khai-hoat-dong-toa-an-nhan-dan-448134-d1.html",
         "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-16-2026-TT-TANDTC-cong-khai-hoat-dong-cua-Toa-an-nhan-dan-726002.aspx"
       ],
       "status": "pending",
       "title": "16/2026/TT-TANDTC : Thông tư 16/2026/TT-TANDTC quy định về công khai hoạt động của Tòa án nhân dân",
-      "updated_at": "2026-12-25T15:09:57+00:00"
+      "updated_at": "2026-12-26T16:09:35+00:00"
     },
     "160/2026/TT-BTC": {
       "attempts": 8,
@@ -7331,10 +7343,10 @@
       "updated_at": "2026-12-11T04:10:19+00:00"
     },
     "166/2026/TT-BQP": {
-      "attempts": 29,
+      "attempts": 30,
       "candidate_checks": {
-        "https://luatvietnam.vn/bao-hiem/thong-tu-166-2026-tt-bqp-huong-dan-quan-ly-thu-chi-bao-hiem-trong-bo-quoc-phong-452548-d1.html": 19,
-        "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx": 19,
+        "https://luatvietnam.vn/bao-hiem/thong-tu-166-2026-tt-bqp-huong-dan-quan-ly-thu-chi-bao-hiem-trong-bo-quoc-phong-452548-d1.html": 20,
+        "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx": 20,
         "https://xaydungchinhsach.chinhphu.vn/thong-tu-166-2026-tt-bqp-huong-dan-quan-ly-thu-chi-bhxh-bhtn-bhyt-trong-bo-quoc-phong-119261026093400373.htm": 20
       },
       "created_at": "2026-12-20T16:49:11+00:00",
@@ -7344,7 +7356,7 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-26T15:33:09+00:00",
+      "retry_after": "2026-12-27T16:09:35+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx",
         "https://luatvietnam.vn/bao-hiem/thong-tu-166-2026-tt-bqp-huong-dan-quan-ly-thu-chi-bao-hiem-trong-bo-quoc-phong-452548-d1.html",
@@ -7352,7 +7364,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 166/2026/TT-BQP HƯỚNG DẪN QUẢN LÝ THU, CHI BẢO HIỂM XÃ HỘI, BẢO HIỂM THẤT NGHIỆP, BẢO HIỂM Y TẾ TRONG BỘ QUỐC PHÒNG",
-      "updated_at": "2026-12-26T15:41:53+00:00"
+      "updated_at": "2026-12-26T16:09:22+00:00"
     },
     "166/2026/TT-BTC": {
       "attempts": 10,
@@ -11208,11 +11220,12 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "230/2026/TT-BQP": {
-      "attempts": 32,
+      "attempts": 33,
       "candidate_checks": {
         "https://luatvietnam.vn/thong-tin/thong-tu-230-2026-tt-bqp-bao-ve-du-lieu-ca-nhan-bo-quoc-phong-461381-d1.html": 17,
         "https://m.thuvienphapluat.vn/van-ban/Quyen-dan-su/Thong-tu-230-2026-TT-BQP-bao-ve-du-lieu-ca-nhan-740228.aspx": 17,
-        "https://thuvienphapluat.vn/van-ban/Quyen-dan-su/Thong-tu-230-2026-TT-BQP-bao-ve-du-lieu-ca-nhan-740228.aspx": 17
+        "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/thong-tu-2302026tt-bqp-pdf-ve-bao-ve-du-lieu-ca-nhan-thuoc-pham-vi-cua-bo-quoc-phong-52790.html": 1,
+        "https://thuvienphapluat.vn/van-ban/Quyen-dan-su/Thong-tu-230-2026-TT-BQP-bao-ve-du-lieu-ca-nhan-740228.aspx": 18
       },
       "created_at": "2026-12-19T15:13:53+00:00",
       "doc_number": "230/2026/TT-BQP",
@@ -11222,8 +11235,9 @@
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/thong-tin/thong-tu-230-2026-tt-bqp-bao-ve-du-lieu-ca-nhan-bo-quoc-phong-461381-d1.html",
-      "retry_after": "2026-12-26T15:10:01+00:00",
+      "retry_after": "2026-12-27T16:09:37+00:00",
       "sources": [
+        "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/thong-tu-2302026tt-bqp-pdf-ve-bao-ve-du-lieu-ca-nhan-thuoc-pham-vi-cua-bo-quoc-phong-52790.html",
         "https://thuvienphapluat.vn/van-ban/Quyen-dan-su/Thong-tu-230-2026-TT-BQP-bao-ve-du-lieu-ca-nhan-740228.aspx",
         "https://luatvietnam.vn/thong-tin/thong-tu-230-2026-tt-bqp-bao-ve-du-lieu-ca-nhan-bo-quoc-phong-461381-d1.html",
         "https://m.thuvienphapluat.vn/van-ban/Quyen-dan-su/Thong-tu-230-2026-TT-BQP-bao-ve-du-lieu-ca-nhan-740228.aspx"
