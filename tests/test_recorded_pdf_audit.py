@@ -15,7 +15,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),56)
+        self.assertEqual(len(active),60)
         for ref in active:
             with self.subTest(ref=ref):
                 row={"doc_number":ref,"status":"pending"}
@@ -59,7 +59,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),65)
+        self.assertEqual(len(refs),69)
         now=max(self.now,*(datetime.fromisoformat(self.hints[ref]['checked_at']).replace(tzinfo=timezone.utc) for ref in refs))
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
