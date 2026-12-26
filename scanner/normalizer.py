@@ -154,6 +154,22 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
     if re.search(r"\b(?:thông báo|thông tin)\b.{0,100}\bcho thuê\s+(?:nhà|đất)\b.{0,100}\b(?:cơ sở|trụ sở|địa chỉ|thửa đất)\b", text) and not general_rule:
         return True
 
+    # A single recipient's emergency social-care placement request is a
+    # case outcome, not a social-assistance policy. Match the explicit own
+    # Tờ trình family, exact action, and capitalized name cue; do not infer a
+    # case from the words "bảo vệ khẩn cấp" or "trợ giúp xã hội" alone.
+    if (kind == "tờ trình" and not general_rule
+            and re.fullmatch(r"\d{1,7}/TTR-UBND", normalize_document_number(doc_number))):
+        subject = clean_title(title)
+        recipient = re.match(
+            r"(?i:^(?:tờ trình(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?"
+            r"(?:về việc\s+|v\s*/\s*v\s*[:.]?\s*)?"
+            r"đề nghị tiếp nhận đối tượng cần bảo vệ khẩn cấp vào cơ sở trợ giúp xã hội"
+            r"\s+(?:đối với|cho)\s+(?:em|cháu|ông|bà)\s+)"
+            r"([^\W\d_]+)\s+([^\W\d_]+)\b", subject)
+        if recipient and all(word[0].isupper() for word in recipient.groups()):
+            return True
+
     # Clinical practice identity checks and one named clinic's technical
     # approval are individual implementation outcomes, not health policy.
     # Require the observed issuing-number family and an explicit recipient.
