@@ -29,7 +29,7 @@ def listing_signature(item):
     return hashlib.sha256(json.dumps([fields,attachments],ensure_ascii=False).encode()).hexdigest()
 
 
-def register(source, items):
+def register(source, items, seed_items=()):
     """Detect new/changed listing entries; never erase previously found evidence."""
     with LOCK:
         state=read()
@@ -68,6 +68,22 @@ def register(source, items):
                     prior["updated_at"]=stamp
                     changed=True
                 stats["unchanged"]+=1
+        # Historical registry detail routes are durable review seeds, not
+        # observations on the current listing. Never replace an existing
+        # listing signature, completed evidence, status or retry timer.
+        if seed_items:
+            stats["seeded"]=0
+            for item in seed_items:
+                article=canonicalize_url(item.get("link",""))
+                if not article:
+                    continue
+                k=key(source,article)
+                if k in state["items"]:
+                    continue
+                state["items"][k]={"source":source,"article":article,"title":str(item.get("title") or "")[:300],
+                                  "status":"pending","attempts":0,"updated_at":stamp,"next_at":stamp}
+                stats["seeded"]+=1
+                changed=True
         if changed:
             _write_json(PATH,state)
         return stats

@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 from .normalizer import canonicalize_url, clean_title, extract_doc_info
-from .source_urls import migrated_danang_policy_source, is_danang_policy_article
+from .source_urls import migrated_danang_policy_source, is_danang_policy_article, is_moit_environment_detail, MOIT_ENVIRONMENT_SOURCE
 
 ROOT = Path(__file__).resolve().parent.parent
 DISCOVERY_PATH = ROOT / "data" / "discovered_sources.json"
@@ -58,7 +58,7 @@ def looks_like_document_detail_url(url, label=""):
     Listing pages may end in .html/.htm too, so use the final slug shape and
     document-like patterns rather than the extension alone.
     """
-    if is_danang_policy_article(url):
+    if is_danang_policy_article(url) or is_moit_environment_detail(url):
         return True
     parsed = urlsplit(str(url or ""))
     # The extraction gate already rejects numeric per-document query IDs.
@@ -340,3 +340,13 @@ def danang_policy_article_seeds(path=DISCOVERY_PATH):
             for url,row in items.items() if row.get("status")=="active"
             and is_danang_policy_article(url)
             and migrated_danang_policy_source(row.get("origin_url"))]
+
+
+def moit_environment_article_seeds(path=DISCOVERY_PATH):
+    """Retain the six former discovered detail routes in their real listing's queue."""
+    items=_read(path).get("items",{})
+    return [{"link":url,"title":row.get("anchor_label") or row.get("name") or url}
+            for url,row in items.items() if row.get("status")=="active"
+            and is_moit_environment_detail(url)
+            and (row.get("origin_url")==MOIT_ENVIRONMENT_SOURCE
+                 or is_moit_environment_detail(row.get("origin_url")))]

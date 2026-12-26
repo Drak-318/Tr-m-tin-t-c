@@ -48,6 +48,35 @@ class SourceDiscoveryTests(unittest.TestCase):
         self.assertEqual(discovery.extract_source_candidates(html,listing),[])
         self.assertEqual(len(discovery._read(self.path)["items"]),len(rows))
 
+    def test_moit_observed_details_are_review_seeds_not_recurring_sources(self):
+        from scanner.source_urls import MOIT_ENVIRONMENT_SOURCE,is_moit_environment_detail
+        from scanner.deep_document_discovery import is_article
+        urls=[
+            "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ban-hanh-danh-muc-cu-the-cong-nghe-thiet-bi-san-pham-nganh-cong-nghiep-moi-truong.html",
+            "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/dang-ky-nhiem-vu-moi-truong-su-dung-kinh-phi-su-nghiep-bao-ve-moi-truong-nam-2025.html",
+            "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/v-v-trien-khai-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2025.html",
+            "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ve-tang-cuong-cong-tac-quan-ly-tin-chi-cac-bon-nham-thuc-hien-dong-gop-do-quoc-gia-tu-quyet-dinh.html",
+            "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/ve-viec-giao-thuc-hien-nhiem-vu-bao-ve-moi-truong-nam-2024.html",
+            "https://moit.gov.vn/bao-ve-moi-truong/van-ban-ve-moi-truong/vv-chuan-bi-nghiem-thu-cac-nhiem-vu-bao-ve-moi-truong-nam-2023.html",
+        ]
+        root=MOIT_ENVIRONMENT_SOURCE
+        rows={u:{"status":"active","name":"Văn bản môi trường","origin_url":root} for u in urls}
+        rows[urls[-1]]["origin_url"]=urls[3]
+        other=root+"/unknown-category.html"
+        retained=root+"/?page=2"
+        rows.update({root:{"status":"active"},retained:{"status":"active"},other:{"status":"active"}})
+        discovery._write({"items":rows},self.path)
+        self.assertEqual(set(r["url"] for r in discovery.active_sources(path=self.path)),{root,retained,other})
+        self.assertEqual(set(r["link"] for r in discovery.moit_environment_article_seeds(path=self.path)),set(urls))
+        self.assertTrue(all(is_article(u) and is_moit_environment_detail(u) for u in urls))
+        self.assertFalse(is_article(root))
+        self.assertFalse(is_moit_environment_detail(urls[2]+"?unknown=1"))
+        self.assertFalse(is_moit_environment_detail(urls[2].replace("moit.gov.vn","example.gov.vn")))
+        self.assertFalse(is_moit_environment_detail(other))
+        html=''.join(f'<a href="{u}">Văn bản môi trường</a>' for u in urls)
+        self.assertEqual(discovery.extract_source_candidates(html,root),[])
+        self.assertEqual(discovery._read(self.path)["items"],rows)
+
     def test_legacy_active_details_are_not_recurring_sources(self):
         detail_urls=[
             "http://csdl.ubdt.gov.vn/noidung/vanban/Pages/chi-tiet-vbpq.aspx?ItemId=21157",

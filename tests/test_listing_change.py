@@ -43,6 +43,20 @@ class ListingChangeTests(unittest.TestCase):
         self.assertEqual(m.listing_signature(self.entry(published_date="2026-12-10")),
                          m.listing_signature(self.entry(published_date="2026-12-11")))
 
+    def test_registry_review_seed_does_not_fabricate_listing_change_or_reset_receipt(self):
+        seeds=[self.entry(link=self.url+"-seed-"+str(i)) for i in range(6)]
+        listing=[self.entry()]
+        counts=m.register(self.source,listing,seed_items=seeds)
+        self.assertEqual(counts,{"new":1,"changed":0,"unchanged":0,"seeded":6})
+        self.assertEqual(len(listing),1)
+        self.assertEqual(len(m.due(self.source,limit=3,exclude=[self.url])),3)
+        url=seeds[0]["link"]
+        m.record(self.source,url,"Verified historical seed",[{"link":"https://example.org/a.pdf"}],[],1)
+        prior=m.lookup(self.source,url)
+        self.assertEqual(m.register(self.source,[self.entry()],seed_items=seeds)["seeded"],0)
+        self.assertEqual(m.lookup(self.source,url),prior)
+        self.assertEqual(m.stats(self.source),{"pending":6,"checked":1})
+
 class ContextualLawSearchTests(unittest.TestCase):
     def test_observed_number_is_search_hint_only(self):
         from urllib.parse import parse_qs,urlsplit
