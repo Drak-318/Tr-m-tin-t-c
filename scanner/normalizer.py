@@ -807,6 +807,10 @@ def issuer_from_document_number(doc_number):
     suffix=number.split("/")[-1]
     if suffix in {"NĐ-CP", "NQ-CP", "KH-CP"}:
         return "Chính phủ"
+    # The reorganized national Customs agency uses QĐ-CHQ. Limit the mapping
+    # to the observed decision series; TCHQ remains historical and distinct.
+    if suffix in {"QĐ-CHQ", "QD-CHQ"}:
+        return "Cục Hải quan"
     if suffix.startswith("NQ-UBTVQH"):
         return "Ủy ban Thường vụ Quốc hội"
     if suffix.startswith("NQ-QH") or re.fullmatch(r"QH[0-9]+",suffix):
@@ -857,6 +861,17 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
     strong_series=bool(re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ0-9-]+|NQ-(?:CP|QH\d+|UBTVQH\d+)|QH\d+)",number))
     if (central and not is_draft_title(title) and (header or explicit or (structured and strong_series))):
         return central, "document_number"
+    # TTPVHCC is a local series shared by different provinces. Use only the
+    # explicit named issuing body immediately after the instrument's OWN
+    # number; never infer Hanoi from a place mentioned later in the subject.
+    if (explicit and not is_draft_title(title) and doc_type=="Quyết định"
+            and re.fullmatch(r"\d+/(?:20\d{2}/)?QĐ-TTPVHCC",number)
+            and not (header and clean_title(reported_agency))):
+        issuer_prefix=(r"^\s*Quyết định\s+(?:số\s*[:：]?\s*)?"
+                      +re.escape(number)+r"(?:\s+20\d{2})?\s+của\s+"
+                      r"Trung tâm Phục vụ hành chính công Thành phố Hà Nội(?![\w-])")
+        if re.match(issuer_prefix,clean_title(title),re.I):
+            return "Trung tâm Phục vụ hành chính công Thành phố Hà Nội", "explicit_title_issuer"
     # Only an explicitly named provincial issuing body can replace an aggregator
     # label. Do not infer authority from a province merely mentioned in the subject.
     if explicit and re.search(r"/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|TB)-(?:UBND|HĐND)$",number):
