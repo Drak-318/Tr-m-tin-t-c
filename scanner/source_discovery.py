@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 from .normalizer import canonicalize_url, clean_title, extract_doc_info
-from .source_urls import migrated_danang_policy_source
+from .source_urls import migrated_danang_policy_source, is_danang_policy_article
 
 ROOT = Path(__file__).resolve().parent.parent
 DISCOVERY_PATH = ROOT / "data" / "discovered_sources.json"
@@ -57,6 +57,8 @@ def looks_like_document_detail_url(url, label=""):
     Listing pages may end in .html/.htm too, so use the final slug shape and
     document-like patterns rather than the extension alone.
     """
+    if is_danang_policy_article(url):
+        return True
     parsed = urlsplit(str(url or ""))
     # The extraction gate already rejects numeric per-document query IDs.
     # Apply the same rule to historical activated sources without erasing them.
@@ -265,3 +267,16 @@ def active_sources(path=DISCOVERY_PATH):
     return [dict(row, url=url, row=None) for url, row in items.items()
             if row.get("status") == "active"
             and not looks_like_document_detail_url(url, row.get("anchor_label") or row.get("name", ""))]
+
+
+def danang_policy_article_seeds(path=DISCOVERY_PATH):
+    """Preserve former recurring articles as bounded, normal deep-review leads.
+
+    No registry/state deletion. Only the observed policy-root article family
+    is moved to the canonical listing's existing article refresh queue.
+    """
+    items=_read(path).get("items", {})
+    return [{"link":url,"title":row.get("anchor_label") or row.get("name") or url}
+            for url,row in items.items() if row.get("status")=="active"
+            and is_danang_policy_article(url)
+            and migrated_danang_policy_source(row.get("origin_url"))]

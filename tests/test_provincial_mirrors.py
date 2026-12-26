@@ -52,6 +52,19 @@ class ProvincialMirrorPolicy(unittest.TestCase):
                                              allowed_domains=["vubon.daklak.gov.vn"])
             search.assert_not_called()
 
+    def test_header_parser_repair_retry_is_once_and_never_for_denial(self):
+        from scanner.pdf_completion import untried_pdf_hint
+        ref="54/2026/TT-BTC"
+        url="https://datafiles.nghean.gov.vn/nan-ubnd/2920/quantritintuc20265/1475597623thong-tu-so-54_2026_tt-btc.pdf"
+        hints={ref:{"url":url}}
+        row={"status":"pending","candidate_checks":{url:1},"last_attachment_error":"ATTACHMENT_HEADER_UNVERIFIED","last_direct_attachment_error":"ATTACHMENT_HEADER_UNVERIFIED"}
+        self.assertEqual(untried_pdf_hint(ref,row,hints),url)
+        for error in ("ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429","ATTACHMENT_HEADER_NUMBER_MISMATCH"):
+            self.assertFalse(untried_pdf_hint(ref,{**row,"last_attachment_error":error},hints))
+            self.assertFalse(untried_pdf_hint(ref,{**row,"last_direct_attachment_error":error},hints))
+        self.assertFalse(untried_pdf_hint(ref,{**row,"candidate_checks":{url:2}},hints))
+        self.assertFalse(untried_pdf_hint("55/2026/TT-BTC",row,{"55/2026/TT-BTC":{"url":url}}))
+
     def test_nghe_an_unsigned_mirror_requires_matching_live_header_and_is_historical(self):
         from scanner.pdf_completion import audited_pdf_proof, find_pdf, triage_pdf_backlog, completion_document
         from datetime import timezone

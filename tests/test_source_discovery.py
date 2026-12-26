@@ -17,6 +17,37 @@ class SourceDiscoveryTests(unittest.TestCase):
         self.patch.stop()
         self.temp.cleanup()
 
+    def test_danang_policy_articles_move_from_sources_to_root_review(self):
+        from scanner.source_urls import DANANG_POLICY_SOURCE,is_danang_policy_article
+        from scanner.deep_document_discovery import is_article
+        urls=["https://danang.gov.vn/web/dng/-/cac-chinh-sach-moi-noi-bat-trong-thang-4-2026",
+              "https://danang.gov.vn/web/dng/-/chinh-sach-moi-co-hieu-luc-tu-thang-12-2026",
+              "https://danang.gov.vn/web/dng/-/chinh-sach-moi-co-hieu-luc-tu-thang-5-2026",
+              "https://danang.gov.vn/web/dng/-/chinh-sach-moi-co-hieu-luc-tu-thang-6-2026",
+              "https://danang.gov.vn/web/dng/-/chinh-sach-moi-co-hieu-luc-tu-thang-7-2026",
+              "https://danang.gov.vn/web/dng/-/chinh-sach-moi-co-hieu-luc-tu-thang-8-2026",
+              "https://danang.gov.vn/web/dng/-/chinh-sach-moi-co-hieu-luc-tu-thang-9-2026",
+              "https://danang.gov.vn/web/dng/-/nhieu-chinh-sach-moi-co-hieu-luc-tu-thang-11-2026",
+              "https://danang.gov.vn/web/dng/-/nhung-chinh-sach-moi-cua-thanh-pho-co-hieu-luc-trong-thang-6-2026",
+              "https://danang.gov.vn/web/dng/-/nhung-chinh-sach-moi-cua-thanh-pho-co-hieu-luc-tu-thang-8-2026",
+              "https://danang.gov.vn/web/dng/-/nhung-chinh-sach-moi-noi-bat-co-hieu-luc-tu-thang-10-2026"]
+        listing=DANANG_POLICY_SOURCE
+        rows={url:{"status":"active","name":"Chính sách mới","anchor_label":"Bài chính sách","origin_url":"https://danang.gov.vn/chinh-sach-moi"} for url in urls}
+        rows[listing]={"status":"active","name":"Chính sách mới"}
+        other=urls[0].replace("danang.gov.vn","other.gov.vn")
+        rows[other]={"status":"active","name":"Other"}
+        discovery._write({"items":rows},self.path)
+        self.assertEqual(set(r["url"] for r in discovery.active_sources(path=self.path)),{listing,other})
+        self.assertEqual(set(r["link"] for r in discovery.danang_policy_article_seeds(path=self.path)),set(urls))
+        self.assertTrue(all(is_article(u) for u in urls))
+        self.assertFalse(is_article(listing))
+        self.assertFalse(is_danang_policy_article(other))
+        self.assertFalse(is_danang_policy_article(urls[0]+"?unknown=1"))
+        self.assertFalse(is_danang_policy_article(urls[0].replace("thang-4","thang-13")))
+        html=''.join(f'<a href="{u}">Chính sách mới tháng 4</a>' for u in urls)
+        self.assertEqual(discovery.extract_source_candidates(html,listing),[])
+        self.assertEqual(len(discovery._read(self.path)["items"]),len(rows))
+
     def test_legacy_active_details_are_not_recurring_sources(self):
         detail_urls=[
             "http://csdl.ubdt.gov.vn/noidung/vanban/Pages/chi-tiet-vbpq.aspx?ItemId=21157",

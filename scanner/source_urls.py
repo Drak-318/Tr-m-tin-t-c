@@ -1,4 +1,5 @@
 """Scoped aliases for migrated public source LISTINGS, never document URLs."""
+import re
 from urllib.parse import urlsplit, parse_qs
 
 DANANG_POLICY_SOURCE="https://danang.gov.vn/web/dng/chinh-sach-moi"
@@ -33,3 +34,14 @@ def migrated_danang_policy_source(url):
     except (ValueError,TypeError):
         pass
     return ""
+
+
+def is_danang_policy_article(url):
+    """Monthly policy roundups are articles, never recursively scanned listings."""
+    try:
+        p=urlsplit(str(url or ""))
+        return bool(p.scheme=="https" and p.hostname=="danang.gov.vn" and not p.username
+                    and not p.password and p.port in (None,443) and not p.query and not p.fragment
+                    and re.fullmatch(r"/web/dng/-/(?:cac-chinh-sach-moi-noi-bat-trong-thang|chinh-sach-moi-co-hieu-luc-tu-thang|nhieu-chinh-sach-moi-co-hieu-luc-tu-thang|nhung-chinh-sach-moi-cua-thanh-pho-co-hieu-luc-(?:trong|tu)-thang|nhung-chinh-sach-moi-noi-bat-co-hieu-luc-tu-thang)-(?:[1-9]|1[0-2])-20\d{2}/?",p.path))
+    except (ValueError,TypeError):
+        return False

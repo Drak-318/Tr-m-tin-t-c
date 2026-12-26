@@ -1739,6 +1739,13 @@ def scan_source(source,config):
                 if url and is_article(url) and calendar_date.today().isoformat()<=hint["until"]:
                     items=[{"link":url,"title":hint["title"],"published_date":None}]+[x for x in items if x.get("link")!=url]
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
+            # Retain known monthly articles under their canonical listing, not
+            # as separate crawlers of repeated sidebar/navigation links.
+            from .source_urls import DANANG_POLICY_SOURCE, migrated_danang_policy_source
+            if primary_access_ok and migrated_danang_policy_source(base_url)==DANANG_POLICY_SOURCE:
+                from .source_discovery import danang_policy_article_seeds
+                existing={canonicalize_url(row.get("link","")) for row in items}
+                items.extend(row for row in danang_policy_article_seeds() if canonicalize_url(row["link"]) not in existing)
             from . import deep_article_memory as deep_memory
             from .deep_document_discovery import is_article
             memory_source=config["_deep_memory_source"]

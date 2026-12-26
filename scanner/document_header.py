@@ -188,7 +188,12 @@ def parse_header(text, allow_undated_law=False):
     if len(numbers)!=1: return {}
     number=numbers[0]
     dates=[]
-    for m in re.finditer(r"(?i)\bngay\s*(\d{1,2})\s*thang\s*(\d{1,2})\s*nam\s*(\d{4})",fold(identity_header)):
+    # Scanned text layers can insert a stray slash immediately after the
+    # explicit printed date label (e.g. "ngày/15tháng 5 năm 2026").
+    # Permit one slash only inside the masthead of a formal instrument.
+    date_space=r"\s*(?:/[ \t]*)?" if boundary is not None else r"\s*"
+    date_pattern=rf"(?i)\bngay{date_space}(\d{{1,2}})\s*thang\s*(\d{{1,2}})\s*nam\s*(\d{{4}})"
+    for m in re.finditer(date_pattern,fold(identity_header)):
         try: dates.append(date(int(m[3]),int(m[2]),int(m[1])).isoformat())
         except ValueError:
             if boundary is not None: return {}

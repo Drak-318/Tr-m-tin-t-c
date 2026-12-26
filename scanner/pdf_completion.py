@@ -654,8 +654,15 @@ def untried_pdf_hint(ref,row,hints):
     url=public_url(hint.get("url"))
     if not url or not urlsplit(url).path.lower().endswith(".pdf"):
         return ""
-    # Do not defeat retry backoff once this exact candidate was tried.
-    return url if not candidate_count(row.get("candidate_checks",{}),url) else ""
+    count=candidate_count(row.get("candidate_checks",{}),url)
+    # One narrowly scoped retry of the same independently downloaded bytes
+    # after the first-page slash/date parser fix. Never accelerate HTTP denial,
+    # rate limits, repeated attempts or unrelated candidates.
+    if (ref=="54/2026/TT-BTC" and url=="https://datafiles.nghean.gov.vn/nan-ubnd/2920/quantritintuc20265/1475597623thong-tu-so-54_2026_tt-btc.pdf"
+            and count==1 and row.get("last_attachment_error")=="ATTACHMENT_HEADER_UNVERIFIED"
+            and row.get("last_direct_attachment_error")=="ATTACHMENT_HEADER_UNVERIFIED"):
+        return url
+    return url if not count else ""
 
 
 def official_audit_origin(ref,link,catalog):
