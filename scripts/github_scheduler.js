@@ -47,6 +47,50 @@ function scanMinutesBetween(from, to) {
   return Math.max(0, workMinutes(to) - workMinutes(from));
 }
 
+// Distinguish morning workflow creation from the actual scanner step start.
+// A skipped gate or setup-only job is not evidence the 06:00 scan resumed.
+// The job list is bounded; make an opening-delay warning only within the
+// first operating hour, and label timestamps as observed, not exhaustive.
+function openingScanHealth(scanJobs, now) {
+  const local = new Date(now + 420 * 60_000);
+  const opening = Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate(),6)-420*60_000;
+  const elapsed = (now-opening)/60000;
+  if (!isWithinVietnamScanWindow(now) || !Number.isFinite(elapsed)) return {rows:[], warnings:[]};
+  const names = new Set([
+    "Run non-priority source scanner", "Run priority-source scanner",
+    "Run priority sources only", "Run full live scan and send results to Google Sheets"
+  ]);
+  const starts=[];
+  for (const row of scanJobs || []) {
+    const job=row.job || {};
+    if (!["priority","priority-backup","full","recovery"].includes(row.profile)) continue;
+    for (const step of Array.isArray(job.steps)?job.steps:[]) {
+      if (!names.has(step.name) || step.conclusion==="skipped" || !["completed","in_progress"].includes(step.status)) continue;
+      const start=Date.parse(step.started_at);
+      if (Number.isFinite(start) && opening<=start && start<=now) {
+        const workflowCreated=Date.parse(row.run?.created_at);
+        starts.push({start,created:Number.isFinite(workflowCreated) && workflowCreated<=start?workflowCreated:null});
+      }
+    }
+  }
+  starts.sort((a,b)=>a.start-b.start);
+  const first=starts.length?starts[0].start:null;
+  const firstCreated=starts.length?starts[0].created:null;
+  const minutes=first===null?null:Math.round((first-opening)/60000);
+  const rows=[
+    ["Lượt khởi động sáng (UTC, quan sát)",first===null?"Chưa thấy bước quét thực sự":new Date(first).toISOString()],
+    ["Lúc tạo workflow tương ứng (UTC, quan sát)",firstCreated===null?"Chưa ghi nhận":new Date(firstCreated).toISOString()],
+    ["Phút từ 06:00 đến bước quét quan sát",minutes===null?"Chưa đo được":String(minutes)]
+  ];
+  const warnings=[];
+  if (elapsed<=60 && elapsed>15 && (first===null || (first-opening)/60000>15)) {
+    warnings.push(first===null
+      ? "Đã qua "+Math.floor(elapsed)+" phút từ 06:00 nhưng chưa thấy bước quét thực sự trong danh sách job; kiểm tra lịch GitHub/runner."
+      : "Bước quét sáng sớm nhất quan sát được khởi động sau "+minutes+" phút; vượt mục tiêu 15 phút. Chưa phải bằng chứng mất văn bản.");
+  }
+  return {rows,warnings};
+}
+
 // A priority-only report cannot prove the broader source lane is current.
 function laneDataHealth(ordered, now) {
   if (!ordered.some(row => ["full", "remaining", "priority"].includes(row.scan_profile))) return {rows: [], warnings: []};
@@ -382,7 +426,8 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
   }
   
   const health = readDataHealth(now);
-  if (inScanWindow) for (const warning of health.warnings) core.warning(warning);
+  const openingHealth = openingScanHealth(scanJobs,now);
+  if (inScanWindow) for (const warning of [...health.warnings,...openingHealth.warnings]) core.warning(warning);
   await core.summary
     .addHeading("Trạm Tin Tức – Bộ điều phối GitHub")
     .addTable([
@@ -396,6 +441,7 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
       ["Tuổi lượt toàn bộ (phút)", Number.isFinite(fullAge) ? String(Math.round(fullAge)) : "Chưa có"],
       ["Job đang hoạt động", String(activeJobs.length)],
       ["Workflow đang chờ tạo job", String(activeRunsWithoutJobs.length)],
+      ...openingHealth.rows,
       ...health.rows
     ])
     .write();
@@ -406,6 +452,7 @@ module.exports.isWithinVietnamScanWindow = isWithinVietnamScanWindow;
 module.exports.latestCompletedJob = latestCompletedJob;
 
 module.exports.summarizeDataHealth = summarizeDataHealth;
+module.exports.openingScanHealth = openingScanHealth;
 
 module.exports.scanMinutesBetween = scanMinutesBetween;
 

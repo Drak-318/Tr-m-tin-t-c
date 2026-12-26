@@ -393,3 +393,28 @@ function testLaneSourceAndReceiptHealth() {
   assert.equal(new Map(overnight.rows).get("Báo cáo riêng: Ưu tiên"),"2026-12-26T16:58:00Z (2 phút quét)");
 }
 testLaneSourceAndReceiptHealth();
+
+// Opening monitor must not confuse late cron job placeholders with scanner work.
+{
+  const opening=Date.parse("2026-12-26T23:00:00Z");
+  const skipped={profile:"priority",run:{created_at:"2026-12-26T20:18:35Z"},job:{conclusion:"success",steps:[
+    {name:"Check Vietnam scan window before setup",status:"completed",conclusion:"success"},
+    {name:"Run priority-source scanner",status:"completed",conclusion:"skipped",started_at:"2026-12-26T20:20:00Z"}
+  ]}};
+  const queued={profile:"priority",run:{created_at:"2026-12-26T23:12:00Z"},job:{status:"queued",steps:[]}};
+  const now=opening+34*60000;
+  const missing=scheduler.openingScanHealth([skipped,queued],now);
+  assert.ok(missing.warnings.some(w=>w.includes("34 phút")&&w.includes("chưa thấy")));
+  assert.equal(new Map(missing.rows).get("Phút từ 06:00 đến bước quét quan sát"),"Chưa đo được");
+  assert.equal(scheduler.openingScanHealth([skipped],opening-60000).warnings.length,0);
+  assert.equal(scheduler.openingScanHealth([skipped],opening+10*60000).warnings.length,0);
+  const actual={profile:"priority",run:{created_at:"2026-12-26T23:12:00Z"},job:{steps:[
+    {name:"Run priority-source scanner",status:"in_progress",started_at:"2026-12-26T23:30:00Z"}
+  ]}};
+  const health=scheduler.openingScanHealth([skipped,queued,actual],now);
+  assert.equal(new Map(health.rows).get("Phút từ 06:00 đến bước quét quan sát"),"30");
+  assert.ok(health.warnings[0].includes("sau 30 phút"));
+  const early={...actual,job:{steps:[{...actual.job.steps[0],started_at:"2026-12-26T23:10:00Z"}]},run:{created_at:"2026-12-26T23:05:00Z"}};
+  assert.equal(scheduler.openingScanHealth([early,actual],now).warnings.length,0);
+  assert.equal(scheduler.openingScanHealth([actual],opening+90*60000).warnings.length,0);
+}
