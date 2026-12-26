@@ -47,6 +47,58 @@ function scanMinutesBetween(from, to) {
   return Math.max(0, workMinutes(to) - workMinutes(from));
 }
 
+// A priority-only report cannot prove the broader source lane is current.
+function laneDataHealth(ordered, now) {
+  if (!ordered.some(row => ["full", "remaining", "priority"].includes(row.scan_profile))) return {rows: [], warnings: []};
+  const rows = [], warnings = [];
+  const auditedReports = new Set();
+  for (const [name, profiles, threshold] of [
+    ["Ưu tiên", ["priority", "full"], 30],
+    ["Nguồn còn lại", ["remaining", "full"], 60]
+  ]) {
+    const report = ordered.find(row => profiles.includes(row.scan_profile));
+    if (!report) {
+      rows.push(["Báo cáo riêng: " + name, "Chưa ghi nhận"]);
+      warnings.push("Chưa có báo cáo dữ liệu riêng cho nhóm " + name + "; không suy từ nhóm khác.");
+      continue;
+    }
+    const age = scanMinutesBetween(Date.parse(report.finished_at), now);
+    rows.push(["Báo cáo riêng: " + name, report.finished_at + " (" + Math.round(age) + " phút quét)"]);
+    if (age > threshold) warnings.push("Báo cáo nhóm " + name + " đã cũ hơn " + threshold + " phút trong khung quét; chưa xác nhận độ phủ hiện tại.");
+    // A full report applies to both schedules, but its aggregate source
+    // metrics must not be presented as two independent lane counts.
+    if (auditedReports.has(report)) continue;
+    auditedReports.add(report);
+    const scope = report.scan_profile === "full" ? "Toàn bộ (full)" : name;
+    const sourceCounts = report.source_outcome_audit?.counts;
+    const needsReview = sourceCounts?.coverage_warnings;
+    const pendingFiles = sourceCounts?.attachments_pending;
+    const count = v => Number.isInteger(v) && v >= 0 ? String(v) : "Chưa ghi nhận";
+    rows.push(["Nguồn cần đối chiếu: " + scope, count(needsReview)]);
+    rows.push(["Mục tệp chưa xác minh: " + scope, count(pendingFiles)]);
+    if (Number.isInteger(needsReview) && needsReview > 0)
+      warnings.push("Nhóm " + scope + ": " + needsReview + " nguồn cần đối chiếu độ phủ; chưa phải số văn bản bị bỏ sót.");
+    if (Number.isInteger(pendingFiles) && pendingFiles > 0)
+      warnings.push("Nhóm " + scope + ": " + pendingFiles + " mục tệp chưa xác minh; chưa phải số PDF tồn duy nhất.");
+  }
+  return {rows, warnings};
+}
+
+// Receipt counts in reference samples are evidence strength, NOT a global
+// synchronization success rate. Fail closed on inconsistent arithmetic.
+function receiptSampleRows(label, evidence) {
+  const keys = ["sample_size","recorded_exact_receipt","memory_without_exact_receipt","pending_without_memory","unaccounted"];
+  if (!evidence || !keys.every(k => Number.isInteger(evidence[k]) && evidence[k] >= 0)
+      || keys.slice(1).reduce((sum,k)=>sum+evidence[k],0) !== evidence.sample_size)
+    return [[label, "Chưa có số liệu biên nhận hợp lệ"]];
+  const n = evidence.sample_size;
+  if (!n) return [[label, "Không có mẫu; chưa đo được"]];
+  return [
+    [label + " (có biên nhận chính xác)", evidence.recorded_exact_receipt + "/" + n + " (" + (100*evidence.recorded_exact_receipt/n).toFixed(1) + "%)"],
+    [label + " (bộ nhớ / chờ / chưa đối chiếu)", evidence.memory_without_exact_receipt + " / " + evidence.pending_without_memory + " / " + evidence.unaccounted]
+  ];
+}
+
 // Read-only data health: GitHub job success alone cannot prove Sheets delivery.
 // These values are recorded by quet_vb.py from scanner and receiver receipts.
 function summarizeDataHealth(history, now = Date.now()) {
@@ -95,6 +147,8 @@ function summarizeDataHealth(history, now = Date.now()) {
   if (failed > 0) warnings.push("Lượt báo cáo có nguồn lỗi: " + failed + ".");
   if (pending > 0) warnings.push("Còn gói dữ liệu Sheets chưa được xác nhận: " + pending + ".");
   if (pending === null || added === null) warnings.push("Báo cáo thiếu số liệu xác nhận Sheets.");
+  const laneHealth = laneDataHealth(ordered, now);
+  warnings.push(...laneHealth.warnings);
   return {rows: [
     ["Báo cáo dữ liệu gần nhất (UTC)", latest.finished_at],
     ["Tuổi báo cáo (phút)", String(Math.round(age))],
@@ -109,6 +163,10 @@ function summarizeDataHealth(history, now = Date.now()) {
     ["Văn bản mới theo xác nhận Sheets trong lượt", label(added)],
     ["Gói chưa xác nhận", label(pending)],
     ["Hồ sơ chờ xác minh", label(review)],
+    ...laneHealth.rows,
+    ...receiptSampleRows("Mẫu số hiệu quan sát", coverage?.receipt_evidence),
+    ...receiptSampleRows("Mẫu đa nguồn có ngày", coverage?.dated_multi_publisher_receipt_evidence),
+    ["Ý nghĩa mẫu biên nhận", "Không phải tỷ lệ đồng bộ toàn hệ thống; bộ nhớ/chờ không thay biên nhận"],
     ["Kết luận dữ liệu", warnings.length ? "Cần kiểm tra" : "Không có cảnh báo theo báo cáo; không phải kiểm chứng toàn bộ Sheets"]
   ], warnings};
 }

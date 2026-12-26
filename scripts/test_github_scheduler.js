@@ -356,3 +356,40 @@ function testHistoricalCoverageWarning() {
   assert.ok(scheduler.summarizeDataHealth([{...row,observed_reference_coverage:partial}],now).warnings.some(w=>w.includes("2 số hiệu")));
 }
 testHistoricalCoverageWarning();
+
+// Actual remaining-lane coverage counts from ordinary 27/12 00:01 ICT,
+// with sample receipt arithmetic from that run reused in a simulated priority
+// report to exercise independent lane reporting. No network or dispatch.
+function testLaneSourceAndReceiptHealth() {
+  const now=Date.parse("2026-12-27T04:00:00Z");
+  const remaining={scan_profile:"remaining",finished_at:"2026-12-27T02:30:00Z",sources:290,
+    failed_sources:20,new_to_sheets:0,pending_sheets_exports:0,
+    source_outcome_audit:{counts:{coverage_warnings:102,attachments_pending:1045}}};
+  const priority={scan_profile:"priority",finished_at:"2026-12-27T03:55:00Z",sources:35,
+    failed_sources:0,new_to_sheets:0,pending_sheets_exports:0,
+    source_outcome_audit:{counts:{coverage_warnings:0,attachments_pending:0}},
+    observed_reference_coverage:{
+      receipt_evidence:{sample_size:250,recorded_exact_receipt:71,memory_without_exact_receipt:76,pending_without_memory:93,unaccounted:10},
+      dated_multi_publisher_receipt_evidence:{sample_size:10,recorded_exact_receipt:7,memory_without_exact_receipt:3,pending_without_memory:0,unaccounted:0}
+    }};
+  const health=scheduler.summarizeDataHealth([remaining,priority],now);
+  const rows=new Map(health.rows);
+  assert.ok(health.warnings.some(w=>w.includes("Nguồn còn lại")&&w.includes("60 phút")));
+  assert.ok(health.warnings.some(w=>w.includes("102 nguồn")));
+  assert.equal(rows.get("Mục tệp chưa xác minh: Nguồn còn lại"),"1045");
+  assert.equal(rows.get("Mẫu số hiệu quan sát (có biên nhận chính xác)"),"71/250 (28.4%)");
+  assert.equal(rows.get("Mẫu đa nguồn có ngày (có biên nhận chính xác)"),"7/10 (70.0%)");
+  assert.equal(rows.get("Mẫu số hiệu quan sát (bộ nhớ / chờ / chưa đối chiếu)"),"76 / 93 / 10");
+  assert.ok(rows.get("Ý nghĩa mẫu biên nhận").includes("Không phải tỷ lệ đồng bộ"));
+  const bad={...priority,observed_reference_coverage:{receipt_evidence:{...priority.observed_reference_coverage.receipt_evidence,recorded_exact_receipt:249}}};
+  assert.equal(new Map(scheduler.summarizeDataHealth([bad],now).rows).get("Mẫu số hiệu quan sát"),"Chưa có số liệu biên nhận hợp lệ");
+  const empty={...priority,observed_reference_coverage:{receipt_evidence:{sample_size:0,recorded_exact_receipt:0,memory_without_exact_receipt:0,pending_without_memory:0,unaccounted:0}}};
+  assert.equal(new Map(scheduler.summarizeDataHealth([empty],now).rows).get("Mẫu số hiệu quan sát"),"Không có mẫu; chưa đo được");
+  assert.ok(scheduler.summarizeDataHealth([priority],now).warnings.some(w=>w.includes("Chưa có báo cáo dữ liệu riêng")));
+  const full={...remaining,scan_profile:"full",finished_at:"2026-12-26T16:58:00Z",source_outcome_audit:{counts:{coverage_warnings:0,attachments_pending:0}}};
+  const overnight=scheduler.summarizeDataHealth([full],Date.parse("2026-12-26T18:00:00Z"));
+  assert.equal(overnight.warnings.length,1); // source errors only; no false overnight staleness
+  assert.equal(overnight.rows.filter(r=>r[0].startsWith("Nguồn cần đối chiếu:")).length,1);
+  assert.equal(new Map(overnight.rows).get("Báo cáo riêng: Ưu tiên"),"2026-12-26T16:58:00Z (2 phút quét)");
+}
+testLaneSourceAndReceiptHealth();
