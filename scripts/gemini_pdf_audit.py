@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from scanner.document_header import parse_header, canonical_number
+from scanner.document_header import parse_header, canonical_number, _ocr, _normalize_ocr_header
 from scanner.pdf_file_roles import is_supplement_pdf
 
 OFFICIAL = ("chinhphu.vn", "cdnchinhphu.vn", "vbpl.vn", "moet.gov.vn", "moh.gov.vn",
@@ -33,10 +33,23 @@ def public_pdf(url):
         return False
 
 
-def select_candidates(queue):
+def retry_due(row, now):
+    """Respect the authoritative queue's cooldown, never guess a naive time."""
+    value = row.get("retry_after")
+    if value is None or value == "":
+        return True
+    try:
+        due = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return due.tzinfo is not None and due <= now
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+
+def select_candidates(queue, now=None):
+    now = now or dt.datetime.now(dt.timezone.utc)
     rows = []
     for ref, row in queue.get("items", {}).items():
-        if row.get("status") != "pending" or not re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ]+)", ref):
+        if row.get("status") != "pending" or not retry_due(row, now) or not re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ]+)", ref):
             continue
         # Exact labelled catalogue file leads outrank arbitrary source URLs.
         # They are still only candidates and may lack readable first-page digits.
@@ -48,6 +61,19 @@ def select_candidates(queue):
             rows.append((ref, links[0], row.get("first_discovered_at", ""), int(row.get("attempts", 0))))
     rows.sort(key=lambda row: (row[2], -row[3]), reverse=True)
     return [(ref, url) for ref, url, _, _ in rows[:MAX_CALLS]]
+
+
+def local_header(text, image):
+    """Cheap deterministic text/OCR first; the same strict own-header parser."""
+    parsed = parse_header(text)
+    if parsed.get("header_evidence") and canonical_number(parsed.get("doc_number", "")):
+        return {**parsed, "audit_method": "text"}
+    # _ocr is bounded to 15 seconds, returns empty on missing Tesseract/language
+    # or failure, and sees only the already-rendered first-page header crop.
+    ocr = parse_header(_normalize_ocr_header(_ocr(image)))
+    if ocr.get("header_evidence") and canonical_number(ocr.get("doc_number", "")):
+        return {**ocr, "audit_method": "ocr"}
+    return parsed
 
 
 def read_header(url):
@@ -73,7 +99,7 @@ def read_header(url):
         clip = pymupdf.Rect(page.rect.x0, page.rect.y0, page.rect.x1, page.rect.y0+page.rect.height*.45)
         scale = min(2.5, 1800/max(clip.width, clip.height, 1))
         image = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False).tobytes("png")
-        return image, parse_header(page.get_text("text", sort=True))
+        return image, local_header(page.get_text("text", sort=True), image)
 
 
 class GeminiHTTPError(RuntimeError):
@@ -135,27 +161,30 @@ def main():
         return
     queue = json.loads(Path("data/pdf_completion_queue.json").read_text(encoding="utf-8"))
     report = []
+    now = dt.datetime.now(dt.timezone.utc)
     pending=Path("data/review_queue.json")
     extra=[]
     if pending.exists():
         for link,row in json.loads(pending.read_text(encoding="utf-8")).get("items",{}).items():
             ref=row.get("doc_number") or ""
             if (row.get("deep_file") and row.get("status") in {"pending","fetch_error","not_found","manual_review"}
+                    and retry_due(row, now)
                     and not row.get("deep_number_conflict") and not row.get("exported_to_sheets")
                     and re.fullmatch(r"\d{1,7}/BGDĐT-[A-ZĐ]{2,12}",ref)
                     and public_pdf(link) and not is_supplement_pdf(link) and urlsplit(link).hostname=="dbnd.1cdn.vn"
                     and urlsplit(row.get("discovery_article_url") or "").hostname in {"daibieunhandan.vn","www.daibieunhandan.vn"}):
                 extra.append((ref,link))
     if extra:
-        slot=int(dt.datetime.now(dt.timezone.utc).timestamp()//10800)%len(extra)
+        slot=int(now.timestamp()//10800)%len(extra)
         extra=[extra[slot]]
-    for expected, url in (extra+select_candidates(queue))[:MAX_CALLS]:
+    for expected, url in (extra+select_candidates(queue, now))[:MAX_CALLS]:
         result = {"number": expected, "source": url}
         try:
             image, local = read_header(url)
             if local.get("header_evidence") and canonical_number(local.get("doc_number", "")):
                 result["status"] = ("local_header_already_readable" if canonical_number(local["doc_number"])==expected
                                     else "local_header_mismatch")
+                result["method"] = local.get("audit_method", "text")
             else:
                 result.update(assess(expected, gemini_transcribe(image, key, model)))
         except GeminiTransportError:
@@ -163,11 +192,11 @@ def main():
             report.append(result)
             break
         except GeminiHTTPError as exc:
-            # Status only; an invalid/unauthorized model or rate limit applies
+            # Status only; an invalid/unauthorized model, rate limit or service outage applies
             # to the remainder of the batch. Do not issue redundant AI calls.
             result.update(status="audit_error",error="GeminiHTTPError",http_status=exc.status_code)
             report.append(result)
-            if exc.status_code in {400,401,403,404,429}:
+            if exc.status_code in {400,401,403,404,408,429} or 500 <= exc.status_code <= 599:
                 break
             continue
         except Exception as exc:

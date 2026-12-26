@@ -26,6 +26,14 @@ jobs:
       - name: Install audit dependencies
         if: ${{ steps.window.outputs.allowed == 'true' }}
         run: pip install 'requests>=2.32,<3' 'PyMuPDF>=1.24,<2'
+      - name: Enable bounded optional Vietnamese OCR
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: |
+          if command -v tesseract >/dev/null && tesseract --list-langs 2>/dev/null | grep -qx vie; then
+            exit 0
+          fi
+          timeout --kill-after=5s 90s bash -c 'sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie' || echo "Optional Vietnamese OCR unavailable; existing bounded audit fallback remains."
+
       - name: Check Vietnam scan window before scanner
         id: scanner_window
         if: ${{ steps.window.outputs.allowed == 'true' }}
