@@ -1012,23 +1012,27 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "06/2026/TT-BNV": {
-      "attempts": 61,
+      "attempts": 62,
       "candidate_checks": {
+        "https://dinhcuong.quangngai.gov.vn/upload/2007030/20260519/Thong%20tu%2006_2026_TT-BNV%20ngay%2029.4.2026.pdf": 1,
         "https://luatvietnam.vn/co-cau-to-chuc/thong-tu-06-2026-tt-bnv-sua-doi-bo-sung-huong-dan-chuc-nang-so-noi-vu-434195-d1.html": 24,
         "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-BNV-sua-doi-Thong-tu-10-2025-TT-BNV-huong-dan-nhiem-vu-So-Noi-vu-704808.aspx": 24,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-BNV-sua-doi-Thong-tu-10-2025-TT-BNV-huong-dan-nhiem-vu-So-Noi-vu-704808.aspx": 25,
         "https://thuvienphapluat.vn/van-ban/EN/Bo-may-hanh-chinh/Circular-06-2026-TT-BNV-amendments-to-Circular-10-2025-TT-BNV/709531/tieng-anh.aspx": 25,
-        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-06-2026-tt-bnv-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-10-2025-tt-bnv-ngay-19-thang-6-nam-2025-cua-bo-truong-bo-noi-vu-huong-dan-chuc-nang-nhiem-vu-quyen-han-cua-so-noi-vu-thuoc-uy-ban-nhan-dan-tinh-thanh-pho-truc-thuoc-trung-uong-va-linh-vuc-noi-vu-cua-phong-chuyen-mon-thuoc-uy-ban-nhan-dan-xa-phuong-dac-khu-thuoc-tinh-thanh-pho-truc-thuoc-trung-uong--f6e3f090-4c64-11f1-8c3e-890e6579d608": 24
+        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-06-2026-tt-bnv-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-10-2025-tt-bnv-ngay-19-thang-6-nam-2025-cua-bo-truong-bo-noi-vu-huong-dan-chuc-nang-nhiem-vu-quyen-han-cua-so-noi-vu-thuoc-uy-ban-nhan-dan-tinh-thanh-pho-truc-thuoc-trung-uong-va-linh-vuc-noi-vu-cua-phong-chuyen-mon-thuoc-uy-ban-nhan-dan-xa-phuong-dac-khu-thuoc-tinh-thanh-pho-truc-thuoc-trung-uong--f6e3f090-4c64-11f1-8c3e-890e6579d608": 25
       },
       "created_at": "2026-12-02T07:12:03+00:00",
       "doc_number": "06/2026/TT-BNV",
       "first_discovered_at": "2026-12-02T07:12:03+00:00",
+      "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
+      "last_direct_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_discovered_at": "2026-12-26T14:34:20+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-27T07:36:05+00:00",
+      "retry_after": "2026-12-27T15:07:01+00:00",
       "sources": [
+        "https://dinhcuong.quangngai.gov.vn/upload/2007030/20260519/Thong%20tu%2006_2026_TT-BNV%20ngay%2029.4.2026.pdf",
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-06-2026-tt-bnv-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-10-2025-tt-bnv-ngay-19-thang-6-nam-2025-cua-bo-truong-bo-noi-vu-huong-dan-chuc-nang-nhiem-vu-quyen-han-cua-so-noi-vu-thuoc-uy-ban-nhan-dan-tinh-thanh-pho-truc-thuoc-trung-uong-va-linh-vuc-noi-vu-cua-phong-chuyen-mon-thuoc-uy-ban-nhan-dan-xa-phuong-dac-khu-thuoc-tinh-thanh-pho-truc-thuoc-trung-uong--f6e3f090-4c64-11f1-8c3e-890e6579d608",
         "https://luatvietnam.vn/co-cau-to-chuc/thong-tu-06-2026-tt-bnv-sua-doi-bo-sung-huong-dan-chuc-nang-so-noi-vu-434195-d1.html",
         "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-BNV-sua-doi-Thong-tu-10-2025-TT-BNV-huong-dan-nhiem-vu-So-Noi-vu-704808.aspx",
@@ -1037,7 +1041,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 06/2026/TT-BNV của Bộ Nội vụ về sửa đổi, bổ sung một số quy định về chức năng, nhiệm vụ, quyền hạn trong lĩnh vực nội vụ. - gialai.gov.vn",
-      "updated_at": "2026-12-26T14:34:20+00:00"
+      "updated_at": "2026-12-26T15:06:41+00:00"
     },
     "06/2026/TT-BTP": {
       "attempts": 10,
@@ -1486,10 +1490,11 @@
       "updated_at": "2026-12-08T12:52:54+00:00"
     },
     "08/2026/TT-BTP": {
-      "attempts": 20,
+      "attempts": 21,
       "candidate_checks": {
         "https://luatvietnam.vn/co-cau-to-chuc/thong-tu-08-2026-tt-btp-huong-dan-thi-hanh-nghi-dinh-151-2026-nd-cp-ve-van-phong-thi-hanh-an-dan-su-435503-d1.html": 6,
         "https://moj.gov.vn/portal/tin-tuc/chi-tiet/thong-tu-so-082026tt-btp-ngay-1652026-huong-dan-thi-hanh-nghi-inh-quy-inh-ve-to-chuc-va-hoat-ong-cua-van-phong-thi-hanh-an-dan-su-thua-hanh-vien-tfoat417b6.html": 6,
+        "https://stp.quangngai.gov.vn/upload/2006755/20260623/5__TT08_2026_TT-BTP_f4455.pdf": 1,
         "https://thads.moj.gov.vn/portal/tin-tuc/chi-tiet/thong-tu-082026tt-btp-ngay-1652026-huong-dan-thi-hanh-nghi-inh-so-1512026n-cp-ngay-13-thang-5-nam-2026-cua-chinh-phu-quy-inh-ve-to-chuc-va-hoat-ong-cua-van-phong-thi-hanh-an-dan-su-thua-hanh-vien-tfouc8f222.html": 6,
         "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-082026ttbtp-huong-dan-to-chuc-va-hoat-dong-cua-van-phong-thi-hanh-an-dan-su-thua-hanh-vien-50157.html": 6,
         "https://thuvienphapluat.vn/van-ban/Dich-vu-phap-ly/Thong-tu-08-2026-TT-BTP-huong-dan-Nghi-dinh-151-2026-ND-CP-706911.aspx": 6
@@ -1498,20 +1503,33 @@
       "doc_number": "08/2026/TT-BTP",
       "first_discovered_at": "2026-12-22T11:32:48+00:00",
       "last_discovered_at": "2026-12-23T03:57:59+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-26T20:37:18+00:00",
+      "proof": {
+        "agency": "Bộ Tư pháp",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://stp.quangngai.gov.vn/upload/2006755/20260623/5__TT08_2026_TT-BTP_f4455.pdf",
+        "basis": "issue_date_attachment",
+        "date": "2026-05-16",
+        "date_source": "document_first_page",
+        "doc_number": "08/2026/TT-BTP",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu tệp công khai đã xác minh",
+        "header_evidence": true,
+        "title": "Hướng dan thi hành Nghị định sô 151/2026/NĐ-CP ngày 13 tháng 5 năm 2026 của Chính phủ quy định về to chức và hoạt động của văn phòng | thi hành án dân sự, Thừa hành viên"
+      },
       "sources": [
+        "https://stp.quangngai.gov.vn/upload/2006755/20260623/5__TT08_2026_TT-BTP_f4455.pdf",
         "https://thuvienphapluat.vn/van-ban/Dich-vu-phap-ly/Thong-tu-08-2026-TT-BTP-huong-dan-Nghi-dinh-151-2026-ND-CP-706911.aspx",
         "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-082026ttbtp-huong-dan-to-chuc-va-hoat-dong-cua-van-phong-thi-hanh-an-dan-su-thua-hanh-vien-50157.html",
         "https://luatvietnam.vn/co-cau-to-chuc/thong-tu-08-2026-tt-btp-huong-dan-thi-hanh-nghi-dinh-151-2026-nd-cp-ve-van-phong-thi-hanh-an-dan-su-435503-d1.html",
         "https://moj.gov.vn/portal/tin-tuc/chi-tiet/thong-tu-so-082026tt-btp-ngay-1652026-huong-dan-thi-hanh-nghi-inh-quy-inh-ve-to-chuc-va-hoat-ong-cua-van-phong-thi-hanh-an-dan-su-thua-hanh-vien-tfoat417b6.html",
         "https://thads.moj.gov.vn/portal/tin-tuc/chi-tiet/thong-tu-082026tt-btp-ngay-1652026-huong-dan-thi-hanh-nghi-inh-so-1512026n-cp-ngay-13-thang-5-nam-2026-cua-chinh-phu-quy-inh-ve-to-chuc-va-hoat-ong-cua-van-phong-thi-hanh-an-dan-su-thua-hanh-vien-tfouc8f222.html"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư số 08/2026/TT-BTP Hướng dẫn thi hành Nghị định số 151/2026/NĐ-CP ngày 13 tháng 5 năm 2026 của Chính phủ quy định về tổ chức và hoạt động của văn phòng thi hành án dân sự, thừa hành viên - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-26T14:37:16+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-26T15:09:04+00:00"
     },
     "08/2026/TT-BVHTTDL": {
       "attempts": 1,
@@ -22079,11 +22097,30 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-26T23:08:57+00:00",
+      "resolution": {
+        "agency": "Bộ Nông nghiệp và Môi trường",
+        "audited_on": "2026-12-26",
+        "basis": "exact_public_attachment_header_and_existing_pdf_receipt",
+        "correct_doc_number": "46/2026/TT-BNNMT",
+        "identical_body_render_pages": 144,
+        "issue_date": "2026-10-29",
+        "official_catalogue": "https://vanban.chinhphu.vn/?pageid=27160&docid=220126",
+        "official_fingerprint": "e66e295e089c1e9f75015bc67fe86e9db3545735e9f9f0a612b3365b7b8bbba6",
+        "official_pdf": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/46-bnnmt.signed.pdf",
+        "official_sha256": "eeabf6bf5c1f0f0202b3a64de24b6a2624ffe0925da04d4b9a67cc1c0550c3f5",
+        "pages": 145,
+        "source_fingerprint": "147d947edd3d57e6e4e5d7bbba3dcbdd74948d8445806f36167c3f965058941d",
+        "source_pdf": "https://snn.quangngai.gov.vn/upload/2006768/20261102/2__du_thao_thong_tu_28102026_-_final_261030085753__30102026090205_signed_9bec9.pdf",
+        "source_sha256": "6071e03216298a05f72d18a9ac7e0042677c0c755a6c3c30a202c108c8ae0c5d",
+        "source_url": "https://snn.quangngai.gov.vn/van-ban-quy-pham-phap-luat/quy-dinh-kien-truc-du-lieu-khung-quan-tri-quan-ly-du-lieu-va-tu-dien-du-lieu-linh-vuc-giam-ngheo.html",
+        "title": "Quy định Kiến trúc dữ liệu, Khung quản trị, quản lý dữ liệu và Từ điển dữ liệu lĩnh vực giảm nghèo"
+      },
+      "resolved_doc_number": "46/2026/TT-BNNMT",
       "sources": [],
-      "status": "pending",
+      "status": "resolved_number_alias",
       "title": "Quy định Kiến trúc dữ liệu, Khung quản trị, quản lý dữ liệu và Từ điển dữ liệu lĩnh vực giảm nghèo",
-      "updated_at": "2026-12-26T14:58:08+00:00"
+      "triage_reason": "Số hiệu trên danh mục sai; tệp đính kèm và bản gốc chính thức đã đối chiếu",
+      "updated_at": "2026-12-26T15:09:04+00:00"
     },
     "48/2026/TT-BCT": {
       "attempts": 68,
