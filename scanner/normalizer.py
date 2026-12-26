@@ -154,6 +154,27 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
     if re.search(r"\b(?:thông báo|thông tin)\b.{0,100}\bcho thuê\s+(?:nhà|đất)\b.{0,100}\b(?:cơ sở|trụ sở|địa chỉ|thửa đất)\b", text) and not general_rule:
         return True
 
+    # Clinical practice identity checks and one named clinic's technical
+    # approval are individual implementation outcomes, not health policy.
+    # Require the observed issuing-number family and an explicit recipient.
+    # An opaque verification heading alone does not establish one-person scope.
+    health_heading = clean_title(title).casefold()
+    health_heading = re.sub(
+        r"^(?:công văn|quyết định)(?:\s+(?:số\s*)?\d[^\s]*)?\s+", "", health_heading)
+    health_heading = re.sub(r"^(?:về việc\s+|v\s*/\s*v\s*[:.]?\s*)", "", health_heading)
+    health_number = normalize_document_number(doc_number)
+    if not general_rule:
+        if (kind == "công văn" and re.fullmatch(r"\d{1,7}/SYT-NVY", health_number)
+                and re.match(r"^xác minh thông tin hành nghề khám bệnh\s*,?\s+chữa bệnh\s+"
+                             r"(?:của\s+)?(?:ông|bà)\s+[^\W\d_]+\s+[^\W\d_]+\b",
+                             health_heading)):
+            return True
+        if (is_decision and re.fullmatch(r"\d{1,7}/QĐ-SYT", health_number)
+                and re.match(r"^phê duyệt danh mục kỹ thuật cho phép thực hiện tại\s+"
+                             r"phòng khám đa khoa\s+[^\W\d_][^\n]{1,150}\s+thuộc\s+"
+                             r"công ty\s+[^\W\d_]+", health_heading)):
+            return True
+
     # Individual certificates/appointments are case outcomes, not public policy.
     if is_decision and re.search(
         r"\b(?:bổ nhiệm|điều động|luân chuyển|miễn nhiệm|tiếp nhận)\b.{0,100}\b(?:ông|bà|cá nhân)\b",
