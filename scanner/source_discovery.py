@@ -39,6 +39,7 @@ CENTRAL_HOSTS = {
 EXCLUDED_HOSTS = {"news.google.com", "news.googleusercontent.com"}
 ALLOWED_OFFICIAL_SUFFIXES = (".gov.vn", ".gov", ".edu.vn", ".mil.vn")
 MAX_CANDIDATES_PER_SOURCE = 24
+MAX_NEW_CANDIDATES_PER_HOST = 8
 ARTICLE_MENU_TERMS = ("chi dao dieu hanh", "tuyen truyen", "pho bien phap luat", "chinh sach moi", "tin phap luat")
 
 def _menu_text(value):
@@ -205,47 +206,106 @@ def _write(data, path=DISCOVERY_PATH):
     temp.replace(path)
 
 
+def _pending_eligible(url,row):
+    return (row.get("status")=="pending" and int(row.get("attempts",0))<3
+            and not looks_like_document_detail_url(url,row.get("anchor_label") or row.get("name",""))
+            and (not migrated_danang_policy_source(url) or migrated_danang_policy_source(url)==url))
+
+
+def _round_robin_hosts(rows):
+    """Rotate host families within priority/attempt tiers, preserving URLs."""
+    from collections import deque
+    buckets={}
+    for row in rows:
+        host=(urlsplit(row["url"]).hostname or "").lower().removeprefix("www.")
+        buckets.setdefault(host,deque()).append(row)
+    while buckets:
+        for host in list(buckets):
+            yield buckets[host].popleft()
+            if not buckets[host]:
+                del buckets[host]
+
+
+def _ordered_candidate_rows(rows):
+    # Explicit operator candidates remain first. Within each attempts tier,
+    # keep oldest first per host and diversify the bounded network requests.
+    rows=sorted(rows,key=lambda row:(not bool(row.get("operator_candidate")),
+                int(row.get("attempts",0)),str(row.get("first_seen","")),row["url"]))
+    from itertools import groupby
+    for _,tier in groupby(rows,key=lambda row:(not bool(row.get("operator_candidate")),int(row.get("attempts",0)))):
+        yield from _round_robin_hosts(tier)
+
+
 def record_candidates(candidates, path=DISCOVERY_PATH, max_total=500):
+    """Admit bounded new validation work without evicting any prior history.
+
+    max_total is the pending validation capacity, not a deletion threshold
+    for active, rejected, hub, exhausted or legacy-detail records. Existing
+    queues above capacity drain normally; do not admit and instantly discard
+    candidates (which caused repeat "new" counts on each full scan).
+    """
     data = _read(path)
     items = data.setdefault("items", {})
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    added = 0
+    new={}
     for candidate in candidates:
-        url = canonicalize_url(candidate.get("url", ""))
-        url = migrated_danang_policy_source(url) or url
+        url=canonicalize_url(candidate.get("url",""))
+        url=migrated_danang_policy_source(url) or url
         if not url:
             continue
-        current = items.get(url)
-        if current and current.get("status") in {"active", "rejected"}:
-            current["last_seen"] = now
+        current=items.get(url)
+        if current is not None:
+            current["last_seen"]=now
             continue
-        if current is None:
-            current = {**candidate,"url":url}
-            current.update({"first_seen": now, "attempts": 0})
-            items[url] = current
-            added += 1
-        current["last_seen"] = now
-    # Keep all active sources and the newest pending candidates; never evict
-    # active entries as they are now part of the scan registry.
-    if len(items) > max_total:
-        active = {u: row for u, row in items.items() if row.get("status") == "active"}
-        pending = [(u, row) for u, row in items.items() if row.get("status") != "active"]
-        pending.sort(key=lambda pair: (bool(pair[1].get("operator_candidate")), str(pair[1].get("last_seen", ""))), reverse=True)
-        items = {**active, **dict(pending[:max(0, max_total - len(active))])}
-        data["items"] = items
-    data["updated_at"] = now
-    _write(data, path)
+        try:
+            parsed=urlsplit(url)
+            safe=parsed.scheme in {"http","https"} and parsed.hostname and not parsed.username and not parsed.password and parsed.port in {None,80,443}
+        except ValueError:
+            safe=False
+        if not safe:
+            continue
+        proposed={**candidate,"url":url,"status":"pending","first_seen":now,"last_seen":now,"attempts":0}
+        if not _pending_eligible(url,proposed):
+            continue
+        if url not in new or (proposed.get("operator_candidate") and not new[url].get("operator_candidate")):
+            new[url]=proposed
+    live_pending=sum(_pending_eligible(url,row) for url,row in items.items())
+    slots=max(0,int(max_total)-live_pending)
+    added=0
+    admitted_by_host={}
+    for row in _ordered_candidate_rows(new.values()):
+        if added>=slots:
+            break
+        host=(urlsplit(row["url"]).hostname or "").lower().removeprefix("www.")
+        if not row.get("operator_candidate") and admitted_by_host.get(host,0)>=MAX_NEW_CANDIDATES_PER_HOST:
+            continue
+        items[row["url"]]=row
+        admitted_by_host[host]=admitted_by_host.get(host,0)+1
+        added+=1
+    data["updated_at"]=now
+    _write(data,path)
     return added
 
 
-def pending_candidates(limit=3, path=DISCOVERY_PATH):
-    items = _read(path).get("items", {})
-    rows = [dict(row, url=url) for url, row in items.items()
-            if row.get("status") == "pending" and int(row.get("attempts", 0)) < 3
-            and not looks_like_document_detail_url(url, row.get("anchor_label") or row.get("name", ""))
-            and (not migrated_danang_policy_source(url) or migrated_danang_policy_source(url)==url)]
-    rows.sort(key=lambda row: (not bool(row.get("operator_candidate")), int(row.get("attempts", 0)), str(row.get("first_seen", ""))))
-    return rows[:max(0, int(limit))]
+def blocked_validation_hosts(source_outcomes):
+    """Do not use a new discovered route to circumvent an active denial."""
+    blocked=set()
+    for row in source_outcomes:
+        error=str(row.get("last_error") or row.get("error") or "").upper()
+        if str(row.get("http_status")) in {"401","403","407","429"} or re.search(r"\bHTTP[ _:-]*(?:401|403|407|429)\b",error):
+            host=(urlsplit(row.get("url") or "").hostname or "").lower()
+            if host:
+                blocked.add(host)
+    return blocked
+
+
+def pending_candidates(limit=3, path=DISCOVERY_PATH, excluded_hosts=()):
+    items=_read(path).get("items", {})
+    excluded={str(x).lower() for x in excluded_hosts}
+    rows=[dict(row,url=url) for url,row in items.items() if _pending_eligible(url,row)
+          and (urlsplit(url).hostname or "").lower() not in excluded]
+    from itertools import islice
+    return list(islice(_ordered_candidate_rows(rows),max(0,int(limit))))
 
 
 def update_candidate(url, updates, path=DISCOVERY_PATH):

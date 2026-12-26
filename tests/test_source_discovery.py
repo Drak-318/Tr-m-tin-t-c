@@ -124,6 +124,76 @@ class SourceDiscoveryTests(unittest.TestCase):
         self.assertEqual(discovery.pending_candidates(path=self.path), [])
         self.assertEqual(discovery.active_sources(path=self.path)[0]["url"], url)
 
+    def test_capacity_counts_only_eligible_pending_and_never_evicts_history(self):
+        active="https://example.gov.vn/van-ban"
+        rejected="https://example.gov.vn/van-ban-cu"
+        detail="https://vanban.chinhphu.vn/?pageid=27160&docid=220852"
+        exhausted="https://example.gov.vn/van-ban-het"
+        pending="https://example.gov.vn/van-ban-moi"
+        old={active:{"status":"active","attempts":1},rejected:{"status":"rejected","attempts":3},
+             detail:{"status":"pending","attempts":0},exhausted:{"status":"pending","attempts":3},
+             pending:{"status":"pending","attempts":0}}
+        discovery._write({"items":old},self.path)
+        ordinary="https://new.gov.vn/van-ban"
+        operator="https://priority.gov.vn/van-ban"
+        late="https://third.gov.vn/van-ban"
+        new=[{"url":ordinary},{"url":operator,"operator_candidate":True},{"url":late},
+             {"url":"https://datafiles.chinhphu.vn/vanban/abc.pdf"}]
+        self.assertEqual(discovery.record_candidates(new,path=self.path,max_total=3),2)
+        saved=discovery._read(self.path)["items"]
+        self.assertEqual({u:saved[u] for u in old},old)
+        self.assertIn(operator,saved)
+        self.assertEqual(len(saved),len(old)+2)
+        self.assertEqual(len(discovery.pending_candidates(20,path=self.path)),3)
+        self.assertEqual(discovery.record_candidates(new,path=self.path,max_total=3),0)
+        self.assertEqual(set(discovery._read(self.path)["items"]),set(saved))
+        self.assertTrue(discovery.update_candidate(operator,{"status":"active"},path=self.path))
+        self.assertEqual(discovery.record_candidates(new,path=self.path,max_total=3),1)
+        self.assertTrue(all(u in discovery._read(self.path)["items"] for u in old))
+
+    def test_existing_validation_precedes_optional_gap_but_admission_waits_for_late_leads(self):
+        source=(Path(__file__).resolve().parent.parent/"quet_vb.py").read_text(encoding="utf-8")
+        early=source.index("candidates_to_check=pending_candidates(limit=2")
+        gap=source.index('if not supplemental_allowed("gap_lookup"')
+        late=source.index('discovered_candidates=[]',gap)
+        self.assertLess(early,gap)
+        self.assertLess(gap,late)
+        self.assertIn("supplement_deadline-45",source[early:early+300])
+        self.assertIn("len(unique_links)>=3",source[early:gap])
+        self.assertIn("primary_access_ok",source[early:gap])
+
+    def test_one_noisy_host_cannot_fill_new_admission_slots(self):
+        noisy=[{"url":f"https://noisy.gov.vn/van-ban?page={i}"} for i in range(1,30)]
+        quiet=[{"url":"https://quiet.gov.vn/van-ban"}]
+        count=discovery.record_candidates(noisy+quiet,path=self.path,max_total=20)
+        self.assertEqual(count,discovery.MAX_NEW_CANDIDATES_PER_HOST+1)
+        self.assertIn(quiet[0]["url"],discovery._read(self.path)["items"])
+
+    def test_validation_excludes_denied_or_rate_limited_hosts_without_mutating_queue(self):
+        urls=["https://denied.gov.vn/van-ban","https://limited.gov.vn/van-ban","https://ok.gov.vn/van-ban"]
+        rows={url:{"status":"pending","attempts":0} for url in urls}
+        discovery._write({"items":rows},self.path)
+        outcomes=[{"url":"https://denied.gov.vn/root","http_status":403},
+                  {"url":"https://limited.gov.vn/other","last_error":"Website trả HTTP 429"},
+                  {"url":"https://ok.gov.vn/root","http_status":503}]
+        blocked=discovery.blocked_validation_hosts(outcomes)
+        self.assertEqual(blocked,{"denied.gov.vn","limited.gov.vn"})
+        self.assertEqual([r["url"] for r in discovery.pending_candidates(10,self.path,blocked)],[urls[2]])
+        self.assertEqual(discovery._read(self.path)["items"],rows)
+
+    def test_pending_validation_is_fair_across_hosts_without_losing_operator_priority(self):
+        noisy=[f"https://noisy.gov.vn/van-ban?page={i}" for i in range(1,10)]
+        quiet=["https://quiet.gov.vn/van-ban","https://another.gov.vn/van-ban"]
+        operator="https://priority.gov.vn/van-ban"
+        rows={u:{"status":"pending","attempts":0,"first_seen":"2026-11-01"} for u in noisy}
+        rows.update({u:{"status":"pending","attempts":0,"first_seen":"2026-12-01"} for u in quiet})
+        rows[operator]={"status":"pending","attempts":2,"first_seen":"2026-12-26","operator_candidate":True}
+        discovery._write({"items":rows},self.path)
+        picked=[r["url"] for r in discovery.pending_candidates(4,path=self.path)]
+        self.assertEqual(picked[0],operator)
+        self.assertEqual(set(picked[1:]),{noisy[0],*quiet})
+        self.assertEqual(discovery._read(self.path)["items"],rows)
+
     def test_repeated_candidate_is_not_duplicated(self):
         rows = discovery.extract_source_candidates(
             '<a href="/van-ban">Văn bản</a>',
@@ -157,12 +227,12 @@ class SourceDiscoveryTests(unittest.TestCase):
         discovery.record_candidates(rows, path=self.path)
         listing_url = rows[0]["url"]
         detail_url = "https://example.gov.vn/van-ban/quyet-dinh-so-12-ngay-01-11-2026-ve-viec-abc-def-ghi-jkl-mno.html"
-        discovery.record_candidates([{
-            "url": detail_url, "name": "Quyết định số 12", "group": "Văn Bản TW",
-            "status": "pending", "candidate_kind": "listing"
-        }], path=self.path)
+        # Simulate a previously persisted legacy detail row (new admissions
+        # now reject detail URLs before they enter the validation queue).
+        data=discovery._read(self.path)
+        data["items"][detail_url]={"url":detail_url,"name":"Quyết định số 12","status":"active"}
+        discovery._write(data,self.path)
         discovery.update_candidate(listing_url, {"status": "active"}, path=self.path)
-        discovery.update_candidate(detail_url, {"status": "active"}, path=self.path)
         active = discovery.active_sources(path=self.path)
         self.assertEqual([row["url"] for row in active], [listing_url])
         saved = discovery._read(self.path)["items"]

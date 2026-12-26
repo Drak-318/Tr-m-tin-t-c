@@ -21,7 +21,7 @@ from scanner.normalizer import (
 )
 from scanner.sheets import save_results_in_batches, check_receiver_version
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
-from scanner.source_discovery import record_candidates, pending_candidates, update_candidate
+from scanner.source_discovery import record_candidates, pending_candidates, update_candidate, blocked_validation_hosts
 from scanner.persistent_memory import (confirmed_delivery, load_state, RunSeenIndex, record_documents, append_history, recent_scan_history,
     enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry,
     load_sequence_audit_state, record_sequence_audit_result)
@@ -303,6 +303,82 @@ def main():
         supplemental_deferred[stage]=True
         print(f"[DELIVERY-BUDGET] Hoãn {stage}; ưu tiên đồng bộ dữ liệu đã thu thập.")
         return False
+
+    if profile in {"full","remaining"}:
+        # Validate existing durable leads before expensive optional lookups.
+        # New candidates from this run are admitted later, after all optional
+        # recovery sources have returned, so no late-discovered lead is lost.
+        registered_urls={canonicalize_url(s["url"]) for s in worker_registry}
+        discovered_added=0
+        discovery_activated=0
+        # A small post-collection slot precedes expensive optional lookups.
+        # Require at least 45 seconds remaining in the supplemental budget,
+        # and do not borrow the protected date-review/delivery window.
+        blocked_hosts=blocked_validation_hosts([*deferred_sources,
+            *({**result,"url":source["url"]} for source,result in results_by_index.values())])
+        candidates_to_check=pending_candidates(limit=2,excluded_hosts=blocked_hosts) if supplemental_allowed("source_discovery",supplement_deadline-45) else []
+        discovery_checked=len(candidates_to_check)
+    
+        def validate_source_candidate(candidate):
+            candidate_source={
+                "name":candidate.get("name","Nguồn tự phát hiện"),
+                "url":candidate["url"],
+                "group":candidate.get("group","Văn Bản TW"),
+            }
+            candidate_config=config_for_source(candidate_source,config_data)
+            candidate_config.update({"max_pages":1,"max_items":40,"follow_pagination":False,
+                "fallback_feed_urls":[],"source_validation_only":True,"optional_work_budget_seconds":12,
+                "timeout_connect":4,"timeout_read":6,"browser_timeout_ms":12000,"apps_script_fallback":False})
+            validation=scan_source(candidate_source,candidate_config)
+            recognized_items=[]
+            for candidate_item in validation.get("items",[]):
+                candidate_type=candidate_item.get("doc_type") or extract_doc_info(candidate_item.get("title",""))[0]
+                candidate_number=candidate_item.get("doc_number") or extract_doc_info(candidate_item.get("title",""))[1]
+                if candidate_type and candidate_number and candidate_number!="Đang cập nhật":
+                    recognized_items.append(candidate_item)
+            return candidate,validation,recognized_items
+    
+        # Two probes only; the primary collection has already finished.
+        # Preserve the existing live-document threshold before activation.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(2,max_workers)) as pool:
+            for candidate,validation,recognized_items in pool.map(validate_source_candidate,candidates_to_check):
+                attempts=int(candidate.get("attempts",0))+1
+                child_candidates = validation.get("discovered_candidates", [])
+                unique_links={canonicalize_url(x.get("link","")) for x in recognized_items if x.get("link")}
+                if validation.get("primary_access_ok") is True and len(unique_links)>=3:
+                    update_candidate(candidate["url"],{
+                        "status":"active","attempts":attempts,
+                        "validated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        "validated_document_count":len(recognized_items),
+                        "sample_titles":[x.get("title","") for x in recognized_items[:3]],
+                        "last_error":"",
+                    })
+                    discovery_activated+=1
+                elif validation.get("primary_access_ok") is True and child_candidates:
+                    # A directory/homepage is a discovery bridge, not a scan source.
+                    # Extract its same-site document-listing links and queue those.
+                    children_added = record_candidates([c for c in child_candidates if canonicalize_url(c.get("url","")) not in registered_urls])
+                    discovered_added+=children_added
+                    update_candidate(candidate["url"],{
+                        "status":"hub","attempts":attempts,
+                        "hub_checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        "child_candidates_found":len(child_candidates),
+                        "child_candidates_added":children_added,
+                        "last_error":"",
+                    })
+                else:
+                    reason=validation.get("error") or (
+                        f"Chỉ nhận diện {len(recognized_items)} văn bản có số hiệu; cần ít nhất 3."
+                    )
+                    update_candidate(candidate["url"],{
+                        "attempts":attempts,"last_error":str(reason)[:350],
+                        "last_validation_status":validation.get("status",""),
+                        **({"status":"rejected"} if candidate.get("operator_candidate") and attempts>=3 else {}),
+                    })
+    else:
+        discovered_added=0
+        discovery_activated=0
+        discovery_checked=0
 
     # Explore public RSS feeds for deferred provincial portals without resetting
     # their primary-access cooldown or counting them as recovered.
@@ -706,82 +782,20 @@ def main():
             )
 
     if profile in {"full","remaining"}:
-        # Learn new listing/category URLs from the pages already scanned. A URL
-        # is not activated until a live validation scan finds at least 3 documents.
+        # Admit discovered listings only after all collection/recovery work,
+        # including late fallback results. Validation happens on a later
+        # existing ordinary scan, not by forcing a new run.
         discovered_candidates=[]
-        for _source, _result in results_by_index.values():
-            discovered_candidates.extend(_result.get("discovered_candidates", []))
+        for _source,_result in results_by_index.values():
+            discovered_candidates.extend(_result.get("discovered_candidates",[]))
         operator_path=Path("operator_source_candidates.json")
         if operator_path.exists():
             discovered_candidates.extend(json.loads(operator_path.read_text(encoding="utf-8")).get("sources",[]))
-        registered_urls={canonicalize_url(s["url"]) for s in worker_registry}
-        discovered_added=record_candidates([c for c in discovered_candidates if canonicalize_url(c.get("url","")) not in registered_urls])
-        discovery_activated=0
-        candidates_to_check=pending_candidates(limit=10 if profile!="priority" else 5) if supplemental_allowed("source_discovery") else []
-        discovery_checked=len(candidates_to_check)
-    
-        def validate_source_candidate(candidate):
-            candidate_source={
-                "name":candidate.get("name","Nguồn tự phát hiện"),
-                "url":candidate["url"],
-                "group":candidate.get("group","Văn Bản TW"),
-            }
-            candidate_config=config_for_source(candidate_source,config_data)
-            candidate_config.update({"max_pages":1,"max_items":40,"follow_pagination":False,"fallback_feed_urls":[],"source_validation_only":True,"optional_work_budget_seconds":20})
-            validation=scan_source(candidate_source,candidate_config)
-            recognized_items=[]
-            for candidate_item in validation.get("items",[]):
-                candidate_type=candidate_item.get("doc_type") or extract_doc_info(candidate_item.get("title",""))[0]
-                candidate_number=candidate_item.get("doc_number") or extract_doc_info(candidate_item.get("title",""))[1]
-                if candidate_type and candidate_number and candidate_number!="Đang cập nhật":
-                    recognized_items.append(candidate_item)
-            return candidate,validation,recognized_items
-    
-        # Validate candidates concurrently, but never exceed the scanner's global
-        # five-worker limit. This drains the discovery queue faster without
-        # creating an unbounded burst of requests to public portals.
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
-            for candidate,validation,recognized_items in pool.map(validate_source_candidate,candidates_to_check):
-                attempts=int(candidate.get("attempts",0))+1
-                child_candidates = validation.get("discovered_candidates", [])
-                unique_links={canonicalize_url(x.get("link","")) for x in recognized_items if x.get("link")}
-                if validation.get("primary_access_ok") is True and len(unique_links)>=3:
-                    update_candidate(candidate["url"],{
-                        "status":"active","attempts":attempts,
-                        "validated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                        "validated_document_count":len(recognized_items),
-                        "sample_titles":[x.get("title","") for x in recognized_items[:3]],
-                        "last_error":"",
-                    })
-                    discovery_activated+=1
-                elif validation.get("primary_access_ok") is True and child_candidates:
-                    # A directory/homepage is a discovery bridge, not a scan source.
-                    # Extract its same-site document-listing links and queue those.
-                    children_added = record_candidates(child_candidates)
-                    update_candidate(candidate["url"],{
-                        "status":"hub","attempts":attempts,
-                        "hub_checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                        "child_candidates_found":len(child_candidates),
-                        "child_candidates_added":children_added,
-                        "last_error":"",
-                    })
-                else:
-                    reason=validation.get("error") or (
-                        f"Chỉ nhận diện {len(recognized_items)} văn bản có số hiệu; cần ít nhất 3."
-                    )
-                    update_candidate(candidate["url"],{
-                        "attempts":attempts,"last_error":str(reason)[:350],
-                        "last_validation_status":validation.get("status",""),
-                        **({"status":"rejected"} if candidate.get("operator_candidate") and attempts>=3 else {}),
-                    })
+        discovered_added+=record_candidates([c for c in discovered_candidates if canonicalize_url(c.get("url","")) not in registered_urls])
         if discovered_added or discovery_checked:
-            print(f"[SOURCE-DISCOVERY] Phát hiện {discovered_added} link danh mục mới | "
+            print(f"[SOURCE-DISCOVERY] Đưa {discovered_added} nguồn mới vào hàng chờ | "
                   f"Kiểm tra {discovery_checked} | Kích hoạt {discovery_activated} nguồn. "
                   "Nguồn mới sẽ tham gia từ lượt quét tiếp theo.")
-    else:
-        discovered_added=0
-        discovery_activated=0
-        discovery_checked=0
     if profile == "full":
         # Trace references from a bounded sample of local authority detail pages.
         local_candidates=[]
