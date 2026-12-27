@@ -23,6 +23,50 @@ class ScanWindowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             allowed(datetime.fromisoformat("2026-12-25T06:00:00"))
 
+
+    def test_precheckout_guards_skip_clone_and_recheck_after_checkout(self):
+        import re
+        targets={"auto_scan.yml":2,"priority_backup.yml":1,"recovery_scan_once.yml":1,
+                 "pdf_worker.yml":1,"drain_delivery.yml":1,"source_audit.yml":1,"gemini_pdf_audit.yml":1}
+        scripts=[]
+        for filename,count in targets.items():
+            text=(ROOT/".github/workflows"/filename).read_text()
+            collection=text.split("  publish:",1)[0]
+            blocks=re.findall(r"      - name: Check Vietnam scan window before checkout\n(.*?)      - name: Check Vietnam scan window before setup\n(.*?)(?=      - |\Z)",collection,re.S)
+            self.assertEqual(len(blocks),count,filename)
+            for checkout,setup in blocks:
+                self.assertIn("id: precheckout_window",checkout)
+                self.assertIn("uses: actions/checkout@v4\n        if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}",checkout)
+                self.assertIn("id: window\n        if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}",setup)
+                self.assertIn("python3 -m scripts.scan_window",setup)
+                body=checkout.split("python3 - <<'PY'\n",1)[1].split("\n          PY",1)[0]
+                scripts.append("\n".join(line[10:] for line in body.splitlines()))
+            if filename in {"pdf_worker.yml","source_audit.yml"}:
+                self.assertNotIn("precheckout_window",text.split("  publish:",1)[1])
+        self.assertEqual(len(scripts),8)
+        self.assertEqual(len(set(scripts)),1,"Precheckout rule must not drift between workflows")
+        # Run the actual embedded Python with a frozen clock and output file;
+        # require parity with the post-checkout canonical module, including
+        # the Vietnam New Year rollover and late scheduling.
+        import contextlib,io,os,tempfile
+        from unittest.mock import patch
+        for stamp in ("2026-12-31T22:59:59+00:00","2026-12-31T23:00:00+00:00",
+                      "2026-12-31T16:59:59+00:00","2026-12-31T17:00:00+00:00",
+                      "2027-01-01T00:00:00+07:00","2027-01-01T05:59:59+07:00",
+                      "2027-01-01T06:00:00+07:00","2027-01-01T23:59:59+07:00",
+                      "2027-01-02T00:00:00+07:00"):
+            value=datetime.fromisoformat(stamp)
+            class FrozenDatetime(datetime):
+                @classmethod
+                def now(cls,tz=None):
+                    return value.astimezone(tz) if tz else value.replace(tzinfo=None)
+            with tempfile.TemporaryDirectory() as tmp:
+                output=Path(tmp)/"output"
+                with patch("datetime.datetime",FrozenDatetime),patch.dict(os.environ,{"GITHUB_OUTPUT":str(output)}),contextlib.redirect_stdout(io.StringIO()):
+                    exec(compile(scripts[0],"<precheckout>","exec"),{})
+                self.assertEqual(output.read_text(),f"allowed={str(allowed(value)).lower()}\n",stamp)
+
+
     def test_collection_guards_are_after_setup_and_before_external_work(self):
         targets = {
             "auto_scan.yml": ["Run non-priority source scanner", "Run priority-source scanner"],

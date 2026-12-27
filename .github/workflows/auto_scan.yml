@@ -49,8 +49,22 @@ jobs:
       cancel-in-progress: false
 
     steps:
+      - name: Check Vietnam scan window before checkout
+        id: precheckout_window
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          import os
+          now = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=7)))
+          decision = str(6 <= now.hour < 24).lower()
+          print(f"[SCAN_WINDOW_PRECHECK] Vietnam {now.isoformat()} allowed={decision}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"allowed={decision}\n")
+          PY
+
       - name: Checkout code
         uses: actions/checkout@v4
+        if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}
         with:
           # The job lock is already held; read current main and durable memory,
           # not the potentially stale SHA captured when this workflow queued.
@@ -59,6 +73,7 @@ jobs:
 
       - name: Check Vietnam scan window before setup
         id: window
+        if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}
         run: python3 -m scripts.scan_window
 
       - name: Set up Python
@@ -229,8 +244,22 @@ jobs:
       cancel-in-progress: false
 
     steps:
+      - name: Check Vietnam scan window before checkout
+        id: precheckout_window
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          import os
+          now = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=7)))
+          decision = str(6 <= now.hour < 24).lower()
+          print(f"[SCAN_WINDOW_PRECHECK] Vietnam {now.isoformat()} allowed={decision}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"allowed={decision}\n")
+          PY
+
       - name: Checkout code
         uses: actions/checkout@v4
+        if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}
         with:
           # The job lock is already held; read current main and durable memory,
           # not the potentially stale SHA captured when this workflow queued.
@@ -239,6 +268,7 @@ jobs:
 
       - name: Check Vietnam scan window before setup
         id: window
+        if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}
         run: python3 -m scripts.scan_window
 
       - name: Set up Python
