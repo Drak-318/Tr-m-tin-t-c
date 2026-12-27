@@ -62,3 +62,28 @@ _MOIT_ENVIRONMENT_DETAILS=frozenset({
 
 def is_moit_environment_detail(url):
     return str(url or "") in _MOIT_ENVIRONMENT_DETAILS
+
+
+# Public Medinet pages checked 27/12/2026: four Contact.aspx routes
+# returned "Liên hệ"; both BlueZone URLs returned the same article title,
+# with a public 2020 PDF link. The legal listing links to the vbct route.
+# Preserve distinct article URLs and unknown query variants; do not infer
+# equivalence between the CMS's c/vbct document routes.
+MEDINET_BLUEZONE_LISTING="https://medinet.hochiminhcity.gov.vn/van-ban-qlnn-ve-y-te-vb4638.aspx"
+_MEDINET_HOST="https://medinet.hochiminhcity.gov.vn"
+_MEDINET_CONTACTS=frozenset(_MEDINET_HOST+"/"+p+"/Contact.aspx" for p in (
+    "van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh",
+    "van-ban-cua-so-y-te","van-ban-phap-luat","van-ban-qlnn-ve-y-te",
+))
+_MEDINET_BLUEZONE_DETAILS=frozenset(
+    _MEDINET_HOST+"/van-ban-qlnn-ve-y-te/vv-trien-khai-cai-dat-va-su-dung-ung-dung-bluezone-"+suffix+".aspx"
+    for suffix in ("c4638-31679","vbct4638-31679")
+)
+
+
+def is_medinet_contact(url):
+    return str(url or "") in _MEDINET_CONTACTS
+
+
+def is_medinet_bluezone_detail(url):
+    return str(url or "") in _MEDINET_BLUEZONE_DETAILS

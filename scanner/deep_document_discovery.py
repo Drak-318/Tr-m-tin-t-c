@@ -14,8 +14,10 @@ FILE = re.compile(r"\.(?:pdf|docx?|zip|rar)(?:$|[?&#;])", re.I)
 LABEL = re.compile(r"(?:văn bản|tài liệu|tệp|file)\s*(?:đính kèm|số)|tải\s*(?:về|file|văn bản)|download|toàn văn", re.I)
 
 def is_article(url):
-    from .source_urls import is_danang_policy_article, is_moit_environment_detail
-    if is_danang_policy_article(url) or is_moit_environment_detail(url):
+    from .source_urls import is_danang_policy_article, is_moit_environment_detail, is_medinet_contact, is_medinet_bluezone_detail
+    if is_medinet_contact(url):
+        return False
+    if is_danang_policy_article(url) or is_moit_environment_detail(url) or is_medinet_bluezone_detail(url):
         return True
     p = urlsplit(url)
     if (p.hostname or "").lower().removeprefix("www.") in {"nhandan.vn","giaoducthoidai.vn","vietnamplus.vn"}:
