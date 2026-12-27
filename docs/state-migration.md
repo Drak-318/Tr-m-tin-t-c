@@ -139,3 +139,18 @@ merges on local copies of the real raw and rehydrated immutable state. It checks
 authoritative receipt/queue collections, all unowned byte fingerprints, and
 raw-versus-hydrated parity without creating a receipt or contacting Sheets.
 This is staged writer parity, not a live data-branch cutover.
+
+## Bounded checkout for receipt publishers
+
+The independent PDF publisher and standalone delivery writer need only the
+current authority tree and the original immutable receipt generation, not
+the entire Git history. These two workflows now check out main at depth one
+and pin the original baseline in an ephemeral local ref before each bounded
+authority fetch/reset. Explicit fetch depth and remote-tracking refspec
+avoid downloading history; the exact expected-head CAS, direct-child
+ancestry, generation and scope checks are unchanged. Local disposable
+file:// shallow-clone tests cover code-only main advances, consecutive PDF
+and FIFO acknowledgements, stale complete queues and a remote rewind race.
+The local baseline ref is not published; the only remote update remains
+the exact verified direct child. Scanner jobs and archival workflows keep
+their existing checkout policy until normal receipt publication is verified.

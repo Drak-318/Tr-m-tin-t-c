@@ -35,7 +35,7 @@ jobs:
         if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Check Vietnam scan window before setup
         id: window
         if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}
@@ -70,8 +70,9 @@ jobs:
           mkdir -p /tmp/delivery-state/data
           printf '%s\n' "$DELIVERY_BASE" > /tmp/delivery-state/base_commit.txt
           for file in $files; do cp "$file" "/tmp/delivery-state/$file"; done
+          git update-ref refs/ttt/receipt-base "$DELIVERY_BASE"
           for attempt in 1 2 3; do
-            git fetch origin main
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
             git reset --hard origin/main
             python -m scanner.state_merge --local-dir /tmp/delivery-state --repo-root . --writer delivery
             git add $files
