@@ -2573,5 +2573,40 @@
       "pages": 123,
       "method": "pdf_ocr_header"
     }
+  },
+  "79/2026/TT-BKHCN": {
+    "url": "https://mic.mediacdn.vn/document/2026/12/27/792026ttbkhcn0001-17983556002971445500896.pdf",
+    "date": "2026-12-25",
+    "sha256": "f0208bbb15bb4757c200b9fa55ba833fade578ede2669aaf6f4f7b9831c4edf2",
+    "provenance": "Exact MST public catalogue and linked full signed 23-page PDF HTTP 200. First-page visual inspection confirms own handwritten number 79 and date 25 December 2026 (OCR misread handwritten 79 as 49); printed issuer and subject corroborate catalogue. No reliance on upload or signing date.",
+    "checked_at": "2026-12-27",
+    "catalog_url": "https://mst.gov.vn/van-ban-phap-luat/35604.htm",
+    "first_page_audit": {
+      "doc_number": "79/2026/TT-BKHCN",
+      "date": "2026-12-25",
+      "agency": "Bộ Khoa học và Công nghệ",
+      "title": "Quy định về kiểm tra và quản lý đo lường, chất lượng đối với vàng trang sức, mỹ nghệ, vàng miếng và vàng nguyên liệu trong sản xuất, nhập khẩu và lưu thông trên thị trường",
+      "size_bytes": 10940481,
+      "pages": 23,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "45/2026/TT-NHNN": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/45-nhnn.signed.pdf",
+    "date": "2026-08-28",
+    "sha256": "ad6d085ce9caf3275f609ca97b58cc0dbf700453aa080bc210c898b857f9fdea",
+    "provenance": "Exact public Government catalogue and complete certified PDF HTTP 200. First page visually confirms own 45, 28 August, issuer and subject, corroborated by OCR. Government signature 3 September not issue date. Historical triage only.",
+    "checked_at": "2026-12-27",
+    "triage_only": true,
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=219359",
+    "first_page_audit": {
+      "doc_number": "45/2026/TT-NHNN",
+      "date": "2026-08-28",
+      "agency": "Ngân hàng Nhà nước Việt Nam",
+      "title": "Sửa đổi, bổ sung một số điều của Thông tư số 01/2024/TT-NHNN quy định về quản lý seri tiền mới in của Ngân hàng Nhà nước Việt Nam",
+      "size_bytes": 313472,
+      "pages": 2,
+      "method": "pdf_ocr_header"
+    }
   }
 }

@@ -15,7 +15,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),65)
+        self.assertEqual(len(active),66)
         self.assertNotIn("61/2026/TT-BYT",active)
         for ref in active:
             with self.subTest(ref=ref):
@@ -60,7 +60,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),79)
+        self.assertEqual(len(refs),80)
         now=max(self.now,*(datetime.fromisoformat(self.hints[ref]['checked_at']).replace(tzinfo=timezone.utc) for ref in refs))
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
@@ -303,5 +303,31 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
         h=copy.deepcopy(self.hints);h[self.ref]["first_page_audit"]["size_bytes"]=60105262
         self.assertEqual(audited_pdf_proof(self.ref,self.row,h,now),{})
         self.assertEqual(audited_pdf_proof(ref,row,self.hints,datetime(2027,1,5,tzinfo=timezone.utc)),{})
+
+    def test_mst_number_first_main_pdf_route_requires_matching_catalogue_and_reference(self):
+        from scanner.pdf_completion import public_url, official_audit_origin, completion_document
+        ref="79/2026/TT-BKHCN"
+        hint=self.hints[ref]
+        now=datetime(2026,12,27,tzinfo=timezone.utc)
+        row={"doc_number":ref,"status":"pending"}
+        link=hint["url"]
+        self.assertEqual(public_url(link),link)
+        self.assertTrue(official_audit_origin(ref,link,hint["catalog_url"]))
+        proof=audited_pdf_proof(ref,row,self.hints,now)
+        self.assertEqual(proof["doc_number"],ref)
+        self.assertEqual(completion_document({**row,"proof":proof},now,{})["link"],link)
+        self.assertNotIn("receipt_status",proof)
+        for bad in (link.replace("792026","782026"), link.replace("ttbkhcn0001","ttbkhcn0002"),
+                    link.replace("ttbkhcn0001","ttbtc0001"),link+"?token=1",
+                    link.replace("mic.mediacdn.vn","mic.mediacdn.vn.example.com"),
+                    link.replace("mic.mediacdn.vn","mic.mediacdn.vn:8443")):
+            with self.subTest(link=bad):
+                changed=copy.deepcopy(self.hints)
+                changed[ref]["url"]=bad
+                self.assertEqual(audited_pdf_proof(ref,row,changed,now),{})
+        for bad in ("https://mst.gov.vn/news/35604.htm","https://other.gov.vn/van-ban-phap-luat/35604.htm"):
+            changed=copy.deepcopy(self.hints)
+            changed[ref]["catalog_url"]=bad
+            self.assertEqual(audited_pdf_proof(ref,row,changed,now),{})
 
 if __name__=="__main__": unittest.main()

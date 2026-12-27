@@ -155,7 +155,7 @@ def public_url(value):
         # from mst.gov.vn to this narrowly defined CDN file route.
         if (p.hostname=="mic.mediacdn.vn" and p.port in (None,443)
                 and not p.query and not p.fragment
-                and re.fullmatch(r"/document/20\d{2}/\d{2}/\d{2}/tt\d{1,5}20\d{2}-\d{13,25}\.pdf",p.path,re.I)):
+                and re.fullmatch(r"/document/20\d{2}/\d{2}/\d{2}/(?:tt\d{1,5}20\d{2}|\d{1,5}20\d{2}ttbkhcn0001)-\d{13,25}\.pdf",p.path,re.I)):
             return canonicalize_url(value)
         return canonicalize_url(value) if allowed_host(value,DOMAINS) else mirror_public_file(value)
     except ValueError:
@@ -734,7 +734,9 @@ def official_audit_origin(ref,link,catalog):
                     and params.get("pageid")==["27218"]
                     and len(params.get("p_steering",[]))==1 and params["p_steering"][0].isdigit())
         if file.hostname=="mic.mediacdn.vn" and suffix=="TT-BKHCN":
-            return (bool(re.fullmatch(r"/document/"+year+r"/\d{2}/\d{2}/tt"+str(int(number))+year+r"-\d{13,25}\.pdf",path))
+            return (file.scheme=="https" and file.port in (None,443)
+                    and not file.username and not file.password and not file.query and not file.fragment
+                    and bool(re.fullmatch(r"/document/"+year+r"/\d{2}/\d{2}/(?:tt"+str(int(number))+year+r"|"+str(int(number))+year+r"ttbkhcn0001)-\d{13,25}\.pdf",path))
                     and page.hostname=="mst.gov.vn" and not page.query and not page.fragment
                     and bool(re.fullmatch(r"/van-ban-phap-luat/\d+\.htm",page.path)))
         if file.hostname=="bvhttdl.gov.vn" and suffix=="TT-BVHTTDL":
