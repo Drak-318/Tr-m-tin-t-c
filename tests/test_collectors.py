@@ -5,6 +5,84 @@ from bs4 import BeautifulSoup
 
 class CollectorTests(unittest.TestCase):
 
+
+    def test_failed_listing_probes_one_historical_detail_and_preserves_remaining_queue(self):
+        from unittest.mock import patch,Mock
+        from scanner.collectors import scan_source
+        from scanner.scan_budget import transport_failure
+        from scanner import deep_article_memory
+        source={"name":"Sở Nông nghiệp và Môi trường Hải Phòng",
+                "url":"https://sonnmt.haiphong.gov.vn/van-ban-chi-dao-dieu-hanh"}
+        host="sonnmt.haiphong.gov.vn"
+        error=f"HTTPSConnectionPool(host='{host}', port=443): Max retries exceeded with url: /van-ban-chi-dao-dieu-hanh (Caused by ConnectTimeoutError('Connection timed out'))"
+        rows=[{"link":f"https://{host}/tin-tuc/van-ban-cu-{i}.html",
+               "title":f"Văn bản cũ {i}","_deep_retry":True} for i in range(3)]
+        prior={"source":source["url"],"article":rows[0]["link"],"status":"pending","attempts":2,
+               "rows":[],"review":[],"count":0}
+        def detail(session,link,config,**kwargs):
+            raise SourceFetchError("TIMEOUT",error,url=link)
+        config={"mode":"html","source_validation_only":True,"browser_fallback":True,
+                "deep_document_discovery":True,"_deep_memory_source":source["url"]}
+        with patch("scanner.collectors.make_session",return_value=Mock()), \
+             patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("TIMEOUT",error,url=source["url"])), \
+             patch("scanner.browser_collector.fetch_rendered_html",side_effect=TimeoutError("Page.goto timeout")), \
+             patch.object(deep_article_memory,"register",return_value={"new":0,"changed":0,"unchanged":0}), \
+             patch.object(deep_article_memory,"due",return_value=rows), \
+             patch.object(deep_article_memory,"refresh_due",return_value=[]), \
+             patch.object(deep_article_memory,"lookup",return_value=prior), \
+             patch.object(deep_article_memory,"record") as record, \
+             patch.object(deep_article_memory,"stats",return_value={"pending":3,"checked":0}), \
+             patch("scanner.collectors.fetch_response",side_effect=detail) as fetch:
+            result=scan_source(source,config)
+        self.assertFalse(result["primary_access_ok"])
+        self.assertEqual(result["primary_item_count"],0)
+        self.assertEqual(result["deep_transport_deferred"],2)
+        self.assertEqual(fetch.call_count,1)
+        self.assertEqual(fetch.call_args.args[1],rows[0]["link"])
+        self.assertEqual([r["link"] for r in result["items"]],[rows[0]["link"]])
+        self.assertEqual(result["status"],"Lỗi: nguồn chính; hậu kiểm chưa truy cập")
+        self.assertEqual(transport_failure(source,result),"connect_timeout")
+        # Only the actually attempted detail can have a new retry observation.
+        self.assertLessEqual(record.call_count,1)
+        if record.called:
+            self.assertEqual(record.call_args.args[1],rows[0]["link"])
+
+    def test_historical_detail_read_timeout_does_not_defer_other_retries(self):
+        from unittest.mock import patch,Mock
+        from scanner.collectors import enrich_items_from_detail
+        from scanner.scan_budget import exact_origin
+        host="sonnmt.haiphong.gov.vn"
+        url=f"https://{host}/van-ban"
+        rows=[{"link":f"https://{host}/van-ban/{i}","title":f"Văn bản cũ {i}","_deep_retry":True} for i in range(2)]
+        cfg={"detail_metadata_enrichment":True,"_failed_listing_origin":exact_origin({"url":url})}
+        def failed(_session,link,_config,**kwargs):
+            raise SourceFetchError("TIMEOUT",f"HTTPSConnectionPool(host='{host}', port=443): ReadTimeoutError",url=link)
+        with patch("scanner.collectors.fetch_response",side_effect=failed) as fetch:
+            result=enrich_items_from_detail(Mock(),rows,url,cfg)
+        self.assertEqual(fetch.call_count,2)
+        self.assertEqual(len(result),2)
+        self.assertNotIn("_deep_transport_deferred",cfg)
+
+    def test_historical_detail_independent_origin_still_attempted(self):
+        from unittest.mock import patch,Mock
+        from scanner.collectors import enrich_items_from_detail
+        from scanner.scan_budget import exact_origin
+        host="sonnmt.haiphong.gov.vn"
+        url=f"https://{host}/van-ban"
+        rows=[{"link":f"https://{host}/van-ban/1","title":"Văn bản cũ 1","_deep_retry":True},
+              {"link":f"https://{host}/van-ban/2","title":"Văn bản cũ 2","_deep_retry":True},
+              {"link":"https://other.haiphong.gov.vn/van-ban/3","title":"Văn bản cũ 3","_deep_retry":True}]
+        cfg={"detail_metadata_enrichment":True,"allowed_final_domains":["haiphong.gov.vn"],
+             "_failed_listing_origin":exact_origin({"url":url})}
+        def failed(_session,link,_config,**kwargs):
+            from urllib.parse import urlsplit
+            raise SourceFetchError("TIMEOUT",f"HTTPSConnectionPool(host='{urlsplit(link).hostname}', port=443): ConnectTimeoutError",url=link)
+        with patch("scanner.collectors.fetch_response",side_effect=failed) as fetch:
+            result=enrich_items_from_detail(Mock(),rows,url,cfg)
+        self.assertEqual([call.args[1] for call in fetch.call_args_list],[rows[0]["link"],rows[2]["link"]])
+        self.assertEqual(len(result),2)
+        self.assertEqual(cfg["_deep_transport_deferred"],1)
+
     def test_party_detail_own_number_from_real_layout(self):
         from scanner.collectors import party_detail_metadata
         title="Chỉ thị số 22-CT/TW ngày 22/12/2026 của Bộ Chính trị về tăng cường vai trò lãnh đạo của Đảng đối với hoạt động giám sát của Quốc hội, Hội đồng nhân dân"

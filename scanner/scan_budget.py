@@ -23,6 +23,21 @@ def exact_origin(source):
         return None
 
 
+def failed_historical_retries_only(source,result):
+    """Old due URLs with independently failed detail connections are not live results."""
+    origin=exact_origin(source)
+    items=result.get("items") or []
+    return bool(origin and items and result.get("primary_item_count")==0
+                and not result.get("document_leads") and not result.get("fallback_used")
+                and all(item.get("_deep_retry")
+                        and item.get("_detail_transport_failure") in {"hard_transport","connect_timeout"}
+                        and item.get("detail_access_status")=="retryable_error"
+                        and not item.get("header_evidence")
+                        and not item.get("metadata_extracted_from")
+                        and exact_origin({"url":item.get("link","")})==origin
+                        for item in items))
+
+
 def transport_failure(source,result):
     """Classify only initial connection failures tied to the registered host.
 
@@ -31,9 +46,10 @@ def transport_failure(source,result):
     """
     origin=exact_origin(source)
     if (not origin or result.get("primary_access_ok") is not False
-            or result.get("http_status") is not None or result.get("items")
+            or result.get("http_status") is not None
+            or (result.get("items") and not failed_historical_retries_only(source,result))
             or result.get("document_leads") or result.get("fallback_used")
-            or result.get("browser_status")=="success"):
+            or result.get("browser_status") in {"success","no_items"}):
         return ""
     error=str(result.get("primary_error") or "")
     pool=re.search(r"\b(HTTPS?ConnectionPool)\(host=['\"]([^'\"]+)['\"],\s*port=(\d+)",error,re.I)
@@ -113,6 +129,7 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
             pass
         while active:
             done,_=wait(active,return_when=FIRST_COMPLETED)
+            completed=[]
             for future in sorted(done,key=lambda f:active[f]):
                 i=active.pop(future)
                 try:
@@ -122,12 +139,14 @@ def collect_with_budget(sources, scan_one, on_complete, workers, deadline, clock
                             "pages":0,"duration":0,"error":str(exc)[:500],"fallback_used":False,
                             "primary_access_ok":False}
                 transport.observe(attempted[i],result)
-                # Refill freed collection slots before the coordinator performs
-                # synchronous persistence/delivery. Source workers remain read-only
-                # and the coordinator still owns every callback and Sheet write.
-                while len(active)<workers and submit_next():
-                    pass
-                on_complete(i,attempted[i],result)
+                completed.append((i,attempted[i],result))
+            # Observe every already completed result before admitting new paths;
+            # two simultaneous connect failures must close the same origin before
+            # a third path is submitted. Still refill before coordinator writes.
+            while len(active)<workers and submit_next():
+                pass
+            for i,source,result in completed:
+                on_complete(i,source,result)
             while len(active)<workers and submit_next():
                 pass
     # A later successful in-flight path can reopen the origin. Only mark
