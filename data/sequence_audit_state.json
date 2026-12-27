@@ -253,10 +253,10 @@
       "status": "found"
     },
     "107/2026/TT-BXD": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:37+00:00",
-      "retry_after": "2026-12-27T14:21:37+00:00",
+      "last_checked_at": "2026-12-27T14:33:58+00:00",
+      "retry_after": "2026-12-27T15:33:58+00:00",
       "status": "deferred"
     },
     "108/2026/TT-BGD": {
@@ -377,6 +377,13 @@
       "last_checked_at": "2026-12-23T06:09:59+00:00",
       "retry_after": "2026-12-24T06:09:59+00:00",
       "status": "no_result"
+    },
+    "114/2026/TT-BGD": {
+      "attempts": 1,
+      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22114%2F2026%2FTT-BGD%22) > operation timed out",
+      "last_checked_at": "2026-12-27T14:33:45+00:00",
+      "retry_after": "2026-12-28T14:33:45+00:00",
+      "status": "error"
     },
     "114/2026/TT-BGDĐT": {
       "attempts": 24,
@@ -596,10 +603,10 @@
       "status": "no_result"
     },
     "134/2026/TT-BGDĐT": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:38+00:00",
-      "retry_after": "2026-12-27T14:21:38+00:00",
+      "last_checked_at": "2026-12-27T14:33:59+00:00",
+      "retry_after": "2026-12-27T15:33:59+00:00",
       "status": "deferred"
     },
     "14/2026/TT-BNV": {
@@ -1289,10 +1296,10 @@
       "status": "error"
     },
     "19/2026/TT-VPCP": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:37+00:00",
-      "retry_after": "2026-12-27T14:21:37+00:00",
+      "last_checked_at": "2026-12-27T14:33:58+00:00",
+      "retry_after": "2026-12-27T15:33:58+00:00",
       "status": "deferred"
     },
     "190/2026/TT-BCA": {
@@ -1527,10 +1534,10 @@
       "status": "no_result"
     },
     "200/2026/TT-BTC": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:37+00:00",
-      "retry_after": "2026-12-27T14:21:37+00:00",
+      "last_checked_at": "2026-12-27T14:33:57+00:00",
+      "retry_after": "2026-12-27T15:33:57+00:00",
       "status": "deferred"
     },
     "201/2026/TT-BCA": {
@@ -1632,10 +1639,10 @@
       "status": "no_result"
     },
     "209/2026/TT-BCA": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:35+00:00",
-      "retry_after": "2026-12-27T14:21:35+00:00",
+      "last_checked_at": "2026-12-27T14:33:56+00:00",
+      "retry_after": "2026-12-27T15:33:56+00:00",
       "status": "deferred"
     },
     "209/2026/TT-BQP": {
@@ -2066,10 +2073,10 @@
       "status": "error"
     },
     "250/2026/TT-BQP": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:36+00:00",
-      "retry_after": "2026-12-27T14:21:36+00:00",
+      "last_checked_at": "2026-12-27T14:33:57+00:00",
+      "retry_after": "2026-12-27T15:33:57+00:00",
       "status": "deferred"
     },
     "251/2026/TT-BQP": {
@@ -2290,10 +2297,17 @@
       "status": "error"
     },
     "31/2026/TT-TANDTC": {
+      "attempts": 2,
+      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%2231%2F2026%2FTT-TANDTC%22) > operation timed out",
+      "last_checked_at": "2026-12-27T14:33:56+00:00",
+      "retry_after": "2026-12-28T14:33:56+00:00",
+      "status": "error"
+    },
+    "32/2026/TT-BNG": {
       "attempts": 1,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:35+00:00",
-      "retry_after": "2026-12-27T14:21:35+00:00",
+      "last_checked_at": "2026-12-27T14:33:57+00:00",
+      "retry_after": "2026-12-27T15:33:57+00:00",
       "status": "deferred"
     },
     "32/2026/TT-BTP": {
@@ -2444,10 +2458,10 @@
       "status": "error"
     },
     "38/2026/TT-BTP": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:37+00:00",
-      "retry_after": "2026-12-27T14:21:37+00:00",
+      "last_checked_at": "2026-12-27T14:33:58+00:00",
+      "retry_after": "2026-12-27T15:33:58+00:00",
       "status": "deferred"
     },
     "38/2026/TT-BVHTTDL": {
@@ -3116,10 +3130,10 @@
       "status": "no_result"
     },
     "47/2026/TT-BVHTTDL": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:35+00:00",
-      "retry_after": "2026-12-27T14:21:35+00:00",
+      "last_checked_at": "2026-12-27T14:33:56+00:00",
+      "retry_after": "2026-12-27T15:33:56+00:00",
       "status": "deferred"
     },
     "47/2026/TT-NHNN": {
@@ -3130,10 +3144,10 @@
       "status": "found"
     },
     "470/2026/NĐ-CP": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:38+00:00",
-      "retry_after": "2026-12-27T14:21:38+00:00",
+      "last_checked_at": "2026-12-27T14:33:58+00:00",
+      "retry_after": "2026-12-27T15:33:58+00:00",
       "status": "deferred"
     },
     "470/2026/TT-BNNMT": {
@@ -3319,10 +3333,10 @@
       "status": "error"
     },
     "492/2026/TT-BNNMT": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:36+00:00",
-      "retry_after": "2026-12-27T14:21:36+00:00",
+      "last_checked_at": "2026-12-27T14:33:57+00:00",
+      "retry_after": "2026-12-27T15:33:57+00:00",
       "status": "deferred"
     },
     "493/2026/TT-BNNMT": {
@@ -3382,10 +3396,10 @@
       "status": "found"
     },
     "51/2026/TT-BNV": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:36+00:00",
-      "retry_after": "2026-12-27T14:21:36+00:00",
+      "last_checked_at": "2026-12-27T14:33:57+00:00",
+      "retry_after": "2026-12-27T15:33:57+00:00",
       "status": "deferred"
     },
     "51/2026/TT-NHNN": {
@@ -4264,10 +4278,10 @@
       "status": "error"
     },
     "77/2026/TT-NHNN": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:35+00:00",
-      "retry_after": "2026-12-27T14:21:35+00:00",
+      "last_checked_at": "2026-12-27T14:33:56+00:00",
+      "retry_after": "2026-12-27T15:33:56+00:00",
       "status": "deferred"
     },
     "78/2026/TT-BCT": {
@@ -4453,10 +4467,10 @@
       "status": "no_result"
     },
     "81/2026/TT-BYT": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:37+00:00",
-      "retry_after": "2026-12-27T14:21:37+00:00",
+      "last_checked_at": "2026-12-27T14:33:58+00:00",
+      "retry_after": "2026-12-27T15:33:58+00:00",
       "status": "deferred"
     },
     "82/2026/TT-BCT": {
@@ -4964,10 +4978,10 @@
       "status": "no_result"
     },
     "95/2026/TT-BKHCN": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:36+00:00",
-      "retry_after": "2026-12-27T14:21:36+00:00",
+      "last_checked_at": "2026-12-27T14:33:56+00:00",
+      "retry_after": "2026-12-27T15:33:56+00:00",
       "status": "deferred"
     },
     "95/2026/TT-BXD": {
@@ -5076,10 +5090,10 @@
       "status": "error"
     },
     "99/2026/TT-BCT": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T13:21:38+00:00",
-      "retry_after": "2026-12-27T14:21:38+00:00",
+      "last_checked_at": "2026-12-27T14:33:59+00:00",
+      "retry_after": "2026-12-27T15:33:59+00:00",
       "status": "deferred"
     },
     "99/2026/TT-BGDDT": {
