@@ -8,96 +8,96 @@
     "follow_pagination": true
   },
   "sources": {
-  "https://bvhttdl.gov.vn/van-ban-quan-ly": {
-    "mode": "html",
-    "public_document_catalog": "bvhttdl",
-    "max_pages": 3,
-    "max_items": 100,
-    "timeout_connect": 5,
-    "timeout_read": 10,
-    "follow_pagination": true,
-    "quality_recovery": false,
-    "discover_structured_document_first": true,
-    "require_document_attachment": true,
-    "strict_attachment_identity": true,
-    "enable_header_ocr": true,
-    "max_header_checks": 5,
-    "detail_metadata_enrichment": true,
-    "deep_document_discovery": true,
-    "max_detail_enrichment": 6,
-    "deep_max_articles": 3,
-    "deep_budget_seconds": 18,
-    "optional_work_budget_seconds": 35,
-    "allowed_final_domains": [
-      "bvhttdl.gov.vn"
-    ],
-    "attachment_allowed_domains": [
-      "bvhttdl.gov.vn"
-    ],
-    "browser_fallback": false,
-    "browser_fallback_auto": false,
-    "sitemap_path_regex": ""
-  },
-  "https://bvhttdl.gov.vn/van-ban-quan-ly?nhom=1": {
-    "mode": "html",
-    "public_document_catalog": "bvhttdl",
-    "max_pages": 2,
-    "max_items": 80,
-    "timeout_connect": 5,
-    "timeout_read": 10,
-    "follow_pagination": true,
-    "quality_recovery": false,
-    "discover_structured_document_first": true,
-    "require_document_attachment": true,
-    "strict_attachment_identity": true,
-    "enable_header_ocr": true,
-    "max_header_checks": 5,
-    "detail_metadata_enrichment": true,
-    "deep_document_discovery": true,
-    "max_detail_enrichment": 6,
-    "deep_max_articles": 3,
-    "deep_budget_seconds": 18,
-    "optional_work_budget_seconds": 35,
-    "allowed_final_domains": [
-      "bvhttdl.gov.vn"
-    ],
-    "attachment_allowed_domains": [
-      "bvhttdl.gov.vn"
-    ],
-    "browser_fallback": false,
-    "browser_fallback_auto": false,
-    "sitemap_path_regex": ""
-  },
-  "https://bvhttdl.gov.vn/van-ban-quan-ly?nhom=2": {
-    "mode": "html",
-    "public_document_catalog": "bvhttdl",
-    "max_pages": 2,
-    "max_items": 80,
-    "timeout_connect": 5,
-    "timeout_read": 10,
-    "follow_pagination": true,
-    "quality_recovery": false,
-    "discover_structured_document_first": true,
-    "require_document_attachment": true,
-    "strict_attachment_identity": true,
-    "enable_header_ocr": true,
-    "max_header_checks": 5,
-    "detail_metadata_enrichment": true,
-    "deep_document_discovery": true,
-    "max_detail_enrichment": 6,
-    "deep_max_articles": 3,
-    "deep_budget_seconds": 18,
-    "optional_work_budget_seconds": 35,
-    "allowed_final_domains": [
-      "bvhttdl.gov.vn"
-    ],
-    "attachment_allowed_domains": [
-      "bvhttdl.gov.vn"
-    ],
-    "browser_fallback": false,
-    "browser_fallback_auto": false,
-    "sitemap_path_regex": ""
-  },
+    "https://bvhttdl.gov.vn/van-ban-quan-ly": {
+      "mode": "html",
+      "public_document_catalog": "bvhttdl",
+      "max_pages": 3,
+      "max_items": 100,
+      "timeout_connect": 5,
+      "timeout_read": 10,
+      "follow_pagination": true,
+      "quality_recovery": false,
+      "discover_structured_document_first": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "enable_header_ocr": true,
+      "max_header_checks": 5,
+      "detail_metadata_enrichment": true,
+      "deep_document_discovery": true,
+      "max_detail_enrichment": 6,
+      "deep_max_articles": 3,
+      "deep_budget_seconds": 18,
+      "optional_work_budget_seconds": 35,
+      "allowed_final_domains": [
+        "bvhttdl.gov.vn"
+      ],
+      "attachment_allowed_domains": [
+        "bvhttdl.gov.vn"
+      ],
+      "browser_fallback": false,
+      "browser_fallback_auto": false,
+      "sitemap_path_regex": ""
+    },
+    "https://bvhttdl.gov.vn/van-ban-quan-ly?nhom=1": {
+      "mode": "html",
+      "public_document_catalog": "bvhttdl",
+      "max_pages": 2,
+      "max_items": 80,
+      "timeout_connect": 5,
+      "timeout_read": 10,
+      "follow_pagination": true,
+      "quality_recovery": false,
+      "discover_structured_document_first": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "enable_header_ocr": true,
+      "max_header_checks": 5,
+      "detail_metadata_enrichment": true,
+      "deep_document_discovery": true,
+      "max_detail_enrichment": 6,
+      "deep_max_articles": 3,
+      "deep_budget_seconds": 18,
+      "optional_work_budget_seconds": 35,
+      "allowed_final_domains": [
+        "bvhttdl.gov.vn"
+      ],
+      "attachment_allowed_domains": [
+        "bvhttdl.gov.vn"
+      ],
+      "browser_fallback": false,
+      "browser_fallback_auto": false,
+      "sitemap_path_regex": ""
+    },
+    "https://bvhttdl.gov.vn/van-ban-quan-ly?nhom=2": {
+      "mode": "html",
+      "public_document_catalog": "bvhttdl",
+      "max_pages": 2,
+      "max_items": 80,
+      "timeout_connect": 5,
+      "timeout_read": 10,
+      "follow_pagination": true,
+      "quality_recovery": false,
+      "discover_structured_document_first": true,
+      "require_document_attachment": true,
+      "strict_attachment_identity": true,
+      "enable_header_ocr": true,
+      "max_header_checks": 5,
+      "detail_metadata_enrichment": true,
+      "deep_document_discovery": true,
+      "max_detail_enrichment": 6,
+      "deep_max_articles": 3,
+      "deep_budget_seconds": 18,
+      "optional_work_budget_seconds": 35,
+      "allowed_final_domains": [
+        "bvhttdl.gov.vn"
+      ],
+      "attachment_allowed_domains": [
+        "bvhttdl.gov.vn"
+      ],
+      "browser_fallback": false,
+      "browser_fallback_auto": false,
+      "sitemap_path_regex": ""
+    },
     "https://daibieunhandan.vn/": {
       "mode": "html",
       "allowed_final_domains": [
@@ -2810,6 +2810,30 @@
       "browser_fallback": false,
       "browser_fallback_auto": false,
       "quality_recovery": false
+    },
+    "https://congbao.hochiminhcity.gov.vn/cong-bao/van-ban/van-ban-phap-luat-thanh-pho/hoi-dong-nhan-dan-thanh-pho-ho-chi-minh/263?advance=True": {
+      "parser": "hcm_gazette",
+      "mode": "html",
+      "max_pages": 4,
+      "max_items": 40,
+      "timeout_connect": 6,
+      "timeout_read": 12,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "congbao.hochiminhcity.gov.vn"
+      ]
+    },
+    "https://congbao.hochiminhcity.gov.vn/cong-bao/van-ban/van-ban-phap-luat-thanh-pho/uy-ban-nhan-dan-thanh-pho-ho-chi-minh/262?advance=True": {
+      "parser": "hcm_gazette",
+      "mode": "html",
+      "max_pages": 4,
+      "max_items": 40,
+      "timeout_connect": 6,
+      "timeout_read": 12,
+      "follow_pagination": true,
+      "allowed_final_domains": [
+        "congbao.hochiminhcity.gov.vn"
+      ]
     }
   }
 }

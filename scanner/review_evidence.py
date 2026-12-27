@@ -99,6 +99,21 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             return {"date":"","basis":"unknown","error":"Tệp nén hoặc dự thảo cần hậu kiểm riêng."}
         if not check_attachments:
             return {"date":"","basis":"unknown","error":"Chờ lượt xác minh tệp gốc."}
+        if row.get("gazette_catalogue")=="hcm_public":
+            from .hcm_gazette import fetch_original, verified_header, document_route
+            header,error=fetch_original(page)
+            if not verified_header(row,header,page):
+                return {"date":"","basis":"unknown","error":error or "HCM_GAZETTE_HEADER_UNVERIFIED: số hiệu/ngày/cơ quan chưa khớp"}
+            route=document_route(page)
+            day=parse_date(header["issue_date"])
+            if not day or day.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
+                return {"date":"","basis":"unknown","error":"HCM_GAZETTE_HEADER_UNVERIFIED"}
+            kind=route["doc_type"]; actual=route["doc_number"]
+            subject=clean_title(header["title"])
+            title=subject if re.match(r"^"+re.escape(kind)+r"\s+(?:số\s*)?"+re.escape(actual)+r"(?![\w/])",subject,re.I) else f"{kind} số {actual} {subject}"
+            return {"date":day.date().isoformat(),"basis":"issue_date_attachment","evidence":"Trang đầu tệp Công báo TP.HCM khớp danh mục",
+                    "attachment_url":page,"attachment_kind":"pdf","date_source":"document_first_page","header_evidence":True,
+                    "doc_number":actual,"doc_type":kind,"title":title,"agency":route["body"]+" Thành phố Hồ Chí Minh"}
         if row.get("ninhbinh_catalogue"):
             from .ninhbinh_hdnd import fetch_ninhbinh_original, verified_ninhbinh_header, AGENCY
             header,error=fetch_ninhbinh_original(page)

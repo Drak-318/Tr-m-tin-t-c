@@ -266,6 +266,13 @@ def parse_html_items(html,page_url,config):
     if config.get("parser")=="vbpl_central":
         from .vbpl_central import parse_vbpl_central
         return parse_vbpl_central(html,page_url)
+    if config.get("parser")=="hcm_gazette":
+        from .hcm_gazette import catalogue_rows
+        soup=BeautifulSoup(html,"html.parser")
+        rows=catalogue_rows(soup,page_url,config)
+        if rows is None:
+            raise SourceFetchError("PARSER","Công báo TP.HCM: cấu trúc danh mục chưa xác minh.",url=page_url)
+        return rows,soup
     if config.get("parser")=="ninhbinh_hdnd":
         from .ninhbinh_hdnd import parse_ninhbinh_hdnd
         return parse_ninhbinh_hdnd(html,page_url)
@@ -1153,6 +1160,9 @@ def enrich_items_from_detail(session, items, base_url, config):
     return items
 
 def find_next_page(soup,page_url,config):
+    if config.get("parser")=="hcm_gazette":
+        from .hcm_gazette import next_page
+        return next_page(soup,page_url)
     from .source_urls import bvhttdl_listing_query
     if bvhttdl_listing_query(page_url) is not None:
         from .bvhttdl import next_page
@@ -1618,6 +1628,57 @@ def scan_source(source,config):
         from .egp_catalog import LIST_URL, scan_catalog
         if source.get("url")==LIST_URL:
             return scan_catalog(session,config)
+    if config.get("parser")=="hcm_gazette":
+        # Read only the city-level table; stage exact direct PDF leads for
+        # ordinary bounded date/header review. No sidebar or recursive sources.
+        from .hcm_gazette import review_lead, catalogue_rows, next_page, listing_scope
+        deadline=started+40
+        items=[]; pages=0; status=None; errors=[]; primary_errors=[]
+        page_url=source["url"]
+        try:
+            while pages<4:
+                if pages and time.monotonic()>=deadline:
+                    errors.append("HCM_GAZETTE_PAGE_BUDGET: còn trang danh mục cần hậu kiểm")
+                    break
+                try:
+                    response=fetch_response(session,page_url,config)
+                    if listing_scope(response.url)!=listing_scope(page_url):
+                        raise SourceFetchError("PARSER","Công báo TP.HCM: chuyển sang danh mục khác.",url=response.url)
+                    soup=BeautifulSoup(response.text,"html.parser")
+                    current=catalogue_rows(soup,response.url,config)
+                    if current is None:
+                        raise SourceFetchError("PARSER","Công báo TP.HCM: cấu trúc danh mục chưa xác minh.",url=response.url)
+                    status=response.status_code
+                except SourceFetchError as exc:
+                    primary_errors.append(f"{exc.kind}: {exc}"[:350])
+                    if not pages:
+                        status=exc.http_status
+                    break
+                items.extend(current); pages+=1
+                next_url=next_page(soup,response.url)
+                if not next_url:
+                    break
+                page_url=next_url
+                if pages>=4:
+                    errors.append("HCM_GAZETTE_PAGE_LIMIT: còn trang danh mục cần hậu kiểm")
+            leads=[lead for item in items if (lead:=review_lead(item))]
+            skipped=config.get("_hcm_unparsed",0)
+            if skipped:
+                errors.append(f"HCM_GAZETTE_UNPARSED: {skipped} dòng ngoài cấu trúc đã xác minh")
+            errors=primary_errors+errors
+            print(f"[HCM-GAZETTE] {len(items)} hàng theo số hiệu/ngày/cơ quan; {len(leads)} tệp trong cửa sổ 60 ngày; {skipped} dòng cần đối chiếu.")
+            return {"items":[],"document_leads":leads,"http_status":status,"pages":pages,
+                    "duration":round(time.monotonic()-started,2),
+                    "listing_metrics":{"raw_listing_links":len(items),"unique_links":len({r["link"] for r in items}),"selected_links":len(items),"pages":pages},
+                    "status":(f"Lỗi: {primary_errors[0].split(':',1)[0]}" if not pages and primary_errors else
+                              "Đã truy cập, cần hậu kiểm độ bao phủ" if errors else "Đã truy cập, chưa xác minh được tệp văn bản" if leads else "Đã truy cập, chưa tìm thấy mục"),
+                    "attachment_missing_count":len(leads),"header_verified_count":0,
+                    "primary_access_ok":bool(pages and not primary_errors),
+                    "primary_error":"; ".join(primary_errors)[:350],
+                    "error":"; ".join(errors)[:500],"fallback_used":False,
+                    "retrieval_method":"direct" if pages else "none","browser_attempted":False,"browser_status":"not_needed"}
+        finally:
+            session.close()
     if config.get("parser")=="ninhbinh_hdnd":
         # This table includes direct files with slow servers. Stage all exact
         # numbered leads once, then let the bounded review lane verify bytes.

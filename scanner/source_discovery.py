@@ -61,6 +61,9 @@ def looks_like_document_detail_url(url, label=""):
     if (is_danang_policy_article(url) or is_moit_environment_detail(url)
             or is_medinet_contact(url) or is_medinet_bluezone_detail(url) or medinet_catalogue_parent(url) or bvhttdl_detail_id(url) or school_law_detail_id(url)):
         return True
+    from .hcm_gazette import document_route
+    if document_route(url):
+        return True
     parsed = urlsplit(str(url or ""))
     # The extraction gate already rejects numeric per-document query IDs.
     # Apply the same rule to historical activated sources without erasing them.
