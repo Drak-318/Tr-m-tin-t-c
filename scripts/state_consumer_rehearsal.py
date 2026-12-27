@@ -66,6 +66,56 @@ def compare_mcp(raw, restored):
     return len(MCP_CALLS)
 
 
+def prove_scoped_writers(raw,hydrated):
+    """Offline no-op receipt checkpoint parity on real immutable state copies.
+
+    No synthetic receipt is created and neither input is modified. Check both
+    authoritative collection contents and every unowned file's exact bytes.
+    """
+    import shutil
+    import tempfile
+    from scanner.state_merge import merge_scoped_state_files, STATE_COLLECTIONS
+    from scripts.state_generation import SCOPES
+    from scripts.state_inventory import inventory
+
+    checked=0
+    with tempfile.TemporaryDirectory(prefix="ttt-scoped-writer-proof-") as tmp:
+        root=Path(tmp)
+        originals=[root/"raw",root/"hydrated"]
+        for source,destination in zip((raw,hydrated),originals):
+            shutil.copytree(source,destination/"data")
+        for writer in ("pdf_publish","delivery"):
+            scope=SCOPES[writer]
+            local=root/writer
+            (local/"data").mkdir(parents=True)
+            for path in scope:
+                shutil.copyfile(originals[0]/path,local/path)
+            expected={}
+            for path in scope:
+                name=Path(path).stem
+                state=json.loads((local/path).read_text(encoding="utf-8"))
+                expected[name]={key:state[key] for key in STATE_COLLECTIONS[name]}
+                if name=="pdf_completion_queue":
+                    expected[name]["subjects"]=state.get("subjects",{})
+            outcomes=[]
+            for dest in originals:
+                before=inventory(dest)
+                merge_scoped_state_files(local,dest,writer)
+                after=inventory(dest)
+                for name in RUNTIME:
+                    if "data/"+name+".json" not in scope and before[name]!=after[name]:
+                        raise ValueError("Unowned runtime state changed: "+name)
+                for name,collections in expected.items():
+                    state=json.loads((dest/"data"/(name+".json")).read_text(encoding="utf-8"))
+                    if any(state.get(key,{} if key=="subjects" else None)!=value for key,value in collections.items()):
+                        raise ValueError("Scoped no-op receipt state changed: "+name)
+                outcomes.append(after)
+            if outcomes[0]!=outcomes[1]:
+                raise ValueError("Scoped writer hydration parity mismatch: "+writer)
+            checked+=1
+    return checked
+
+
 def prove_consumers(source_root, commit, restored, raw_root):
     """Source state is read from immutable objects, never mutable raw files."""
     raw = Path(raw_root)
@@ -83,4 +133,4 @@ def prove_consumers(source_root, commit, restored, raw_root):
         text=True, timeout=60))
     if outcome != {"watchdog_checks": 5}:
         raise ValueError("Unexpected watchdog proof result")
-    return {"mcp_checks": checked, **outcome}
+    return {"mcp_checks": checked, **outcome, "scoped_writer_checks":prove_scoped_writers(raw,hydrated)}

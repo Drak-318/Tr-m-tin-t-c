@@ -126,3 +126,16 @@ there. A separately authorized private destination and an all-consumer live
 cutover plan remain necessary. This proves local hydrated-reader parity, not
 production routing, actual receiver receipt reconciliation, or live watchdog
 behavior on a new data branch.
+
+## Scoped receipt writer parity
+
+The PDF receipt and standalone delivery writers stage exactly their declared
+three/five runtime files, then merge in a disposable projection. Existing
+state schemas and complete local ownership are checked before writing.
+Only changed owned paths are copied back, keeping unrelated history, retry,
+discovery and deep-memory JSON byte-identical; the expected-head CAS remains
+mandatory. The compressed state proof also runs both scoped no-op checkpoint
+merges on local copies of the real raw and rehydrated immutable state. It checks
+authoritative receipt/queue collections, all unowned byte fingerprints, and
+raw-versus-hydrated parity without creating a receipt or contacting Sheets.
+This is staged writer parity, not a live data-branch cutover.

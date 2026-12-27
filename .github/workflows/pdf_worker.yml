@@ -144,7 +144,7 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            python -m scanner.state_merge --local-dir /tmp/pdf-delivery --repo-root .
+            python -m scanner.state_merge --local-dir /tmp/pdf-delivery --repo-root . --writer pdf_publish
             git add $files
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "Persist PDF delivery receipts [skip ci]"

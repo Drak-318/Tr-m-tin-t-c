@@ -265,12 +265,61 @@ def merge_state_files(local_dir, repo_root="."):
     }
 
 
+
+def merge_scoped_state_files(local_dir, repo_root, writer):
+    """Merge only the declared receipt writer's state into a private projection.
+
+    Both authoritative and local containers are preflighted, and the complete
+    scoped snapshot must exist. Reuse the existing merge semantics, then copy
+    back only paths owned by the writer. No unrelated JSON is reserialized.
+    The caller still has to perform the immutable expected-head CAS preflight.
+    """
+    import os
+    import shutil
+    import tempfile
+    from scripts.state_generation import SCOPES
+
+    if writer not in {"pdf_publish", "delivery"}:
+        raise ValueError("Unknown scoped receipt writer")
+    expected=set(SCOPES[writer])
+    root=Path(repo_root).resolve()
+    local=Path(local_dir).resolve()
+    present={str(path.relative_to(local)) for path in (local/"data").glob("*.json")}
+    if present!=expected:
+        raise ValueError("Incomplete or out-of-scope receipt snapshot")
+    for path in expected:
+        for parent in (root,local):
+            file=parent/path
+            if file.is_symlink() or not file.is_file():
+                raise ValueError("Missing or irregular scoped state: "+path)
+    validate_state_tree(root)
+    validate_state_tree(local)
+    # Place staging on the checkout's filesystem so os.replace is atomic for
+    # each resulting file. A failed merge never copies a partial projection.
+    with tempfile.TemporaryDirectory(prefix=".ttt-scoped-merge-",dir=root) as tmp:
+        stage=Path(tmp)
+        for path in sorted(expected):
+            dest=stage/path
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(root/path,dest)
+        merge_state_files(local,stage)
+        validate_state_tree(stage)
+        changed=[]
+        for path in sorted(expected):
+            if (root/path).read_bytes()!=(stage/path).read_bytes():
+                changed.append(path)
+        for path in changed:
+            os.replace(stage/path,root/path)
+    return {"writer":writer,"scoped_files":len(expected),"changed_files":len(changed)}
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--local-dir", required=True)
     parser.add_argument("--repo-root", default=".")
+    parser.add_argument("--writer", choices=("pdf_publish","delivery"))
     args = parser.parse_args()
-    result = merge_state_files(args.local_dir, args.repo_root)
+    result = (merge_scoped_state_files(args.local_dir,args.repo_root,args.writer) if args.writer
+              else merge_state_files(args.local_dir,args.repo_root))
     print("[MEMORY MERGE] " + json.dumps(result, ensure_ascii=False))
 
 
