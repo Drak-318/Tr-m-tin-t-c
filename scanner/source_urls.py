@@ -162,3 +162,39 @@ def bvhttdl_detail_id(url):
         return ""
     q=parse_qs(p.query,keep_blank_values=True)
     return q["vbid"][0] if set(q)=={"vbid"} and len(q["vbid"])==1 and re.fullmatch(r"[1-9]\d{0,8}",q["vbid"][0]) else ""
+
+
+# Public education catalogue observed 27 Dec 2026: /vbplus is a listing,
+# /vbct/41014/<id> is a document detail (its sidebar repeats recent rows).
+SCHOOL_LAW_ROOT="https://kiemtra-phapche.hcm.edu.vn/van-ban/vbplus/41014/0/0/0"
+
+
+def _school_law_parts(url):
+    try:
+        p=urlsplit(str(url or ""))
+        if (p.scheme=="https" and p.hostname=="kiemtra-phapche.hcm.edu.vn"
+                and not p.username and not p.password and p.port in (None,443) and not p.fragment):
+            return p
+    except (ValueError,TypeError):
+        pass
+    return None
+
+
+def school_law_listing_page(url):
+    p=_school_law_parts(url)
+    if not p or p.path!="/van-ban/vbplus/41014/0/0/0":
+        return None
+    q=parse_qs(p.query,keep_blank_values=True)
+    if not q:
+        return 1
+    if set(q)=={"trang"} and len(q["trang"])==1 and re.fullmatch(r"[1-9]\d{0,3}",q["trang"][0]):
+        return int(q["trang"][0])
+    return None
+
+
+def school_law_detail_id(url):
+    p=_school_law_parts(url)
+    if not p or p.query:
+        return ""
+    m=re.fullmatch(r"/van-ban/[a-z0-9-]+/vbct/41014/([1-9]\d{0,8})",p.path)
+    return m[1] if m else ""

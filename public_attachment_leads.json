@@ -269,6 +269,21 @@
       "catalogue_issue_date": "2026-12-03",
       "reason": "Bản sao y công khai 6 trang, SHA256 đã đối chiếu trực quan trang đầu; ngày 04/12 khác danh mục 03/12. Phải đọc đúng bytes và xác minh trước gửi.",
       "verification_priority": 95
+    },
+    {
+      "title": "Nghị quyết số 91/2026/NQ-HĐND Bãi bỏ Nghị quyết số 25/2025/NQ-HĐND về thẩm quyền quyết định phê duyệt nhiệm vụ và dự toán kinh phí chi thường xuyên ngân sách nhà nước của Thành phố Hồ Chí Minh",
+      "doc_number": "91/2026/NQ-HĐND",
+      "doc_type": "Nghị quyết",
+      "agency": "HĐND Thành phố Hồ Chí Minh",
+      "link": "https://sotaichinh.hochiminhcity.gov.vn/upload/105917/20261119/NQ_91_2026_NQ-HDND_Bai_bo_NQ_25_quy_dinh_tham_quyen_phe_duyet_va_nhiem_vu_CTX_signed_signed_2bfbc.pdf",
+      "discovery_article_url": "https://congbao.hochiminhcity.gov.vn/cong-bao/van-ban/nghi-quyet/so/91-2026-nq-hdnd/ngay/30-10-2026/50436",
+      "deep_file": true,
+      "require_original_header": true,
+      "source_group": "Địa phương",
+      "gazette_catalogue": "hochiminhcity",
+      "catalogue_issue_date": "2026-10-30",
+      "reason": "Công báo TP.HCM xác nhận số/ngày/cơ quan; bản PDF Sở Tài chính trùng SHA-256 với bản công khai của Phòng Kiểm tra - Pháp chế, 2 trang, trang đầu khớp. Cần hậu kiểm độc lập và xác nhận ghi Sheets, không gộp tỉnh khác.",
+      "verification_priority": 96
     }
   ]
 }
