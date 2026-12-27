@@ -6,6 +6,52 @@ from pathlib import Path
 from scanner.state_merge import merge_seen_documents, merge_scan_history, merge_state_files
 
 class StateMergeTests(unittest.TestCase):
+
+    def test_scoped_receipt_merge_matches_existing_semantics_and_preserves_other_bytes(self):
+        import shutil
+        from scanner.state_merge import merge_scoped_state_files
+        from scripts.state_generation import SCOPES
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)/"root"; baseline=Path(temp)/"full"; local=Path(temp)/"local"
+            for folder in (root,baseline,local):
+                (folder/"data").mkdir(parents=True)
+            initial={"seen_documents":{"version":1,"documents":{"old":{"last_seen":"2026-12-23"}},"urls":{"https://example.invalid/old":"old"}},
+                     "pdf_completion_queue":{"version":1,"items":{"conflict":{"status":"ready","last_error":"URL_CONFLICT"},"ack":{"status":"ready"}}},
+                     "document_trace":{"documents":{"old":{"last_updated_at":"2026-12-23"}}},
+                     "review_queue":{"items":{"lead":{"attempts":1,"status":"pending"}}},
+                     "sheets_export_queue":{"items":[{"queued_at":"old","new_docs":[{"identity":"old"}]}]},
+                     "scan_history":[{"finished_at":"2026-12-23","sources":4}],
+                     "document_relationships":[{"source_doc_number":"Đang cập nhật"}]}
+            for name,value in initial.items():
+                (root/"data"/(name+".json")).write_text(json.dumps(value))
+            for writer in ("pdf_publish","delivery"):
+                scope=SCOPES[writer]
+                for path in scope: shutil.copyfile(root/path,local/path)
+                (local/"data/pdf_completion_queue.json").write_text(json.dumps({"version":1,"items":{"conflict":{"status":"ready","last_error":"URL_CONFLICT"},"ack":{"status":"delivered"}}}))
+                if writer=="delivery":
+                    (local/"data/sheets_export_queue.json").write_text(json.dumps({"items":[]}))
+                for path in (root/"data").glob("*.json"): shutil.copyfile(path,baseline/"data"/path.name)
+                before={str(path.relative_to(root)):path.read_bytes() for path in (root/"data").glob("*.json")}
+                merge_state_files(local,baseline)
+                result=merge_scoped_state_files(local,root,writer)
+                self.assertEqual(result["scoped_files"],len(scope))
+                for path in scope:self.assertEqual((root/path).read_bytes(),(baseline/path).read_bytes())
+                for path,data in before.items():
+                    if path not in scope:self.assertEqual((root/path).read_bytes(),data)
+                self.assertEqual(json.loads((root/"data/pdf_completion_queue.json").read_text())["items"]["conflict"]["last_error"],"URL_CONFLICT")
+                self.assertEqual(json.loads((root/"data/pdf_completion_queue.json").read_text())["items"]["ack"]["status"],"delivered")
+                if writer=="delivery":self.assertEqual(json.loads((root/"data/sheets_export_queue.json").read_text())["items"],[])
+                for file in (local/"data").glob("*.json"):file.unlink()
+            # Missing/extra scope cannot partially apply or change current receipts.
+            before={p:p.read_bytes() for p in (root/"data").glob("*.json")}
+            with self.assertRaisesRegex(ValueError,"Incomplete or out-of-scope"):
+                merge_scoped_state_files(local,root,"pdf_publish")
+            for path in SCOPES["pdf_publish"]:shutil.copyfile(root/path,local/path)
+            shutil.copyfile(root/"data/review_queue.json",local/"data/review_queue.json")
+            with self.assertRaisesRegex(ValueError,"Incomplete or out-of-scope"):
+                merge_scoped_state_files(local,root,"pdf_publish")
+            for path,raw in before.items():self.assertEqual(path.read_bytes(),raw)
+
     def test_retry_state_audit_older_or_tied_observation_cannot_overwrite_authority(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)/"repo"; local=Path(temp)/"local"
