@@ -537,6 +537,26 @@ class PdfCompletionTests(unittest.TestCase):
         for ref in ("61/2026/TT-NHNN","21/2026/TT-BDTTG","32/2026/TT-BVHTTDL","12/2026/TT-TANDTC"):
             self.assertIn(ref,extract_central_references("Thông tư số "+ref))
 
+    def test_four_finance_audits_are_historical_only(self):
+        from scanner.pdf_completion import audited_pdf_proof, pdf_candidate_hints
+        hints=pdf_candidate_hints()
+        now=datetime(2026,12,27,tzinfo=timezone.utc)
+        for number,date,sha in (
+            ("128","2026-08-27","41c37319fc211d18c1eb5aac83972f670bf38b952933aceebbf950b7817c8a07"),
+            ("129","2026-08-27","084fae0117e2de2db185b2ad0d2e623e970571536e4dd9f23de290008d41ab98"),
+            ("136","2026-09-14","570efe8bc8e4c16e9dad2a0c4b8fce535b4263c1e6ef21a56011e7615fc635d6"),
+            ("94","2026-07-01","35e439dd17ce2afd5aeeeaf699ead5d45bc48aee5688dfd1a63e9de4bc59ac13"),
+        ):
+            ref=number+"/2026/TT-BTC"
+            row={"doc_number":ref,"status":"pending"}
+            with self.subTest(ref=ref):
+                proof=audited_pdf_proof(ref,row,hints,now,triage_only=True)
+                self.assertEqual(proof.get("doc_number"),ref)
+                self.assertEqual(proof.get("date"),date)
+                self.assertEqual(proof.get("audit_sha256"),sha)
+                self.assertNotIn("receipt_status",proof)
+                self.assertFalse(audited_pdf_proof(ref,row,hints,now))
+
     def test_reported_183_audit_has_real_header_and_no_receipt_claim(self):
         from scanner.pdf_completion import audited_pdf_proof, pdf_candidate_hints
         from datetime import datetime,timezone
