@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
       - uses: actions/download-artifact@v4
         with:
           name: pdf-changes
@@ -108,8 +108,9 @@ jobs:
           mkdir -p /tmp/pdf-checkpoints/data
           printf '%s\n' "$VERIFY_BASE" > /tmp/pdf-checkpoints/base_commit.txt
           cp data/pdf_completion_queue.json /tmp/pdf-checkpoints/data/
+          git update-ref refs/ttt/receipt-base "$VERIFY_BASE"
           for attempt in 1 2 3; do
-            git fetch origin main
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
             git reset --hard origin/main
             # A full queue is not a delta. The generation preflight below
             # must confirm the original authority before any remote write.
@@ -156,8 +157,9 @@ jobs:
           mkdir -p /tmp/pdf-delivery/data
           printf '%s\n' "$DELIVERY_BASE" > /tmp/pdf-delivery/base_commit.txt
           for file in $files; do if [[ -f "$file" ]]; then cp "$file" "/tmp/pdf-delivery/$file"; fi; done
+          git update-ref refs/ttt/receipt-base "$DELIVERY_BASE"
           for attempt in 1 2 3; do
-            git fetch origin main
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
             git reset --hard origin/main
             python -m scanner.state_merge --local-dir /tmp/pdf-delivery --repo-root . --writer pdf_publish
             git add $files
