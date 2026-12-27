@@ -1,11 +1,11 @@
 {
   "references": {
     "1/2026/QH15": {
-      "attempts": 373,
-      "detail": "HTTP: Website trả HTTP 503: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%221/2026/QH15%22&hl=vi&gl=VN&ceid=VN:vi",
-      "last_checked_at": "2026-12-26T02:24:14+00:00",
-      "retry_after": "2026-12-27T02:24:14+00:00",
-      "status": "error"
+      "attempts": 374,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-27T02:29:17+00:00",
+      "retry_after": "2026-12-28T02:29:17+00:00",
+      "status": "no_result"
     },
     "1/2026/TT-VPCP": {
       "attempts": 4,
@@ -190,11 +190,11 @@
       "status": "no_result"
     },
     "11/2026/TT-VPCP": {
-      "attempts": 2,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-02T14:19:14+00:00",
-      "retry_after": "2026-12-03T14:19:14+00:00",
-      "status": "no_result"
+      "attempts": 3,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-27T02:30:09+00:00",
+      "retry_after": "2026-12-27T03:30:09+00:00",
+      "status": "deferred"
     },
     "110/2026/TT-BGDĐT": {
       "attempts": 89,
@@ -988,17 +988,17 @@
       "status": "deferred"
     },
     "19/2026/TT-BNV": {
-      "attempts": 2,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-22T10:41:53+00:00",
-      "retry_after": "2026-12-23T10:41:53+00:00",
-      "status": "no_result"
+      "attempts": 3,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:30:03+00:00",
+      "retry_after": "2026-12-28T02:30:03+00:00",
+      "status": "error"
     },
     "19/2026/TT-BVHTTDL": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.",
-      "last_checked_at": "2026-12-02T01:35:13+00:00",
-      "retry_after": "2026-12-03T01:35:13+00:00",
+      "last_checked_at": "2026-12-27T02:29:51+00:00",
+      "retry_after": "2026-12-28T02:29:51+00:00",
       "status": "found"
     },
     "19/2026/TT-TANDTC": {
@@ -1029,6 +1029,13 @@
       "retry_after": "2026-12-16T17:05:21+00:00",
       "status": "no_result"
     },
+    "191/2026/TT-BTC": {
+      "attempts": 1,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-27T02:30:09+00:00",
+      "retry_after": "2026-12-27T03:30:09+00:00",
+      "status": "deferred"
+    },
     "192/2026/TT-BCA": {
       "attempts": 5,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
@@ -1051,10 +1058,10 @@
       "status": "no_result"
     },
     "195/2026/TT-BCA": {
-      "attempts": 129,
-      "detail": "HTTP: Website trả HTTP 503: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22195/2026/TT-BCA%22&hl=vi&gl=VN&ceid=VN:vi",
-      "last_checked_at": "2026-12-26T02:25:09+00:00",
-      "retry_after": "2026-12-27T02:25:09+00:00",
+      "attempts": 130,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:29:26+00:00",
+      "retry_after": "2026-12-28T02:29:26+00:00",
       "status": "error"
     },
     "196/2026/TT-BCA": {
@@ -1345,11 +1352,11 @@
       "status": "no_result"
     },
     "223/2026/TT-BQP": {
-      "attempts": 51,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-15T13:05:23+00:00",
-      "retry_after": "2026-12-16T13:05:23+00:00",
-      "status": "no_result"
+      "attempts": 52,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:29:46+00:00",
+      "retry_after": "2026-12-28T02:29:46+00:00",
+      "status": "error"
     },
     "225/2026/TT-BQP": {
       "attempts": 53,
@@ -2080,10 +2087,10 @@
       "status": "no_result"
     },
     "453/2026/NĐ-CP": {
-      "attempts": 99,
-      "detail": "HTTP: Website trả HTTP 503: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22453/2026/N%C4%90-CP%22&hl=vi&gl=VN&ceid=VN:vi",
-      "last_checked_at": "2026-12-26T02:23:48+00:00",
-      "retry_after": "2026-12-27T02:23:48+00:00",
+      "attempts": 100,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:29:11+00:00",
+      "retry_after": "2026-12-28T02:29:11+00:00",
       "status": "error"
     },
     "454/2026/NĐ-CP": {
@@ -2171,11 +2178,11 @@
       "status": "no_result"
     },
     "468/2026/TT-BNNMT": {
-      "attempts": 1,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-22T10:41:46+00:00",
-      "retry_after": "2026-12-23T10:41:46+00:00",
-      "status": "no_result"
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:29:31+00:00",
+      "retry_after": "2026-12-28T02:29:31+00:00",
+      "status": "error"
     },
     "469/2026/TT-BNNMT": {
       "attempts": 3,
@@ -2429,6 +2436,13 @@
       "retry_after": "2026-12-11T03:42:11+00:00",
       "status": "found"
     },
+    "6/2026/TT-BNG": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:29:42+00:00",
+      "retry_after": "2026-12-28T02:29:42+00:00",
+      "status": "error"
+    },
     "6/2026/TT-BTP": {
       "attempts": 1,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
@@ -2598,11 +2612,11 @@
       "status": "error"
     },
     "65/2026/QH16": {
-      "attempts": 757,
-      "detail": "HTTP: Website trả HTTP 503: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%2265/2026/QH16%22&hl=vi&gl=VN&ceid=VN:vi",
-      "last_checked_at": "2026-12-26T02:24:40+00:00",
-      "retry_after": "2026-12-27T02:24:40+00:00",
-      "status": "error"
+      "attempts": 758,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-27T02:29:19+00:00",
+      "retry_after": "2026-12-28T02:29:19+00:00",
+      "status": "no_result"
     },
     "65/2026/TT-BNNMT": {
       "attempts": 2,
@@ -2675,11 +2689,11 @@
       "status": "error"
     },
     "66/2026/TT-NHNN": {
-      "attempts": 2,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-06T09:25:37+00:00",
-      "retry_after": "2026-12-07T09:25:37+00:00",
-      "status": "no_result"
+      "attempts": 3,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-27T02:30:08+00:00",
+      "retry_after": "2026-12-27T03:30:08+00:00",
+      "status": "deferred"
     },
     "67/2026/QH16": {
       "attempts": 12,
@@ -2801,11 +2815,11 @@
       "status": "deferred"
     },
     "7/2026/TT-BTP": {
-      "attempts": 1,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-22T11:00:50+00:00",
-      "retry_after": "2026-12-23T11:00:50+00:00",
-      "status": "no_result"
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:29:55+00:00",
+      "retry_after": "2026-12-28T02:29:55+00:00",
+      "status": "error"
     },
     "7/2026/TT-VPCP": {
       "attempts": 5,
@@ -2990,11 +3004,11 @@
       "status": "deferred"
     },
     "74/2026/TT-BYT": {
-      "attempts": 4,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-06T15:02:55+00:00",
-      "retry_after": "2026-12-07T15:02:55+00:00",
-      "status": "no_result"
+      "attempts": 5,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-27T02:30:09+00:00",
+      "retry_after": "2026-12-27T03:30:09+00:00",
+      "status": "deferred"
     },
     "75/2026/QH16": {
       "attempts": 2,
@@ -3192,6 +3206,13 @@
       "retry_after": "2026-12-27T02:55:57+00:00",
       "status": "deferred"
     },
+    "8/2026/TT-TANDTC": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:29:37+00:00",
+      "retry_after": "2026-12-28T02:29:37+00:00",
+      "status": "error"
+    },
     "8/2026/TT-VPCP": {
       "attempts": 4,
       "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
@@ -3361,18 +3382,18 @@
       "status": "no_result"
     },
     "85/2026/TT-BGD": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-06T12:37:26+00:00",
-      "retry_after": "2026-12-07T12:37:26+00:00",
+      "last_checked_at": "2026-12-27T02:29:59+00:00",
+      "retry_after": "2026-12-28T02:29:59+00:00",
       "status": "no_result"
     },
     "85/2026/TT-BKHCN": {
-      "attempts": 1,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-03T12:09:48+00:00",
-      "retry_after": "2026-12-04T12:09:48+00:00",
-      "status": "no_result"
+      "attempts": 2,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-27T02:30:09+00:00",
+      "retry_after": "2026-12-27T03:30:09+00:00",
+      "status": "deferred"
     },
     "85/2026/TT-BXD": {
       "attempts": 281,
@@ -3711,10 +3732,10 @@
       "status": "no_result"
     },
     "95/2026/TT-BXD": {
-      "attempts": 1,
-      "detail": "REQUEST: HTTPSConnectionPool(host='news.google.com', port=443): Max retries exceeded with url: /rss/search?q=%2295/2026/TT-BXD%22&hl=vi&gl=VN&ceid=VN:vi (Caused by ResponseError('too many 503 error responses'))",
-      "last_checked_at": "2026-12-01T04:54:06+00:00",
-      "retry_after": "2026-12-02T04:54:06+00:00",
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T02:30:08+00:00",
+      "retry_after": "2026-12-28T02:30:08+00:00",
       "status": "error"
     },
     "96/2026/TT-BGDDT": {
