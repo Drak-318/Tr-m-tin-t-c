@@ -4,6 +4,7 @@
 const assert = require("node:assert/strict");
 const scheduler = require("./github_scheduler");
 const { isWithinVietnamScanWindow, latestCompletedJob } = scheduler;
+const idleLease=async()=>({data:{total_count:0,concurrency_groups:[]}});
 
 
 async function testExternalScanWorkflowsBlockDuplicateDispatch() {
@@ -11,6 +12,7 @@ async function testExternalScanWorkflowsBlockDuplicateDispatch() {
   const dispatches = [];
   const now = new Date().toISOString();
   const github = {
+    request: idleLease,
     rest: {
       actions: {
         listWorkflowRuns: async ({workflow_id}) => {
@@ -71,6 +73,7 @@ async function testSkippedJobsDoNotResetGlobalCooldown() {
     ]
   };
   const github = {
+    request: idleLease,
     rest: {
       actions: {
         listWorkflowRuns: async ({workflow_id}) => ({
@@ -109,6 +112,7 @@ async function testQueuedWorkflowWithoutJobsBlocksDispatch() {
       const dispatches = [];
       let summaryRows = [];
       const github = {
+    request: idleLease,
         rest: {actions: {
           listWorkflowRuns: async ({workflow_id}) => ({data: {workflow_runs:
             workflow_id === "auto_scan.yml" ? [{
@@ -185,7 +189,7 @@ async function testActiveRunBetweenJobsBlocksDispatch() {
   Date.now=()=>Date.parse("2026-12-01T03:00:00Z");
   try {
     const dispatches=[];
-    const github={rest:{actions:{
+    const github={request:idleLease,rest:{actions:{
       listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="auto_scan.yml"?[
         {id:101,status:"in_progress",run_number:101,created_at:"2026-12-01T02:50:00Z"}]:[]}}),
       listJobsForWorkflowRun:async ()=>({data:{jobs:[{name:"priority-scan",status:"completed",conclusion:"success",completed_at:"2026-12-01T02:55:00Z"}]}}),
@@ -202,7 +206,7 @@ async function testQueuedDownstreamJobIsNotCancelled() {
   const originalDateNow=Date.now;
   Date.now=()=>Date.parse("2026-12-01T03:00:00Z");
   try {
-    const github={rest:{actions:{
+    const github={request:idleLease,rest:{actions:{
       listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="auto_scan.yml"?[
         {id:102,status:"in_progress",run_number:102,created_at:"2026-12-01T02:30:00Z"}]:[]}}),
       listJobsForWorkflowRun:async ()=>({data:{jobs:[
@@ -252,7 +256,7 @@ async function testPrioritySetupGraceAndStaleCancellation() {
     for (const [age, expected] of [[22,false],[29,false],[31,true]]) {
       const cancellations=[];
       const start=new Date(Date.now()-age*60_000).toISOString();
-      const github={rest:{actions:{
+      const github={request:idleLease,rest:{actions:{
         listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="auto_scan.yml"?[
           {id:104,status:"in_progress",run_number:104,created_at:start}]:[]}}),
         listJobsForWorkflowRun:async ()=>({data:{jobs:[
@@ -289,7 +293,7 @@ async function testPdfRecovery() {
   assert.equal(scheduler.pdfRecoveryDecision([old],{items:{a:{status:"pending",retry_after:"2026-12-25T03:00:00Z"}}},now),false);
   assert.equal(scheduler.pdfRecoveryDecision([{status:"completed",created_at:"bad"}],queue,now),false);
   const sent=[];
-  const github={rest:{actions:{
+  const github={request:idleLease,rest:{actions:{
     listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="pdf_worker.yml"?[old]:[]}}),
     listJobsForWorkflowRun:async()=>({data:{jobs:[]}}),
     createWorkflowDispatch:async args=>sent.push(args)
@@ -304,7 +308,65 @@ async function testPdfRecovery() {
   } finally {Date.now=real;}
 }
 
+
+async function testSharedWriterLeaseGuard() {
+  const oldNow=Date.now;
+  const opening=Date.parse("2026-12-27T23:18:00Z");
+  Date.now=()=>opening;
+  try {
+    for(const [label,request,action,expected] of [
+      ["PDF or delivery pending",async()=>({data:{total_count:1,concurrency_groups:[{group_name:"TRAM-TIN-TUC-SCAN"}]}}),"WAIT_SHARED_WRITER",0],
+      ["unrelated controller only",async()=>({data:{total_count:1,concurrency_groups:[{group_name:"tram-tin-tuc-scheduler-controller"}]}}),"DISPATCH_FULL",1],
+      ["empty queue",idleLease,"DISPATCH_FULL",1],
+      ["partial listing",async()=>({data:{total_count:2,concurrency_groups:[{group_name:"other"}]}}),"WAIT_SHARED_UNKNOWN",0],
+      ["malformed listing",async()=>({data:{total_count:1,concurrency_groups:[{}]}}),"WAIT_SHARED_UNKNOWN",0],
+      ["API failure",async()=>{throw Error("unavailable")},"WAIT_SHARED_UNKNOWN",0]
+    ]){
+      const sent=[];let calls=0,rows=[];
+      const github={request:async(route,options)=>{
+        calls++;
+        assert.equal(route,"GET /repos/{owner}/{repo}/actions/concurrency_groups");
+        assert.equal(options.per_page,100);
+        assert.equal(options.headers["X-GitHub-Api-Version"],"2026-03-10");
+        return request();
+      },rest:{actions:{
+        listWorkflowRuns:async()=>({data:{workflow_runs:[]}}),
+        listJobsForWorkflowRun:async()=>({data:{jobs:[]}}),
+        createWorkflowDispatch:async args=>sent.push(args),
+        cancelWorkflowRun:async()=>{throw Error("No job cancellation")}
+      }}};
+      const summary={addHeading(){return this},addTable(r){rows=r;return this},async write(){return this}};
+      await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},
+        core:{summary,info(){},warning(){}},pdfQueue:()=>null});
+      assert.equal(calls,1,label);
+      assert.equal(rows[1][1],action,label);
+      assert.equal(sent.length,expected,label);
+    }
+    // A due independent PDF recovery must honor the same shared writer gate.
+    const due={items:{a:{status:"pending"}}};
+    let sent=0,rows=[];
+    const github={request:async()=>({data:{total_count:1,concurrency_groups:[{group_name:"tram-tin-tuc-scan"}]}}),
+      rest:{actions:{listWorkflowRuns:async()=>({data:{workflow_runs:[]}}),
+        listJobsForWorkflowRun:async()=>({data:{jobs:[]}}),createWorkflowDispatch:async()=>sent++}}};
+    const summary={addHeading(){return this},addTable(r){rows=r;return this},async write(){return this}};
+    await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},
+      core:{summary,info(){},warning(){}},pdfQueue:()=>due});
+    assert.equal(sent,0);
+    assert.equal(rows[1][1],"WAIT_SHARED_WRITER");
+    // Quiet window is not a reason to spend another Actions API request.
+    Date.now=()=>opening-30*60000;
+    let quietCalls=0;
+    github.request=async()=>{quietCalls++;throw Error("outside window must not request lease")};
+    await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},
+      core:{summary,info(){},warning(){}},pdfQueue:()=>due});
+    assert.equal(rows[1][1],"OUTSIDE_SCAN_WINDOW");
+    assert.equal(quietCalls,0);
+    assert.equal(sent,0);
+  } finally {Date.now=oldNow;}
+}
+
 async function runSchedulerTests() {
+  await testSharedWriterLeaseGuard();
   await testPdfRecovery();
   await testPrioritySetupGraceAndStaleCancellation();
   await testQueuedDownstreamJobIsNotCancelled();
