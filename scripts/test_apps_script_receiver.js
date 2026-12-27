@@ -328,7 +328,7 @@ if(duplicateParty.added!==0||duplicateParty.repaired_memory_only!==0||
 const lookupParty=context.deliveryAudit_(pt.ss,{documents:[
   incomingParty,{...incomingParty,link:party,identity:"url:"+party},
   {...incomingParty,link:party+"?menuId=unknown",identity:"url:"+party+"?menuId=unknown"},
-  {...incomingParty,link:party+"?"+category+"&"+menu,identity:"url:"+party+"?"+category+"&"+menu"}]});
+  {...incomingParty,link:party+"?"+category+"&"+menu,identity:"url:"+party+"?"+category+"&"+menu}]});
 if(lookupParty.results.map(r=>r.status).join(",")!=="alias_visible,visible,missing,missing"||
    lookupParty.results[0].link!==nav)throw Error("Party readback must match visible alias, but echo requested raw URL");
 pt=partyTables([],[]);
