@@ -5051,13 +5051,31 @@
       "doc_number": "128/2026/TT-BTC",
       "first_discovered_at": "2026-12-27T10:25:46+00:00",
       "last_discovered_at": "2026-12-27T10:44:35+00:00",
-      "lookup_status": "not_found",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T11:29:40+00:00",
-      "sources": [],
-      "status": "pending",
+      "proof": {
+        "agency": "Bộ Tài chính",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/128-btc.signed.pdf",
+        "audit_date": "2026-12-27",
+        "audit_sha256": "41c37319fc211d18c1eb5aac83972f670bf38b952933aceebbf950b7817c8a07",
+        "basis": "issue_date_attachment",
+        "date": "2026-08-27",
+        "date_source": "document_first_page",
+        "doc_number": "128/2026/TT-BTC",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định về kiểm tra, giám sát và quản lý hải quan đối với hàng hóa xuất khẩu, nhập khẩu, quá cảnh và phương tiện vận tải hoạt động trong khu vực cửa khẩu thông minh được Thủ tướng Chính phủ phê duyệt"
+      },
+      "sources": [
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=219363",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/128-btc.signed.pdf"
+      ],
+      "status": "excluded_old",
       "title": "Thông tư 128/2026/TT-BTC về kiểm tra, giám sát hải quan đối với hàng hóa xuất nhập khẩu tại cửa khẩu thông minh thế nào? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-27T11:14:38+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-27T11:22:01+00:00"
     },
     "129/2026/TT-BTC": {
       "attempts": 1,
@@ -5067,13 +5085,31 @@
       "first_discovered_at": "2026-12-27T10:12:34+00:00",
       "last_discovered_at": "2026-12-27T10:16:18+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T12:16:59+00:00",
-      "sources": [],
-      "status": "pending",
+      "proof": {
+        "agency": "Bộ Tài chính",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/129-btc.signed.pdf",
+        "audit_date": "2026-12-27",
+        "audit_sha256": "084fae0117e2de2db185b2ad0d2e623e970571536e4dd9f23de290008d41ab98",
+        "basis": "issue_date_attachment",
+        "date": "2026-08-27",
+        "date_source": "document_first_page",
+        "doc_number": "129/2026/TT-BTC",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Sửa đổi, bổ sung một số điều của Thông tư số 98/2025/TT-BTC quy định mẫu hồ sơ đấu thầu lựa chọn nhà đầu tư thực hiện dự án đầu tư theo phương thức đối tác công tư, dự án đầu tư kinh doanh; cung cấp, đăng tải thông tin về đầu tư theo phương thức đối tác công tư, đấu thầu lựa chọn nhà đầu tư trên Hệ thống mạng đấu thầu quốc gia"
+      },
+      "sources": [
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=219364",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/129-btc.signed.pdf"
+      ],
+      "status": "excluded_old",
       "title": "Thông tư số 129/2026/TT-BTC của Bộ Tài chính: Sửa đổi, bổ sung một số điều của Thông tư số 98/2025/TT-BTC ngày 27 tháng 10 năm 2025 của Bộ trưởng Bộ Tài chính quy định mẫu hồ sơ đấu thầu lựa chọn nhà đầu tư thực hiện dự án đầu tư theo phương t - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-27T10:16:47+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-27T11:22:01+00:00"
     },
     "13/2026/NĐ-CP": {
       "attempts": 25,
@@ -5497,16 +5533,33 @@
       "first_discovered_at": "2026-12-27T10:12:34+00:00",
       "last_discovered_at": "2026-12-27T10:16:18+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T13:14:47+00:00",
+      "proof": {
+        "agency": "Bộ Tài chính",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/136-btc.signed.pdf",
+        "audit_date": "2026-12-27",
+        "audit_sha256": "570efe8bc8e4c16e9dad2a0c4b8fce535b4263c1e6ef21a56011e7615fc635d6",
+        "basis": "issue_date_attachment",
+        "date": "2026-09-14",
+        "date_source": "document_first_page",
+        "doc_number": "136/2026/TT-BTC",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Sửa đổi, bổ sung khoản 2 Điều 3 của Thông tư số 158/2025/TT-BTC quy định chi tiết một số điều của Nghị định số 360/2025/NĐ-CP quy định chi tiết thi hành một số điều của Luật Thuế tiêu thụ đặc biệt"
+      },
       "sources": [
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=219478",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/136-btc.signed.pdf",
         "https://m.thuvienphapluat.vn/van-ban/Thue-Phi-Le-Phi/Thong-tu-136-2026-TT-BTC-sua-doi-khoan-2-Dieu-3-Thong-tu-158-2025-TT-BTC-724925.aspx",
         "https://luatvietnam.vn/thue/thong-tu-136-2026-tt-btc-sua-doi-thong-tu-158-2025-tt-btc-ve-luat-thue-tieu-thu-dac-biet-447501-d1.html"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư số 136/2026/TT-BTC của Bộ Tài chính: Sửa đổi, bổ sung khoản 2 Điều 3 của Thông tư số 158/2025/TT-BTC ngày 31 tháng 12 năm 2025 của Bộ trưởng Bộ Tài chính quy định chi tiết một số điều của Nghị định số 360/2025/NĐ-CP ngày 31 tháng 12 n - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-27T11:14:43+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-27T11:22:01+00:00"
     },
     "138/2026/TT-BTC": {
       "attempts": 39,
@@ -32866,13 +32919,31 @@
       "first_discovered_at": "2026-12-27T10:12:34+00:00",
       "last_discovered_at": "2026-12-27T10:16:18+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T12:17:10+00:00",
-      "sources": [],
-      "status": "pending",
+      "proof": {
+        "agency": "Bộ Tài chính",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/94-btc.pdf",
+        "audit_date": "2026-12-27",
+        "audit_sha256": "35e439dd17ce2afd5aeeeaf699ead5d45bc48aee5688dfd1a63e9de4bc59ac13",
+        "basis": "issue_date_attachment",
+        "date": "2026-07-01",
+        "date_source": "document_first_page",
+        "doc_number": "94/2026/TT-BTC",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định về quản lý tuân thủ, quản lý rủi ro trong quản lý thuế"
+      },
+      "sources": [
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=218894",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/94-btc.pdf"
+      ],
+      "status": "excluded_old",
       "title": "Thông tư số 94/2026/TT-BTC của Bộ Tài chính: Quy định về quản lý tuân thủ, quản lý rủi ro trong quản lý thuế - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-27T10:16:59+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-27T11:22:01+00:00"
     },
     "95/2024/NĐ-CP": {
       "attempts": 1,
