@@ -60,7 +60,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),80)
+        self.assertEqual(len(refs),81)
         now=max(self.now,*(datetime.fromisoformat(self.hints[ref]['checked_at']).replace(tzinfo=timezone.utc) for ref in refs))
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
@@ -329,5 +329,39 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
             changed=copy.deepcopy(self.hints)
             changed[ref]["catalog_url"]=bad
             self.assertEqual(audited_pdf_proof(ref,row,changed,now),{})
+
+    def test_signed_historical_bvhttdl_detail_cannot_become_active_proof(self):
+        ref="12/2026/TT-BVHTTDL"
+        row={"doc_number":ref,"status":"pending"}
+        now=datetime(2026,12,27,tzinfo=timezone.utc)
+        proof=audited_pdf_proof(ref,row,self.hints,now,triage_only=True)
+        self.assertEqual(proof["date"],"2026-05-22")
+        self.assertEqual(proof["doc_number"],ref)
+        self.assertEqual(audited_pdf_proof(ref,row,self.hints,now),{})
+        for field,value in (("catalog_url","https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=122804"),("sha256","a"*64),("signature_integrity","unknown")):
+            altered=copy.deepcopy(self.hints);altered[ref][field]=value
+            self.assertEqual(audited_pdf_proof(ref,row,altered,now,triage_only=True),{})
+        altered=copy.deepcopy(self.hints);altered[ref]["triage_only"]=False
+        self.assertEqual(audited_pdf_proof(ref,row,altered,now),{})
+
+    def test_nd453_public_mirror_is_only_a_live_header_candidate(self):
+        from scanner.pdf_completion import untried_pdf_hint
+        ref="453/2026/NĐ-CP"
+        row={"doc_number":ref,"status":"pending","sources":[]}
+        now=datetime(2026,12,27,tzinfo=timezone.utc)
+        hint=self.hints[ref]
+        self.assertEqual(audited_pdf_proof(ref,row,self.hints,now),{})
+        self.assertEqual(untried_pdf_hint(ref,row,self.hints),hint["url"])
+        evidence={"date":"2026-12-25","doc_number":ref,"agency":"Chính phủ","attachment_kind":"pdf",
+                  "attachment_url":hint["url"],"date_source":"document_first_page","header_evidence":True}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints), \
+             patch("scanner.review_evidence.verify_review_evidence",return_value=evidence) as verify:
+            self.assertEqual(find_pdf(copy.deepcopy(row))["attachment_url"],hint["url"])
+            verify.assert_called_once()
+        for invalid in ({**evidence,"date":"2026-12-26"},{**evidence,"agency":"Bộ Xây dựng"},{**evidence,"header_evidence":False}):
+            with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints), \
+                 patch("scanner.review_evidence.verify_review_evidence",return_value=invalid), \
+                 patch("scanner.collectors.search_central_reference_web",return_value=([],"")):
+                self.assertEqual(find_pdf(copy.deepcopy(row)),{})
 
 if __name__=="__main__": unittest.main()

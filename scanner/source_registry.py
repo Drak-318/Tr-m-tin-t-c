@@ -3,14 +3,14 @@
 import csv
 from pathlib import Path
 from urllib.parse import urlparse
-from .source_urls import migrated_danang_policy_source
+from .source_urls import migrated_danang_policy_source, migrated_bvhttdl_catalogue
 
 REGISTRY_PATH = Path(__file__).resolve().parent.parent / "danh_sach_nguon.csv"
 
 
 def _source_key(value):
     """Normalize only scheme/host and a trailing path slash; path case and query stay distinct."""
-    value=migrated_danang_policy_source(value) or str(value or "").strip()
+    value=migrated_danang_policy_source(value) or migrated_bvhttdl_catalogue(value) or str(value or "").strip()
     parsed = urlparse(value)
     if not parsed.scheme or not parsed.netloc:
         return str(value or "").strip()
@@ -36,6 +36,7 @@ def load_sources_from_csv(path=REGISTRY_PATH):
 
         for line_no, raw in enumerate(reader, start=2):
             url = (raw.get("url") or "").strip()
+            url = migrated_bvhttdl_catalogue(url) or url
             if not url:
                 continue
             enabled = (raw.get("enabled") or "true").strip().lower()

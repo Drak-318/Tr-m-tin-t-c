@@ -164,6 +164,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
     catalogue_leads=[]
     catalogue_checked=[]
     attachment_error=""
+    bvhttdl_item=None
     session=make_session()
     try:
         for value in (row.get("attachment_url"),row.get("pdf_url")):
@@ -181,6 +182,17 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 result["final_url"]=final
                 soup=BeautifulSoup(response.text,"html.parser")
                 metadata=extract_detail_identity(soup)
+                from .source_urls import bvhttdl_detail_id
+                if bvhttdl_detail_id(page):
+                    from .bvhttdl import detail_record
+                    bvhttdl_item=detail_record(soup,final) if bvhttdl_detail_id(final)==bvhttdl_detail_id(page) else None
+                    if not bvhttdl_item or (expected and expected!=bvhttdl_item["doc_number"]):
+                        return {"date":"","basis":"unknown","date_conflict":True,
+                                "evidence":"Bộ VHTTDL: số hiệu/trang chi tiết chưa khớp.","final_url":final}
+                    metadata={"number":bvhttdl_item["doc_number"],"agency":bvhttdl_item.get("agency","")}
+                    result={"date":bvhttdl_item["issue_date"],"basis":"issue_date_detail",
+                            "final_url":final,"evidence":"Số hiệu và ngày ban hành trên chi tiết công khai Bộ VHTTDL.",
+                            **{k:bvhttdl_item[k] for k in ("doc_number","doc_type","title","agency","structured_number_evidence","structured_issue_date_evidence","structured_agency_evidence") if k in bvhttdl_item}}
                 actual=canonical_number(metadata.get("number"))
                 if metadata.get("conflict") or (expected and actual and actual!=expected):
                     result={"date":"","basis":"unknown","evidence":"Số hiệu trên trang chi tiết không khớp hồ sơ; cần đối chiếu bản gốc.","date_conflict":True,"final_url":final}
@@ -221,7 +233,8 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         exact_catalog=bool(key and official_catalog_key(final)==key and actual==expected and not metadata.get("conflict"))
                         if exact_catalog and result.get("basis")=="issue_date_detail":
                             catalog_issue_date=parse_date(result.get("date"))
-                    discovered=attachment_candidates(soup,final,domains,expected)
+                    discovered=(bvhttdl_item["attachment_candidates"] if bvhttdl_item is not None
+                                else attachment_candidates(soup,final,domains,expected))
                     candidates.extend(discovered)
                     if exact_catalog and catalog_issue_date and catalog_issue_date.date()<=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
                         from .pdf_completion import validated_catalogue_lead
@@ -279,6 +292,11 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 if official_pdf and catalog_issue_date and date.date()!=catalog_issue_date.date():
                     attachment_error="ATTACHMENT_CATALOG_DATE_MISMATCH"
                     continue
+                if bvhttdl_item is not None:
+                    from .bvhttdl import header_agrees
+                    if not header_agrees(bvhttdl_item,header):
+                        attachment_error="ATTACHMENT_CATALOG_DATE_MISMATCH"
+                        continue
                 # QH numbers can belong to both a law and a resolution.
                 if row.get("doc_type") in {"Luật","Bộ luật"}:
                     from .session_watch import law_scope
@@ -289,7 +307,11 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         "attachment_url":verified,"attachment_kind":kind,
                         "date_source":"document_law_vote" if vote else "document_first_page","doc_number":expected,
                         **{k:header[k] for k in ("doc_type","agency","title","land_case_specific") if header.get(k)},
+                        **({"header_evidence":True} if bvhttdl_item is not None else {}),
                         **({"catalogue_pdf_leads":catalogue_leads,"catalogue_checked_pdf_urls":catalogue_checked} if catalogue_leads else {})}
+        if bvhttdl_item is not None and bvhttdl_item.get("bvhttdl_agency_review"):
+            return {"date":"","basis":"unknown","evidence":"Bộ VHTTDL: cơ quan trên danh mục xung đột; cần bản gốc.",
+                    "attachment_pending":True,"error":"ATTACHMENT_CATALOG_AGENCY_MISMATCH"}
         if row.get("require_original_header"):
             if result.get("basis")=="fetch_error":
                 return {**result,"attachment_pending":True}
