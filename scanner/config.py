@@ -58,9 +58,16 @@ def config_for_source(source, config_data):
     # occupy two workers for several minutes of optional detail requests.
     # Keep primary listings and ordinary review leads; bound only optional
     # pagination/enrichment rather than disabling sources or loosening proof.
-    if (host=="kiemtra-phapche.hcm.edu.vn"
-            and re.fullmatch(r"/van-ban/vbplus/41014/0/0/0/?",urlsplit(raw_url).path)):
+    from .source_urls import school_law_listing_page
+    school_page=school_law_listing_page(raw_url)
+    if school_page is not None:
         merged.setdefault("optional_work_budget_seconds",55)
+        merged.update(mode="html",deep_document_discovery=True,detail_metadata_enrichment=True)
+        merged.setdefault("allowed_final_domains",[host])
+        # Page sources remain independently eligible after root failures,
+        # but do not each rescan the following pages.
+        if school_page>1:
+            merged["max_pages"]=1
     from .provincial_mirrors import provincial_host
     province=provincial_host(raw_url)
     if province and merged.get("mode")!="rss" and re.search(r"van-ban|vanban|docfile|vanbanquanly|chi-dao|dieu-hanh|chinh-sach|tracuuvanban|tin-tuc",urlsplit(raw_url).path,re.I):

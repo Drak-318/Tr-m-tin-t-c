@@ -280,6 +280,13 @@ def parse_html_items(html,page_url,config):
         if scoped is None:
             raise SourceFetchError("PARSER","Bộ VHTTDL: cấu trúc danh mục chưa xác minh.",url=page_url)
         return scoped,soup
+    from .source_urls import school_law_listing_page
+    if school_law_listing_page(page_url) is not None:
+        from .school_law import catalogue_rows
+        scoped=catalogue_rows(soup,page_url)
+        if scoped is None:
+            raise SourceFetchError("PARSER","Phòng Kiểm tra - Pháp chế TP.HCM: cấu trúc danh mục chưa xác minh.",url=page_url)
+        return scoped,soup
     from .source_urls import MEDINET_CATALOGUES
     if page_url in MEDINET_CATALOGUES and not config.get("scan_body_files"):
         from .medinet import medinet_catalogue_rows
@@ -1150,6 +1157,10 @@ def find_next_page(soup,page_url,config):
     if bvhttdl_listing_query(page_url) is not None:
         from .bvhttdl import next_page
         return next_page(soup,page_url)
+    from .source_urls import school_law_listing_page
+    if school_law_listing_page(page_url) is not None:
+        from .school_law import next_page
+        return next_page(soup,page_url)
     if config.get("public_document_catalog")=="lamdong_gazette":
         current=urlsplit(page_url)
         if current.hostname!="congbao.lamdong.gov.vn" or current.path!="/":
@@ -1868,6 +1879,11 @@ def scan_source(source,config):
             if primary_access_ok and base_url==memory_source and base_url in MEDINET_CATALOGUES:
                 from .source_discovery import medinet_catalogue_article_seeds
                 seeds=list({row["link"]:row for row in seeds+medinet_catalogue_article_seeds(base_url)}.values())
+            from .source_urls import SCHOOL_LAW_ROOT
+            if primary_access_ok and base_url==memory_source==SCHOOL_LAW_ROOT:
+                from .source_discovery import school_law_article_seeds
+                current_urls={canonicalize_url(row.get("link","")) for row in items}
+                seeds=list({row["link"]:row for row in seeds+school_law_article_seeds() if canonicalize_url(row["link"]) not in current_urls}.values())
             changes=deep_memory.register(memory_source,leads,seed_items=seeds) if seeds else deep_memory.register(memory_source,leads)
             excluded=[x["link"] for x in leads if x.get("_deep_change")]
             # Current structured ministry rows already expose their own files;

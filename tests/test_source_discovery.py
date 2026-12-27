@@ -77,6 +77,33 @@ class SourceDiscoveryTests(unittest.TestCase):
         self.assertEqual(discovery.extract_source_candidates(html,root),[])
         self.assertEqual(discovery._read(self.path)["items"],rows)
 
+    def test_school_law_detail_sidebar_is_not_a_recurring_listing(self):
+        from scanner.source_urls import SCHOOL_LAW_ROOT,school_law_detail_id,school_law_listing_page
+        from scanner.deep_document_discovery import is_article
+        details=[
+            "https://kiemtra-phapche.hcm.edu.vn/van-ban/ve-viec-huong-dan-kiem-tra-chuyen-nganh-trong-linh-vuc-giao-duc-nam-hoc-2026-20/vbct/41014/90724",
+            "https://kiemtra-phapche.hcm.edu.vn/van-ban/ve-viec-huong-dan-to-chuc-ngay-van-hoa-viet-nam-gan-voi-trien-khai-xay-dung-van/vbct/41014/91038",
+        ]
+        pages=[SCHOOL_LAW_ROOT,SCHOOL_LAW_ROOT+"?trang=3"]
+        rows={u:{"status":"active","name":"Văn bản", "origin_url":pages[i%2]}
+              for i,u in enumerate(details+pages)}
+        discovery._write({"items":rows},self.path)
+        self.assertEqual({r["url"] for r in discovery.active_sources(path=self.path)},set(pages))
+        self.assertEqual({r["link"] for r in discovery.school_law_article_seeds(path=self.path)},set(details))
+        self.assertEqual(discovery._read(self.path)["items"],rows)
+        self.assertTrue(all(school_law_detail_id(u) and is_article(u) for u in details))
+        self.assertTrue(all(school_law_listing_page(u) and not school_law_detail_id(u) for u in pages))
+        self.assertFalse(school_law_detail_id(details[0]+"?unknown=1"))
+        self.assertFalse(school_law_detail_id(details[0].replace("/41014/","/41015/")))
+        self.assertFalse(school_law_detail_id(details[0].replace("kiemtra-phapche.hcm.edu.vn","other.gov.vn")))
+        html="".join(f'<a href="{u}">Văn bản</a>' for u in details)
+        self.assertEqual(discovery.extract_source_candidates(html,SCHOOL_LAW_ROOT),[])
+        pending={u:dict(row,status="pending",attempts=0) for u,row in rows.items()}
+        discovery._write({"items":pending},self.path)
+        self.assertEqual({r["url"] for r in discovery.pending_candidates(path=self.path)},set(pages))
+        self.assertEqual({r["link"] for r in discovery.school_law_article_seeds(path=self.path)},set(details))
+        self.assertEqual(discovery._read(self.path)["items"],pending)
+
     def test_medinet_verified_navigation_and_detail_routes_are_not_sources(self):
         from scanner.source_urls import MEDINET_BLUEZONE_LISTING,is_medinet_contact,is_medinet_bluezone_detail
         from scanner.deep_document_discovery import is_article

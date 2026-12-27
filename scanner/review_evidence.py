@@ -153,6 +153,21 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     header["title"]=f"Nghị quyết số {actual} {subject}"
                 elif not subject:
                     header["title"]=f"Nghị quyết số {actual}"
+            if row.get("gazette_catalogue")=="hochiminhcity":
+                # Exact public Sở Tài chính copy of the independently located
+                # Công báo entry. Same serial exists in other provinces.
+                # Do not use the school posting date or infer issuer by host.
+                listed=parse_date(row.get("catalogue_issue_date"))
+                if (verified!="https://sotaichinh.hochiminhcity.gov.vn/upload/105917/20261119/NQ_91_2026_NQ-HDND_Bai_bo_NQ_25_quy_dinh_tham_quyen_phe_duyet_va_nhiem_vu_CTX_signed_signed_2bfbc.pdf"
+                        or row.get("discovery_article_url")!="https://congbao.hochiminhcity.gov.vn/cong-bao/van-ban/nghi-quyet/so/91-2026-nq-hdnd/ngay/30-10-2026/50436"
+                        or expected!="91/2026/NQ-HĐND" or not listed
+                        or listed.date().isoformat()!="2026-10-30" or listed.date()!=date.date()
+                        or not re.fullmatch(r"(?:HĐND|Hội đồng nhân dân)\s+thành phố\s+Hồ Chí Minh",clean_title(header.get("agency")),re.I)):
+                    return {"date":"","basis":"unknown","error":"HCM_GAZETTE_HEADER_UNVERIFIED: ngày/cơ quan chưa khớp danh mục"}
+                header["agency"]="HĐND Thành phố Hồ Chí Minh"
+                subject=clean_title(header.get("title"))
+                if subject and not re.match(r"^Nghị quyết\s+(?:số\s*)?"+re.escape(actual)+r"(?![\w/])",subject,re.I):
+                    header["title"]=f"Nghị quyết số {actual} {subject}"
             doc_type=header.get("doc_type") or document_type_from_number(actual)
             if not doc_type:
                 return {"date":"","basis":"unknown","error":"Chưa xác minh loại văn bản."}

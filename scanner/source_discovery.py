@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 from .normalizer import canonicalize_url, clean_title, extract_doc_info
-from .source_urls import migrated_danang_policy_source, is_danang_policy_article, is_moit_environment_detail, MOIT_ENVIRONMENT_SOURCE, is_medinet_contact, is_medinet_bluezone_detail, MEDINET_BLUEZONE_LISTING, medinet_catalogue_parent, migrated_bvhttdl_catalogue, bvhttdl_detail_id, bvhttdl_listing_query, BVHTTDL_ROOT
+from .source_urls import migrated_danang_policy_source, is_danang_policy_article, is_moit_environment_detail, MOIT_ENVIRONMENT_SOURCE, is_medinet_contact, is_medinet_bluezone_detail, MEDINET_BLUEZONE_LISTING, medinet_catalogue_parent, migrated_bvhttdl_catalogue, bvhttdl_detail_id, bvhttdl_listing_query, BVHTTDL_ROOT, school_law_detail_id, school_law_listing_page
 
 ROOT = Path(__file__).resolve().parent.parent
 DISCOVERY_PATH = ROOT / "data" / "discovered_sources.json"
@@ -59,7 +59,7 @@ def looks_like_document_detail_url(url, label=""):
     document-like patterns rather than the extension alone.
     """
     if (is_danang_policy_article(url) or is_moit_environment_detail(url)
-            or is_medinet_contact(url) or is_medinet_bluezone_detail(url) or medinet_catalogue_parent(url) or bvhttdl_detail_id(url)):
+            or is_medinet_contact(url) or is_medinet_bluezone_detail(url) or medinet_catalogue_parent(url) or bvhttdl_detail_id(url) or school_law_detail_id(url)):
         return True
     parsed = urlsplit(str(url or ""))
     # The extraction gate already rejects numeric per-document query IDs.
@@ -383,3 +383,12 @@ def bvhttdl_article_seeds(path=DISCOVERY_PATH):
             and bvhttdl_detail_id(url) and
             (migrated_bvhttdl_catalogue(row.get("origin_url"))==BVHTTDL_ROOT
              or bvhttdl_listing_query(row.get("origin_url")) is not None)]
+
+
+def school_law_article_seeds(path=DISCOVERY_PATH):
+    """Historic detail routes are kept in the root's normal bounded queue."""
+    items=_read(path).get("items",{})
+    return [{"link":url,"title":row.get("anchor_label") or row.get("name") or url}
+            for url,row in items.items() if row.get("status") in {"active","pending"}
+            and school_law_detail_id(url)
+            and school_law_listing_page(row.get("origin_url")) is not None]
