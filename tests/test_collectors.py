@@ -106,6 +106,28 @@ class CollectorTests(unittest.TestCase):
         self.assertFalse(party_detail_metadata(BeautifulSoup(doc.replace(">22/12/2026<",">24/12/2026<"),"html.parser"),url))
 
 
+
+    def test_party_office_detail_requires_exact_own_series_agency_date(self):
+        from scanner.collectors import party_detail_metadata
+        cases=[("27-HD/BTGTW","Hướng dẫn","24/12/2026","Ban Tuyên giáo Trung ương",""),
+               ("14-HD/BTCTW","Hướng dẫn","15/12/2026","Ban Tổ chức Trung ương",""),
+               ("762-QĐ/VPTW","Quyết định","31/10/2026","Văn phòng Trung ương Đảng",",")]
+        for number,kind,day,agency,comma in cases:
+            title=f"{kind} số {number}{comma} ngày {day} của {agency} về công tác năm 2027"
+            def html(fields):
+                return '<div class="docummnent-detail-type2"><div class="title-doccumnent">'+title+'</div><div class="cont-document">'+''.join(
+                    '<div class="layout-info"><div class="col-left">'+label+':</div><div class="flex-1">'+value+'</div></div>'
+                    for label,value in fields)+'</div></div>'
+            fields=[("Số hiệu",number),("Loại văn bản",kind),("Ngày ban hành",day),("Ngày hiệu lực","01/01/2027"),("Cơ quan BH",agency)]
+            url="https://dangcongsan.vn/van-ban-cua-dang/van-ban-test.html"
+            result=party_detail_metadata(BeautifulSoup(html(fields),"html.parser"),url)
+            self.assertEqual(result["doc_number"],number)
+            self.assertEqual(result["agency"],agency)
+            self.assertEqual(result["issue_date"],"-".join(reversed(day.split("/"))))
+            for changed in (("Cơ quan BH","Bộ Chính trị"),("Số hiệu","999-HD/BTGTW"),("Ngày ban hành","01/01/2027")):
+                self.assertFalse(party_detail_metadata(BeautifulSoup(html([(k,changed[1] if k==changed[0] else v) for k,v in fields]),"html.parser"),url))
+            self.assertFalse(party_detail_metadata(BeautifulSoup(html(fields),"html.parser"),url.replace("dangcongsan.vn","other.gov.vn")))
+
     def test_hard_routing_unreachable_defers_to_source_retry_queue(self):
         from scanner.collectors import ScanRetry
         from urllib3.exceptions import NewConnectionError, MaxRetryError, ReadTimeoutError
