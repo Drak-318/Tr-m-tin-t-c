@@ -59,7 +59,7 @@ def audit_source_outcomes(source_results, deferred_sources=None):
         rows.append({
             "name": str(source.get("name") or "Nguồn đang hoãn thử lại"),
             "url": str(source.get("url") or ""),
-            "status": ("deferred_worker" if source.get("defer_reason")=="worker_coverage" else "deferred_budget" if source.get("defer_reason") in {"collection_budget","host_transport"} else "deferred_retry"),
+            "status": ("deferred_worker" if source.get("defer_reason")=="worker_coverage" else "deferred_budget" if source.get("defer_reason") in {"collection_budget","host_transport","school_archive_rotation"} else "deferred_retry"),
             "defer_reason":source.get("defer_reason",""),
             "worker": source.get("worker",""),
             "http_status": source.get("http_status"),
