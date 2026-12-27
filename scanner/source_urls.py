@@ -87,3 +87,34 @@ def is_medinet_contact(url):
 
 def is_medinet_bluezone_detail(url):
     return str(url or "") in _MEDINET_BLUEZONE_DETAILS
+
+
+# Three category roots and their public GridView document-detail links were
+# observed on 27 Dec 2026. Other category/code pairs in those tables are
+# article leads, not evidence that an unverified parent is a recurring source.
+_MEDINET_CATALOG_CODES={"van-ban-qlnn-ve-y-te":"4638",
+                        "van-ban-cua-so-y-te":"4639","van-ban-phap-luat":"1291"}
+MEDINET_CATALOGUES=frozenset({_MEDINET_HOST+"/van-ban-vb25.aspx",
+    *(_MEDINET_HOST+"/"+name+"-vb"+code+".aspx" for name,code in _MEDINET_CATALOG_CODES.items())})
+_MEDINET_DETAIL_PAIRS=frozenset({*(_MEDINET_CATALOG_CODES.items()),
+    ("van-ban","1080"),("van-ban","1045"),
+    ("van-ban-chi-dao-dieu-hanh","4677"),("van-ban-huong-dan","4678")})
+
+
+def medinet_document_detail_pair(url):
+    try:
+        p=urlsplit(str(url or ""))
+        if (p.scheme!="https" or p.hostname!="medinet.hochiminhcity.gov.vn"
+                or p.username or p.password or p.port not in (None,443) or p.query or p.fragment):
+            return None
+        m=re.fullmatch(r"/([a-z0-9-]+)/[a-z0-9-]+-vbct([0-9]+)-[0-9]+\.aspx",p.path)
+        return (m[1],m[2]) if m and (m[1],m[2]) in _MEDINET_DETAIL_PAIRS else None
+    except (ValueError,TypeError):
+        return None
+
+
+def medinet_catalogue_parent(url):
+    pair=medinet_document_detail_pair(url)
+    if pair and _MEDINET_CATALOG_CODES.get(pair[0])==pair[1]:
+        return _MEDINET_HOST+"/"+pair[0]+"-vb"+pair[1]+".aspx"
+    return ""

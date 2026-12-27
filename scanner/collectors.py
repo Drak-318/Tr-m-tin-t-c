@@ -273,6 +273,12 @@ def parse_html_items(html,page_url,config):
         from .dien_bien import parse_dien_bien_table
         return parse_dien_bien_table(html,page_url,config)
     soup=BeautifulSoup(html,"html.parser"); results=[]
+    from .source_urls import MEDINET_CATALOGUES
+    if page_url in MEDINET_CATALOGUES and not config.get("scan_body_files"):
+        from .medinet import medinet_catalogue_rows
+        scoped=medinet_catalogue_rows(soup,page_url)
+        if scoped is not None:
+            return scoped,soup
     if config.get("scan_body_files"):
         from .deep_document_discovery import is_article, safe_public_url
         articles={}
@@ -1760,6 +1766,10 @@ def scan_source(source,config):
             if primary_access_ok and base_url==MEDINET_BLUEZONE_LISTING and memory_source==MEDINET_BLUEZONE_LISTING:
                 from .source_discovery import medinet_bluezone_article_seeds
                 seeds=medinet_bluezone_article_seeds()
+            from .source_urls import MEDINET_CATALOGUES
+            if primary_access_ok and base_url==memory_source and base_url in MEDINET_CATALOGUES:
+                from .source_discovery import medinet_catalogue_article_seeds
+                seeds=list({row["link"]:row for row in seeds+medinet_catalogue_article_seeds(base_url)}.values())
             changes=deep_memory.register(memory_source,leads,seed_items=seeds) if seeds else deep_memory.register(memory_source,leads)
             retries=deep_memory.due(memory_source,limit=3,exclude=[x["link"] for x in leads if x.get("_deep_change")])
             refresh=deep_memory.refresh_due(memory_source,leads,limit=1)
