@@ -563,6 +563,8 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
 
 
 def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None):
+    if local_dispatch_body(doc_number) and not local_dispatch_agency_matches(doc_number,agency):
+        return False,95
     if is_draft_feedback_report(title): return False,95
     if is_local_scope(group,agency) and is_local_central_rollout(title,doc_type,doc_number): return False,96
     if is_too_old(title,doc_number,60,published_date,issue_date=issue_date): return False,99
@@ -879,6 +881,23 @@ def issuer_from_document_number(doc_number):
     return agencies.get(issuer,"")
 
 
+def local_dispatch_body(number):
+    """Own-number prefixes that explicitly name a local council or committee."""
+    match=re.fullmatch(r"\d{1,7}/(UBND|HĐND|HDND)-[A-ZĐƯƠĂÂÊÔ0-9-]+",
+                       normalize_document_number(number))
+    if not match:
+        return ""
+    return "HĐND" if match[1] in {"HĐND","HDND"} else "UBND"
+
+
+def local_dispatch_agency_matches(number,agency):
+    body=local_dispatch_body(number)
+    name=clean_title(agency)
+    pattern=(r"^(?:UBND|ỦY BAN NHÂN DÂN)\s+\S" if body=="UBND"
+             else r"^(?:HĐND|HDND|HỘI ĐỒNG NHÂN DÂN)\s+\S")
+    return bool(body and re.match(pattern,name,re.I))
+
+
 def resolve_document_agency(title, number, doc_type, reported_agency="", source_name="", evidence=None):
     """Prefer a known central issuer only for evidence of the document's OWN number.
 
@@ -920,6 +939,22 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
                 if number.endswith("-"+body):
                     return f"{body} {match.group(2).casefold()} {province}", "explicit_title_issuer"
     reported=clean_title(reported_agency)
+    if local_dispatch_body(number) and explicit and not header:
+        from .admin_routing import PROVINCES
+        # Only a named body immediately following the own dispatch number.
+        # Exact title authority is evidence; a province in the later subject is not.
+        aliases=set(PROVINCES.values())|{"Hồ Chí Minh"}
+        prefix=r"^\s*Công văn\s+(?:số\s*)?"+re.escape(number)+r"(?:\s+20\d{2})?\s+của\s+"
+        for province in sorted(aliases,key=len,reverse=True):
+            match=re.match(prefix+r"(UBND|Ủy ban nhân dân|HĐND|Hội đồng nhân dân)\s+(tỉnh|thành phố)\s+"+re.escape(province)+r"(?![\w-])",clean_title(title),re.I)
+            if match:
+                body="UBND" if match[1].casefold() in {"ubnd","ủy ban nhân dân"} else "HĐND"
+                if body==local_dispatch_body(number):
+                    return f"{body} {match[2].casefold()} {province}", "explicit_title_issuer"
+    # The own local dispatch series cannot be issued by a cited ministry.
+    # Do not guess a locality from a posting portal or implementation title.
+    if local_dispatch_body(number) and not local_dispatch_agency_matches(number,reported):
+        return "", "local_dispatch_issuer_unverified"
     if header and reported:
         return reported,"document_header"
     if reported and evidence.get("structured_number_evidence") and evidence.get("structured_agency_evidence"):

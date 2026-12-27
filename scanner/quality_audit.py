@@ -169,7 +169,12 @@ def select_empty_recovery_sources(metrics, sources, epoch_seconds, limit=3, conf
     for url in sorted(by_url):
         if metrics.get(url,{}).get("consecutive_empty",0)<3:
             continue
-        host=urlsplit(url).hostname or ""
+        parsed=urlsplit(url)
+        host=parsed.hostname or ""
+        # Some registered Google News RSS query variants are mode=auto.
+        # Retain primary feed parsing; do not spend HTML/Chromium slots on it.
+        if host=="news.google.com" and (parsed.path=="/rss" or parsed.path.startswith("/rss/")):
+            continue
         if not host or any(host==p or host.endswith("."+p) for p in provincial):
             continue
         if config_for is not None:

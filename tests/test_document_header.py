@@ -5,6 +5,40 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_actual_daklak_dispatch_subject_does_not_replace_masthead_issuer(self):
+        from scanner.document_header import needs_local_dispatch_issuer_refresh
+        from scanner.normalizer import resolve_document_agency,classify_for_delivery
+        # Actual sorted first page, public PDF 20906_UBND_KGVX.pdf,
+        # SHA256 9d229060e7d667a2769624e580ecc22db94bf14dd923a6c6e6eb159f9300ba35.
+        text="""ỦY BAN NHÂN DÂN      CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+TỈNH ĐẮK LẮK               Độc lập - Tự do - Hạnh phúc
+Số: 20906 /UBND-KGVX        Đắk Lắk, ngày 18 tháng 12năm 2026
+V/v triển khai thực hiện Quyết định
+số 4766/QĐ-BKHCN ngày
+15/12/2026 của Bộ trưởng
+Bộ Khoa học và Công nghệ
+Kính gửi: Sở Khoa học và Công nghệ"""
+        result=parse_header(text)
+        self.assertEqual(result["doc_number"],"20906/UBND-KGVX")
+        self.assertEqual(result["issue_date"],"2026-12-18")
+        self.assertEqual(result["agency"],"ỦY BAN NHÂN DÂN TỈNH ĐẮK LẮK")
+        self.assertFalse(needs_local_dispatch_issuer_refresh(result))
+        stale={**result,"agency":"Bộ Khoa học và Công nghệ","date_source":"document_first_page"}
+        self.assertTrue(needs_local_dispatch_issuer_refresh(stale))
+        correct=resolve_document_agency(result["title"],result["doc_number"],"Công văn",result["agency"],"Văn bản TW",result)[0]
+        self.assertEqual(correct,result["agency"])
+        self.assertEqual(classify_for_delivery(result["title"],correct,"Công văn",result["doc_number"],"Văn Bản TW",issue_date=result["issue_date"],evidence=result),(False,96))
+        self.assertFalse(resolve_document_agency(stale["title"],stale["doc_number"],"Công văn",stale["agency"],"Văn bản TW",stale)[0])
+        self.assertEqual(classify_for_delivery(stale["title"],stale["agency"],"Công văn",stale["doc_number"],"Văn Bản TW",issue_date=stale["issue_date"],evidence=stale),(False,95))
+        self.assertFalse(parse_header(text.replace("ỦY BAN NHÂN DÂN      ","").replace("TỈNH ĐẮK LẮK               ","")))
+        self.assertFalse(parse_header(text.replace("TỈNH ĐẮK LẮK               ","")))
+
+    def test_local_dispatch_own_title_authority_not_subject_guess(self):
+        from scanner.normalizer import resolve_document_agency
+        exact="Công văn 12628/UBND-VX của Ủy ban nhân dân Thành phố Hồ Chí Minh về việc nghỉ Tết Nguyên đán"
+        self.assertEqual(resolve_document_agency(exact,"12628/UBND-VX","Công văn","LuatVietnam")[0],"UBND thành phố Hồ Chí Minh")
+        self.assertFalse(resolve_document_agency("Công văn 12628/UBND-VX về quyết định của Ủy ban nhân dân Thành phố Hồ Chí Minh","12628/UBND-VX","Công văn","LuatVietnam")[0])
+
     def test_actual_bnv_ocr_marginal_glyphs_and_number_label(self):
         from scanner.document_header import _normalize_ocr_header
         text=""" . ? SAO Y; Bộ Nội vụ; Thời gian ký: 2026-05-08T 1 1:26:39+07:00

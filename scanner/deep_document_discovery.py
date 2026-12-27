@@ -209,8 +209,10 @@ def inspect_article(session, soup, page, config, budget_check, previous=None):
     # Once the batch is drained, subsequent periodic revisits re-read headers.
     resuming=previous.get("status")=="pending" and any(
         x.get("error") in DEFERRED_FILE_REASONS for x in prior_review.values())
+    from .document_header import needs_local_dispatch_issuer_refresh
     prior_rows={canonicalize_url(x.get("discovery_candidate_url") or x.get("attachment_url") or x.get("link")):x
-                for x in previous.get("rows",[]) if x.get("attachment_url") or x.get("link")} if resuming else {}
+                for x in previous.get("rows",[]) if (x.get("attachment_url") or x.get("link"))
+                and not needs_local_dispatch_issuer_refresh(x)} if resuming else {}
     unchecked=[]
     for candidate in candidates:
         url=candidate["url"]

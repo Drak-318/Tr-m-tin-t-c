@@ -16,7 +16,7 @@ from xml.etree import ElementTree as ET
 from urllib.parse import urljoin, urlsplit
 
 import requests
-from .normalizer import normalize_document_number, document_type_from_number, issuer_from_document_number, requires_land_case_header
+from .normalizer import normalize_document_number, document_type_from_number, issuer_from_document_number, requires_land_case_header, local_dispatch_body, local_dispatch_agency_matches
 
 def fold(value):
     return "".join(c for c in unicodedata.normalize("NFD",value.lower().replace("đ","d")) if unicodedata.category(c)!="Mn")
@@ -98,8 +98,12 @@ def consolidated_subject(head,boundary):
     return title if 12<=len(title)<=600 else ""
 
 
+def needs_local_dispatch_issuer_refresh(result):
+    return bool(local_dispatch_body(result.get("doc_number")) and not local_dispatch_agency_matches(result.get("doc_number"),result.get("agency")))
+
+
 def needs_header_subject_refresh(result):
-    return needs_plan_subject_refresh(result) or (
+    return needs_local_dispatch_issuer_refresh(result) or needs_plan_subject_refresh(result) or (
         result.get("doc_type")=="Văn bản hợp nhất"
         and bool(re.fullmatch(r"\d+(?:/20\d{2})?/VBHN-(?:NĐ|ND|TT)-[A-ZĐ0-9]+",str(result.get("doc_number",""))))
         and result.get("consolidated_subject_parser")!=1 and (not result.get("title") or not result.get("agency"))
@@ -214,10 +218,24 @@ def parse_header(text, allow_undated_law=False):
         # Fold only for locating the motto; retain the original agency spelling.
         m=re.search(r"(?:^|\s)(?:cong\s+hoa\s+xa\s+hoi\b|doc\s+lap\s*(?:[-–—]\s*)?tu\s+do\b)",fold(line))
         return line[:m.start()].strip() if m else line.strip()
-    for original_line in head[:10]:
+    # In a provincial dispatch the subject may wrap across lines and begin
+    # a cited ministry's name at the left edge. Authority must be read from
+    # the masthead only, before the V/v subject begins.
+    local_body=local_dispatch_body(number)
+    authority_head=head[:10]
+    if local_body:
+        subject_start=next((i for i,line in enumerate(head) if re.search(r"(?:^|\s)v\s*/\s*v\b",line,re.I)),len(head))
+        authority_head=head[:min(10,subject_start)]
+    for original_line in authority_head:
         line=authority_line(original_line)
         match=re.match(r"^(BỘ\s+[^,]+?|CHÍNH PHỦ|QUỐC HỘI|ỦY BAN NHÂN DÂN(?:\s+.*)?|HỘI ĐỒNG NHÂN DÂN(?:\s+.*)?|SỞ\s+[^,]+|UBND(?:\s+.*)?|HĐND(?:\s+.*)?)(?=\s+CỘNG H[ÒO]A|$)",line,re.I)
         if match: agencies.append(match[1].strip())
+    if local_body:
+        pattern=r"^(?:UBND|ỦY BAN NHÂN DÂN)(?:\s|$)" if local_body=="UBND" else r"^(?:HĐND|HDND|HỘI ĐỒNG NHÂN DÂN)(?:\s|$)"
+        agencies=[a for a in agencies if re.match(pattern,a,re.I)]
+        # Contradictory local mastheads require review rather than guessing.
+        if len(set(agencies))!=1:
+            return {}
     issuer=issuer_from_document_number(number)
     agency=issuer or (agencies[-1] if agencies else "")
     if not agency and agencies: agency=agencies[-1]
@@ -225,8 +243,9 @@ def parse_header(text, allow_undated_law=False):
         # Header may wrap the province onto the next line.
         local=agencies[-1]
         at=next((i for i,x in enumerate(head) if authority_line(x)==local),-1)
-        if at>=0 and at+1<len(head) and re.match(r"^(TỈNH|THÀNH PHỐ)\b",head[at+1],re.I):
-            local+=" "+authority_line(head[at+1])
+        next_lines=authority_head if local_body else head
+        if at>=0 and at+1<len(next_lines) and re.match(r"^(TỈNH|THÀNH PHỐ|HUYỆN|QUẬN|XÃ|PHƯỜNG|THỊ XÃ|THỊ TRẤN)\b",next_lines[at+1],re.I):
+            local+=" "+authority_line(next_lines[at+1])
         # An explicit parent UBND masthead can supply the province for a
         # subordinate department, unlike a province merely in the subject.
         if re.match(r"^SỞ\s+",local,re.I) and not re.search(r"\b(?:tỉnh|thành phố)\b",local,re.I):
@@ -236,6 +255,8 @@ def parse_header(text, allow_undated_law=False):
             if len(provinces)==1:
                 local+=" "+next(iter(provinces))
         agency=local
+    if local_body and not local_dispatch_agency_matches(number,agency):
+        return {}
     # Exact multi-line steering committee masthead from a public signed
     # dispatch. The watermark "Cơ quan phát hành: Văn phòng Chính phủ" is
     # not the signing body. Do not assign this issuer from BCĐCP alone.
