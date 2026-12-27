@@ -863,7 +863,9 @@ def enrich_items_from_detail(session, items, base_url, config):
         previous=None
         if deep_article and memory_source:
             previous=deep_memory.lookup(memory_source,link)
-            if previous and previous.get("next_at","")>deep_memory.now().isoformat():
+            from .document_header import needs_local_dispatch_issuer_refresh
+            stale_issuer=previous and any(needs_local_dispatch_issuer_refresh(row) for row in previous.get("rows",[]))
+            if previous and not stale_issuer and previous.get("next_at","")>deep_memory.now().isoformat():
                 config.setdefault("_deep_items",[]).extend(previous.get("rows",[]))
                 config.setdefault("_deep_review",[]).extend(previous.get("review",[]))
                 config["_deep_cache_hits"]=config.get("_deep_cache_hits",0)+1

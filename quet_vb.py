@@ -14,7 +14,7 @@ from scanner.config import load_source_config, config_for_source, WEB_APP_URL
 from scanner.collectors import (scan_source, verify_document_detail_date,
     search_central_reference_web, is_original_central_document_result)
 from scanner.normalizer import (
-    is_local_central_rollout, land_case_review_lead, requires_land_case_header, daklak_pdf_missing_subject, verified_local_policy_plan,
+    is_local_central_rollout, local_dispatch_body, local_dispatch_agency_matches, land_case_review_lead, requires_land_case_header, daklak_pdf_missing_subject, verified_local_policy_plan,
     extract_doc_info, classify_for_delivery, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
     is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number, resolve_document_agency,
@@ -953,7 +953,7 @@ def main():
         backfilled_review_docs+=1
     if backfilled_review_docs:
         print(f"[BACKFILL] Đưa {backfilled_review_docs} hồ sơ chờ xác minh cũ vào bảng kết quả.")
-    totals={"items":0,"recognized":0,"old":0,"unknown_date":0,"duplicate":0,"kept":0,"failed":0,"fallback_sources":0,"feed_supplements":0,"central_reference_queries":central_reference_stats["queried"],"central_reference_hits":central_reference_stats["matched"]}
+    totals={"items":0,"recognized":0,"old":0,"unknown_date":0,"unverified_issuer":0,"duplicate":0,"kept":0,"failed":0,"fallback_sources":0,"feed_supplements":0,"central_reference_queries":central_reference_stats["queried"],"central_reference_hits":central_reference_stats["matched"]}
     recognized_by_source={}
     for i in range(len(sources)):
         source,result=results_by_index[i]; name=source.get("name","Nguồn không tên"); group=source.get("group","Văn Bản TW")
@@ -1029,7 +1029,7 @@ def main():
                 doc_type="Dự thảo"
                 number=""
             item_group=effective_group(item,group)
-            if (not verified_central_mirror(item) and is_local_scope(group,name,source_link) and is_local_central_rollout(title,doc_type,number)
+            if (not verified_central_mirror(item) and (is_local_scope(group,name,source_link) or is_local_scope("",agency)) and is_local_central_rollout(title,doc_type,number)
                     and not verified_local_policy_plan(title,doc_type,number,agency,item)):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Thông báo triển khai địa phương; số hiệu Trung ương được chuyển sang truy tìm bản gốc.")
                 continue
@@ -1054,16 +1054,18 @@ def main():
             from scanner.normalizer import danang_number_only_title
             opaque_pdf=daklak_pdf_missing_subject(title,doc_type,number,item.get("attachment_url") or link)
             opaque_subject=opaque_pdf or danang_number_only_title(title,number,source_link)
-            if opaque_subject or not has_document_date(title,pub,issue_date=issue_date):
+            issuer_pending=bool(local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency))
+            if issuer_pending or opaque_subject or not has_document_date(title,pub,issue_date=issue_date):
                 # Keep undated documents for review, but deduplicate by identity
                 # across all sources in this run and across prior review-queue URLs.
-                totals["unknown_date"]+=1
+                if issuer_pending: totals["unverified_issuer"]+=1
+                if opaque_subject or not has_document_date(title,pub,issue_date=issue_date): totals["unknown_date"]+=1
                 hint=review_hint({"title":title,"agency":agency,"doc_type":doc_type,"doc_number":number},sequence_index,current_year)
                 sequence_review_stats[hint["kind"]]=sequence_review_stats.get(hint["kind"],0)+1
                 record_document_trace({**trace_doc,"category":category},"date_verification",
-                                      "pending_date_verification","Chưa xác định trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
+                                      "pending_date_verification","Chưa xác minh cơ quan ban hành; giữ lại để hậu kiểm." if issuer_pending else "Chưa xác định trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa xác định được ngày ban hành; giữ lại để hậu kiểm.")
                 identity=document_identity(number,title,agency,source_link)
-                if opaque_pdf and seen_index.contains(identity,source_link,link):
+                if (opaque_pdf or issuer_pending) and seen_index.contains(identity,source_link,link):
                     continue  # Historical row retained; no duplicate delivery/review flood.
                 if source_link not in existing_review_urls and identity not in review_identity_seen:
                     review_docs.append({"agency":agency,"title":title,"doc_number":number,"link":source_link,
@@ -1073,8 +1075,8 @@ def main():
                                     "identity":identity,"doc_type":doc_type,"published_date":"",
                                     "source_published_date":item.get("source_published_date",""),
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
-                                        "reason":("Chưa xác minh trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa có ngày xác minh; giữ lại để hậu kiểm.")+(" Ưu tiên số hiệu gần hoặc vượt mốc đã xác minh." if hint["priority"] else ""),
-                                        "sequence_hint":hint,"source_group":group,**({"deep_file":True,"require_original_header":True} if opaque_pdf else {})})
+                                        "reason":("Chưa xác minh cơ quan ban hành; giữ lại để hậu kiểm." if issuer_pending else "Chưa xác minh trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa có ngày xác minh; giữ lại để hậu kiểm.")+(" Ưu tiên số hiệu gần hoặc vượt mốc đã xác minh." if hint["priority"] else ""),
+                                        "sequence_hint":hint,"source_group":group,**({"deep_file":True,"require_original_header":True} if opaque_pdf else {"require_original_header":True} if issuer_pending else {})})
                     review_identity_seen.add(identity)
                 # Do not export an undated item to the main results sheet.
                 # It remains visible only in the dedicated date-verification queue.
@@ -1248,6 +1250,10 @@ def main():
                     identity=document_identity(number,title,agency,match_urls[0],issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
                     if not keep and daklak_pdf_missing_subject(title,doc_type,number,row.get("attachment_url") or row.get("link")):
                         record_document_trace(row,"classification","needs_manual_review","Tệp gốc đã xác minh số/ngày nhưng thiếu trích yếu.")
+                        update.update({"status":"manual_review","verification_status":"needs_manual_review"})
+                    elif not keep and local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency):
+                        record_document_trace(row,"classification","needs_manual_review",
+                                              "Đã xác minh ngày nhưng chưa xác minh đúng cơ quan ban hành địa phương.")
                         update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                     elif not keep and requires_land_case_header(title,doc_type,number) and row.get("land_case_specific") is not True:
                         record_document_trace(row,"classification","needs_manual_review",
@@ -1522,6 +1528,8 @@ def main():
         discovery_activated=discovery_activated,
         detail_stats=detail_stats,
     )
+    if totals["unverified_issuer"]:
+        quality_warnings.append(f"{totals['unverified_issuer']} công văn có số hiệu địa phương nhưng chưa xác minh cơ quan ban hành; giữ hậu kiểm.")
     if detail_stats["isolated_errors"]:
         quality_warnings.append(f"{detail_stats['isolated_errors']} hồ sơ xác minh gặp lỗi riêng lẻ; đã cách ly, giữ lại để thử lại và tiếp tục đồng bộ các hồ sơ khác.")
     if source_audit["counts"]["coverage_warnings"]:
@@ -1605,7 +1613,7 @@ def main():
              "source_quality_top_warnings":[{"url":u,**m} for u,m in sorted(source_quality.items(),key=lambda pair:(-pair[1]["consecutive_empty"],pair[1]["reachability_percent"],-pair[1]["mean_duration_seconds"]))[:30]],
              "provincial_recovery":provincial_recovery,
              "collected":totals["items"],"recognized":totals["recognized"],
-             "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"duplicates":totals["duplicate"],
+             "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"unverified_issuer":totals["unverified_issuer"],"duplicates":totals["duplicate"],
              "subject_deduplication":subject_stats,"pdf_completion":pdf_stats,
              "fast_delivery":fast_delivery.stats,"dispatch_review_discovered":dispatch_discovered,"observed_reference_coverage":reference_coverage,
              "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,

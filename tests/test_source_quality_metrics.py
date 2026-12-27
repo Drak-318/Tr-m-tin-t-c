@@ -57,3 +57,10 @@ class SourceQualityTests(unittest.TestCase):
         metrics={s["url"]:{"consecutive_empty":4} for s in sources}
         self.assertEqual(select_empty_recovery_sources(metrics,sources,0,config_for=lambda s:s["config"]),
                          [sources[-1]["url"]])
+
+    def test_google_news_rss_auto_variant_never_consumes_html_recovery_slot(self):
+        url="https://news.google.com/rss/search?q=site%3Athuvienphapluat.vn%2Fvan-ban&hl=vi&gl=VN&ceid=VN:vi"
+        html="https://example.gov.vn/rss-news.html"
+        sources=[{"url":url},{"url":html}]
+        metrics={s["url"]:{"consecutive_empty":4} for s in sources}
+        self.assertEqual(select_empty_recovery_sources(metrics,sources,0,config_for=lambda s:{"mode":"auto"}),[html])
