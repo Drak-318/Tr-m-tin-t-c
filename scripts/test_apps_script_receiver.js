@@ -45,6 +45,7 @@ if(context.normalizeUrl_(thLower.replace("2292","2293"))===thUpper||
    context.normalizeUrl_(thLower.replace("dbndthanhhoa.gov.vn","other.gov.vn"))===thUpper)
   throw new Error("Avoid merging different Thanh Hoa IDs, query filters or other hosts");
 
+const realSaveResults = context.saveResults_;
 // Isolate the receiver contract from Sheets service side effects.
 context.xoaTriggerDieuPhoiCu_ = () => {};
 context.saveResults_ = (spreadsheet, data) => {
@@ -286,3 +287,56 @@ try{context.pdfIdentityRepair_(badJournalSS,{repairs:repairManifest,confirm:"REP
 catch(e){backupRejected=true;}
 if(!backupRejected||backupFailResult.v[1][4]!==repairManifest[0].old_number||backupFailMemory.v[1][1]!==repairManifest[0].old_number)
   throw Error("Failed backup must not modify either production table");
+
+
+// Party portal navigation is comparison-only at the shared receiver. The
+// exact raw links, historical fingerprints, archive keys and echo contract stay intact.
+const party="https://dangcongsan.vn/van-ban-cua-dang/huong-dan-so-27-hd-btgtw-ngay-24-12-2026.html";
+const menu="menuId=6825579653d58aefae04bfb5", category="categoryId=1902447";
+const nav=party+"?"+menu;
+if(context.resultComparisonLink_(nav)!==party ||
+   context.resultComparisonLink_(party+"?"+menu+"&"+category)!==party+"?"+category ||
+   context.resultComparisonLink_(party+"?"+category+"&"+menu)!==party+"?"+category ||
+   context.normalizeUrl_(nav)!==nav)throw Error("Known Party navigation alias must be comparison only");
+for(const link of [
+  party+"?menuId=other", party+"?"+menu+"&id=123", party+"?"+menu+"&"+menu,
+  party+"?"+menu+"&categoryId=99", nav.replace("https:","http:"),
+  nav.replace("dangcongsan.vn","example.gov.vn"),nav.replace("/van-ban-cua-dang/","/tin-hoat-dong/")
+]){
+  if(context.resultComparisonLink_(link)!==context.normalizeUrl_(link))
+    throw Error("Unexpected Party URL must not be collapsed");
+}
+const partyRow=["","Hướng dẫn","Ban Tuyên giáo Trung ương","Hướng dẫn thử nghiệm","",party,"fp-old","Văn bản khác"];
+const partyMemory=[party,"","hướng dẫn thử nghiệm","fp-old","Hướng dẫn","","url:"+party,""];
+const incomingParty={link:nav,identity:"url:"+nav,title:"Hướng dẫn thử nghiệm",doc_type:"Hướng dẫn",agency:"Ban Tuyên giáo Trung ương",fingerprint:"fp-other"};
+function partyTables(results,memories) {
+  const rs=mockSheet([Array(8).fill("header"),...results]);
+  const ms=mockSheet([Array(8).fill("header"),...memories]);
+  for(const sh of [rs,ms]){
+    sh.insertRowsAfter=(row,n)=>sh.v.splice(row,0,...Array.from({length:n},()=>Array(8).fill("")));
+    const gr=sh.getRange;
+    sh.getRange=(...args)=>({...gr(...args),getDisplayValue:()=>gr(...args).getDisplayValues()[0][0],getBackground:()=>"#cfe2f3"});
+  }
+  return {rs,ms,ss:{getSheetByName:name=>name==="Văn Bản Mới"?rs:name==="_Bộ Nhớ Văn Bản"?ms:null}};
+}
+context.saveReviewDocs_=()=>0;context.updateReviewDocs_=()=>0;context.formatBatchRows_=()=>{};
+let pt=partyTables([partyRow],[partyMemory]);
+const beforeParty=JSON.stringify([pt.rs.v,pt.ms.v]);
+const duplicateParty=realSaveResults(pt.ss,{new_docs:[incomingParty]});
+if(duplicateParty.added!==0||duplicateParty.repaired_memory_only!==0||
+   JSON.stringify([pt.rs.v,pt.ms.v])!==beforeParty)throw Error("Alternate Party link must not add a row or rewrite old data");
+const lookupParty=context.deliveryAudit_(pt.ss,{documents:[
+  incomingParty,{...incomingParty,link:party,identity:"url:"+party},
+  {...incomingParty,link:party+"?menuId=unknown",identity:"url:"+party+"?menuId=unknown"},
+  {...incomingParty,link:party+"?"+category+"&"+menu,identity:"url:"+party+"?"+category+"&"+menu}]});
+if(lookupParty.results.map(r=>r.status).join(",")!=="alias_visible,visible,missing,missing"||
+   lookupParty.results[0].link!==nav)throw Error("Party readback must match visible alias, but echo requested raw URL");
+pt=partyTables([],[]);
+const freshParty=realSaveResults(pt.ss,{new_docs:[incomingParty,{...incomingParty,link:party,identity:"url:"+party}]});
+if(freshParty.added!==1||pt.rs.v.length!==2||pt.ms.v.length!==2||pt.rs.v[1][5]!==nav||pt.ms.v[1][0]!==nav)
+  throw Error("Two workers presenting the same Party detail must add exactly one row and preserve raw links");
+pt=partyTables([],[partyMemory.map((value,index)=>index===7?"archived:"+"a".repeat(40):value)]);
+if(realSaveResults(pt.ss,{new_docs:[incomingParty]}).added!==0||
+   context.deliveryAudit_(pt.ss,{documents:[incomingParty]}).results[0].status!=="archived"||pt.rs.v.length!==1)
+  throw Error("Party alternate route must not restore an archived document");
+console.log("[APPS SCRIPT TEST] Party alias receiver duplicate, exact echo, same-batch and archive non-resurrection passed.");

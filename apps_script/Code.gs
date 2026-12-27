@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1});
 }
 
 function doPost(e) {
@@ -496,9 +496,9 @@ function saveResults_(ss, data) {
   if (memory.getLastRow() >= 2) {
     const saved = memory.getRange(2, 1, memory.getLastRow() - 1, 8).getDisplayValues();
     saved.forEach(row => {
-      if (row[0]) existingLinks.add(normalizeUrl_(row[0]));
+      if (row[0]) existingLinks.add(resultComparisonLink_(row[0]));
       if (row[6]) existing.add(String(row[6]).trim());
-      if (row[0] && /^archived:[a-f0-9]{40}$/i.test(String(row[7] || ""))) archivedLinks.add(normalizeUrl_(row[0]));
+      if (row[0] && /^archived:[a-f0-9]{40}$/i.test(String(row[7] || ""))) archivedLinks.add(resultComparisonLink_(row[0]));
     });
   }
 
@@ -506,13 +506,13 @@ function saveResults_(ss, data) {
   if (resultSheet.getLastRow() >= 2) {
     resultSheet.getRange(2, 1, resultSheet.getLastRow() - 1, 8).getDisplayValues().forEach(row => {
       const link = normalizeUrl_(row[5]);
-      if (link){resultLinks.add(link);visibleIdentities.add(legacyDocumentIdentity_(row[4],row[3],row[2],link));}
+      if (link){resultLinks.add(resultComparisonLink_(link));visibleIdentities.add(legacyDocumentIdentity_(row[4],row[3],row[2],link));}
     });
   }
   if(memory.getLastRow()>=2){
     memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues().forEach(row=>{
       const key=String(row[6]||"").trim();
-      if(key&&resultLinks.has(normalizeUrl_(row[0])))visibleIdentities.add(key);
+      if(key&&resultLinks.has(resultComparisonLink_(row[0])))visibleIdentities.add(key);
       if(key&&/^archived:[a-f0-9]{40}$/i.test(String(row[7]||"")))archivedIdentities.add(key);
     });
   }
@@ -523,19 +523,20 @@ function saveResults_(ss, data) {
   const fresh = [];
   incoming.forEach(doc => {
     const link = normalizeUrl_(doc.link || "");
+    const comparisonLink = resultComparisonLink_(link);
     const identity = String(doc.identity || "").trim() || ("url:" + link);
-    if (!link || archivedLinks.has(link) || archivedIdentities.has(identity)) return;
-    const memoryHasLink = existingLinks.has(link);
-    const identityExistsElsewhere = visibleIdentities.has(identity) && !resultLinks.has(link);
+    if (!link || archivedLinks.has(comparisonLink) || archivedIdentities.has(identity)) return;
+    const memoryHasLink = existingLinks.has(comparisonLink);
+    const identityExistsElsewhere = visibleIdentities.has(identity) && !resultLinks.has(comparisonLink);
     const addMemory = !memoryHasLink && !existing.has(identity);
-    const addResult = !resultLinks.has(link) && !identityExistsElsewhere;
+    const addResult = !resultLinks.has(comparisonLink) && !identityExistsElsewhere;
     if (!addMemory && !addResult) return;
     fresh.push({doc: doc, link: link, identity: identity, addMemory: addMemory, addResult: addResult});
     if (addMemory) {
-      existingLinks.add(link);
+      existingLinks.add(comparisonLink);
       existing.add(identity);
     }
-    if (addResult) {resultLinks.add(link);visibleIdentities.add(identity);}
+    if (addResult) {resultLinks.add(comparisonLink);visibleIdentities.add(identity);}
   });
 
   if (fresh.length) {
@@ -789,6 +790,19 @@ function normalizeUrl_(value) {
   } catch (ignored) {
     return raw.replace(/#.*$/, "").replace(/\/$/, "");
   }
+}
+
+// Comparison-only alias matching the independently audited Python Party portal rule.
+// Never use this key for historical memory writes, PDF replacement, archive hashes,
+// or source registry URLs. Preserve exact stored and receipt-echo links.
+function resultComparisonLink_(value) {
+  const link=normalizeUrl_(value);
+  const m=link.match(/^(https:\/\/dangcongsan\.vn\/van-ban-cua-dang\/[a-z0-9-]+\.html)\?(.+)$/);
+  if(!m)return link;
+  const menu="menuId=6825579653d58aefae04bfb5", category="categoryId=1902447";
+  if(m[2]===menu)return m[1];
+  if(m[2]===menu+"&"+category||m[2]===category+"&"+menu)return m[1]+"?"+category;
+  return link;
 }
 
 function buildMissingRadarRows_(values, yearNow, discoveries = []) {
@@ -1362,11 +1376,12 @@ function deliveryAudit_(ss,data){
   const sh=ss.getSheetByName(CONFIG.SHEET_RESULTS);
   if(!sh)throw Error("Không tìm thấy bảng kết quả.");
   const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,8).getDisplayValues():[];
-  const links=new Set(), identities=new Set();
+  const links=new Set(), comparisonLinks=new Set(), identities=new Set();
   for(const row of rows){
     const link=normalizeUrl_(row[5]);
     if(!link)continue;
     links.add(link);
+    comparisonLinks.add(resultComparisonLink_(link));
     identities.add(legacyDocumentIdentity_(row[4],row[3],row[2],link));
   }
   const archived=new Set(), aliases=new Map();
@@ -1376,15 +1391,17 @@ function deliveryAudit_(ss,data){
     for(const row of records){
       const link=normalizeUrl_(row[0]);
       const key=String(row[6]||"").trim();
-      if(/^archived:[a-f0-9]{40}$/i.test(String(row[7]||""))){archived.add(link);if(key)archived.add(key);}
-      if(key&&links.has(link))aliases.set(key,link);
+      if(/^archived:[a-f0-9]{40}$/i.test(String(row[7]||""))){archived.add(resultComparisonLink_(link));if(key)archived.add(key);}
+      if(key&&comparisonLinks.has(resultComparisonLink_(link)))aliases.set(key,link);
     }
   }
   const results=requested.map(d=>{
     const link=normalizeUrl_(d.link||""), key=String(d.identity||"");
     if(!link||!key)throw Error("Thiếu định danh đối soát.");
     const legacy=legacyDocumentIdentity_(d.doc_number,d.title,d.agency,link);
-    const status=links.has(link)?"visible":archived.has(link)||archived.has(key)?"archived":
+    const comparisonLink=resultComparisonLink_(link);
+    const status=links.has(link)?"visible":comparisonLinks.has(comparisonLink)?"alias_visible":
+      archived.has(comparisonLink)||archived.has(key)?"archived":
       aliases.has(key)||identities.has(legacy)?"alias_visible":"missing";
     return {link,identity:key,status};
   });
