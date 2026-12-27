@@ -107,3 +107,32 @@ def include_backfill_sources(sources,priority_urls,backfill_urls):
     selected,_=filter_priority_sources(sources,backfill_urls)
     seen={_source_key(row.get("url")) for row in selected}
     return selected+[row for row in remaining if _source_key(row.get("url")) not in seen]
+
+def rotate_school_page_sources(sources,history,limit=1):
+    """Keep the primary school catalogue and rotate discovered page variants.
+
+    The caller supplies only sources due under existing retry/access rules.
+    Historic records are not removed, and deferred rows are not attempts.
+    The official root has its own bounded pagination and detail queue.
+    """
+    from .source_urls import school_law_listing_page
+    candidates=[]
+    for source in sources:
+        page=school_law_listing_page(source.get("url"))
+        if source.get("discovered") and page is not None and page>1:
+            candidates.append((source,page))
+    if len(candidates)<=limit:
+        return list(sources),[]
+    attempted={}
+    for scan in history:
+        stamp=str(scan.get("finished_at") or scan.get("started_at") or "")
+        for row in scan.get("source_outcome_audit",{}).get("sources",[]):
+            if row.get("status") in {"failed","accessible_no_items","accessible_with_items"} and school_law_listing_page(row.get("url")) is not None:
+                url=row["url"]
+                if stamp>attempted.get(url,""):
+                    attempted[url]=stamp
+    candidates.sort(key=lambda pair:(attempted.get(pair[0]["url"],""),pair[1],pair[0]["url"]))
+    admitted={row["url"] for row,_ in candidates[:max(0,limit)]}
+    deferred={row["url"] for row,_ in candidates if row["url"] not in admitted}
+    return ([row for row in sources if row.get("url") not in deferred],
+            [{**row,"defer_reason":"school_archive_rotation"} for row in sources if row.get("url") in deferred])

@@ -4,6 +4,36 @@ from scanner.source_registry import filter_priority_sources, filter_non_priority
 
 
 class PrioritySourceTests(unittest.TestCase):
+
+    def test_school_archive_rotation_preserves_root_and_unrelated_sources(self):
+        from scanner.source_registry import rotate_school_page_sources
+        from scanner.source_urls import SCHOOL_LAW_ROOT
+        from scanner.quality_audit import audit_source_outcomes
+        base={"name":"School","url":SCHOOL_LAW_ROOT}
+        pages=[{"name":str(n),"url":SCHOOL_LAW_ROOT+f"?trang={n}","discovered":True} for n in (2,3,4,16,17)]
+        other={"name":"Other","url":"https://other.gov.vn/van-ban?trang=2","discovered":True}
+        manual={"url":SCHOOL_LAW_ROOT+"?trang=25"}
+        history=[{"finished_at":"2026-12-27T12:00:00Z","source_outcome_audit":{"sources":[
+            {"url":pages[0]["url"],"status":"failed"},{"url":pages[1]["url"],"status":"accessible_no_items"},
+            {"url":pages[2]["url"],"status":"deferred_retry"},{"url":pages[3]["url"],"status":"failed"},
+            {"url":pages[4]["url"],"status":"deferred_budget"}]}}]
+        original=[base,*pages,other,manual]
+        kept,deferred=rotate_school_page_sources(original,history)
+        self.assertEqual(kept,[base,pages[2],other,manual])
+        self.assertEqual({r["url"] for r in deferred},{r["url"] for r in pages if r!=pages[2]})
+        self.assertTrue(all(r["defer_reason"]=="school_archive_rotation" for r in deferred))
+        self.assertEqual(original,[base,*pages,other,manual])
+        audit=audit_source_outcomes([],deferred)
+        self.assertTrue(audit["counts"]["reconciled"])
+        self.assertEqual(audit["counts"]["deferred_budget"],4)
+        self.assertEqual(audit["counts"]["failed"],0)
+        history.append({"finished_at":"2026-12-27T13:00:00Z","source_outcome_audit":{"sources":[{"url":pages[2]["url"],"status":"failed"}]}})
+        kept,_=rotate_school_page_sources(original,history)
+        self.assertIn(pages[4],kept)
+        # If retry/access gates omit a page, the rotation never re-admits it.
+        kept,_=rotate_school_page_sources([base,pages[0],other],history)
+        self.assertEqual(kept,[base,pages[0],other])
+
     def test_disabled_fixed_source_cannot_reappear_as_discovered(self):
         import tempfile
         from pathlib import Path

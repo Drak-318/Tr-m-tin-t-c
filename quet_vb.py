@@ -111,9 +111,17 @@ def main():
         sources,worker_deferred=defer_covered_sources(sources,priority_urls,worker_observations)
         deferred_sources.extend(worker_deferred)
         print(f"[WORKER-COVERAGE] Hoãn {len(worker_deferred)} nguồn đã có bộ phụ trách quét gần đây; không hoãn nguồn ưu tiên.")
+    run_history=recent_scan_history(100)
+    school_archive_deferred=[]
+    if profile in {"full","remaining"}:
+        from scanner.source_registry import rotate_school_page_sources
+        sources,school_archive_deferred=rotate_school_page_sources(sources,run_history)
+        deferred_sources.extend(school_archive_deferred)
+        if school_archive_deferred:
+            print(f"[SCHOOL-ARCHIVE-ROTATION] Hoãn {len(school_archive_deferred)} trang danh mục cũ; giữ tối đa 1 trang bổ sung đến hạn, không thay đổi nguồn gốc hoặc lịch retry.")
     sources=list(assign_sources(sources))
     from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget
-    previous_profile=next((row for row in reversed(recent_scan_history(100)) if row.get("scan_profile")==profile),{})
+    previous_profile=next((row for row in reversed(run_history) if row.get("scan_profile")==profile),{})
     sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]),priority_data.get("core_urls",[]) if profile=="priority" and isinstance(priority_data,dict) else mirror_backfill_urls if profile=="remaining" else [])
     registry_scanned_count = len(sources)
     registry_deferred_count = len(deferred_sources)
@@ -257,7 +265,7 @@ def main():
     # In-flight work drains normally; downstream classification/export still runs.
     collect_budget=float(os.getenv("SCAN_COLLECTION_BUDGET_SECONDS","270" if profile=="priority" else "1100"))
     attempted,budget_remaining=collect_with_budget(sources,scan_one,on_source_complete,max_workers,started+max(30,collect_budget))
-    budget_deferred_urls=[row["url"] for row in budget_remaining]
+    budget_deferred_urls=[row["url"] for row in [*budget_remaining,*school_archive_deferred]]
     host_transport_deferred=[row for row in budget_remaining if row.get("defer_reason")=="host_transport"]
     collection_budget_deferred=len(budget_remaining)-len(host_transport_deferred)
     if budget_remaining:
@@ -1554,6 +1562,8 @@ def main():
         quality_warnings.append(f"{collection_budget_deferred} nguồn chưa quét vì ngân sách thời gian; ưu tiên ở lượt cùng nhóm tiếp theo.")
     if host_transport_deferred:
         quality_warnings.append(f"{len(host_transport_deferred)} nguồn hoãn trong lượt do lỗi kết nối cùng máy chủ; thử lại lượt cùng nhóm tiếp theo, không đánh dấu nguồn đã quét.")
+    if school_archive_deferred:
+        quality_warnings.append(f"{len(school_archive_deferred)} trang danh mục Pháp chế TP.HCM được xoay vòng; chưa quét trong lượt, không kết luận nguồn đã phục hồi.")
     if supplemental_deferred:
         quality_warnings.append("Công việc bổ sung hoãn để bảo vệ thời gian đồng bộ: "+", ".join(sorted(supplemental_deferred)))
     recent_delivery=recent_scan_history(2)
@@ -1631,6 +1641,7 @@ def main():
              "worker_coverage_deferred":len(worker_deferred),"worker_observation_metrics":worker_metrics,"early_review_to_sheets":early_review_saved,
              "budget_deferred_urls":budget_deferred_urls,"budget_deferred_count":len(budget_deferred_urls),
              "collection_budget_deferred_count":collection_budget_deferred,"host_transport_deferred_count":len(host_transport_deferred),
+             "school_archive_deferred_count":len(school_archive_deferred),
              "supplemental_deferred":sorted(supplemental_deferred),
              "failed_sources":source_audit["counts"]["failed"],
              "fallback_sources":source_audit["counts"]["fallback_used"],"feed_supplements":totals["feed_supplements"],
@@ -1731,7 +1742,7 @@ def main():
             print(f"[RUN-HEALTH-ERROR] {message}", file=sys.stderr)
         raise RuntimeError("Lượt quét chưa đạt điều kiện thành công: " + "; ".join(health_errors))
     if budget_deferred_urls:
-        print("[RUN-EXECUTION-HEALTH] Đã đồng bộ phần quét hoàn thành; còn nguồn hoãn vì ngân sách hoặc lỗi kết nối cùng máy chủ, không phải lượt quét đầy đủ.")
+        print("[RUN-EXECUTION-HEALTH] Đã đồng bộ phần quét hoàn thành; còn nguồn hoãn vì ngân sách, xoay vòng danh mục hoặc lỗi kết nối cùng máy chủ, không phải lượt quét đầy đủ.")
     else:
         print("[RUN-EXECUTION-HEALTH] Quét đã hoàn tất và các gói đồng bộ được Google Sheets xác nhận; chất lượng dữ liệu được đánh giá riêng bằng các cảnh báo phía trên.")
 
