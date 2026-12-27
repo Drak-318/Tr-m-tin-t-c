@@ -903,7 +903,7 @@ def enrich_items_from_detail(session, items, base_url, config):
             if requires_attachment and urlsplit(link).path.lower().endswith(FILE_SUFFIXES) and not urlsplit(link).path.lower().endswith(IMAGE_SUFFIXES):
                 item.setdefault("attachment_candidates",[]).append({"url":link,"label":title,"number":reconcile_listing_number(title,item.get("doc_number")),"scan":False,"score":0})
                 continue
-            response=fetch_response(session,link,config)
+            response=fetch_response(session,link,config,optional_detail=True)
             content_type=(getattr(response,"headers",{}).get("Content-Type") or "").lower()
             final_url=canonicalize_url(getattr(response,"url",link) or link)
             if requires_attachment and ("application/pdf" in content_type or "msword" in content_type or "wordprocessingml" in content_type):
@@ -973,7 +973,7 @@ def enrich_items_from_detail(session, items, base_url, config):
                             if not own or number!=own or not allowed_host(target,allowed_detail) or "/van-ban/" not in urlsplit(target).path:
                                 continue
                             try:
-                                detail=fetch_response(session,target,config)
+                                detail=fetch_response(session,target,config,optional_detail=True)
                                 if allowed_host(detail.url,allowed_detail):
                                     candidates=attachment_candidates(BeautifulSoup(detail.text,"html.parser"),detail.url,attachment_domains,own)
                             except SourceFetchError:
@@ -1176,11 +1176,50 @@ def find_next_page(soup,page_url,config):
             return canonicalize_url(urljoin(page_url,href))
     return None
 
-def fetch_response(session,url,config):
+def fetch_response(session,url,config,optional_detail=False):
     timeout=(int(config.get("timeout_connect",8)),int(config.get("timeout_read",18)))
+    # requests' read timeout is an inactivity timeout, not a total body
+    # deadline. Optional enrichment must not spend minutes downloading a
+    # file whose URL is all this stage needs. The attachment lane still
+    # validates bytes, host, signature and identity; headers alone are not proof.
+    bounded=optional_detail and config.get("_optional_deadline") is not None
+    response=None
+    if bounded:
+        if optional_budget_exhausted(config):
+            raise SourceFetchError("OPTIONAL_BUDGET","Hết ngân sách hậu kiểm chi tiết.",url=url)
+        remaining=max(0.25,config["_optional_deadline"]-time.monotonic())
+        # Leave room for the adapter's at most three attempts. Do not alter
+        # the primary catalogue or mandatory file verification timeouts.
+        timeout=tuple(min(value,max(0.25,remaining/3)) for value in timeout)
     try:
-        response=session.get(url,timeout=timeout,allow_redirects=True)
+        kwargs={"timeout":timeout,"allow_redirects":True}
+        if bounded:
+            kwargs["stream"]=True
+        response=session.get(url,**kwargs)
         response.raise_for_status()
+        if bounded:
+            if optional_budget_exhausted(config):
+                raise SourceFetchError("OPTIONAL_BUDGET","Hết ngân sách hậu kiểm chi tiết.",url=url)
+            content_type=(response.headers.get("Content-Type") or "").lower()
+            path=urlsplit(response.url or url).path.lower()
+            if ("application/pdf" in content_type or path.endswith(".pdf")
+                    or (config.get("require_document_attachment") and
+                        ("msword" in content_type or "wordprocessingml" in content_type))):
+                # The caller consumes only the public candidate URL and media
+                # type in this branch. Do not read or promote the file here.
+                response._content=b""
+                # Leave _content_consumed false until close() releases the
+                # unread socket instead of returning it to the pool.
+            else:
+                body=bytearray()
+                for chunk in response.iter_content(chunk_size=8192):
+                    if optional_budget_exhausted(config):
+                        raise SourceFetchError("OPTIONAL_BUDGET","Hết ngân sách đọc nội dung chi tiết.",url=url)
+                    if len(body)+len(chunk)>8*1024*1024:
+                        raise SourceFetchError("OPTIONAL_BODY_LIMIT","Trang chi tiết vượt giới hạn 8 MiB; giữ URL để hậu kiểm.",url=url)
+                    body.extend(chunk)
+                response._content=bytes(body)
+                response._content_consumed=True
         return response
     except UnicodeError as exc:
         # requests decodes Location headers during redirects; some portals
@@ -1208,6 +1247,9 @@ def fetch_response(session,url,config):
         raise SourceFetchError("CONNECTION",f"Lỗi kết nối: {exc}",url=url) from exc
     except requests.exceptions.RequestException as exc:
         raise SourceFetchError("REQUEST",str(exc),url=url) from exc
+    finally:
+        if bounded and response is not None:
+            response.close()
 
 def _listing_priority(item,config):
     """Discovery order only; the downstream identity/date gates remain authoritative."""
