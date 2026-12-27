@@ -125,8 +125,23 @@ def signed_resolution_number_conflicts(url, result):
     return not n or int(n[1])!=int(m[1])
 
 
+PRESS_RELEASE_AUDIT_URL="https://dongnai.gov.vn/uploads/binhphuoc/news/2026_12/7441-thongcaobaochi_nq_hotro_baoho_tstt_2030signedsigned.pdf"
+PRESS_RELEASE_AUDIT_SHA="b0dd743170ba0626d7f5efce0062d0c73aa52af811280f934a46aa60e32bad95"
+NON_INSTRUMENT_PRESS_RELEASE="ATTACHMENT_HEADER_NON_INSTRUMENT_PRESS_RELEASE"
+
+def needs_deep_header_refresh(result):
+    # Only the independently reviewed misidentified file/number, not every
+    # NQ-HĐND with this serial or every press article. A replaced file is read
+    # again before accepting its identity; the old Sheet receipt is untouched.
+    return needs_local_dispatch_issuer_refresh(result) or (
+        canonical_number(result.get("doc_number"))=="60/2026/NQ-HĐND"
+        and PRESS_RELEASE_AUDIT_URL in {result.get("link"),result.get("attachment_url"),result.get("discovery_candidate_url")}
+    )
+
 def needs_exact_review_refresh(url,result,sha256):
-    """Invalidate old URL validators only on the three independently audited files."""
+    """Invalidate old URL validators only on independently audited files."""
+    if url==PRESS_RELEASE_AUDIT_URL and sha256==PRESS_RELEASE_AUDIT_SHA:
+        return result.get("non_instrument")!="press_release"
     expected={
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/424_nq-cp_23122026-signed.signed.pdf":("424/NQ-CP","reviewed_scan_sha256","0d508a940a4de35534b028f221f1a92c89e1f9e1e60581e08ddc9f75110a9f2f"),
         "https://kcb.vn/upload/2005611/20261225/QD__Ban_hanh_Huong_dan_CD__va_DT_DTD_tip2_2026.12.22_final.signed_8290c.pdf":("4031/QĐ-BYT","reviewed_scan_sha256","68aa2bf19fd28f5cf0c4ef5c5e47ca15745edb155a5a7d99845690c752788f58"),
@@ -161,6 +176,22 @@ def parse_header(text, allow_undated_law=False):
     kind_heading=r"(?:thong tu|nghi dinh|quyet dinh|nghi quyet(?: lien tich)?|chi thi|thong bao|cong dien|ke hoach|bao cao|huong dan|van ban hop nhat|phap lenh)"
     boundary=next((i for i,line in enumerate(head[:24])
                    if re.fullmatch(kind_heading,fold(line).strip(" .:;\"'’‘–—-"))),None)
+    # A press release may quote an entire instrument number, its date and
+    # issuing authority immediately below its own heading. This is positive
+    # evidence of a different document, not an unverified legal header to OCR
+    # again. Require a standalone heading before any formal instrument
+    # heading and its own explicit TCBC serial or no conflicting own serial.
+    press=next((i for i,line in enumerate(head[:20])
+                if re.fullmatch(r"thong cao bao chi",fold(line).strip(" .:;–—-"))),None)
+    if press is not None and (boundary is None or press<boundary):
+        masthead="\n".join(head[:press])
+        has_motto=re.search(r"cong hoa xa hoi chu nghia viet nam|doc lap.{0,8}tu do",fold(masthead))
+        own_serials=[canonical_number(m.group(1)) for m in re.finditer(
+            r"(?im)^\s*(?:số|so)\s*[:：]?\s*(\d[^\n]{0,65})",masthead)]
+        own_serials=[n for n in own_serials if n]
+        press_serial=next((n for n in own_serials if re.fullmatch(r"\d{1,7}(?:/20\d{2})?/TCBC(?:-[A-ZĐ0-9&-]+)?",n)), "")
+        if has_motto and (press_serial or not own_serials):
+            return {"non_instrument":"press_release","press_release_number":press_serial}
     vbhn_heading=consolidated_heading(head)
     if vbhn_heading is not None:
         boundary=vbhn_heading
@@ -489,6 +520,10 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    # Independently downloaded 5-page press release: own 7441/TCBC-SKHCN,
+    # not the NQ cited in its subject. Exact bytes override a stale OCR cache.
+    if kind=="pdf" and digest==PRESS_RELEASE_AUDIT_SHA:
+        return {"non_instrument":"press_release","press_release_number":"7441/TCBC-SKHCN"}
     # Both official Party portal copies are byte-identical (5 pages).
     # First-page visual review establishes the printed date, not the stamp.
     if kind=="pdf" and digest=="0de1e546fe024d2653f39f997ad290d59c307de93e92720ce2533d2c946f4e0c":
@@ -516,7 +551,7 @@ def cached_header_bytes(data,kind,enable_ocr=True):
         cached=_CONTENT_CACHE.get(key)
         if cached and not needs_header_subject_refresh(cached): return dict(cached)
     result=extract_header_bytes(data,kind,enable_ocr)
-    if result and result.get("header_evidence"):
+    if result and (result.get("header_evidence") or result.get("non_instrument")=="press_release"):
         with _CACHE_LOCK:
             _CONTENT_CACHE[key]=dict(result)
             if len(_CONTENT_CACHE)>1500: _CONTENT_CACHE.pop(next(iter(_CONTENT_CACHE)))
@@ -551,8 +586,12 @@ def fetch_document_header(session,url,kind,domains,config):
                 if previous.get("etag"): headers["If-None-Match"]=previous["etag"]
                 elif previous.get("last_modified"): headers["If-Modified-Since"]=previous["last_modified"]
             with session.get(url,stream=True,allow_redirects=False,timeout=(5,12),headers=headers) as r:
-                if r.status_code==304 and headers and previous.get("result",{}).get("header_evidence"):
-                    return dict(previous["result"])
+                if r.status_code==304 and headers:
+                    prior_result=previous.get("result",{})
+                    if prior_result.get("non_instrument")=="press_release":
+                        return failed(NON_INSTRUMENT_PRESS_RELEASE)
+                    if prior_result.get("header_evidence"):
+                        return dict(prior_result)
                 if r.status_code in {301,302,303,307,308}:
                     if not r.headers.get("Location"): return failed("ATTACHMENT_HEADER_REDIRECT_WITHOUT_LOCATION")
                     url=urljoin(url,r.headers["Location"])
@@ -568,13 +607,15 @@ def fetch_document_header(session,url,kind,domains,config):
                 result=cached_header_bytes(bytes(data),kind,enable_ocr=config.get("enable_header_ocr",True))
                 if kind=="pdf" and signed_resolution_number_conflicts(url,result):
                     return failed("ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT")
-                if result.get("header_evidence"):
+                if result.get("header_evidence") or result.get("non_instrument")=="press_release":
                     etag=r.headers.get("ETag","")
                     modified=r.headers.get("Last-Modified","")
                     with _CACHE_LOCK:
                         _VALIDATOR_CACHE[key]={"etag":etag,"last_modified":modified,"sha256":digest,"checked_at":time.time(),"result":dict(result)}
                         if len(_VALIDATOR_CACHE)>1500: _VALIDATOR_CACHE.pop(next(iter(_VALIDATOR_CACHE)))
                         _persist_header_cache()
+                if result.get("non_instrument")=="press_release":
+                    return failed(NON_INSTRUMENT_PRESS_RELEASE)
                 return result if result else failed("ATTACHMENT_HEADER_UNVERIFIED")
     except requests.RequestException as exc:
         return failed("ATTACHMENT_HEADER_"+type(exc).__name__)

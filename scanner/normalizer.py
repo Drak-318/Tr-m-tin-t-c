@@ -308,6 +308,8 @@ def reconcile_listing_number(title, value):
     """Repair a known truncated education suffix only with matching own-title evidence.
     A full but conflicting number remains untouched; this is not PDF proof.
     """
+    if is_press_release_title(title):
+        return ""  # cited number belongs to the underlying instrument
     supplied=normalize_document_number(value)
     kind,own=extract_doc_info(title)
     own=normalize_document_number(own)
@@ -344,6 +346,10 @@ def has_verified_original_attachment(item):
                      (item.get("date_source")=="document_law_vote" and item.get("doc_type") in {"Luật","Bộ luật"}
                       and re.fullmatch(r"\d+/20\d{2}/QH\d+",normalize_document_number(item.get("doc_number"))))))
 
+
+def is_press_release_title(title):
+    """Explicit editorial heading, not a legal instrument's own title."""
+    return bool(re.match(r"^\s*thông\s+cáo\s+báo\s+chí\b",clean_title(title),re.I))
 
 def is_draft_feedback_report(title):
     """Exclude consultation summaries, not the draft instrument being consulted."""
@@ -389,6 +395,8 @@ def unverified_listing_citation(title,number,evidence=None):
         return False
     kind,own=extract_doc_info(title)
     number=normalize_document_number(number)
+    if is_press_release_title(title) and number:
+        return True
     if not kind or not number or own:
         return False
     # Preserve actual separately supplied IDs unless the title itself contains
@@ -402,7 +410,7 @@ def extract_doc_info(title):
     """Extract a document's own type/number, prioritizing its own prefix over citations."""
     title=clean_title(title)
     title=re.sub(r"^Bộ luật\b","Luật",title,flags=re.I)
-    if not title:
+    if not title or is_press_release_title(title):
         return None,None
     statement=extract_government_announcement(title)
     if statement:

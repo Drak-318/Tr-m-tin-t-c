@@ -66,11 +66,15 @@ def select_candidates(queue, now=None):
 def local_header(text, image):
     """Cheap deterministic text/OCR first; the same strict own-header parser."""
     parsed = parse_header(text)
+    if parsed.get("non_instrument")=="press_release":
+        return parsed
     if parsed.get("header_evidence") and canonical_number(parsed.get("doc_number", "")):
         return {**parsed, "audit_method": "text"}
     # _ocr is bounded to 15 seconds, returns empty on missing Tesseract/language
     # or failure, and sees only the already-rendered first-page header crop.
     ocr = parse_header(_normalize_ocr_header(_ocr(image)))
+    if ocr.get("non_instrument")=="press_release":
+        return ocr
     if ocr.get("header_evidence") and canonical_number(ocr.get("doc_number", "")):
         return {**ocr, "audit_method": "ocr"}
     return parsed
@@ -195,7 +199,9 @@ def main():
         result = {"number": expected, "source": url}
         try:
             image, local = read_header(url)
-            if local.get("header_evidence") and canonical_number(local.get("doc_number", "")):
+            if local.get("non_instrument")=="press_release":
+                result["status"]="local_non_instrument_press_release"
+            elif local.get("header_evidence") and canonical_number(local.get("doc_number", "")):
                 result["status"] = ("local_header_already_readable" if canonical_number(local["doc_number"])==expected
                                     else "local_header_mismatch")
                 result["method"] = local.get("audit_method", "text")

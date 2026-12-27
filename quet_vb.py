@@ -501,7 +501,7 @@ def main():
             pending_files=[{"link":x["url"],"title":x.get("title") or "Tệp báo chí chờ xác minh trang đầu",
                 "doc_number":x.get("doc_number",""),
                 "discovery_article_url":x["article_url"],"deep_file":True,"require_original_header":True,
-                "verification_priority":35,"review_lead":True} for x in waiting if x.get("url") and not seen_index.contains("",x["url"])]
+                "verification_priority":35,"review_lead":True} for x in waiting if x.get("url") and not x.get("non_instrument") and not seen_index.contains("",x["url"])]
             if pending_files:enqueue_review_documents(pending_files)
         except Exception as exc:
             print("[PRESS-SEARCH] isolated failure",type(exc).__name__)

@@ -869,8 +869,8 @@ def enrich_items_from_detail(session, items, base_url, config):
         previous=None
         if deep_article and memory_source:
             previous=deep_memory.lookup(memory_source,link)
-            from .document_header import needs_local_dispatch_issuer_refresh
-            stale_issuer=previous and any(needs_local_dispatch_issuer_refresh(row) for row in previous.get("rows",[]))
+            from .document_header import needs_deep_header_refresh
+            stale_issuer=previous and any(needs_deep_header_refresh(row) for row in previous.get("rows",[]))
             if previous and not stale_issuer and previous.get("next_at","")>deep_memory.now().isoformat():
                 config.setdefault("_deep_items",[]).extend(previous.get("rows",[]))
                 config.setdefault("_deep_review",[]).extend(previous.get("review",[]))
@@ -1871,6 +1871,7 @@ def scan_source(source,config):
                         if len(access_review)<15:
                             access_review.append({"title":item.get("title","")[:180],"url":page,"status":"attachment_unverified","error":"ATTACHMENT_DEFERRED_DISCOVERY_FIRST"})
                         continue
+                non_original=False
                 for candidate in candidates[:5]:
                     if optional_budget_exhausted(config):
                         break
@@ -1887,6 +1888,12 @@ def scan_source(source,config):
                     if header_checks<header_limit and kind in {"pdf","docx","jpeg","png","tiff"}:
                         header_checks+=1
                         header=fetch_document_header(session,verified,kind,attachment_domains,config)
+                        from .document_header import NON_INSTRUMENT_PRESS_RELEASE
+                        if config.get("_header_error")==NON_INSTRUMENT_PRESS_RELEASE or header.get("non_instrument")=="press_release":
+                            non_original=True
+                            if len(access_review)<15:
+                                access_review.append({"title":item.get("title","")[:180],"url":verified,"status":"not_original","error":NON_INSTRUMENT_PRESS_RELEASE})
+                            continue
                         if config.get("_header_error")=="ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT":
                             errors.append("ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT")
                             if opaque_count<3:
@@ -1967,7 +1974,7 @@ def scan_source(source,config):
                     # requires a subscription; do not claim file verification.
                     page=item.get("source_url") or item.get("link","")
                     host=(urlsplit(page).hostname or "").lower()
-                    if config.get("allow_document_page_without_attachment") and allowed_host(page,attachment_domains) and own and ("/van-ban/" in urlsplit(page).path or (host.endswith("luatvietnam.vn") and re.search(r"-d[12]\.html$",urlsplit(page).path))):
+                    if not non_original and config.get("allow_document_page_without_attachment") and allowed_host(page,attachment_domains) and own and ("/van-ban/" in urlsplit(page).path or (host.endswith("luatvietnam.vn") and re.search(r"-d[12]\.html$",urlsplit(page).path))):
                         item["doc_number"]=canonical_number(own)
                         item["doc_type"]=document_type_from_number(item["doc_number"]) or item.get("doc_type")
                         item["attachment_status"]="Chưa xác minh tệp; kiểm tra trang văn bản"
@@ -2046,7 +2053,7 @@ def scan_source(source,config):
                     file=safe_public_url(pending.get("url",""),page,[d for d in domains if d])
                     if not file or not urlsplit(file).path.lower().endswith((".pdf",".docx")):
                         continue
-                    if pending.get("doc_type")=="Dự thảo": continue
+                    if pending.get("doc_type")=="Dự thảo" or pending.get("non_instrument"): continue
                     document_leads.append({"link":file,"title":pending.get("title") or "Tệp chờ xác minh",
                         "review_lead":True,"deep_file":True,"require_original_header":True,
                         "doc_number":pending.get("doc_number",""),"discovery_article_url":page,
@@ -2056,7 +2063,7 @@ def scan_source(source,config):
                 # Previously these records existed only in the article cache/access report.
                 from .provincial_mirrors import review_lead
                 for pending in deep_review:
-                    lead=review_lead(pending,source)
+                    lead=review_lead(pending,source) if not pending.get("non_instrument") else None
                     if lead:
                         document_leads.append(lead)
                 unique={}
@@ -2070,9 +2077,12 @@ def scan_source(source,config):
                         ordinary.append(lead)
                 document_leads=ordinary+list(unique.values())
             header_verified_count+=len(deep_rows)
-            attachment_missing_count+=len(deep_review)
-            if deep_review:
-                errors.append(f"DEEP_PENDING: {len(deep_review)} tệp cần hậu kiểm")
+            unresolved_deep=[row for row in deep_review if not row.get("non_instrument")]
+            attachment_missing_count+=len(unresolved_deep)
+            if unresolved_deep:
+                errors.append(f"DEEP_PENDING: {len(unresolved_deep)} tệp cần hậu kiểm")
+            if len(unresolved_deep)!=len(deep_review):
+                print(f"[DEEP-NON-INSTRUMENT] {len(deep_review)-len(unresolved_deep)} tệp chỉ là tài liệu tham chiếu.")
             print(f"[DEEP-SOURCE] {source.get('name',base_url)}: {config.get('_deep_count',0)} ứng viên | {len(deep_rows)} xác minh | {len(deep_review)} chờ | {config.get('_deep_cache_hits',0)} cache.")
             if config.get("_deep_memory_source"):
                 from .deep_article_memory import stats

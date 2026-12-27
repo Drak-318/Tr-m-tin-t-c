@@ -176,3 +176,27 @@ class ObservedNinhBinhLinksTest(unittest.TestCase):
         rows=discover_candidates(BeautifulSoup(html,"html.parser"),PAGE,["ninhbinh.gov.vn","storage-vnportal.vnpt.vn"])
         self.assertEqual({r["number"] for r in rows},{"13701/BNNMT-MT","7449/VPUBND-VP3"})
         self.assertEqual(len(rows),2)
+
+
+class PressReleaseAttachmentTests(unittest.TestCase):
+    def test_non_original_file_does_not_hide_verified_sibling(self):
+        from scanner.deep_document_discovery import inspect_candidates
+        from scanner.document_header import NON_INSTRUMENT_PRESS_RELEASE,PRESS_RELEASE_AUDIT_URL
+        url="https://dongnai.gov.vn/files/60-nq-original.pdf"
+        candidates=[{"url":u,"number":"60/2026/NQ-HĐND","label":"Nghị quyết số 60/2026/NQ-HĐND"} for u in (PRESS_RELEASE_AUDIT_URL,url)]
+        cfg={}
+        def header(session,verified,kind,domains,config):
+            config.pop("_header_error",None)
+            if verified==PRESS_RELEASE_AUDIT_URL:
+                config["_header_error"]=NON_INSTRUMENT_PRESS_RELEASE
+                return {}
+            return {"doc_number":"60/2026/NQ-HĐND","issue_date":"2026-12-10","doc_type":"Nghị quyết","agency":"HĐND thành phố Đồng Nai","header_evidence":True}
+        with patch("scanner.deep_document_discovery.verify_document_attachment",side_effect=lambda session,u,*args:(u,"pdf","")),patch("scanner.deep_document_discovery.fetch_document_header",side_effect=header):
+            rows,review,count=inspect_candidates(None,candidates,"https://dongnai.gov.vn/news/press",["dongnai.gov.vn"],cfg,lambda:False)
+        self.assertEqual(count,2)
+        self.assertEqual([r["link"] for r in rows],[url])
+        self.assertEqual(review[0]["status"],"not_original")
+        self.assertEqual(review[0]["doc_number"],"")
+        self.assertEqual(review[0]["non_instrument"],"press_release")
+        from scanner.provincial_mirrors import review_lead
+        self.assertIsNone(review_lead(review[0],{"url":"https://dongnai.gov.vn","name":"Đồng Nai"}))
