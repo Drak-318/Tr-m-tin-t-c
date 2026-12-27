@@ -276,8 +276,6 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
             self.assertEqual(row["last_error"],"SourceLookupError")
             self.assertEqual(row["last_attachment_error"],"ATTACHMENT_HTTP_429")
             self.assertEqual(row["last_direct_attachment_error"],"ATTACHMENT_HTTP_429")
-if __name__=="__main__": unittest.main()
-
 
     def test_exact_large_government_file_only_not_a_global_cap_increase(self):
         from scanner.pdf_completion import completion_document
@@ -305,3 +303,5 @@ if __name__=="__main__": unittest.main()
         h=copy.deepcopy(self.hints);h[self.ref]["first_page_audit"]["size_bytes"]=60105262
         self.assertEqual(audited_pdf_proof(self.ref,self.row,h,now),{})
         self.assertEqual(audited_pdf_proof(ref,row,self.hints,datetime(2027,1,5,tzinfo=timezone.utc)),{})
+
+if __name__=="__main__": unittest.main()
