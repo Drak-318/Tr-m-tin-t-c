@@ -17,14 +17,20 @@ jobs:
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
         run: |
           python - <<'PY'
-          import os, json, urllib.request
+          import os, json, re, urllib.request
           try:
               url=os.environ["SHEETS_WEB_APP_URL"]
               token=os.environ["SHEETS_API_TOKEN"]
               with urllib.request.urlopen(url, timeout=25) as response:
                   health=json.load(response)
-              print("receiver version:", health.get("version"))
-              print("readback capability:", health.get("delivery_audit") == 1)
+              if not isinstance(health, dict) or health.get("status") != "ok" or health.get("service") != "Tram Tin Tuc API":
+                  raise RuntimeError("unexpected receiver")
+              version=str(health.get("version", ""))
+              if not re.fullmatch(r"\d+(?:\.\d+){1,2}",version):
+                  raise RuntimeError("invalid receiver version")
+              print("receiver version:", version)
+              for capability in ("delivery_audit", "pdf_backlog_snapshot", "browser_notifications", "pdf_identity_repair", "party_menu_alias"):
+                  print("receiver capability", capability + ":", health.get(capability) == 1)
               if health.get("delivery_audit") != 1:
                   raise RuntimeError("capability missing")
               payload={"action":"delivery_audit","documents":[],"token":token}
@@ -34,6 +40,15 @@ jobs:
               if result.get("status")!="delivery_audit" or result.get("results")!=[]:
                   raise RuntimeError("invalid receipt")
               print("Live delivery_audit endpoint verified")
+              # Existing receiver versions remain operational with the old
+              # protocol. Do not mistake that success for deployed new features.
+              missing=[name for name in ("pdf_identity_repair","party_menu_alias") if health.get(name) != 1]
+              if tuple(map(int,version.split("."))) < (15,18):
+                  missing.insert(0,"receiver >= 15.18")
+              if missing:
+                  print("Upgrade acceptance: PENDING; missing:", ", ".join(missing))
+              else:
+                  print("Upgrade capabilities advertised; live feature-specific readback/repair preview still required")
           except Exception as exc:
               print("Receiver probe failed:", type(exc).__name__)
               raise SystemExit(1)
