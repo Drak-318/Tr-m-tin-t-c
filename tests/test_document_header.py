@@ -520,3 +520,77 @@ Căn cứ Luật Tổ chức chính quyền địa phương số 72/2025/QH15 ng
         self.assertFalse(needs_header_subject_refresh({"doc_type":"Kế hoạch","plan_subject_parser":1,"title":"Valid"}))
         self.assertTrue(needs_header_subject_refresh({"doc_type":"Quyết định","doc_number":"4093/QĐ-UBND"}))
         self.assertFalse(needs_header_subject_refresh({"doc_type":"Quyết định","doc_number":"4093/QĐ-UBND","decision_subject_parser":1}))
+
+
+class PressReleaseEvidenceTests(unittest.TestCase):
+    # Actual public PDF first page, 27 Dec: own masthead and cited subject.
+    press="""UBND THÀNH PHỐ ĐỒNG NAI  CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+SỞ KHOA HỌC VÀ CÔNG NGHỆ       Độc lập - Tự do - Hạnh phúc
+Số: 7441/TCBC-SKHCN         Đồng Nai, ngày 16 tháng 12 năm 2026
+THÔNG CÁO BÁO CHÍ
+Nghị quyết số 60/2026/NQ-HĐND ngày 10 tháng 12 năm 2026 của Hội đồng
+nhân dân thành phố Đồng Nai quy định mức hỗ trợ đăng ký bảo hộ tài sản
+trí tuệ đến năm 2030 trên địa bàn thành phố Đồng Nai
+Căn cứ Quyết định số 977/QĐ-TTg ngày 11 tháng 8 năm 2022"""
+    def test_press_masthead_is_positive_non_original_evidence(self):
+        from unittest.mock import patch
+        for text in (self.press,self.press.replace("Đồng Nai, ngày 16 tháng 12 năm 2026",""),
+                     self.press.replace("Số: 7441/TCBC-SKHCN","")):
+            row=parse_header(text)
+            self.assertEqual(row.get("non_instrument"),"press_release")
+            self.assertNotIn("doc_number",row)
+            self.assertFalse(row.get("header_evidence"))
+        import pymupdf
+        # Mock the PDF text API because actual first-page Unicode is above.
+        from unittest.mock import MagicMock
+        fake=MagicMock()
+        fake.__enter__.return_value=fake
+        fake.__len__.return_value=1
+        fake.__getitem__.return_value.get_text.return_value=self.press
+        with patch("pymupdf.open",return_value=fake),patch("scanner.document_header._ocr") as ocr:
+            self.assertEqual(extract_header_bytes(b"fixture","pdf"),{"non_instrument":"press_release","press_release_number":"7441/TCBC-SKHCN"})
+            ocr.assert_not_called()
+
+    def test_genuine_resolution_with_press_release_subject_not_blocked(self):
+        original="""HỘI ĐỒNG NHÂN DÂN THÀNH PHỐ ĐỒNG NAI
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Số: 60/2026/NQ-HĐND
+Đồng Nai, ngày 10 tháng 12 năm 2026
+NGHỊ QUYẾT
+Thông cáo báo chí
+Quy định mức hỗ trợ đăng ký bảo hộ tài sản trí tuệ
+Căn cứ Luật số 72/2025/QH15"""
+        row=parse_header(original)
+        self.assertEqual(row["doc_number"],"60/2026/NQ-HĐND")
+        self.assertTrue(row["header_evidence"])
+        self.assertNotIn("non_instrument",row)
+
+    def test_audited_stale_cache_only_exact_file(self):
+        from scanner.document_header import needs_exact_review_refresh,needs_deep_header_refresh,PRESS_RELEASE_AUDIT_URL,PRESS_RELEASE_AUDIT_SHA
+        old={"doc_number":"60/2026/NQ-HĐND","agency":"SỞ KHOA HỌC VÀ CÔNG NGHỆ","link":PRESS_RELEASE_AUDIT_URL,"header_evidence":True}
+        self.assertTrue(needs_deep_header_refresh(old))
+        self.assertFalse(needs_deep_header_refresh({**old,"link":"https://example.gov.vn/genuine.pdf"}))
+        self.assertTrue(needs_exact_review_refresh(PRESS_RELEASE_AUDIT_URL,old,PRESS_RELEASE_AUDIT_SHA))
+        self.assertFalse(needs_exact_review_refresh(PRESS_RELEASE_AUDIT_URL,old,"changed-bytes"))
+        self.assertFalse(needs_exact_review_refresh(PRESS_RELEASE_AUDIT_URL,{"non_instrument":"press_release"},PRESS_RELEASE_AUDIT_SHA))
+
+    def test_header_api_exposes_explicit_no_original_diagnostic(self):
+        from unittest.mock import MagicMock,patch
+        from scanner.document_header import fetch_document_header,NON_INSTRUMENT_PRESS_RELEASE
+        session=MagicMock()
+        response=session.get.return_value.__enter__.return_value
+        response.status_code=200
+        response.headers={}
+        response.iter_content.return_value=[b"fixture"]
+        config={}
+        with patch("scanner.document_header.cached_header_bytes",return_value={"non_instrument":"press_release"}),patch("scanner.document_header._persist_header_cache"),patch("scanner.document_header._load_header_cache"),patch("scanner.document_header._VALIDATOR_CACHE",{}):
+            self.assertEqual(fetch_document_header(session,"https://example.gov.vn/file.pdf","pdf",["example.gov.vn"],config),{})
+        self.assertEqual(config["_header_error"],NON_INSTRUMENT_PRESS_RELEASE)
+
+    def test_press_title_is_context_not_number_evidence(self):
+        from scanner.normalizer import extract_doc_info,reconcile_listing_number,unverified_listing_citation
+        title="Thông cáo báo chí Nghị quyết số 60/2026/NQ-HĐND về hỗ trợ tài sản trí tuệ"
+        self.assertEqual(extract_doc_info(title),(None,None))
+        self.assertEqual(reconcile_listing_number(title,"60/2026/NQ-HĐND"),"")
+        self.assertTrue(unverified_listing_citation(title,"60/2026/NQ-HĐND"))
+        self.assertEqual(extract_doc_info(title.removeprefix("Thông cáo báo chí ")),("Nghị quyết","60/2026/NQ-HĐND"))

@@ -3,7 +3,7 @@ import re
 from urllib.parse import urljoin, urlsplit, unquote, parse_qsl
 
 from .attachments import allowed_host, verify_document_attachment
-from .document_header import canonical_number, fetch_document_header
+from .document_header import canonical_number, fetch_document_header, NON_INSTRUMENT_PRESS_RELEASE
 from .normalizer import clean_title, canonicalize_url, extract_doc_info, document_type_from_number
 
 # Explicit public storage provider observed in official provincial portals.
@@ -211,10 +211,10 @@ def inspect_article(session, soup, page, config, budget_check, previous=None):
     # Once the batch is drained, subsequent periodic revisits re-read headers.
     resuming=previous.get("status")=="pending" and any(
         x.get("error") in DEFERRED_FILE_REASONS for x in prior_review.values())
-    from .document_header import needs_local_dispatch_issuer_refresh
+    from .document_header import needs_deep_header_refresh
     prior_rows={canonicalize_url(x.get("discovery_candidate_url") or x.get("attachment_url") or x.get("link")):x
                 for x in previous.get("rows",[]) if (x.get("attachment_url") or x.get("link"))
-                and not needs_local_dispatch_issuer_refresh(x)} if resuming else {}
+                and not needs_deep_header_refresh(x)} if resuming else {}
     unchecked=[]
     for candidate in candidates:
         url=candidate["url"]
@@ -278,6 +278,12 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check,max_c
             header = fetch_document_header(session, verified, kind, domains, config)
         except Exception as exc:
             pending("DEEP_FILE_ERROR_"+type(exc).__name__)
+            continue
+        if config.get("_header_error")==NON_INSTRUMENT_PRESS_RELEASE or header.get("non_instrument")=="press_release":
+            # Retain the observed file as context, never as the cited
+            # instrument or a pending original-file verification.
+            pending("DEEP_NON_INSTRUMENT_PRESS_RELEASE")
+            review[-1].update({"non_instrument":"press_release","status":"not_original","doc_number":""})
             continue
         actual = canonical_number(header.get("doc_number", ""))
         if not actual or not header.get("issue_date"):

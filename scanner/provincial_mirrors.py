@@ -73,7 +73,7 @@ def review_lead(record,source):
     kind=document_type_from_number(n)
     issuer=issuer_from_document_number(n)
     label=clean_title(record.get("title") or record.get("label"))[:400]
-    if is_draft_title(label) or record.get("doc_type")=="Dự thảo" or record.get("draft_candidate"):
+    if record.get("non_instrument") or is_draft_title(label) or record.get("doc_type")=="Dự thảo" or record.get("draft_candidate"):
         return None
     if record.get("error") in {"DEEP_ARCHIVE_REVIEW_REQUIRED","DEEP_DRAFT_REVIEW_REQUIRED"}:
         return None

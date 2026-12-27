@@ -156,7 +156,7 @@ def record(source, article, title, rows, review, count, error=""):
         prior=state["items"].get(k,{})
         stamp=now()
         # Cache only a completed scan; keep unresolved work retryable.
-        pending=bool(review or error)
+        pending=bool(error or any(not row.get("non_instrument") for row in review))
         attempts=int(prior.get("attempts",0))+1 if pending else 0
         minutes=min(1440,15*2**min(7,max(0,attempts-1))) if pending else (360 if count else 120)
         # A known remaining batch is ordinary queued work, not a source failure.

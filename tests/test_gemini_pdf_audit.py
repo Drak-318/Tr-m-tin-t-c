@@ -110,3 +110,19 @@ class GeminiAuditTests(unittest.TestCase):
         self.assertEqual(result["status"],"ai_suggestion_not_verified")
         self.assertEqual(assess("2/2026/TT-BTC",text,today=date(2026,12,23))["status"],"unresolved")
         self.assertEqual(assess("1/2026/TT-BTC",text,today=date(2027,4,1))["status"],"outside_window")
+
+
+    def test_press_release_no_ocr_or_paid_ai_call(self):
+        text="SỞ KHOA HỌC VÀ CÔNG NGHỆ\nCỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nSố: 7441/TCBC-SKHCN\nĐồng Nai, ngày 16 tháng 12 năm 2026\nTHÔNG CÁO BÁO CHÍ\nNghị quyết số 60/2026/NQ-HĐND"
+        with patch("scripts.gemini_pdf_audit._ocr") as ocr:
+            result=local_header(text,b"fake")
+            self.assertEqual(result.get("non_instrument"),"press_release")
+            ocr.assert_not_called()
+        queue={"items":{"60/2026/TT-BTC":{"status":"pending","sources":["https://mof.gov.vn/file.pdf"]}}}
+        with patch.dict("os.environ",{"GEMINI_API_KEY":"test-key"},clear=True), \
+             patch("pathlib.Path.read_text",return_value=json.dumps(queue)),patch("pathlib.Path.exists",return_value=False), \
+             patch("scripts.gemini_pdf_audit.read_header",return_value=(b"fake",result)), \
+             patch("scripts.gemini_pdf_audit.gemini_transcribe") as call,patch("builtins.print") as log:
+            main()
+            call.assert_not_called()
+            self.assertEqual(json.loads(log.call_args.args[0])[0]["status"],"local_non_instrument_press_release")
