@@ -103,3 +103,43 @@ class ScanBudgetTests(unittest.TestCase):
                       {"primary_access_ok":True,"primary_error":"CONNECTION: NameResolutionError"}):
             with self.subTest(error=error):
                 self.assertEqual(transport_failure(source,error),"")
+
+    def test_failed_historical_retries_are_not_a_live_listing(self):
+        source={"url":"https://sonnmt.haiphong.gov.vn/van-ban-chi-dao-dieu-hanh"}
+        first={"url":"https://sonnmt.haiphong.gov.vn/he-thong-van-ban"}
+        third={"url":"https://sonnmt.haiphong.gov.vn/van-ban-hanh-chinh"}
+        error=self.failure("sonnmt.haiphong.gov.vn","ConnectTimeoutError")
+        retry={"link":"https://sonnmt.haiphong.gov.vn/old-item",
+               "_deep_retry":True,"_detail_transport_failure":"connect_timeout",
+               "detail_access_status":"retryable_error"}
+        result={**error,"items":[retry],"primary_item_count":0,"browser_status":"error:TimeoutError"}
+        self.assertEqual(transport_failure(source,result),"connect_timeout")
+        for modifier in ({"browser_status":"no_items"},{"fallback_used":True},
+                         {"primary_item_count":1},{"document_leads":[{"title":"lead"}]},
+                         {"items":[{**retry,"metadata_extracted_from":"detail_page"}]},
+                         {"items":[{**retry,"header_evidence":True}]},
+                         {"items":[{**retry,"link":"https://other.haiphong.gov.vn/old-item"}]},
+                         {"items":[{**retry,"_detail_transport_failure":""}]}):
+            with self.subTest(modifier=modifier):
+                self.assertEqual(transport_failure(source,{**result,**modifier}),"")
+        guard=RunTransportGuard()
+        guard.observe(first,error)
+        guard.observe(source,result)
+        self.assertTrue(guard.blocked(third))
+        self.assertFalse(guard.blocked({"url":"https://other.haiphong.gov.vn/van-ban"}))
+        self.assertFalse(guard.blocked({"url":"http://sonnmt.haiphong.gov.vn/van-ban"}))
+
+    def test_observe_all_completed_before_refilling_same_origin(self):
+        from unittest.mock import patch
+        from concurrent.futures import wait as real_wait, ALL_COMPLETED
+        sources=[{"url":"https://a.gov.vn/"+str(i)} for i in range(3)]
+        sources.append({"url":"https://b.gov.vn/1"})
+        def scan(source):
+            return self.failure("a.gov.vn","ConnectTimeoutError") if source["url"].startswith("https://a.") else {"items":[],"primary_access_ok":True}
+        completed=[]
+        # Force two already finished same-origin futures in one coordinator wake.
+        with patch("scanner.scan_budget.wait",side_effect=lambda futures,**kwargs:real_wait(futures,return_when=ALL_COMPLETED)):
+            attempted,left=collect_with_budget(sources,scan,lambda i,s,r:completed.append(s),2,5,clock=lambda:0)
+        self.assertEqual(attempted,[sources[0],sources[1],sources[3]])
+        self.assertEqual(completed,attempted)
+        self.assertEqual(left,[{**sources[2],"defer_reason":"host_transport"}])

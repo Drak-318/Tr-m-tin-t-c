@@ -854,7 +854,15 @@ def enrich_items_from_detail(session, items, base_url, config):
         deep_articles=0
         # Prioritize actual article detail URLs, not menu links.
         items=sorted(items,key=lambda item: (not (item.get("_deep_retry") or item.get("_deep_change")),not is_article(item.get("link",""))))
+    from .scan_budget import exact_origin, transport_failure
+    deferred_retries=set()
     for item in items:
+        # Only old memory retries on the same failing transport may be deferred.
+        # Keep the first detail probe; leave later unattempted entries in memory.
+        replay_origin=exact_origin({"url":item.get("link","")}) if item.get("_deep_retry") else None
+        if replay_origin and replay_origin==config.get("_defer_failed_memory_origin"):
+            deferred_retries.add(id(item))
+            continue
         if optional_budget_exhausted(config):
             break
         title=clean_title(item.get("title",""))
@@ -903,7 +911,16 @@ def enrich_items_from_detail(session, items, base_url, config):
             if requires_attachment and urlsplit(link).path.lower().endswith(FILE_SUFFIXES) and not urlsplit(link).path.lower().endswith(IMAGE_SUFFIXES):
                 item.setdefault("attachment_candidates",[]).append({"url":link,"label":title,"number":reconcile_listing_number(title,item.get("doc_number")),"scan":False,"score":0})
                 continue
-            response=fetch_response(session,link,config,optional_detail=True)
+            try:
+                response=fetch_response(session,link,config,optional_detail=True)
+            except SourceFetchError as exc:
+                if replay_origin and replay_origin==config.get("_failed_listing_origin"):
+                    kind=transport_failure({"url":link},{"primary_access_ok":False,
+                        "http_status":exc.http_status,"primary_error":f"{exc.kind}: {exc}"})
+                    if kind and exc.url==link:
+                        item["_detail_transport_failure"]=kind
+                        config["_defer_failed_memory_origin"]=replay_origin
+                raise
             content_type=(getattr(response,"headers",{}).get("Content-Type") or "").lower()
             final_url=canonicalize_url(getattr(response,"url",link) or link)
             if requires_attachment and ("application/pdf" in content_type or "msword" in content_type or "wordprocessingml" in content_type):
@@ -1097,6 +1114,10 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_access_status"]=("access_restricted" if exc.http_status in {401,403,407,429} else "retryable_error")
                 item["detail_access_error"]=str(exc)[:180]
             item["detail_metadata_error"]=f"{type(exc).__name__}: {exc}"[:220]
+    if deferred_retries:
+        config["_deep_transport_deferred"]=len(deferred_retries)
+        # No fetch, attempt increment, removal or status change in durable memory.
+        return [item for item in items if id(item) not in deferred_retries]
     return items
 
 def find_next_page(soup,page_url,config):
@@ -1815,6 +1836,16 @@ def scan_source(source,config):
             changes=deep_memory.register(memory_source,leads,seed_items=seeds) if seeds else deep_memory.register(memory_source,leads)
             retries=deep_memory.due(memory_source,limit=3,exclude=[x["link"] for x in leads if x.get("_deep_change")])
             refresh=deep_memory.refresh_due(memory_source,leads,limit=1)
+            # No live listing/feed/sitemap evidence, and an explicit initial
+            # connection failure on this exact origin. Probe a due old detail
+            # once; only a second independently observed transport failure
+            # can defer additional same-origin history within this source.
+            from .scan_budget import exact_origin, transport_failure
+            if not items and not document_leads and not fallback_used and not primary_access_ok:
+                if transport_failure({"url":base_url},{"primary_access_ok":False,
+                        "http_status":http_status,"primary_error":"; ".join(primary_errors),
+                        "browser_status":browser_status}):
+                    config["_failed_listing_origin"]=exact_origin({"url":base_url})
             # One periodic article revisit receives a slot before the old backlog.
             items=deep_memory.prioritize(items,refresh+retries)
             if refresh:
@@ -1823,6 +1854,8 @@ def scan_source(source,config):
         if items and (config.get("detail_metadata_enrichment") or config.get("require_pdf_attachment") or config.get("require_document_attachment")):
             before=len(items)
             items=enrich_items_from_detail(session,items,base_url,config)
+            if config.get("_deep_transport_deferred"):
+                print(f"[DEEP-TRANSPORT-DEFER] {source.get('name',base_url)}: {config['_deep_transport_deferred']} hồ sơ cũ giữ nguyên lịch hậu kiểm; lỗi kết nối cùng máy chủ.")
             items=[item for item in items if not item.get("_deep_parent") and not item.get("_sitemap_attachment_only")]
             enriched=sum(1 for item in items if item.get("metadata_extracted_from")=="detail_page")
             pdf_found=sum(1 for item in items if item.get("pdf_url"))
@@ -2096,7 +2129,12 @@ def scan_source(source,config):
             errors.append("OPTIONAL_BUDGET: Tạm dừng hậu kiểm hoặc RSS bổ sung; cần đối chiếu độ bao phủ.")
         final_items=_select_listing(items,effective_max if config.get("quality_recovery") else max_items,config)
         if final_items:
+            from .scan_budget import failed_historical_retries_only
+            replay_only=failed_historical_retries_only({"url":base_url},
+                {"items":final_items,"primary_item_count":primary_item_count,
+                 "document_leads":document_leads,"fallback_used":fallback_used})
             status=(
+                "Lỗi: nguồn chính; hậu kiểm chưa truy cập" if replay_only and not primary_access_ok else
                 "Hoạt động + RSS bổ sung" if feed_supplement_used else
                 ("Dự phòng hoạt động; nguồn chính lỗi" if fallback_used and not primary_access_ok else
                  ("Hoạt động (dự phòng)" if fallback_used else "Hoạt động"))
@@ -2106,7 +2144,7 @@ def scan_source(source,config):
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
                     "primary_error":"; ".join(primary_errors)[:350],
-                    "primary_item_count":primary_item_count,"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
+                    "primary_item_count":primary_item_count,"deep_transport_deferred":config.get("_deep_transport_deferred",0),"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "discovered_candidates":discovered_candidates,"document_leads":document_leads,
                     "retrieval_method":(
                         "direct+aggregator" if feed_supplement_used else ("aggregator" if fallback_used else retrieval_method)
