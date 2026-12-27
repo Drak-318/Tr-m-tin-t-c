@@ -803,6 +803,11 @@ def document_type_from_number(doc_number):
                 "KH":"Kế hoạch","BC":"Báo cáo","HD":"Hướng dẫn","QĐ":"Quyết định",
                 "QD":"Quyết định","NQLT":"Nghị quyết liên tịch","CV":"Công văn",
                 "QC":"Quy chế"}.get(parts[-2].split("-")[-1],"")
+    # Dedicated, independently observed Party office instrument series.
+    if re.fullmatch(r"\d+-HD/(?:BTGTW|BTCTW)",number):
+        return "Hướng dẫn"
+    if re.fullmatch(r"\d+-(?:QĐ|QD)/VPTW",number):
+        return "Quyết định"
     if suffix=="TW" and len(parts)>1:
         suffix=parts[-2].split("-")[-1]
     if suffix.startswith("VBHN-"): return "Văn bản hợp nhất"

@@ -67,9 +67,34 @@ def audited_party_document_key(url):
     return ""
 
 
+
+def party_menu_detail_key(url):
+    """Observed menu navigation alias on exact public Party detail routes.
+
+    Independent responses for 27-HD/BTGTW, 668-QĐ/TW, 14-HD/BTCTW and
+    762-QĐ/VPTW have identical own labelled fields and attachment links.
+    Retain categoryId, all other query variants, and original stored URLs.
+    """
+    try:
+        p=urlsplit(str(url or ""))
+        if (p.scheme!="https" or p.netloc!="dangcongsan.vn"
+                or not re.fullmatch(r"/van-ban-cua-dang/[a-z0-9-]+\.html",p.path)):
+            return ""
+        pairs=parse_qsl(p.query,keep_blank_values=True)
+        menu=("menuId","6825579653d58aefae04bfb5")
+        if pairs==[menu]:
+            return urlunsplit((p.scheme,p.netloc,p.path,"",""))
+        category=("categoryId","1902447")
+        if len(pairs)==2 and set(pairs)=={menu,category}:
+            return urlunsplit((p.scheme,p.netloc,p.path,urlencode([category]),""))
+    except ValueError:
+        pass
+    return ""
+
 def document_url_key(url):
     """Compare confirmed Government document IDs across portal aliases, not listing URLs."""
     canonical=_canonicalize_url(url)
+    canonical=party_menu_detail_key(canonical) or canonical
     if key:=audited_party_document_key(canonical):
         return key
     if key:=danang_detail_key(canonical):

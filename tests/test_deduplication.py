@@ -19,6 +19,29 @@ class DeduplicationIdentityTests(unittest.TestCase):
         self.assertFalse(index.contains("",b+"?version=2"))
         self.assertFalse(index.contains("",f.replace("c8b39","other")))
 
+
+    def test_party_menu_navigation_alias_retains_other_identifiers(self):
+        from scanner.deduplication import document_url_key
+        from scanner.persistent_memory import RunSeenIndex
+        root="https://dangcongsan.vn/van-ban-cua-dang/"
+        a=root+"huong-dan-so-27-hd-btgtw-ngay-24-12-2026-cua-ban-tuyen-giao-trung-uong-ky-niem-cac-ngay-le-lon-va-su-kien-lich-su-quan-t.html"
+        menu="menuId=6825579653d58aefae04bfb5"
+        b=a+"?"+menu
+        category=a+"?categoryId=1902447"
+        self.assertEqual(document_url_key(a),document_url_key(b))
+        self.assertEqual(document_url_key(category),document_url_key(a+"?"+menu+"&categoryId=1902447"))
+        self.assertEqual(document_url_key(category),document_url_key(a+"?categoryId=1902447&"+menu))
+        index=RunSeenIndex({"urls":{b:"old"}})
+        self.assertTrue(index.contains("",a))
+        self.assertFalse(index.contains("",category))
+        for other in (a+"?menuId=other",b+"&revision=2",b+"&"+menu,
+                      a+"?categoryId=999&"+menu,a.replace("2026","2025"),
+                      a.replace("dangcongsan.vn","other.gov.vn")+"?"+menu,
+                      a.replace("/van-ban-cua-dang/","/tin-tuc/")+"?"+menu):
+            self.assertNotEqual(document_url_key(other),document_url_key(a))
+        self.assertNotEqual(document_url_key("https://dangcongsan.vn/van-ban-cua-dang?"+menu),
+                            document_url_key("https://dangcongsan.vn/van-ban-cua-dang"))
+
     def test_thanh_hoa_document_detail_case_alias_only(self):
         from scanner.deduplication import document_url_key
         from scanner.persistent_memory import RunSeenIndex
