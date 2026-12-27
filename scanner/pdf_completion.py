@@ -1355,6 +1355,33 @@ def reconcile_known_number_alias(row,ref,queue):
     return True
 
 
+def triage_verified_old(queue,ref,row,now):
+    """Classify a proven historical PDF immediately, keeping its evidence.
+
+    Use the same strict proof gate as backlog triage; do not infer age
+    from listing dates, mismatched numbers or unsupported files.
+    Returns (excluded, conflicting_new_reference).
+    """
+    proof=row.get("proof") or {}
+    day=parse_date(proof.get("date"))
+    if not day or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf" or normalize_document_number(proof.get("doc_number"))!=ref or not public_url(proof.get("attachment_url")):
+        return False,False
+    if (vietnam_calendar_day(now)-day.date()).days<=60:
+        return False,False
+    # A conflicting title/number may name a distinct newer instrument.
+    # Preserve the proof, and schedule the explicit reference independently.
+    from .normalizer import extract_doc_info
+    kind,number=extract_doc_info(row.get("title",""))
+    hinted=pdf_reference({"title":row.get("title",""),"doc_number":number,"doc_type":kind or ""})
+    conflict=bool(hinted and hinted!=ref)
+    if conflict:
+        schedule(queue,{"title":row.get("title",""),"doc_number":hinted,"doc_type":document_type_from_number(hinted)},now=now)
+        row["conflicting_new_reference"]=hinted
+    row.update({"status":"excluded_old","triage_reason":"Ngày ban hành trên trang đầu PDF vượt 60 ngày","updated_at":now.isoformat(timespec="seconds")})
+    row.pop("retry_after",None)
+    return True,conflict
+
+
 def triage_pdf_backlog(queue,now=None):
     """Close proven historical records and exact audited number aliases; preserve other mismatches."""
     now=now or datetime.now(timezone.utc)
@@ -1385,25 +1412,9 @@ def triage_pdf_backlog(queue,now=None):
                 row["lookup_status"]="verified"
                 merge_pdf_candidates(row,(proof["attachment_url"],hints[ref]["catalog_url"],
                                           hints[ref].get("gazette_catalog_url","")))
-        day=parse_date(proof.get("date"))
-        if not day or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf" or normalize_document_number(proof.get("doc_number"))!=ref or not public_url(proof.get("attachment_url")):
-            continue
-        if (vietnam_calendar_day(now)-day.date()).days<=60:
-            continue
-        # A conflicting title/number may be a misidentified newer instrument.
-        # Preserve the original evidence and independently schedule the explicit reference.
-        from .normalizer import extract_doc_info
-        kind,number=extract_doc_info(row.get("title",""))
-        hinted=pdf_reference({"title":row.get("title",""),"doc_number":number,"doc_type":kind or ""})
-        if hinted and hinted!=ref:
-            stats["number_conflict"]+=1
-            schedule(queue,{"title":row.get("title",""),"doc_number":hinted,"doc_type":document_type_from_number(hinted)},now=now)
-            # The verified old reference is not the newer title; keep the proof
-            # in history and independently queue the newer number.
-            row["conflicting_new_reference"]=hinted
-        row.update({"status":"excluded_old","triage_reason":"Ngày ban hành trên trang đầu PDF vượt 60 ngày","updated_at":now.isoformat(timespec="seconds")})
-        row.pop("retry_after",None)
-        stats["excluded_old"]+=1
+        excluded,conflict=triage_verified_old(queue,ref,row,now)
+        stats["excluded_old"]+=int(excluded)
+        stats["number_conflict"]+=int(conflict)
     return stats
 
 def pdf_lane_view(queue,lane,now=None):
@@ -1556,6 +1567,13 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                 queue["items"][ref]=row
                 stats["checked"]+=1
                 stats["verified_checked"]+=1
+                # The proof was obtained after the opening triage. Retire
+                # an exact historical original before it enters ready
+                # delivery, rather than manufacturing a manual conflict.
+                if row.get("status")=="ready":
+                    excluded,conflict=triage_verified_old(queue,ref,row,datetime.now(timezone.utc))
+                    stats["triage_excluded_old"]+=int(excluded)
+                    stats["triage_number_conflict"]+=int(conflict)
                 save_queue(queue)
     # Newly verified items can be sent in the same run, without spending search quota.
     deliver_ready(deadline)
