@@ -77,6 +77,38 @@ class SourceDiscoveryTests(unittest.TestCase):
         self.assertEqual(discovery.extract_source_candidates(html,root),[])
         self.assertEqual(discovery._read(self.path)["items"],rows)
 
+    def test_medinet_verified_navigation_and_detail_routes_are_not_sources(self):
+        from scanner.source_urls import MEDINET_BLUEZONE_LISTING,is_medinet_contact,is_medinet_bluezone_detail
+        from scanner.deep_document_discovery import is_article
+        host="https://medinet.hochiminhcity.gov.vn"
+        contacts=[host+"/"+p+"/Contact.aspx" for p in (
+            "van-ban-chi-dao-dieu-hanh-cai-cach-hanh-chinh",
+            "van-ban-cua-so-y-te","van-ban-phap-luat","van-ban-qlnn-ve-y-te")]
+        articles=[host+"/van-ban-qlnn-ve-y-te/vv-trien-khai-cai-dat-va-su-dung-ung-dung-bluezone-"+suffix+".aspx"
+                  for suffix in ("c4638-31679","vbct4638-31679")]
+        retained=[MEDINET_BLUEZONE_LISTING,host+"/van-ban-vb25.aspx",host+"/van-ban-phap-luat-vb1291.aspx"]
+        rows={u:{"status":"active","name":"Văn bản","origin_url":MEDINET_BLUEZONE_LISTING}
+              for u in contacts+articles+retained}
+        rows[articles[0]]["origin_url"]=host+"/Default.aspx"
+        discovery._write({"items":rows},self.path)
+        self.assertEqual({r["url"] for r in discovery.active_sources(path=self.path)},set(retained))
+        self.assertEqual({r["link"] for r in discovery.medinet_bluezone_article_seeds(path=self.path)},set(articles))
+        self.assertEqual(discovery._read(self.path)["items"],rows)
+        self.assertTrue(all(is_medinet_contact(u) and not is_article(u) for u in contacts))
+        self.assertTrue(all(is_medinet_bluezone_detail(u) and is_article(u) for u in articles))
+        for u in contacts+articles:
+            self.assertFalse(is_medinet_contact(u+"?unknown=1"))
+            self.assertFalse(is_medinet_bluezone_detail(u+"?unknown=1"))
+            self.assertFalse(is_medinet_contact(u.replace("medinet.hochiminhcity.gov.vn","other.gov.vn")))
+            self.assertFalse(is_medinet_bluezone_detail(u.replace("medinet.hochiminhcity.gov.vn","other.gov.vn")))
+        html="".join(f'<a href="{u}">Văn bản pháp luật</a>' for u in contacts+articles)
+        self.assertEqual(discovery.extract_source_candidates(html,MEDINET_BLUEZONE_LISTING),[])
+        pending={u:dict(row,status="pending",attempts=0) for u,row in rows.items()}
+        discovery._write({"items":pending},self.path)
+        self.assertEqual({r["url"] for r in discovery.pending_candidates(path=self.path)},set(retained))
+        self.assertEqual(discovery.medinet_bluezone_article_seeds(path=self.path),[])
+        self.assertEqual(discovery._read(self.path)["items"],pending)
+
     def test_legacy_active_details_are_not_recurring_sources(self):
         detail_urls=[
             "http://csdl.ubdt.gov.vn/noidung/vanban/Pages/chi-tiet-vbpq.aspx?ItemId=21157",
