@@ -16,6 +16,9 @@ from .pdf_file_roles import is_supplement_pdf
 # Integrity was checked with pdfsig; the local certificate trust chain was not
 # established. This is a pinned provenance exception, not a government-host allowlist.
 SIGNED_MINISTRY_AUDIT_ORIGINS = {
+    "12/2026/TT-BVHTTDL": ("https://bvhttdl.gov.vn/uploads/pdf/2026/05/26/tt-12.pdf",
+        "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=122803",
+        "5f2fb1b0235a77a2e90f834eaab490e5ecf64aca34a22091e261343d2a283526", 638540, 9, "Bộ Văn hóa - Thể thao và Du lịch"),
     "29/2026/TT-BNV": ("https://thankhe.hungyen.gov.vn/uploads/files/2026/11/10/Th%C3%B4ng%20t%C6%B0%20s%E1%BB%91%2029%20c%E1%BB%A7a%20B%E1%BB%99%20N%E1%BB%99i%20v%E1%BB%A5.pdf",
         "https://thankhe.hungyen.gov.vn/trien-khai-thuc-hien-thong-tu-so-292026tt-bnv-ngay-30102026-cua-bo-truong-bo-noi-vu-c21311.html",
         "cdf6900bc6f8ec4706bfad03cac3973ccccf2e86d3e4cb30fb9b5aacfc52a85d", 981258, 4, "Bộ Nội vụ"),
@@ -33,7 +36,7 @@ SIGNED_MINISTRY_AUDIT_ORIGINS = {
         "a6e6ded7247c2851ce8f258fb857e4a6d48e1da150601bc2f117fb8389ceb93e", 4773750, 205, "BỘ TÀI CHÍNH"),
 }
 # Exact historic copies cannot become active delivery proofs even if a registry flag changes.
-SIGNED_HISTORICAL_ONLY = {"35/2026/TT-BTC": "2026-03-31", "55/2026/TT-BTC": "2026-05-15"}
+SIGNED_HISTORICAL_ONLY = {"35/2026/TT-BTC": "2026-03-31", "55/2026/TT-BTC": "2026-05-15", "12/2026/TT-BVHTTDL":"2026-05-22"}
 
 # Exact independently audited metadata error: the provincial page labels
 # 476 but its own attached full PDF says 46, and pages 2–145 match the
@@ -188,6 +191,9 @@ def document_delivery_link(row):
     if (host.endswith(".gov.vn") and row.get("structured_issue_date_evidence")
             and (row.get("catalog_number_evidence") or row.get("structured_number_evidence"))
             and normalize_document_number(row.get("doc_number")) and parse_date(row.get("issue_date"))):
+        from .source_urls import bvhttdl_detail_id
+        if bvhttdl_detail_id(page) and row.get("structured_agency_evidence"):
+            return page
         keys=("p_steering","docid","documentid","itemid")
         if any(len(params.get(k,[]))==1 and params[k][0].isdigit() for k in keys):
             return page

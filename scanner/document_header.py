@@ -327,6 +327,21 @@ def parse_header(text, allow_undated_law=False):
     if dates: result["issue_date"]=dates[0]
     else: result["header_identity"]=True
     if agency: result["agency"]=agency
+    # For the observed VHTTDL catalogue authority disagreements, distinguish
+    # an actually printed masthead from agency inferred from the number code.
+    # Do not infer a positive flag from signature overlay or cited subject.
+    if issuer in {"Bộ Văn hóa, Thể thao và Du lịch","Thủ tướng Chính phủ"}:
+        masthead=[]
+        for line in identity_head[:12]:
+            if re.search(r"(?i)(?:^|\s)(?:số|so)\s*[:：]?\s*\d",line) or re.search(r"(?i)^\s*v\s*/\s*v\b",line):
+                break
+            visible=" ".join(re.sub(r"[^a-z0-9]+"," ",fold(authority_line(line))).split())
+            if visible:
+                masthead.append(visible)
+        expected=" ".join(re.sub(r"[^a-z0-9]+"," ",fold(issuer)).split())
+        if any(line==expected or (i+1<len(masthead) and line+" "+masthead[i+1]==expected)
+               for i,line in enumerate(masthead)):
+            result["issuer_masthead_evidence"]=True
     if kind: result["doc_type"]=kind
     if kind=="Quyết định" and number.endswith("/QĐ-UBND"):
         if investment_heading is not None:

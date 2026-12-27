@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 
 from .normalizer import canonicalize_url, clean_title, extract_doc_info
-from .source_urls import migrated_danang_policy_source, is_danang_policy_article, is_moit_environment_detail, MOIT_ENVIRONMENT_SOURCE, is_medinet_contact, is_medinet_bluezone_detail, MEDINET_BLUEZONE_LISTING, medinet_catalogue_parent
+from .source_urls import migrated_danang_policy_source, is_danang_policy_article, is_moit_environment_detail, MOIT_ENVIRONMENT_SOURCE, is_medinet_contact, is_medinet_bluezone_detail, MEDINET_BLUEZONE_LISTING, medinet_catalogue_parent, migrated_bvhttdl_catalogue, bvhttdl_detail_id, bvhttdl_listing_query, BVHTTDL_ROOT
 
 ROOT = Path(__file__).resolve().parent.parent
 DISCOVERY_PATH = ROOT / "data" / "discovered_sources.json"
@@ -59,7 +59,7 @@ def looks_like_document_detail_url(url, label=""):
     document-like patterns rather than the extension alone.
     """
     if (is_danang_policy_article(url) or is_moit_environment_detail(url)
-            or is_medinet_contact(url) or is_medinet_bluezone_detail(url) or medinet_catalogue_parent(url)):
+            or is_medinet_contact(url) or is_medinet_bluezone_detail(url) or medinet_catalogue_parent(url) or bvhttdl_detail_id(url)):
         return True
     parsed = urlsplit(str(url or ""))
     # The extraction gate already rejects numeric per-document query IDs.
@@ -129,12 +129,12 @@ def extract_source_candidates(html, page_url, source_name="", source_group="Văn
         if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
             continue
         url = canonicalize_url(urljoin(page_url, href))
-        url = migrated_danang_policy_source(url) or url
+        url = migrated_danang_policy_source(url) or migrated_bvhttdl_catalogue(url) or url
         parsed = urlsplit(url)
         host = (parsed.hostname or "").lower()
         if (parsed.scheme not in {"http", "https"} or not host or host in EXCLUDED_HOSTS
                 or parsed.username or parsed.password or parsed.port not in {None, 80, 443}
-                or canonicalize_url(url) == (migrated_danang_policy_source(page_url) or canonicalize_url(page_url))):
+                or canonicalize_url(url) == (migrated_danang_policy_source(page_url) or migrated_bvhttdl_catalogue(page_url) or canonicalize_url(page_url))):
             continue
 
         same_site = _same_site(url, page_url)
@@ -210,7 +210,8 @@ def _write(data, path=DISCOVERY_PATH):
 def _pending_eligible(url,row):
     return (row.get("status")=="pending" and int(row.get("attempts",0))<3
             and not looks_like_document_detail_url(url,row.get("anchor_label") or row.get("name",""))
-            and (not migrated_danang_policy_source(url) or migrated_danang_policy_source(url)==url))
+            and (not migrated_danang_policy_source(url) or migrated_danang_policy_source(url)==url)
+            and (not migrated_bvhttdl_catalogue(url) or migrated_bvhttdl_catalogue(url)==url))
 
 
 def _round_robin_hosts(rows):
@@ -251,7 +252,7 @@ def record_candidates(candidates, path=DISCOVERY_PATH, max_total=500):
     new={}
     for candidate in candidates:
         url=canonicalize_url(candidate.get("url",""))
-        url=migrated_danang_policy_source(url) or url
+        url=migrated_danang_policy_source(url) or migrated_bvhttdl_catalogue(url) or url
         if not url:
             continue
         current=items.get(url)
@@ -370,3 +371,15 @@ def medinet_catalogue_article_seeds(listing,path=DISCOVERY_PATH):
     return [{"link":url,"title":row.get("anchor_label") or row.get("name") or url}
             for url,row in items.items() if row.get("status")=="active"
             and listing and medinet_catalogue_parent(url)==listing]
+
+
+def bvhttdl_article_seeds(path=DISCOVERY_PATH):
+    """Keep actual prior detail observations in the canonical root's bounded review.
+    The stored registry is not edited. Pending/active details are not listings.
+    """
+    items=_read(path).get("items",{})
+    return [{"link":url,"title":row.get("anchor_label") or row.get("name") or url}
+            for url,row in items.items() if row.get("status") in {"active","pending"}
+            and bvhttdl_detail_id(url) and
+            (migrated_bvhttdl_catalogue(row.get("origin_url"))==BVHTTDL_ROOT
+             or bvhttdl_listing_query(row.get("origin_url")) is not None)]

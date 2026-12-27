@@ -273,6 +273,13 @@ def parse_html_items(html,page_url,config):
         from .dien_bien import parse_dien_bien_table
         return parse_dien_bien_table(html,page_url,config)
     soup=BeautifulSoup(html,"html.parser"); results=[]
+    from .source_urls import bvhttdl_listing_query
+    if bvhttdl_listing_query(page_url) is not None:
+        from .bvhttdl import catalogue_rows
+        scoped=catalogue_rows(soup,page_url)
+        if scoped is None:
+            raise SourceFetchError("PARSER","Bộ VHTTDL: cấu trúc danh mục chưa xác minh.",url=page_url)
+        return scoped,soup
     from .source_urls import MEDINET_CATALOGUES
     if page_url in MEDINET_CATALOGUES and not config.get("scan_body_files"):
         from .medinet import medinet_catalogue_rows
@@ -935,6 +942,24 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_access_status"]="outside_approved_source"
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            from .source_urls import bvhttdl_detail_id
+            if bvhttdl_detail_id(link):
+                from .bvhttdl import detail_record
+                detail=detail_record(soup,final_url) if bvhttdl_detail_id(final_url)==bvhttdl_detail_id(link) else None
+                known=normalize_document_number(item.get("doc_number"))
+                if not detail or (known and known!=detail["doc_number"]):
+                    item["detail_identity_conflict"]=True
+                    item["detail_access_status"]="retryable_error"
+                    if deep_article and memory_source:
+                        deep_memory.record(memory_source,link,title,[],[],0,"BVHTTDL_DETAIL_UNVERIFIED")
+                    continue
+                item.update(detail)
+                item.pop("_sitemap_attachment_only",None)
+                # The own public detail was parsed, not the unrelated sibling JSON.
+                # File candidates still go through ordinary exact header verification.
+                if deep_article and memory_source:
+                    deep_memory.record(memory_source,link,title,[],[],0)
+                continue
             party=party_detail_metadata(soup,final_url)
             if party:
                 current=normalize_document_number(item.get("doc_number"))
@@ -1121,6 +1146,10 @@ def enrich_items_from_detail(session, items, base_url, config):
     return items
 
 def find_next_page(soup,page_url,config):
+    from .source_urls import bvhttdl_listing_query
+    if bvhttdl_listing_query(page_url) is not None:
+        from .bvhttdl import next_page
+        return next_page(soup,page_url)
     if config.get("public_document_catalog")=="lamdong_gazette":
         current=urlsplit(page_url)
         if current.hostname!="congbao.lamdong.gov.vn" or current.path!="/":
@@ -1821,8 +1850,14 @@ def scan_source(source,config):
             from .deep_document_discovery import is_article
             memory_source=config["_deep_memory_source"]
             allowed=config.get("allowed_final_domains") or [urlsplit(base_url).hostname]
-            leads=[x for x in items if is_article(x.get("link","")) and allowed_host(x.get("link",""),allowed)]
+            leads=[x for x in items if is_article(x.get("link","")) and allowed_host(x.get("link",""),allowed)
+                   and not (x.get("bvhttdl_catalogue") and x.get("structured_number_evidence") and x.get("structured_issue_date_evidence"))]
             seeds=[]
+            from .source_urls import BVHTTDL_ROOT
+            if primary_access_ok and base_url==memory_source==BVHTTDL_ROOT:
+                from .source_discovery import bvhttdl_article_seeds
+                current_urls={canonicalize_url(row.get("link","")) for row in items}
+                seeds=[row for row in bvhttdl_article_seeds() if canonicalize_url(row["link"]) not in current_urls]
             if primary_access_ok and base_url.rstrip("/")==MOIT_ENVIRONMENT_SOURCE and memory_source.rstrip("/")==MOIT_ENVIRONMENT_SOURCE:
                 from .source_discovery import moit_environment_article_seeds
                 seeds=moit_environment_article_seeds()
@@ -1834,7 +1869,12 @@ def scan_source(source,config):
                 from .source_discovery import medinet_catalogue_article_seeds
                 seeds=list({row["link"]:row for row in seeds+medinet_catalogue_article_seeds(base_url)}.values())
             changes=deep_memory.register(memory_source,leads,seed_items=seeds) if seeds else deep_memory.register(memory_source,leads)
-            retries=deep_memory.due(memory_source,limit=3,exclude=[x["link"] for x in leads if x.get("_deep_change")])
+            excluded=[x["link"] for x in leads if x.get("_deep_change")]
+            # Current structured ministry rows already expose their own files;
+            # do not spend historical slots reloading those detail pages.
+            excluded.extend(x["link"] for x in items if x.get("bvhttdl_catalogue")
+                            and x.get("structured_number_evidence") and x.get("structured_issue_date_evidence"))
+            retries=deep_memory.due(memory_source,limit=3,exclude=excluded)
             refresh=deep_memory.refresh_due(memory_source,leads,limit=1)
             # No live listing/feed/sitemap evidence, and an explicit initial
             # connection failure on this exact origin. Probe a due old detail
@@ -1888,7 +1928,8 @@ def scan_source(source,config):
                 # date is evidence of discovery, even without a downloaded file.
                 # Only explicitly configured catalog sources may use this path.
                 page=item.get("source_url") or item.get("link","")
-                structured = (config.get("discover_structured_document_first") and item.get("structured_number_evidence") and item.get("structured_issue_date_evidence"))
+                structured = (config.get("discover_structured_document_first") and item.get("structured_number_evidence") and item.get("structured_issue_date_evidence")
+                              and (not item.get("bvhttdl_catalogue") or item.get("structured_agency_evidence")))
                 catalog = bool(item.get("catalog_number_evidence") and catalog_document_number(item.get("title",""),page,config))
                 if (structured or catalog) and own and allowed_host(page, config.get("allowed_final_domains") or attachment_domains) and not urlsplit(page).path.lower().endswith(FILE_SUFFIXES):
                     from .normalizer import parse_date
@@ -1945,6 +1986,11 @@ def scan_source(source,config):
                         item["catalogue_issue_date"]=item["issue_date"]
                         header["agency"]=AGENCY
                         header["title"]=item["title"]
+                    if item.get("bvhttdl_catalogue"):
+                        from .bvhttdl import header_agrees
+                        if not header_agrees(item,header):
+                            errors.append("BVHTTDL_HEADER_UNVERIFIED: số hiệu/ngày/cơ quan chưa khớp")
+                            continue
                     if config.get("public_document_catalog")=="lamdong_gazette":
                         from .normalizer import parse_date
                         # The numbered file is accepted only after its own first-page

@@ -118,3 +118,47 @@ def medinet_catalogue_parent(url):
     if pair and _MEDINET_CATALOG_CODES.get(pair[0])==pair[1]:
         return _MEDINET_HOST+"/"+pair[0]+"-vb"+pair[1]+".aspx"
     return ""
+
+
+# Public Ministry VHTTDL navigation on 27 Dec 2026. The old .htm template
+# serves no document table; only exact unfiltered legacy listing routes
+# migrate. Keep group filters and distinct document IDs independent.
+BVHTTDL_ROOT="https://bvhttdl.gov.vn/van-ban-quan-ly"
+
+
+def _bvhttdl_parts(url):
+    try:
+        p=urlsplit(str(url or ""))
+        if (p.scheme=="https" and p.hostname=="bvhttdl.gov.vn" and not p.username
+                and not p.password and p.port in (None,443) and not p.fragment):
+            return p
+    except (ValueError,TypeError):
+        pass
+    return None
+
+
+def migrated_bvhttdl_catalogue(url):
+    p=_bvhttdl_parts(url)
+    if p and not p.query and p.path.rstrip("/") in {
+            "/van-ban-quan-ly.htm","/van-ban-quanly.htm","/van-ban-quan-ly"}:
+        return BVHTTDL_ROOT
+    return ""
+
+
+def bvhttdl_listing_query(url):
+    p=_bvhttdl_parts(url)
+    if not p or p.path!="/van-ban-quan-ly":
+        return None
+    q=parse_qs(p.query,keep_blank_values=True)
+    if (set(q)-{"nhom","page"} or ("nhom" in q and q["nhom"] not in (["1"],["2"]))
+            or ("page" in q and (len(q["page"])!=1 or not re.fullmatch(r"[1-9]\d{0,3}",q["page"][0])))):
+        return None
+    return q
+
+
+def bvhttdl_detail_id(url):
+    p=_bvhttdl_parts(url)
+    if not p or p.path!="/van-ban-chi-tiet":
+        return ""
+    q=parse_qs(p.query,keep_blank_values=True)
+    return q["vbid"][0] if set(q)=={"vbid"} and len(q["vbid"])==1 and re.fullmatch(r"[1-9]\d{0,8}",q["vbid"][0]) else ""

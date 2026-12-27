@@ -2608,5 +2608,34 @@
       "pages": 2,
       "method": "pdf_ocr_header"
     }
+  },
+  "12/2026/TT-BVHTTDL": {
+    "url": "https://bvhttdl.gov.vn/uploads/pdf/2026/05/26/tt-12.pdf",
+    "date": "2026-05-22",
+    "sha256": "5f2fb1b0235a77a2e90f834eaab490e5ecf64aca34a22091e261343d2a283526",
+    "checked_at": "2026-12-27",
+    "catalog_url": "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=122803",
+    "signature_integrity": "whole_document_valid_chain_unverified",
+    "signature_cn": "Bộ Văn hóa - Thể thao và Du lịch",
+    "triage_only": true,
+    "provenance": "Exact public Ministry detail literal own record (not related rows) and independently downloaded signed complete PDF HTTP 200. First-page text and visual inspection confirm own 12, 22 May and issuing agency; final PDF signature integrity valid, chain unverified. Historical triage only, never delivery or deletion.",
+    "first_page_audit": {
+      "doc_number": "12/2026/TT-BVHTTDL",
+      "date": "2026-05-22",
+      "agency": "Bộ Văn hóa, Thể thao và Du lịch",
+      "title": "Quy định chi tiết một số điều của Luật Quảng cáo và Nghị định quy định chi tiết một số điều của Luật Quảng cáo",
+      "size_bytes": 638540,
+      "pages": 9,
+      "method": "pdf_text_header"
+    }
+  },
+  "453/2026/NĐ-CP": {
+    "url": "https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/hoi-dap-phap-luat/chaunhattan/2026-12-27/Nghi-dinh-453-2026.pdf",
+    "date": "2026-12-25",
+    "mirror_header_lead": true,
+    "checked_at": "2026-12-27",
+    "provenance": "Public TVPL article explicitly links this 57-page 19,335,118-byte scan. Visual first page own 453, issue date 25 Dec, Chính phủ; last page paper signature/seal; no embedded digital signature. Government news confirms issuance, subject and signer (not the same file). Discovery lead only; require independent live first-page exact number/date/issuer and receiver acknowledgement; do not treat as audited official-host proof.",
+    "source_url": "https://thuvienphapluat.vn/hoi-dap-phap-luat/nghi-dinh-4532026nd-cp-quy-dinh-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-hang-khong-dan-dung-go-138115748.html",
+    "official_announcement": "https://baochinhphu.vn/muc-xu-phat-vi-pham-hanh-chinh-linh-vuc-hang-khong-dan-dung-ap-dung-tu-15-2-2027-102261226153804872.htm"
   }
 }
