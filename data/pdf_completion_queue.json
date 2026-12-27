@@ -4681,18 +4681,35 @@
       "first_discovered_at": "2026-12-27T08:04:36+00:00",
       "last_discovered_at": "2026-12-27T08:04:36+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-27T12:16:59+00:00",
+      "proof": {
+        "agency": "Bộ Văn hóa, Thể thao và Du lịch",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://bvhttdl.gov.vn/uploads/pdf/2026/05/26/tt-12.pdf",
+        "audit_date": "2026-12-27",
+        "audit_sha256": "5f2fb1b0235a77a2e90f834eaab490e5ecf64aca34a22091e261343d2a283526",
+        "basis": "issue_date_attachment",
+        "date": "2026-05-22",
+        "date_source": "document_first_page",
+        "doc_number": "12/2026/TT-BVHTTDL",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định chi tiết một số điều của Luật Quảng cáo và Nghị định quy định chi tiết một số điều của Luật Quảng cáo"
+      },
       "sources": [
+        "https://bvhttdl.gov.vn/uploads/pdf/2026/05/26/tt-12.pdf",
+        "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=122803",
         "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-12-2026-TT-BVHTTDL-huong-dan-Luat-Quang-cao-va-Nghi-dinh-huong-dan-Luat-Quang-cao-707001.aspx",
         "https://thuvienphapluat.vn/van-ban/EN/Thuong-mai/Circular-12-2026-TT-BVHTTDL-elaboration-of-some-articles-of-the-Law-on-Advertising/710454/tieng-anh.aspx",
         "https://luatvietnam.vn/van-hoa/thong-tu-12-2026-tt-bvhttdl-quy-dinh-chi-tiet-luat-quang-cao-va-nghi-dinh-lien-quan-435571-d1.html",
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-12-2026-tt-bvhttdl-quy-dinh-chi-tiet-mot-so-dieu-cua-luat-quang-cao-va-nghi-dinh-quy-dinh-chi-tiet-mot-so-dieu-cua-luat-quang-cao--c0d77ed0-62ef-11f1-9a9a-f1c60172dcd6"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư 12/2026/TT-BVHTTDL hướng dẫn Luật Quảng cáo và Nghị ...",
-      "updated_at": "2026-12-27T10:16:47+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-27T10:23:26+00:00"
     },
     "12/2026/TT-TANDTC": {
       "attempts": 76,
