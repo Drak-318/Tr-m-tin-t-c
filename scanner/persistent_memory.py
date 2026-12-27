@@ -95,6 +95,34 @@ def _lamdong_catalogue_alias(row):
     return document_identity(number,title,f"{body} tỉnh Lâm Đồng",link)
 
 
+def _hcm_catalogue_alias(row):
+    """Actual LuatVietnam HCM annual decisions: matching own heading + URL.
+    Read-time only; no historic key/row rewrite or cross-province equivalence.
+    """
+    import re
+    from urllib.parse import urlsplit
+    from .deduplication import document_identity
+    from .normalizer import normalize_document_number, clean_title
+    link=row.get("link","")
+    u=urlsplit(link)
+    if u.scheme!="https" or u.hostname!="luatvietnam.vn" or not str(row.get("agency","")).startswith("LuatVietnam"):
+        return ""
+    number=normalize_document_number(row.get("doc_number",""))
+    if not re.fullmatch(r"\d+/20\d{2}/(?:NQ-HĐND|QĐ-UBND)",number):
+        return ""
+    decision=number.endswith("QĐ-UBND")
+    kind="Quyết định" if decision else "Nghị quyết"
+    body="UBND" if decision else "HĐND"
+    issuer="Ủy ban nhân dân" if decision else "Hội đồng nhân dân"
+    prefix=("quyet-dinh-" if decision else "nghi-quyet-")+number.lower().replace("đ","d").replace("/","-")+"-tp-hcm-"
+    slug=u.path.rsplit("/",1)[-1]
+    title=clean_title(row.get("title",""))
+    if not (slug.startswith(prefix) and re.search(r"-\d+-d[12]\.html$",slug)
+            and re.match(r"^"+kind+r"\s+(?:số\s*)?"+re.escape(number)+r"\s+(?:của\s+"+issuer+r"\s+Thành phố Hồ Chí Minh|TP\.?\s*HCM)(?![\w])",title,re.I)):
+        return ""
+    return document_identity(number,title,f"{body} Thành phố Hồ Chí Minh",link)
+
+
 def _ninhbinh_53_catalogue_alias(row):
     """One verified legacy article row already represents resolution 53.
     Preserve its key and URL until a separate, audited Sheet enrichment.
@@ -147,7 +175,7 @@ class RunSeenIndex:
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
-                alias=_lamdong_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row)
+                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row)
                 if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
