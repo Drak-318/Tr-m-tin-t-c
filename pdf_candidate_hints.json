@@ -2500,5 +2500,59 @@
     "checked_at": "2026-12-26",
     "mirror_header_lead": true,
     "provenance": "Official provincial published full 7757481-byte 24-page copy; identical bytes from https://cdn.haiphong.gov.vn/gov-hpg/6850/steeringdocument/2026/7/tt08.2026.tt.btp-ve-thua-hanh-vien639191291738906010.pdf. Visual and OCR own 08, 16 May, Ministry of Justice. No embedded signature. Exact candidate only; live header must match."
+  },
+  "10/2026/TT-BNG": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/10-bng.signed.pdf",
+    "date": "2026-07-17",
+    "sha256": "407ef85f753d404e8a4f841911dd2196f393553e71acfa38f46910e26183c427",
+    "provenance": "Exact public Government catalogue and full PDF both returned HTTP 200; scanned first page rendered and visually checked own handwritten number and printed issue date, issuer, subject with corroborating OCR. Catalogue date agrees, signing timestamp not used. Historical triage only, no delivery or deletion.",
+    "checked_at": "2026-12-27",
+    "triage_only": true,
+    "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=219003&classid=1",
+    "first_page_audit": {
+      "doc_number": "10/2026/TT-BNG",
+      "date": "2026-07-17",
+      "agency": "Bộ Ngoại giao",
+      "title": "Hướng dẫn một số nội dung thuộc thẩm quyền của Bộ Ngoại giao theo quy định tại Nghị định số 289/2025/NĐ-CP của Chính phủ hướng dẫn thi hành Nghị quyết số 197/2025/QH15 ngày 17 tháng 5 năm 2025 của Quốc hội về một số cơ chế, chính sách đặc biệt tạo đột phá trong xây dựng và tổ chức thi hành pháp luật",
+      "size_bytes": 2498729,
+      "pages": 25,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "42/2026/TT-NHNN": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/8/42-nhnn.signed.pdf",
+    "date": "2026-08-26",
+    "sha256": "53c61e2f0a18ff92236eecac528e92006130a45954622190bbab9344a351cb6f",
+    "provenance": "Exact public Government catalogue and full PDF both returned HTTP 200; scanned first page rendered and visually checked own handwritten number and printed issue date, issuer, subject with corroborating OCR. Catalogue date agrees, signing timestamp not used. Historical triage only, no delivery or deletion.",
+    "checked_at": "2026-12-27",
+    "triage_only": true,
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=219296&classid=1",
+    "first_page_audit": {
+      "doc_number": "42/2026/TT-NHNN",
+      "date": "2026-08-26",
+      "agency": "Ngân hàng Nhà nước Việt Nam",
+      "title": "Sửa đổi, bổ sung một số điều của Thông tư số 03/2020/TT-NHNN quy định về tiêu huỷ tiền của Ngân hàng Nhà nước Việt Nam",
+      "size_bytes": 2689921,
+      "pages": 5,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "43/2026/TT-NHNN": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/8/43-nhnn.signed.pdf",
+    "date": "2026-08-27",
+    "sha256": "2ce8819066caaa5d6f56f4e8b958ea7fe6f43818027b84cd85f8c3ff0d0ccf79",
+    "provenance": "Exact public Government catalogue and full PDF both returned HTTP 200; scanned first page rendered and visually checked own handwritten number and printed issue date, issuer, subject with corroborating OCR. Catalogue date agrees, signing timestamp not used. Historical triage only, no delivery or deletion.",
+    "checked_at": "2026-12-27",
+    "triage_only": true,
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=219319",
+    "first_page_audit": {
+      "doc_number": "43/2026/TT-NHNN",
+      "date": "2026-08-27",
+      "agency": "Ngân hàng Nhà nước Việt Nam",
+      "title": "Hướng dẫn hoạt động thanh toán và chuyển tiền liên quan đến kinh doanh chuyển khẩu hàng hóa",
+      "size_bytes": 475714,
+      "pages": 3,
+      "method": "pdf_ocr_header"
+    }
   }
 }
