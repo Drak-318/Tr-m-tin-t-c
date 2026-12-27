@@ -36,11 +36,11 @@
       "status": "error"
     },
     "10/2026/TT-VPCP": {
-      "attempts": 4,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:59+00:00",
-      "retry_after": "2026-12-27T02:55:59+00:00",
-      "status": "deferred"
+      "attempts": 5,
+      "detail": "RATE_LIMIT: Website trả HTTP 429: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%2210/2026/TT-VPCP%22&hl=vi&gl=VN&ceid=VN:vi | DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:11:02+00:00",
+      "retry_after": "2026-12-28T03:11:02+00:00",
+      "status": "error"
     },
     "100/2026/TT-BGD": {
       "attempts": 4,
@@ -344,11 +344,11 @@
       "status": "no_result"
     },
     "127/2026/TT-BGDĐT": {
-      "attempts": 1,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:59+00:00",
-      "retry_after": "2026-12-27T02:55:59+00:00",
-      "status": "deferred"
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:11:13+00:00",
+      "retry_after": "2026-12-28T03:11:13+00:00",
+      "status": "error"
     },
     "13/2026/TT-BNG": {
       "attempts": 1,
@@ -827,11 +827,11 @@
       "status": "no_result"
     },
     "179/2026/TT-BCA": {
-      "attempts": 10,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:57+00:00",
-      "retry_after": "2026-12-27T02:55:57+00:00",
-      "status": "deferred"
+      "attempts": 11,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-27T03:10:44+00:00",
+      "retry_after": "2026-12-28T03:10:44+00:00",
+      "status": "no_result"
     },
     "179/2026/TT-BTC": {
       "attempts": 9,
@@ -1016,11 +1016,11 @@
       "status": "no_result"
     },
     "190/2026/TT-BTC": {
-      "attempts": 1,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:58+00:00",
-      "retry_after": "2026-12-27T02:55:58+00:00",
-      "status": "deferred"
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:10:58+00:00",
+      "retry_after": "2026-12-28T03:10:58+00:00",
+      "status": "error"
     },
     "191/2026/TT-BCA": {
       "attempts": 4,
@@ -1121,11 +1121,11 @@
       "status": "no_result"
     },
     "20/2026/TT-BVHTTDL": {
-      "attempts": 2,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:56+00:00",
-      "retry_after": "2026-12-27T02:55:56+00:00",
-      "status": "deferred"
+      "attempts": 3,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:10:34+00:00",
+      "retry_after": "2026-12-28T03:10:34+00:00",
+      "status": "error"
     },
     "20/2026/TT-TANDTC": {
       "attempts": 2,
@@ -1359,11 +1359,11 @@
       "status": "error"
     },
     "225/2026/TT-BQP": {
-      "attempts": 53,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:55+00:00",
-      "retry_after": "2026-12-27T02:55:55+00:00",
-      "status": "deferred"
+      "attempts": 54,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:10:27+00:00",
+      "retry_after": "2026-12-28T03:10:27+00:00",
+      "status": "error"
     },
     "226/2026/TT-BQP": {
       "attempts": 8,
@@ -1457,11 +1457,11 @@
       "status": "error"
     },
     "24/2026/TT-BNV": {
-      "attempts": 5,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:56+00:00",
-      "retry_after": "2026-12-27T02:55:56+00:00",
-      "status": "deferred"
+      "attempts": 6,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-27T03:10:30+00:00",
+      "retry_after": "2026-12-28T03:10:30+00:00",
+      "status": "no_result"
     },
     "24/2026/TT-BTP": {
       "attempts": 94,
@@ -2170,6 +2170,13 @@
       "retry_after": "2026-12-27T02:55:59+00:00",
       "status": "deferred"
     },
+    "465/2026/TT-BNNMT": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:10:29+00:00",
+      "retry_after": "2026-12-28T03:10:29+00:00",
+      "status": "error"
+    },
     "466/2026/TT-BNNMT": {
       "attempts": 1,
       "detail": "DDGSException: No results found.",
@@ -2281,6 +2288,13 @@
       "last_checked_at": "2026-12-22T14:19:22+00:00",
       "retry_after": "2026-12-23T14:19:22+00:00",
       "status": "no_result"
+    },
+    "5/2026/TT-TANDTC": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:10:37+00:00",
+      "retry_after": "2026-12-28T03:10:37+00:00",
+      "status": "error"
     },
     "5/2026/TT-VPCP": {
       "attempts": 231,
@@ -2661,11 +2675,11 @@
       "status": "no_result"
     },
     "65/2026/TT-NHNN": {
-      "attempts": 3,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:58+00:00",
-      "retry_after": "2026-12-27T02:55:58+00:00",
-      "status": "deferred"
+      "attempts": 4,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-27T03:10:51+00:00",
+      "retry_after": "2026-12-28T03:10:51+00:00",
+      "status": "no_result"
     },
     "66/2026/QH16": {
       "attempts": 129,
@@ -2829,11 +2843,11 @@
       "status": "no_result"
     },
     "7/2026/TT-BNG": {
-      "attempts": 1,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:55+00:00",
-      "retry_after": "2026-12-27T02:55:55+00:00",
-      "status": "deferred"
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:10:24+00:00",
+      "retry_after": "2026-12-28T03:10:24+00:00",
+      "status": "error"
     },
     "7/2026/TT-BTP": {
       "attempts": 2,
@@ -2899,11 +2913,11 @@
       "status": "found"
     },
     "71/2026/TT-BXD": {
-      "attempts": 2,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:58+00:00",
-      "retry_after": "2026-12-27T02:55:58+00:00",
-      "status": "deferred"
+      "attempts": 3,
+      "detail": "Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.",
+      "last_checked_at": "2026-12-27T03:10:50+00:00",
+      "retry_after": "2026-12-28T03:10:50+00:00",
+      "status": "found"
     },
     "71/2026/TT-BYT": {
       "attempts": 7,
@@ -2990,11 +3004,11 @@
       "status": "error"
     },
     "73/2026/TT-BYT": {
-      "attempts": 5,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:59+00:00",
-      "retry_after": "2026-12-27T02:55:59+00:00",
-      "status": "deferred"
+      "attempts": 6,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:11:05+00:00",
+      "retry_after": "2026-12-28T03:11:05+00:00",
+      "status": "error"
     },
     "73/2026/TT-NHNN": {
       "attempts": 1,
@@ -3004,11 +3018,11 @@
       "status": "no_result"
     },
     "74/2026/QH16": {
-      "attempts": 3,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:42:48+00:00",
-      "retry_after": "2026-12-27T02:42:48+00:00",
-      "status": "deferred"
+      "attempts": 4,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:11:08+00:00",
+      "retry_after": "2026-12-28T03:11:08+00:00",
+      "status": "error"
     },
     "74/2026/TT-BKHCN": {
       "attempts": 3,
@@ -3228,11 +3242,11 @@
       "status": "error"
     },
     "8/2026/TT-BTP": {
-      "attempts": 2,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:57+00:00",
-      "retry_after": "2026-12-27T02:55:57+00:00",
-      "status": "deferred"
+      "attempts": 3,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:10:40+00:00",
+      "retry_after": "2026-12-28T03:10:40+00:00",
+      "status": "error"
     },
     "8/2026/TT-TANDTC": {
       "attempts": 1,
@@ -3396,11 +3410,11 @@
       "status": "no_result"
     },
     "84/2026/TT-BKHCN": {
-      "attempts": 2,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:58+00:00",
-      "retry_after": "2026-12-27T02:55:58+00:00",
-      "status": "deferred"
+      "attempts": 3,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-27T03:10:54+00:00",
+      "retry_after": "2026-12-28T03:10:54+00:00",
+      "status": "error"
     },
     "85/2026/TT-BCT": {
       "attempts": 7,
@@ -3438,11 +3452,11 @@
       "status": "error"
     },
     "86/2026/TT-BGD": {
-      "attempts": 2,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:55:57+00:00",
-      "retry_after": "2026-12-27T02:55:57+00:00",
-      "status": "deferred"
+      "attempts": 3,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-27T03:10:47+00:00",
+      "retry_after": "2026-12-28T03:10:47+00:00",
+      "status": "no_result"
     },
     "86/2026/TT-BGDDT": {
       "attempts": 1,
@@ -3648,11 +3662,11 @@
       "status": "no_result"
     },
     "91/2026/TT-BCT": {
-      "attempts": 2,
-      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
-      "last_checked_at": "2026-12-27T01:42:48+00:00",
-      "retry_after": "2026-12-27T02:42:48+00:00",
-      "status": "deferred"
+      "attempts": 3,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-27T03:11:11+00:00",
+      "retry_after": "2026-12-28T03:11:11+00:00",
+      "status": "no_result"
     },
     "91/2026/TT-BGD": {
       "attempts": 6,
