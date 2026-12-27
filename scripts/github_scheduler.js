@@ -272,6 +272,28 @@ async function recoverIndependentPdf({github, owner, repo, core, now, queue}) {
   }
 }
 
+// GitHub's default concurrency queue retains only one pending member. A
+// discretionary catch-up dispatch must not evict a queued PDF/delivery/other
+// writer. Inspect the real shared group, not only scan workflow run lists.
+// The public endpoint is available for this repository (read-only).
+async function sharedScanLease(github,owner,repo) {
+  try {
+    const response=await github.request("GET /repos/{owner}/{repo}/actions/concurrency_groups",{
+      owner,repo,per_page:100,headers:{"X-GitHub-Api-Version":"2026-03-10"}
+    });
+    const data=response.data, groups=data?.concurrency_groups;
+    if(!Array.isArray(groups)||!Number.isInteger(data.total_count)||
+       data.total_count!==groups.length||groups.length>100||
+       groups.some(g=>typeof g?.group_name!=="string"||!g.group_name.trim()))
+      return "unknown";
+    return groups.some(g=>g.group_name.toLowerCase()==="tram-tin-tuc-scan")?"busy":"idle";
+  } catch (_) {
+    // A failed or incomplete read is not evidence that the group is idle.
+    // Existing direct cron remains independent; never retry/dispatch blindly.
+    return "unknown";
+  }
+}
+
 module.exports = async function runScheduler({ github, context, core, pdfQueue = readPdfQueue }) {
   const { owner, repo } = context.repo;
   // All scan workflows share the same scanner concurrency lock. Inspect
@@ -390,13 +412,25 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
       ? (now - Date.parse(latestAnyCompleted.job.completed_at)) / 60000
       : Number.POSITIVE_INFINITY;
   
+    const dueQueue=inScanWindow&&globalCooldownAge>=5?pdfQueue():null;
+    const mayDispatch=inScanWindow&&globalCooldownAge>=5&&
+      (fullDue||fullRetryDue||priorityDue||hasDuePdfBacklog(dueQueue,now));
+    const sharedLease=mayDispatch?await sharedScanLease(github,owner,repo):null;
+    if(sharedLease)core.info("Shared scanner concurrency group: "+sharedLease);
     if (!inScanWindow) {
       action = "OUTSIDE_SCAN_WINDOW";
       reason = `Giờ Việt Nam ${vietnamClock}; chỉ quét trong khung 06:00–24:00.`;
     } else if (globalCooldownAge < 5) {
       action = "POST_COMPLETION_COOLDOWN";
       reason = `Last scan completed ${Math.round(globalCooldownAge)}m ago; wait until 5 minutes after completion`;
-    } else if (await recoverIndependentPdf({github,owner,repo,core,now,queue:pdfQueue()})) {
+    } else if (sharedLease==="busy") {
+      action="WAIT_SHARED_WRITER";
+      reason="Shared scanner concurrency group already holds or queues a job; no catch-up dispatch.";
+    } else if (sharedLease==="unknown") {
+      action="WAIT_SHARED_UNKNOWN";
+      reason="Shared scanner group could not be verified; leave normal cron unchanged and do not dispatch blindly.";
+      core.warning(reason);
+    } else if (await recoverIndependentPdf({github,owner,repo,core,now,queue:dueQueue})) {
       action = "DISPATCH_PDF_RECOVERY";
       reason = "Independent PDF verification overdue by at least 90 operating minutes; pending work is due. Resume source cadence next controller tick.";
     } else if (fullDue) {
@@ -460,3 +494,5 @@ module.exports.isScanAttempt = isScanAttempt;
 
 module.exports.pdfRecoveryDecision = pdfRecoveryDecision;
 module.exports.recoverIndependentPdf = recoverIndependentPdf;
+
+module.exports.sharedScanLease = sharedScanLease;
