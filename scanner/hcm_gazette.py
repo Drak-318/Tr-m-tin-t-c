@@ -145,13 +145,45 @@ def review_lead(row,today=None):
             "reason":"Công báo TP.HCM: đường dẫn tải công khai; chờ đối chiếu số hiệu, ngày và cơ quan trên trang đầu."}
 
 
+def expiring_review_batch(rows,limit,today=None):
+    """Reserve no more than half the caller's existing deep review budget.
+
+    The caller has already applied retry timing and terminal-state filters.
+    Only exact public catalogue routes approaching the existing 60-day
+    cutoff qualify; catalogue dates set order, never establish eligibility
+    for delivery without original-header proof.
+    """
+    today=today or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+    candidates=[]
+    used=set()
+    for row in rows:
+        if (row.get("gazette_catalogue")!="hcm_public" or not row.get("deep_file")
+                or not row.get("require_original_header") or row.get("exported_to_sheets")):
+            continue
+        link=row.get("link","")
+        route=document_route(link)
+        detail=document_route(row.get("discovery_article_url",""))
+        if (not route or not detail or route["view"]!="tai-ve" or detail["view"]!="attributes"
+                or not _same_document(route,detail) or row.get("doc_number")!=route["doc_number"]
+                or row.get("catalogue_issue_date")!=route["issue_date"] or link in used):
+            continue
+        day=parse_date(route["issue_date"])
+        if not day or not 55<=(today-day.date()).days<=60:
+            continue
+        used.add(link)
+        candidates.append((route["issue_date"],row))
+    candidates.sort(key=lambda pair:(pair[0],-int(pair[1].get("verification_priority") or 0),
+                    int(pair[1].get("attempts") or 0),str(pair[1].get("first_seen") or ""),
+                    pair[1]["link"]))
+    return [row for _,row in candidates[:max(0,limit//2)]]
+
 def parse_gazette_text(text):
     from .document_header import parse_header
     lines=(text or "").splitlines()
     # This exact printed Gazette banner precedes the instrument masthead and
     # digital-signing overlay. For this edition only, repair legacy font
     # encoding in the actual document below it, never use the Gazette date.
-    banner=next((i for i,line in enumerate(lines[:12]) if re.search(r"CÔNG BÁO TP\.HCM/Số\s+\d+/Ngày\s+\d{2}-\d{2}-20\d{2}",line)),None)
+    banner=next((i for i,line in enumerate(lines[:12]) if re.search(r"CÔNG BÁO TP\.HCM/Số\s+\d+(?:\+\d+){0,4}/Ngày\s+\d{2}-\d{2}-20\d{2}",line)),None)
     if banner is not None:
         text="\n".join(lines[banner+1:]).translate(str.maketrans({"ð":"đ","Ð":"Đ","ñ":"đ","Ñ":"Đ"}))
     return parse_header(text)

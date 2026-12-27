@@ -1151,14 +1151,23 @@ def main():
     # receives the heavier public PDF/Word header validation this run.
     deep_review_limit=4 if profile=="priority" else 10
     if supplemental_allowed("date_review"):
-        # Reserve at most half the deep-header slots for fresh provincial originals.
-        mirror_due=[row for row in due_reviews if (row.get("provincial_mirror") or row.get("ninhbinh_catalogue")) and int(row.get("attempts") or 0)==0]
+        # Work on exact city catalogue files nearing the age cutoff without
+        # adding new network requests or displacing all other review sources.
+        from scanner.hcm_gazette import expiring_review_batch
+        expiring=expiring_review_batch(due_reviews,deep_review_limit)
+        expiring_urls={row["link"] for row in expiring}
+        remaining_deep=deep_review_limit-len(expiring)
+        if expiring:
+            print(f"[HCM-GAZETTE-EXPIRING] {len(expiring)} hồ sơ gần hết cửa sổ 60 ngày, giữ giới hạn {deep_review_limit} tệp/lượt.")
+        # Reserve at most half of the remaining slots for fresh provincial originals.
+        mirror_due=[row for row in due_reviews if (row.get("provincial_mirror") or row.get("ninhbinh_catalogue")) and int(row.get("attempts") or 0)==0 and row.get("link") not in expiring_urls]
         mirror_due.sort(key=lambda row:(-int(row.get("verification_priority") or 0),row.get("first_seen","")))
-        mirror_selected=mirror_due[:max(1,deep_review_limit//2)]
-        mirror_urls={row["link"] for row in mirror_selected}
-        deep_candidates=mirror_selected+select_browser_reviews(
-            [row for row in due_reviews if (row.get("deep_file") or row.get("require_original_header")) and row.get("link") not in mirror_urls],
-            sequence_index,current_year,deep_review_limit-len(mirror_selected),sequence_watchlist)
+        mirror_selected=mirror_due[:min(remaining_deep,max(1,remaining_deep//2))]
+        selected_deep=expiring+mirror_selected
+        selected_deep_urls={row["link"] for row in selected_deep}
+        deep_candidates=selected_deep+select_browser_reviews(
+            [row for row in due_reviews if (row.get("deep_file") or row.get("require_original_header")) and row.get("link") not in selected_deep_urls],
+            sequence_index,current_year,deep_review_limit-len(selected_deep),sequence_watchlist)
         selected_urls={row["link"] for row in deep_candidates}
         ordinary_due=[row for row in due_reviews if not (row.get("deep_file") or row.get("require_original_header")) and row["link"] not in selected_urls]
         ordinary_limit=max(0,review_limit-len(deep_candidates))
