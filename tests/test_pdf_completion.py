@@ -435,6 +435,51 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertFalse(stats["receiver_compatible"])
         deliver.assert_not_called()
 
+    def test_newly_verified_historical_pdf_bypasses_delivery_and_manual_review(self):
+        from datetime import timedelta
+        from scanner.pdf_completion import process_queue, vietnam_calendar_day
+        now=datetime.now(timezone.utc)
+        year=vietnam_calendar_day(now).year
+        ref=f"11/{year}/TT-BNG"
+        proof={"doc_number":ref,"date":(vietnam_calendar_day(now)-timedelta(days=61)).isoformat(),
+               "date_source":"document_first_page","attachment_kind":"pdf",
+               "attachment_url":"https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/11-bng.signed.pdf",
+               "agency":"Bộ Ngoại giao","title":"Quy định về thi đua"}
+        queue={"items":{ref:{"status":"pending","doc_number":ref,"title":"Thông tư "+ref,"attempts":0}}}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value={}), \
+             patch("scanner.pdf_completion.save_queue"),patch("scanner.pdf_completion.process_subjects"), \
+             patch("scanner.sheets.complete_pdf_batch") as batch,patch("scanner.sheets.complete_pdf") as single:
+            stats=process_queue(queue,{},limit=1,delivery_limit=1,receiver_health={"version":"15.17"},
+                                lookup=lambda row:dict(proof))
+        row=queue["items"][ref]
+        self.assertEqual(row["status"],"excluded_old")
+        self.assertEqual(row["proof"],proof)
+        self.assertEqual(row["attempts"],1)
+        self.assertEqual(row.get("delivery_attempts",0),0)
+        self.assertEqual(stats["triage_excluded_old"],1)
+        self.assertEqual(stats["verified_checked"],1)
+        self.assertEqual(stats["delivery_attempted"],0)
+        self.assertEqual(stats["pending"],0)
+        self.assertEqual(stats["delivered"],0)
+        batch.assert_not_called()
+        single.assert_not_called()
+
+    def test_exact_sixty_day_pdf_and_mismatched_proof_are_not_old_triage(self):
+        from datetime import timedelta
+        from scanner.pdf_completion import triage_verified_old, vietnam_calendar_day
+        now=datetime.now(timezone.utc)
+        ref=f"76/{vietnam_calendar_day(now).year}/TT-BXD"
+        base={"doc_number":ref,"date_source":"document_first_page","attachment_kind":"pdf",
+              "attachment_url":"https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/76-bxd.signed.pdf"}
+        exact={**base,"date":(vietnam_calendar_day(now)-timedelta(days=60)).isoformat()}
+        older={**base,"date":(vietnam_calendar_day(now)-timedelta(days=61)).isoformat()}
+        for proof in (exact,{**older,"doc_number":"999/2026/TT-BXD"},
+                      {**older,"date_source":"source_posted_date"},{**older,"attachment_kind":"docx"},
+                      {**older,"attachment_url":""}):
+            row={"status":"ready","doc_number":ref,"proof":proof}
+            self.assertEqual(triage_verified_old({"items":{ref:row}},ref,row,now),(False,False))
+            self.assertEqual(row["status"],"ready")
+
     def test_separate_delivery_quota_preserves_search_work(self):
         from scanner.pdf_completion import process_queue
         queue={"items":{"80/2026/TT-BYT":{"status":"ready","attempts":0},
