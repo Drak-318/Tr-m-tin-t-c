@@ -121,3 +121,33 @@ class HCMGazetteTests(unittest.TestCase):
         self.assertEqual(result["listing_metrics"]["raw_listing_links"],1)
         self.assertFalse(result["primary_access_ok"])
         self.assertIn("TIMEOUT",result["error"])
+
+    def test_combined_gazette_issue_numbers_and_signer_overlay(self):
+        # The actual NQ78 and NQ79 PDFs have issue 420+421, with
+        # NQ78 sharing a line with the digital-signature issuer overlay.
+        [r]=catalogue_rows(BeautifulSoup(page(),"html.parser"),HDND)
+        lead=review_lead(r,date(2026,12,27))
+        for banner in ("CÔNG BÁO TP.HCM/Số 420+421/Ngày 15-12-2026  33",
+                       "BAN NHÂN DÂN THÀNH PHỐ HỒ CHÍ MINH CÔNG BÁO TP.HCM/Số 420+421/Ngày 15-12-2026  33"):
+            evidence=parse_gazette_text(TEXT.replace("CÔNG BÁO TP.HCM/Số 426/Ngày 15-12-2026  13",banner))
+            self.assertTrue(verified_header(lead,evidence,FILE))
+            self.assertEqual(evidence["issue_date"],"2026-10-30")
+            self.assertFalse(verified_header(lead,{**evidence,"issue_date":"2026-12-15"},FILE))
+
+    def test_expiring_batch_exact_bounded_and_retains_other_lanes(self):
+        from scanner.hcm_gazette import expiring_review_batch
+        [r]=catalogue_rows(BeautifulSoup(page(),"html.parser"),HDND)
+        base=review_lead(r,date(2026,12,27))
+        other={**base,"doc_number":"98/2026/NQ-HĐND",
+               "link":FILE.replace("/97-","/98-").replace("50442","50443"),
+               "discovery_article_url":ATTR.replace("/97-","/98-").replace("50442","50443"),
+               "verification_priority":98}
+        mismatch={**base,"discovery_article_url":ATTR.replace("50442","50443")}
+        wrong_date={**base,"catalogue_issue_date":"2026-12-15"}
+        rows=[base,other,other,mismatch,wrong_date,{**base,"gazette_catalogue":"other"},{**base,"exported_to_sheets":True}]
+        self.assertEqual(expiring_review_batch(rows,4,date(2026,12,27)),[other,base])
+        self.assertEqual(expiring_review_batch(rows,3,date(2026,12,27)),[other])
+        self.assertEqual(expiring_review_batch(rows,0,date(2026,12,27)),[])
+        self.assertEqual(expiring_review_batch(rows,4,date(2026,12,29)),[other,base])
+        self.assertEqual(expiring_review_batch(rows,4,date(2026,12,30)),[])
+        self.assertEqual(expiring_review_batch(rows,4,date(2026,12,20)),[])
