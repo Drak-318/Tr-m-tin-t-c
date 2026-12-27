@@ -813,6 +813,29 @@ def official_signed_ministry_origin(ref, link, hint):
             and hint.get("signature_integrity") == "whole_document_valid_chain_unverified")
 
 
+def independently_audited_large_government_file(ref, link, hint):
+    """Exact complete oversized publication, not a higher network/file cap.
+
+    The operator read the printed first page and the final signed page of the
+    complete official bytes; the last PDF signature covers the whole file.
+    Reuse only that immutable evidence. No arbitrary oversized upload, host,
+    changed SHA, first-page-only file or filename match qualifies.
+    """
+    audit=hint.get("first_page_audit",{})
+    return (
+        ref=="444/2026/NĐ-CP"
+        and link=="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/444_2026_ndcp_17122026-signed.signed.pdf"
+        and hint.get("catalog_url")=="https://vanban.chinhphu.vn/?pageid=27160&docid=220768"
+        and hint.get("sha256")=="295e1a429f863d9c586d1400a4d9b26b2020cda1f873891a776679dd0ae3864e"
+        and hint.get("signature_cn")=="CỤC THÔNG TIN VÀ TRUYỀN THÔNG CHÍNH PHỦ"
+        and hint.get("signature_integrity")=="whole_document_valid_chain_unverified"
+        and isinstance(audit,dict)
+        and audit.get("size_bytes")==60105262
+        and audit.get("pages")==123
+        and audit.get("date")=="2026-12-17"
+    )
+
+
 def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
     """Reuse a separately inspected first-page original, never a filename hint.
 
@@ -844,7 +867,9 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
             or audit.get("doc_number")!=ref or audit.get("date")!=hint.get("date")
             or audit.get("agency")!=issuer_from_document_number(ref)
             or not audit.get("title") or not re.fullmatch(r"[a-f0-9]{64}",str(hint.get("sha256","")))
-            or not isinstance(audit.get("size_bytes"),int) or not 0<audit["size_bytes"]<=32*1024*1024
+            or type(audit.get("size_bytes")) is not int
+            or not (0<audit["size_bytes"]<=32*1024*1024
+                    or (not triage_only and independently_audited_large_government_file(ref,link,hint)))
             or not isinstance(audit.get("pages"),int) or audit["pages"]<1
             or (gazette and audit["pages"]<2)):
         return {}

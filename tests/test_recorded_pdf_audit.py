@@ -15,7 +15,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),64)
+        self.assertEqual(len(active),65)
         self.assertNotIn("61/2026/TT-BYT",active)
         for ref in active:
             with self.subTest(ref=ref):
@@ -276,4 +276,32 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
             self.assertEqual(row["last_error"],"SourceLookupError")
             self.assertEqual(row["last_attachment_error"],"ATTACHMENT_HTTP_429")
             self.assertEqual(row["last_direct_attachment_error"],"ATTACHMENT_HTTP_429")
+
+    def test_exact_large_government_file_only_not_a_global_cap_increase(self):
+        from scanner.pdf_completion import completion_document
+        ref="444/2026/NĐ-CP"
+        row={"doc_number":ref,"status":"pending"}
+        now=datetime(2026,12,27,tzinfo=timezone.utc)
+        proof=audited_pdf_proof(ref,row,self.hints,now)
+        self.assertEqual(proof["doc_number"],ref)
+        self.assertEqual(proof["attachment_url"],self.hints[ref]["url"])
+        self.assertEqual(completion_document({**row,"proof":proof},now,{})["link"],proof["attachment_url"])
+        self.assertNotIn("receipt_status",proof)
+        self.assertEqual(row["status"],"pending")
+        for field,value in (("sha256","a"*64),("catalog_url","https://vanban.chinhphu.vn/?pageid=27160&docid=220769"),
+                            ("url",self.hints[ref]["url"].replace(".pdf","-trang-1.pdf")),
+                            ("signature_cn","other"),("signature_integrity","unverified")):
+            with self.subTest(field=field):
+                h=copy.deepcopy(self.hints);h[ref][field]=value
+                self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+        for field,value in (("size_bytes",60105261),("size_bytes",67108865),("pages",1),("date","2026-12-18")):
+            with self.subTest(audit=field):
+                h=copy.deepcopy(self.hints);h[ref]["first_page_audit"][field]=value
+                self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+        h=copy.deepcopy(self.hints);h[ref]["triage_only"]=True
+        self.assertEqual(audited_pdf_proof(ref,row,h,datetime(2027,3,1,tzinfo=timezone.utc),triage_only=True),{})
+        h=copy.deepcopy(self.hints);h[self.ref]["first_page_audit"]["size_bytes"]=60105262
+        self.assertEqual(audited_pdf_proof(self.ref,self.row,h,now),{})
+        self.assertEqual(audited_pdf_proof(ref,row,self.hints,datetime(2027,1,5,tzinfo=timezone.utc)),{})
+
 if __name__=="__main__": unittest.main()
