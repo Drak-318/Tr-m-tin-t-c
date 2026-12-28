@@ -15,11 +15,11 @@
       "status": "error"
     },
     "1/2026/TT-TANDTC": {
-      "attempts": 1,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%221%2F2026%2FTT-TANDTC%22) > operation timed out",
-      "last_checked_at": "2026-12-27T06:06:39+00:00",
-      "retry_after": "2026-12-28T06:06:39+00:00",
-      "status": "error"
+      "attempts": 2,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-28T06:14:14+00:00",
+      "retry_after": "2026-12-29T06:14:14+00:00",
+      "status": "no_result"
     },
     "1/2026/TT-VPCP": {
       "attempts": 5,
@@ -2192,11 +2192,11 @@
       "status": "no_result"
     },
     "218/2026/TT-BQP": {
-      "attempts": 19,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22218%2F2026%2FTT-BQP%22) > operation timed out",
-      "last_checked_at": "2026-12-27T06:06:28+00:00",
-      "retry_after": "2026-12-28T06:06:28+00:00",
-      "status": "error"
+      "attempts": 20,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-28T06:14:11+00:00",
+      "retry_after": "2026-12-29T06:14:11+00:00",
+      "status": "no_result"
     },
     "219/2026/TT-BQP": {
       "attempts": 5,
