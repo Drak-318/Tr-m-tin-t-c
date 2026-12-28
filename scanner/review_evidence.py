@@ -255,11 +255,11 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                                 if verified:
                                     header=fetch_document_header(session,verified,kind,domains,settings)
                                     if angiang_verified_file(candidate,header,verified,kind):
-                                        return {**own,"date":local["issue_date"],"basis":"issue_date_attachment",
-                                                "final_url":final,"evidence":"An Giang: số hiệu/ngày/cơ quan khớp bản gốc.",
+                                        return {**own,"date":parse_date(header["issue_date"]).date().isoformat(),"basis":"issue_date_attachment",
+                                                "final_url":final,"evidence":"An Giang: số hiệu/ngày/cơ quan đã xác minh trên trang đầu bản gốc.",
                                                 "attachment_url":verified,"attachment_kind":kind,"date_source":"document_first_page",
-                                                "header_evidence":True}
-                        if row.get("require_original_header"):
+                                                "header_evidence":True,"structured_issue_date_evidence":True}
+                        if row.get("require_original_header") or local.get("angiang_catalogue_date_conflict"):
                             return {"date":"","basis":"unknown","attachment_pending":True,
                                     "error":"ANGIANG_OWN_PDF_UNVERIFIED","final_url":final}
                         return {**own,"date":local["issue_date"],"basis":"issue_date_detail","final_url":final,
