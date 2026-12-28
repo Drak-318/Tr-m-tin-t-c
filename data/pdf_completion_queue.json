@@ -2119,18 +2119,34 @@
       "first_discovered_at": "2026-12-12T04:27:53+00:00",
       "last_discovered_at": "2026-12-14T08:50:05+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-29T10:39:45+00:00",
+      "proof": {
+        "agency": "Bộ Tư pháp",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://eaktur.daklak.gov.vn/uploads/xa-eaktur/van-ban/thongtuchedobckstthc63917710175342649509.pdf",
+        "audit_date": "2026-12-28",
+        "audit_sha256": "b0c578f05ec4e66c649739d9806aab2841ccd1d2d4f40448e955a458ab1f1726",
+        "basis": "issue_date_attachment",
+        "date": "2026-06-15",
+        "date_source": "document_first_page",
+        "doc_number": "09/2026/TT-BTP",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định chế độ báo cáo về công tác kiểm soát thủ tục hành chính"
+      },
       "sources": [
+        "https://eaktur.daklak.gov.vn/uploads/xa-eaktur/van-ban/thongtuchedobckstthc63917710175342649509.pdf",
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-09-2026-tt-btp-quy-dinh-che-do-bao-cao-ve-cong-tac-kiem-soat-thu-tuc-hanh-chinh--ab8b6980-6dd8-11f1-9c30-c9294581c42b",
         "https://luatvietnam.vn/hanh-chinh/thong-tu-09-2026-tt-btp-quy-dinh-che-do-bao-cao-kiem-soat-thu-tuc-hanh-chinh-437772-d1.html",
         "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-09-2026-TT-BTP-che-do-bao-cao-ve-cong-tac-kiem-soat-thu-tuc-hanh-chinh-710855.aspx",
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-09-2026-TT-BTP-che-do-bao-cao-cong-tac-kiem-soat-thu-tuc-hanh-chinh-710855.aspx"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư số 09/2026/TT-BTP Quy định chế độ báo cáo về công tác kiểm soát thủ tục hành chính - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-28T10:39:39+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-28T15:44:34+00:00"
     },
     "09/2026/TT-BXD": {
       "attempts": 2,
@@ -12011,21 +12027,36 @@
       "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_direct_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_discovered_at": "2026-12-28T14:31:34+00:00",
-      "lookup_status": "header_unverified",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-28T15:43:46+00:00",
+      "proof": {
+        "agency": "Chính phủ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/218-ndcp.signed.pdf",
+        "audit_date": "2026-12-28",
+        "audit_sha256": "5dc73f63af285c3f7ec9c707922d31d7070c50d83153121e26ab10fb85d4d8d3",
+        "basis": "issue_date_attachment",
+        "date": "2026-06-19",
+        "date_source": "document_first_page",
+        "doc_number": "218/2026/NĐ-CP",
+        "doc_type": "Nghị định",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Sửa đổi, bổ sung một số điều của Nghị định số 158/2024/NĐ-CP ngày 18 tháng 12 năm 2024 của Chính phủ quy định về hoạt động vận tải đường bộ"
+      },
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=218537",
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/218-pl.pdf",
         "https://luatvietnam.vn/giao-thong/nghi-dinh-218-2026-nd-cp-sua-doi-nghi-dinh-158-2024-ve-van-tai-duong-bo-438376-d1.html",
-        "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-218-2026-nd-cp-469823.htm",
         "https://moc.gov.vn/pl/pages/ChiTietVanBan.aspx?vID=745&TypeVB=1",
         "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Nghi-dinh-218-2026-ND-CP-sua-doi-Nghi-dinh-158-2024-ND-CP-hoat-dong-van-tai-duong-bo-711730.aspx",
+        "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-218-2026-nd-cp-469823.htm",
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/218-ndcp.signed.pdf"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Nghị định 218/2026/NĐ-CP sửa đổi Nghị định 158/2024/NĐ-CP ...",
-      "updated_at": "2026-12-28T15:13:32+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-28T15:44:34+00:00"
     },
     "22/2026/TT-BNNMT": {
       "attempts": 8,
