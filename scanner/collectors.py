@@ -2135,8 +2135,18 @@ def scan_source(source,config):
                         header_verified_count+=1
                         actual=header["doc_number"]
                         if number and actual!=number:
-                            errors.append("ATTACHMENT_NUMBER_MISMATCH: "+number+" != "+actual)
-                            continue
+                            if config.get("parser")=="dien_bien":
+                                from .dien_bien import verified_collective_to_chair
+                                corrected=verified_collective_to_chair(item,header,verified,number)
+                            else:
+                                corrected=False
+                            if not corrected:
+                                errors.append("ATTACHMENT_NUMBER_MISMATCH: "+number+" != "+actual)
+                                continue
+                            item["catalogue_number"]=number
+                            item["catalogue_issue_date"]=item.get("issue_date")
+                            item["attachment_identity_reconciled"]="dien_bien_chair_catalogue_label"
+                            print(f"[DIEN-BIEN-CHAIR] {number} -> {actual}: ngày, trích yếu và cơ quan trên tệp gốc khớp.")
                         number=actual
                         item.update(header)
                         item["date_source"]="document_first_page"

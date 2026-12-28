@@ -355,6 +355,11 @@ def is_press_release_title(title):
 def is_draft_feedback_report(title):
     """Exclude consultation summaries, not the draft instrument being consulted."""
     low=clean_title(title).casefold()
+    # An internal instruction to submit comments on a draft is not the draft
+    # itself or a public invitation to comment. Keep actual drafts and broad
+    # consultations eligible; only the explicit assignment phrase qualifies.
+    if re.match(r"^\s*(?:(?:công văn|văn bản)\s+(?:số\s*)?\d{1,7}/[\wĐđ-]+\s+)?(?:v\s*/\s*v|về việc)\s+giao\s+góp ý\s+hồ sơ\s+dự thảo\b",low):
+        return True
     return bool(re.search(r"^\s*(?:bản\s+|bảng\s+|báo cáo\s+|tài liệu\s+)?(?:tổng hợp(?:,?\s+tiếp thu)?|tiếp thu|giải trình)(?:.{0,90})?(?:ý kiến|góp ý)",low))
 
 
