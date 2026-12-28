@@ -16,6 +16,9 @@ from .pdf_file_roles import is_supplement_pdf
 # Integrity was checked with pdfsig; the local certificate trust chain was not
 # established. This is a pinned provenance exception, not a government-host allowlist.
 SIGNED_MINISTRY_AUDIT_ORIGINS = {
+    "09/2026/TT-BTP": ("https://eaktur.daklak.gov.vn/uploads/xa-eaktur/van-ban/thongtuchedobckstthc63917710175342649509.pdf",
+        "https://eaktur.daklak.gov.vn/toan-van-thong-tu-so-09-2026-tt-btp-cua-bo-tu-phap-quy-dinh-che-do-bao-cao-ve-cong-tac-kiem-soat-thu-tuc-hanh-chinh-9411.html",
+        "b0c578f05ec4e66c649739d9806aab2841ccd1d2d4f40448e955a458ab1f1726", 456333, 8, "Bộ Tư pháp"),
     "12/2026/TT-BVHTTDL": ("https://bvhttdl.gov.vn/uploads/pdf/2026/05/26/tt-12.pdf",
         "https://bvhttdl.gov.vn/van-ban-chi-tiet?vbid=122803",
         "5f2fb1b0235a77a2e90f834eaab490e5ecf64aca34a22091e261343d2a283526", 638540, 9, "Bộ Văn hóa - Thể thao và Du lịch"),
@@ -36,7 +39,7 @@ SIGNED_MINISTRY_AUDIT_ORIGINS = {
         "a6e6ded7247c2851ce8f258fb857e4a6d48e1da150601bc2f117fb8389ceb93e", 4773750, 205, "BỘ TÀI CHÍNH"),
 }
 # Exact historic copies cannot become active delivery proofs even if a registry flag changes.
-SIGNED_HISTORICAL_ONLY = {"35/2026/TT-BTC": "2026-03-31", "55/2026/TT-BTC": "2026-05-15", "12/2026/TT-BVHTTDL":"2026-05-22"}
+SIGNED_HISTORICAL_ONLY = {"09/2026/TT-BTP": "2026-06-15", "35/2026/TT-BTC": "2026-03-31", "55/2026/TT-BTC": "2026-05-15", "12/2026/TT-BVHTTDL":"2026-05-22"}
 
 # Exact independently audited metadata error: the provincial page labels
 # 476 but its own attached full PDF says 46, and pages 2–145 match the
