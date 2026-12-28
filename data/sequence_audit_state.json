@@ -421,10 +421,10 @@
       "status": "no_result"
     },
     "114/2026/TT-BGD": {
-      "attempts": 1,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22114%2F2026%2FTT-BGD%22) > operation timed out",
-      "last_checked_at": "2026-12-27T14:33:45+00:00",
-      "retry_after": "2026-12-28T14:33:45+00:00",
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T15:12:01+00:00",
+      "retry_after": "2026-12-29T15:12:01+00:00",
       "status": "error"
     },
     "114/2026/TT-BGDĐT": {
@@ -435,11 +435,11 @@
       "status": "no_result"
     },
     "115/2026/TT-BGD": {
-      "attempts": 1,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-27T14:54:49+00:00",
-      "retry_after": "2026-12-28T14:54:49+00:00",
-      "status": "error"
+      "attempts": 2,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-28T15:12:06+00:00",
+      "retry_after": "2026-12-29T15:12:06+00:00",
+      "status": "no_result"
     },
     "115/2026/TT-BGDĐT": {
       "attempts": 42,
@@ -701,11 +701,11 @@
       "status": "error"
     },
     "135/2026/TT-BGDĐT": {
-      "attempts": 1,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-27T14:54:59+00:00",
-      "retry_after": "2026-12-28T14:54:59+00:00",
-      "status": "no_result"
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T15:12:04+00:00",
+      "retry_after": "2026-12-29T15:12:04+00:00",
+      "status": "error"
     },
     "136/2026/TT-BGDĐT": {
       "attempts": 1,
@@ -2906,11 +2906,11 @@
       "status": "error"
     },
     "34/2026/TT-TANDTC": {
-      "attempts": 1,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-27T14:54:57+00:00",
-      "retry_after": "2026-12-28T14:54:57+00:00",
-      "status": "error"
+      "attempts": 2,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-28T15:12:03+00:00",
+      "retry_after": "2026-12-29T15:12:03+00:00",
+      "status": "no_result"
     },
     "35/2026/TT-BNG": {
       "attempts": 1,
