@@ -1167,11 +1167,20 @@ def main():
         remaining_deep=deep_review_limit-len(expiring)
         if expiring:
             print(f"[HCM-GAZETTE-EXPIRING] {len(expiring)} hồ sơ gần hết cửa sổ 60 ngày, giữ giới hạn {deep_review_limit} tệp/lượt.")
+        # One independently reviewed original may use a remaining deep slot;
+        # preserve expiring cases and the existing review/cooldown limit.
+        from scanner.document_header import reviewed_1013_candidate
+        reviewed_exact=[row for row in due_reviews if row.get("link") not in expiring_urls
+                        and reviewed_1013_candidate(row)][:min(1,remaining_deep)]
+        reviewed_urls={row["link"] for row in reviewed_exact}
+        remaining_deep-=len(reviewed_exact)
+        if reviewed_exact:
+            print("[REVIEWED-ORIGINAL] 1 hồ sơ đúng tệp đã đối chiếu, trong giới hạn hậu kiểm.")
         # Reserve at most half of the remaining slots for fresh provincial originals.
-        mirror_due=[row for row in due_reviews if (row.get("provincial_mirror") or row.get("ninhbinh_catalogue")) and int(row.get("attempts") or 0)==0 and row.get("link") not in expiring_urls]
+        mirror_due=[row for row in due_reviews if (row.get("provincial_mirror") or row.get("ninhbinh_catalogue")) and int(row.get("attempts") or 0)==0 and row.get("link") not in (expiring_urls|reviewed_urls)]
         mirror_due.sort(key=lambda row:(-int(row.get("verification_priority") or 0),row.get("first_seen","")))
         mirror_selected=mirror_due[:min(remaining_deep,max(1,remaining_deep//2))]
-        selected_deep=expiring+mirror_selected
+        selected_deep=expiring+reviewed_exact+mirror_selected
         selected_deep_urls={row["link"] for row in selected_deep}
         deep_candidates=selected_deep+select_browser_reviews(
             [row for row in due_reviews if (row.get("deep_file") or row.get("require_original_header")) and row.get("link") not in selected_deep_urls],

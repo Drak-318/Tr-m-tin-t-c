@@ -13,7 +13,7 @@ import subprocess
 import unicodedata
 import zipfile
 from xml.etree import ElementTree as ET
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, unquote
 
 import requests
 from .normalizer import normalize_document_number, document_type_from_number, issuer_from_document_number, requires_land_case_header, local_dispatch_body, local_dispatch_agency_matches
@@ -129,8 +129,10 @@ PRESS_RELEASE_AUDIT_URL="https://dongnai.gov.vn/uploads/binhphuoc/news/2026_12/7
 PRESS_RELEASE_AUDIT_SHA="b0dd743170ba0626d7f5efce0062d0c73aa52af811280f934a46aa60e32bad95"
 NON_INSTRUMENT_PRESS_RELEASE="ATTACHMENT_HEADER_NON_INSTRUMENT_PRESS_RELEASE"
 NON_INSTRUMENT_OCOP_CERTIFICATE="ATTACHMENT_HEADER_NON_INSTRUMENT_OCOP_CERTIFICATE"
+NON_INSTRUMENT_REVIEWED_APPENDIX="ATTACHMENT_HEADER_NON_INSTRUMENT_REVIEWED_APPENDIX"
 NON_INSTRUMENT_ERRORS={"press_release":NON_INSTRUMENT_PRESS_RELEASE,
-                       "ocop_certificate":NON_INSTRUMENT_OCOP_CERTIFICATE}
+                       "ocop_certificate":NON_INSTRUMENT_OCOP_CERTIFICATE,
+                       "reviewed_appendix":NON_INSTRUMENT_REVIEWED_APPENDIX}
 
 # The actual 28 Dec official article published the decision and ten
 # individual certificates. Only those exact public bytes are audited.
@@ -149,6 +151,29 @@ OCOP_CERTIFICATE_AUDITS={OCOP_CERTIFICATE_ROOT+name:digest for name,digest in {
     "9__Cao_sam_day_TP_ec004.pdf":"297e1ad9aa3d17ec2513342561b4e5aead2526359c6a3f5ea4d29a3048fd5356",
     "10__Yen_Kids_Kon_Tum_679df.pdf":"94774bc98b1580676d7e897ef3169d61ce4e8fb2ff7980894832e5b960667783",
 }.items()}
+
+
+# Independently downloaded official certified copy, exact matching bytes
+# on three public mirrors. The 64-page appendix is a separate reference.
+BDTTG_1013_NUMBER="1013/QĐ-BDTTG"
+BDTTG_1013_SHA="15518a0e4ae3b16acde6508ddd740c953488e29d7f8ac3df0b279515f17b2925"
+BDTTG_1013_APPENDIX_SHA="9cb8477ce0638944fdc7f4d98ebf29b4ab449d22f6e0a90b1e8b6872c454214c"
+BDTTG_1013_URLS={
+    "https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/1013-QĐ-BDTTG.pdf",
+    "https://storage-vnportal.vnpt.vn/gov-tnn/10158/FileQuanTriTinTuc/1013-QĐ - BDTTG_11122026.pdf",
+    "https://cdn.haiphong.gov.vn/gov-hpg/6833/tintuc/2026/12/qd-1013-qd-bdttg-cong-bo-tthc-nam-2026639335443402583969.pdf",
+}
+BDTTG_1013_APPENDIX_URLS={
+    "https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/1013-QĐ-BDTTG PL.pdf",
+    "https://cdn.haiphong.gov.vn/gov-hpg/6833/tintuc/2026/12/phu-luc-qd-1013-cong-bo-tthc-nam-2026-phu-luc-639335443518844371.pdf",
+}
+
+
+def reviewed_1013_candidate(row):
+    """Only the existing exact public original may use one ordinary deep slot."""
+    return (canonical_number(row.get("doc_number"))==BDTTG_1013_NUMBER
+            and unquote(str(row.get("link") or "")) in BDTTG_1013_URLS
+            and not str(row.get("title") or "").casefold().startswith("dự thảo"))
 
 
 def non_instrument_kind(result, error=""):
@@ -202,6 +227,13 @@ def needs_exact_review_refresh(url,result,sha256):
         return result.get("non_instrument")!="press_release"
     if OCOP_CERTIFICATE_AUDITS.get(url)==sha256 and sha256:
         return result.get("non_instrument")!="ocop_certificate"
+    # Both literal Vietnamese and percent-encoded forms appear in the
+    # live review queue. Only canonical exact audited URLs plus bytes match.
+    decoded=unquote(str(url or ""))
+    if decoded in BDTTG_1013_URLS and sha256==BDTTG_1013_SHA:
+        return (result.get("doc_number"),result.get("issue_date"),result.get("verification_method"))!=(BDTTG_1013_NUMBER,"2026-12-11","reviewed_scan_sha256")
+    if decoded in BDTTG_1013_APPENDIX_URLS and sha256==BDTTG_1013_APPENDIX_SHA:
+        return result.get("non_instrument")!="reviewed_appendix"
     expected={
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/424_nq-cp_23122026-signed.signed.pdf":("424/NQ-CP","reviewed_scan_sha256","0d508a940a4de35534b028f221f1a92c89e1f9e1e60581e08ddc9f75110a9f2f"),
         "https://kcb.vn/upload/2005611/20261225/QD__Ban_hanh_Huong_dan_CD__va_DT_DTD_tip2_2026.12.22_final.signed_8290c.pdf":("4031/QĐ-BYT","reviewed_scan_sha256","68aa2bf19fd28f5cf0c4ef5c5e47ca15745edb155a5a7d99845690c752788f58"),
@@ -601,6 +633,15 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     digest=hashlib.sha256(data).hexdigest()
     # Independently downloaded 5-page press release: own 7441/TCBC-SKHCN,
     # not the NQ cited in its subject. Exact bytes override a stale OCR cache.
+    # 13h audit: certified 2-page decision, printed own number and date
+    # read visually; copy signature timestamp 16 Dec is not the issue date.
+    if kind=="pdf" and digest==BDTTG_1013_SHA:
+        return {"doc_number":BDTTG_1013_NUMBER,"doc_type":"Quyết định","agency":"Bộ Dân tộc và Tôn giáo",
+                "issue_date":"2026-12-11","header_evidence":True,
+                "title":"Quyết định 1013/QĐ-BDTTG về việc công bố thủ tục hành chính mới ban hành, được sửa đổi, bổ sung và bị bãi bỏ trong lĩnh vực tín ngưỡng, tôn giáo thuộc phạm vi chức năng quản lý của Bộ Dân tộc và Tôn giáo",
+                "verification_method":"reviewed_scan_sha256"}
+    if kind=="pdf" and digest==BDTTG_1013_APPENDIX_SHA:
+        return {"non_instrument":"reviewed_appendix","cited_decision_number":BDTTG_1013_NUMBER}
     if kind=="pdf" and digest==PRESS_RELEASE_AUDIT_SHA:
         return {"non_instrument":"press_release","press_release_number":"7441/TCBC-SKHCN"}
     if kind=="pdf" and digest in OCOP_CERTIFICATE_AUDITS.values():
