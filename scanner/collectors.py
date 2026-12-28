@@ -423,7 +423,7 @@ def parse_html_items(html,page_url,config):
                 if (urlsplit(page_url).hostname!="congbao.lamdong.gov.vn" or target.hostname!="congbao.lamdong.gov.vn"
                         or target.path!="/" or set(q)!={"pageid","p_Gazette"} or q["pageid"]!=["56212"]
                         or len(q["p_Gazette"])!=1 or not q["p_Gazette"][0].isdigit()
-                        or not re.fullmatch(r"\d+(?:/20\d{2})?/(?:NQ-HĐND|QĐ-UBND|KH-UBND)",own)
+                        or not re.fullmatch(r"\d+(?:/20\d{2})?/(?:NQ-HĐND|QĐ-UBND|QĐ-CTUBND|KH-UBND)",own)
                         or not re.match(r"^(?:Nghị quyết|Quyết định|Kế hoạch)\s+(?:số\s*)?"+re.escape(own)+r"(?![\w/])",title,re.I)):
                     continue
             if config.get("require_document_attachment") and item.get("doc_number"):
@@ -2116,8 +2116,9 @@ def scan_source(source,config):
                         # number, date and provincial issuing authority agree.
                         listed=parse_date(item.get("issue_date"))
                         actual_day=parse_date(header.get("issue_date"))
-                        body="HĐND" if number.endswith("-HĐND") else "UBND"
-                        expected_body=r"(?:HĐND|Hội đồng nhân dân)" if body=="HĐND" else r"(?:UBND|Ủy ban nhân dân)"
+                        body="Chủ tịch UBND" if number.endswith("-CTUBND") else "HĐND" if number.endswith("-HĐND") else "UBND"
+                        expected_body=(r"Chủ tịch\s+(?:UBND|Ủy ban nhân dân)" if body=="Chủ tịch UBND" else
+                                       r"(?:HĐND|Hội đồng nhân dân)" if body=="HĐND" else r"(?:UBND|Ủy ban nhân dân)")
                         if (not header or not listed or not actual_day or listed.date()!=actual_day.date()
                                 or not re.fullmatch(expected_body+r"\s+tỉnh\s+Lâm Đồng",clean_title(header.get("agency")),re.I)):
                             errors.append("GAZETTE_HEADER_UNVERIFIED: số hiệu/ngày/cơ quan chưa khớp")

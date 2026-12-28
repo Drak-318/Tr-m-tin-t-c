@@ -191,6 +191,24 @@ def _chair_tax_catalogue_alias(row):
     return document_identity(number,title,issuer,link,str(day.year) if day else "")
 
 
+def _lamdong_chair138_alias(row):
+    """Exact received Gazette row, independently checked against its own PDF.
+
+    The old detail metadata date is wrong; do not rewrite that record here.
+    The exact number, title, URL and existing receipt distinguish it from
+    another province with the very same annual number.
+    """
+    from .deduplication import document_identity
+    link="https://congbao.lamdong.gov.vn/?pageid=56212&p_Gazette=5088"
+    number="138/2026/QĐ-CTUBND"
+    agency="Công báo điện tử tỉnh Lâm Đồng - Danh mục chính thức"
+    title="Quyết định số 138/2026/QĐ-CTUBND Phân cấp thẩm quyền quyết định việc khoán kinh phí sử dụng xe ô tô phục vụ công tác chung tại các cơ quan, tổ chức, đơn vị thuộc phạm vi quản lý của tỉnh Lâm Đồng"
+    if (row.get("doc_number")==number and row.get("agency")==agency and row.get("title")==title
+            and row.get("link")==link and row.get("sheets_receipt")==[number,agency,link]):
+        return document_identity(number,title,"Chủ tịch UBND tỉnh Lâm Đồng",link)
+    return ""
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
@@ -204,9 +222,10 @@ class RunSeenIndex:
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
-                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row)
+                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row)
                 if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
+
 
     def contains(self, identity, url, *aliases):
         return bool((identity and identity in self.identities)
