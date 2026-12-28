@@ -410,6 +410,16 @@ def parse_html_items(html,page_url,config):
                 if agency:
                     item["agency"]=agency
                     item["structured_agency_evidence"]=True
+            # The origin of the own structured fields matters when a
+            # different portal embeds this exact Government detail link.
+            from .normalizer import government_resolution_detail_key
+            listing=urlsplit(page_url)
+            if (item.get("structured_number_evidence") and item.get("structured_issue_date_evidence")
+                    and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",item.get("doc_number",""))
+                    and government_resolution_detail_key(item["link"])
+                    and listing.scheme=="https" and listing.netloc in {"chinhphu.vn","vanban.chinhphu.vn"}
+                    and listing.path in {"/","/he-thong-van-ban"}):
+                item["government_catalogue_origin"]=True
             if config.get("public_document_catalog")=="nghean_gazette":
                 target=urlsplit(item["link"])
                 if (target.hostname!="congbao.nghean.gov.vn" or
@@ -1164,6 +1174,19 @@ def enrich_items_from_detail(session, items, base_url, config):
                 if detail_agency:
                     item["agency"]=detail_agency
                     item["structured_agency_evidence"]=True
+                from .normalizer import government_resolution_detail_key
+                gov_key=government_resolution_detail_key(link)
+                if (gov_key and government_resolution_detail_key(final_url)==gov_key
+                        and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",own_number)
+                        and item.get("structured_issue_date_evidence") and not evidence.get("date_conflict")
+                        and clean_title(detail_agency).casefold()=="chính phủ"):
+                    item["government_catalogue_detail_evidence"]=True
+                    subjects=set(_field_values(soup,r"(?:trích\s*yếu(?:\s*nội\s*dung)?)"))
+                    if len(subjects)==1:
+                        subject=next(iter(subjects))
+                        if len(subject)>=12:
+                            prefix=f"Nghị quyết {own_number}"
+                            item["title"]=subject if normalize_document_number(extract_doc_info(subject)[1])==own_number else f"{prefix} {subject}"
                 if danang_detail_key(final_url)==danang_detail_key(link) and danang_detail_key(link):
                     exact=danang_detail_subject(soup,final_url,own_number)
                     if exact and needs_subject and not evidence.get("date_conflict"):

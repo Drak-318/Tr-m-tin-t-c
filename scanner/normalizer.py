@@ -223,6 +223,13 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
         if (own.endswith("/QĐ-BCT") and re.fullmatch(
                 r"thu hồi giấy xác nhận đủ điều kiện làm thương nhân phân phối xăng dầu[.]?",heading)):
             return True
+        # Individual land-use progress extension (actual municipal case), not
+        # a generally applicable rule or a grant to companies as a class.
+        if (own.endswith("/QĐ-UBND") and re.fullmatch(
+                r"gia hạn tiến độ sử dụng đất cho công ty (?:cổ phần|trách nhiệm hữu hạn|tnhh)\s+"
+                r"[^\W\d_].{2,180}\s+do không đưa đất vào sử dụng trong thời hạn "
+                r"\d{1,2} tháng liên tục kể từ khi nhận bàn giao đất trên thực địa[.]?",heading)):
+            return True
         if (own.endswith("/QĐ-UBND") and re.fullmatch(
                 r"chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư[.]?",heading)):
             return True
@@ -747,6 +754,8 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
     row=evidence or {}
+    if government_resolution_catalogue_status(title,doc_number,doc_type,row,issue_date)=="pending":
+        return False,95  # Date alone is not a Government resolution's own metadata.
     if (danang_number_only_title(title,doc_number,row.get("source_url") or row.get("link"))
             or daklak_pdf_missing_subject(title,doc_type,doc_number,row.get("attachment_url") or row.get("link"))):
         return False,95
@@ -1077,6 +1086,55 @@ def tax_dispatch_catalogue_issuer(title, number, doc_type, evidence):
     except (TypeError,ValueError):
         return ""
     return "Cục Thuế"
+
+
+def government_resolution_detail_key(url):
+    """Strict public Government detail route; comparison only, never a fetch hint."""
+    try:
+        p=urlsplit(str(url or ""))
+        pairs=parse_qsl(p.query,keep_blank_values=True)
+        q=dict(pairs)
+        if (p.scheme=="https" and p.hostname in {"chinhphu.vn","vanban.chinhphu.vn"}
+                and not p.username and not p.password and p.port in (None,443)
+                and p.path=="/" and not p.fragment and len(pairs)==len(q)
+                and set(q)<={"pageid","docid","classid","orggroupid","mode","maxresults"}
+                and q.get("pageid")=="27160" and re.fullmatch(r"[1-9]\d*",q.get("docid",""))):
+            return q["docid"]
+    except ValueError:
+        pass
+    return ""
+
+
+def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_date=None):
+    """A provincial posting of a Government detail URL is not its issuer.
+
+    Scope to the observed year-qualified NQ-CP series; exact own number/date
+    evidence (or original header) is required before crossing the source lanes.
+    A citation or a publication timestamp alone must stay in review.
+    """
+    row=evidence or {}
+    number=normalize_document_number(number)
+    m=re.fullmatch(r"\d{1,7}/(20\d{2})/NQ-CP",number)
+    if (not m or doc_type!="Nghị quyết" or is_draft_title(title)
+            or not government_resolution_detail_key(row.get("source_url") or row.get("link"))):
+        return ""
+    day=parse_date(issue_date or row.get("issue_date") or row.get("verified_date"))
+    issuer=clean_title(row.get("agency")).casefold()
+    if (row.get("detail_identity_conflict") or row.get("date_conflict")
+            or normalize_document_number(row.get("doc_number"))!=number
+            or not day or day.year!=int(m[1])):
+        return "pending"
+    header=has_verified_original_attachment(row) and row.get("date_source")=="document_first_page"
+    structured=(row.get("structured_number_evidence") is True
+                and row.get("structured_issue_date_evidence") is True)
+    if header and issuer=="chính phủ":
+        return "verified"
+    if structured and ((row.get("government_catalogue_detail_evidence") is True
+                        and row.get("structured_agency_evidence") is True and issuer=="chính phủ")
+                       or (row.get("government_catalogue_origin") is True
+                           and (not row.get("structured_agency_evidence") or issuer=="chính phủ"))):
+        return "verified"
+    return "pending"
 
 
 def _government_catalogue_own_number(number, doc_type, evidence):
