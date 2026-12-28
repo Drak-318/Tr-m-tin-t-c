@@ -224,3 +224,89 @@ class StatePublishTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Unknown authority branch"):
             publish_candidate(self.root,self.base,self.base,child,"source_audit","unrelated")
         self.assertEqual(remote_head(self.root,"main"),self.base)
+
+    def test_primary_shallow_workflows_pin_immutable_scan_base_before_fetch(self):
+        text=(Path(__file__).resolve().parents[1]/".github/workflows/auto_scan.yml").read_text()
+        self.assertEqual(text.count("fetch-depth: 1"),2)
+        self.assertNotIn("fetch-depth: 0",text)
+        self.assertEqual(text.count("git update-ref refs/ttt/scan-base"),2)
+        self.assertEqual(text.count("git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main"),2)
+        self.assertEqual(text.count("python -m scanner.state_merge --local-dir /tmp/scanner-memory-local --repo-root ."),2)
+        for block in text.split("      - name: Save persistent scanner memory")[1:]:
+            self.assertLess(block.index('SCAN_BASE="$(git rev-parse HEAD)"'),block.index('git update-ref refs/ttt/scan-base "$SCAN_BASE"'))
+            self.assertLess(block.index('git update-ref refs/ttt/scan-base "$SCAN_BASE"'),block.index("for attempt in 1 2 3; do"))
+            self.assertLess(block.index("git fetch --no-tags --depth=1"),block.index("git reset --hard origin/main"))
+            self.assertIn('--expected "$SCAN_BASE" --current HEAD^ --candidate HEAD --writer scanner --branch main',block)
+            self.assertIn("unsaved-scanner-state-",block)
+
+    def test_shallow_primary_full_merge_matches_full_checkout_and_rejects_old_snapshot(self):
+        import shutil
+        from scanner.state_merge import STATE_FILES, STATE_COLLECTIONS, LIST_STATES, merge_state_files, validate_state_tree
+        from scripts.state_generation import SCOPES
+        self.assertEqual(set(STATE_FILES),set(SCOPES["scanner"]))
+        for path in STATE_FILES:
+            name=Path(path).stem
+            value=[] if name in LIST_STATES else {key:kind() for key,kind in STATE_COLLECTIONS.get(name,{}).items()}
+            self.put(path,value)
+        old={"last_seen":"2026-12-27","sheets_receipt":["old","agency","https://example.invalid/old"]}
+        self.put("data/seen_documents.json",{"documents":{"old":old},"urls":{"https://example.invalid/old":"old"}})
+        self.put("data/sheets_export_queue.json",{"items":[{"package_id":"acked","new_docs":[{"identity":"old"}]}]})
+        self.put("data/pdf_completion_queue.json",{"items":{"ack":{"status":"ready"},"conflict":{"status":"ready","last_error":"URL_CONFLICT"}}})
+        self.put("data/scheduler_health.json",{"marker":"not owned by scanner"})
+        baseline=self.commit("valid complete scanner baseline")
+        self.git("push","-q","origin",baseline+":refs/heads/main")
+        shallow=self.shallow_clone()
+        snapshot=self.root.parent/"scan-snapshot"
+        for path in STATE_FILES:
+            p=snapshot/path
+            p.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(shallow/path,p)
+        def update(path,value):
+            (snapshot/("data/"+path+".json")).write_text(json.dumps(value),encoding="utf-8")
+        update("seen_documents",{"documents":{"old":old,"new":{"last_seen":"2026-12-28"}},"urls":{"https://example.invalid/old":"old","https://example.invalid/new":"new"}})
+        update("sheets_export_queue",{"items":[{"package_id":"new-pending","new_docs":[{"identity":"new"}]}]})
+        update("pdf_completion_queue",{"items":{"ack":{"status":"delivered"},"conflict":{"status":"ready","last_error":"URL_CONFLICT"}}})
+        update("scan_history",[{"finished_at":"2026-12-28T05:30:00Z","sources":37}])
+        update("document_relationships",[{"source_doc_number":"1/2026/QĐ-UBND","source_url":"https://example.invalid/new","referenced_doc_number":"2/2026/QĐ-UBND"}])
+        update("relationship_scan_state",{"next_candidate":7})
+        update("review_queue",{"items":{"lead":{"status":"pending","attempts":2}}})
+        update("discovered_sources",{"items":{"https://example.invalid":{"status":"active","attempts":1}}})
+        update("source_retry_queue",{"items":{"https://example.invalid":{"status":"retry_pending","last_failed_at":"2026-12-28"}}})
+        update("sequence_audit_state",{"references":{"ref":{"last_checked_at":"2026-12-28"}}})
+        update("document_trace",{"documents":{"new":{"last_updated_at":"2026-12-28"}}})
+        update("deep_article_memory",{"items":{"article":{"updated_at":"2026-12-28","status":"checked"}}})
+        update("sheets_bootstrap",{"bootstrapped":True})
+        validate_state_tree(snapshot)
+        # A normal code-only update must not force a re-scan or lose local receipts.
+        self.put("code.json",{"revision":2})
+        current=self.commit("code only advance")
+        self.git("push","-q","origin",current+":refs/heads/main")
+        git(shallow,"update-ref","refs/ttt/scan-base",baseline)
+        git(shallow,"fetch","--no-tags","--depth=1","origin","+refs/heads/main:refs/remotes/origin/main")
+        git(shallow,"reset","--hard","origin/main")
+        self.assertEqual(git(shallow,"rev-parse","refs/ttt/scan-base").decode().strip(),baseline)
+        self.assertEqual(git(shallow,"cat-file","-t",baseline).decode().strip(),"commit")
+        self.assertEqual(git(shallow,"rev-parse","HEAD").decode().strip(),current)
+        scheduler_before=(shallow/"data/scheduler_health.json").read_bytes()
+        merge_state_files(snapshot,self.root)
+        merge_state_files(snapshot,shallow)
+        for path in STATE_FILES:
+            self.assertEqual((shallow/path).read_bytes(),(self.root/path).read_bytes(),path)
+        self.assertEqual((shallow/"data/scheduler_health.json").read_bytes(),scheduler_before)
+        git(shallow,"add",*STATE_FILES)
+        git(shallow,"commit","-qm","full scanner merge")
+        candidate=git(shallow,"rev-parse","HEAD").decode().strip()
+        proof=publish_candidate(shallow,baseline,current,candidate,"scanner","main")
+        self.assertTrue(proof["published"])
+        self.assertEqual(proof["changed_files"],len(STATE_FILES))
+        self.assertEqual(remote_head(shallow,"main"),candidate)
+        self.assertEqual(json.loads((shallow/"data/sheets_export_queue.json").read_text())["items"][0]["package_id"],"new-pending")
+        pdf=json.loads((shallow/"data/pdf_completion_queue.json").read_text())["items"]
+        self.assertEqual(pdf["ack"]["status"],"delivered")
+        self.assertEqual(pdf["conflict"]["last_error"],"URL_CONFLICT")
+        self.assertEqual(json.loads((shallow/"data/seen_documents.json").read_text())["documents"]["old"],old)
+        # The pinned initial generation cannot authorize a stale full queue.
+        stale=self.write_shallow(shallow,"data/sheets_export_queue.json",{"items":[{"package_id":"acked"}]},"stale complete queue")
+        with self.assertRaisesRegex(ValueError,"Stale runtime generation"):
+            publish_candidate(shallow,baseline,candidate,stale,"scanner","main")
+        self.assertEqual(remote_head(shallow,"main"),candidate)
