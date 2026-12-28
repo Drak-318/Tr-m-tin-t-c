@@ -106,6 +106,8 @@ def needs_header_subject_refresh(result):
     own=canonical_number(result.get("doc_number"))
     if re.fullmatch(r"\d{1,7}/SGDĐT-QLCL",own) and result.get("education_masthead_parser")!=1:
         return True
+    if re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",own) and not result.get("agency") and result.get("chair_wrap_masthead_parser")!=1:
+        return True
     if (re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",own) and result.get("chair_masthead_parser")!=1
             or re.fullmatch(r"\d{1,7}/C[ĐD]-CT",own) and result.get("tax_masthead_parser")!=1):
         return True
@@ -240,6 +242,10 @@ def needs_exact_review_refresh(url,result,sha256):
         return (result.get("doc_number"),result.get("issue_date"),result.get("verification_method"))!=(BDTTG_1013_NUMBER,"2026-12-11","reviewed_scan_sha256")
     if decoded in BDTTG_1013_APPENDIX_URLS and sha256==BDTTG_1013_APPENDIX_SHA:
         return result.get("non_instrument")!="reviewed_appendix"
+    if decoded=="https://qppl.dienbien.gov.vn/qlvb/vbpq.nsf/FFAC9D192222B29547258EDB0028DE82/$file/Thang-12.-Phu-luc-kem-theo-QD-dieu-chinh-tai-lieu-GDDP_doanhd-25-12-2026_14h08p58(26.12.2026_15h14p38)_signed.pdf" and sha256=="e162e72e27c682eecb53945afd5133488a809edd64d2fc6ef914f7f64276433f":
+        return result.get("non_instrument")!="reviewed_appendix"
+    if decoded=="https://qppl.dienbien.gov.vn/qlvb/vbpq.nsf/FFAC9D192222B29547258EDB0028DE82/$file/Thang-12.-QD-chap-thuan-dieu-chinh-tai-lieu-giao-duc-dia-phuong_doanhd-25-12-2026_14h08p23_signed_doatnv_25-12-2026-18-29-59(26.12.2026_15h12p49)_signed.pdf" and sha256=="2ce9c10e9d2bd7a8732d6e54ce0f979eacb55b10c0575074493941d117d3053c":
+        return (result.get("doc_number"),result.get("agency"),result.get("verification_method"))!=("2880/QĐ-CTUBND","Chủ tịch UBND tỉnh Điện Biên","reviewed_scan_sha256")
     expected={
         "https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/phap-luat/dinhthimailinh/2026-12-28/mon-thi-thu-3-tphcm.pdf":("14084/SGDĐT-QLCL","reviewed_scan_sha256","4cac69edea13d91e129e6dd6de5ded5d03bcd684860b3b53e35dc8679e55dd99"),
         "https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/phap-luat/tramydangtran/2026-12-24/CV-5073.pdf":("5073/SGDĐT-QLCL","reviewed_scan_sha256","f6030b1d5b0666d3399f115d44eec99a5ac2d44d6d3f6352916f0d15cd07d374"),
@@ -410,10 +416,16 @@ def parse_header(text, allow_undated_law=False):
         chair_prefix=r"chu tich (?:uy ban nhan dan|ubnd)"
         candidates=set()
         for i,label in enumerate(own_masthead):
+            next_index=i+1
+            if label=="chu tich uy ban nhan" and next_index<len(own_masthead):
+                continuation=own_masthead[next_index]
+                if re.fullmatch(r"dan(?:\s+.*)?",continuation):
+                    label+=" "+continuation
+                    next_index+=1
             named=re.fullmatch(chair_prefix+r"(?:\s+(.*))?",label)
             if not named:
                 continue
-            region=named[1] or (own_masthead[i+1] if i+1<len(own_masthead) else "")
+            region=named[1] or (own_masthead[next_index] if next_index<len(own_masthead) else "")
             for province in PROVINCES.values():
                 level="thành phố" if province in cities else "tỉnh"
                 display="Hồ Chí Minh" if province=="TP.HCM" else province
@@ -520,7 +532,9 @@ def parse_header(text, allow_undated_law=False):
                for i,line in enumerate(masthead)):
             result["issuer_masthead_evidence"]=True
     if kind: result["doc_type"]=kind
-    if is_chair: result["chair_masthead_parser"]=1
+    if is_chair:
+        result["chair_masthead_parser"]=1
+        result["chair_wrap_masthead_parser"]=1
     if is_tax_dispatch: result["tax_masthead_parser"]=1
     if is_education_dispatch: result["education_masthead_parser"]=1
     if kind=="Quyết định" and number.endswith(("/QĐ-UBND","/QĐ-CTUBND")):
@@ -715,6 +729,16 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    # Exact two official Điện Biên public files reviewed independently. The
+    # catalogue says QĐ-UBND but the original prints QĐ-CTUBND. The separate
+    # 84-page annex only cites the decision, not a second instrument.
+    if kind=="pdf" and digest=="2ce9c10e9d2bd7a8732d6e54ce0f979eacb55b10c0575074493941d117d3053c":
+        return {"doc_number":"2880/QĐ-CTUBND","doc_type":"Quyết định","agency":"Chủ tịch UBND tỉnh Điện Biên",
+                "issue_date":"2026-12-26","header_evidence":True,"chair_masthead_parser":1,"chair_wrap_masthead_parser":1,
+                "decision_subject_parser":1,"title":"Về việc chấp thuận điều chỉnh tài liệu giáo dục địa phương tỉnh Điện Biên từ lớp 1 đến lớp 12",
+                "verification_method":"reviewed_scan_sha256"}
+    if kind=="pdf" and digest=="e162e72e27c682eecb53945afd5133488a809edd64d2fc6ef914f7f64276433f":
+        return {"non_instrument":"reviewed_appendix","cited_decision_number":"2880/QĐ-CTUBND"}
     # Scanned public copies, visual first-page read plus OCR; two distinct
     # issuing departments, not the parent UBND or the publisher of the copy.
     if kind=="pdf" and digest=="4cac69edea13d91e129e6dd6de5ded5d03bcd684860b3b53e35dc8679e55dd99":
