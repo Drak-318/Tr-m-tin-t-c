@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1, central_issuer_repair_batches: 1});
 }
 
 function doPost(e) {
@@ -536,6 +536,160 @@ const CENTRAL_ISSUER_AUDIT_={
     "ad4f45dbe21af0a4443fdd7b971baf94a65b5a17c0b11b8adab2c52896f55368",
     "verified_pdf_header",
     "8c6ccc1f73ad1253e8df4f6209b4b2357d2f3283b739515cfd09b3429a6d65b2"
+  ],
+  "142/2026/VBHN-NĐ-BXD": [
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/142-vbhn-bxd.signed.pdf",
+    "https://chinhphu.vn/?pageid=27160&docid=220859&classid=0",
+    "2026-12-24",
+    "Bộ Xây dựng",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "e516c2a86fd9b2d33d941a1745135846b2114cab26419d77de5b51f5728f15ee",
+    "official_catalogue_pdf_link",
+    "caa5467afc72625578d0dd477ff4428489ea8ce303707e0d0f53c89c569efc0d"
+  ],
+  "126/2026/VBHN-TT-BNNMT": [
+    "https://chinhphu.vn/?pageid=27160&docid=220873",
+    "https://chinhphu.vn/?pageid=27160&docid=220873&classid=0",
+    "2026-12-24",
+    "Bộ Nông nghiệp và Môi trường",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "5221ec03dd9b56171e26ecb25d293750fac2ec2ae03ea733a966c106f96351f7",
+    "official_catalogue",
+    ""
+  ],
+  "117/2026/TT-BGDĐT": [
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/117-bgddt.signed.pdf",
+    "https://chinhphu.vn/?pageid=27160&docid=220850&classid=0",
+    "2026-12-24",
+    "Bộ Giáo dục và Đào tạo",
+    "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Tất cả văn bản",
+    "Thông tư",
+    "b3b2d9504a27d8b6b32dcc83e3f7cd4103a0312c9e48e3e6d84b7a5d8ecff45d",
+    "verified_pdf_header",
+    "9abed20b1c145f31df61cd152fe3f7a5eec2c7c85ff205f10925314f2574f28a"
+  ],
+  "63/2026/TT-BYT": [
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/63-byt.signed.pdf",
+    "https://chinhphu.vn/?pageid=27160&docid=220845&classid=0",
+    "2026-12-24",
+    "Bộ Y tế",
+    "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Tất cả văn bản",
+    "Thông tư",
+    "f31cf9ca7a62b44a1628a0ece76bdfb705b30046505f0ebef6f04dcbf9bfc38a",
+    "verified_pdf_header",
+    "f2979341b9f5c0a242a38f935b79f7c881ad1de065bc62b02ce988fbc5fa8b27"
+  ],
+  "222/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220875",
+    "https://chinhphu.vn/?pageid=27160&docid=220875&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "1000c48197a4c4c3aa54ce8116e7b3ffc52b4bf7a149b066513db4baca22a9e6",
+    "official_catalogue",
+    ""
+  ],
+  "221/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220874",
+    "https://chinhphu.vn/?pageid=27160&docid=220874&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "923335dd12460070bd0a3b0a4c170db584b56b1f7a1b5f5b1087ff5ee2d2f288",
+    "official_catalogue",
+    ""
+  ],
+  "220/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220863",
+    "https://chinhphu.vn/?pageid=27160&docid=220863&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Tất cả văn bản",
+    "Văn bản hợp nhất",
+    "aedb1d4f22a9b8a1a56345e3468c3a4346bf26cbb6f88402a130f28c7758f8b7",
+    "official_catalogue",
+    ""
+  ],
+  "219/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220862",
+    "https://chinhphu.vn/?pageid=27160&docid=220862&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Tất cả văn bản",
+    "Văn bản hợp nhất",
+    "241e3c773f561fdcd4e26ad788da5e9bbbafb0e7ee330720991444a56b3fb964",
+    "official_catalogue",
+    ""
+  ],
+  "218/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220861&classid=2629",
+    "https://chinhphu.vn/?pageid=27160&docid=220861&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Văn bản hợp nhất",
+    "Văn bản hợp nhất",
+    "8da5572e913895a7f76c8ca41714e212dd38a68739b3bfb3c7812e955ecb01b7",
+    "official_catalogue",
+    ""
+  ],
+  "217/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220860",
+    "https://chinhphu.vn/?pageid=27160&docid=220860&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "d6b81fbf212b5eec48ee02b7985ba847107b5c145a0fd2590442f5b48591a88d",
+    "official_catalogue",
+    ""
+  ],
+  "216/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220831",
+    "https://chinhphu.vn/?pageid=27160&docid=220831&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "76c926e447c57c953251e3266da3da6fe41e891bf8ee9b03fced8464d4a09a87",
+    "official_catalogue",
+    ""
+  ],
+  "215/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220830",
+    "https://chinhphu.vn/?pageid=27160&docid=220830&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "6422aab894ab60b984a889a860e0b84550940f989e8484a2ac23f4896e74d0ee",
+    "official_catalogue",
+    ""
+  ],
+  "214/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220829",
+    "https://chinhphu.vn/?pageid=27160&docid=220829&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "4bd20645914bd9baeb34b228d24d6986e8a61710934bad22f960613b8960979f",
+    "official_catalogue",
+    ""
+  ],
+  "213/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220828",
+    "https://chinhphu.vn/?pageid=27160&docid=220828&classid=0",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "6fde97ba611cffc02c7abe30694b25fb643e9ec0e9a87064fe53db6f0dd32752",
+    "official_catalogue",
+    ""
   ]
 };
 

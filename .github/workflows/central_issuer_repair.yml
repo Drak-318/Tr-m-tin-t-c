@@ -3,10 +3,19 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: "Apply 12 exact audited issuer corrections (preview only by default)"
+        description: "Apply one exact audited issuer batch (preview only by default)"
         required: true
         default: false
         type: boolean
+      batch:
+        description: "Audited batch; run sequentially, not as one large mutation"
+        required: true
+        default: original
+        type: choice
+        options:
+          - original
+          - additional-ministry
+          - additional-vpqh
 permissions:
   contents: write
 jobs:
@@ -43,9 +52,10 @@ jobs:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
           APPLY_REPAIR: ${{ inputs.apply }}
+          REPAIR_BATCH: ${{ inputs.batch }}
         run: |
           git rev-parse HEAD > /tmp/issuer-repair-base.txt
-          args=()
+          args=(--batch "$REPAIR_BATCH")
           if [[ "$APPLY_REPAIR" == "true" ]]; then args+=(--apply); fi
           python -m scripts.central_issuer_repair "${args[@]}"
       - name: Persist independently read back agency metadata
