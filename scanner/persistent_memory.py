@@ -162,6 +162,35 @@ def _mst_vbhn_41_alias(row):
     return ""
 
 
+def _chair_tax_catalogue_alias(row):
+    """Comparison-only alias for exact previously acknowledged catalogue rows.
+
+    Historical global number keys remain intact. Do not suppress a new
+    province or annual tax dispatch using a publisher label alone.
+    """
+    import re
+    from .normalizer import (normalize_document_number, canonicalize_url, catalogue_local_issuer,
+                             tax_dispatch_catalogue_issuer, parse_date)
+    from .deduplication import document_identity
+    number=normalize_document_number(row.get("doc_number",""))
+    if not re.fullmatch(r"\d{1,7}/(?:20\d{2}/QĐ-CTUBND|C[ĐD]-CT)",number):
+        return ""
+    agency=str(row.get("agency",""))
+    link=row.get("link","")
+    if (not agency.startswith("LuatVietnam") or not link
+            or row.get("sheets_receipt")!=[row.get("doc_number"),agency,canonicalize_url(link)]):
+        return ""
+    doc_type=row.get("doc_type","")
+    title=row.get("title","")
+    day=parse_date(row.get("document_date")) if str(row.get("date_basis","")).startswith("issue_date") else None
+    evidence={"doc_number":number,"link":link,"catalog_number_evidence":True,
+              "issue_date":day.date().isoformat() if day else ""}
+    issuer=catalogue_local_issuer(title,number,doc_type,evidence) or tax_dispatch_catalogue_issuer(title,number,doc_type,evidence)
+    if not issuer or (number.endswith("/CĐ-CT") or number.endswith("/CD-CT")) and not day:
+        return ""
+    return document_identity(number,title,issuer,link,str(day.year) if day else "")
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
@@ -175,7 +204,7 @@ class RunSeenIndex:
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
-                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row)
+                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row)
                 if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 

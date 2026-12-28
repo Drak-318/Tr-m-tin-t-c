@@ -138,6 +138,11 @@ def catalog_document_number(title, link, config):
     host=(urlsplit(link).hostname or "").lower()
     if kind=="luatvietnam":
         valid=allowed_host(link,["luatvietnam.vn"]) and bool(re.search(r"-d[12]\.html$",path,re.I))
+        if not valid and path.endswith("-d6.html"):
+            from .normalizer import tax_dispatch_catalogue_issuer
+            title_type, own=extract_doc_info(title)
+            own=normalize_document_number(own)
+            valid=bool(tax_dispatch_catalogue_issuer(title,own,title_type,{"doc_number":own,"link":link}))
     elif kind=="tvpl":
         valid=allowed_host(link,["thuvienphapluat.vn"]) and bool(re.match(r"^/van-ban/[^/]+/[^/]+\.aspx$",path,re.I))
     else:
