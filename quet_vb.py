@@ -1203,7 +1203,15 @@ def main():
             attempts=int(row.get("attempts",0))+1
             update={"attempts":attempts,"last_error":result.get("error",""),
                     "date_evidence":result.get("evidence","")}
-            if result.get("date"):
+            from scanner.document_header import non_instrument_kind
+            reference_kind=non_instrument_kind(result)
+            if reference_kind:
+                reason="Tệp đã xác minh là tài liệu tham chiếu, không phải văn bản có số hiệu được trích dẫn."
+                detail_stats["filtered"]=detail_stats.get("filtered",0)+1
+                record_document_trace(row,"classification","excluded_by_filter",reason)
+                update.update({"status":"excluded_by_filter","verification_status":"excluded_by_filter",
+                               "non_instrument":reference_kind,"date_evidence":reason})
+            elif result.get("date"):
                 # Carry exact-number first-page proof into classification,
                 # review persistence, and delivery, not just the date.
                 verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence") if result.get(k)}

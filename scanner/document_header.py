@@ -128,12 +128,70 @@ def signed_resolution_number_conflicts(url, result):
 PRESS_RELEASE_AUDIT_URL="https://dongnai.gov.vn/uploads/binhphuoc/news/2026_12/7441-thongcaobaochi_nq_hotro_baoho_tstt_2030signedsigned.pdf"
 PRESS_RELEASE_AUDIT_SHA="b0dd743170ba0626d7f5efce0062d0c73aa52af811280f934a46aa60e32bad95"
 NON_INSTRUMENT_PRESS_RELEASE="ATTACHMENT_HEADER_NON_INSTRUMENT_PRESS_RELEASE"
+NON_INSTRUMENT_OCOP_CERTIFICATE="ATTACHMENT_HEADER_NON_INSTRUMENT_OCOP_CERTIFICATE"
+NON_INSTRUMENT_ERRORS={"press_release":NON_INSTRUMENT_PRESS_RELEASE,
+                       "ocop_certificate":NON_INSTRUMENT_OCOP_CERTIFICATE}
+
+# The actual 28 Dec official article published the decision and ten
+# individual certificates. Only those exact public bytes are audited.
+OCOP_CERTIFICATE_ROOT="https://snn.quangngai.gov.vn/upload/2006768/20261228/"
+OCOP_CERTIFICATE_REFERENCE="3026/QĐ-UBND"
+OCOP_CERTIFICATE_ARTICLE="https://snn.quangngai.gov.vn/chi-dao-dieu-hanh/van-ban-ubnd-tinh/cong-nhan-ket-qua-danh-gia-cap-giay-chung-nhan-san-pham-ocop-dat-3-sao-4-sao-dot-2-nam-2026-tren-dia-ban-tinh-quang-ngai.html"
+OCOP_CERTIFICATE_AUDITS={OCOP_CERTIFICATE_ROOT+name:digest for name,digest in {
+    "1__Ca_phe_ESPRESSO_PRO_aeecf.pdf":"1b0db09034acafc2b32563b8cf97d0c4deb932ce67aab97252ccb097ca972708",
+    "2__Nam_linh_chi_Giang_Phong_8b2c3.pdf":"fb8c305d9c670062557348b1c33befe27da02d11bdd46e6ac1615bf7aa3ffcea",
+    "3__Tra_linh_chi_thao_moc_51234.pdf":"b3f86c74a6fc5d8ac7bdf2e6ccf3b66be8e4adefa5fc3826cdc1055b8723a9fa",
+    "4__Tra_gao_lut_An_Tra_05079.pdf":"02628d936e5445a7ea83a8241084692c90db7d4579cf1379ca311652b5e4a8a5",
+    "5__Bo_gao_lut_An_Tra__tim__do__aed7b.pdf":"040334effda5b90a565308a805f2e60c43996f9477433fc57faba630b4d231d0",
+    "6__Hang_thu_cong_my_nghe_tu_vo_que_64c86.pdf":"710fab90ed2b593af81c5100477cd1817cd96198251e02ae673852b434bc65a6",
+    "7__Tinh_dau_que_9ff5f.pdf":"fdcd69bb9080f5826b4bc358e9c3873c5632874e827fdd14ea866e079d439b9e",
+    "8__Vien_ngam_sam_gung_mat_ong_ac462.pdf":"9dafb7fcd24f25f53394bc5db637b5aeb986dca3e71e0848172c36da6fb2d8de",
+    "9__Cao_sam_day_TP_ec004.pdf":"297e1ad9aa3d17ec2513342561b4e5aead2526359c6a3f5ea4d29a3048fd5356",
+    "10__Yen_Kids_Kon_Tum_679df.pdf":"94774bc98b1580676d7e897ef3169d61ce4e8fb2ff7980894832e5b960667783",
+}.items()}
+
+
+def non_instrument_kind(result, error=""):
+    for kind,code in NON_INSTRUMENT_ERRORS.items():
+        if result.get("non_instrument")==kind or error==code:
+            return kind
+    return ""
+
+
+def audited_ocop_certificate_row(row):
+    """Identify a stale historical attribution, not the contents of a new file."""
+    return (canonical_number(row.get("doc_number"))==OCOP_CERTIFICATE_REFERENCE
+            and row.get("discovery_article_url")==OCOP_CERTIFICATE_ARTICLE
+            and any(row.get(field) in OCOP_CERTIFICATE_AUDITS
+                    for field in ("link","attachment_url","discovery_candidate_url")))
+
+
+def ocop_certificate_reference(head):
+    """A printed product certificate references, but is not, its decision.
+
+    Require ordered, independent positive form cues, not a filename or the
+    words OCOP/giấy chứng nhận inside a genuine instrument subject.
+    """
+    lines=[fold(line) for line in head[:40]]
+    product=next((i for i,line in enumerate(lines) if re.match(r"^san pham\s*:\s*\S",line)),None)
+    unit=next((i for i,line in enumerate(lines) if re.match(r"^don vi\s*:\s*\S",line)),None)
+    grade=next((i for i,line in enumerate(lines) if re.fullmatch(r"dat hang ocop\s+[345]\s+sao\s+nam\s+20\d{2}",line)),None)
+    expiry=next((i for i,line in enumerate(lines) if re.match(r"^giay chung nhan nay co gia tri den het ngay\s+\d{1,2}\s*/\s*\d{1,2}\s*/\s*20\d{2}\b",line)),None)
+    if None in (product,unit,grade,expiry) or not product<unit<grade<expiry:
+        return ""
+    if any(re.match(r"^so\s*[:：]?\s*\d",line) for line in lines[:product]):
+        return ""  # a separate printed own serial may be an actual letter
+    for line in lines[grade+1:expiry]:
+        citation=re.fullmatch(r"quyet dinh so\s+(\d{1,7}\s*/\s*(?:20\d{2}\s*/\s*)?qd-ubnd)\s+ngay\s+\d{1,2}\s*/\s*\d{1,2}\s*/\s*20\d{2}",line)
+        if citation:
+            return canonical_number(citation[1])
+    return ""
 
 def needs_deep_header_refresh(result):
     # Only the independently reviewed misidentified file/number, not every
     # NQ-HĐND with this serial or every press article. A replaced file is read
     # again before accepting its identity; the old Sheet receipt is untouched.
-    return needs_local_dispatch_issuer_refresh(result) or (
+    return audited_ocop_certificate_row(result) or needs_local_dispatch_issuer_refresh(result) or (
         canonical_number(result.get("doc_number"))=="60/2026/NQ-HĐND"
         and PRESS_RELEASE_AUDIT_URL in {result.get("link"),result.get("attachment_url"),result.get("discovery_candidate_url")}
     )
@@ -142,6 +200,8 @@ def needs_exact_review_refresh(url,result,sha256):
     """Invalidate old URL validators only on independently audited files."""
     if url==PRESS_RELEASE_AUDIT_URL and sha256==PRESS_RELEASE_AUDIT_SHA:
         return result.get("non_instrument")!="press_release"
+    if OCOP_CERTIFICATE_AUDITS.get(url)==sha256 and sha256:
+        return result.get("non_instrument")!="ocop_certificate"
     expected={
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/424_nq-cp_23122026-signed.signed.pdf":("424/NQ-CP","reviewed_scan_sha256","0d508a940a4de35534b028f221f1a92c89e1f9e1e60581e08ddc9f75110a9f2f"),
         "https://kcb.vn/upload/2005611/20261225/QD__Ban_hanh_Huong_dan_CD__va_DT_DTD_tip2_2026.12.22_final.signed_8290c.pdf":("4031/QĐ-BYT","reviewed_scan_sha256","68aa2bf19fd28f5cf0c4ef5c5e47ca15745edb155a5a7d99845690c752788f58"),
@@ -192,6 +252,10 @@ def parse_header(text, allow_undated_law=False):
         press_serial=next((n for n in own_serials if re.fullmatch(r"\d{1,7}(?:/20\d{2})?/TCBC(?:-[A-ZĐ0-9&-]+)?",n)), "")
         if has_motto and (press_serial or not own_serials):
             return {"non_instrument":"press_release","press_release_number":press_serial}
+    if boundary is None:
+        cited=ocop_certificate_reference(head)
+        if cited:
+            return {"non_instrument":"ocop_certificate","cited_decision_number":cited}
     vbhn_heading=consolidated_heading(head)
     if vbhn_heading is not None:
         boundary=vbhn_heading
@@ -539,6 +603,8 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     # not the NQ cited in its subject. Exact bytes override a stale OCR cache.
     if kind=="pdf" and digest==PRESS_RELEASE_AUDIT_SHA:
         return {"non_instrument":"press_release","press_release_number":"7441/TCBC-SKHCN"}
+    if kind=="pdf" and digest in OCOP_CERTIFICATE_AUDITS.values():
+        return {"non_instrument":"ocop_certificate","cited_decision_number":OCOP_CERTIFICATE_REFERENCE}
     # Both official Party portal copies are byte-identical (5 pages).
     # First-page visual review establishes the printed date, not the stamp.
     if kind=="pdf" and digest=="0de1e546fe024d2653f39f997ad290d59c307de93e92720ce2533d2c946f4e0c":
@@ -566,7 +632,7 @@ def cached_header_bytes(data,kind,enable_ocr=True):
         cached=_CONTENT_CACHE.get(key)
         if cached and not needs_header_subject_refresh(cached): return dict(cached)
     result=extract_header_bytes(data,kind,enable_ocr)
-    if result and (result.get("header_evidence") or result.get("non_instrument")=="press_release"):
+    if result and (result.get("header_evidence") or non_instrument_kind(result)):
         with _CACHE_LOCK:
             _CONTENT_CACHE[key]=dict(result)
             if len(_CONTENT_CACHE)>1500: _CONTENT_CACHE.pop(next(iter(_CONTENT_CACHE)))
@@ -603,8 +669,8 @@ def fetch_document_header(session,url,kind,domains,config):
             with session.get(url,stream=True,allow_redirects=False,timeout=(5,12),headers=headers) as r:
                 if r.status_code==304 and headers:
                     prior_result=previous.get("result",{})
-                    if prior_result.get("non_instrument")=="press_release":
-                        return failed(NON_INSTRUMENT_PRESS_RELEASE)
+                    if non_instrument_kind(prior_result):
+                        return failed(NON_INSTRUMENT_ERRORS[non_instrument_kind(prior_result)])
                     if prior_result.get("header_evidence"):
                         return dict(prior_result)
                 if r.status_code in {301,302,303,307,308}:
@@ -622,15 +688,15 @@ def fetch_document_header(session,url,kind,domains,config):
                 result=cached_header_bytes(bytes(data),kind,enable_ocr=config.get("enable_header_ocr",True))
                 if kind=="pdf" and signed_resolution_number_conflicts(url,result):
                     return failed("ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT")
-                if result.get("header_evidence") or result.get("non_instrument")=="press_release":
+                if result.get("header_evidence") or non_instrument_kind(result):
                     etag=r.headers.get("ETag","")
                     modified=r.headers.get("Last-Modified","")
                     with _CACHE_LOCK:
                         _VALIDATOR_CACHE[key]={"etag":etag,"last_modified":modified,"sha256":digest,"checked_at":time.time(),"result":dict(result)}
                         if len(_VALIDATOR_CACHE)>1500: _VALIDATOR_CACHE.pop(next(iter(_VALIDATOR_CACHE)))
                         _persist_header_cache()
-                if result.get("non_instrument")=="press_release":
-                    return failed(NON_INSTRUMENT_PRESS_RELEASE)
+                if non_instrument_kind(result):
+                    return failed(NON_INSTRUMENT_ERRORS[non_instrument_kind(result)])
                 return result if result else failed("ATTACHMENT_HEADER_UNVERIFIED")
     except requests.RequestException as exc:
         return failed("ATTACHMENT_HEADER_"+type(exc).__name__)

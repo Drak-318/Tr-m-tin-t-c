@@ -64,6 +64,11 @@ def retired_pdf_catalogues(pdf_queue):
 
 
 def replay_block_reason(row, retired):
+    from .document_header import audited_ocop_certificate_row
+    if audited_ocop_certificate_row(row):
+        # Do not resurrect a verified historic false attribution after
+        # manual reconciliation. Retain all existing memory/Sheet records.
+        return "audited_reference_certificate"
     raw=normalize_document_number(row.get("doc_number"))
     number=reconcile_listing_number(row.get("title",""),raw)
     # A legacy number known to contradict its exact own-title cannot be

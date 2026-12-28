@@ -2075,11 +2075,12 @@ def scan_source(source,config):
                     if header_checks<header_limit and kind in {"pdf","docx","jpeg","png","tiff"}:
                         header_checks+=1
                         header=fetch_document_header(session,verified,kind,attachment_domains,config)
-                        from .document_header import NON_INSTRUMENT_PRESS_RELEASE
-                        if config.get("_header_error")==NON_INSTRUMENT_PRESS_RELEASE or header.get("non_instrument")=="press_release":
+                        from .document_header import non_instrument_kind, NON_INSTRUMENT_ERRORS
+                        reference_kind=non_instrument_kind(header,config.get("_header_error",""))
+                        if reference_kind:
                             non_original=True
                             if len(access_review)<15:
-                                access_review.append({"title":item.get("title","")[:180],"url":verified,"status":"not_original","error":NON_INSTRUMENT_PRESS_RELEASE})
+                                access_review.append({"title":item.get("title","")[:180],"url":verified,"status":"not_original","error":NON_INSTRUMENT_ERRORS[reference_kind],"non_instrument":reference_kind})
                             continue
                         if config.get("_header_error")=="ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT":
                             errors.append("ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT")
