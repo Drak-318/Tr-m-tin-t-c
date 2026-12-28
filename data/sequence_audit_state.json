@@ -43,10 +43,10 @@
       "status": "no_result"
     },
     "10/2026/TT-TANDTC": {
-      "attempts": 2,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%2210%2F2026%2FTT-TANDTC%22) > operation timed out",
-      "last_checked_at": "2026-12-27T01:42:43+00:00",
-      "retry_after": "2026-12-28T01:42:43+00:00",
+      "attempts": 3,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T01:45:39+00:00",
+      "retry_after": "2026-12-29T01:45:39+00:00",
       "status": "error"
     },
     "10/2026/TT-VPCP": {
@@ -3431,11 +3431,11 @@
       "status": "error"
     },
     "470/2026/TT-BNNMT": {
-      "attempts": 3,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22470%2F2026%2FTT-BNNMT%22) > operation timed out",
-      "last_checked_at": "2026-12-27T01:42:32+00:00",
-      "retry_after": "2026-12-28T01:42:32+00:00",
-      "status": "error"
+      "attempts": 4,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-28T01:45:37+00:00",
+      "retry_after": "2026-12-29T01:45:37+00:00",
+      "status": "no_result"
     },
     "471/2026/NĐ-CP": {
       "attempts": 1,
