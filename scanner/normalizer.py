@@ -230,6 +230,20 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
                 r"[^\W\d_].{2,180}\s+do không đưa đất vào sử dụng trong thời hạn "
                 r"\d{1,2} tháng liên tục kể từ khi nhận bàn giao đất trên thực địa[.]?",heading)):
             return True
+        # News counterpart of the same case-specific decision: a fixed term
+        # for one named corporate recipient, not a class of enterprises.
+        if own.endswith("/QĐ-UBND"):
+            raw=clean_title(title)
+            raw=re.sub(r"^quyết định(?:\s+(?:số\s*)?\d[^\s]*)?\s+","",raw,flags=re.I)
+            raw=re.sub(r"^về việc\s+","",raw,flags=re.I)
+            extension=re.fullmatch(r"gia hạn [1-9]\d{0,2} tháng tiến độ sử dụng đất đối với công ty "
+                                    r"(?:cổ phần|trách nhiệm hữu hạn|tnhh)\s+(.{4,180})[.]?",raw,re.I)
+            if extension:
+                name=extension[1].rstrip(".").strip()
+                parts=name.split()
+                if (len(parts)>=2 and all(word[0].isupper() and word.isalpha() for word in parts[-2:])
+                        and not re.search(r"\b(?:có trụ sở|hoạt động trong|thuộc đối tượng|được giao|trên địa bàn|các doanh nghiệp)\b",name,re.I)):
+                    return True
         if (own.endswith("/QĐ-UBND") and re.fullmatch(
                 r"chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư[.]?",heading)):
             return True

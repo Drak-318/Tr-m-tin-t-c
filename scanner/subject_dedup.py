@@ -66,14 +66,14 @@ def proven_detail_parent_matches(rows, known_rows=()):
     Existing delivery rows and article discovery/recheck memory stay intact.
     """
     def detail_key(url):
+        from .daklak_detail import detail_key as daklak_key
+        if key:=daklak_key(url):
+            return ("daklak",key)
         try:
             p=urlsplit(str(url or ""))
             if (p.scheme!="https" or p.username or p.password
                     or p.port not in (None,443) or p.query):
                 return None
-            if (p.hostname=="vpubnd.daklak.gov.vn"
-                    and re.fullmatch(r"/Documents/Detail/\d+",p.path)):
-                return ("daklak",document_url_key(url))
             if (p.hostname=="dongnai.gov.vn" and not p.fragment
                     and re.fullmatch(r"/vi/news/Tin-chi-dao-dieu-hanh/[a-z0-9-]+-[1-9]\d*\.html",p.path)):
                 return ("dongnai",document_url_key(url))
@@ -104,8 +104,10 @@ def proven_detail_parent_matches(rows, known_rows=()):
                 continue
             if scope=="daklak":
                 if (file.hostname!="vpubnd.daklak.gov.vn"
+                        or file.query or file.fragment
                         or not file.path.startswith("/CMS/Content/VanBan/")
-                        or issuer!="ủy ban nhân dân tỉnh đắk lắk"):
+                        or issuer!="ủy ban nhân dân tỉnh đắk lắk" or not number
+                        or document_url_key(row.get("link",""))!=document_url_key(row["attachment_url"])):
                     continue
             elif (file.hostname!="dongnai.gov.vn" or file.query or file.fragment
                     or not re.fullmatch(r"/uploads/binhphuoc/news/20\d{2}_(?:0[1-9]|1[0-2])/[^/]+\.pdf",file.path,re.I)
@@ -118,7 +120,7 @@ def proven_detail_parent_matches(rows, known_rows=()):
             continue
         title=subject_text(row.get("title",""),row.get("doc_number",""),kind)
         # PDF text extraction can include an exact repeated printed masthead.
-        suffixes=("chủ tịch "+issuer,issuer) if scope=="dongnai" else (issuer,)
+        suffixes=("chủ tịch "+issuer,issuer)
         for suffix in suffixes:
             if title.endswith(" "+suffix):
                 title=title[:-len(suffix)-1]
@@ -140,14 +142,18 @@ def proven_detail_parent_matches(rows, known_rows=()):
             continue
         issuer=str(row.get("agency") or "").strip()
         if key[0]=="daklak":
+            # The actual source registry label “Văn phòng UBND tỉnh Đắk Lắk - 4”
+            # is not a distinct issuer. Only inside this exact detail route,
+            # remove the observed numeric source suffix before comparison.
             issuer=re.sub(r"^văn phòng\s+","",issuer,flags=re.I)
+            issuer=re.sub(r"\s+- 4$","",issuer)
             if agency_key(issuer)!="ủy ban nhân dân tỉnh đắk lắk":
                 continue
         elif (issuer.casefold()!="ubnd tỉnh đồng nai - chỉ đạo điều hành"
                 or row.get("doc_type")!="Quyết định"):
             continue
         options=children.get(key,{})
-        if len(options)!=1 or (key[0]=="dongnai" and len(verified_urls[key])!=1):
+        if len(options)!=1 or len(verified_urls[key])!=1:
             continue
         kind,title,child=next(iter(options.values()))
         if (row.get("doc_type")==kind

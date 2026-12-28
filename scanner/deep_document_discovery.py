@@ -187,6 +187,17 @@ def discover_candidates(soup, page, domains, limit=12, entire_page=False, litera
                 old["conflict"] = True
             elif not old or (not old.get("conflict") and (candidate.get("conflict") or candidate.get("draft_candidate") or (not old["number"] and number))):
                 found[url] = candidate
+    # An own labelled document table overrides a missing generic download
+    # label. Keep all distinct sibling files, including annexes, discoverable.
+    from .daklak_detail import primary_candidate,primary_url_matches
+    primary=primary_candidate(soup,page)
+    if primary and allowed_host(primary["url"],domains):
+        for url in list(found):
+            if primary_url_matches(url,primary["number"],primary["catalogue_issue_date"]):
+                old=found.pop(url)
+                if old.get("conflict") or old.get("draft_candidate") or (old.get("number") and old["number"]!=primary["number"]):
+                    primary["conflict"]=True
+        found={primary["url"]:primary,**found}
     return sorted(found.values(), key=lambda x: not bool(x["number"]))[:limit]
 
 DEFERRED_FILE_REASONS = {"DEEP_BATCH_DEFERRED","DEEP_BUDGET_DEFERRED","DEEP_HEADER_DEFERRED"}
@@ -212,6 +223,7 @@ def inspect_article(session, soup, page, config, budget_check, previous=None):
     resuming=previous.get("status")=="pending" and any(
         x.get("error") in DEFERRED_FILE_REASONS for x in prior_review.values())
     from .document_header import needs_deep_header_refresh
+    from .daklak_detail import verified_primary
     prior_rows={canonicalize_url(x.get("discovery_candidate_url") or x.get("attachment_url") or x.get("link")):x
                 for x in previous.get("rows",[]) if (x.get("attachment_url") or x.get("link"))
                 and not needs_deep_header_refresh(x)} if resuming else {}
@@ -225,10 +237,14 @@ def inspect_article(session, soup, page, config, budget_check, previous=None):
         # reference files do not consume slots needed for unchecked siblings.
         # Periodic completed-article revisits still validate current bytes.
         if (resuming and prior.get("status")=="not_original" and non_instrument_kind(prior)
-                and not candidate.get("conflict") and not candidate.get("draft_candidate")):
+                and not candidate.get("conflict") and not candidate.get("draft_candidate")
+                and not candidate.get("daklak_catalogue")):
             cached_review.append(prior)
         elif (row and not candidate.get("conflict") and not candidate.get("draft_candidate")
-                and (not candidate.get("number") or candidate["number"]==canonical_number(row.get("doc_number","")))):
+                and (not candidate.get("number") or candidate["number"]==canonical_number(row.get("doc_number","")))
+                and (not candidate.get("daklak_catalogue") or
+                     verified_primary(
+                         candidate,row,row.get("attachment_url",""),row.get("attachment_kind","")))):
             cached.append(row)
         else:
             unchecked.append(candidate)
@@ -251,6 +267,8 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check,max_c
             lead={"title": candidate["label"][:180], "url": url, "article_url": article, "doc_number": number, "number_basis":candidate.get("number_basis",""), "status": "attachment_unverified", "error": reason}
             if candidate.get("draft_candidate"):
                 lead["doc_type"]="Dự thảo"
+            if candidate.get("daklak_catalogue"):
+                lead.update(daklak_catalogue=True,catalogue_issue_date=candidate["catalogue_issue_date"])
             review.append(lead)
         if candidate.get("conflict"):
             pending("DEEP_CONFLICTING_LABELS")
@@ -301,6 +319,11 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check,max_c
         if number and actual != number:
             pending("DEEP_NUMBER_MISMATCH")
             continue
+        if candidate.get("daklak_catalogue"):
+            from .daklak_detail import verified_primary
+            if not verified_primary(candidate,header,verified,kind):
+                pending("DAKLAK_OWN_HEADER_MISMATCH")
+                continue
         doc_type = header.get("doc_type") or document_type_from_number(actual)
         if not doc_type:
             pending("DEEP_TYPE_UNVERIFIED")

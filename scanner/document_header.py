@@ -240,6 +240,8 @@ def needs_exact_review_refresh(url,result,sha256):
     decoded=unquote(str(url or ""))
     if decoded in BDTTG_1013_URLS and sha256==BDTTG_1013_SHA:
         return (result.get("doc_number"),result.get("issue_date"),result.get("verification_method"))!=(BDTTG_1013_NUMBER,"2026-12-11","reviewed_scan_sha256")
+    if decoded=="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/4119_QĐ_UBND_hdan.pdf" and sha256=="79c2b80f1e28ae27a6b5990d3cab892e5fc035a340942f6b516d2c7983e0bc99":
+        return result.get("non_instrument")!="reviewed_appendix"
     if decoded in BDTTG_1013_APPENDIX_URLS and sha256==BDTTG_1013_APPENDIX_SHA:
         return result.get("non_instrument")!="reviewed_appendix"
     if decoded=="https://qppl.dienbien.gov.vn/qlvb/vbpq.nsf/FFAC9D192222B29547258EDB0028DE82/$file/Thang-12.-Phu-luc-kem-theo-QD-dieu-chinh-tai-lieu-GDDP_doanhd-25-12-2026_14h08p58(26.12.2026_15h14p38)_signed.pdf" and sha256=="e162e72e27c682eecb53945afd5133488a809edd64d2fc6ef914f7f64276433f":
@@ -760,6 +762,9 @@ def cached_header_bytes(data,kind,enable_ocr=True):
                 "issue_date":"2026-12-11","header_evidence":True,
                 "title":"Quyết định 1013/QĐ-BDTTG về việc công bố thủ tục hành chính mới ban hành, được sửa đổi, bổ sung và bị bãi bỏ trong lĩnh vực tín ngưỡng, tôn giáo thuộc phạm vi chức năng quản lý của Bộ Dân tộc và Tôn giáo",
                 "verification_method":"reviewed_scan_sha256"}
+    # Actual standalone attachment only cites its parent 4119 in the heading.
+    if kind=="pdf" and digest=="79c2b80f1e28ae27a6b5990d3cab892e5fc035a340942f6b516d2c7983e0bc99":
+        return {"non_instrument":"reviewed_appendix","cited_decision_number":"4119/QĐ-UBND"}
     if kind=="pdf" and digest==BDTTG_1013_APPENDIX_SHA:
         return {"non_instrument":"reviewed_appendix","cited_decision_number":BDTTG_1013_NUMBER}
     if kind=="pdf" and digest==PRESS_RELEASE_AUDIT_SHA:
