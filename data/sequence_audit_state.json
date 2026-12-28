@@ -2997,10 +2997,10 @@
       "status": "error"
     },
     "37/2026/TT-BVHTTDL": {
-      "attempts": 3,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%2237%2F2026%2FTT-BVHTTDL%22) > operation timed out",
-      "last_checked_at": "2026-12-27T10:15:23+00:00",
-      "retry_after": "2026-12-28T10:15:23+00:00",
+      "attempts": 4,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T10:18:25+00:00",
+      "retry_after": "2026-12-29T10:18:25+00:00",
       "status": "error"
     },
     "37/2026/TT-NHNN": {
@@ -4558,10 +4558,10 @@
       "status": "error"
     },
     "67/2026/TT-NHNN": {
-      "attempts": 8,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%2267%2F2026%2FTT-NHNN%22) > operation timed out",
-      "last_checked_at": "2026-12-27T10:15:35+00:00",
-      "retry_after": "2026-12-28T10:15:35+00:00",
+      "attempts": 9,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T10:18:26+00:00",
+      "retry_after": "2026-12-29T10:18:26+00:00",
       "status": "error"
     },
     "68/2026/QH16": {
