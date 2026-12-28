@@ -23,6 +23,17 @@ def agency_key(value):
     value=re.sub(r"^(ubnd|hđnd|ủy ban nhân dân|hội đồng nhân dân) tp (?=\w)",r"\1 thành phố ",value)
     value=re.sub(r"^ubnd\b","ủy ban nhân dân",value)
     value=re.sub(r"^hđnd\b","hội đồng nhân dân",value)
+    value=re.sub(r"^chủ tịch ubnd\b","chủ tịch ủy ban nhân dân",value)
+    if value=="cục thuế": return value
+    chair=re.fullmatch(r"chủ tịch ủy ban nhân dân (tỉnh|thành phố) ([\w ]+)",value)
+    if chair:
+        from .admin_routing import PROVINCES
+        cities={"Hà Nội","TP.HCM","Hải Phòng","Huế","Đà Nẵng","Cần Thơ"}
+        for province in PROVINCES.values():
+            locality="Hồ Chí Minh" if province=="TP.HCM" else province
+            if chair[1]==("thành phố" if province in cities else "tỉnh") and chair[2]==locality.casefold():
+                return value
+        return ""
     # Registry names and aggregator names are not proof of issuing authority.
     if re.fullmatch(r"chính phủ|quốc hội|thủ tướng chính phủ|ngân hàng nhà nước(?: việt nam)?|bộ [\w ]+|(?:ủy ban nhân dân|hội đồng nhân dân|sở [\w ]+) (?:tỉnh|thành phố) [\w ]+",value):
         if not re.search(r"cổng thông tin|trang web|văn bản của|nguồn",value):

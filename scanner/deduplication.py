@@ -160,6 +160,30 @@ def document_identity(doc_number,title,agency="",link="",issue_year=""):
         issuer=parts[-1] if len(parts)>1 else ""
         issuer=re.sub(r"\d{4}","",issuer).strip("-")
         agency_clean=_clean_title(agency).casefold()
+        # Chairperson decisions are a separate LOCAL authority, never a
+        # nationally unique serial. A source label or province in the subject
+        # cannot establish the locality. Keep ambiguous cases URL-scoped.
+        if re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(?:QĐ|QD)-CTUBND",n):
+            from .admin_routing import PROVINCES
+            match=re.fullmatch(r"chủ tịch (?:ubnd|ủy ban nhân dân)\s+(tỉnh|thành phố)\s+(.+)",agency_clean)
+            if not match:
+                return f"url:{document_url_key(link)}"
+            aliases={name.casefold():name for name in PROVINCES.values()}
+            aliases.update({"hồ chí minh":"TP.HCM","tp. hồ chí minh":"TP.HCM"})
+            province=aliases.get(match[2])
+            cities={"Hà Nội","TP.HCM","Hải Phòng","Huế","Đà Nẵng","Cần Thơ"}
+            if not province or match[1]!=("thành phố" if province in cities else "tỉnh"):
+                return f"url:{document_url_key(link)}"
+            locality=("Hồ Chí Minh" if province=="TP.HCM" else province).casefold()
+            key=f"number:{n}|issuer:{issuer}|locality:{locality}|authority:chủ tịch ubnd"
+            if re.search(r"/20\d{2}/",n):
+                return key
+            return key+"|year:"+str(issue_year) if re.fullmatch(r"20\d{2}",str(issue_year)) else f"url:{document_url_key(link)}"
+        # CĐ-CT is not globally unique across issuing authorities or years.
+        if re.fullmatch(r"\d{1,7}/C[ĐD]-CT",n):
+            if agency_clean!="cục thuế" or not re.fullmatch(r"20\d{2}",str(issue_year)):
+                return f"url:{document_url_key(link)}"
+            return f"number:{n.split('/')[0]}/CĐ-CT|issuer:CĐ-CT|locality:|authority:cục thuế|year:{issue_year}"
         issuer_tokens = {token for token in re.split(r"[-/]", issuer) if token}
         local_authority=(
             bool(issuer_tokens.intersection({

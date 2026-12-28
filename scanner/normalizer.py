@@ -75,7 +75,7 @@ def is_local_scope(group="", agency="", source_url=""):
     a = clean_title(agency).casefold()
     if g in {"địa phương", "văn bản địa phương", "công an"}:
         return True
-    if re.search(r"^(?:ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân|sở\s|văn phòng ubnd|đảng bộ tỉnh)", a):
+    if re.search(r"^(?:ubnd|ủy ban nhân dân|chủ tịch (?:ubnd|ủy ban nhân dân)|hđnd|hội đồng nhân dân|sở\s|văn phòng ubnd|đảng bộ tỉnh)", a):
         return True
     if a.startswith("công an "):
         return True
@@ -583,7 +583,7 @@ def classify_and_score(title,agency,doc_type,doc_number,group,published_date=Non
     if is_personal_or_one_off_document(title,doc_type,doc_number):
         return False,98
 
-    local_scope = is_local_scope(group,agency)
+    local_scope = is_local_scope(group,agency) or bool(re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",normalize_document_number(doc_number)))
     document_signals = f"{title} {doc_number}".casefold()
     central_document = (
         any(x in document_signals for x in CENTRAL_SIGNALS)
@@ -766,7 +766,7 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     # instead of losing it merely because the publisher shortened the title.
     issued=parse_date(issue_date)
     catalog_day=parse_date(row.get("issue_date"))
-    verified=verified or bool(re.fullmatch(r"\d{1,7}/20\d{2}/(?:QĐ-UBND|NQ-HĐND)",number)
+    verified=verified or bool(re.fullmatch(r"\d{1,7}/20\d{2}/(?:QĐ-UBND|QĐ-CTUBND|NQ-HĐND)",number)
         and issued and catalog_day and issued.date()==catalog_day.date()
         and agency and agency==catalogue_local_issuer(title,number,doc_type,row))
     title_kind,title_number=extract_doc_info(title)
@@ -939,8 +939,8 @@ def catalogue_local_issuer(title, number, doc_type, evidence):
             or normalize_document_number(row.get("doc_number"))!=number
             or is_draft_title(title)):
         return ""
-    series=re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(QĐ|NQ|CT|KH|TB)-(UBND|HĐND)",number)
-    if not series or document_type_from_number(number)!=doc_type:
+    series=re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(QĐ|NQ|CT|KH|TB)-(UBND|HĐND|CTUBND)",number)
+    if not series or document_type_from_number(number)!=doc_type or (series[2]=="CTUBND" and doc_type!="Quyết định"):
         return ""
     # Correcting a short-title plan changes the local rollout gate. Only
     # admit the observed public-interest housing exception in this revision.
@@ -968,7 +968,8 @@ def catalogue_local_issuer(title, number, doc_type, evidence):
     if not path[1].startswith(prefix_slug):
         return ""
     body=series[2]
-    body_label=r"(?:UBND|Ủy ban nhân dân)" if body=="UBND" else r"(?:HĐND|Hội đồng nhân dân)"
+    body_label=(r"Chủ tịch\s+(?:UBND|Ủy ban nhân dân)" if body=="CTUBND" else
+                r"(?:UBND|Ủy ban nhân dân)" if body=="UBND" else r"(?:HĐND|Hội đồng nhân dân)")
     named=re.match(r"của\s+"+body_label+r"\s+(tỉnh|thành phố)\s+",tail,re.I)
     level_hint=named[1].casefold() if named else ""
     if named:
@@ -992,8 +993,39 @@ def catalogue_local_issuer(title, number, doc_type, evidence):
         if not any(path[1].startswith(prefix_slug+part+"-") for part in slugs):
             continue
         display="Hồ Chí Minh" if province=="TP.HCM" else province
-        return f"{body} {level} {display}"
+        authority="Chủ tịch UBND" if body=="CTUBND" else body
+        return f"{authority} {level} {display}"
     return ""
+
+
+def tax_dispatch_catalogue_issuer(title, number, doc_type, evidence):
+    """Only an own CĐ-CT with a national tax issuer on the exact d6 route.
+
+    CT is ambiguous. Never map it globally to Cục Thuế or infer a
+    national issuer from a local tax authority mentioned in a subject.
+    """
+    row=evidence or {}
+    number=normalize_document_number(number)
+    match=re.fullmatch(r"(\d{1,7})/C[ĐD]-CT",number)
+    if (not match or doc_type!="Công điện" or row.get("detail_identity_conflict")
+            or normalize_document_number(row.get("doc_number"))!=number or is_draft_title(title)):
+        return ""
+    named=re.match(r"^\s*Công điện\s+(?:số\s*)?"+re.escape(number)
+        +r"(?:\s+(20\d{2}))?\s+của\s+Cục Thuế\s+(?:triển khai|về việc|hướng dẫn|chỉ đạo|thực hiện)\b",clean_title(title),re.I)
+    if not named:
+        return ""
+    try:
+        p=urlsplit(row.get("source_url") or row.get("link") or "")
+        if (p.scheme!="https" or p.hostname not in {"luatvietnam.vn","www.luatvietnam.vn"}
+                or p.username or p.password or p.port not in (None,443) or p.query or p.fragment):
+            return ""
+        route=re.fullmatch(r"/thue/cong-dien-"+match[1]+r"-cd-ct-(20\d{2})-cua-cuc-thue-(?:trien-khai|ve-viec|huong-dan|chi-dao|thuc-hien)-[a-z0-9-]+-[1-9]\d*-d6\.html",p.path)
+        day=parse_date(row.get("issue_date"))
+        if not route or (named[1] and named[1]!=route[1]) or (day and day.year!=int(route[1])):
+            return ""
+    except (TypeError,ValueError):
+        return ""
+    return "Cục Thuế"
 
 
 def _government_catalogue_own_number(number, doc_type, evidence):
@@ -1079,7 +1111,7 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
                         return f"{body} {match.group(2).casefold()} {province}", "explicit_title_issuer"
     reported=clean_title(reported_agency)
     if not (header or evidence.get("structured_agency_evidence")) and (not reported or reported.casefold().startswith("luatvietnam")):
-        catalogue_issuer=catalogue_local_issuer(title,number,doc_type,evidence)
+        catalogue_issuer=catalogue_local_issuer(title,number,doc_type,evidence) or tax_dispatch_catalogue_issuer(title,number,doc_type,evidence)
         if catalogue_issuer:
             return catalogue_issuer,"catalogue_title_slug"
     if local_dispatch_body(number) and explicit and not header:
