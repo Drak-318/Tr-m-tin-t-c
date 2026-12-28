@@ -56,6 +56,20 @@ class DeliveryReceiptMetricsTests(unittest.TestCase):
         self.assertEqual(result,{"acknowledged_docs":9,"visible_docs":8,"alias_visible_docs":0,
             "archived_docs":1,"unaudited_docs":0,"visible_without_added_min":7})
 
+    def test_failure_diagnostics_distinguish_save_and_readback_without_secret(self):
+        import io
+        from contextlib import redirect_stdout
+        for phase in ("save_reply","readback"):
+            out=io.StringIO()
+            with patch("scanner.sheets._post",side_effect=RuntimeError("private payload") if phase=="save_reply" else None,
+                       return_value={"status":"saved","added":1,"skipped_duplicates":0}), \
+                 patch("scanner.delivery_reconciliation.audit",side_effect=RuntimeError("private payload")), redirect_stdout(out):
+                with self.assertRaises(RuntimeError):
+                    sheets.save_results_in_batches(self.docs(1),[],receiver={"delivery_audit":1})
+            self.assertIn("phase="+phase,out.getvalue())
+            self.assertNotIn("private payload",out.getvalue())
+
+
 class OperationsSummaryReceiptTests(unittest.TestCase):
     def test_actual_receiver_summary_preserves_zero_and_unknown(self):
         import shutil

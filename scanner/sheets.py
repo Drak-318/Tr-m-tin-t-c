@@ -110,20 +110,37 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
     for index,batch in enumerate(batches):
         is_last=index==len(batches)-1
         statuses=source_status if is_last else []
-        result=_post({"action":"save_results","new_docs":batch,"source_status":statuses,"refresh_radar":is_last,
-                      "review_docs":review_docs if is_last else [],
-                      "review_updates":review_updates if is_last else []},timeout=request_timeout,attempts=request_attempts)
-        if result.get("status")!="saved": raise RuntimeError(f"Apps Script chưa xác nhận lưu lô {index+1}: {result}")
+        phase_started=time.monotonic()
+        try:
+            result=_post({"action":"save_results","new_docs":batch,"source_status":statuses,"refresh_radar":is_last,
+                          "review_docs":review_docs if is_last else [],
+                          "review_updates":review_updates if is_last else []},timeout=request_timeout,attempts=request_attempts)
+        except Exception as exc:
+            # Never log response bodies, authentication material or URLs here.
+            # A failed reply is ambiguous: the receiver may already have written.
+            print(f"[DELIVERY-RECEIPT-FAILURE] phase=save_reply type={type(exc).__name__} docs={len(batch)} seconds={time.monotonic()-phase_started:.2f}")
+            raise
+        if result.get("status")!="saved":
+            print("[DELIVERY-RECEIPT-FAILURE] phase=invalid_save_status")
+            raise RuntimeError(f"Apps Script chưa xác nhận lưu lô {index+1}: {result}")
         # The deployed v15.3 receiver explicitly reports added and skipped_duplicates.
         # Never infer successful delivery from the number of records sent.
         if type(result.get("added")) is not int or type(result.get("skipped_duplicates")) is not int:
+            print("[DELIVERY-RECEIPT-FAILURE] phase=missing_save_counts")
             raise RuntimeError("Apps Script thiếu số liệu xác nhận lô; giữ hàng đợi để đối chiếu.")
         if result["added"] < 0 or result["skipped_duplicates"] < 0 or result["added"] + result["skipped_duplicates"] != len(batch):
+            print("[DELIVERY-RECEIPT-FAILURE] phase=inconsistent_save_counts")
             raise RuntimeError("Apps Script trả số lượng xác nhận không khớp lô; giữ hàng đợi để đối chiếu.")
         if receiver.get("delivery_audit")==1:
             from .delivery_reconciliation import audit
-            receipts=audit(batch)
+            phase_started=time.monotonic()
+            try:
+                receipts=audit(batch)
+            except Exception as exc:
+                print(f"[DELIVERY-RECEIPT-FAILURE] phase=readback type={type(exc).__name__} docs={len(batch)} seconds={time.monotonic()-phase_started:.2f}")
+                raise
             if any(status=="missing" for status in receipts.values()):
+                print("[DELIVERY-RECEIPT-FAILURE] phase=readback_missing")
                 raise RuntimeError("Có văn bản chưa xuất hiện tại bảng chính; giữ nguyên hàng đợi để thử lại.")
             visible=sum(status=="visible" for status in receipts.values())
             counts["visible_docs"]+=visible
