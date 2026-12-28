@@ -14,6 +14,7 @@ from scanner.config import load_source_config, config_for_source, WEB_APP_URL
 from scanner.collectors import (scan_source, verify_document_detail_date,
     search_central_reference_web, is_original_central_document_result)
 from scanner.normalizer import (
+    government_resolution_catalogue_status,
     is_local_central_rollout, local_dispatch_body, local_dispatch_agency_matches, land_case_review_lead, requires_land_case_header, daklak_pdf_missing_subject, verified_local_policy_plan,
     extract_doc_info, classify_for_delivery, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
@@ -933,6 +934,12 @@ def main():
         agency,agency_basis=resolve_document_agency(title,number,doc_type,agency,"",row)
         if is_draft_title(title):
             doc_type="Dự thảo"
+        gov_status=government_resolution_catalogue_status(title,number,doc_type,row,verified_date)
+        if gov_status=="pending":
+            if not row.get("gov_metadata_recheck"):
+                update_review_document(review_url,{"status":"pending","verification_status":"pending",
+                    "gov_metadata_recheck":True,"verification_priority":45})
+            continue
         if not doc_type:
             # A date alone does not establish document identity or type.
             continue
@@ -944,7 +951,7 @@ def main():
             continue
         if output_index.contains(identity,*match_urls) or pending_delivery_index.contains(identity,*match_urls):
             continue
-        keep,priority=classify_for_delivery(title,agency,doc_type,number,row.get("source_group",""),verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None,evidence=row)
+        keep,priority=classify_for_delivery(title,agency,doc_type,number,"Văn Bản TW" if gov_status=="verified" else row.get("source_group",""),verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None,evidence=row)
         if not keep:
             continue
         record_document_trace({"title":title,"doc_number":number,"link":review_url,"category":classify_document(title,agency,doc_type,number,review_url)},
@@ -1010,6 +1017,28 @@ def main():
             if is_personal_or_one_off_document(title,doc_type,number):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Kết quả cá biệt hoặc hồ sơ hành chính riêng lẻ.")
                 continue
+            # A direct Government resolution linked by a local portal must
+            # never be exported using that portal's name and posting date.
+            # Verify on the existing bounded review lane, or reuse exact URL
+            # memory. Do not guess an identity from the source's citation.
+            govt_status=government_resolution_catalogue_status(title,number,doc_type,
+                {**item,"source_url":source_link},issue_date)
+            if govt_status=="pending":
+                if seen_index.contains("",source_link) or output_index.contains("",source_link) or pending_delivery_index.contains("",source_link):
+                    totals["duplicate"]+=1
+                    record_document_trace(trace_doc,"deduplication","duplicate","Liên kết chi tiết Chính phủ đã có.")
+                    continue
+                totals["unverified_issuer"]+=1
+                identity=document_identity("",title,"",source_link)
+                reason="Chờ khớp số hiệu, ngày và cơ quan trên chi tiết Chính phủ."
+                record_document_trace(trace_doc,"date_verification","pending_date_verification",reason)
+                if source_link not in existing_review_urls and identity not in review_identity_seen:
+                    review_docs.append({"title":title,"doc_number":number,"doc_type":doc_type,
+                        "link":source_link,"identity":identity,"source_group":"Văn Bản TW",
+                        "verification_priority":45,"reason":reason})
+                    review_identity_seen.add(identity)
+                    existing_review_urls.add(source_link)
+                continue
             pdf_candidate={**item,"doc_number":number,"doc_type":doc_type,"agency":agency,"source_url":source_link,"link":link}
             # Capture incomplete numbered originals before deduplication can hide them.
             ref=pdf_reference(pdf_candidate)
@@ -1036,7 +1065,7 @@ def main():
             if is_draft_title(title):
                 doc_type="Dự thảo"
                 number=""
-            item_group=effective_group(item,group)
+            item_group="Văn Bản TW" if govt_status=="verified" else effective_group(item,group)
             if (not verified_central_mirror(item) and (is_local_scope(group,name,source_link) or is_local_scope("",agency)) and is_local_central_rollout(title,doc_type,number)
                     and not verified_local_policy_plan(title,doc_type,number,agency,item)):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Thông báo triển khai địa phương; số hiệu Trung ương được chuyển sang truy tìm bản gốc.")
@@ -1223,7 +1252,7 @@ def main():
             elif result.get("date"):
                 # Carry exact-number first-page proof into classification,
                 # review persistence, and delivery, not just the date.
-                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence") if result.get(k)}
+                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence","government_catalogue_detail_evidence") if result.get(k)}
                 if result.get("land_case_specific") is True:
                     verified_fields["land_case_specific"]=True
                 if verified_fields:
@@ -1277,7 +1306,8 @@ def main():
                     update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                 else:
                     category=classify_document(title,agency,doc_type,number,row.get("link",""))
-                    group_for_review=effective_group(row,row.get("source_group",""))
+                    gov_status=government_resolution_catalogue_status(title,number,doc_type,row,date_value)
+                    group_for_review="Văn Bản TW" if gov_status=="verified" else effective_group(row,row.get("source_group",""))
                     keep,priority=classify_for_delivery(title,agency,doc_type,number,group_for_review,date_value,issue_date=date_value if str(basis).startswith("issue_date") else None,evidence=row)
                     delivery_link=canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else row.get("link",""))
                     match_urls=delivery_match_urls(row.get("link",""),delivery_link,has_verified_original_attachment(row))
@@ -1285,6 +1315,9 @@ def main():
                     if not keep and daklak_pdf_missing_subject(title,doc_type,number,row.get("attachment_url") or row.get("link")):
                         record_document_trace(row,"classification","needs_manual_review","Tệp gốc đã xác minh số/ngày nhưng thiếu trích yếu.")
                         update.update({"status":"manual_review","verification_status":"needs_manual_review"})
+                    elif gov_status=="pending":
+                        record_document_trace(row,"classification","needs_manual_review","Chưa xác minh đủ dữ liệu chi tiết Chính phủ.")
+                        update.update({"status":"manual_review","verification_status":"manual_review"})
                     elif not keep and local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency):
                         record_document_trace(row,"classification","needs_manual_review",
                                               "Đã xác minh ngày nhưng chưa xác minh đúng cơ quan ban hành địa phương.")

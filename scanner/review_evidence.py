@@ -243,6 +243,30 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     if metadata.get("agency"):
                         result["agency"]=metadata["agency"]
                         result["structured_agency_evidence"]=True
+                # Both public Government detail aliases carry labelled own
+                # number/date/issuer. The same expected number used to get a
+                # date alone, losing authoritative agency on a provincial link.
+                from .normalizer import government_resolution_detail_key
+                gov_key=government_resolution_detail_key(page)
+                if gov_key and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",expected):
+                    day=parse_date(result.get("date"))
+                    if (government_resolution_detail_key(final)==gov_key and actual==expected
+                            and not metadata.get("conflict") and not result.get("date_conflict")
+                            and result.get("basis")=="issue_date_detail" and day
+                            and day.year==int(expected.split("/")[1])
+                            and clean_title(metadata.get("agency")).casefold()=="chính phủ"):
+                        result.update(doc_number=expected,doc_type="Nghị quyết",agency="Chính phủ",
+                                      structured_number_evidence=True,structured_issue_date_evidence=True,
+                                      structured_agency_evidence=True,government_catalogue_detail_evidence=True)
+                        title=matching_detail_title(soup,expected,"")
+                        if title:
+                            result["title"]=title
+                    else:
+                        # Preserve the candidate for further verification;
+                        # no HTML publication-date fallback can approve it.
+                        result.update(date="",basis="unknown",
+                                      error="GOV_RESOLUTION_METADATA_UNVERIFIED",
+                                      evidence="Chưa khớp số hiệu, ngày ban hành và cơ quan trên chi tiết Chính phủ.")
                 from .normalizer import danang_number_only_title
                 from .deduplication import danang_detail_key
                 if danang_number_only_title(row.get("title",""),expected,page):
@@ -340,6 +364,14 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     from .bvhttdl import header_agrees
                     if not header_agrees(bvhttdl_item,header):
                         attachment_error="ATTACHMENT_CATALOG_DATE_MISMATCH"
+                        continue
+                # A Government resolution from this exact catalogue needs
+                # its own issuing masthead, not merely the PDF stamp or number.
+                from .normalizer import government_resolution_detail_key
+                if government_resolution_detail_key(page) and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",expected):
+                    labelled=parse_date(result.get("date")) if result.get("structured_issue_date_evidence") else None
+                    if (clean_title(header.get("agency")).casefold()!="chính phủ"
+                            or (labelled and labelled.date()!=date.date())):
                         continue
                 # QH numbers can belong to both a law and a resolution.
                 if row.get("doc_type") in {"Luật","Bộ luật"}:
