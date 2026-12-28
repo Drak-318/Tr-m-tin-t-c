@@ -339,6 +339,37 @@ catch(e){badBackupRejected=true;}
 if(!badBackupRejected||JSON.stringify(badIssuerResult.v.slice(1))!==JSON.stringify(issuerRows))throw Error("Failed issuer backup modified production rows");
 console.log("[APPS SCRIPT TEST] Twelve exact issuer repairs; backup, full readback, unchanged memory, stale and idempotent guards passed.");
 
+// Additional audited records remain three small, explicit batches, never
+// one broad mutating call. Each has its own preview/backup/readback.
+const extraBatches=JSON.parse(fs.readFileSync("central_issuer_repair_additional_manifest.json","utf8")).batches;
+if(JSON.parse(context.doGet().text).central_issuer_repair_batches!==1)throw Error("Missing batch capability");
+if(extraBatches["additional-ministry"].length!==4||extraBatches["additional-vpqh"].length!==10)
+  throw Error("Unexpected audited scopes");
+for(const batch of Object.values(extraBatches)){
+  const rs=batch.map(e=>["",e.doc_type,e.old_agency,e.title,e.ref,e.url,e.fingerprint,"Văn bản quy phạm pháp luật"]);
+  const ms=batch.map(e=>[e.url,e.ref,e.memory_title,e.fingerprint,e.doc_type,"2026-12-28",e.memory_identity,""]);
+  const rMock=mockSheet([Array(8).fill("header"),...rs]),mMock=mockSheet([Array(8).fill("header"),...ms]);
+  const tables={"Văn Bản Mới":rMock,"_Bộ Nhớ Văn Bản":mMock};
+  const ss={getSheetByName:k=>tables[k]||null,insertSheet:k=>tables[k]=mockSheet([])};
+  const before=context.centralIssuerRepair_(ss,{repairs:batch},false);
+  if(before.count!==batch.length||tables["_Nhật ký sửa cơ quan văn bản"])throw Error("Batch preview changed data");
+  let bad=clone(batch);bad[0].fingerprint="f".repeat(64);rejectIssuer(rs,ms,bad);
+  bad=clone(batch);bad[0].catalog_url="https://chinhphu.vn/?pageid=27160&docid=999&classid=0";rejectIssuer(rs,ms,bad);
+  let stale=false;try{context.centralIssuerRepair_(ss,{repairs:batch,confirm:"REPAIR_CENTRAL_ISSUER",digest:"stale"},true);}catch(e){stale=true;}
+  if(!stale||tables["_Nhật ký sửa cơ quan văn bản"])throw Error("Batch stale preview accepted");
+  const applied=context.centralIssuerRepair_(ss,{repairs:batch,confirm:"REPAIR_CENTRAL_ISSUER",digest:before.digest},true);
+  const expected=rs.map((row,i)=>{const r=row.slice();r[2]=batch[i].agency;return r;});
+  if(applied.count!==batch.length||applied.verified.length!==batch.length||
+      tables["_Nhật ký sửa cơ quan văn bản"].getLastRow()!==batch.length+1||
+      JSON.stringify(rMock.v.slice(1))!==JSON.stringify(expected)||
+      JSON.stringify(mMock.v.slice(1))!==JSON.stringify(ms))throw Error("Batch mutated outside agency or failed readback");
+  const repeat=context.centralIssuerRepair_(ss,{repairs:batch},false);
+  if(repeat.count!==0||context.centralIssuerRepair_(ss,{repairs:batch,confirm:"REPAIR_CENTRAL_ISSUER",digest:repeat.digest},true).verified.length!==batch.length)
+      throw Error("Batch idempotent actual readback failed");
+}
+rejectIssuer([],[],[...issuerManifest,...extraBatches["additional-ministry"]]);
+console.log("[APPS SCRIPT TEST] Additional 4 + 10 exact issuer batch repairs; separate preview, backup/readback, stale/oversize guards passed.");
+
 // Party portal navigation is comparison-only at the shared receiver. The
 // exact raw links, historical fingerprints, archive keys and echo contract stay intact.
 const party="https://dangcongsan.vn/van-ban-cua-dang/huong-dan-so-27-hd-btgtw-ngay-24-12-2026.html";

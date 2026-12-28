@@ -43,10 +43,17 @@ class LiveReceiverHealthProbeTests(unittest.TestCase):
 
     def test_new_capabilities_are_not_live_feature_acceptance(self):
         code, text, calls = self.probe({**BASE, "version": "15.18",
-                                        "pdf_identity_repair": 1, "party_menu_alias": 1, "central_issuer_repair": 1})
+                                        "pdf_identity_repair": 1, "party_menu_alias": 1, "central_issuer_repair": 1, "central_issuer_repair_batches": 1})
         self.assertEqual((code, calls), (0, 2))
         self.assertIn("live feature-specific readback/repair preview still required", text)
         self.assertNotIn("Upgrade acceptance: PENDING", text)
+
+    def test_single_batch_receiver_is_not_additional_batch_acceptance(self):
+        code,text,calls=self.probe({**BASE,"version":"15.18","pdf_identity_repair":1,
+            "party_menu_alias":1,"central_issuer_repair":1})
+        self.assertEqual((code,calls),(0,2))
+        self.assertIn("Upgrade acceptance: PENDING",text)
+        self.assertIn("central_issuer_repair_batches",text)
 
     def test_existing_upgrade_without_central_repair_stays_pending(self):
         code, text, calls = self.probe({**BASE, "version": "15.18",

@@ -82,4 +82,69 @@ class CentralIssuerRepairTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):repair.run(True)
             write.assert_not_called()
 
+class AdditionalIssuerRepairTests(unittest.TestCase):
+    def make_state(self,batch):
+        entries=repair.load_repairs(batch)
+        state={"documents":{},"urls":{}}
+        for e in entries:
+            state["documents"][e["memory_identity"]]={"doc_number":e["ref"],"doc_type":e["doc_type"],
+                "title":e["title"],"link":e["url"],"agency":e["old_agency"],"fingerprint":e["fingerprint"],
+                "document_date":e["issue_date"],"date_basis":e.get("state_date_basis","issue_date"),
+                "sheets_receipt":[e["ref"],e["old_agency"],e["url"]],"category":"preserved"}
+            state["urls"][e["url"]]=e["memory_identity"]
+        verified=[{"ref":e["ref"],"url":e["url"],"agency":e["agency"],"identity":e["memory_identity"],
+                   "fingerprint":e["fingerprint"]} for e in entries]
+        return entries,state,verified
+
+    def test_independent_bounded_batches_preserve_old_receipts_and_date_basis(self):
+        for batch,count in (("additional-ministry",4),("additional-vpqh",10)):
+            entries,state,verified=self.make_state(batch)
+            self.assertEqual(len(entries),count)
+            before=copy.deepcopy(state)
+            repair.apply_verified_memory(state,entries,verified)
+            for e in entries:
+                row=before["documents"][e["memory_identity"]]
+                row["agency"]=e["agency"]
+                row["sheets_receipt"]=[e["ref"],e["agency"],e["url"]]
+            self.assertEqual(state,before)
+        self.assertEqual(len(repair.load_repairs()),12)
+        with self.assertRaises(ValueError):repair.load_repairs("all")
+
+    def test_posted_date_basis_exception_only_for_three_exact_rows(self):
+        entries,state,verified=self.make_state("additional-vpqh")
+        for e in entries:
+            changed=copy.deepcopy(state)
+            row=changed["documents"][e["memory_identity"]]
+            row["date_basis"]="issue_date" if e.get("state_date_basis") else "source_posted_date"
+            before=copy.deepcopy(changed)
+            with self.assertRaises(RuntimeError):repair.apply_verified_memory(changed,entries,verified)
+            self.assertEqual(changed,before)
+
+    @patch.object(repair,"_post")
+    @patch.object(repair,"check_receiver_version",return_value={"version":"15.18","central_issuer_repair":1})
+    def test_single_batch_capability_blocks_new_scope(self,health,post):
+        _,state,_=self.make_state("additional-ministry")
+        with patch.object(repair,"load_state",return_value=state),patch.object(repair,"_write_json") as write:
+            with self.assertRaises(RuntimeError):repair.run(True,"additional-ministry")
+            post.assert_not_called()
+            write.assert_not_called()
+
+    @patch.object(repair,"_post")
+    @patch.object(repair,"check_receiver_version",return_value={"version":"15.18","central_issuer_repair":1,"central_issuer_repair_batches":1})
+    def test_batch_apply_requires_exact_verified_readback(self,health,post):
+        entries,state,verified=self.make_state("additional-ministry")
+        digest="b"*64
+        preview={"status":"central_issuer_repair_preview","count":4,"digest":digest}
+        result={"status":"central_issuer_repair_applied","count":4,"digest":digest,"verified":verified}
+        with patch.object(repair,"load_state",return_value=state),patch.object(repair,"_write_json") as write:
+            post.side_effect=[preview,{**result,"verified":verified[:-1]}]
+            with self.assertRaises(RuntimeError):repair.run(True,"additional-ministry")
+            write.assert_not_called()
+            post.reset_mock();post.side_effect=[preview,result]
+            self.assertEqual(repair.run(True,"additional-ministry"),result)
+            self.assertEqual(post.call_args.args[0]["repairs"],entries)
+            self.assertEqual(post.call_args.kwargs["attempts"],1)
+            write.assert_called_once()
+
+
 if __name__=="__main__": unittest.main()
