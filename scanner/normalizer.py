@@ -1029,15 +1029,22 @@ def tax_dispatch_catalogue_issuer(title, number, doc_type, evidence):
 
 
 def _government_catalogue_own_number(number, doc_type, evidence):
-    # The government's own labelled catalogue supports a bare QĐ-TTg even
-    # when the title contains only the subject. Never use a cited number.
+    # Exact Government detail routes may list only a subject, not the
+    # document's own number in its title. The labelled number/date pair
+    # establishes the bare QĐ-TTg or year-qualified consolidated series.
+    # Do not infer the consolidating ministry from a cited underlying text.
     row=evidence or {}
-    if (not re.fullmatch(r"\d{1,7}/QĐ-TTG",number) or doc_type!="Quyết định"
+    bare=bool(re.fullmatch(r"\d{1,7}/QĐ-TTG",number) and doc_type=="Quyết định")
+    consolidated=re.fullmatch(r"\d{1,7}/(20\d{2})/VBHN-(?:TT|NĐ)-[A-ZĐ0-9]+",number)
+    day=parse_date(row.get("issue_date"))
+    consolidated=bool(consolidated and doc_type=="Văn bản hợp nhất" and day
+                      and day.year==int(consolidated[1]))
+    if (not (bare or consolidated)
             or row.get("detail_identity_conflict")
             or row.get("structured_number_evidence") is not True
             or row.get("structured_issue_date_evidence") is not True
             or normalize_document_number(row.get("doc_number"))!=number
-            or not parse_date(row.get("issue_date"))):
+            or not day):
         return False
     try:
         p=urlsplit(row.get("source_url") or row.get("link") or "")
