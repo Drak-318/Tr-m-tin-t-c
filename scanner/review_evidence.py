@@ -152,6 +152,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
                 return {"date":"","basis":"unknown","error":header_config.get("_header_error") or ("ATTACHMENT_HEADER_NUMBER_MISMATCH" if expected and actual and actual!=expected else "ATTACHMENT_HEADER_UNVERIFIED")}
+            if row.get("daklak_catalogue"):
+                from .daklak_detail import verified_primary
+                if not verified_primary(row,header,verified,kind):
+                    return {"date":"","basis":"unknown","error":"DAKLAK_OWN_HEADER_MISMATCH"}
             if row.get("gazette_catalogue")=="lamdong":
                 # The operator located the exact public issue row, not a
                 # guessed filename. Require its own provincial identity and

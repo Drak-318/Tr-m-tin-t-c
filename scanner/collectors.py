@@ -1032,9 +1032,12 @@ def enrich_items_from_detail(session, items, base_url, config):
                     item.update(party)
                 else:
                     item["detail_identity_conflict"]=True
+            from .daklak_detail import detail_key as daklak_detail_key,primary_candidate as daklak_primary_candidate
+            daklak_primary=(daklak_primary_candidate(soup,final_url) if daklak_detail_key(link)
+                            and daklak_detail_key(link)==daklak_detail_key(final_url) else None)
             # Reuse detail HTML fetched by the ordinary scanner, including URLs
             # that have no recognizable article slug. Never schedule extra pages.
-            if (not deep_article and passive_checks<3 and not optional_budget_exhausted(config)
+            if (not daklak_primary and not deep_article and passive_checks<3 and not optional_budget_exhausted(config)
                     and not item.get("structured_number_evidence") and not item.get("catalog_number_evidence")
                     and not item.get("doc_number") and not extract_doc_info(title)[1]
                     and soup.select_one("article, .article-content, .article__body, .content-detail, .news-content, .attachments, .file-dinh-kem")):
@@ -1065,6 +1068,20 @@ def enrich_items_from_detail(session, items, base_url, config):
                 print(f"[DEEP-DOCUMENT] {final_url}: {count} ứng viên, {len(rows)} xác minh, {len(review)} cần kiểm tra.")
                 if count:
                     # Parent article is discovery context, never a separate instrument.
+                    item["_deep_parent"]=True
+                    continue
+            if daklak_primary:
+                # Exact own file declared but the optional active deep lane did
+                # not run. Retain the literal main/sibling links in the existing
+                # bounded review lane instead of exporting a numberless wrapper.
+                from .deep_document_discovery import discover_candidates,inspect_candidates,PUBLIC_STORAGE
+                domains=list(dict.fromkeys([urlsplit(final_url).hostname,*attachment_domains,*PUBLIC_STORAGE]))
+                candidates=discover_candidates(soup,final_url,domains,limit=24,literal_files=True)
+                if candidates:
+                    _,review,count=inspect_candidates(session,candidates,final_url,domains,config,
+                        lambda:False,max_checks=0)
+                    config.setdefault("_deep_review",[]).extend(review)
+                    config["_deep_count"]=config.get("_deep_count",0)+count
                     item["_deep_parent"]=True
                     continue
             if requires_attachment:
@@ -2296,7 +2313,8 @@ def scan_source(source,config):
                         "review_lead":True,"deep_file":True,"require_original_header":True,
                         "doc_number":pending.get("doc_number",""),"discovery_article_url":page,
                         "deep_number_conflict":pending.get("error") in {"DEEP_CONFLICTING_LABELS","DEEP_NUMBER_MISMATCH"},
-                        "verification_priority":55,"discovery_error":pending.get("error","")})
+                        "verification_priority":55,"discovery_error":pending.get("error",""),
+                        **({"daklak_catalogue":True,"catalogue_issue_date":pending["catalogue_issue_date"]} if pending.get("daklak_catalogue") else {})})
             if config.get("provincial_mirror_discovery"):
                 # Previously these records existed only in the article cache/access report.
                 from .provincial_mirrors import review_lead
