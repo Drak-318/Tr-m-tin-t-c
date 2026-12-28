@@ -280,6 +280,12 @@ def parse_html_items(html,page_url,config):
         from .dien_bien import parse_dien_bien_table
         return parse_dien_bien_table(html,page_url,config)
     soup=BeautifulSoup(html,"html.parser"); results=[]
+    if config.get("parser")=="party_fulltext":
+        from .party_fulltext import listing_rows
+        rows=listing_rows(soup,page_url)
+        if rows is None:
+            raise SourceFetchError("PARSER","Cổng Đảng: cấu trúc danh mục toàn văn chưa xác minh.",url=page_url)
+        return rows,soup
     from .source_urls import bvhttdl_listing_query
     if bvhttdl_listing_query(page_url) is not None:
         from .bvhttdl import catalogue_rows
@@ -961,6 +967,25 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_access_status"]="outside_approved_source"
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            if config.get("parser")=="party_fulltext":
+                from .party_fulltext import article_key, metadata
+                exact=metadata(soup,final_url) if article_key(final_url)==article_key(link) else {}
+                if exact:
+                    item.update(exact)
+                else:
+                    item["detail_access_status"]="official_text_unverified"
+                    item["detail_access_error"]="Không xác minh được toàn văn kết luận từ nguồn ban hành."
+                # Continue to retain literal-file leads even when the official
+                # HTML text itself qualifies. No extra network check here.
+                from .deep_document_discovery import discover_candidates,inspect_candidates,PUBLIC_STORAGE
+                domains=list(dict.fromkeys(["dangcongsan.vn",*PUBLIC_STORAGE]))
+                candidates=discover_candidates(soup,final_url,domains,limit=12,literal_files=True)
+                if candidates:
+                    _,review,count=inspect_candidates(session,candidates,final_url,domains,config,
+                        lambda:False,max_checks=0)
+                    config.setdefault("_deep_review",[]).extend(review)
+                    config["_deep_count"]=config.get("_deep_count",0)+count
+                continue
             from .source_urls import bvhttdl_detail_id
             if bvhttdl_detail_id(link):
                 from .bvhttdl import detail_record
@@ -1996,6 +2021,12 @@ def scan_source(source,config):
         attachment_missing_count=0
         access_review=[{"title":it.get("title","")[:180],"url":it.get("source_url") or it.get("link",""),"status":it.get("detail_access_status"),"error":it.get("detail_access_error","")} for it in items if it.get("detail_access_status")][:15]
         header_verified_count=0
+        if config.get("parser")=="party_fulltext":
+            unverified=[item for item in items if item.get("metadata_extracted_from")!="official_party_fulltext"]
+            if unverified:
+                config["_party_fulltext_unverified"]=len(unverified)
+                errors.append(f"PARTY_FULLTEXT_UNVERIFIED: {len(unverified)} bài chưa xác minh toàn văn; tiếp tục đối chiếu.")
+            items=[item for item in items if item.get("metadata_extracted_from")=="official_party_fulltext"]
         if config.get("require_document_attachment"):
             from .dispatch_lane import dispatch_review_lead, opaque_pdf_review_lead
             opaque_count=0
@@ -2298,7 +2329,7 @@ def scan_source(source,config):
         if errors and primary_access_ok and not primary_errors:
             # Preserve the established empty-list status for ordinary feed failures;
             # distinguish an attempted browser or exhausted optional budget.
-            coverage_status=("Đã truy cập, cần hậu kiểm độ bao phủ" if browser_attempted or config.get("_optional_budget_exhausted") else "Đã truy cập, chưa tìm thấy mục")
+            coverage_status=("Đã truy cập, cần hậu kiểm độ bao phủ" if browser_attempted or config.get("_optional_budget_exhausted") or config.get("_party_fulltext_unverified") else "Đã truy cập, chưa tìm thấy mục")
             return {"items":[],"status":coverage_status,"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":True,"primary_error":"","retrieval_method":retrieval_method,
