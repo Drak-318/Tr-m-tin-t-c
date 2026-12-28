@@ -313,12 +313,30 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
   // One GitHub controller owns both schedules. It never dispatches
   // while any scan job is queued/running, and measures cooldown from
   // the job's completed_at timestamp (not the dispatch/start time).
-  const jobResults = await Promise.all(runs.map(async run => {
+  const fetchJobs = async selected => Promise.all(selected.map(async run => {
     const result = await github.rest.actions.listJobsForWorkflowRun({
       owner, repo, run_id: run.id, per_page: 30
     });
     return { run, jobs: result.data.jobs };
   }));
+  // Terminal workflow history cannot change into a running writer. Outside
+  // operating hours, inspect every nonterminal/unknown run for stale work,
+  // but avoid querying details of completed runs solely to compute cadence.
+  // If the initial read crosses 06:00, restore full history BEFORE deciding.
+  const deferredCompleted = !isWithinVietnamScanWindow(Date.now())
+    ? runs.filter(run => run.status === "completed") : [];
+  const deferredIds = new Set(deferredCompleted.map(run => run.id));
+  const jobResults = await fetchJobs(runs.filter(run => !deferredIds.has(run.id)));
+  let now = Date.now();
+  let omittedCompleted = deferredCompleted.length;
+  if (omittedCompleted && isWithinVietnamScanWindow(now)) {
+    jobResults.push(...await fetchJobs(deferredCompleted));
+    omittedCompleted = 0;
+    now = Date.now();
+  }
+  if (omittedCompleted) {
+    core.info(`[WATCHDOG-QUIET] skipped_completed_job_reads=${omittedCompleted}; active and unknown runs still inspected`);
+  }
   
   const scanJobs = [];
   for (const entry of jobResults) {
@@ -339,7 +357,6 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
     }
   }
   
-  const now = Date.now();
   const vietnamNow = new Date(now + 7 * 60 * 60 * 1000);
   const vietnamClock = `${String(vietnamNow.getUTCHours()).padStart(2, "0")}:${String(vietnamNow.getUTCMinutes()).padStart(2, "0")}`;
   const inScanWindow = isWithinVietnamScanWindow(now);
@@ -471,10 +488,11 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
       ["Giờ Việt Nam", vietnamClock],
       ["Trong khung giờ quét", inScanWindow ? "Có" : "Không"],
       ["Lượt được gửi", dispatchedProfile || "Không gửi lệnh"],
-      ["Tuổi lượt ưu tiên (phút)", Number.isFinite(priorityAge) ? String(Math.round(priorityAge)) : "Chưa có"],
-      ["Tuổi lượt toàn bộ (phút)", Number.isFinite(fullAge) ? String(Math.round(fullAge)) : "Chưa có"],
+      ["Tuổi lượt ưu tiên (phút)", omittedCompleted ? "Không đọc lịch sử ngoài giờ" : Number.isFinite(priorityAge) ? String(Math.round(priorityAge)) : "Chưa có"],
+      ["Tuổi lượt toàn bộ (phút)", omittedCompleted ? "Không đọc lịch sử ngoài giờ" : Number.isFinite(fullAge) ? String(Math.round(fullAge)) : "Chưa có"],
       ["Job đang hoạt động", String(activeJobs.length)],
       ["Workflow đang chờ tạo job", String(activeRunsWithoutJobs.length)],
+      ["Lượt hoàn tất không đọc chi tiết ngoài giờ", String(omittedCompleted)],
       ...openingHealth.rows,
       ...health.rows
     ])
