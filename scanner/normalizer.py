@@ -52,6 +52,7 @@ LOCAL_RELEVANCE_TOPICS = (
     "phòng cháy", "chữa cháy", "cứu nạn cứu hộ", "cứu nạn, cứu hộ",
     "an toàn giao thông", "trật tự an toàn giao thông", "giao thông đường bộ",
     "đăng kiểm", "quản lý vận tải", "đăng ký xe",
+    "thủ tục hành chính hàng hải", "đường thủy nội địa",
     "mức thu phí", "thu phí", "lệ phí", "miễn, giảm phí", "phí sử dụng",
     "an sinh xã hội", "chính sách hỗ trợ", "trợ giúp xã hội", "định mức hỗ trợ",
     "quản lý nhà nước trong lĩnh vực xây dựng", "quản lý vật liệu xây dựng",
@@ -718,6 +719,13 @@ def verified_local_policy_plan(title,doc_type,number,agency,evidence):
     A source article citing a central decision is not equivalent to a signed
     provincial plan with its own number and public-welfare subject.
     """
+    # Own-number catalogue social-housing plans are not generic notices.
+    row=evidence or {}
+    if (doc_type=="Kế hoạch" and re.fullmatch(r"\d{1,7}/KH-UBND",normalize_document_number(number))
+            and parse_date(row.get("issue_date")) and agency and agency==catalogue_local_issuer(title,number,doc_type,row)
+            and re.search(r"\bnhà ở xã hội\b",title,re.I)
+            and not is_personal_or_one_off_document(title,doc_type,number)):
+        return True
     return bool(doc_type=="Kế hoạch" and re.fullmatch(r"\d{1,7}/KH-UBND",normalize_document_number(number))
                 and re.match(r"^(?:ubnd|ủy ban nhân dân)\s+(?:tỉnh|thành phố)\s+\S",clean_title(agency),re.I)
                 and (evidence or {}).get("date_source")=="document_first_page"
@@ -753,6 +761,14 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
                   and re.search(r"/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|HD|HĐ)-[A-ZĐ0-9-]+$",number,re.I))
     verified=has_verified_original_attachment(row) or bool(row.get("structured_issue_date_evidence")
         and (row.get("structured_number_evidence") or row.get("catalog_number_evidence")))
+    # Own year-qualified provincial normative catalogue records already have
+    # a labelled issue date. Keep a generic repeal for later subject review
+    # instead of losing it merely because the publisher shortened the title.
+    issued=parse_date(issue_date)
+    catalog_day=parse_date(row.get("issue_date"))
+    verified=verified or bool(re.fullmatch(r"\d{1,7}/20\d{2}/(?:QĐ-UBND|NQ-HĐND)",number)
+        and issued and catalog_day and issued.date()==catalog_day.date()
+        and agency and agency==catalogue_local_issuer(title,number,doc_type,row))
     title_kind,title_number=extract_doc_info(title)
     if (anchored and verified and parse_date(issue_date) and doc_type in {"Quyết định","Nghị quyết","Chỉ thị","Kế hoạch","Hướng dẫn"}
             and title_kind==doc_type and (not title_number or normalize_document_number(title_number)==number)):
@@ -911,6 +927,98 @@ def local_dispatch_agency_matches(number,agency):
     return bool(body and re.match(pattern,name,re.I))
 
 
+def catalogue_local_issuer(title, number, doc_type, evidence):
+    """Catalogue title and slug must agree on the locality of the OWN number.
+
+    This is catalogue metadata, not independent signed-header evidence.
+    Never infer locality from the subject, cited authority, or a news URL.
+    """
+    row=evidence or {}
+    number=normalize_document_number(number)
+    if (row.get("catalog_number_evidence") is not True or row.get("detail_identity_conflict")
+            or normalize_document_number(row.get("doc_number"))!=number
+            or is_draft_title(title)):
+        return ""
+    series=re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(QĐ|NQ|CT|KH|TB)-(UBND|HĐND)",number)
+    if not series or document_type_from_number(number)!=doc_type:
+        return ""
+    # Correcting a short-title plan changes the local rollout gate. Only
+    # admit the observed public-interest housing exception in this revision.
+    if series[1]=="KH" and not re.search(r"\bnhà ở xã hội\b",title,re.I):
+        return ""
+    from .admin_routing import PROVINCES, fold
+    try:
+        p=urlsplit(row.get("source_url") or row.get("link") or "")
+        if (p.scheme!="https" or p.hostname not in {"luatvietnam.vn","www.luatvietnam.vn"}
+                or p.username or p.password or p.port not in (None,443) or p.query or p.fragment):
+            return ""
+        path=re.fullmatch(r"/[a-z0-9-]+/([a-z0-9-]+)-[1-9]\d*-d2\.html",p.path)
+        if not path:
+            return ""
+    except (TypeError,ValueError):
+        return ""
+    def slug(value):
+        return re.sub(r"[^a-z0-9]+","-",fold(value)).strip("-")
+    own=re.match(r"^\s*"+re.escape(doc_type)+r"\s+(?:số\s*)?"+re.escape(number)+r"\s+",
+                 clean_title(title),re.I)
+    if not own:
+        return ""
+    tail=clean_title(title)[own.end():]
+    prefix_slug=slug(doc_type+" "+number)+"-"
+    if not path[1].startswith(prefix_slug):
+        return ""
+    body=series[2]
+    body_label=r"(?:UBND|Ủy ban nhân dân)" if body=="UBND" else r"(?:HĐND|Hội đồng nhân dân)"
+    named=re.match(r"của\s+"+body_label+r"\s+(tỉnh|thành phố)\s+",tail,re.I)
+    level_hint=named[1].casefold() if named else ""
+    if named:
+        tail=tail[named.end():]
+    lower=tail.casefold()
+    cities={"Hà Nội","TP.HCM","Hải Phòng","Huế","Đà Nẵng","Cần Thơ"}
+    aliases={name:name for name in PROVINCES.values()}
+    aliases.update({"Hồ Chí Minh":"TP.HCM","TP. Hồ Chí Minh":"TP.HCM"})
+    for name,province in sorted(aliases.items(),key=lambda pair:len(pair[0]),reverse=True):
+        level="thành phố" if province in cities else "tỉnh"
+        if level_hint and level_hint!=level:
+            continue
+        if not lower.startswith(name.casefold()):
+            continue
+        boundary=lower[len(name):len(name)+1]
+        if boundary and not (boundary.isspace() or boundary in ",;:."):
+            continue
+        slugs={slug(name),slug(province)}
+        if province=="TP.HCM":
+            slugs.update({"tp-hcm","tp-ho-chi-minh","ho-chi-minh"})
+        if not any(path[1].startswith(prefix_slug+part+"-") for part in slugs):
+            continue
+        display="Hồ Chí Minh" if province=="TP.HCM" else province
+        return f"{body} {level} {display}"
+    return ""
+
+
+def _government_catalogue_own_number(number, doc_type, evidence):
+    # The government's own labelled catalogue supports a bare QĐ-TTg even
+    # when the title contains only the subject. Never use a cited number.
+    row=evidence or {}
+    if (not re.fullmatch(r"\d{1,7}/QĐ-TTG",number) or doc_type!="Quyết định"
+            or row.get("detail_identity_conflict")
+            or row.get("structured_number_evidence") is not True
+            or row.get("structured_issue_date_evidence") is not True
+            or normalize_document_number(row.get("doc_number"))!=number
+            or not parse_date(row.get("issue_date"))):
+        return False
+    try:
+        p=urlsplit(row.get("source_url") or row.get("link") or "")
+        fields=parse_qsl(p.query,keep_blank_values=True)
+        query=dict(fields)
+        return bool(p.scheme=="https" and p.hostname in {"chinhphu.vn","vanban.chinhphu.vn"}
+            and not p.username and not p.password and p.port in (None,443) and p.path=="/"
+            and not p.fragment and len(fields)==len(query) and query.get("pageid")=="27160"
+            and re.fullmatch(r"[1-9]\d*",query.get("docid","")))
+    except (TypeError,ValueError):
+        return False
+
+
 def resolve_document_agency(title, number, doc_type, reported_agency="", source_name="", evidence=None):
     """Prefer a known central issuer only for evidence of the document's OWN number.
 
@@ -928,7 +1036,7 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
                     or (evidence.get("catalog_number_evidence") and evidence.get("issue_date") and own==number and kind==doc_type))
     header=evidence.get("date_source")=="document_first_page" or evidence.get("header_evidence") is True
     strong_series=bool(re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ0-9-]+|NQ-(?:CP|QH\d+|UBTVQH\d+)|QH\d+)",number))
-    if (central and not is_draft_title(title) and (header or explicit or (structured and strong_series))):
+    if (central and not is_draft_title(title) and (header or explicit or (structured and strong_series) or _government_catalogue_own_number(number,doc_type,evidence))):
         return central, "document_number"
     # The /TW series is shared by several Party authorities. A posting
     # portal is not the issuer. Only an immediate own-number authority
@@ -956,15 +1064,24 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
             return "Trung tâm Phục vụ hành chính công Thành phố Hà Nội", "explicit_title_issuer"
     # Only an explicitly named provincial issuing body can replace an aggregator
     # label. Do not infer authority from a province merely mentioned in the subject.
-    if explicit and re.search(r"/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|TB)-(?:UBND|HĐND)$",number):
+    if (explicit and not (header or evidence.get("structured_agency_evidence"))
+            and re.search(r"/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|TB)-(?:UBND|HĐND)$",number)):
         from .admin_routing import PROVINCES
-        for province in PROVINCES.values():
-            match=re.search(r"\b(?:của\s+)(UBND|Ủy ban nhân dân|HĐND|Hội đồng nhân dân)\s+(tỉnh|thành phố)\s+"+re.escape(province)+r"(?![\w])",clean_title(title),re.I)
-            if match:
-                body="UBND" if match.group(1).casefold() in {"ubnd","ủy ban nhân dân"} else "HĐND"
-                if number.endswith("-"+body):
-                    return f"{body} {match.group(2).casefold()} {province}", "explicit_title_issuer"
+        match=re.match(r"^\s*"+re.escape(doc_type)+r"\s+(?:số\s*)?"+re.escape(number)
+            +r"(?:\s+ngày\s+\d{1,2}/\d{1,2}/20\d{2})?\s+của\s+(UBND|Ủy ban nhân dân|HĐND|Hội đồng nhân dân)\s+(tỉnh|thành phố)\s+",
+            clean_title(title),re.I)
+        if match:
+            body="UBND" if match.group(1).casefold() in {"ubnd","ủy ban nhân dân"} else "HĐND"
+            tail=clean_title(title)[match.end():].casefold()
+            if number.endswith("-"+body):
+                for province in sorted(PROVINCES.values(),key=len,reverse=True):
+                    if tail.startswith(province.casefold()) and not re.match(r"[\w-]",tail[len(province):]):
+                        return f"{body} {match.group(2).casefold()} {province}", "explicit_title_issuer"
     reported=clean_title(reported_agency)
+    if not (header or evidence.get("structured_agency_evidence")) and (not reported or reported.casefold().startswith("luatvietnam")):
+        catalogue_issuer=catalogue_local_issuer(title,number,doc_type,evidence)
+        if catalogue_issuer:
+            return catalogue_issuer,"catalogue_title_slug"
     if local_dispatch_body(number) and explicit and not header:
         from .admin_routing import PROVINCES
         # Only a named body immediately following the own dispatch number.
