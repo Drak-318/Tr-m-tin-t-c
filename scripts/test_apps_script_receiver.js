@@ -458,3 +458,101 @@ if(realSaveResults(pt.ss,{new_docs:[incomingParty]}).added!==0||
    context.deliveryAudit_(pt.ss,{documents:[incomingParty]}).results[0].status!=="archived"||pt.rs.v.length!==1)
   throw Error("Party alternate route must not restore an archived document");
 console.log("[APPS SCRIPT TEST] Party alias receiver duplicate, exact echo, same-batch and archive non-resurrection passed.");
+
+// All 10 legacy pairs are exact, independently audited public legal records.
+// Check mirror drift and exercise the actual save_results/delivery_audit code
+// against the pre-duplicate state, without rewriting either historic table.
+const agAudit=JSON.parse(fs.readFileSync("angiang_legacy_identity_audits.json","utf8"));
+const agRows=Object.values(agAudit.legacy_rows);
+const agEmbedded=vm.runInContext("ANGIANG_LEGACY_COMPARISONS_",context);
+const agExpected=agRows.map(a=>[a.link,a.doc_number,a.agency,a.title,a.fingerprint,
+  a.legacy_key,a.canonical_identity,agAudit.proofs[a.doc_number].issue_date]);
+if(JSON.stringify(agEmbedded)!==JSON.stringify(agExpected)||
+   JSON.parse(context.doGet().text).angiang_legacy_comparison!==1)
+  throw Error("Receiver and audited manifest must match exactly");
+function agFixture(a){
+  const proof=agAudit.proofs[a.doc_number], type=a.doc_number.includes("/NQ-")?"Nghị quyết":"Quyết định";
+  return {v:["",type,a.agency,a.title,a.doc_number,a.link,a.fingerprint,"Văn bản địa phương"],
+    m:[a.link,a.doc_number,a.title.toLowerCase(),a.fingerprint,type,"",a.legacy_key,""],
+    incoming:{link:context.resultComparisonLink_(proof.detail_url)===context.resultComparisonLink_(a.link)?proof.original_pdf_url:proof.detail_url,identity:a.canonical_identity,doc_number:a.doc_number,
+      title:type+" "+a.doc_number,agency:proof.agency,doc_type:type,document_date:proof.issue_date,
+      fingerprint:"incoming-fingerprint"}};
+}
+for(const a of agRows){
+  const x=agFixture(a);
+  const tab=partyTables([x.v],[x.m]);
+  const before=JSON.stringify([tab.rs.v,tab.ms.v]);
+  const out=realSaveResults(tab.ss,{new_docs:[x.incoming]});
+  const audit=context.deliveryAudit_(tab.ss,{documents:[x.incoming]}).results[0];
+  if(out.added!==0||out.repaired_memory_only!==0||audit.status!=="alias_visible"||
+      audit.link!==x.incoming.link||audit.identity!==x.incoming.identity||
+      JSON.stringify([tab.rs.v,tab.ms.v])!==before)
+    throw Error("Exact An Giang pair must prevent both writes, preserving all legacy data: "+a.link);
+  const negatives=[
+    [x.v.map((v,i)=>i===6?"changed":v),x.m],
+    [x.v.map((v,i)=>i===2?"UBND tỉnh khác":v),x.m],
+    [x.v.map((v,i)=>i===3?"Changed subject":v),x.m],
+    [x.v.map((v,i)=>i===4?"999/2026/QĐ-UBND":v),x.m],
+    [x.v,x.m.map((v,i)=>i===3?"changed":v)],
+    [x.v,x.m.map((v,i)=>i===2?"changed":v)],
+    [x.v,x.m.map((v,i)=>i===6?"changed":v)],
+    [x.v,x.m.map((v,i)=>i===7?"archived:"+"a".repeat(40):v)]
+  ];
+  for(const [v,m] of negatives){
+    if(context.angiangLegacyComparisons_([v],[m]).size!==0)
+      throw Error("Changed visible/hidden evidence must fail closed");
+    const missing=partyTables([v],[m]);
+    if(context.deliveryAudit_(missing.ss,{documents:[x.incoming]}).results[0].status!=="missing")
+      throw Error("Changed audit evidence must not manufacture an alias receipt");
+  }
+  for(const [vs,ms] of [[[x.v],[]],[[],[x.m]],[[x.v,x.v],[x.m]],[[x.v],[x.m,x.m]]]){
+    if(context.angiangLegacyComparisons_(vs,ms).size!==0)
+      throw Error("A single-sided or ambiguous old row is not proof");
+  }
+  if(context.deliveryAudit_(tab.ss,{documents:[{...x.incoming,doc_number:"999/2026/QĐ-UBND"}]}).results[0].status!=="missing"||
+     context.deliveryAudit_(tab.ss,{documents:[{...x.incoming,document_date:"2026-10-01"}]}).results[0].status!=="missing")
+    throw Error("Wrong ref or contradictory date must not earn audited alias receipt");
+}
+const allAg=agRows.map(agFixture);
+const agPre=partyTables(allAg.map(x=>x.v),allAg.map(x=>x.m));
+const agDocs=[...new Map(allAg.map(x=>[x.incoming.identity,x.incoming])).values()];
+const agBefore=JSON.stringify([agPre.rs.v,agPre.ms.v]);
+const agResult=realSaveResults(agPre.ss,{new_docs:agDocs});
+if(agDocs.length!==8||agResult.added||agResult.repaired_memory_only||
+   context.deliveryAudit_(agPre.ss,{documents:agDocs}).results.some(x=>x.status!=="alias_visible")||
+   JSON.stringify([agPre.rs.v,agPre.ms.v])!==agBefore)
+  throw Error("All eight independently verified canonical IDs should match the ten existing pairs");
+const sameNumberOtherProvince={...agDocs[0],identity:agDocs[0].identity.replace("an giang","dong nai"),
+  agency:"HĐND tỉnh Đồng Nai",link:"https://dongnai.gov.vn/other-document"};
+if(realSaveResults(agPre.ss,{new_docs:[sameNumberOtherProvince]}).added!==1)
+  throw Error("Same number in other province must not be held by An Giang audit");
+for(const item of ["471","484"]){
+  const base="https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?";
+  const query="loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt&itemID="+item;
+  const plain=base+query, nav=base+"lname=QuanLyVanBan&"+query;
+  if(context.resultComparisonLink_(plain)!==context.resultComparisonLink_(nav)||
+     context.normalizeUrl_(nav)===context.resultComparisonLink_(nav))
+    throw Error("Audited HĐND navigation must remain comparison only");
+  for(const bad of [nav+"&itemID="+item,nav+"&year=2026",nav.replace("QuanLyVanBan","Unknown"),
+      nav.replace("itemID="+item,"itemID=999"),nav.replace("vpddbqh-hdnd.angiang.gov.vn","example.gov.vn"),
+      nav+"#different",nav.replace("https:","http:"),nav.replace("Quy+ph", "Chi+ph")]){
+    if(context.angiangNavigationKey_(bad))throw Error("Unaudited HĐND route must be distinct");
+  }
+}
+console.log("[APPS SCRIPT TEST] 10 exact An Giang legacy pairs, 8 canonical IDs, shared receiver no-write, changed evidence, wrong date, cross-province and 471/484 navigation passed.");
+for(const item of ["471","484"]){
+  const x=agFixture(agRows.find(a=>a.link.includes("itemID="+item)&&!a.link.includes("lname=")));
+  const nav=x.v[5].replace("?","?lname=QuanLyVanBan&");
+  const incoming={...x.incoming,link:nav,identity:"url:"+nav};
+  const tab=partyTables([x.v],[x.m]);
+  const snapshot=JSON.stringify([tab.rs.v,tab.ms.v]);
+  const out=realSaveResults(tab.ss,{new_docs:[incoming]});
+  if(out.added||out.repaired_memory_only||JSON.stringify([tab.rs.v,tab.ms.v])!==snapshot||
+     context.deliveryAudit_(tab.ss,{documents:[incoming]}).results[0].status!=="alias_visible")
+    throw Error("HĐND navigation alias must hold cross-worker replay and verify paired evidence");
+  const bad=partyTables([x.v],[x.m.map((v,i)=>i===3?"wrong":v)]);
+  if(context.deliveryAudit_(bad.ss,{documents:[incoming]}).results[0].status!=="missing"||
+     context.deliveryAudit_(partyTables([x.v],[]).ss,{documents:[incoming]}).results[0].status!=="missing")
+    throw Error("Navigation receipt requires a matching visible and hidden partner");
+}
+console.log("[APPS SCRIPT TEST] HĐND navigation audit rejects missing/mismatched hidden pairs.");

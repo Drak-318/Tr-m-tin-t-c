@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1, central_issuer_repair_batches: 1, local_identity_repair: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1, central_issuer_repair_batches: 1, local_identity_repair: 1, angiang_legacy_comparison: 1});
 }
 
 function doPost(e) {
@@ -978,10 +978,18 @@ function saveResults_(ss, data) {
   if (!resultSheet) throw new Error('Không tìm thấy sheet "' + CONFIG.SHEET_RESULTS + '".');
   if (!String(resultSheet.getRange(1, 8).getDisplayValue() || "").trim()) resultSheet.getRange(1, 8).setValue("Nhóm văn bản");
   const memory = ensureMemorySheet_(ss);
+  const incoming = Array.isArray(data.new_docs) ? data.new_docs : [];
+  const auditedKeys=new Set(ANGIANG_LEGACY_COMPARISONS_.map(a=>a[6]));
+  let auditedLegacy=new Map();
+  // Extra read only when this batch carries one of the eight audited IDs.
+  if(incoming.some(d=>auditedKeys.has(String(d.identity||"").trim()))){
+    const initialVisible=resultSheet.getLastRow()>1?resultSheet.getRange(2,1,resultSheet.getLastRow()-1,8).getDisplayValues():[];
+    const initialMemory=memory.getLastRow()>1?memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues():[];
+    auditedLegacy=angiangLegacyComparisons_(initialVisible,initialMemory);
+  }
   const migrated = backfillLegacyMemory_(ss, memory);
   if (migrated) Logger.log("Đã khôi phục " + migrated + " bản ghi cũ trước khi chống trùng.");
   const now = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "dd/MM/yyyy HH:mm:ss");
-  const incoming = Array.isArray(data.new_docs) ? data.new_docs : [];
   const existing = new Set();
   const existingLinks = new Set();
   const archivedLinks = new Set();
@@ -1019,6 +1027,9 @@ function saveResults_(ss, data) {
     const comparisonLink = resultComparisonLink_(link);
     const identity = String(doc.identity || "").trim() || ("url:" + link);
     if (!link || archivedLinks.has(comparisonLink) || archivedIdentities.has(identity)) return;
+    // A proven historical pair represents this exact canonical identity.
+    // Do not create even a new hidden row: the old key must remain immutable.
+    if (angiangLegacyMatch_(auditedLegacy,doc)) return;
     const memoryHasLink = existingLinks.has(comparisonLink);
     const identityExistsElsewhere = visibleIdentities.has(identity) && !resultLinks.has(comparisonLink);
     const addMemory = !memoryHasLink && !existing.has(identity);
@@ -1288,7 +1299,165 @@ function normalizeUrl_(value) {
 // Comparison-only alias matching the independently audited Python Party portal rule.
 // Never use this key for historical memory writes, PDF replacement, archive hashes,
 // or source registry URLs. Preserve exact stored and receipt-echo links.
+// Independently audited public records; mirror of angiang_legacy_identity_audits.json.
+// Comparison only: never change historical keys, fingerprints or stored links.
+const ANGIANG_LEGACY_COMPARISONS_ = [
+  [
+    "https://stc.angiang.gov.vn/trang/VanBan/chitietvb.aspx?loaivb=V%C4%83n+b%E1%BA%A3n+Ch%E1%BB%89+%C4%91%E1%BA%A1o+%C4%91i%E1%BB%81u+h%C3%A0nh&itemID=642",
+    "68/2026/NQ-HĐND",
+    "Hội đồng nhân dân",
+    "68/2026/NQ-HĐND : NGHỊ QUYẾT Quy định mức hỗ trợ phát triển thủy lợi nhỏ, thủy lợi nội đồng và tưới tiên tiến, tiết kiệm nước trên địa bàn tỉnh An Giang",
+    "9028b01cfac4f8f9e8d01c9fc64040deac063768e30288539e8b109f57c0508c",
+    "url:https://stc.angiang.gov.vn/trang/VanBan/chitietvb.aspx?itemID=642&loaivb=V%C4%83n+b%E1%BA%A3n+Ch%E1%BB%89+%C4%91%E1%BA%A1o+%C4%91i%E1%BB%81u+h%C3%A0nh",
+    "number:68/2026/NQ-HĐND|issuer:NQ-HĐND|locality:an giang|authority:hđnd",
+    "2026-10-30"
+  ],
+  [
+    "https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt&itemID=484",
+    "91/2026/NQ-HĐND",
+    "Hội đồng nhân dân",
+    "91/2026/NQ-HĐND : Nghị quyết quy định mức chi sự nghiệp bảo vệ môi trường trên địa bàn tỉnh An Giang",
+    "d77fb183b710cb8b57d43fc58d3414e6401aa78067e2bc41d8c203dbea8f60a1",
+    "url:https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?itemID=484&loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt",
+    "number:91/2026/NQ-HĐND|issuer:NQ-HĐND|locality:an giang|authority:hđnd",
+    "2026-12-08"
+  ],
+  [
+    "https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt&itemID=471",
+    "81/2026/NQ-HĐND",
+    "HĐND An Giang",
+    "81/2026/NQ-HĐND : Nghị quyết Quy định hỗ trợ tiền đóng bảo hiểm xã hội cho người tham gia bảo hiểm xã hội tự nguyện trên địa bàn tỉnh An Giang",
+    "025c1f67e643185d5ae4be2b3012368824ddc814e379b564e74b95d1b379e8b2",
+    "url:https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?itemID=471&loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt",
+    "number:81/2026/NQ-HĐND|issuer:NQ-HĐND|locality:an giang|authority:hđnd",
+    "2026-10-30"
+  ],
+  [
+    "https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?lname=QuanLyVanBan&loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt&itemID=471",
+    "81/2026/NQ-HĐND",
+    "HĐND An Giang",
+    "81/2026/NQ-HĐND : Nghị quyết Quy định hỗ trợ tiền đóng bảo hiểm xã hội cho người tham gia bảo hiểm xã hội tự nguyện trên địa bàn tỉnh An Giang",
+    "025c1f67e643185d5ae4be2b3012368824ddc814e379b564e74b95d1b379e8b2",
+    "url:https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?itemID=471&lname=QuanLyVanBan&loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt",
+    "number:81/2026/NQ-HĐND|issuer:NQ-HĐND|locality:an giang|authority:hđnd",
+    "2026-10-30"
+  ],
+  [
+    "https://luatvietnam.vn/tai-nguyen/quyet-dinh-158-2026-qd-ubnd-an-giang-bai-bo-quyet-dinh-linh-vuc-nong-nghiep-moi-truong-459207-d2.html",
+    "158/2026/QĐ-UBND",
+    "LuatVietnam - Văn bản mới",
+    "Quyết định 158/2026/QĐ-UBND của Ủy ban nhân dân tỉnh An Giang bãi bỏ các quyết định quy phạm pháp luật thuộc lĩnh vực nông nghiệp và môi trường do Ủy ban nhân dân tỉnh ban hành",
+    "b69586ce9d75784dfb0b35178ce134264cf6e44bc8164ae539fb65a7d39ab466",
+    "url:https://luatvietnam.vn/tai-nguyen/quyet-dinh-158-2026-qd-ubnd-an-giang-bai-bo-quyet-dinh-linh-vuc-nong-nghiep-moi-truong-459207-d2.html",
+    "number:158/2026/QĐ-UBND|issuer:QĐ-UBND|locality:an giang|authority:ubnd",
+    "2026-12-04"
+  ],
+  [
+    "https://luatvietnam.vn/chinh-sach/quyet-dinh-153-2026-qd-ubnd-an-giang-ho-tro-phat-trien-nganh-nghe-nong-thon-va-lang-nghe-458569-d2.html",
+    "153/2026/QĐ-UBND",
+    "LuatVietnam - Văn bản mới - Văn bản UBND",
+    "Quyết định 153/2026/QĐ-UBND của Ủy ban nhân dân tỉnh An Giang ban hành Quy định chính sách hỗ trợ phát triển ngành nghề nông thôn và làng nghề trên địa bàn tỉnh An Giang",
+    "8904e01705486dec3f0f41d757ebd35ae97e9d1c481cd536079311d213b002fe",
+    "number:153/2026/QĐ-UBND|issuer:QĐ-UBND|locality:unresolved-source:luatvietnam.vn|authority:",
+    "number:153/2026/QĐ-UBND|issuer:QĐ-UBND|locality:an giang|authority:ubnd",
+    "2026-12-01"
+  ],
+  [
+    "https://luatvietnam.vn/tai-nguyen/quyet-dinh-152-2026-qd-ubnd-an-giang-quan-ly-khai-thac-bao-ve-phat-trien-nguon-loi-thuy-san-458568-d2.html",
+    "152/2026/QĐ-UBND",
+    "LuatVietnam - Văn bản mới - Văn bản luật Việt Nam",
+    "Quyết định 152/2026/QĐ-UBND của Ủy ban nhân dân tỉnh An Giang ban hành Quy định về quản lý hoạt động khai thác, bảo vệ và phát triển nguồn lợi thủy sản trên địa bàn tỉnh An Giang",
+    "0ef250ab3d0fae51477ae3f3a799c1d1a70cb36e1904aeed0a35490d0fcb61f6",
+    "number:152/2026/QĐ-UBND|issuer:QĐ-UBND|locality:unresolved-source:luatvietnam.vn|authority:",
+    "number:152/2026/QĐ-UBND|issuer:QĐ-UBND|locality:an giang|authority:ubnd",
+    "2026-12-01"
+  ],
+  [
+    "https://luatvietnam.vn/nong-nghiep/quyet-dinh-146-2026-qd-ubnd-an-giang-quy-dinh-trinh-tu-thu-tuc-ho-tro-chinh-sach-chong-khai-thac-iuu-458224-d2.html",
+    "146/2026/QĐ-UBND",
+    "LuatVietnam - Văn bản mới",
+    "Quyết định 146/2026/QĐ-UBND của Ủy ban nhân dân tỉnh An Giang quy định trình tự, thủ tục hỗ trợ thực hiện chính sách chống khai thác hải sản bất hợp pháp, không báo cáo, không theo quy định (IUU) trên địa bàn tỉnh An Giang",
+    "40060661622df09a2d616a6caa3d9267614caccf9b64e24b7f68a461ef526ce8",
+    "number:146/2026/QĐ-UBND|issuer:QĐ-UBND|locality:an giang quy định trình tự",
+    "number:146/2026/QĐ-UBND|issuer:QĐ-UBND|locality:an giang|authority:ubnd",
+    "2026-11-27"
+  ],
+  [
+    "https://luatvietnam.vn/thuc-pham/quyet-dinh-143-2026-qd-ubnd-an-giang-phan-cap-quan-ly-an-toan-thuc-pham-nong-lam-thuy-san-457652-d2.html",
+    "143/2026/QĐ-UBND",
+    "LuatVietnam - Văn bản mới - Tra cứu văn bản - Trang 2",
+    "Quyết định 143/2026/QĐ-UBND An Giang phân cấp quản lý an toàn thực phẩm nông lâm thủy sản",
+    "be471563f068a09267a28a8b3d30de1be3266a5f5b7e192e3696d474cb860676",
+    "number:143/2026/QĐ-UBND|issuer:QĐ-UBND|locality:unresolved-source:luatvietnam.vn",
+    "number:143/2026/QĐ-UBND|issuer:QĐ-UBND|locality:an giang|authority:ubnd",
+    "2026-11-23"
+  ],
+  [
+    "https://luatvietnam.vn/linh-vuc-khac/quyet-dinh-143-2026-qd-ubnd-uy-ban-nhan-dan-tinh-an-giang-457652-d2.html",
+    "143/2026/QĐ-UBND",
+    "LuatVietnam - Văn bản mới",
+    "Quyết định 143/2026/QĐ-UBND của Ủy ban nhân dân tỉnh An Giang phân cấp quản lý Nhà nước về an toàn thực phẩm nông, lâm, thủy sản thuộc phạm vi quản lý Nhà nước của Sở Nông nghiệp và Môi trường trên địa bàn tỉnh An Giang",
+    "4c497e4eb53e670042f21ddf056df271652d62edd7178e7449068f908e11dec3",
+    "number:143/2026/QĐ-UBND|issuer:QĐ-UBND|locality:an giang phân cấp quản lý nhà nước về an toàn thực phẩm nông",
+    "number:143/2026/QĐ-UBND|issuer:QĐ-UBND|locality:an giang|authority:ubnd",
+    "2026-11-23"
+  ]
+];
+
+// Do not parse new IDs or generic locality names. Match precisely the visible
+// row and its unarchived hidden partner, including both fingerprints and key.
+function angiangLegacyComparisons_(visible, memory) {
+  const known=new Map(ANGIANG_LEGACY_COMPARISONS_.map(a=>[a[0],a]));
+  const byVisible=new Map(), byMemory=new Map();
+  for(const row of visible){
+    const link=String(row[5]||"");
+    if(known.has(link)){if(!byVisible.has(link))byVisible.set(link,[]);byVisible.get(link).push(row);}
+  }
+  for(const row of memory){
+    const link=String(row[0]||"");
+    if(known.has(link)){if(!byMemory.has(link))byMemory.set(link,[]);byMemory.get(link).push(row);}
+  }
+  const matches=new Map();
+  for(const a of known.values()){
+    const [link,ref,agency,title,fp,oldKey,key,date]=a;
+    const vs=byVisible.get(link)||[], ms=byMemory.get(link)||[];
+    if(vs.length!==1||ms.length!==1)continue;
+    const v=vs[0], r=ms[0];
+    if(v[4]!==ref||v[2]!==agency||v[3]!==title||v[6]!==fp||
+       r[1]!==ref||r[2]!==title.toLowerCase()||r[3]!==fp||r[6]!==oldKey||
+       r[4]!==v[1]||String(r[7]||"")!=="")continue;
+    matches.set(key,{ref,date});
+  }
+  return matches;
+}
+
+function angiangLegacyMatch_(matches, doc) {
+  const match=matches.get(String(doc.identity||"").trim());
+  return match && String(doc.doc_number||"").trim()===match.ref ? match : null;
+}
+
+// Exactly two independently observed HĐND navigation routes. Do not rely on
+// the browser URL object (not guaranteed inside Apps Script V8).
+function angiangNavigationKey_(value) {
+  const m=String(value||"").match(/^(https:\/\/vpddbqh-hdnd\.angiang\.gov\.vn\/trang\/VanBan\/chitietvb\.aspx)\?([^#]+)$/);
+  if(!m)return "";
+  const q=new Map();
+  try{
+    for(const part of m[2].split("&")){
+      const i=part.indexOf("=");if(i<1)return "";
+      const k=decodeURIComponent(part.slice(0,i).replace(/\+/g," "));
+      const v=decodeURIComponent(part.slice(i+1).replace(/\+/g," "));
+      if(q.has(k))return "";q.set(k,v);
+    }
+  }catch(e){return "";}
+  if(!["471","484"].includes(q.get("itemID"))||q.get("loaivb")!=="Văn bản Quy phạm pháp luật"||
+      !(q.size===2||(q.size===3&&q.get("lname")==="QuanLyVanBan")))return "";
+  return m[1]+"?itemID="+q.get("itemID")+"&loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt";
+}
+
 function resultComparisonLink_(value) {
+  const ag=angiangNavigationKey_(value);
+  if(ag)return ag;
   const link=normalizeUrl_(value);
   const m=link.match(/^(https:\/\/dangcongsan\.vn\/van-ban-cua-dang\/[a-z0-9-]+\.html)\?(.+)$/);
   if(!m)return link;
@@ -1885,8 +2054,9 @@ function deliveryAudit_(ss,data){
   }
   const archived=new Set(), aliases=new Map();
   const memory=ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  let records=[];
   if(memory&&memory.getLastRow()>1){
-    const records=memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues();
+    records=memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues();
     for(const row of records){
       const link=normalizeUrl_(row[0]);
       const key=String(row[6]||"").trim();
@@ -1894,14 +2064,43 @@ function deliveryAudit_(ss,data){
       if(key&&comparisonLinks.has(resultComparisonLink_(link)))aliases.set(key,link);
     }
   }
+  const auditedLegacy=angiangLegacyComparisons_(rows,records);
+  // Navigation equality alone is not a delivery receipt. Require a matching
+  // visible + unarchived hidden pair for these two newly introduced aliases.
+  const agMemByRaw=new Map();
+  for(const r of records){
+    if(!angiangNavigationKey_(r[0]))continue;
+    if(!agMemByRaw.has(r[0]))agMemByRaw.set(r[0],[]);
+    agMemByRaw.get(r[0]).push(r);
+  }
+  const agNavPairs=new Map();
+  for(const v of rows){
+    const nav=angiangNavigationKey_(v[5]);if(!nav)continue;
+    const ms=agMemByRaw.get(v[5])||[];
+    if(ms.length!==1)continue;
+    const r=ms[0];
+    const ownRef=nav.includes("itemID=471&")?"81/2026/NQ-HĐND":"91/2026/NQ-HĐND";
+    if(v[4]===ownRef&&v[1]==="Nghị quyết"&&v[6]&&r[1]===v[4]&&r[2]===String(v[3]||"").toLowerCase()&&
+       r[3]===v[6]&&r[4]===v[1]&&r[6]&&!r[7])agNavPairs.set(nav,ownRef);
+  }
+  const knownCanonical=new Set(ANGIANG_LEGACY_COMPARISONS_.map(a=>a[6]));
   const results=requested.map(d=>{
     const link=normalizeUrl_(d.link||""), key=String(d.identity||"");
     if(!link||!key)throw Error("Thiếu định danh đối soát.");
     const legacy=legacyDocumentIdentity_(d.doc_number,d.title,d.agency,link);
     const comparisonLink=resultComparisonLink_(link);
-    const status=links.has(link)?"visible":comparisonLinks.has(comparisonLink)?"alias_visible":
+    const audited=angiangLegacyMatch_(auditedLegacy,d);
+    const claimedDate=String(d.document_date||d.issue_date||"");
+    const exactAudited=audited&&(!claimedDate||claimedDate===audited.date);
+    // For these canonical IDs, a loose legacy locality/title is not evidence.
+    // A normal visible canonical key or the exact paired legacy audit is enough.
+    const aliasIdentity=aliases.has(key)||exactAudited||(!knownCanonical.has(key)&&identities.has(legacy));
+    const nav=angiangNavigationKey_(link);
+    const navMatch=nav&&agNavPairs.get(nav)===String(d.doc_number||"");
+    const status=links.has(link)?"visible":
+      comparisonLinks.has(comparisonLink)?(nav&&!navMatch?"missing":"alias_visible"):
       archived.has(comparisonLink)||archived.has(key)?"archived":
-      aliases.has(key)||identities.has(legacy)?"alias_visible":"missing";
+      aliasIdentity?"alias_visible":"missing";
     return {link,identity:key,status};
   });
   return {status:"delivery_audit",results};
