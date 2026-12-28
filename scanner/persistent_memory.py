@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from .normalizer import canonicalize_url
-from .deduplication import document_url_key
+from .deduplication import document_url_key, collective_comparison_key
 
 ROOT=Path(__file__).resolve().parent.parent
 DATA_DIR=ROOT/"data"
@@ -173,7 +173,7 @@ def _chair_tax_catalogue_alias(row):
                              tax_dispatch_catalogue_issuer, parse_date)
     from .deduplication import document_identity
     number=normalize_document_number(row.get("doc_number",""))
-    if not re.fullmatch(r"\d{1,7}/(?:20\d{2}/QĐ-CTUBND|C[ĐD]-CT)",number):
+    if not re.fullmatch(r"\d{1,7}/(?:(?:20\d{2}/)?QĐ-CTUBND|C[ĐD]-CT)",number):
         return ""
     agency=str(row.get("agency",""))
     link=row.get("link","")
@@ -186,7 +186,7 @@ def _chair_tax_catalogue_alias(row):
     evidence={"doc_number":number,"link":link,"catalog_number_evidence":True,
               "issue_date":day.date().isoformat() if day else ""}
     issuer=catalogue_local_issuer(title,number,doc_type,evidence) or tax_dispatch_catalogue_issuer(title,number,doc_type,evidence)
-    if not issuer or (number.endswith("/CĐ-CT") or number.endswith("/CD-CT")) and not day:
+    if not issuer or (not re.search(r"/20\d{2}/",number) and not day):
         return ""
     return document_identity(number,title,issuer,link,str(day.year) if day else "")
 
@@ -234,12 +234,35 @@ def _education_dispatch_catalogue_alias(row):
     return document_identity(number,title,issuer,link,str(day.year))
 
 
+def _received_collective_comparison(identity,row):
+    """Historical alias requires exact acknowledged tuple and own issue date."""
+    from .deduplication import collective_comparison_key,document_identity
+    from .normalizer import parse_date,normalize_document_number
+    alias=collective_comparison_key(identity)
+    if not alias:
+        return ""
+    n=normalize_document_number(row.get("doc_number"))
+    agency=row.get("agency","")
+    link=row.get("link","")
+    day=parse_date(row.get("document_date")) if str(row.get("date_basis","")).startswith("issue_date") else None
+    if (not day or not n or not agency or not link
+            or row.get("sheets_receipt")!=[row.get("doc_number"),agency,canonicalize_url(link)]
+            or document_identity(n,row.get("title",""),agency,link,str(day.year))!=identity):
+        return ""
+    import re
+    year=re.search(r"/(20\d{2})/",n)
+    if year and int(year[1])!=day.year:
+        return ""
+    return alias
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
         state = state or {}
         from .normalizer import is_local_central_rollout, is_local_scope
         self.identities = set()
+        self.collective_comparisons=set()
         for identity,row in (state.get("documents") or {}).items():
             if isinstance(row,dict) and is_local_scope("",row.get("agency","")) and is_local_central_rollout(row.get("title",""),row.get("doc_type",""),row.get("doc_number","")):
                 # A known rollout notice must not suppress the original central document.
@@ -247,6 +270,8 @@ class RunSeenIndex:
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
+                comparison=_received_collective_comparison(identity,row)
+                if comparison: self.collective_comparisons.add(comparison)
                 alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row) or _education_dispatch_catalogue_alias(row)
                 if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
@@ -254,11 +279,14 @@ class RunSeenIndex:
 
     def contains(self, identity, url, *aliases):
         return bool((identity and identity in self.identities)
+                    or (collective_comparison_key(identity) in self.collective_comparisons)
                     or any(document_url_key(value) in self.urls for value in (url,*aliases) if value))
 
     def add(self, identity, url, *aliases):
         if identity:
             self.identities.add(identity)
+            comparison=collective_comparison_key(identity)
+            if comparison: self.collective_comparisons.add(comparison)
         self.urls.update(document_url_key(value) for value in (url,*aliases) if value)
 
 

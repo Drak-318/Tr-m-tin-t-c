@@ -8,6 +8,10 @@
     "follow_pagination": true
   },
   "sources": {
+    "https://luatvietnam.vn/van-ban-uy-ban-nhan-dan.html": {"annotate_direct_document_catalog": "luatvietnam"},
+    "https://luatvietnam.vn/van-ban-luat-viet-nam.html": {"annotate_direct_document_catalog": "luatvietnam"},
+    "https://luatvietnam.vn/van-ban-luat-viet-nam.html?PageSize=20&PageIndex=2": {"annotate_direct_document_catalog": "luatvietnam"},
+    "https://luatvietnam.vn/van-ban-moi.html?PageSize=20&PageIndex=2": {"annotate_direct_document_catalog": "luatvietnam"},
     "https://chinhphu.vn/?pageid=41852&mode=0": {
       "mode": "html",
       "allowed_final_domains": [
