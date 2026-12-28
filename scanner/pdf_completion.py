@@ -1415,6 +1415,45 @@ def triage_verified_old(queue,ref,row,now):
     return True,conflict
 
 
+# Exact legacy catalogue omitted a leading zero; retain the queue key and
+# independently verified printed number. Do not normalize other numbers.
+HISTORICAL_PADDED_ALIAS = {
+    "queued_ref": "2/2026/TT-NHNN",
+    "printed_ref": "02/2026/TT-NHNN",
+    "source": "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-2-2026-tt-nhnn-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-35-2025-tt-nhnn-quy-dinh-ve-cho-vay-dac-biet-doi-voi-to-chuc-tin-dung--187667",
+    "title": "THÔNG TƯ SỐ 2/2026/TT-NHNN SỬA ĐỔI, BỔ SUNG MỘT SỐ ĐIỀU CỦA THÔNG TƯ SỐ 35/2025/TT-NHNN QUY ĐỊNH VỀ CHO VAY ĐẶC BIỆT ĐỐI VỚI TỔ CHỨC TÍN DỤNG - Cổng Pháp luật quốc gia",
+    "sha256": "a9d9b4ac4aab481df632db476dee8ef592dfa2c05956c55d4555901fae0e9dd5",
+    "catalog": "https://vanban.chinhphu.vn/?pageid=27160&docid=217565",
+    "pdf": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/02-nhnn.pdf",
+}
+
+
+def triage_exact_padded_history_alias(ref, row, hints, now):
+    """Retire only the audited original legacy task, with no delivery claim."""
+    a=HISTORICAL_PADDED_ALIAS
+    if (ref!=a["queued_ref"] or row.get("doc_number")!=ref
+            or row.get("status")!="pending" or row.get("title")!=a["title"]
+            or row.get("sources")!=[a["source"]] or row.get("proof")
+            or row.get("previous_link") or row.get("delivery_error")):
+        return False
+    printed=a["printed_ref"]
+    hint=hints.get(printed,{})
+    if (not isinstance(hint,dict) or hint.get("sha256")!=a["sha256"]
+            or hint.get("catalog_url")!=a["catalog"] or hint.get("url")!=a["pdf"]):
+        return False
+    proof=audited_pdf_proof(printed,{**row,"doc_number":printed},hints,now,triage_only=True)
+    if not proof or proof.get("date")!="2026-03-31":
+        return False
+    row.update(status="excluded_old",resolved_doc_number=printed,proof=proof,lookup_status="verified",
+               resolution={"basis":"exact_historical_catalogue_padded_alias","source_url":a["source"],
+                           "catalog_url":a["catalog"],"printed_doc_number":printed},
+               triage_reason="Số 2 trên danh mục là 02 trên PDF gốc; ngày ban hành vượt 60 ngày",
+               updated_at=now.isoformat(timespec="seconds"))
+    row.pop("retry_after",None)
+    merge_pdf_candidates(row,(proof["attachment_url"],a["catalog"]))
+    return True
+
+
 def triage_pdf_backlog(queue,now=None):
     """Close proven historical records and exact audited number aliases; preserve other mismatches."""
     now=now or datetime.now(timezone.utc)
@@ -1423,6 +1462,9 @@ def triage_pdf_backlog(queue,now=None):
     for ref,row in list(queue.get("items",{}).items()):
         if reconcile_known_number_alias(row,ref,queue):
             stats["number_conflict"]+=1
+            continue
+        if triage_exact_padded_history_alias(ref,row,hints,now):
+            stats["excluded_old"]+=1
             continue
         if row.get("status") not in {"pending","manual_review","ready"}:
             continue
