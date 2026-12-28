@@ -152,6 +152,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
                 return {"date":"","basis":"unknown","error":header_config.get("_header_error") or ("ATTACHMENT_HEADER_NUMBER_MISMATCH" if expected and actual and actual!=expected else "ATTACHMENT_HEADER_UNVERIFIED")}
+            if row.get("angiang_catalogue"):
+                from .angiang_detail import verified_file
+                if not verified_file(row,header,verified,kind):
+                    return {"date":"","basis":"unknown","error":"ANGIANG_OWN_HEADER_MISMATCH"}
             if row.get("daklak_catalogue"):
                 from .daklak_detail import verified_primary
                 if not verified_primary(row,header,verified,kind):
@@ -233,6 +237,35 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     result={"date":bvhttdl_item["issue_date"],"basis":"issue_date_detail",
                             "final_url":final,"evidence":"Số hiệu và ngày ban hành trên chi tiết công khai Bộ VHTTDL.",
                             **{k:bvhttdl_item[k] for k in ("doc_number","doc_type","title","agency","structured_number_evidence","structured_issue_date_evidence","structured_agency_evidence") if k in bvhttdl_item}}
+                from .angiang_detail import source_key as angiang_node_key,record as angiang_record,contradicts,verified_file as angiang_verified_file
+                if angiang_node_key(page):
+                    local=angiang_record(soup,final) if angiang_node_key(final)==angiang_node_key(page) else None
+                    if local:
+                        if contradicts(row,local):
+                            return {"date":"","basis":"unknown","date_conflict":True,
+                                    "evidence":"An Giang: số hiệu đã có bằng chứng không khớp chi tiết.","final_url":final}
+                        expected=canonical_number(local["doc_number"])
+                        own={k:local[k] for k in ("doc_number","doc_type","title","agency","structured_number_evidence",
+                            "structured_issue_date_evidence","structured_agency_evidence","angiang_catalogue")}
+                        if check_attachments:
+                            primary=[x for x in local["attachment_candidates"] if x.get("angiang_catalogue")]
+                            if len(primary)==1:
+                                candidate=primary[0]
+                                verified,kind,error=verify_document_attachment(session,candidate["url"],domains,settings)
+                                if verified:
+                                    header=fetch_document_header(session,verified,kind,domains,settings)
+                                    if angiang_verified_file(candidate,header,verified,kind):
+                                        return {**own,"date":local["issue_date"],"basis":"issue_date_attachment",
+                                                "final_url":final,"evidence":"An Giang: số hiệu/ngày/cơ quan khớp bản gốc.",
+                                                "attachment_url":verified,"attachment_kind":kind,"date_source":"document_first_page",
+                                                "header_evidence":True}
+                        if row.get("require_original_header"):
+                            return {"date":"","basis":"unknown","attachment_pending":True,
+                                    "error":"ANGIANG_OWN_PDF_UNVERIFIED","final_url":final}
+                        return {**own,"date":local["issue_date"],"basis":"issue_date_detail","final_url":final,
+                                "evidence":"An Giang: số ký hiệu/ngày/cơ quan trên chi tiết chính thức."}
+                    if row.get("doc_type") in {"Nghị quyết","Quyết định"} or re.search(r"\d/20\d{2}/(?:NQ-HĐND|QĐ-UBND)",expected or ""):
+                        return {"date":"","basis":"unknown","error":"ANGIANG_OWN_DETAIL_UNVERIFIED","final_url":final}
                 actual=canonical_number(metadata.get("number"))
                 if metadata.get("conflict") or (expected and actual and actual!=expected):
                     result={"date":"","basis":"unknown","evidence":"Số hiệu trên trang chi tiết không khớp hồ sơ; cần đối chiếu bản gốc.","date_conflict":True,"final_url":final}

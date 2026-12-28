@@ -35,6 +35,7 @@ from scanner.admin_routing import assign_sources, source_route
 from scanner.normalizer import is_personal_or_one_off_document, is_draft_feedback_report, is_draft_title, is_legal_news_article, has_verified_original_attachment, extract_government_announcement, unverified_listing_citation
 from scanner.date_verifier import parse_date
 from scanner.deduplication import delivery_match_urls, register_review_leads
+from scanner.angiang_detail import catalogue_status as angiang_catalogue_status,own_prefix as angiang_own_prefix
 from scanner.gap_scheduler import select_gap_candidates, SecondarySearchGate, gap_search_outcome, SECONDARY_DEFERRED
 from scanner.session_watch import active_law_scope as law_scope, session_tracking_enabled
 
@@ -934,6 +935,11 @@ def main():
         agency,agency_basis=resolve_document_agency(title,number,doc_type,agency,"",row)
         if is_draft_title(title):
             doc_type="Dự thảo"
+        if angiang_catalogue_status(title,number,doc_type,row,verified_date)=="pending":
+            if not row.get("angiang_metadata_recheck"):
+                update_review_document(review_url,{"status":"pending","verification_status":"pending",
+                    "angiang_metadata_recheck":True,"verification_priority":45})
+            continue
         gov_status=government_resolution_catalogue_status(title,number,doc_type,row,verified_date)
         if gov_status=="pending":
             if not row.get("gov_metadata_recheck"):
@@ -1038,6 +1044,22 @@ def main():
                         "verification_priority":45,"reason":reason})
                     review_identity_seen.add(identity)
                     existing_review_urls.add(source_link)
+                continue
+            ag_status=angiang_catalogue_status(title,number,doc_type,{**item,"source_url":source_link},issue_date)
+            if ag_status=="pending":
+                if seen_index.contains("",source_link) or output_index.contains("",source_link) or pending_delivery_index.contains("",source_link):
+                    totals["duplicate"]+=1
+                    continue
+                reason="Chờ số ký hiệu/ngày/cơ quan trên chi tiết An Giang; không lấy số dẫn chiếu."
+                identity=document_identity("",title,"",source_link)
+                record_document_trace(trace_doc,"date_verification","pending_date_verification",reason)
+                if source_link not in existing_review_urls and identity not in review_identity_seen:
+                    review_docs.append({"title":title,"doc_type":doc_type,"doc_number":angiang_own_prefix(title),
+                        "link":source_link,"identity":identity,"source_group":"Địa phương",
+                        "verification_priority":45,"reason":reason})
+                    review_identity_seen.add(identity)
+                    existing_review_urls.add(source_link)
+                totals["unverified_issuer"]+=1
                 continue
             pdf_candidate={**item,"doc_number":number,"doc_type":doc_type,"agency":agency,"source_url":source_link,"link":link}
             # Capture incomplete numbered originals before deduplication can hide them.
@@ -1252,7 +1274,7 @@ def main():
             elif result.get("date"):
                 # Carry exact-number first-page proof into classification,
                 # review persistence, and delivery, not just the date.
-                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence","government_catalogue_detail_evidence") if result.get(k)}
+                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence","government_catalogue_detail_evidence","angiang_catalogue") if result.get(k)}
                 if result.get("land_case_specific") is True:
                     verified_fields["land_case_specific"]=True
                 if verified_fields:

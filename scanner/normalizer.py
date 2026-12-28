@@ -768,6 +768,9 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
     row=evidence or {}
+    from .angiang_detail import catalogue_status as angiang_catalogue_status
+    if angiang_catalogue_status(title,doc_number,doc_type,row,issue_date)=="pending":
+        return False,95
     if government_resolution_catalogue_status(title,doc_number,doc_type,row,issue_date)=="pending":
         return False,95  # Date alone is not a Government resolution's own metadata.
     if (danang_number_only_title(title,doc_number,row.get("source_url") or row.get("link"))
