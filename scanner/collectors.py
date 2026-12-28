@@ -942,6 +942,9 @@ def enrich_items_from_detail(session, items, base_url, config):
         needs_number=not item.get("doc_number") or str(item.get("doc_number")).strip().casefold()=="đang cập nhật"
         needs_type=not item.get("doc_type")
         needs_subject=danang_number_only_title(title,normalize_document_number(item.get("doc_number")) or normalize_document_number(extract_doc_info(title)[1]),link)
+        from .angiang_detail import source_key as angiang_node_key
+        if angiang_node_key(link) and not item.get("angiang_catalogue"):
+            needs_subject=True  # own labels must be checked, not a cited serial
         if party_document_route(link) and not item.get("structured_agency_evidence"):
             needs_subject=True  # bounded detail fetch supplies own labelled agency/number/date
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
@@ -1025,6 +1028,26 @@ def enrich_items_from_detail(session, items, base_url, config):
                 if deep_article and memory_source:
                     deep_memory.record(memory_source,link,title,[],[],0)
                 continue
+            if angiang_node_key(link):
+                from .angiang_detail import record as angiang_record, contradicts
+                local=angiang_record(soup,final_url) if angiang_node_key(final_url)==angiang_node_key(link) else None
+                if local and not contradicts(item,local):
+                    item.update(local)
+                    item.pop("_sitemap_attachment_only",None)
+                    # Catalogue own metadata is evidence, not a verified PDF.
+                    # Retain the exact file/archives in the existing review lane.
+                    from .deep_document_discovery import inspect_candidates
+                    candidates=local["attachment_candidates"]
+                    if candidates:
+                        _,review,count=inspect_candidates(session,candidates,final_url,
+                            [urlsplit(final_url).hostname],config,lambda:False,max_checks=0)
+                        config.setdefault("_deep_review",[]).extend(review)
+                        config["_deep_count"]=config.get("_deep_count",0)+count
+                    continue
+                if local:
+                    item["detail_identity_conflict"]=True
+                    item["detail_access_status"]="retryable_error"
+                    continue
             party=party_detail_metadata(soup,final_url)
             if party:
                 current=normalize_document_number(item.get("doc_number"))
@@ -2314,7 +2337,9 @@ def scan_source(source,config):
                         "doc_number":pending.get("doc_number",""),"discovery_article_url":page,
                         "deep_number_conflict":pending.get("error") in {"DEEP_CONFLICTING_LABELS","DEEP_NUMBER_MISMATCH"},
                         "verification_priority":55,"discovery_error":pending.get("error",""),
-                        **({"daklak_catalogue":True,"catalogue_issue_date":pending["catalogue_issue_date"]} if pending.get("daklak_catalogue") else {})})
+                        **({"daklak_catalogue":True,"catalogue_issue_date":pending["catalogue_issue_date"]} if pending.get("daklak_catalogue") else {}),
+                        **({"angiang_catalogue":True,"catalogue_issue_date":pending["catalogue_issue_date"],
+                           "catalogue_agency":pending["catalogue_agency"]} if pending.get("angiang_catalogue") else {})})
             if config.get("provincial_mirror_discovery"):
                 # Previously these records existed only in the article cache/access report.
                 from .provincial_mirrors import review_lead

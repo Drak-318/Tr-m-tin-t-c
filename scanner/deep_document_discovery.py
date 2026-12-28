@@ -269,6 +269,9 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check,max_c
                 lead["doc_type"]="Dự thảo"
             if candidate.get("daklak_catalogue"):
                 lead.update(daklak_catalogue=True,catalogue_issue_date=candidate["catalogue_issue_date"])
+            if candidate.get("angiang_catalogue"):
+                lead.update(angiang_catalogue=True,catalogue_issue_date=candidate["catalogue_issue_date"],
+                            catalogue_agency=candidate["catalogue_agency"])
             review.append(lead)
         if candidate.get("conflict"):
             pending("DEEP_CONFLICTING_LABELS")
@@ -319,6 +322,11 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check,max_c
         if number and actual != number:
             pending("DEEP_NUMBER_MISMATCH")
             continue
+        if candidate.get("angiang_catalogue"):
+            from .angiang_detail import verified_file
+            if not verified_file(candidate,header,verified,kind):
+                pending("ANGIANG_OWN_HEADER_MISMATCH")
+                continue
         if candidate.get("daklak_catalogue"):
             from .daklak_detail import verified_primary
             if not verified_primary(candidate,header,verified,kind):

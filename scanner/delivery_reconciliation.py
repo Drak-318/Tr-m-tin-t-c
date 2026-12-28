@@ -65,6 +65,9 @@ def retired_pdf_catalogues(pdf_queue):
 
 def replay_block_reason(row, retired):
     from .document_header import audited_ocop_certificate_row
+    from .angiang_detail import audited_legacy_alias
+    if audited_legacy_alias(row):
+        return "audited_angiang_legacy_metadata"  # keep the old row for explicit guarded repair
     if audited_ocop_certificate_row(row):
         # Do not resurrect a verified historic false attribution after
         # manual reconciliation. Retain all existing memory/Sheet records.

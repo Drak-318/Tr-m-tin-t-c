@@ -63,6 +63,9 @@ def prepare_fast_document(source, item, pdf_queue, today=None):
     from .normalizer import requires_land_case_header, government_resolution_catalogue_status
     if government_resolution_catalogue_status(title,number,kind,item,day)=="pending":
         return None
+    from .angiang_detail import catalogue_status as angiang_catalogue_status
+    if angiang_catalogue_status(title,number,kind,item,day)=="pending":
+        return None
     if not kind or requires_land_case_header(title,kind,number) or is_personal_or_one_off_document(title,kind,number):
         return None
     agency,_=resolve_document_agency(title,number,kind,item.get("agency"),name,item)
