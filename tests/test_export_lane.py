@@ -44,6 +44,8 @@ class FreshExportTests(unittest.TestCase):
         self.assertEqual(len(queue),2)
         self.assertEqual(queue[0]["new_docs"],[self.doc(1)])
         self.assertEqual(queue[1]["review_updates"],[{"link":"review"}])
+        self.assertTrue(queue[1]["refresh_radar"])
+        self.assertFalse(send.call_args.kwargs["refresh_radar"])
         self.assertIn("id-2",memory.load_state()["documents"])
 
     def test_failed_fresh_batch_retained_but_next_acked(self):
@@ -51,7 +53,9 @@ class FreshExportTests(unittest.TestCase):
         with patch("scanner.export_lane.save_results_in_batches",side_effect=[RuntimeError("network"),{"added":1}]):
             result=drain_fresh(memory.load_state(),{},deadline=100,clock=lambda:0)
         self.assertEqual((result["failed"],result["confirmed"]),(1,1))
-        self.assertEqual(len(memory.load_sheets_export_queue()),1)
+        queue=memory.load_sheets_export_queue()
+        self.assertEqual(len(queue),2)
+        self.assertTrue(queue[-1]["radar_only"])
         self.assertEqual(len(memory.load_state()["documents"]),1)
 
     def test_urgent_retry_preserves_metadata_and_failed_fast_batch(self):
@@ -62,7 +66,7 @@ class FreshExportTests(unittest.TestCase):
                 stats=drain_fresh(memory.load_state(),{},deadline=100,clock=lambda:0)
                 self.assertEqual(stats["confirmed"],expected)
         self.assertEqual(send.call_count,2)
-        self.assertEqual([p["package_id"] for p in memory.load_sheets_export_queue()],["fast-2"])
+        self.assertEqual([p["package_id"] for p in memory.load_sheets_export_queue()],["fast-2","radar-refresh"])
 
     def test_expired_budget_sends_nothing(self):
         enqueue_scan_exports({"new_docs":[self.doc(1)]})
@@ -97,5 +101,73 @@ class FreshExportTests(unittest.TestCase):
         self.assertEqual(result["unaudited_docs"],0)
         self.assertEqual(send.call_count,2)
         audit.assert_called_once()
-        self.assertEqual(len(memory.load_sheets_export_queue()),0)
+        queue=memory.load_sheets_export_queue()
+        self.assertEqual(len(queue),1)
+        self.assertTrue(queue[0]["radar_only"])
         self.assertEqual(len(memory.load_state()["documents"]),7)
+
+    def test_standalone_radar_coalesces_into_next_normal_metadata(self):
+        from scanner import sheets
+        enqueue_scan_exports({"new_docs":[self.doc(1),self.doc(2)]},batch_size=1)
+        with patch("scanner.export_lane.save_results_in_batches",return_value={"added":1}) as send:
+            self.assertEqual(drain_fresh(memory.load_state(),{},deadline=100,clock=lambda:0)["confirmed"],2)
+        self.assertEqual(send.call_count,2)
+        self.assertTrue(all(call.kwargs["refresh_radar"] is False for call in send.call_args_list))
+        self.assertEqual(len(memory.load_sheets_export_queue()),1)
+        self.assertTrue(memory.load_sheets_export_queue()[0]["radar_only"])
+        enqueue_scan_exports({"new_docs":[],"source_status":[{"url":"one"}]})
+        enqueue_scan_exports({"new_docs":[],"source_status":[{"url":"two"}]})
+        queue=memory.load_sheets_export_queue()
+        self.assertEqual([p["source_status"][0]["url"] for p in queue],["one","two"])
+        self.assertTrue(queue[0]["refresh_radar"])
+        self.assertNotIn("refresh_radar",queue[1])
+        with patch("scanner.sheets._post",side_effect=RuntimeError("lost metadata response")):
+            with self.assertRaises(RuntimeError):
+                sheets.save_results_in_batches([],queue[0]["source_status"],receiver={},refresh_radar=True)
+        self.assertEqual(memory.load_sheets_export_queue(),queue)
+        with patch("scanner.sheets._post",return_value={"status":"saved","added":0}) as post:
+            r=sheets.save_results_in_batches([],queue[0]["source_status"],receiver={},refresh_radar=True)
+            self.assertTrue(post.call_args.args[0]["refresh_radar"])
+        self.assertEqual(r["acknowledged_docs"],0)
+        memory.acknowledge_sheets_exports(memory.load_state(),[queue[0]],prefix_count=1)
+        self.assertEqual(memory.load_sheets_export_queue(),queue[1:])
+
+    def test_failed_atomic_removal_retains_document_package(self):
+        enqueue_scan_exports({"new_docs":[self.doc(1)]})
+        before=memory.load_sheets_export_queue()
+        original=memory._write_json
+        def fail_queue(path,value):
+            if path==memory.EXPORT_QUEUE_PATH:
+                raise OSError("queue publish failed")
+            return original(path,value)
+        with patch("scanner.export_lane.save_results_in_batches",return_value={"added":1}), patch.object(memory,"_write_json",side_effect=fail_queue):
+            result=drain_fresh(memory.load_state(),{},deadline=100,clock=lambda:0)
+        self.assertEqual(result["confirmed"],0)
+        self.assertEqual(memory.load_sheets_export_queue(),before)
+
+    def test_standalone_marker_success_does_not_count_as_document(self):
+        from scanner import sheets
+        enqueue_scan_exports({"new_docs":[self.doc(1)]})
+        with patch("scanner.export_lane.save_results_in_batches",return_value={"added":1}):
+            drain_fresh(memory.load_state(),{},deadline=100,clock=lambda:0)
+        payload=memory.load_sheets_export_queue()[0]
+        self.assertTrue(payload["radar_only"])
+        with patch("scanner.sheets._post",return_value={"status":"saved","added":0}) as post, patch("scanner.delivery_reconciliation.audit") as audit:
+            result=sheets.save_results_in_batches([],[],receiver={"delivery_audit":1},refresh_radar=payload["refresh_radar"])
+        self.assertTrue(post.call_args.args[0]["refresh_radar"])
+        audit.assert_not_called()
+        self.assertEqual(result["acknowledged_docs"],0)
+        memory.acknowledge_sheets_exports(memory.load_state(),[payload],prefix_count=1)
+        self.assertEqual(memory.load_sheets_export_queue(),[])
+
+    def test_default_and_explicit_batch_refresh(self):
+        from scanner import sheets
+        docs=[self.doc(1),self.doc(2)]
+        for setting,expected in ((None,[False,True]),(False,[False,False]),(True,[False,True])):
+            with patch("scanner.sheets._post",return_value={"status":"saved","added":1,"skipped_duplicates":0}) as post:
+                result=sheets.save_results_in_batches(docs,[],1,receiver={},refresh_radar=setting)
+            self.assertEqual([call.args[0]["refresh_radar"] for call in post.call_args_list],expected)
+            self.assertEqual(result["acknowledged_docs"],2)
+        with patch("scanner.sheets._post",return_value={"status":"saved","added":0}) as post:
+            sheets.save_results_in_batches([],[],receiver={})
+        self.assertFalse(post.call_args.args[0]["refresh_radar"])

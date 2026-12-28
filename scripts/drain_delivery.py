@@ -73,7 +73,7 @@ def main():
                 else:kept.append(doc)
             payload[key]=kept
         try:
-            r=save_results_in_batches(payload.get("new_docs",[]),payload.get("source_status",[]),50,payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=health,request_timeout=22 if quick else 90,request_attempts=1 if quick else 3)
+            r=save_results_in_batches(payload.get("new_docs",[]),payload.get("source_status",[]),50,payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=health,request_timeout=22 if quick else 90,request_attempts=1 if quick else 3,refresh_radar=payload.get("refresh_radar"))
             acknowledge_sheets_exports(state,[payload],prefix_count=1)
         except Exception as exc:
             print("[DELIVERY] Retained legacy package:",type(exc).__name__)

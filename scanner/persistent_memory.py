@@ -344,12 +344,42 @@ def pending_review_documents(limit=40,max_attempts=3,retry_manual_after_days=7,s
 
 
 
+def _radar_only(payload):
+    return (payload.get("radar_only") is True and payload.get("refresh_radar") is True
+            and not any(payload.get(key) for key in ("new_docs","source_status","review_docs","review_updates")))
+
+
+def _metadata_only(payload):
+    return not payload.get("new_docs") and any(payload.get(key) for key in
+        ("source_status","review_docs","review_updates"))
+
+
+def _defer_radar_in_queue(items, stamp):
+    # Only derived radar work is movable. Do not reorder source/review updates.
+    if any(p.get("refresh_radar") is True and (_radar_only(p) or _metadata_only(p)) for p in items):
+        return
+    for payload in reversed(items):
+        if _metadata_only(payload):
+            payload["refresh_radar"]=True
+            return
+    items.append({"package_id":"radar-refresh","radar_only":True,"refresh_radar":True,
+                  "queued_at":stamp,"new_docs":[],"source_status":[],"review_docs":[],"review_updates":[]})
+
+
 def enqueue_sheets_exports(payloads):
     queue=_read_json(EXPORT_QUEUE_PATH,{"version":1,"items":[]})
     items=queue.setdefault("items",[])
     # Persist the whole scan's split packages atomically.
     stamp=datetime.now(timezone.utc).isoformat(timespec="seconds")
-    items.extend({"queued_at":stamp,**payload} for payload in payloads)
+    additions=[{"queued_at":stamp,**payload} for payload in payloads]
+    if any(_radar_only(p) for p in items):
+        # Fold into an existing ordinary metadata request, not an extra POST.
+        for payload in reversed(additions):
+            if _metadata_only(payload):
+                payload["refresh_radar"]=True
+                items[:]=[p for p in items if not _radar_only(p)]
+                break
+    items.extend(additions)
     _write_json(EXPORT_QUEUE_PATH,queue)
     return len(items)
 
@@ -367,12 +397,15 @@ def clear_sheets_export_queue():
     _write_json(EXPORT_QUEUE_PATH,{"version":1,"items":[],"updated_at":datetime.now(timezone.utc).isoformat(timespec="seconds")})
 
 
-def acknowledge_sheets_exports(state, payloads, *, prefix_count=None, package_id=None):
+def acknowledge_sheets_exports(state, payloads, *, prefix_count=None, package_id=None, defer_radar=False):
     """Commit delivery receipts before removing queued packages.
 
     Call only after every package has an explicit receiver acknowledgement.
     Use the review's original page URL, not a downloaded attachment URL.
     """
+    if defer_radar and (package_id is None or len(payloads)!=1 or not payloads[0].get("new_docs")
+            or any(payloads[0].get(key) for key in ("source_status","review_docs","review_updates"))):
+        raise RuntimeError("Deferred radar requires an identified document-only acknowledgement")
     if package_id is not None:
         if prefix_count is not None or len(payloads)!=1 or payloads[0].get("package_id")!=package_id:
             raise RuntimeError("Invalid identified export acknowledgement")
@@ -392,6 +425,9 @@ def acknowledge_sheets_exports(state, payloads, *, prefix_count=None, package_id
     if package_id is not None:
         queue["items"]=[p for p in queue.get("items",[]) if p.get("package_id")!=package_id]
         queue["updated_at"]=datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if defer_radar:
+            # Same atomic replacement as removal of confirmed docs.
+            _defer_radar_in_queue(queue["items"],queue["updated_at"])
         _write_json(EXPORT_QUEUE_PATH,queue)
     elif prefix_count is None:
         clear_sheets_export_queue()

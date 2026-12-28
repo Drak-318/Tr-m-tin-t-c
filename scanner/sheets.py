@@ -89,7 +89,7 @@ def accumulate_delivery_receipts(target, result):
         target[key] = int(target.get(key, 0)) + int(result.get(key, 0))
 
 
-def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None,review_updates=None,*,receiver=None,request_timeout=90,request_attempts=3):
+def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None,review_updates=None,*,receiver=None,request_timeout=90,request_attempts=3,refresh_radar=None):
     # Only the delivery specialist may write to the spreadsheet.
     assert_role_can_write("delivery", "GoogleSheets")
     review_docs=review_docs or []
@@ -97,9 +97,11 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
     receiver=(check_receiver_version() or {}) if receiver is None else receiver
     batches=[new_docs[i:i+batch_size] for i in range(0,len(new_docs),batch_size)]
     if not batches:
-        result=_post({"action":"save_results","new_docs":[],"source_status":source_status,"refresh_radar":False,
+        result=_post({"action":"save_results","new_docs":[],"source_status":source_status,"refresh_radar":refresh_radar is True,
                       "review_docs":review_docs,"review_updates":review_updates},timeout=request_timeout,attempts=request_attempts)
         if result.get("status")!="saved": raise RuntimeError(f"Apps Script chưa xác nhận lưu dữ liệu: {result}")
+        if refresh_radar is True:
+            print("[RADAR-REFRESH] confirmed by receiver")
         return {"added":int(result.get("added",0)),
                 "review_added":int(result.get("sent_to_date_review",0)),
                 "review_updated":int(result.get("review_updated",0)), **empty_delivery_receipts()}
@@ -112,7 +114,7 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
         statuses=source_status if is_last else []
         phase_started=time.monotonic()
         try:
-            result=_post({"action":"save_results","new_docs":batch,"source_status":statuses,"refresh_radar":is_last,
+            result=_post({"action":"save_results","new_docs":batch,"source_status":statuses,"refresh_radar":is_last and refresh_radar is not False,
                           "review_docs":review_docs if is_last else [],
                           "review_updates":review_updates if is_last else []},timeout=request_timeout,attempts=request_attempts)
         except Exception as exc:
