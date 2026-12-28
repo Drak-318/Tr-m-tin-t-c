@@ -46,26 +46,32 @@ def number_key(row):
 
 
 def proven_detail_parent_matches(rows, known_rows=()):
-    """Identify unnumbered Đắk Lắk detail wrappers with a verified own PDF.
+    """Identify scoped unnumbered official wrappers of a verified own PDF.
 
-    A document detail may be collected from several listing routes: one
-    enrichment emits a signed original, another emits the HTML wrapper.
-    Do not apply this rule to arbitrary articles, numbered parents, different
-    subjects, or pages with multiple relevant verified original files.
-    Existing delivery rows are never edited or removed.
+    A detail page may be collected independently of its signed original.
+    Only audited portal routes, exact same parent association, issuer/type,
+    normalized full subject and a single unambiguous PDF qualify. Never
+    suppress different attachments, numbered documents, or arbitrary news.
+    Existing delivery rows and article discovery/recheck memory stay intact.
     """
     def detail_key(url):
         try:
             p=urlsplit(str(url or ""))
-            if (p.scheme=="https" and p.hostname=="vpubnd.daklak.gov.vn"
-                    and not p.username and not p.password and p.port in (None,443)
-                    and re.fullmatch(r"/Documents/Detail/\d+",p.path)
-                    and not p.query):
-                return document_url_key(url)
+            if (p.scheme!="https" or p.username or p.password
+                    or p.port not in (None,443) or p.query):
+                return None
+            if (p.hostname=="vpubnd.daklak.gov.vn"
+                    and re.fullmatch(r"/Documents/Detail/\d+",p.path)):
+                return ("daklak",document_url_key(url))
+            if (p.hostname=="dongnai.gov.vn" and not p.fragment
+                    and re.fullmatch(r"/vi/news/Tin-chi-dao-dieu-hanh/[a-z0-9-]+-[1-9]\d*\.html",p.path)):
+                return ("dongnai",document_url_key(url))
         except ValueError:
             pass
-        return ""
+        return None
     children=defaultdict(dict)
+    conflicting=set()
+    verified_urls=defaultdict(set)
     for row in (*known_rows,*rows):
         key=detail_key(row.get("discovery_article_url"))
         if not key or not has_verified_original_attachment(row) or not issue_day(row):
@@ -74,40 +80,63 @@ def proven_detail_parent_matches(rows, known_rows=()):
             continue
         if is_draft_title(row.get("title","")):
             continue
+        scope=key[0]
+        verified_urls[key].add(document_url_key(row["attachment_url"]))
+        issuer=agency_key(row.get("agency"))
+        kind=row.get("doc_type","")
+        number=number_key(row)
         try:
             file=urlsplit(row.get("attachment_url",""))
-            if (file.scheme!="https" or file.hostname!="vpubnd.daklak.gov.vn"
-                    or file.username or file.password or file.port not in (None,443)
-                    or not file.path.startswith("/CMS/Content/VanBan/")
+            if (file.scheme!="https" or file.username or file.password
+                    or file.port not in (None,443)
                     or not file.path.lower().endswith(".pdf")):
+                continue
+            if scope=="daklak":
+                if (file.hostname!="vpubnd.daklak.gov.vn"
+                        or not file.path.startswith("/CMS/Content/VanBan/")
+                        or issuer!="ủy ban nhân dân tỉnh đắk lắk"):
+                    continue
+            elif (file.hostname!="dongnai.gov.vn" or file.query or file.fragment
+                    or not re.fullmatch(r"/uploads/binhphuoc/news/20\d{2}_(?:0[1-9]|1[0-2])/[^/]+\.pdf",file.path,re.I)
+                    or issuer!="ủy ban nhân dân thành phố đồng nai"
+                    or kind!="Quyết định"
+                    or not re.fullmatch(r"[1-9]\d*/QĐ-UBND",number)
+                    or document_url_key(row.get("link",""))!=document_url_key(row["attachment_url"])):
                 continue
         except ValueError:
             continue
-        issuer=agency_key(row.get("agency"))
-        if issuer!="ủy ban nhân dân tỉnh đắk lắk":
-            continue
-        kind=row.get("doc_type","")
         title=subject_text(row.get("title",""),row.get("doc_number",""),kind)
-        # PDF text extraction can include the repeated masthead at the end.
-        if title.endswith(" "+issuer):
-            title=title[:-len(issuer)-1]
+        # PDF text extraction can include an exact repeated printed masthead.
+        suffixes=("chủ tịch "+issuer,issuer) if scope=="dongnai" else (issuer,)
+        for suffix in suffixes:
+            if title.endswith(" "+suffix):
+                title=title[:-len(suffix)-1]
+                break
         if len(title)<45 or len(title.split())<9:
             continue
-        children[key][document_url_key(row["attachment_url"])]=(kind,title,row)
+        attachment=document_url_key(row["attachment_url"])
+        previous=children[key].get(attachment)
+        if previous and (previous[0],previous[1],number_key(previous[2]),issue_day(previous[2]))!=(kind,title,number,issue_day(row)):
+            conflicting.add(key)
+        children[key][attachment]=(kind,title,row)
     matches={}
     for i,row in enumerate(rows):
         key=detail_key(row.get("source_url") or row.get("link"))
-        if (not key or detail_key(row.get("link"))!=key
+        if (not key or detail_key(row.get("link"))!=key or key in conflicting
                 or row.get("doc_number") or row.get("attachment_url")
                 or row.get("structured_number_evidence") or row.get("catalog_number_evidence")
                 or is_draft_title(row.get("title",""))):
             continue
         issuer=str(row.get("agency") or "").strip()
-        issuer=re.sub(r"^văn phòng\s+","",issuer,flags=re.I)
-        if agency_key(issuer)!="ủy ban nhân dân tỉnh đắk lắk":
+        if key[0]=="daklak":
+            issuer=re.sub(r"^văn phòng\s+","",issuer,flags=re.I)
+            if agency_key(issuer)!="ủy ban nhân dân tỉnh đắk lắk":
+                continue
+        elif (issuer.casefold()!="ubnd tỉnh đồng nai - chỉ đạo điều hành"
+                or row.get("doc_type")!="Quyết định"):
             continue
         options=children.get(key,{})
-        if len(options)!=1:
+        if len(options)!=1 or (key[0]=="dongnai" and len(verified_urls[key])!=1):
             continue
         kind,title,child=next(iter(options.values()))
         if (row.get("doc_type")==kind

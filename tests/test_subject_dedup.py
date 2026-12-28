@@ -67,3 +67,51 @@ class DetailWrapperTests(unittest.TestCase):
         other={**self.child,"attachment_url":self.pdf.replace("4084","4085"),"doc_number":"4085/QĐ-UBND"}
         self.assertEqual(proven_detail_parent_matches([self.parent,self.child,other]),{})
         self.assertEqual(set(proven_detail_parent_matches([self.parent,self.child],[self.child])),{0})
+
+
+class DongNaiOfficialWrapperTests(unittest.TestCase):
+    def setUp(self):
+        self.url="https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-ve-viec-cong-bo-thu-tuc-hanh-chinh-moi-ban-hanh-thu-tuc-hanh-chinh-duoc-bai-bo-linh-vuc-giao-duc-va-dao-tao-thuoc-he-thong-giao-duc-quoc-dan-thuoc-pham-vi-chuc-nang-quan-ly-cua-nganh-giao-duc-va-dao-tao-thanh-pho-dong-nai-65524.html"
+        self.pdf="https://dongnai.gov.vn/uploads/binhphuoc/news/2026_12/trinh_ky_cong_bo_tthc_theo_q_3642_bgdt.pdf"
+        self.subject="Về việc công bố thủ tục hành chính mới ban hành; thủ tục hành chính được bãi bỏ lĩnh vực giáo dục và đào tạo thuộc hệ thống giáo dục quốc dân thuộc phạm vi, chức năng quản lý của ngành Giáo dục và Đào tạo thành phố Đồng Nai"
+        self.parent={"link":self.url,"source_url":self.url,"doc_type":"Quyết định","doc_number":"",
+            "agency":"UBND tỉnh Đồng Nai - Chỉ đạo điều hành","title":"Quyết định "+self.subject,
+            "document_date":"2026-12-27","date_basis":"source_posted_date"}
+        self.child={"link":self.pdf,"source_url":self.pdf,"attachment_url":self.pdf,"attachment_kind":"pdf",
+            "discovery_article_url":self.url,"doc_type":"Quyết định","doc_number":"5037/QĐ-UBND",
+            "agency":"ỦY BAN NHÂN DÂN THÀNH PHỐ ĐỒNG NAI",
+            "title":self.subject+" CHỦ TỊCH ỦY BAN NHÂN DÂN THÀNH PHỐ ĐỒNG NAI",
+            "date_source":"document_first_page","date_basis":"issue_date","document_date":"2026-12-26"}
+
+    def test_actual_verified_pdf_preferred_over_posting_date_wrapper(self):
+        result=proven_detail_parent_matches([self.parent],[self.child])
+        self.assertEqual(result,{0:{"matched_url":self.pdf,"matched_number":"5037/QĐ-UBND",
+                                    "status":"verified_detail_wrapper"}})
+        self.assertEqual(set(proven_detail_parent_matches([self.child,self.parent])),{1})
+        self.assertEqual(proven_detail_parent_matches([self.child],[self.parent]),{})
+        self.assertEqual(set(proven_detail_parent_matches([self.parent,self.child],[self.child])),{0})
+
+    def test_different_parent_and_wrong_source_or_number_left_untouched(self):
+        for changes in ({"doc_number":"5038/QĐ-UBND"},{"structured_number_evidence":True},
+                        {"catalog_number_evidence":True},{"agency":"UBND tỉnh Đồng Nai"},
+                        {"title":self.parent["title"]+" bổ sung quy định khác"},
+                        {"date_basis":"issue_date","document_date":"2026-12-25"},
+                        {"link":self.url+"?id=1"},
+                        {"source_url":self.url.replace("65524","65525")}):
+            with self.subTest(changes=changes):
+                self.assertEqual(proven_detail_parent_matches([{**self.parent,**changes}],[self.child]),{})
+
+    def test_unverified_or_off_route_child_not_a_duplicate_anchor(self):
+        for changes in ({"discovery_article_url":self.url.replace("65524","65525")},
+                        {"date_source":"catalogue"},{"date_basis":"source_posted_date"},
+                        {"doc_number":"3642/QĐ-BGDĐT"},{"agency":"Bộ Giáo dục và Đào tạo"},
+                        {"attachment_url":self.pdf.replace("dongnai.gov.vn","other.gov.vn")},
+                        {"attachment_url":self.pdf+"?id=2"},{"link":self.url}):
+            with self.subTest(changes=changes):
+                self.assertEqual(proven_detail_parent_matches([self.parent],[{**self.child,**changes}]),{})
+
+    def test_multiple_verified_originals_or_conflicting_same_pdf_never_hide_parent(self):
+        another="https://other.gov.vn/original.pdf"
+        other={**self.child,"attachment_url":another,"link":another,"doc_number":"5038/QĐ-UBND"}
+        self.assertEqual(proven_detail_parent_matches([self.parent],[self.child,other]),{})
+        self.assertEqual(proven_detail_parent_matches([self.parent],[self.child,{**self.child,"doc_number":"5038/QĐ-UBND"}]),{})
