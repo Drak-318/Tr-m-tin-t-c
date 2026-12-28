@@ -8,6 +8,21 @@ class ReadbackTests(unittest.TestCase):
         with patch("scanner.delivery_reconciliation._post",return_value={"status":"delivery_audit","results":[{**doc,"status":"missing"}]}):
             self.assertEqual(list(audit([doc]).values()),["missing"])
 
+    def test_readback_transports_issue_date_not_source_posting_date(self):
+        docs=[]
+        for i,basis in enumerate(("issue_date", "issue_date_detail", "issue_date_attachment",
+                                  "source_posted_date", "session_vote_date_detail", "", None)):
+            docs.append({"identity":str(i),"link":f"https://example.gov.vn/{i}",
+                         "document_date":"2026-10-30","date_basis":basis})
+        response={"status":"delivery_audit","results":[
+            {"identity":d["identity"],"link":d["link"],"status":"alias_visible"} for d in docs]}
+        with patch("scanner.delivery_reconciliation._post",return_value=response) as post:
+            self.assertEqual(len(audit(docs)),len(docs))
+            sent=post.call_args.args[0]["documents"]
+        self.assertEqual([d.get("issue_date") for d in sent],
+                         ["2026-10-30"]*3+[None]*4)
+        self.assertEqual([d["identity"] for d in sent],[d["identity"] for d in docs])
+
     def test_receipt_mismatch_fails(self):
         doc={"identity":"a","link":"https://example.gov.vn/a"}
         with patch("scanner.delivery_reconciliation._post",return_value={"status":"delivery_audit","results":[{"identity":"b","link":doc["link"],"status":"visible"}]}):

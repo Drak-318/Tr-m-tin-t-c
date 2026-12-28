@@ -9,7 +9,15 @@ from .sheets import _post, check_receiver_version
 def audit(documents):
     if not documents:
         return {}
-    reply=_post({"action":"delivery_audit","documents":[{k:d.get(k,"") for k in ("identity","link","doc_number","title","agency")} for d in documents]},timeout=45,attempts=1)
+    requested_docs=[]
+    for d in documents:
+        item={k:d.get(k,"") for k in ("identity","link","doc_number","title","agency")}
+        # A verified issue date is relevant to scoped identity aliases. A
+        # source posting/vote date is not the date of the signed instrument.
+        if str(d.get("date_basis") or "").startswith("issue_date") and d.get("document_date"):
+            item["issue_date"]=d["document_date"]
+        requested_docs.append(item)
+    reply=_post({"action":"delivery_audit","documents":requested_docs},timeout=45,attempts=1)
     rows=reply.get("results")
     from .normalizer import canonicalize_url
     from urllib.parse import urlsplit,urlunsplit
