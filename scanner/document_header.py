@@ -104,6 +104,8 @@ def needs_local_dispatch_issuer_refresh(result):
 
 def needs_header_subject_refresh(result):
     own=canonical_number(result.get("doc_number"))
+    if re.fullmatch(r"\d{1,7}/SGDĐT-QLCL",own) and result.get("education_masthead_parser")!=1:
+        return True
     if (re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",own) and result.get("chair_masthead_parser")!=1
             or re.fullmatch(r"\d{1,7}/C[ĐD]-CT",own) and result.get("tax_masthead_parser")!=1):
         return True
@@ -239,6 +241,8 @@ def needs_exact_review_refresh(url,result,sha256):
     if decoded in BDTTG_1013_APPENDIX_URLS and sha256==BDTTG_1013_APPENDIX_SHA:
         return result.get("non_instrument")!="reviewed_appendix"
     expected={
+        "https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/phap-luat/dinhthimailinh/2026-12-28/mon-thi-thu-3-tphcm.pdf":("14084/SGDĐT-QLCL","reviewed_scan_sha256","4cac69edea13d91e129e6dd6de5ded5d03bcd684860b3b53e35dc8679e55dd99"),
+        "https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/phap-luat/tramydangtran/2026-12-24/CV-5073.pdf":("5073/SGDĐT-QLCL","reviewed_scan_sha256","f6030b1d5b0666d3399f115d44eec99a5ac2d44d6d3f6352916f0d15cd07d374"),
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/424_nq-cp_23122026-signed.signed.pdf":("424/NQ-CP","reviewed_scan_sha256","0d508a940a4de35534b028f221f1a92c89e1f9e1e60581e08ddc9f75110a9f2f"),
         "https://kcb.vn/upload/2005611/20261225/QD__Ban_hanh_Huong_dan_CD__va_DT_DTD_tip2_2026.12.22_final.signed_8290c.pdf":("4031/QĐ-BYT","reviewed_scan_sha256","68aa2bf19fd28f5cf0c4ef5c5e47ca15745edb155a5a7d99845690c752788f58"),
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/03-vbhn-ubnd-quang-ngai.signed.pdf":("03/2026/VBHN-QĐ-UBND","reviewed_header_catalogue_sha256","ee5a9c5ce61138dd41a7aa9a721e20fdaf910b7bf5872219f29f5545a90704a8"),
@@ -390,8 +394,9 @@ def parse_header(text, allow_undated_law=False):
     # Do not promote a signatory, addressee, Gazette stamp, or cited body.
     is_chair=bool(re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",number))
     is_tax_dispatch=bool(re.fullmatch(r"\d{1,7}/C[ĐD]-CT",number))
+    is_education_dispatch=bool(re.fullmatch(r"\d{1,7}/SGDĐT-QLCL",number))
     own_masthead=[]
-    if (is_chair or is_tax_dispatch) and boundary is not None:
+    if ((is_chair or is_tax_dispatch) and boundary is not None) or is_education_dispatch:
         for line in identity_head[:18]:
             if re.search(r"(?i)(?:^|\s)(?:số|so)\s*[:：]?\s*\d",line):
                 break
@@ -425,6 +430,26 @@ def parse_header(text, allow_undated_law=False):
         tax_masthead=any(a=="bo tai chinh" and b=="cuc thue" for a,b in zip(own_masthead,own_masthead[1:]))
         if tax_masthead:
             agency="Cục Thuế"
+    if is_education_dispatch:
+        # A separately printed parent council and department establish the
+        # locality. HCM wraps the parent name over two lines; Hưng Yên does
+        # not. Only pre-serial adjacent masthead cues can qualify the Sở.
+        candidates=set()
+        from .admin_routing import PROVINCES
+        cities={"Hà Nội","TP.HCM","Hải Phòng","Huế","Đà Nẵng","Cần Thơ"}
+        for province in PROVINCES.values():
+            level="thành phố" if province in cities else "tỉnh"
+            region=level+" "+("Hồ Chí Minh" if province=="TP.HCM" else province)
+            parent=fold(region)
+            display="Sở Giáo dục và Đào tạo "+region
+            for i,label in enumerate(own_masthead):
+                if label=="so giao duc va dao tao "+parent:
+                    candidates.add(display)
+                if label in {"ubnd "+parent,"uy ban nhan dan "+parent} and i+1<len(own_masthead) and own_masthead[i+1]=="so giao duc va dao tao":
+                    candidates.add(display)
+                if label in {"ubnd","uy ban nhan dan"} and own_masthead[i+1:i+3]==[parent,"so giao duc va dao tao"]:
+                    candidates.add(display)
+        agency=next(iter(candidates)) if len(candidates)==1 else ""
     if local_body and not local_dispatch_agency_matches(number,agency):
         return {}
     # Exact multi-line steering committee masthead from a public signed
@@ -497,6 +522,7 @@ def parse_header(text, allow_undated_law=False):
     if kind: result["doc_type"]=kind
     if is_chair: result["chair_masthead_parser"]=1
     if is_tax_dispatch: result["tax_masthead_parser"]=1
+    if is_education_dispatch: result["education_masthead_parser"]=1
     if kind=="Quyết định" and number.endswith(("/QĐ-UBND","/QĐ-CTUBND")):
         if investment_heading is not None:
             title=" ".join(head[investment_heading:investment_heading+2])
@@ -689,6 +715,18 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    # Scanned public copies, visual first-page read plus OCR; two distinct
+    # issuing departments, not the parent UBND or the publisher of the copy.
+    if kind=="pdf" and digest=="4cac69edea13d91e129e6dd6de5ded5d03bcd684860b3b53e35dc8679e55dd99":
+        return {"doc_number":"14084/SGDĐT-QLCL","doc_type":"Công văn","agency":"Sở Giáo dục và Đào tạo thành phố Hồ Chí Minh",
+                "issue_date":"2026-12-28","header_evidence":True,"education_masthead_parser":1,
+                "title":"Công văn 14084/SGDĐT-QLCL về phương án tổ chức và môn thi thứ ba của Kỳ thi tuyển sinh vào lớp 10 năm học 2027-2028",
+                "verification_method":"reviewed_scan_sha256"}
+    if kind=="pdf" and digest=="f6030b1d5b0666d3399f115d44eec99a5ac2d44d6d3f6352916f0d15cd07d374":
+        return {"doc_number":"5073/SGDĐT-QLCL","doc_type":"Công văn","agency":"Sở Giáo dục và Đào tạo tỉnh Hưng Yên",
+                "issue_date":"2026-12-24","header_evidence":True,"education_masthead_parser":1,
+                "title":"Công văn 5073/SGDĐT-QLCL về việc thông báo môn thi thứ ba trong Kỳ thi tuyển sinh vào lớp 10 THPT năm học 2027-2028",
+                "verification_method":"reviewed_scan_sha256"}
     # Independently downloaded 5-page press release: own 7441/TCBC-SKHCN,
     # not the NQ cited in its subject. Exact bytes override a stale OCR cache.
     # 13h audit: certified 2-page decision, printed own number and date
