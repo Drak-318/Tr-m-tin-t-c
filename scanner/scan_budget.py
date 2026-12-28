@@ -2,6 +2,7 @@
 import time
 import re
 from urllib.parse import urlsplit
+from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 
 
@@ -62,6 +63,50 @@ def transport_failure(source,result):
     if error.startswith("TIMEOUT:") and "ConnectTimeoutError" in error and "ReadTimeoutError" not in error:
         return "connect_timeout"
     return ""
+
+
+def repeated_connect_probe_url(source, config, record, *, now=None):
+    """One due direct connection attempt for a precisely observed recurring failure.
+
+    Keep all retry scheduling, browser/feed fallbacks, read/status retries and
+    attachment verification unchanged. Never infer failure from another path,
+    host, stale observation, HTTP response, read timeout or fallback success.
+    """
+    raw=str(source.get("url") or "")
+    base=str(config.get("listing_url") or raw).strip()
+    try:
+        u=urlsplit(raw)
+        if (not exact_origin(source) or u.username or u.password or u.fragment
+                or raw!=base or str(config.get("mode","auto")).lower()=="rss"
+                or re.search(r"\.(?:pdf|docx?|xlsx?|zip|rar|png|jpe?g)(?:$|/)",u.path,re.I)):
+            return ""
+        from .normalizer import canonicalize_url
+        if (not isinstance(record,dict) or record.get("url")!=canonicalize_url(raw)
+                or record.get("status")!="retry_pending" or int(record.get("attempts",0))<2
+                or record.get("primary_access_ok") is not False or record.get("http_status") is not None
+                or type(record.get("last_items_collected")) is not int or record["last_items_collected"]!=0
+                or record.get("fallback_used") is not False):
+            return ""
+        now=now or datetime.now(timezone.utc)
+        stamp=datetime.fromisoformat(str(record.get("last_failed_at","")).replace("Z","+00:00"))
+        if not timedelta(0)<=now-stamp<=timedelta(hours=24):
+            return ""
+        error=str(record.get("last_error",""))
+        if transport_failure(source,{"primary_access_ok":False,"http_status":None,
+                "primary_error":error,"browser_status":record.get("browser_status")})!="connect_timeout":
+            return ""
+        # urllib3 logs its actual attempted request path. Do not transfer the
+        # policy to a redirected page, another filter, or another pagination URL.
+        attempted=re.search(r"Max retries exceeded with url: (\S+) \(Caused by",error,re.I)
+        if not attempted:
+            return ""
+        from requests import Request
+        from requests.utils import requote_uri
+        if requote_uri(attempted[1])!=Request("GET",raw).prepare().path_url:
+            return ""
+        return raw
+    except (TypeError,ValueError,OverflowError):
+        return ""
 
 
 class RunTransportGuard:
