@@ -3,7 +3,7 @@
 The existing live Web App URL must remain unchanged. A passing GitHub CI or
 the baseline `delivery_audit` probe is **not** evidence that newer Apps Script
 source is deployed. The current source advertises `pdf_identity_repair`,
-`party_menu_alias`, `central_issuer_repair` and `central_issuer_repair_batches`; the read-only Delivery receiver health workflow reports
+`party_menu_alias`, `central_issuer_repair`, `central_issuer_repair_batches` and `local_identity_repair`; the read-only Delivery receiver health workflow reports
 these separately from the baseline delivery protocol. A pending upgrade is
 not an outage of the old receiver.
 
@@ -26,7 +26,7 @@ not an outage of the old receiver.
 ## After authorized deployment
 
 1. Run the existing Delivery receiver health workflow: baseline authenticated
-   empty readback must succeed, version must be at least 15.18, and all four
+   empty readback must succeed, version must be at least 15.18, and all five
    new capability flags must be present. Capability flags alone are not
    acceptance.
 2. Read actual existing Sheets rows for known Party URL variants; check
@@ -57,6 +57,15 @@ not an outage of the old receiver.
    through the serialized writer CAS. An interrupted apply needs actual readback
    and a fresh idempotent preview; never blindly retry the mutation. No new PDF
    receipt or data deletion results from this metadata correction.
+
+6. Run the manual-only Audited Local Identity Repair workflow separately
+   for the one independently verified An Giang 74/2026/NQ-HĐND existing
+   row. Its own capability, exact state and public PDF SHA-256 revalidation
+   are required before preview. Confirm the unique result and original
+   memory alias, journal, fresh digest, corrected existing row C:G and
+   both old/source and PDF aliases; keep other provinces' same numbers.
+   Full readback precedes serialized state identity migration. See
+   docs/angiang-local-identity-repair-20261228.md.
 
 No deployment or data mutation is performed by this document or the health
 workflow. No additional schedule or external API is required.

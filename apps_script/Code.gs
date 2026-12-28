@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1, central_issuer_repair_batches: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1, central_issuer_repair_batches: 1, local_identity_repair: 1});
 }
 
 function doPost(e) {
@@ -78,6 +78,8 @@ function doPost(e) {
     }
     if (data.action === "central_issuer_repair_preview") return jsonOutput_(centralIssuerRepair_(ss,data,false));
     if (data.action === "central_issuer_repair_apply") return jsonOutput_(centralIssuerRepair_(ss,data,true));
+    if (data.action === "local_identity_repair_preview") return jsonOutput_(localIdentityRepair_(ss,data,false));
+    if (data.action === "local_identity_repair_apply") return jsonOutput_(localIdentityRepair_(ss,data,true));
     if (data.action === "pdf_identity_repair_preview") return jsonOutput_(pdfIdentityRepair_(ss,data,false));
     if (data.action === "pdf_identity_repair_apply") return jsonOutput_(pdfIdentityRepair_(ss,data,true));
     if (data.action === "complete_pdf_batch") return jsonOutput_(completePdfBatch_(ss,data.documents));
@@ -399,6 +401,130 @@ function pdfIdentityRepair_(ss,data,apply) {
       throw new Error("Chưa xác nhận sửa định danh; bản gốc đã lưu, cần đối soát phục hồi.");
   }
   return {status:"pdf_identity_repair_applied",count:plan.length,digest};
+}
+
+// Single exact previously acknowledged An Giang row. This allowlist is
+// audited against two actual official first-page PDF copies, not a citation.
+const LOCAL_IDENTITY_AUDIT_={
+  "old_url": "https://snnmt.angiang.gov.vn/node/6059",
+  "old_identity": "url:https://snnmt.angiang.gov.vn/node/6059",
+  "old_number": "16/2025/NQ-HĐND",
+  "old_agency": "Sở Tư pháp An Giang - Sở Nông nghiệp và Môi trường - Văn bản quy phạm pháp luật",
+  "old_title": "Sửa đổi, bổ sung Bảng giá đất lần đầu tỉnh An Giang áp dụng từ ngày 01 tháng 01 năm 2026 ban hành kèm theo Nghị quyết số 16/2025/NQ-HĐND ngày 30 tháng 12 năm 2025 được sửa đổi, bổ sung tại Nghị quyết số 01/2026/NQ-HĐND ngày 14 tháng 3 năm 2026 của Hội đồn",
+  "old_fingerprint": "216de14faabcab3b0e27fbb9b86bafa0d4f40370838671b708742e2ac37f6ae5",
+  "old_memory_title": "sửa đổi, bổ sung bảng giá đất lần đầu tỉnh an giang áp dụng từ ngày 01 tháng 01 năm 2026 ban hành kèm theo nghị quyết số 16/2025/nq-hđnd ngày 30 tháng 12 năm 2025 được sửa đổi, bổ sung tại nghị quyết số 01/2026/nq-hđnd ngày 14 tháng 3 năm 2026 của hội đồn",
+  "old_date_basis": "source_posted_date",
+  "doc_type": "Nghị quyết",
+  "category": "Văn bản quy phạm pháp luật",
+  "ref": "74/2026/NQ-HĐND",
+  "agency": "HĐND tỉnh An Giang",
+  "title": "Nghị quyết 74/2026/NQ-HĐND Sửa đổi, bổ sung Bảng giá đất lần đầu tỉnh An Giang áp dụng từ ngày 01 tháng 01 năm 2026 ban hành kèm theo Nghị quyết số 16/2025/NQ-HĐND ngày 30 tháng 12 năm 2025 được sửa đổi, bổ sung tại Nghị quyết số 01/2026/NQ-HĐND ngày 14 tháng 3 năm 2026 của Hội đồng nhân dân tỉnh",
+  "memory_title": "nghị quyết 74/2026/nq-hđnd sửa đổi, bổ sung bảng giá đất lần đầu tỉnh an giang áp dụng từ ngày 01 tháng 01 năm 2026 ban hành kèm theo nghị quyết số 16/2025/nq-hđnd ngày 30 tháng 12 năm 2025 được sửa đổi, bổ sung tại nghị quyết số 01/2026/nq-hđnd ngày 14 tháng 3 năm 2026 của hội đồng nhân dân tỉnh",
+  "fingerprint": "d4c4dc46eeeb02e53f16015f3ce7e38a74d644f70c610f6da2f3a799a7485d82",
+  "identity": "number:74/2026/NQ-HĐND|issuer:NQ-HĐND|locality:an giang|authority:hđnd",
+  "pdf_url": "https://angiang.gov.vn/sites/default/files/2026/11/tap-tin-dinh-kem/nq-bang-gia-dat-1003signedsignedsignedsigned.pdf",
+  "pdf_sha256": "f67cb808a4260a7903fd06636bd59e66f30b52bcdb7bce65311dd4c963498f7a",
+  "pdf_bytes": 934317,
+  "pdf_pages": 3,
+  "issue_date": "2026-10-30",
+  "catalog_url": "https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?itemID=450&lname=QuanLyVanBan&loaivb=V%C4%83n+b%E1%BA%A3n+Ch%E1%BB%89+%C4%91%E1%BA%A1o+%C4%91i%E1%BB%81u+h%C3%A0nh",
+  "alternate_pdf_url": "https://vpddbqh-hdnd.angiang.gov.vn/Lists/QuanLyVanBan/Attachments/450/NQ%20BANG%20GIA%20DAT%20%281003%29.signed.signed.signed.signed.pdf",
+  "alternate_pdf_sha256": "a899d870048acba08726f815c8f90d539e2172d04fe4c52e24d12cfe8253b04c"
+};
+
+function planLocalIdentityRepair_(rows,saved,e) {
+  const a=LOCAL_IDENTITY_AUDIT_;
+  if(!e||Object.keys(e).length!==Object.keys(a).length||Object.keys(a).some(k=>e[k]!==a[k]))
+    throw Error("Hồ sơ địa phương ngoài phạm vi kiểm toán.");
+  const oldResult=rows.map((r,i)=>({r,i})).filter(x=>x.r[5]===a.old_url);
+  const newResult=rows.map((r,i)=>({r,i})).filter(x=>x.r[5]===a.pdf_url);
+  const oldMemory=saved.map((r,i)=>({r,i})).filter(x=>x.r[0]===a.old_url);
+  const newMemory=saved.map((r,i)=>({r,i})).filter(x=>x.r[0]===a.pdf_url);
+  if(oldMemory.length!==1||oldResult.length+newResult.length!==1||oldResult.length>1||newResult.length>1||newMemory.length>1)
+    throw Error("Liên kết hoặc bộ nhớ không còn duy nhất.");
+  const pending=oldResult.length===1;
+  const r=pending?oldResult[0]:newResult[0],m=oldMemory[0],n=newMemory[0];
+  const oldExpected=[a.doc_type,a.old_agency,a.old_title,a.old_number,a.old_url,a.old_fingerprint,a.category];
+  const newExpected=[a.doc_type,a.agency,a.title,a.ref,a.pdf_url,a.fingerprint,a.category];
+  const oldMemoryExpected=[a.old_url,a.old_number,a.old_memory_title,a.old_fingerprint,a.doc_type,m.r[5],a.old_identity,""];
+  const updatedMemory=[a.old_url,a.ref,a.memory_title,a.fingerprint,a.doc_type,m.r[5],a.identity,""];
+  const pdfMemory=[a.pdf_url,a.ref,a.memory_title,a.fingerprint,a.doc_type,m.r[5],a.identity,""];
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  if(!m.r[5]||(pending?(!eq(r.r.slice(1,8),oldExpected)||!eq(m.r,oldMemoryExpected)||n):
+                    (!eq(r.r.slice(1,8),newExpected)||!eq(m.r,updatedMemory)||!n||!eq(n.r,pdfMemory))))
+    throw Error("Dòng hoặc bộ nhớ đã thay đổi; cần đối soát lại.");
+  // Number 74 exists in other provinces: do not block unrelated identities
+  // solely by number. Reject any other AG row/known exact original/subject.
+  const belongs=(row)=>String(row[4])===a.ref&&(
+      /^(?:hđnd|hội đồng nhân dân)\s+(?:tỉnh\s+)?an giang$/i.test(String(row[2]).trim())||
+      /bảng giá đất lần đầu tỉnh an giang/i.test(String(row[3])));
+  const samePdf=(url)=>{
+    try{return decodeURIComponent(String(url))===decodeURIComponent(a.alternate_pdf_url);}
+    catch(err){return false;}
+  };
+  if(rows.some((x,i)=>i!==r.i&&(belongs(x)||samePdf(x[5]))))
+    throw Error("Đã có một văn bản An Giang khác cần đối soát, không tạo trùng.");
+  if(saved.some((x,i)=>i!==m.i&&(!n||i!==n.i)&&(x[6]===a.identity||samePdf(x[0])||
+      (x[1]===a.ref&&/bảng giá đất lần đầu tỉnh an giang/i.test(String(x[2]))))))
+    throw Error("Đã có định danh hoặc liên kết PDF địa phương khác.");
+  return {pending,result_row:r.i+2,memory_row:m.i+2,alias_row:n?n.i+2:saved.length+2,
+    result_before:r.r.slice(),memory_before:m.r.slice(),alias_before:n?n.r.slice():null,
+    result_after:[r.r[0],...newExpected],memory_after:updatedMemory,alias_after:pdfMemory,
+    verified:{ref:a.ref,agency:a.agency,identity:a.identity,fingerprint:a.fingerprint,old_url:a.old_url,pdf_url:a.pdf_url}};
+}
+
+function localIdentityRepair_(ss,data,apply){
+  const result=ss.getSheetByName(CONFIG.SHEET_RESULTS),memory=ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  if(!result||!memory)throw Error("Thiếu bảng kết quả hoặc bộ nhớ.");
+  const rows=result.getLastRow()>1?result.getRange(2,1,result.getLastRow()-1,8).getDisplayValues():[];
+  const saved=memory.getLastRow()>1?memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues():[];
+  const plan=planLocalIdentityRepair_(rows,saved,data.repair);
+  const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(plan))
+      .map(b=>(b&255).toString(16).padStart(2,"0")).join("");
+  const count=plan.pending?1:0,eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  if(!apply)return {status:"local_identity_repair_preview",count,digest,plan};
+  if(data.confirm!=="REPAIR_LOCAL_IDENTITY"||data.digest!==digest)throw Error("Bản đối soát địa phương đã thay đổi.");
+  if(plan.pending){
+    const a=LOCAL_IDENTITY_AUDIT_,journalName="_Nhật ký sửa định danh địa phương";
+    let journal=ss.getSheetByName(journalName);
+    if(!journal)journal=ss.insertSheet(journalName);
+    const headers=["Thời điểm","Mã đối soát","Số hiệu đúng","Liên kết cũ","Kết quả trước sửa (JSON)","Bộ nhớ trước sửa (JSON)","Kết quả sau (JSON)","Bộ nhớ bí danh sau (JSON)","SHA-256 PDF","PDF gốc","Ngày ban hành"];
+    if(journal.getLastRow()===0)journal.getRange(1,1,1,headers.length).setValues([headers]);
+    if(!eq(journal.getRange(1,1,1,headers.length).getDisplayValues()[0],headers))
+      throw Error("Bảng sao lưu địa phương không đúng cấu trúc.");
+    const stamp=Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss");
+    const backup=[[stamp,digest,a.ref,a.old_url,JSON.stringify(plan.result_before),JSON.stringify(plan.memory_before),
+      JSON.stringify(plan.result_after),JSON.stringify(plan.alias_after),a.pdf_sha256,a.pdf_url,a.issue_date]];
+    const range=journal.getRange(journal.getLastRow()+1,1,1,headers.length);
+    range.setNumberFormat("@");range.setValues(backup);SpreadsheetApp.flush();
+    if(!eq(range.getDisplayValues(),backup))throw Error("Chưa xác nhận bản sao lưu, không sửa.");
+    // Recheck uniqueness across both complete fresh tables, then the exact
+    // row and alias slot immediately before mutation under the receiver lock.
+    const freshRows=result.getRange(2,1,result.getLastRow()-1,8).getDisplayValues();
+    const freshMemory=memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues();
+    if(!eq(planLocalIdentityRepair_(freshRows,freshMemory,data.repair),plan)||
+       !eq(result.getRange(plan.result_row,1,1,8).getDisplayValues()[0],plan.result_before)||
+       !eq(memory.getRange(plan.memory_row,1,1,8).getDisplayValues()[0],plan.memory_before)||
+       memory.getLastRow()+1!==plan.alias_row)
+      throw Error("Dòng hoặc vị trí bí danh đổi sau sao lưu.");
+    if(memory.getMaxRows&&memory.getMaxRows()<plan.alias_row)memory.insertRowsAfter(memory.getMaxRows(),plan.alias_row-memory.getMaxRows());
+    // Keep the old URL in the hidden memory as an alias with corrected identity.
+    // Preserve original date/type, and never insert a second visible result.
+    memory.getRange(plan.memory_row,2,1,3).setValues([plan.memory_after.slice(1,4)]);
+    memory.getRange(plan.memory_row,7).setValue(a.identity);
+    const alias=memory.getRange(plan.alias_row,1,1,8);
+    alias.setNumberFormat("@");alias.setValues([plan.alias_after]);
+    result.getRange(plan.result_row,3,1,5).setValues([plan.result_after.slice(2,7)]);
+    SpreadsheetApp.flush();
+  }
+  if(!eq(result.getRange(plan.result_row,1,1,8).getDisplayValues()[0],plan.result_after)||
+     !eq(memory.getRange(plan.memory_row,1,1,8).getDisplayValues()[0],plan.memory_after)||
+     !eq(memory.getRange(plan.alias_row,1,1,8).getDisplayValues()[0],plan.alias_after))
+    throw Error("Chưa xác nhận đầy đủ dòng và bí danh; kiểm tra bản lưu trước khi chạy lại.");
+  const readback=planLocalIdentityRepair_(result.getRange(2,1,result.getLastRow()-1,8).getDisplayValues(),
+      memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues(),data.repair);
+  if(readback.pending||!eq(readback.verified,plan.verified))throw Error("Xác nhận sau sửa chưa hoàn chỉnh.");
+  return {status:"local_identity_repair_applied",count,digest,verified:plan.verified};
 }
 
 // Exact central issuer manifest independently reviewed against public catalogue
