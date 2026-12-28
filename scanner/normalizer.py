@@ -1003,6 +1003,47 @@ def catalogue_local_issuer(title, number, doc_type, evidence):
     return ""
 
 
+def education_dispatch_catalogue_issuer(title, number, doc_type, evidence):
+    """Own SGDĐT-QLCL dispatch: direct catalogue title and province slug.
+
+    The two observed shapes are explicit HCM authority and the Hưng Yên
+    shorthand in a third-exam announcement. Never use a province mentioned
+    later in the subject, or treat the catalogue as signed-page evidence.
+    """
+    row=evidence or {}
+    number=normalize_document_number(number)
+    own=re.fullmatch(r"(\d{1,7})/SGDĐT-QLCL",number)
+    if (not own or doc_type!="Công văn" or row.get("catalog_number_evidence") is not True
+            or row.get("detail_identity_conflict") or normalize_document_number(row.get("doc_number"))!=number
+            or is_draft_title(title)):
+        return ""
+    prefix=r"^\s*Công văn\s+(?:số\s*)?"+re.escape(number)+r"\s+"
+    tail=re.match(prefix+r"(.*)",clean_title(title),re.I)
+    if not tail:
+        return ""
+    try:
+        u=urlsplit(row.get("source_url") or row.get("link") or "")
+        if (u.scheme!="https" or u.hostname not in {"luatvietnam.vn","www.luatvietnam.vn"}
+                or u.username or u.password or u.port not in (None,443) or u.query or u.fragment):
+            return ""
+        route=re.fullmatch(r"/giao-duc/cong-van-"+own[1]+r"-sgddt-qlcl-(tp-hcm|hung-yen)-(?:((?:20)\d{2})-)?[a-z0-9-]+-[1-9]\d*-d2\.html",u.path)
+        if not route:
+            return ""
+        day=parse_date(row.get("issue_date"))
+        if route[2] and day and int(route[2])!=day.year:
+            return ""
+    except (TypeError,ValueError):
+        return ""
+    subject=tail[1]
+    if not re.search(r"\bmôn thi thứ ba\b",subject,re.I) or not re.search(r"\btuyển sinh\b",subject,re.I):
+        return ""
+    if route[1]=="tp-hcm" and re.match(r"của\s+Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh\s+về\s+",subject,re.I):
+        return "Sở Giáo dục và Đào tạo thành phố Hồ Chí Minh"
+    if route[1]=="hung-yen" and re.match(r"(?:của\s+Sở Giáo dục và Đào tạo tỉnh\s+)?Hưng Yên\s+(?:thông báo|về việc thông báo)\b",subject,re.I):
+        return "Sở Giáo dục và Đào tạo tỉnh Hưng Yên"
+    return ""
+
+
 def tax_dispatch_catalogue_issuer(title, number, doc_type, evidence):
     """Only an own CĐ-CT with a national tax issuer on the exact d6 route.
 
@@ -1123,7 +1164,7 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
                         return f"{body} {match.group(2).casefold()} {province}", "explicit_title_issuer"
     reported=clean_title(reported_agency)
     if not (header or evidence.get("structured_agency_evidence")) and (not reported or reported.casefold().startswith("luatvietnam")):
-        catalogue_issuer=catalogue_local_issuer(title,number,doc_type,evidence) or tax_dispatch_catalogue_issuer(title,number,doc_type,evidence)
+        catalogue_issuer=catalogue_local_issuer(title,number,doc_type,evidence) or tax_dispatch_catalogue_issuer(title,number,doc_type,evidence) or education_dispatch_catalogue_issuer(title,number,doc_type,evidence)
         if catalogue_issuer:
             return catalogue_issuer,"catalogue_title_slug"
     if local_dispatch_body(number) and explicit and not header:

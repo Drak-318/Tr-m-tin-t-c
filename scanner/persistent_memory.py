@@ -209,6 +209,31 @@ def _lamdong_chair138_alias(row):
     return ""
 
 
+def _education_dispatch_catalogue_alias(row):
+    """Comparison-only alias, exact prior receipt and own issue date required."""
+    from .normalizer import normalize_document_number, canonicalize_url, education_dispatch_catalogue_issuer, parse_date
+    from .deduplication import document_identity
+    number=normalize_document_number(row.get("doc_number",""))
+    agency=str(row.get("agency",""))
+    link=row.get("link","")
+    if number not in {"14084/SGDĐT-QLCL","5073/SGDĐT-QLCL"} or not agency.startswith("LuatVietnam") or not link:
+        return ""
+    if row.get("sheets_receipt")!=[row.get("doc_number"),agency,canonicalize_url(link)]:
+        return ""
+    day=parse_date(row.get("document_date")) if str(row.get("date_basis","")).startswith("issue_date") else None
+    # Both exact copies independently read from their own scanned first pages.
+    expected={"14084/SGDĐT-QLCL":("2026-12-28","Sở Giáo dục và Đào tạo thành phố Hồ Chí Minh",462434),
+              "5073/SGDĐT-QLCL":("2026-12-24","Sở Giáo dục và Đào tạo tỉnh Hưng Yên",462235)}[number]
+    if not day or day.date().isoformat()!=expected[0] or not link.endswith(f"-{expected[2]}-d2.html"):
+        return ""
+    title=row.get("title","")
+    issuer=education_dispatch_catalogue_issuer(title,number,row.get("doc_type",""),
+             {"doc_number":number,"link":link,"catalog_number_evidence":True,"issue_date":expected[0]})
+    if issuer!=expected[1]:
+        return ""
+    return document_identity(number,title,issuer,link,str(day.year))
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
@@ -222,7 +247,7 @@ class RunSeenIndex:
                 continue
             self.identities.add(identity)
             if isinstance(row,dict):
-                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row)
+                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row) or _education_dispatch_catalogue_alias(row)
                 if alias: self.identities.add(alias)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
 
