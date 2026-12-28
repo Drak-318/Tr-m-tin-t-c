@@ -736,11 +736,11 @@
       "status": "found"
     },
     "14/2026/TT-TANDTC": {
-      "attempts": 3,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-27T02:15:22+00:00",
-      "retry_after": "2026-12-28T02:15:22+00:00",
-      "status": "no_result"
+      "attempts": 4,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T02:23:42+00:00",
+      "retry_after": "2026-12-29T02:23:42+00:00",
+      "status": "error"
     },
     "14/2026/TT-VPCP": {
       "attempts": 6,
@@ -2010,10 +2010,10 @@
       "status": "error"
     },
     "228/2026/TT-BQP": {
-      "attempts": 4,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22228%2F2026%2FTT-BQP%22) > operation timed out",
-      "last_checked_at": "2026-12-27T02:15:46+00:00",
-      "retry_after": "2026-12-28T02:15:46+00:00",
+      "attempts": 5,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T02:23:46+00:00",
+      "retry_after": "2026-12-29T02:23:46+00:00",
       "status": "error"
     },
     "23/2026/TT-BNG": {
@@ -2143,11 +2143,11 @@
       "status": "error"
     },
     "24/2026/TT-BVHTTDL": {
-      "attempts": 5,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%2224%2F2026%2FTT-BVHTTDL%22) > operation timed out",
-      "last_checked_at": "2026-12-27T02:15:57+00:00",
-      "retry_after": "2026-12-28T02:15:57+00:00",
-      "status": "error"
+      "attempts": 6,
+      "detail": "Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.",
+      "last_checked_at": "2026-12-28T02:23:48+00:00",
+      "retry_after": "2026-12-29T02:23:48+00:00",
+      "status": "found"
     },
     "24/2026/TT-TANDTC": {
       "attempts": 5,
@@ -2647,10 +2647,10 @@
       "status": "error"
     },
     "36/2026/TT-BNV": {
-      "attempts": 372,
+      "attempts": 373,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-28T01:59:28+00:00",
-      "retry_after": "2026-12-29T01:59:28+00:00",
+      "last_checked_at": "2026-12-28T02:23:40+00:00",
+      "retry_after": "2026-12-29T02:23:40+00:00",
       "status": "no_result"
     },
     "36/2026/TT-BTP": {
@@ -3459,11 +3459,11 @@
       "status": "error"
     },
     "472/2026/TT-BNNMT": {
-      "attempts": 5,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-27T02:15:23+00:00",
-      "retry_after": "2026-12-28T02:15:23+00:00",
-      "status": "no_result"
+      "attempts": 6,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T02:23:44+00:00",
+      "retry_after": "2026-12-29T02:23:44+00:00",
+      "status": "error"
     },
     "473/2026/NĐ-CP": {
       "attempts": 1,
