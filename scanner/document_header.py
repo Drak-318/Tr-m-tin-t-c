@@ -103,6 +103,10 @@ def needs_local_dispatch_issuer_refresh(result):
 
 
 def needs_header_subject_refresh(result):
+    own=canonical_number(result.get("doc_number"))
+    if (re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",own) and result.get("chair_masthead_parser")!=1
+            or re.fullmatch(r"\d{1,7}/C[ĐD]-CT",own) and result.get("tax_masthead_parser")!=1):
+        return True
     return needs_local_dispatch_issuer_refresh(result) or needs_plan_subject_refresh(result) or (
         result.get("doc_type")=="Văn bản hợp nhất"
         and bool(re.fullmatch(r"\d+(?:/20\d{2})?/VBHN-(?:NĐ|ND|TT)-[A-ZĐ0-9]+",str(result.get("doc_number",""))))
@@ -382,6 +386,45 @@ def parse_header(text, allow_undated_law=False):
             if len(provinces)==1:
                 local+=" "+next(iter(provinces))
         agency=local
+    # The exact chair/tax authority is printed before the OWN serial.
+    # Do not promote a signatory, addressee, Gazette stamp, or cited body.
+    is_chair=bool(re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",number))
+    is_tax_dispatch=bool(re.fullmatch(r"\d{1,7}/C[ĐD]-CT",number))
+    own_masthead=[]
+    if (is_chair or is_tax_dispatch) and boundary is not None:
+        for line in identity_head[:18]:
+            if re.search(r"(?i)(?:^|\s)(?:số|so)\s*[:：]?\s*\d",line):
+                break
+            label=fold(authority_line(line)).strip(" .:;–—-")
+            if label:
+                own_masthead.append(label)
+    tax_masthead=False
+    if is_chair:
+        from .admin_routing import PROVINCES
+        cities={"Hà Nội","TP.HCM","Hải Phòng","Huế","Đà Nẵng","Cần Thơ"}
+        chair_prefix=r"chu tich (?:uy ban nhan dan|ubnd)"
+        candidates=set()
+        for i,label in enumerate(own_masthead):
+            named=re.fullmatch(chair_prefix+r"(?:\s+(.*))?",label)
+            if not named:
+                continue
+            region=named[1] or (own_masthead[i+1] if i+1<len(own_masthead) else "")
+            for province in PROVINCES.values():
+                level="thành phố" if province in cities else "tỉnh"
+                display="Hồ Chí Minh" if province=="TP.HCM" else province
+                aliases={fold(display),fold(province)}
+                if province=="TP.HCM": aliases.update({"tp ho chi minh","tp.hcm"})
+                if any(region==fold(level)+" "+name for name in aliases):
+                    candidates.add(f"Chủ tịch UBND {level} {display}")
+        # Conflicting or absent chair masthead cannot establish a province.
+        if len(candidates)==1:
+            agency=next(iter(candidates))
+        else:
+            agency=""
+    if is_tax_dispatch and boundary is not None:
+        tax_masthead=any(a=="bo tai chinh" and b=="cuc thue" for a,b in zip(own_masthead,own_masthead[1:]))
+        if tax_masthead:
+            agency="Cục Thuế"
     if local_body and not local_dispatch_agency_matches(number,agency):
         return {}
     # Exact multi-line steering committee masthead from a public signed
@@ -414,6 +457,19 @@ def parse_header(text, allow_undated_law=False):
             if kind=="Luật" and title and not fold(title).startswith(("luat ","bo luat ")):
                 title=("Bộ luật " if fold(line).strip()=="bo luat" else "Luật ")+title
             break
+    if tax_masthead and boundary is not None:
+        # A central Công điện has a separate addressing line after the title.
+        # Read the exact subject before that line instead of including its
+        # addressees and later quoted instruments.
+        subject=[]
+        for line in head[boundary+1:boundary+12]:
+            if re.match(r"^cuc truong cuc thue\s+dien\b",fold(line)):
+                if subject:
+                    title=" ".join(subject)
+                break
+            if re.fullmatch(r"[-_\s–—]+",line):
+                continue
+            subject.append(line)
     # A law often has no date in its first-page heading.  Never treat this
     # identity-only result as date evidence; the explicit vote clause must be
     # read separately from the end of the same document.
@@ -439,7 +495,9 @@ def parse_header(text, allow_undated_law=False):
                for i,line in enumerate(masthead)):
             result["issuer_masthead_evidence"]=True
     if kind: result["doc_type"]=kind
-    if kind=="Quyết định" and number.endswith("/QĐ-UBND"):
+    if is_chair: result["chair_masthead_parser"]=1
+    if is_tax_dispatch: result["tax_masthead_parser"]=1
+    if kind=="Quyết định" and number.endswith(("/QĐ-UBND","/QĐ-CTUBND")):
         if investment_heading is not None:
             title=" ".join(head[investment_heading:investment_heading+2])
         result["decision_subject_parser"]=1

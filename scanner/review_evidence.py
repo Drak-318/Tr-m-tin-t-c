@@ -158,19 +158,22 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 # issuance date, independently of the portal posting date.
                 target=urlsplit(verified)
                 listed=parse_date(row.get("catalogue_issue_date"))
+                chair=bool(re.fullmatch(r"\d+/20\d{2}/QĐ-CTUBND",expected or ""))
+                body=r"Chủ tịch\s+(?:UBND|Ủy ban nhân dân)" if chair else r"(?:HĐND|Hội đồng nhân dân)"
                 if (target.hostname!="storage-vnportal.vnpt.vn" or not target.path.startswith("/gov-ldg/7074/")
-                        or not expected or not re.fullmatch(r"\d+/20\d{2}/NQ-HĐND",expected)
+                        or not expected or not re.fullmatch(r"\d+/20\d{2}/(?:NQ-HĐND|QĐ-CTUBND)",expected)
                         or not listed or listed.date()!=date.date()
-                        or not re.fullmatch(r"(?:HĐND|Hội đồng nhân dân)\s+tỉnh\s+Lâm Đồng",clean_title(header.get("agency")),re.I)):
+                        or not re.fullmatch(body+r"\s+tỉnh\s+Lâm Đồng",clean_title(header.get("agency")),re.I)):
                     return {"date":"","basis":"unknown","error":"GAZETTE_HEADER_UNVERIFIED: ngày/cơ quan chưa khớp danh mục"}
-                header["agency"]="HĐND tỉnh Lâm Đồng"
+                header["agency"]="Chủ tịch UBND tỉnh Lâm Đồng" if chair else "HĐND tỉnh Lâm Đồng"
                 # Retain the own numbered heading so the public-policy
                 # filter sees the exact type; preserve the actual file subject.
                 subject=clean_title(header.get("title"))
-                if subject and not re.match(r"^Nghị quyết\s+(?:số\s*)?"+re.escape(actual)+r"(?![\w/])",subject,re.I):
-                    header["title"]=f"Nghị quyết số {actual} {subject}"
+                label="Quyết định" if chair else "Nghị quyết"
+                if subject and not re.match(r"^"+re.escape(label)+r"\s+(?:số\s*)?"+re.escape(actual)+r"(?![\w/])",subject,re.I):
+                    header["title"]=f"{label} số {actual} {subject}"
                 elif not subject:
-                    header["title"]=f"Nghị quyết số {actual}"
+                    header["title"]=f"{label} số {actual}"
             if row.get("gazette_catalogue")=="hochiminhcity":
                 # Exact public Sở Tài chính copy of the independently located
                 # Công báo entry. Same serial exists in other provinces.
