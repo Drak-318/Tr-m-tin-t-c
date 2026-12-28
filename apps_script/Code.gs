@@ -1354,9 +1354,15 @@ function manualSubmissionExchange_(ss,data){
 function operationsSummary_(ss,data){
   const values=data.metrics||{};
   const rows=[["Chỉ số","Giá trị"],["Lần báo cáo",Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss")]];
-  const labels={scanned:"Nguồn GitHub đã quét",failed:"Nguồn lỗi",deferred:"Nguồn nhường lượt cho A/B",early:"Hồ sơ cảnh báo sớm",saved:"Văn bản mới đã ghi",review:"Hồ sơ xác minh mới",pdf_pending:"PDF còn xử lý",pdf_ready:"PDF sẵn sàng ghi",pdf_conflicts:"PDF xung đột",pdf_delivered:"PDF ghi thành công",export_pending:"Gói dữ liệu chưa xác nhận"};
+  const labels={scanned:"Nguồn GitHub đã quét",failed:"Nguồn lỗi",deferred:"Nguồn nhường lượt cho A/B",early:"Hồ sơ cảnh báo sớm",saved:"Số thêm mới theo phản hồi",review:"Hồ sơ xác minh mới",pdf_pending:"PDF còn xử lý",pdf_ready:"PDF sẵn sàng ghi",pdf_conflicts:"PDF xung đột",pdf_delivered:"PDF ghi thành công",export_pending:"Gói dữ liệu chưa xác nhận"};
   for(const k of Object.keys(labels)){
-    const v=values[k];if(typeof v==="number"&&Number.isFinite(v)&&v>=0)rows.push([labels[k],v]);
+    const v=values[k];rows.push([labels[k],typeof v==="number"&&Number.isFinite(v)&&v>=0?v:"Chưa có số liệu"]);
+  }
+  // Always replace these report cells, including when an older scanner omits
+  // the new receipt counters. A missing metric is not zero evidence.
+  const receiptLabels={acknowledged_docs:"Hồ sơ gửi đã xác nhận",visible_docs:"Hồ sơ đối soát hiện diện đúng link",alias_visible_docs:"Hồ sơ hiện diện theo định danh tương đương",archived_docs:"Hồ sơ đã lưu trữ",unaudited_docs:"Hồ sơ chưa có đối soát hiện diện",visible_without_added_min:"Hiện diện không quy được cho số thêm mới (ít nhất)"};
+  for(const k of Object.keys(receiptLabels)){
+    const v=values[k];rows.push([receiptLabels[k],typeof v==="number"&&Number.isFinite(v)&&v>=0?v:"Chưa có số liệu"]);
   }
   const name="Tổng quan điều hành";
   const sh=ss.getSheetByName(name)||ss.insertSheet(name);

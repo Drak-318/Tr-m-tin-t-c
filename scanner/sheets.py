@@ -77,6 +77,18 @@ def _post(payload,timeout=90,attempts=3):
                 time.sleep(wait)
     raise RuntimeError(f"Không thể kết nối Apps Script sau {attempts} lần thử: {last_error}")
 
+def empty_delivery_receipts():
+    # Counts describe delivery attempts, not unique new Sheet rows. In
+    # particular an exact visible row may predate the current request.
+    return {key: 0 for key in ("acknowledged_docs", "visible_docs", "alias_visible_docs",
+        "archived_docs", "unaudited_docs", "visible_without_added_min")}
+
+
+def accumulate_delivery_receipts(target, result):
+    for key in empty_delivery_receipts():
+        target[key] = int(target.get(key, 0)) + int(result.get(key, 0))
+
+
 def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None,review_updates=None,*,receiver=None,request_timeout=90,request_attempts=3):
     # Only the delivery specialist may write to the spreadsheet.
     assert_role_can_write("delivery", "GoogleSheets")
@@ -90,7 +102,8 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
         if result.get("status")!="saved": raise RuntimeError(f"Apps Script chưa xác nhận lưu dữ liệu: {result}")
         return {"added":int(result.get("added",0)),
                 "review_added":int(result.get("sent_to_date_review",0)),
-                "review_updated":int(result.get("review_updated",0))}
+                "review_updated":int(result.get("review_updated",0)), **empty_delivery_receipts()}
+    counts=empty_delivery_receipts()
     added=0
     review_added=0
     review_updated=0
@@ -112,13 +125,24 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
             receipts=audit(batch)
             if any(status=="missing" for status in receipts.values()):
                 raise RuntimeError("Có văn bản chưa xuất hiện tại bảng chính; giữ nguyên hàng đợi để thử lại.")
+            visible=sum(status=="visible" for status in receipts.values())
+            counts["visible_docs"]+=visible
+            counts["alias_visible_docs"]+=sum(status=="alias_visible" for status in receipts.values())
+            counts["archived_docs"]+=sum(status=="archived" for status in receipts.values())
+            # The reply gives only aggregate added/skipped counts, not
+            # per-document insert attribution. This is a lower bound, NOT
+            # an estimate of new inserts after a lost response.
+            counts["visible_without_added_min"]+=max(0,visible-result["added"])
+        else:
+            counts["unaudited_docs"]+=len(batch)
+        counts["acknowledged_docs"]+=len(batch)
         added+=result["added"]
         review_added+=int(result.get("sent_to_date_review",0))
         review_updated+=int(result.get("review_updated",0))
         print(f"[SHEETS] Đã đồng bộ lô {index+1}/{len(batches)}: {result['added']} văn bản mới, {result['skipped_duplicates']} mục không thêm; "
               f"{int(result.get('sent_to_date_review',0))} hồ sơ xác minh ngày mới; "
               f"{int(result.get('review_updated',0))} hồ sơ cũ được cập nhật trạng thái.")
-    return {"added":added,"review_added":review_added,"review_updated":review_updated}
+    return {"added":added,"review_added":review_added,"review_updated":review_updated,**counts}
 
 
 

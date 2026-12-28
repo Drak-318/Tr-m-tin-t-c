@@ -70,3 +70,32 @@ class FreshExportTests(unittest.TestCase):
             drain_fresh(memory.load_state(),{},deadline=1,clock=lambda:0)
             send.assert_not_called()
         self.assertEqual(len(memory.load_sheets_export_queue()),1)
+
+    def test_lost_first_response_then_visible_retry_is_not_counted_as_new(self):
+        # Reproduce 28 Dec: first send wrote seven records but no valid reply.
+        # Retry must retain explicit zero added, while reporting 7 exact
+        # readbacks and acknowledging the durable queue only after audit.
+        documents=[self.doc(i) for i in range(1,8)]
+        enqueue_scan_exports({"new_docs":documents})
+        confirmed={"status":"saved","added":0,"skipped_duplicates":7}
+        readback={"status":"delivery_audit","results":[
+            {"identity":doc["identity"],"link":doc["link"],"status":"visible"} for doc in documents]}
+        with patch("scanner.sheets._post",side_effect=[RuntimeError("lost response"),confirmed]) as send, \
+             patch("scanner.delivery_reconciliation._post",return_value=readback) as audit:
+            result=drain_fresh(memory.load_state(),{"delivery_audit":1},deadline=100,clock=lambda:0)
+            self.assertEqual(result["failed"],1)
+            self.assertEqual(result["acknowledged_docs"],0)
+            self.assertEqual(len(memory.load_sheets_export_queue()),1)
+            audit.assert_not_called()
+            result=drain_fresh(memory.load_state(),{"delivery_audit":1},deadline=100,clock=lambda:0)
+        self.assertEqual(result["added"],0)
+        self.assertEqual(result["acknowledged_docs"],7)
+        self.assertEqual(result["visible_docs"],7)
+        self.assertEqual(result["visible_without_added_min"],7)
+        self.assertEqual(result["archived_docs"],0)
+        self.assertEqual(result["alias_visible_docs"],0)
+        self.assertEqual(result["unaudited_docs"],0)
+        self.assertEqual(send.call_count,2)
+        audit.assert_called_once()
+        self.assertEqual(len(memory.load_sheets_export_queue()),0)
+        self.assertEqual(len(memory.load_state()["documents"]),7)

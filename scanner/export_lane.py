@@ -10,7 +10,7 @@ from .persistent_memory import (
     enqueue_sheets_exports, load_sheets_export_queue, acknowledge_sheets_exports,
 )
 from .normalizer import is_personal_or_one_off_document
-from .sheets import save_results_in_batches
+from .sheets import save_results_in_batches, empty_delivery_receipts, accumulate_delivery_receipts
 from .document_trace import record_document_trace
 
 
@@ -47,7 +47,7 @@ def drain_fresh(state, receiver, *, deadline, max_batches=6, clock=monotonic):
     candidates = [p for p in load_sheets_export_queue() if is_fresh_package(p)]
     # Latest scan first; preserve ordering within that scan's timestamp.
     candidates.sort(key=lambda p: p.get("queued_at", ""), reverse=True)
-    stats = {"added": 0, "review_added": 0, "review_updated": 0, "confirmed": 0, "failed": 0}
+    stats = {"added": 0, "review_added": 0, "review_updated": 0, "confirmed": 0, "failed": 0, **empty_delivery_receipts()}
     for payload in candidates[:max(0, max_batches)]:
         remaining = deadline - clock()
         if remaining < 2:
@@ -66,6 +66,7 @@ def drain_fresh(state, receiver, *, deadline, max_batches=6, clock=monotonic):
         for doc in docs:
             record_document_trace(doc,"delivery","sheets_acknowledged","Apps Script confirmed fresh package.")
         stats["confirmed"] += 1
+        accumulate_delivery_receipts(stats, result)
         for key in ("added", "review_added", "review_updated"):
             stats[key] += int(result.get(key, 0))
     print("[FRESH-DELIVERY]", stats)

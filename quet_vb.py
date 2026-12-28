@@ -19,7 +19,7 @@ from scanner.normalizer import (
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
     is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number, resolve_document_agency,
 )
-from scanner.sheets import save_results_in_batches, check_receiver_version
+from scanner.sheets import save_results_in_batches, check_receiver_version, empty_delivery_receipts, accumulate_delivery_receipts
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
 from scanner.source_discovery import record_candidates, pending_candidates, update_candidate, blocked_validation_hosts
 from scanner.persistent_memory import (confirmed_delivery, load_state, RunSeenIndex, record_documents, append_history, recent_scan_history,
@@ -1440,6 +1440,8 @@ def main():
         except Exception as exc:
             print(f"[DELIVERY-AUDIT] Chưa đối soát được; giữ nguyên dữ liệu ({type(exc).__name__}).")
     saved=fast_delivery.stats['added']
+    delivery_receipts=empty_delivery_receipts()
+    accumulate_delivery_receipts(delivery_receipts,fast_delivery.stats)
     review_saved=early_review_saved
     review_updated=0
     pending_exports=load_sheets_export_queue()
@@ -1452,6 +1454,7 @@ def main():
             from scanner.export_lane import drain_fresh
             fresh_result=drain_fresh(state,receiver_health,deadline=time.monotonic()+60,max_batches=6)
             saved+=fresh_result["added"]
+            accumulate_delivery_receipts(delivery_receipts,fresh_result)
             review_saved+=fresh_result["review_added"]
             review_updated+=fresh_result["review_updated"]
             # Reload after ID-based acknowledgements. Keep legacy packages FIFO;
@@ -1478,13 +1481,14 @@ def main():
                     payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=receiver_health,
                     request_timeout=min(20,max(1,int(remaining))),request_attempts=1
                 )
-                saved+=export_result["added"]
-                review_saved+=export_result["review_added"]
-                review_updated+=export_result.get("review_updated",0)
                 # Checkpoint after EACH explicit receiver receipt. A failure
                 # in a later package must not requeue all earlier deliveries.
                 acknowledge_sheets_exports(state,[payload],prefix_count=1)
                 acknowledged_packages+=1
+                saved+=export_result["added"]
+                review_saved+=export_result["review_added"]
+                review_updated+=export_result.get("review_updated",0)
+                accumulate_delivery_receipts(delivery_receipts,export_result)
                 for doc in payload.get("new_docs",[]):
                     record_document_trace(doc,"delivery","sheets_acknowledged","Apps Script xác nhận lưu gói dữ liệu.")
                 for doc in payload.get("review_docs",[]):
@@ -1518,18 +1522,23 @@ def main():
     if WEB_APP_URL:
         try:
             from scanner.sheets import _post
-            report=_post({"action":"operations_summary","metrics":{"scanned":registry_scanned_count,"failed":source_audit["counts"]["failed"],"deferred":len(worker_deferred),"early":early_review_saved,"saved":saved,"review":review_saved,"pdf_pending":pdf_stats.get("pending",0),"pdf_ready":pdf_stats.get("ready",0),"pdf_conflicts":pdf_stats.get("delivery_conflicts",0),"pdf_delivered":pdf_stats.get("delivered",0),"export_pending":len(load_sheets_export_queue())}},timeout=12,attempts=1)
+            report=_post({"action":"operations_summary","metrics":{"scanned":registry_scanned_count,"failed":source_audit["counts"]["failed"],"deferred":len(worker_deferred),"early":early_review_saved,"saved":saved,"review":review_saved,"pdf_pending":pdf_stats.get("pending",0),"pdf_ready":pdf_stats.get("ready",0),"pdf_conflicts":pdf_stats.get("delivery_conflicts",0),"pdf_delivered":pdf_stats.get("delivered",0),"export_pending":len(load_sheets_export_queue()),**delivery_receipts}},timeout=12,attempts=1)
             print("[OPERATIONS-SUMMARY] "+str(report.get("status","unknown")))
         except Exception as exc:
             print(f"[OPERATIONS-SUMMARY] Chưa xác nhận bảng tổng quan ({type(exc).__name__}); không ảnh hưởng đồng bộ chính.")
     delivery_inputs=fast_delivery.stats["acknowledged"]+sum(len(payload.get("new_docs",[])) for payload in delivery_snapshot)
     review_update_inputs=sum(len(payload.get("review_updates",[])) for payload in delivery_snapshot)
+    # A retry acknowledged as already visible is successful delivery, not
+    # rejection. Archive and alias receipts remain separately identifiable.
+    print("[DELIVERY-RECEIPT-METRICS] "+json.dumps({"added":saved,**delivery_receipts},ensure_ascii=False))
+    delivery_outputs=delivery_receipts["acknowledged_docs"]+review_updated
     stage_ledger.record("delivery", input_count=delivery_inputs+review_update_inputs,
-                        output_count=saved+review_updated,
-                        rejected_count=max(0,delivery_inputs+review_update_inputs-saved-review_updated),
+                        output_count=delivery_outputs,
+                        rejected_count=max(0,delivery_inputs+review_update_inputs-delivery_outputs),
                         error_count=len(load_sheets_export_queue()),
                         details={"confirmed_new_documents":saved,"confirmed_fast_documents":fast_delivery.stats["acknowledged"],"confirmed_review_records":review_saved,
                                  "confirmed_review_updates":review_updated,
+                                 "delivery_receipts":delivery_receipts,
                                  "pending_export_packages":len(load_sheets_export_queue()),
                                  "sheets_configured":bool(WEB_APP_URL)})
     source_counts = summarize_source_counts(
@@ -1570,7 +1579,7 @@ def main():
     if (len(recent_delivery)>=2 and saved+pdf_stats.get("delivered",0)==0
             and all(row.get("new_to_sheets")==0 and row.get("pdf_completion",{}).get("delivered",0)==0 for row in recent_delivery)
             and pdf_stats.get("pending",0)>0):
-        quality_warnings.append(f"3 lượt liên tiếp chưa xuất văn bản mới; còn {pdf_stats['pending']} hồ sơ chờ PDF. Cần kiểm tra tắc nghẽn, không kết luận nguồn không có văn bản.")
+        quality_warnings.append(f"3 lượt liên tiếp không có số thêm mới được phản hồi; còn {pdf_stats['pending']} hồ sơ chờ PDF. Đối chiếu biên nhận hiện diện, không kết luận nguồn không có văn bản hoặc chưa ghi.")
     if pdf_stats.get("delivery_conflicts",0):
         quality_warnings.append(f"{pdf_stats['delivery_conflicts']} PDF đã có bằng chứng nhưng xung đột dữ liệu Sheets; cần đối chiếu, không ghi đè tự động.")
     if not pdf_stats.get("receiver_compatible",False) and pdf_stats.get("pending",0)>0:
@@ -1635,7 +1644,7 @@ def main():
              "older_than_60_days":totals["old"],"unknown_date":totals["unknown_date"],"unverified_issuer":totals["unverified_issuer"],"duplicates":totals["duplicate"],
              "subject_deduplication":subject_stats,"pdf_completion":pdf_stats,
              "fast_delivery":fast_delivery.stats,"dispatch_review_discovered":dispatch_discovered,"observed_reference_coverage":reference_coverage,
-             "new_to_sheets":saved,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
+             "new_to_sheets":saved,"delivery_receipts":delivery_receipts,"review_to_sheets":review_saved,"review_updates_to_sheets":review_updated,
              "pending_sheets_exports":len(load_sheets_export_queue()),"review_queue_total":review_total,"source_retry_queue_pending":len(pending_source_retries(limit=10000)),
              "source_retries_deferred":len(deferred_sources)-len(budget_deferred_urls)-len(worker_deferred),
              "worker_coverage_deferred":len(worker_deferred),"worker_observation_metrics":worker_metrics,"early_review_to_sheets":early_review_saved,
