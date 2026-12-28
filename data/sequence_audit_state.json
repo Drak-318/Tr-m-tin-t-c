@@ -399,6 +399,13 @@
       "retry_after": "2026-12-23T08:19:19+00:00",
       "status": "no_result"
     },
+    "112/2026/TT-BXD": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:40:12+00:00",
+      "retry_after": "2026-12-29T08:40:12+00:00",
+      "status": "error"
+    },
     "113/2026/TT-BGD": {
       "attempts": 1,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
@@ -1758,10 +1765,10 @@
       "status": "error"
     },
     "20/2026/TT-BNG": {
-      "attempts": 3,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%2220%2F2026%2FTT-BNG%22) > operation timed out",
-      "last_checked_at": "2026-12-27T08:33:06+00:00",
-      "retry_after": "2026-12-28T08:33:06+00:00",
+      "attempts": 4,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:40:06+00:00",
+      "retry_after": "2026-12-29T08:40:06+00:00",
       "status": "error"
     },
     "20/2026/TT-BNV": {
@@ -1946,6 +1953,13 @@
       "retry_after": "2026-12-29T05:05:59+00:00",
       "status": "error"
     },
+    "205/2026/TT-BTC": {
+      "attempts": 1,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-28T08:40:10+00:00",
+      "retry_after": "2026-12-29T08:40:10+00:00",
+      "status": "no_result"
+    },
     "206/2026/TT-BCA": {
       "attempts": 1,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
@@ -1967,6 +1981,13 @@
       "retry_after": "2026-12-03T01:19:11+00:00",
       "status": "no_result"
     },
+    "206/2026/TT-BTC": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:40:14+00:00",
+      "retry_after": "2026-12-29T08:40:14+00:00",
+      "status": "error"
+    },
     "207/2026/TT-BCA": {
       "attempts": 2,
       "detail": "DDGSException: No results found.",
@@ -1987,6 +2008,13 @@
       "last_checked_at": "2026-12-01T05:17:25+00:00",
       "retry_after": "2026-12-02T05:17:25+00:00",
       "status": "no_result"
+    },
+    "207/2026/TT-BTC": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:40:16+00:00",
+      "retry_after": "2026-12-29T08:40:16+00:00",
+      "status": "error"
     },
     "208/2026/TT-BCA": {
       "attempts": 2,
@@ -2381,11 +2409,11 @@
       "status": "error"
     },
     "237/2026/TT-BQP": {
-      "attempts": 2,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-27T08:32:55+00:00",
-      "retry_after": "2026-12-28T08:32:55+00:00",
-      "status": "no_result"
+      "attempts": 3,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:40:04+00:00",
+      "retry_after": "2026-12-29T08:40:04+00:00",
+      "status": "error"
     },
     "238/2026/TT-BQP": {
       "attempts": 3,
@@ -3844,10 +3872,10 @@
       "status": "found"
     },
     "480/2026/TT-BNNMT": {
-      "attempts": 1,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22480%2F2026%2FTT-BNNMT%22) > operation timed out",
-      "last_checked_at": "2026-12-27T08:33:17+00:00",
-      "retry_after": "2026-12-28T08:33:17+00:00",
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:40:08+00:00",
+      "retry_after": "2026-12-29T08:40:08+00:00",
       "status": "error"
     },
     "481/2026/TT-BNNMT": {
