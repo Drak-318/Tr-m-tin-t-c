@@ -885,6 +885,11 @@ def issuer_from_document_number(doc_number):
         return "Quốc hội"
     if suffix.endswith("-TTG") or suffix in {"QĐ-TTG", "CT-TTG", "KH-TTG"}:
         return "Thủ tướng Chính phủ"
+    # Exact observed year-qualified consolidated-law series: the consolidator
+    # is the National Assembly Office, not the National Assembly that passed
+    # the underlying law. Do not treat LQ or VPQH as a general issuer code.
+    if re.fullmatch(r"\d{1,7}/20\d{2}/VBHN-LQ-VPQH",number):
+        return "Văn phòng Quốc hội"
     if suffix.startswith("VBHN-"):
         suffix=suffix[len("VBHN-"):]
         # A composite consolidated decree/circular names the consolidating
@@ -1035,7 +1040,7 @@ def _government_catalogue_own_number(number, doc_type, evidence):
     # Do not infer the consolidating ministry from a cited underlying text.
     row=evidence or {}
     bare=bool(re.fullmatch(r"\d{1,7}/QĐ-TTG",number) and doc_type=="Quyết định")
-    consolidated=re.fullmatch(r"\d{1,7}/(20\d{2})/VBHN-(?:TT|NĐ)-[A-ZĐ0-9]+",number)
+    consolidated=re.fullmatch(r"\d{1,7}/(20\d{2})/VBHN-(?:(?:TT|NĐ)-[A-ZĐ0-9]+|LQ-VPQH)",number)
     day=parse_date(row.get("issue_date"))
     consolidated=bool(consolidated and doc_type=="Văn bản hợp nhất" and day
                       and day.year==int(consolidated[1]))
