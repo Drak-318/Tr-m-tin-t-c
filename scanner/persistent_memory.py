@@ -275,7 +275,7 @@ class RunSeenIndex:
                 if comparison: self.collective_comparisons.add(comparison)
                 alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row) or _education_dispatch_catalogue_alias(row)
                 if alias: self.identities.add(alias)
-                ag_alias=audited_legacy_alias(row)
+                ag_alias=audited_legacy_alias(row,identity)
                 if ag_alias:
                     self.identities.add(ag_alias)
                     ag_comparison=collective_comparison_key(ag_alias)

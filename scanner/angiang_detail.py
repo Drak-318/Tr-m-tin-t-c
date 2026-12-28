@@ -1,5 +1,8 @@
 """Public An Giang Drupal instrument catalogue, not numbers cited in subjects."""
 import re
+import json
+from pathlib import Path
+from functools import lru_cache
 from urllib.parse import urlsplit,urljoin,unquote,parse_qsl
 from .normalizer import clean_title,normalize_document_number,parse_date,canonicalize_url,document_type_from_number,is_draft_title
 
@@ -19,13 +22,26 @@ def node_key(url):
     return ""
 
 
-# Only three independently observed local SharePoint details with exact
+# Only independently observed local SharePoint details with exact
 # signed PDF own headers. Generic "Hội đồng nhân dân" is not a province.
 SHAREPOINT={
  ("vpddbqh-hdnd.angiang.gov.vn","450"):("74/2026/NQ-HĐND","Văn bản Chỉ đạo điều hành","NQ BANG GIA DAT (1003).signed.signed.signed.signed.pdf"),
  ("vpddbqh-hdnd.angiang.gov.vn","471"):("81/2026/NQ-HĐND","Văn bản Quy phạm pháp luật","7) Hỗ trợ đóng bảo hiểm xã hội tự nguyện.signed.signed.signed.signed.pdf"),
  ("stc.angiang.gov.vn","642"):("68/2026/NQ-HĐND","Văn bản Chỉ đạo điều hành","NQ quy định mức hỗ trợ phát triển thủy lợi nhỏ, thủy lợi nội đồng và tưới tiên tiến.pdf"),
+ ("vpddbqh-hdnd.angiang.gov.vn","484"):("91/2026/NQ-HĐND","Văn bản Quy phạm pháp luật","NQ CHI SU NGHIEP MOI TRUONG (1089).signed.signed.signed.signed.pdf"),
 }
+
+
+# The Drupal node says 30 Oct, but both independently downloaded main
+# originals and the HĐND catalogue say 8 Dec. Keep this exception exact;
+# neither a filename nor a different date in a cited instrument qualifies.
+NQ91_NODE="https://snnmt.angiang.gov.vn/node/6065"
+NQ91_REF="91/2026/NQ-HĐND"
+NQ91_TITLE="Nghị quyết 91/2026/NQ-HĐND Quy định mức chi sự nghiệp bảo vệ môi trường trên địa bàn tỉnh An Giang."
+NQ91_PDF="https://snnmt.angiang.gov.vn/sites/default/files/2026/12/van-ban/nq-chi-su-nghiep-moi-truong-1089signedsignedsignedsigned.pdf"
+NQ91_BAD_DATE="2026-10-30"
+NQ91_ISSUE_DATE="2026-12-08"
+SHAREPOINT_DATES={("vpddbqh-hdnd.angiang.gov.vn","484"):"08/12/2026"}
 
 
 def sharepoint_key(url):
@@ -79,10 +95,14 @@ def sharepoint_record(soup,page):
     if len(matches)!=1:return None
     values=matches[0]
     def txt(label):return clean_title(values[label].get_text(" ",strip=True))
-    if (normalize_document_number(txt("Số hiệu"))!=number or txt("Ngày ban hành")!="30/10/2026"
+    expected_date=SHAREPOINT_DATES.get(key,"30/10/2026")
+    if (normalize_document_number(txt("Số hiệu"))!=number or txt("Ngày ban hành")!=expected_date
             or txt("Hình thức văn bản")!="Nghị quyết" or txt("Cơ quan ban hành")!="Hội đồng nhân dân"):
         return None
+    issue_date=parse_date(expected_date).date().isoformat()
     subject=txt("Trích yếu nội dung")
+    if key==("vpddbqh-hdnd.angiang.gov.vn","484") and subject!="Nghị quyết quy định mức chi sự nghiệp bảo vệ môi trường trên địa bàn tỉnh An Giang":
+        return None
     if "an giang" not in subject.casefold() or len(subject)<30:return None
     prefix=own_prefix(subject)
     if prefix and prefix!=number:return None
@@ -92,7 +112,7 @@ def sharepoint_record(soup,page):
         url=urljoin(page,a["href"])
         if main:=sharepoint_primary_url(url,key):
             candidates.append({"url":main,"number":number,"label":title,"number_basis":"angiang_own_detail",
-                "angiang_catalogue":True,"catalogue_issue_date":"2026-10-30","catalogue_agency":"HĐND tỉnh An Giang",
+                "angiang_catalogue":True,"catalogue_issue_date":issue_date,"catalogue_agency":"HĐND tỉnh An Giang",
                 "article_url":page,"conflict":False,"draft_candidate":False})
         else:
             p=urlsplit(url)
@@ -102,7 +122,7 @@ def sharepoint_record(soup,page):
                     "number_basis":"","article_url":page,"conflict":False,"draft_candidate":False})
     if len([c for c in candidates if c.get("angiang_catalogue")])!=1:return None
     return {"title":title,"doc_number":number,"doc_type":"Nghị quyết","agency":"HĐND tỉnh An Giang",
-            "issue_date":"2026-10-30","published_date":None,"date_source":"issue_date_detail",
+            "issue_date":issue_date,"published_date":None,"date_source":"issue_date_detail",
             "structured_number_evidence":True,"structured_issue_date_evidence":True,"structured_agency_evidence":True,
             "angiang_catalogue":True,"attachment_candidates":candidates}
 
@@ -188,10 +208,20 @@ def record(soup,page):
         proof=pdfs[0]
         proof.update(number=number,label=title,number_basis="angiang_own_detail",
                      angiang_catalogue=True,catalogue_issue_date=day.date().isoformat(),catalogue_agency=agency)
-    return {"title":title,"doc_number":number,"doc_type":kind,"agency":agency,
-            "issue_date":day.date().isoformat(),"published_date":None,"date_source":"issue_date_detail",
-            "structured_number_evidence":True,"structured_issue_date_evidence":True,"structured_agency_evidence":True,
+    issue_day=day.date().isoformat()
+    conflict=False
+    if node_key(page)==NQ91_NODE:
+        if (number!=NQ91_REF or title!=NQ91_TITLE or len(pdfs)!=1 or pdfs[0]["url"]!=NQ91_PDF
+                or issue_day not in (NQ91_BAD_DATE,NQ91_ISSUE_DATE)):
+            return None
+        conflict=issue_day==NQ91_BAD_DATE
+    result={"title":title,"doc_number":number,"doc_type":kind,"agency":agency,
+            "issue_date":"" if conflict else issue_day,"published_date":None,"date_source":"" if conflict else "issue_date_detail",
+            "structured_number_evidence":True,"structured_issue_date_evidence":not conflict,"structured_agency_evidence":True,
             "angiang_catalogue":True,"attachment_candidates":candidates}
+    if conflict:
+        result.update(angiang_catalogue_date_conflict=True,catalogue_reported_date=issue_day)
+    return result
 
 
 def contradicts(row,detail):
@@ -216,6 +246,11 @@ def catalogue_status(title,number,kind,evidence,issue_date=None):
     n=normalize_document_number(number)
     m=re.fullmatch(r"[1-9]\d{0,6}/(20\d{2})/(NQ-HĐND|QĐ-UBND)",n)
     day=parse_date(issue_date or row.get("issue_date") or row.get("verified_date"))
+    if node_key(row.get("source_url") or row.get("link"))==NQ91_NODE and (
+            n!=NQ91_REF or not day or day.date().isoformat()!=NQ91_ISSUE_DATE
+            or (row.get("angiang_catalogue_date_conflict") and not (
+                row.get("header_evidence") and row.get("date_source")=="document_first_page"))):
+        return "pending"
     if (not m or not day or day.year!=int(m[1]) or normalize_document_number(row.get("doc_number"))!=n
             or row.get("detail_identity_conflict") or row.get("date_conflict")
             or not all(row.get(k) is True for k in ("angiang_catalogue","structured_number_evidence","structured_issue_date_evidence","structured_agency_evidence"))
@@ -229,7 +264,7 @@ def verified_file(row,header,url,kind):
     n=normalize_document_number(row.get("number") or row.get("doc_number"))
     m=re.fullmatch(r"[1-9]\d{0,6}/20\d{2}/(NQ-HĐND|QĐ-UBND)",n)
     day=parse_date(row.get("catalogue_issue_date"));issued=parse_date(header.get("issue_date"))
-    if not m or not day or not issued or day.date()!=issued.date():
+    if not m or not day or not issued:
         return False
     expected_kind,agency=BODY[m[1]]
     hdr=clean_title(header.get("agency"))
@@ -241,7 +276,12 @@ def verified_file(row,header,url,kind):
         a,b=sharepoint_primary_url(row.get("url") or row.get("link"),key),sharepoint_primary_url(url,key)
     else:
         return False
-    return bool(kind=="pdf" and row.get("catalogue_agency")==agency and re.fullmatch(pattern,hdr,re.I)
+    date_ok=day.date()==issued.date()
+    if node_key(page)==NQ91_NODE:
+        date_ok=(n==NQ91_REF and a==NQ91_PDF and b==NQ91_PDF
+                 and day.date().isoformat() in (NQ91_BAD_DATE,NQ91_ISSUE_DATE)
+                 and issued.date().isoformat()==NQ91_ISSUE_DATE)
+    return bool(date_ok and kind=="pdf" and row.get("catalogue_agency")==agency and re.fullmatch(pattern,hdr,re.I)
                 and header.get("header_evidence") and normalize_document_number(header.get("doc_number"))==n
                 and header.get("doc_type")==expected_kind and a and b and unquote(a)==unquote(b))
 
@@ -260,12 +300,70 @@ HISTORIC_TITLES={
 }
 
 
-def audited_legacy_alias(row):
+@lru_cache(maxsize=1)
+def observed_legacy_audits():
+    """Pinned public evidence; never fetch a Sheet or registry during indexing."""
+    try:
+        data=json.loads((Path(__file__).resolve().parents[1]/"angiang_legacy_identity_audits.json").read_text(encoding="utf-8"))
+        return data if (data.get("schema_version")==1
+                        and isinstance(data.get("legacy_rows"),dict)
+                        and isinstance(data.get("proofs"),dict)) else {}
+    except (OSError,ValueError,AttributeError):
+        return {}
+
+
+def observed_legacy_alias(row,identity):
+    """Only exact legacy rows seen in *both* Sheet tables and immutable memory.
+
+    Old imports may lack a receipt/fingerprint in runtime. The visible/hidden
+    fingerprint and stored key were independently matched for these ten rows;
+    the public primary signed PDF establishes locality/own number. Do not
+    synthesize a receipt or use a similar headline to map another document.
+    """
+    from .normalizer import make_fingerprint
+    from .deduplication import document_identity,collective_comparison_key
+    audits=observed_legacy_audits()
+    e=audits.get("legacy_rows",{}).get(row.get("link",""))
+    required={"legacy_key","link","doc_number","title","agency","fingerprint","stored_fingerprint",
+              "stored_doc_type","stored_document_date","stored_date_basis","canonical_identity"}
+    if (not isinstance(e,dict) or not required.issubset(e) or identity!=e["legacy_key"]
+            or any(row.get(k)!=e[k] for k in ("link","doc_number","title","agency"))):
+        return ""
+    n=e["doc_number"];p=audits.get("proofs",{}).get(n,{})
+    if not isinstance(p,dict):return ""
+    day=parse_date(p.get("issue_date"))
+    if (not day or p.get("doc_number")!=n or not re.fullmatch(r"[a-f0-9]{64}",p.get("sha256",""))
+            or not re.fullmatch(r"\d+/20\d{2}/(?:QĐ-UBND|NQ-HĐND)",n)
+            or make_fingerprint(n,e["title"])!=e["fingerprint"]
+            or row.get("fingerprint") not in (e["stored_fingerprint"],e["fingerprint"])
+            or row.get("doc_type") not in (e["stored_doc_type"],document_type_from_number(n))
+            or row.get("document_date") not in (e["stored_document_date"],p["issue_date"])
+            or row.get("date_basis") not in (e["stored_date_basis"],"issue_date","issue_date_detail","issue_date_attachment")
+            or row.get("sheets_receipt") not in (None,[n,e["agency"],canonicalize_url(e["link"])])):
+        return ""
+    agency=BODY[n.split("/")[-1]][1]
+    if p.get("agency")!=agency or str(day.year)!=n.split("/")[1]:
+        return ""
+    alias=document_identity(n,e["title"],agency,e["link"],str(day.year))
+    return alias if alias==e["canonical_identity"] and collective_comparison_key(alias) else ""
+
+
+def audited_date_conflict_row(row):
+    """Hold the exact already received wrong-date duplicate, never replay it."""
+    from .normalizer import make_fingerprint
+    return bool(row.get("link")==NQ91_NODE and row.get("doc_number")==NQ91_REF
+                and row.get("agency")==BODY["NQ-HĐND"][1] and row.get("title")==NQ91_TITLE
+                and row.get("doc_type")=="Nghị quyết" and row.get("document_date")==NQ91_BAD_DATE
+                and row.get("fingerprint")==make_fingerprint(NQ91_REF,NQ91_TITLE)
+                and row.get("sheets_receipt")==[NQ91_REF,BODY["NQ-HĐND"][1],NQ91_NODE])
+
+
+def audited_legacy_alias(row,identity=None):
     from .normalizer import make_fingerprint
     from .deduplication import document_identity
     url=row.get("link","")
     proof=HISTORIC.get(url)
-    if not proof:return ""
+    if not proof:return observed_legacy_alias(row,identity or row.get("identity"))
     old,correct,fingerprint=proof
     title=row.get("title","")
     if (row.get("doc_number")!=old or row.get("agency")!=OLD_AGENCY or row.get("doc_type")!="Nghị quyết"

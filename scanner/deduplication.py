@@ -92,16 +92,16 @@ def party_menu_detail_key(url):
     return ""
 
 def audited_angiang_hdnd_detail_key(url):
-    """Only the two independently observed item 471 navigation aliases."""
+    """Only independently observed 471 and 484 navigation aliases."""
     try:
         p=urlsplit(str(url or ""))
         pairs=parse_qsl(p.query,keep_blank_values=True);q=dict(pairs)
         if (p.scheme=="https" and p.netloc=="vpddbqh-hdnd.angiang.gov.vn"
                 and p.path=="/trang/VanBan/chitietvb.aspx" and not p.fragment
-                and len(pairs)==len(q) and q.get("itemID")=="471"
+                and len(pairs)==len(q) and q.get("itemID") in {"471","484"}
                 and q.get("loaivb")=="Văn bản Quy phạm pháp luật"
                 and (set(q)=={"itemID","loaivb"} or (set(q)=={"itemID","loaivb","lname"} and q["lname"]=="QuanLyVanBan"))):
-            return "https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?itemID=471&loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt"
+            return "https://vpddbqh-hdnd.angiang.gov.vn/trang/VanBan/chitietvb.aspx?itemID="+q["itemID"]+"&loaivb=V%C4%83n+b%E1%BA%A3n+Quy+ph%E1%BA%A1m+ph%C3%A1p+lu%E1%BA%ADt"
     except ValueError:
         pass
     return ""
