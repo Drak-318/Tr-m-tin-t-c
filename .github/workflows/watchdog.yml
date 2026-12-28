@@ -55,8 +55,14 @@ jobs:
           ref: main
           fetch-depth: 1
 
+      - name: Check Vietnam scan window before cooldown
+        id: cooldown_window
+        run: python3 -m scripts.scan_window
+
+      # Outside operating hours the scheduler still checks active/stale
+      # jobs, but delaying it by five minutes cannot enable a fresh scan.
       - name: Wait five minutes after a scan completes
-        if: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.after_scan) }}
+        if: ${{ steps.cooldown_window.outputs.allowed == 'true' && (github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.after_scan)) }}
         run: sleep 300
 
       - name: Check scan health and dispatch a catch-up run when needed

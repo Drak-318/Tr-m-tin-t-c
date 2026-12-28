@@ -365,7 +365,64 @@ async function testSharedWriterLeaseGuard() {
   } finally {Date.now=oldNow;}
 }
 
+async function testQuietHistoryBudgetAndOpeningBoundary() {
+  const originalNow=Date.now;
+  const quiet=Date.parse("2026-12-28T20:58:00Z"); // 03:58 Vietnam
+  const opening=Date.parse("2026-12-28T23:00:00Z");
+  try {
+    for(const mode of ["quiet","stale","opening"]){
+      let clock=mode==="opening"?opening-1000:quiet;
+      Date.now=()=>clock;
+      const calls=[],sent=[],cancelled=[],messages=[];
+      let rows=[];
+      const completed=Array.from({length:14},(_,i)=>({
+        id:i+1,status:"completed",created_at:new Date(clock-(i+10)*60000).toISOString()
+      }));
+      const active={id:99,status:"in_progress",run_number:99,
+        created_at:new Date(clock-40*60000).toISOString()};
+      // Opening uses an unknown-status run to simulate GitHub's list/jobs race.
+      if(mode==="opening")active.status="unknown";
+      const github={request:idleLease,rest:{actions:{
+        listWorkflowRuns:async({workflow_id})=>({data:{workflow_runs:
+          workflow_id==="auto_scan.yml"?[...completed,...(mode==="quiet"?[]:[active])]:[]}}),
+        listJobsForWorkflowRun:async({run_id})=>{
+          calls.push(run_id);
+          if(mode==="opening"&&run_id===99)clock=opening;
+          const jobs=mode==="stale"&&run_id===99?
+            [{name:"priority-scan",status:"in_progress",started_at:active.created_at}]:
+            run_id===1&&mode==="opening"?
+            [{name:"priority-scan",status:"completed",conclusion:"success",
+              completed_at:new Date(opening-2*60000).toISOString()}]:[];
+          return {data:{jobs}};
+        },
+        cancelWorkflowRun:async args=>cancelled.push(args),
+        createWorkflowDispatch:async args=>sent.push(args)
+      }}};
+      const summary={addHeading(){return this},addTable(r){rows=r;return this},async write(){return this}};
+      await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:100},
+        core:{summary,info(m){messages.push(m)},warning(){}},pdfQueue:()=>null});
+      if(mode==="quiet"){
+        assert.equal(calls.length,0,"No completed-job detail reads outside window");
+        assert.equal(rows[1][1],"OUTSIDE_SCAN_WINDOW");
+        assert.ok(messages.some(m=>m.includes("skipped_completed_job_reads=14")));
+      }else if(mode==="stale"){
+        assert.deepEqual(calls,[99]);
+        assert.equal(cancelled.length,1,"Retain actual stale-job recovery outside window");
+        assert.equal(rows[1][1],"CANCEL_STALE");
+      }else{
+        assert.deepEqual(calls.slice(1).sort((a,b)=>a-b),completed.map(r=>r.id));
+        assert.equal(rows[1][1],"POST_COMPLETION_COOLDOWN",
+          "Restore full history on crossing opening, before considering dispatch");
+        assert.equal(cancelled.length,0);
+      }
+      assert.equal(sent.length,0);
+    }
+  } finally {Date.now=originalNow;}
+  console.log("Watchdog quiet-window terminal-history budget, stale recovery and opening-boundary recheck passed.");
+}
+
 async function runSchedulerTests() {
+  await testQuietHistoryBudgetAndOpeningBoundary();
   await testSharedWriterLeaseGuard();
   await testPdfRecovery();
   await testPrioritySetupGraceAndStaleCancellation();

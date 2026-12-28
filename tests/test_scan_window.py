@@ -107,6 +107,22 @@ class ScanWindowTests(unittest.TestCase):
         self.assertIn("steps.deliver.outcome != 'skipped'",receipt)
         self.assertNotIn("scan_window",receipt)
 
+    def test_watchdog_skips_only_cooldown_outside_window(self):
+        text=(ROOT/".github/workflows/watchdog.yml").read_text()
+        check=text.split("- name: Check Vietnam scan window before cooldown",1)[1]
+        check,wait=check.split("- name: Wait five minutes after a scan completes",1)
+        wait,controller=wait.split("- name: Check scan health and dispatch a catch-up run when needed",1)
+        self.assertIn("id: cooldown_window",check)
+        self.assertIn("python3 -m scripts.scan_window",check)
+        self.assertIn("steps.cooldown_window.outputs.allowed == 'true'",wait)
+        self.assertIn("github.event_name == 'workflow_run'",wait)
+        self.assertIn("inputs.after_scan",wait)
+        self.assertIn("sleep 300",wait)
+        # Keep the actual watchdog active (including stale-writer recovery)
+        # outside the window; only its redundant sleep is suppressed.
+        self.assertNotIn("if:",controller)
+        self.assertIn("await runScheduler",controller)
+
     def test_pdf_completion_wakes_existing_source_watchdog(self):
         text = (ROOT / ".github/workflows/watchdog.yml").read_text()
         trigger = text.split("  workflow_run:", 1)[1].split("  schedule:", 1)[0]
