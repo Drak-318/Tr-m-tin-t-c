@@ -1,6 +1,6 @@
 """Regression: official Quảng Ngãi decision plus ten reference certificates."""
 import unittest
-from unittest.mock import patch,Mock
+from unittest.mock import patch,MagicMock
 from bs4 import BeautifulSoup
 from scanner.document_header import (
     parse_header, needs_deep_header_refresh, needs_exact_review_refresh,
@@ -102,7 +102,7 @@ class OcopCertificateTests(unittest.TestCase):
 
     def test_header_api_returns_explicit_non_original_not_missing_or_positive_header(self):
         url=next(iter(OCOP_CERTIFICATE_AUDITS))
-        session=Mock()
+        session=MagicMock()
         r=session.get.return_value.__enter__.return_value
         r.status_code=200
         r.headers={}
