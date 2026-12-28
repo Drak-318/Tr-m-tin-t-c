@@ -556,3 +556,23 @@ for(const item of ["471","484"]){
     throw Error("Navigation receipt requires a matching visible and hidden partner");
 }
 console.log("[APPS SCRIPT TEST] HĐND navigation audit rejects missing/mismatched hidden pairs.");
+// Production delivery_audit transmits an issue_date only when date_basis is
+// an issued-date claim; test the actual receiver field and all alias fallbacks.
+const a91=agRows.find(a=>a.doc_number==="91/2026/NQ-HĐND");
+const fixture91=agFixture(a91);
+const pair91=partyTables([fixture91.v],[fixture91.m]);
+const actual91={...fixture91.incoming,document_date:undefined,issue_date:"2026-12-08"};
+const wrong91={...actual91,issue_date:"2026-10-30"};
+if(context.deliveryAudit_(pair91.ss,{documents:[actual91,wrong91]}).results.map(r=>r.status).join(",")!=="alias_visible,missing")
+  throw Error("Transported issue date must reach scoped audit comparison");
+const canonical91=[...fixture91.m];canonical91[6]=actual91.identity;
+const canonicalPair91=partyTables([fixture91.v],[canonical91]);
+if(context.deliveryAudit_(canonicalPair91.ss,{documents:[actual91,wrong91]}).results.map(r=>r.status).join(",")!=="alias_visible,missing")
+  throw Error("Canonical memory fallback must not acknowledge contrary issued date");
+const nav91={...actual91,link:fixture91.v[5].replace("?","?lname=QuanLyVanBan&"),identity:"url:alternate-nav"};
+if(context.deliveryAudit_(pair91.ss,{documents:[nav91,{...nav91,issue_date:"2026-10-30"}]}).results.map(r=>r.status).join(",")!=="alias_visible,missing")
+  throw Error("Navigation alias must reject contrary issue date");
+const exact91={...wrong91,link:fixture91.v[5]};
+if(context.deliveryAudit_(pair91.ss,{documents:[exact91]}).results[0].status!=="visible")
+  throw Error("An exact visible link is a presence receipt, not date verification");
+console.log("[APPS SCRIPT TEST] Scoped An Giang alias guard consumes transported issue_date and rejects conflicting canonical/navigation fallbacks.");

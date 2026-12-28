@@ -2083,7 +2083,7 @@ function deliveryAudit_(ss,data){
     if(v[4]===ownRef&&v[1]==="Nghị quyết"&&v[6]&&r[1]===v[4]&&r[2]===String(v[3]||"").toLowerCase()&&
        r[3]===v[6]&&r[4]===v[1]&&r[6]&&!r[7])agNavPairs.set(nav,ownRef);
   }
-  const knownCanonical=new Set(ANGIANG_LEGACY_COMPARISONS_.map(a=>a[6]));
+  const knownCanonical=new Map(ANGIANG_LEGACY_COMPARISONS_.map(a=>[a[6],{ref:a[1],date:a[7]}]));
   const results=requested.map(d=>{
     const link=normalizeUrl_(d.link||""), key=String(d.identity||"");
     if(!link||!key)throw Error("Thiếu định danh đối soát.");
@@ -2092,13 +2092,20 @@ function deliveryAudit_(ss,data){
     const audited=angiangLegacyMatch_(auditedLegacy,d);
     const claimedDate=String(d.document_date||d.issue_date||"");
     const exactAudited=audited&&(!claimedDate||claimedDate===audited.date);
-    // For these canonical IDs, a loose legacy locality/title is not evidence.
-    // A normal visible canonical key or the exact paired legacy audit is enough.
-    const aliasIdentity=aliases.has(key)||exactAudited||(!knownCanonical.has(key)&&identities.has(legacy));
+    // A conflicting issued date or own reference cannot earn a scoped alias
+    // acknowledgement, even through another canonical-key or URL fallback.
+    const expected=knownCanonical.get(key);
+    const metadataMatch=!expected||(expected.ref===String(d.doc_number||"").trim()&&
+      (!claimedDate||claimedDate===expected.date));
+    const aliasIdentity=metadataMatch&&(aliases.has(key)||exactAudited||
+      (!expected&&identities.has(legacy)));
     const nav=angiangNavigationKey_(link);
-    const navMatch=nav&&agNavPairs.get(nav)===String(d.doc_number||"");
+    const navDate=nav.includes("itemID=471&")?"2026-10-30":"2026-12-08";
+    const navMatch=nav&&agNavPairs.get(nav)===String(d.doc_number||"")&&
+      (!claimedDate||claimedDate===navDate);
+    // Exact link visibility is not a certification of its stored issue date.
     const status=links.has(link)?"visible":
-      comparisonLinks.has(comparisonLink)?(nav&&!navMatch?"missing":"alias_visible"):
+      comparisonLinks.has(comparisonLink)?(metadataMatch&&(!nav||navMatch)?"alias_visible":"missing"):
       archived.has(comparisonLink)||archived.has(key)?"archived":
       aliasIdentity?"alias_visible":"missing";
     return {link,identity:key,status};
