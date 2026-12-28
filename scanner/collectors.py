@@ -488,36 +488,42 @@ def parse_html_items(html,page_url,config):
             item={"title":title,"link":_safe_listing_link(page_url,href),
                   "published_date":_date_from_container(container,soup)}
             if not item["link"]:continue
-            if config.get("public_document_catalog"):
-                own=catalog_document_number(title,item["link"],config)
-                if not own:
+            # Exact observed catalogue routes can annotate a strong direct
+            # document anchor without discarding their other generic leads.
+            # The strict primary catalogue still rejects non-document anchors.
+            catalog_kind=config.get("public_document_catalog") or config.get("annotate_direct_document_catalog")
+            if catalog_kind:
+                catalog_config={**config,"public_document_catalog":catalog_kind}
+                own=catalog_document_number(title,item["link"],catalog_config)
+                if not own and config.get("public_document_catalog"):
                     continue
-                item["doc_number"]=own
-                item["doc_type"]=document_type_from_number(own) or extract_doc_info(title)[0]
-                item["catalog_number_evidence"]=True
-                # Only labelled issue dates, never update/effective dates.
-                from .normalizer import parse_date
-                issued=None
-                # Walk only the nearby card, never a list containing another document.
-                for parent in [anchor, *list(anchor.parents)[:5]]:
-                    if parent.name in {"body","html","[document]"}:
-                        break
-                    text=clean_title(parent.get_text(" ",strip=True))
-                    if len(text)>2500:
-                        break
-                    distinct={_safe_listing_link(page_url,a.get("href","")) for a in parent.find_all("a",href=True) if catalog_document_number(clean_title(a.get_text(" ",strip=True)),_safe_listing_link(page_url,a.get("href","")),config)}
-                    if distinct - {item["link"]}:
-                        break
-                    matches=re.findall(r"(?:ngày\s*ban\s*hành|ban\s*hành)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",text,re.I)
-                    if len(set(matches))==1:
-                        issued=parse_date(matches[0])
-                        if issued:
+                if own:
+                    item["doc_number"]=own
+                    item["doc_type"]=document_type_from_number(own) or extract_doc_info(title)[0]
+                    item["catalog_number_evidence"]=True
+                    # Only labelled issue dates, never update/effective dates.
+                    from .normalizer import parse_date
+                    issued=None
+                    # Walk only the nearby card, never a list containing another document.
+                    for parent in [anchor, *list(anchor.parents)[:5]]:
+                        if parent.name in {"body","html","[document]"}:
                             break
-                if issued:
-                    item["issue_date"]=issued.strftime("%Y-%m-%d")
-                item["published_date"]=None
-                results.append(item)
-                continue
+                        text=clean_title(parent.get_text(" ",strip=True))
+                        if len(text)>2500:
+                            break
+                        distinct={_safe_listing_link(page_url,a.get("href","")) for a in parent.find_all("a",href=True) if catalog_document_number(clean_title(a.get_text(" ",strip=True)),_safe_listing_link(page_url,a.get("href","")),catalog_config)}
+                        if distinct - {item["link"]}:
+                            break
+                        matches=re.findall(r"(?:ngày\s*ban\s*hành|ban\s*hành)\s*[:：]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})",text,re.I)
+                        if len(set(matches))==1:
+                            issued=parse_date(matches[0])
+                            if issued:
+                                break
+                    if issued:
+                        item["issue_date"]=issued.strftime("%Y-%m-%d")
+                    item["published_date"]=None
+                    results.append(item)
+                    continue
             if context_text and len(context_text)<=700:
                 context_type,context_number=extract_doc_info(context_text)
                 if context_type and context_number and context_number!="Đang cập nhật":

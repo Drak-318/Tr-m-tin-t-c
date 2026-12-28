@@ -228,6 +228,31 @@ def document_identity(doc_number,title,agency="",link="",issue_year=""):
     return f"url:{document_url_key(link)}"
 
 
+def collective_comparison_key(identity):
+    """Compare exact provincial collective keys across full/short body labels.
+
+    A comparison alias only, never a persistent key migration. A confirmed
+    annual identity, own matching body and known locality are required; no
+    chairperson, department, uncertain year or source-label equivalence.
+    """
+    parsed=re.fullmatch(r"number:(\d{1,7}(?:/20\d{2})?/(?:QĐ-UBND|NQ-HĐND))\|issuer:(QĐ-UBND|NQ-HĐND)\|locality:([^|]+)\|authority:(ubnd|ủy ban nhân dân|hđnd|hội đồng nhân dân)(?:\|year:(20\d{2}))?",str(identity or ""))
+    if not parsed:
+        return ""
+    number,issuer,locality,authority,year=parsed.groups()
+    if not number.endswith("/"+issuer):
+        return ""
+    body="ubnd" if issuer=="QĐ-UBND" else "hđnd"
+    if authority not in ({"ubnd","ủy ban nhân dân"} if body=="ubnd" else {"hđnd","hội đồng nhân dân"}):
+        return ""
+    from .admin_routing import PROVINCES
+    allowed={v.casefold() for v in PROVINCES.values()}|{"hồ chí minh"}
+    if locality not in allowed or (re.search(r"/20\d{2}/",number) and year) or (not re.search(r"/20\d{2}/",number) and not year):
+        return ""
+    if locality=="tp.hcm":
+        locality="hồ chí minh"
+    return f"number:{number}|issuer:{issuer}|locality:{locality}|authority:{body}"+("|year:"+year if year else "")
+
+
 CENTRAL_REFERENCE_REGEX = re.compile(
     r"(?<![A-Z0-9])([0-9]{1,7}(?:/20[0-9]{2})?/"
     r"(?:NĐ-CP|NQ-(?:CP|QH[0-9]+|UBTVQH[0-9]+)|"
