@@ -77,6 +77,18 @@ def _post(payload,timeout=90,attempts=3):
                 time.sleep(wait)
     raise RuntimeError(f"Không thể kết nối Apps Script sau {attempts} lần thử: {last_error}")
 
+def empty_delivery_receipts():
+    # Counts describe delivery attempts, not unique new Sheet rows. In
+    # particular an exact visible row may predate the current request.
+    return {key: 0 for key in ("acknowledged_docs", "visible_docs", "alias_visible_docs",
+        "archived_docs", "unaudited_docs", "visible_without_added_min")}
+
+
+def accumulate_delivery_receipts(target, result):
+    for key in empty_delivery_receipts():
+        target[key] = int(target.get(key, 0)) + int(result.get(key, 0))
+
+
 def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=None,review_updates=None,*,receiver=None,request_timeout=90,request_attempts=3):
     # Only the delivery specialist may write to the spreadsheet.
     assert_role_can_write("delivery", "GoogleSheets")
@@ -90,35 +102,64 @@ def save_results_in_batches(new_docs,source_status,batch_size=10,review_docs=Non
         if result.get("status")!="saved": raise RuntimeError(f"Apps Script chưa xác nhận lưu dữ liệu: {result}")
         return {"added":int(result.get("added",0)),
                 "review_added":int(result.get("sent_to_date_review",0)),
-                "review_updated":int(result.get("review_updated",0))}
+                "review_updated":int(result.get("review_updated",0)), **empty_delivery_receipts()}
+    counts=empty_delivery_receipts()
     added=0
     review_added=0
     review_updated=0
     for index,batch in enumerate(batches):
         is_last=index==len(batches)-1
         statuses=source_status if is_last else []
-        result=_post({"action":"save_results","new_docs":batch,"source_status":statuses,"refresh_radar":is_last,
-                      "review_docs":review_docs if is_last else [],
-                      "review_updates":review_updates if is_last else []},timeout=request_timeout,attempts=request_attempts)
-        if result.get("status")!="saved": raise RuntimeError(f"Apps Script chưa xác nhận lưu lô {index+1}: {result}")
+        phase_started=time.monotonic()
+        try:
+            result=_post({"action":"save_results","new_docs":batch,"source_status":statuses,"refresh_radar":is_last,
+                          "review_docs":review_docs if is_last else [],
+                          "review_updates":review_updates if is_last else []},timeout=request_timeout,attempts=request_attempts)
+        except Exception as exc:
+            # Never log response bodies, authentication material or URLs here.
+            # A failed reply is ambiguous: the receiver may already have written.
+            print(f"[DELIVERY-RECEIPT-FAILURE] phase=save_reply type={type(exc).__name__} docs={len(batch)} seconds={time.monotonic()-phase_started:.2f}")
+            raise
+        if result.get("status")!="saved":
+            print("[DELIVERY-RECEIPT-FAILURE] phase=invalid_save_status")
+            raise RuntimeError(f"Apps Script chưa xác nhận lưu lô {index+1}: {result}")
         # The deployed v15.3 receiver explicitly reports added and skipped_duplicates.
         # Never infer successful delivery from the number of records sent.
         if type(result.get("added")) is not int or type(result.get("skipped_duplicates")) is not int:
+            print("[DELIVERY-RECEIPT-FAILURE] phase=missing_save_counts")
             raise RuntimeError("Apps Script thiếu số liệu xác nhận lô; giữ hàng đợi để đối chiếu.")
         if result["added"] < 0 or result["skipped_duplicates"] < 0 or result["added"] + result["skipped_duplicates"] != len(batch):
+            print("[DELIVERY-RECEIPT-FAILURE] phase=inconsistent_save_counts")
             raise RuntimeError("Apps Script trả số lượng xác nhận không khớp lô; giữ hàng đợi để đối chiếu.")
         if receiver.get("delivery_audit")==1:
             from .delivery_reconciliation import audit
-            receipts=audit(batch)
+            phase_started=time.monotonic()
+            try:
+                receipts=audit(batch)
+            except Exception as exc:
+                print(f"[DELIVERY-RECEIPT-FAILURE] phase=readback type={type(exc).__name__} docs={len(batch)} seconds={time.monotonic()-phase_started:.2f}")
+                raise
             if any(status=="missing" for status in receipts.values()):
+                print("[DELIVERY-RECEIPT-FAILURE] phase=readback_missing")
                 raise RuntimeError("Có văn bản chưa xuất hiện tại bảng chính; giữ nguyên hàng đợi để thử lại.")
+            visible=sum(status=="visible" for status in receipts.values())
+            counts["visible_docs"]+=visible
+            counts["alias_visible_docs"]+=sum(status=="alias_visible" for status in receipts.values())
+            counts["archived_docs"]+=sum(status=="archived" for status in receipts.values())
+            # The reply gives only aggregate added/skipped counts, not
+            # per-document insert attribution. This is a lower bound, NOT
+            # an estimate of new inserts after a lost response.
+            counts["visible_without_added_min"]+=max(0,visible-result["added"])
+        else:
+            counts["unaudited_docs"]+=len(batch)
+        counts["acknowledged_docs"]+=len(batch)
         added+=result["added"]
         review_added+=int(result.get("sent_to_date_review",0))
         review_updated+=int(result.get("review_updated",0))
         print(f"[SHEETS] Đã đồng bộ lô {index+1}/{len(batches)}: {result['added']} văn bản mới, {result['skipped_duplicates']} mục không thêm; "
               f"{int(result.get('sent_to_date_review',0))} hồ sơ xác minh ngày mới; "
               f"{int(result.get('review_updated',0))} hồ sơ cũ được cập nhật trạng thái.")
-    return {"added":added,"review_added":review_added,"review_updated":review_updated}
+    return {"added":added,"review_added":review_added,"review_updated":review_updated,**counts}
 
 
 

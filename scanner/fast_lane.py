@@ -17,7 +17,7 @@ from .pdf_completion import public_url, pdf_reference, verified_pdf, document_de
 from .session_watch import active_law_scope as law_scope
 from .persistent_memory import RunSeenIndex, enqueue_sheets_export, acknowledge_sheets_exports, load_sheets_export_queue
 from .subject_dedup import SubjectIndex
-from .sheets import check_receiver_version, save_results_in_batches
+from .sheets import check_receiver_version, save_results_in_batches, empty_delivery_receipts, accumulate_delivery_receipts
 from .document_trace import record_document_trace, flush_document_trace
 
 
@@ -116,7 +116,7 @@ class FastDelivery:
                 self.subjects.add(doc)
         self.stats={"eligible":0,"queued":0,"acknowledged":0,"added":0,"batches":0,
                     "failed_batches":0,"first_ack_seconds":None,"last_ack_seconds":None,
-                    "source_to_ack_seconds":[]}
+                    "source_to_ack_seconds":[], **empty_delivery_receipts()}
 
     def offer(self,source,result):
         if not self.enabled or self.blocked or self.stats["batches"]>=self.max_batches:
@@ -160,6 +160,7 @@ class FastDelivery:
             acknowledge_sheets_exports(self.state,[package],package_id=package["package_id"])
             self.stats["acknowledged"]+=len(docs)
             self.stats["added"]+=receipt["added"]
+            accumulate_delivery_receipts(self.stats, receipt)
             now=time.monotonic()
             elapsed=round(now-self.started,2)
             if self.stats["first_ack_seconds"] is None:
