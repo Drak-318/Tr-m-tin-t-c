@@ -239,6 +239,20 @@ class StatePublishTests(unittest.TestCase):
             self.assertIn('--expected "$SCAN_BASE" --current HEAD^ --candidate HEAD --writer scanner --branch main',block)
             self.assertIn("unsaved-scanner-state-",block)
 
+    def test_backup_shallow_workflow_pin_immutable_scan_base_before_fetch(self):
+        text=(Path(__file__).resolve().parents[1]/".github/workflows/priority_backup.yml").read_text()
+        self.assertEqual(text.count("fetch-depth: 1"),1)
+        self.assertNotIn("fetch-depth: 0",text)
+        self.assertEqual(text.count("git update-ref refs/ttt/scan-base"),1)
+        self.assertEqual(text.count("git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main"),1)
+        self.assertEqual(text.count("python -m scanner.state_merge --local-dir /tmp/scanner-memory-local --repo-root ."),1)
+        for block in text.split("      - name: Save persistent scanner memory")[1:]:
+            self.assertLess(block.index('SCAN_BASE="$(git rev-parse HEAD)"'),block.index('git update-ref refs/ttt/scan-base "$SCAN_BASE"'))
+            self.assertLess(block.index('git update-ref refs/ttt/scan-base "$SCAN_BASE"'),block.index("for attempt in 1 2 3; do"))
+            self.assertLess(block.index("git fetch --no-tags --depth=1"),block.index("git reset --hard origin/main"))
+            self.assertIn('--expected "$SCAN_BASE" --current HEAD^ --candidate HEAD --writer scanner --branch main',block)
+            self.assertIn("unsaved-scanner-state-",block)
+
     def test_shallow_primary_full_merge_matches_full_checkout_and_rejects_old_snapshot(self):
         import shutil
         from scanner.state_merge import STATE_FILES, STATE_COLLECTIONS, LIST_STATES, merge_state_files, validate_state_tree

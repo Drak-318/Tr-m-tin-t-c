@@ -43,7 +43,7 @@ jobs:
         if: ${{ steps.precheckout_window.outputs.allowed == 'true' }}
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Check Vietnam scan window before setup
         id: window
@@ -162,8 +162,10 @@ jobs:
                 cp "$file" "/tmp/scanner-memory-local/$file"
               fi
             done
+            # Keep the complete immutable scanner baseline through bounded fetches.
+            git update-ref refs/ttt/scan-base "$SCAN_BASE"
             for attempt in 1 2 3; do
-              git fetch origin main
+              git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
               git reset --hard origin/main
               python -m scanner.state_merge --local-dir /tmp/scanner-memory-local --repo-root .
               for file in $MEMORY_FILES; do
