@@ -52,3 +52,14 @@ class PartyFullTextTests(unittest.TestCase):
             rows=enrich_items_from_detail(SimpleNamespace(),[{"title":HEADLINE,"link":URL}],ROOT,dict(CONFIG))
         self.assertNotIn("doc_number",rows[0])
         self.assertEqual(rows[0]["detail_access_status"],"official_text_unverified")
+
+    def test_mirror_own_conclusion_title_names_issuer_not_posting_portal(self):
+        from scanner.normalizer import resolve_document_agency
+        title="Kết luận số 150-KL/TW của Bộ Chính trị: Giảm khoảng 10% biên chế"
+        self.assertEqual(resolve_document_agency(title,"150-KL/TW","Kết luận","Cổng Thông tin điện tử tỉnh Hà Tĩnh")[0],"Bộ Chính trị")
+        self.assertEqual(resolve_document_agency(title.replace("của Bộ Chính trị","của Ban Bí thư"),"150-KL/TW","Kết luận","Nguồn tin")[0],"Ban Bí thư")
+        for bad in ("Kết luận số 150-KL/TW về việc thực hiện chỉ đạo của Bộ Chính trị",
+                    "Triển khai Kết luận số 150-KL/TW của Bộ Chính trị",
+                    "Kết luận số 151-KL/TW của Bộ Chính trị"):
+            self.assertNotEqual(resolve_document_agency(bad,"150-KL/TW","Kết luận","Nguồn tin")[0],"Bộ Chính trị")
+        self.assertEqual(resolve_document_agency(title,"150-KL/TW","Kết luận","Ban Bí thư",evidence={"structured_number_evidence":True,"structured_agency_evidence":True})[0],"Ban Bí thư")

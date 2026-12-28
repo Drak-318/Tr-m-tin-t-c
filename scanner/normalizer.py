@@ -930,6 +930,19 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
     strong_series=bool(re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ0-9-]+|NQ-(?:CP|QH\d+|UBTVQH\d+)|QH\d+)",number))
     if (central and not is_draft_title(title) and (header or explicit or (structured and strong_series))):
         return central, "document_number"
+    # The /TW series is shared by several Party authorities. A posting
+    # portal is not the issuer. Only an immediate own-number authority
+    # label can improve unstructured metadata; never override labelled
+    # detail/header evidence or infer an authority cited later in a subject.
+    if (explicit and doc_type=="Kết luận" and re.fullmatch(r"\d+-KL/TW",number)
+            and not is_draft_title(title) and not (header or evidence.get("structured_agency_evidence"))):
+        own_issuer=re.match(r"^\s*Kết luận\s+(?:số\s*)?"+re.escape(number)
+            +r"(?:\s*,?\s+ngày\s+\d{1,2}/\d{1,2}/20\d{2})?\s+của\s+"
+             r"(Bộ Chính trị|Ban Bí thư|Ban Chấp hành Trung ương)(?![\w-])",clean_title(title),re.I)
+        if own_issuer:
+            issuer=next(name for name in ("Bộ Chính trị","Ban Bí thư","Ban Chấp hành Trung ương")
+                        if name.casefold()==own_issuer[1].casefold())
+            return issuer,"explicit_title_issuer"
     # TTPVHCC is a local series shared by different provinces. Use only the
     # explicit named issuing body immediately after the instrument's OWN
     # number; never infer Hanoi from a place mentioned later in the subject.
