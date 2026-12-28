@@ -60,7 +60,9 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),86)
+        self.assertEqual(len(refs),88)
+        self.assertIn("218/2026/NĐ-CP",refs)
+        self.assertIn("09/2026/TT-BTP",refs)
         self.assertIn("02/2026/TT-NHNN",refs)
         now=max(self.now,*(datetime.fromisoformat(self.hints[ref]['checked_at']).replace(tzinfo=timezone.utc) for ref in refs))
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
@@ -330,6 +332,28 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
             changed=copy.deepcopy(self.hints)
             changed[ref]["catalog_url"]=bad
             self.assertEqual(audited_pdf_proof(ref,row,changed,now),{})
+
+    def test_historical_btp_two_exact_signed_public_copies_and_government_218(self):
+        now=datetime(2026,12,28,tzinfo=timezone.utc)
+        for ref,day,sha in (
+            ("09/2026/TT-BTP","2026-06-15","b0c578f05ec4e66c649739d9806aab2841ccd1d2d4f40448e955a458ab1f1726"),
+            ("218/2026/NĐ-CP","2026-06-19","5dc73f63af285c3f7ec9c707922d31d7070c50d83153121e26ab10fb85d4d8d3"),
+        ):
+            row={"doc_number":ref,"status":"pending"}
+            proof=audited_pdf_proof(ref,row,self.hints,now,triage_only=True)
+            self.assertEqual(proof["doc_number"],ref)
+            self.assertEqual(proof["date"],day)
+            self.assertEqual(proof["audit_sha256"],sha)
+            self.assertFalse(audited_pdf_proof(ref,row,self.hints,now))
+        ref="09/2026/TT-BTP"
+        for key,value in (("sha256","1"*64),("catalog_url","https://eaktur.daklak.gov.vn/"),("signature_cn","unknown"),("url",self.hints[ref]["corroborating_pdf_url"]),("signature_integrity","unknown")):
+            with self.subTest(key=key):
+                hints=copy.deepcopy(self.hints)
+                hints[ref][key]=value
+                self.assertFalse(audited_pdf_proof(ref,{"doc_number":ref,"status":"pending"},hints,now,triage_only=True))
+        hints=copy.deepcopy(self.hints)
+        hints[ref]["triage_only"]=False
+        self.assertFalse(audited_pdf_proof(ref,{"doc_number":ref,"status":"pending"},hints,now))
 
     def test_signed_historical_bvhttdl_detail_cannot_become_active_proof(self):
         ref="12/2026/TT-BVHTTDL"

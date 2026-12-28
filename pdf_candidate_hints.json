@@ -2727,5 +2727,49 @@
       "pages": 12,
       "method": "pdf_ocr_header"
     }
+  },
+  "09/2026/TT-BTP": {
+    "url": "https://eaktur.daklak.gov.vn/uploads/xa-eaktur/van-ban/thongtuchedobckstthc63917710175342649509.pdf",
+    "catalog_url": "https://eaktur.daklak.gov.vn/toan-van-thong-tu-so-09-2026-tt-btp-cua-bo-tu-phap-quy-dinh-che-do-bao-cao-ve-cong-tac-kiem-soat-thu-tuc-hanh-chinh-9411.html",
+    "date": "2026-06-15",
+    "sha256": "b0c578f05ec4e66c649739d9806aab2841ccd1d2d4f40448e955a458ab1f1726",
+    "checked_at": "2026-12-28",
+    "triage_only": true,
+    "signature_integrity": "whole_document_valid_chain_unverified",
+    "signature_cn": "Bộ Tư pháp",
+    "second_catalog_url": "https://phuhoa.dongnai.gov.vn/vi/news/bo-thu-tuc-hanh-chinh/toan-van-thong-tu-so-09-2026-tt-btp-cua-bo-tu-phap-quy-dinh-che-do-bao-cao-ve-cong-tac-kiem-soat-thu-tuc-hanh-chinh-593.html",
+    "second_pdf_url": "https://phuhoa.dongnai.gov.vn/uploads/phuhoa/news/2026_08/thongtuchedobckstthc63917710175342649509.pdf",
+    "corroborating_catalog_url": "https://vhtt.ninhbinh.gov.vn/vi/van-ban/thong-tu-092026tt-btp-ngay-1562026-quy-dinh-che-do-bao-cao-ve-cong-tac-kiem-soat-thu-tuc-hanh-chinh-666.html",
+    "corroborating_pdf_url": "https://vhtt.ninhbinh.gov.vn/public/userfiles/Kim%20ANh/2026/TT%2009-2026%20BTP%2015-6-26.pdf",
+    "provenance": "Two independently retrieved official local publications serve byte-identical complete signed 8-page main circular; last Bộ Tư pháp signature valid over entire file, certificate chain not independently trusted. Ninh Bình exact catalogue and 42-page combined main+appendix independently corroborate own number/date; first eight layout-text pages identical to signed main, page nine begins the appendix. Separate appendix is not the original main PDF. Historical triage only; no delivery or deletion.",
+    "first_page_audit": {
+      "doc_number": "09/2026/TT-BTP",
+      "date": "2026-06-15",
+      "agency": "Bộ Tư pháp",
+      "title": "Quy định chế độ báo cáo về công tác kiểm soát thủ tục hành chính",
+      "size_bytes": 456333,
+      "pages": 8,
+      "method": "pdf_text_header"
+    }
+  },
+  "218/2026/NĐ-CP": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/218-ndcp.signed.pdf",
+    "date": "2026-06-19",
+    "sha256": "5dc73f63af285c3f7ec9c707922d31d7070c50d83153121e26ab10fb85d4d8d3",
+    "checked_at": "2026-12-28",
+    "triage_only": true,
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218537",
+    "signature_integrity": "whole_document_valid_chain_unverified",
+    "signature_cn": "CỔNG THÔNG TIN ĐIỆN TỬ CHÍNH PHỦ",
+    "provenance": "Official Government catalogue labels own 218/2026/NĐ-CP and 19 June and links the main signed PDF separately from 218-pl.pdf. Independently retrieved full main file HTTP 200; first-page visual header corroborated by OCR, valid whole-document PDF signature (chain unverified), 23 June signature timestamp not the issue date. Historical triage only, no delivery or deletion.",
+    "first_page_audit": {
+      "doc_number": "218/2026/NĐ-CP",
+      "date": "2026-06-19",
+      "agency": "Chính phủ",
+      "title": "Sửa đổi, bổ sung một số điều của Nghị định số 158/2024/NĐ-CP ngày 18 tháng 12 năm 2024 của Chính phủ quy định về hoạt động vận tải đường bộ",
+      "size_bytes": 1839279,
+      "pages": 39,
+      "method": "pdf_ocr_header"
+    }
   }
 }
