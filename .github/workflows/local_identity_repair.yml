@@ -1,0 +1,89 @@
+name: Tram Tin Tuc - Audited Local Identity Repair
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply one exact audited An Giang identity correction (preview only by default)"
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: write
+jobs:
+  repair:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: tram-tin-tuc-scan
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Check Vietnam scan window
+        id: window
+        run: python3 -m scripts.scan_window
+      - uses: actions/setup-python@v5
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        with:
+          python-version: "3.11"
+      - if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: pip install -r requirements.txt
+      - if: ${{ steps.window.outputs.allowed == 'true' }}
+        run: |
+          node --check < apps_script/Code.gs
+          node scripts/test_apps_script_receiver.js
+          python -m unittest discover -s tests -p 'test_local_identity_repair.py' -v
+      - name: Preview or apply exact audited correction
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        env:
+          SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
+          SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
+          APPLY_REPAIR: ${{ inputs.apply }}
+        run: |
+          git rev-parse HEAD > /tmp/local-identity-repair-base.txt
+          args=()
+          if [[ "$APPLY_REPAIR" == "true" ]]; then args+=(--apply); fi
+          python -m scripts.local_identity_repair "${args[@]}"
+      - name: Persist independently read back local identity
+        id: save_receipts
+        if: ${{ always() && steps.window.outputs.allowed == 'true' && inputs.apply == true }}
+        run: |
+          file="data/seen_documents.json"
+          if [[ -z "$(git status --porcelain "$file")" ]]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BASE="$(cat /tmp/local-identity-repair-base.txt)"
+          mkdir -p /tmp/local-identity-repair-state/data
+          printf '%s\n' "$BASE" > /tmp/local-identity-repair-state/base_commit.txt
+          cp "$file" "/tmp/local-identity-repair-state/$file"
+          git update-ref refs/ttt/local-identity-repair-base "$BASE"
+          for attempt in 1 2 3; do
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+            git reset --hard origin/main
+            # This exact single owned file is already a complete snapshot. The
+            # immutable runtime generation check rejects concurrent state writes.
+            cp "/tmp/local-identity-repair-state/$file" "$file"
+            git add "$file"
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Reconcile exact verified local identity metadata [skip ci]"
+            if python -m scripts.state_publish --expected "$BASE" --current HEAD^ --candidate HEAD --writer delivery --branch main; then
+              exit 0
+            else
+              rc=$?
+              if [[ "$rc" -eq 2 ]]; then exit 2; fi
+            fi
+            sleep 3
+          done
+          exit 1
+      - name: Retain unpersisted verified local identity
+        if: ${{ always() && steps.save_receipts.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsaved-local-identity-repair-${{ github.job }}-${{ github.run_attempt }}
+          path: /tmp/local-identity-repair-state/
+          if-no-files-found: warn
+          retention-days: 7

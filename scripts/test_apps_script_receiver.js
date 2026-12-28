@@ -370,6 +370,43 @@ for(const batch of Object.values(extraBatches)){
 rejectIssuer([],[],[...issuerManifest,...extraBatches["additional-ministry"]]);
 console.log("[APPS SCRIPT TEST] Additional 4 + 10 exact issuer batch repairs; separate preview, backup/readback, stale/oversize guards passed.");
 
+// Exact local 74 correction: no second visible row, retain old URL alias.
+const localRepair=JSON.parse(fs.readFileSync("local_identity_repair_manifest.json","utf8")).repair;
+const le=localRepair;
+if(JSON.parse(context.doGet().text).local_identity_repair!==1)throw Error("Missing local repair capability");
+const oldLocal=["",le.doc_type,le.old_agency,le.old_title,le.old_number,le.old_url,le.old_fingerprint,le.category];
+const oldLocalMemory=[le.old_url,le.old_number,le.old_memory_title,le.old_fingerprint,le.doc_type,"28/12/2026 19:08:47",le.old_identity,""];
+const unrelated=["","Nghị quyết","HĐND tỉnh Lâm Đồng","Nước sạch nông thôn",le.ref,"https://example.gov.vn/other","otherfingerprint","Văn bản quy phạm pháp luật"];
+const unrelatedMemory=[unrelated[5],le.ref,unrelated[3].toLowerCase(),unrelated[6],unrelated[1],"25/12/2026","number:"+le.ref+"|issuer:NQ-HĐND|locality:lâm đồng|authority:hđnd",""];
+const localRs=[oldLocal,unrelated],localMs=[oldLocalMemory,unrelatedMemory];
+function rejectLocal(rs,ms,e=le){
+  let reject=false;try{context.planLocalIdentityRepair_(rs,ms,e);}catch(err){reject=true;}
+  if(!reject)throw Error("Unsafe local repair accepted");
+}
+rejectLocal(localRs,localMs,{...le,ref:"75/2026/NQ-HĐND"});
+rejectLocal([...localRs,[...unrelated.slice(0,2),"HĐND tỉnh An Giang",le.title,le.ref,"https://example.gov.vn/dup",le.fingerprint,le.category]],localMs);
+rejectLocal(localRs,[...localMs,[le.pdf_url,le.ref,le.memory_title,le.fingerprint,le.doc_type,oldLocalMemory[5],le.identity,""]]);
+const rLocal=mockSheet([Array(8).fill("header"),...localRs]),mLocal=mockSheet([Array(8).fill("header"),...localMs]);
+const localTables={"Văn Bản Mới":rLocal,"_Bộ Nhớ Văn Bản":mLocal};
+const localSS={getSheetByName:k=>localTables[k]||null,insertSheet:k=>localTables[k]=mockSheet([])};
+const lp=context.localIdentityRepair_(localSS,{repair:le},false);
+if(lp.count!==1||localTables["_Nhật ký sửa định danh địa phương"])throw Error("Local preview mutated data");
+let localStale=false;try{context.localIdentityRepair_(localSS,{repair:le,confirm:"REPAIR_LOCAL_IDENTITY",digest:"stale"},true);}catch(err){localStale=true;}
+if(!localStale||localTables["_Nhật ký sửa định danh địa phương"])throw Error("Stale local preview accepted");
+const lout=context.localIdentityRepair_(localSS,{repair:le,confirm:"REPAIR_LOCAL_IDENTITY",digest:lp.digest},true);
+const newLocal=["",le.doc_type,le.agency,le.title,le.ref,le.pdf_url,le.fingerprint,le.category];
+const aliasOld=[le.old_url,le.ref,le.memory_title,le.fingerprint,le.doc_type,oldLocalMemory[5],le.identity,""];
+const aliasPdf=[le.pdf_url,...aliasOld.slice(1)];
+if(lout.count!==1||lout.verified.identity!==le.identity||
+    JSON.stringify(rLocal.v.slice(1))!==JSON.stringify([newLocal,unrelated])||
+    JSON.stringify(mLocal.v.slice(1))!==JSON.stringify([aliasOld,unrelatedMemory,aliasPdf])||
+    localTables["_Nhật ký sửa định danh địa phương"].getLastRow()!==2)throw Error("Local correction lost row, alias or backup");
+const freshLocal=context.localIdentityRepair_(localSS,{repair:le},false);
+if(freshLocal.count!==0||context.localIdentityRepair_(localSS,{repair:le,confirm:"REPAIR_LOCAL_IDENTITY",digest:freshLocal.digest},true).verified.pdf_url!==le.pdf_url)
+  throw Error("Local idempotent readback failed");
+rejectLocal(localRs,[aliasOld,unrelatedMemory,aliasPdf]);
+console.log("[APPS SCRIPT TEST] One exact An Giang identity repair; existing row, old and PDF aliases, unrelated provinces, stale/partial guards passed.");
+
 // Party portal navigation is comparison-only at the shared receiver. The
 // exact raw links, historical fingerprints, archive keys and echo contract stay intact.
 const party="https://dangcongsan.vn/van-ban-cua-dang/huong-dan-so-27-hd-btgtw-ngay-24-12-2026.html";
