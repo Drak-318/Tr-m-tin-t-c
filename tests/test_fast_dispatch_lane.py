@@ -90,6 +90,8 @@ class ReceiptTests(unittest.TestCase):
             self.assertEqual(enqueue.call_count,1)
             self.assertEqual(send.call_count,1)
             self.assertEqual(ack.call_count,1)
+            self.assertFalse(send.call_args.kwargs["refresh_radar"])
+            self.assertTrue(ack.call_args.kwargs["defer_radar"])
             self.assertEqual(lane.stats["added"],1)
             self.assertIsNotNone(lane.stats["first_ack_seconds"])
 

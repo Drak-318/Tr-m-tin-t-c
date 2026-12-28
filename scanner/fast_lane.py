@@ -156,8 +156,8 @@ class FastDelivery:
         try:
             if self.receiver is None:
                 self.receiver=check_receiver_version(timeout=10)
-            receipt=save_results_in_batches(docs,[],self.batch_size,receiver=self.receiver,request_timeout=12,request_attempts=1)
-            acknowledge_sheets_exports(self.state,[package],package_id=package["package_id"])
+            receipt=save_results_in_batches(docs,[],self.batch_size,receiver=self.receiver,request_timeout=12,request_attempts=1,refresh_radar=False)
+            acknowledge_sheets_exports(self.state,[package],package_id=package["package_id"],defer_radar=True)
             self.stats["acknowledged"]+=len(docs)
             self.stats["added"]+=receipt["added"]
             accumulate_delivery_receipts(self.stats, receipt)

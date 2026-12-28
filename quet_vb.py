@@ -1487,7 +1487,8 @@ def main():
                 export_result=save_results_in_batches(
                     payload.get("new_docs",[]),payload.get("source_status",[]),SAVE_BATCH_SIZE,
                     payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=receiver_health,
-                    request_timeout=min(20,max(1,int(remaining))),request_attempts=1
+                    request_timeout=min(20,max(1,int(remaining))),request_attempts=1,
+                    refresh_radar=payload.get("refresh_radar")
                 )
                 # Checkpoint after EACH explicit receiver receipt. A failure
                 # in a later package must not requeue all earlier deliveries.

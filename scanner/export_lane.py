@@ -57,8 +57,8 @@ def drain_fresh(state, receiver, *, deadline, max_batches=6, clock=monotonic):
             continue
         try:
             result = save_results_in_batches(docs, [], 10, receiver=receiver,
-                request_timeout=min(15, max(1, int(remaining))), request_attempts=1)
-            acknowledge_sheets_exports(state, [payload], package_id=payload["package_id"])
+                request_timeout=min(15, max(1, int(remaining))), request_attempts=1,refresh_radar=False)
+            acknowledge_sheets_exports(state, [payload], package_id=payload["package_id"],defer_radar=True)
         except Exception as exc:
             stats["failed"] += 1
             print("[FRESH-DELIVERY] Retained package:", type(exc).__name__)
