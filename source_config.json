@@ -288,6 +288,20 @@
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 12
     },
+    "https://dangcongsan.vn/tin-tuc/huong-dan-cong-tac-dang?menuId=6825579653d58aefae04bfb5": {
+      "parser": "party_fulltext",
+      "mode": "html",
+      "max_pages": 1,
+      "max_items": 12,
+      "follow_pagination": false,
+      "allowed_final_domains": ["dangcongsan.vn"],
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 6,
+      "timeout_connect": 5,
+      "timeout_read": 8,
+      "optional_work_budget_seconds": 35,
+      "browser_fallback": false
+    },
     "https://vnpa.moh.gov.vn/he-thong-van-ban/": {
       "max_pages": 4,
       "max_items": 160,
