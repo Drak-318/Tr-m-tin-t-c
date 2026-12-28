@@ -51,12 +51,33 @@ class ScanRetry(Retry):
         return super().increment(method, url, response, error, _pool, _stacktrace)
 
 
-def make_session():
+class ExactConnectProbeAdapter(HTTPAdapter):
+    """Per-source session: one connect attempt on the exact prepared URL only."""
+    def __init__(self, probe_url, **kwargs):
+        super().__init__(**kwargs)
+        self.probe_url=requests.Request("GET",probe_url).prepare().url
+        # Independent pool avoids mutating the ordinary adapter's retry policy.
+        # Preserve the retry type, total, backoff, read/status and Retry-After.
+        self.probe_adapter=HTTPAdapter(max_retries=self.max_retries.new(connect=0),
+                                       pool_connections=1,pool_maxsize=1)
+
+    def send(self, request, **kwargs):
+        if request.method=="GET" and request.url==self.probe_url:
+            return self.probe_adapter.send(request,**kwargs)
+        return super().send(request,**kwargs)
+
+    def close(self):
+        self.probe_adapter.close()
+        super().close()
+
+
+def make_session(probe_url=""):
     session=requests.Session()
     retry=ScanRetry(total=2,connect=2,read=2,status=2,backoff_factor=0.6,
                 status_forcelist=(429,500,502,503,504),
                 allowed_methods=frozenset(["GET"]),respect_retry_after_header=True,raise_on_status=False)
-    adapter=HTTPAdapter(max_retries=retry,pool_connections=10,pool_maxsize=10)
+    adapter=(ExactConnectProbeAdapter(probe_url,max_retries=retry,pool_connections=10,pool_maxsize=10)
+             if probe_url else HTTPAdapter(max_retries=retry,pool_connections=10,pool_maxsize=10))
     session.mount("http://",adapter); session.mount("https://",adapter); session.headers.update(HEADERS)
     return session
 
@@ -1727,7 +1748,13 @@ def search_central_reference_web(reference,allowed_domains,max_results=8,*,conte
 
 
 def scan_source(source,config):
-    started=time.monotonic(); session=make_session(); config=dict(config or {})
+    started=time.monotonic(); config=dict(config or {})
+    probe_url=config.get("_repeated_connect_probe_url")
+    if probe_url and probe_url==source.get("url") and probe_url==str(config.get("listing_url") or source["url"]).strip():
+        session=make_session(probe_url)
+        print(f"[CONNECT-PROBE] {source.get('name','')}: một lần kết nối trực tiếp; giữ hậu kiểm và nguồn dự phòng.")
+    else:
+        session=make_session()
     if config.get("parser")=="egp_public_catalog":
         from .egp_catalog import LIST_URL, scan_catalog
         if source.get("url")==LIST_URL:

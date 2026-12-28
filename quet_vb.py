@@ -122,7 +122,12 @@ def main():
         if school_archive_deferred:
             print(f"[SCHOOL-ARCHIVE-ROTATION] Hoãn {len(school_archive_deferred)} trang danh mục cũ; giữ tối đa 1 trang bổ sung đến hạn, không thay đổi nguồn gốc hoặc lịch retry.")
     sources=list(assign_sources(sources))
-    from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget
+    from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget, repeated_connect_probe_url
+    from scanner.persistent_memory import load_source_retry_queue
+    # Read retry observations once before workers run. Never change cooldowns
+    # or prioritize a failure merely because its next probe will be cheaper.
+    source_retry_snapshot=load_source_retry_queue()
+    protected_probe_urls={canonicalize_url(u) for u in [*priority_urls,*core_retry_urls]}
     previous_profile=next((row for row in reversed(run_history) if row.get("scan_profile")==profile),{})
     sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]),priority_data.get("core_urls",[]) if profile=="priority" and isinstance(priority_data,dict) else mirror_backfill_urls if profile=="remaining" else [])
     registry_scanned_count = len(sources)
@@ -227,7 +232,16 @@ def main():
             source_config.setdefault("optional_work_budget_seconds",35)
             source_config["timeout_connect"]=min(max(3,int(source_config.get("timeout_connect",8))),6)
             source_config["timeout_read"]=min(max(5,int(source_config.get("timeout_read",18))),12)
-        return scan_source(source,source_config)
+        source_config.pop("_repeated_connect_probe_url",None)
+        probe=""
+        if profile!="priority" and canonicalize_url(source["url"]) not in protected_probe_urls:
+            probe=repeated_connect_probe_url(source,source_config,source_retry_snapshot.get(canonicalize_url(source["url"]),{}))
+            if probe:
+                source_config["_repeated_connect_probe_url"]=probe
+        result=scan_source(source,source_config)
+        if probe:
+            result["repeated_connect_probe"]=True
+        return result
 
     results_by_index={}
     def on_source_complete(i,s,result):
@@ -1694,6 +1708,12 @@ def main():
         row["empty"]+=int(not result.get("items") and not primary_source_failed(result))
         row["headers_verified"]+=int(result.get("header_verified_count",0))
         access_review.extend({**entry,"source":source.get("name","")} for entry in result.get("access_review",[]))
+    probe_results=[result for _source,result in results_by_index.values() if result.get("repeated_connect_probe")]
+    connect_probe_metrics={"sources":len(probe_results),
+        "primary_access_ok":sum(bool(result.get("primary_access_ok")) for result in probe_results),
+        "fallback_used":sum(bool(result.get("fallback_used")) for result in probe_results),
+        "duration_seconds":round(sum(float(result.get("duration",0) or 0) for result in probe_results),2)}
+    print("[CONNECT-PROBE-METRICS] "+json.dumps(connect_probe_metrics,ensure_ascii=False))
     print("[ADMIN-HEALTH] "+json.dumps(owner_stats,ensure_ascii=False))
     print("[FAST-DELIVERY-METRICS] "+json.dumps(fast_delivery.stats,ensure_ascii=False))
     from scanner.fast_lane import observed_reference_coverage
@@ -1723,6 +1743,7 @@ def main():
              "worker_coverage_deferred":len(worker_deferred),"worker_observation_metrics":worker_metrics,"early_review_to_sheets":early_review_saved,
              "budget_deferred_urls":budget_deferred_urls,"budget_deferred_count":len(budget_deferred_urls),
              "collection_budget_deferred_count":collection_budget_deferred,"host_transport_deferred_count":len(host_transport_deferred),
+             "connect_probe_metrics":connect_probe_metrics,
              "school_archive_deferred_count":len(school_archive_deferred),
              "supplemental_deferred":sorted(supplemental_deferred),
              "failed_sources":source_audit["counts"]["failed"],
