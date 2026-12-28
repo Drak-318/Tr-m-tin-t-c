@@ -1688,10 +1688,10 @@
       "status": "error"
     },
     "198/2026/TT-BCA": {
-      "attempts": 6,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22198%2F2026%2FTT-BCA%22) > operation timed out",
-      "last_checked_at": "2026-12-27T08:46:13+00:00",
-      "retry_after": "2026-12-28T08:46:13+00:00",
+      "attempts": 7,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:54:08+00:00",
+      "retry_after": "2026-12-29T08:54:08+00:00",
       "status": "error"
     },
     "198/2026/TT-BCA-C06": {
@@ -1793,10 +1793,10 @@
       "status": "no_result"
     },
     "20/2026/TT-TANDTC": {
-      "attempts": 5,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%2220%2F2026%2FTT-TANDTC%22) > operation timed out",
-      "last_checked_at": "2026-12-27T08:46:02+00:00",
-      "retry_after": "2026-12-28T08:46:02+00:00",
+      "attempts": 6,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:54:06+00:00",
+      "retry_after": "2026-12-29T08:54:06+00:00",
       "status": "error"
     },
     "20/2026/TT-VPCP": {
@@ -3032,10 +3032,10 @@
       "status": "error"
     },
     "38/2026/TT-BVHTTDL": {
-      "attempts": 2,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%2238%2F2026%2FTT-BVHTTDL%22) > operation timed out",
-      "last_checked_at": "2026-12-27T08:53:54+00:00",
-      "retry_after": "2026-12-28T08:53:54+00:00",
+      "attempts": 3,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:54:12+00:00",
+      "retry_after": "2026-12-29T08:54:12+00:00",
       "status": "error"
     },
     "38/2026/TT-NHNN": {
@@ -3886,11 +3886,11 @@
       "status": "error"
     },
     "482/2026/TT-BNNMT": {
-      "attempts": 1,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-27T08:53:42+00:00",
-      "retry_after": "2026-12-28T08:53:42+00:00",
-      "status": "no_result"
+      "attempts": 2,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T08:54:10+00:00",
+      "retry_after": "2026-12-29T08:54:10+00:00",
+      "status": "error"
     },
     "483/2026/TT-BNNMT": {
       "attempts": 1,
