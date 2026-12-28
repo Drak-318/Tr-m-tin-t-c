@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 from .attachments import allowed_host, attachment_candidates, verify_document_attachment, FILE_SUFFIXES
 from .collectors import make_session, fetch_response, extract_detail_date, extract_detail_identity, danang_detail_subject, SourceFetchError
-from .document_header import fetch_document_header, canonical_number, law_vote_date
+from .document_header import fetch_document_header, canonical_number, law_vote_date, non_instrument_kind, NON_INSTRUMENT_ERRORS
 from .normalizer import is_legal_news_article, canonicalize_url, clean_title, extract_doc_info, document_type_from_number
 from .date_verifier import parse_date
 from .pdf_file_roles import is_supplement_pdf
@@ -145,6 +145,9 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     return {"date":"","basis":"unknown","error":"Tệp chuyển hướng ra ngoài kho công khai đã duyệt."}
             header_config={**settings,"large_numbered_pdf":bool(expected)}
             header=fetch_document_header(session,verified,kind,domains,header_config)
+            reference_kind=non_instrument_kind(header,header_config.get("_header_error",""))
+            if reference_kind:
+                return {"date":"","basis":"not_original","non_instrument":reference_kind,"error":NON_INSTRUMENT_ERRORS[reference_kind]}
             actual=canonical_number(header.get("doc_number"))
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
@@ -307,7 +310,15 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         break
                     continue
                 official_pdf=exact_catalog and kind=="pdf" and urlsplit(verified).hostname=="datafiles.chinhphu.vn"
-                header=fetch_document_header(session,verified,kind,domains,{**settings,"large_numbered_pdf":True} if official_pdf else settings)
+                header_config={**settings,"large_numbered_pdf":True} if official_pdf else settings
+                header=fetch_document_header(session,verified,kind,domains,header_config)
+                reference_kind=non_instrument_kind(header,header_config.get("_header_error",""))
+                if reference_kind:
+                    # A child certificate/press release is not the parent.
+                    # Terminal only when the review itself is the exact file.
+                    if url==page and urlsplit(page).path.lower().endswith(FILE_SUFFIXES):
+                        return {"date":"","basis":"not_original","non_instrument":reference_kind,"error":NON_INSTRUMENT_ERRORS[reference_kind]}
+                    continue
                 date=parse_date(header.get("issue_date"))
                 vote=None
                 if not date:

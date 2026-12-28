@@ -3,7 +3,7 @@ import re
 from urllib.parse import urljoin, urlsplit, unquote, parse_qsl
 
 from .attachments import allowed_host, verify_document_attachment
-from .document_header import canonical_number, fetch_document_header, NON_INSTRUMENT_PRESS_RELEASE
+from .document_header import canonical_number, fetch_document_header, non_instrument_kind
 from .normalizer import clean_title, canonicalize_url, extract_doc_info, document_type_from_number
 
 # Explicit public storage provider observed in official provincial portals.
@@ -216,10 +216,18 @@ def inspect_article(session, soup, page, config, budget_check, previous=None):
                 for x in previous.get("rows",[]) if (x.get("attachment_url") or x.get("link"))
                 and not needs_deep_header_refresh(x)} if resuming else {}
     unchecked=[]
+    cached_review=[]
     for candidate in candidates:
         url=candidate["url"]
         row=prior_rows.get(url)
-        if (row and not candidate.get("conflict") and not candidate.get("draft_candidate")
+        prior=prior_review.get(url,{})
+        # Only within the bounded deferred batch: already verified
+        # reference files do not consume slots needed for unchecked siblings.
+        # Periodic completed-article revisits still validate current bytes.
+        if (resuming and prior.get("status")=="not_original" and non_instrument_kind(prior)
+                and not candidate.get("conflict") and not candidate.get("draft_candidate")):
+            cached_review.append(prior)
+        elif (row and not candidate.get("conflict") and not candidate.get("draft_candidate")
                 and (not candidate.get("number") or candidate["number"]==canonical_number(row.get("doc_number","")))):
             cached.append(row)
         else:
@@ -230,7 +238,7 @@ def inspect_article(session, soup, page, config, budget_check, previous=None):
         unchecked.sort(key=lambda x: (0 if x["url"] not in prior_review else
                          1 if prior_review[x["url"]].get("error") in DEFERRED_FILE_REASONS else 2))
     rows,review,_=inspect_candidates(session,unchecked,page,domains,config,budget_check,max_checks=batch_limit)
-    return cached+rows,review,len(candidates)
+    return cached+rows,cached_review+review,len(candidates)
 
 
 def inspect_candidates(session,candidates,page,domains,config,budget_check,max_checks=None):
@@ -279,11 +287,12 @@ def inspect_candidates(session,candidates,page,domains,config,budget_check,max_c
         except Exception as exc:
             pending("DEEP_FILE_ERROR_"+type(exc).__name__)
             continue
-        if config.get("_header_error")==NON_INSTRUMENT_PRESS_RELEASE or header.get("non_instrument")=="press_release":
+        non_original=non_instrument_kind(header,config.get("_header_error",""))
+        if non_original:
             # Retain the observed file as context, never as the cited
-            # instrument or a pending original-file verification.
-            pending("DEEP_NON_INSTRUMENT_PRESS_RELEASE")
-            review[-1].update({"non_instrument":"press_release","status":"not_original","doc_number":""})
+            # instrument or as an unresolved original-file verification.
+            pending("DEEP_NON_INSTRUMENT_"+non_original.upper())
+            review[-1].update({"non_instrument":non_original,"status":"not_original","doc_number":""})
             continue
         actual = canonical_number(header.get("doc_number", ""))
         if not actual or not header.get("issue_date"):
