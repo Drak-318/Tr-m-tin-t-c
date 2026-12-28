@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1});
 }
 
 function doPost(e) {
@@ -76,6 +76,8 @@ function doPost(e) {
     if (data.action === "complete_pdf") {
       return jsonOutput_(completePdf_(ss, data.document || {}));
     }
+    if (data.action === "central_issuer_repair_preview") return jsonOutput_(centralIssuerRepair_(ss,data,false));
+    if (data.action === "central_issuer_repair_apply") return jsonOutput_(centralIssuerRepair_(ss,data,true));
     if (data.action === "pdf_identity_repair_preview") return jsonOutput_(pdfIdentityRepair_(ss,data,false));
     if (data.action === "pdf_identity_repair_apply") return jsonOutput_(pdfIdentityRepair_(ss,data,true));
     if (data.action === "complete_pdf_batch") return jsonOutput_(completePdfBatch_(ss,data.documents));
@@ -397,6 +399,217 @@ function pdfIdentityRepair_(ss,data,apply) {
       throw new Error("Chưa xác nhận sửa định danh; bản gốc đã lưu, cần đối soát phục hồi.");
   }
   return {status:"pdf_identity_repair_applied",count:plan.length,digest};
+}
+
+// Exact central issuer manifest independently reviewed against public catalogue
+// fields and, for TT 66, its actual first-page PDF. Never accept arbitrary
+// publisher replacement or a local/annual identity repair through this action.
+const CENTRAL_ISSUER_AUDIT_={
+  "229/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220903",
+    "https://chinhphu.vn/?pageid=27160&docid=220903",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "adcf66c0ba20b78b39ed024d61e3ca140841af58ee31579044dd86fcfd337f96",
+    "official_catalogue",
+    ""
+  ],
+  "227/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220902",
+    "https://chinhphu.vn/?pageid=27160&docid=220902",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "96eba674dc63852c780caa709bd75dcb67737fec13dcccf19b717ca77a329c85",
+    "official_catalogue",
+    ""
+  ],
+  "225/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220901",
+    "https://chinhphu.vn/?pageid=27160&docid=220901",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "3f3ab5fee18b30da07ed4874a4f82c24e4d679a5162bb8311464bf3505371dc6",
+    "official_catalogue",
+    ""
+  ],
+  "224/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220900",
+    "https://chinhphu.vn/?pageid=27160&docid=220900",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "2a84680adb6a647edc695068aad85a9a11646f497b2a564bbc756d440e8b1445",
+    "official_catalogue",
+    ""
+  ],
+  "223/2026/VBHN-LQ-VPQH": [
+    "https://chinhphu.vn/?pageid=27160&docid=220899",
+    "https://chinhphu.vn/?pageid=27160&docid=220899",
+    "2026-12-23",
+    "Văn phòng Quốc hội",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "63764b7c5504223ea7985741567b94573b2187aefc29f9ca3f6df9ca48271e28",
+    "official_catalogue",
+    ""
+  ],
+  "36/2026/VBHN-TT-BKHCN": [
+    "https://chinhphu.vn/?pageid=27160&docid=220888",
+    "https://chinhphu.vn/?pageid=27160&docid=220888",
+    "2026-12-24",
+    "Bộ Khoa học và Công nghệ",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "1f1e2aa0c2ce3305b5e4c7285702c0562e7e13f21d80146655b7b2cac19d9380",
+    "official_catalogue",
+    ""
+  ],
+  "82/2026/VBHN-TT-BQP": [
+    "https://vanban.chinhphu.vn/?pageid=27160&docid=220897",
+    "https://vanban.chinhphu.vn/?pageid=27160&docid=220897",
+    "2026-12-24",
+    "Bộ Quốc phòng",
+    "Hệ thống văn bản Chính phủ - Trang chủ",
+    "Văn bản hợp nhất",
+    "aeeed2fcc2c564fa14a06f7456f8c41734c82e1ba75a0370e0e6912d7f147605",
+    "official_catalogue",
+    ""
+  ],
+  "40/2026/VBHN-TT-BKHCN": [
+    "https://chinhphu.vn/?pageid=27160&docid=220892",
+    "https://chinhphu.vn/?pageid=27160&docid=220892",
+    "2026-12-24",
+    "Bộ Khoa học và Công nghệ",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "c76f18fc55474c73c00190260d279865445995072fa578c683580cdac16f4c78",
+    "official_catalogue",
+    ""
+  ],
+  "39/2026/VBHN-TT-BKHCN": [
+    "https://chinhphu.vn/?pageid=27160&docid=220891",
+    "https://chinhphu.vn/?pageid=27160&docid=220891",
+    "2026-12-24",
+    "Bộ Khoa học và Công nghệ",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "84c739954c795e83bdecad8d1f73b33063639b193840a8b4fb707240dd0aac91",
+    "official_catalogue",
+    ""
+  ],
+  "38/2026/VBHN-TT-BKHCN": [
+    "https://chinhphu.vn/?pageid=27160&docid=220890",
+    "https://chinhphu.vn/?pageid=27160&docid=220890",
+    "2026-12-24",
+    "Bộ Khoa học và Công nghệ",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "034086cbe648cbe58bd1fae25ef75d82b5cfdc111e661d790d2649cf8f3d4534",
+    "official_catalogue",
+    ""
+  ],
+  "37/2026/VBHN-TT-BKHCN": [
+    "https://chinhphu.vn/?pageid=27160&docid=220889",
+    "https://chinhphu.vn/?pageid=27160&docid=220889",
+    "2026-12-24",
+    "Bộ Khoa học và Công nghệ",
+    "Hệ thống Văn bản Chính phủ",
+    "Văn bản hợp nhất",
+    "d01de42fde31179af403515a3e86745de5c37dcfdfbb6cd1474ea67a3d359805",
+    "official_catalogue",
+    ""
+  ],
+  "66/2026/TT-BYT": [
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/66-byt.signed.pdf",
+    "https://chinhphu.vn/?pageid=27160&docid=220886",
+    "2026-12-25",
+    "Bộ Y tế",
+    "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Tất cả văn bản",
+    "Thông tư",
+    "ad4f45dbe21af0a4443fdd7b971baf94a65b5a17c0b11b8adab2c52896f55368",
+    "verified_pdf_header",
+    "8c6ccc1f73ad1253e8df4f6209b4b2357d2f3283b739515cfd09b3429a6d65b2"
+  ]
+};
+
+function planCentralIssuerRepair_(rows,saved,repairs) {
+  if(!Array.isArray(repairs)||!repairs.length||repairs.length>12)throw Error("Lô sửa cơ quan không hợp lệ.");
+  const seen=new Set(),plan=[];
+  for(const e of repairs){
+    const fields=[e.url,e.catalog_url,e.issue_date,e.agency,e.old_agency,e.doc_type,e.fingerprint,e.proof_kind,e.pdf_sha256];
+    const approved=CENTRAL_ISSUER_AUDIT_[e.ref];
+    const issuerSuffix=String(e.ref||"").split("/").pop();
+    const identity="number:"+e.ref+"|issuer:"+issuerSuffix+"|locality:|authority:";
+    if(!approved||JSON.stringify(fields)!==JSON.stringify(approved)||seen.has(e.ref)||
+       !e.title||e.memory_title!==String(e.title).toLowerCase()||e.memory_identity!==identity)
+      throw Error("Hồ sơ cơ quan ngoài phạm vi kiểm toán.");
+    seen.add(e.ref);
+    const results=rows.map((r,i)=>({r,i})).filter(x=>String(x.r[5])===e.url);
+    const memory=saved.map((r,i)=>({r,i})).filter(x=>String(x.r[0])===e.url);
+    if(results.length!==1||memory.length!==1)throw Error("Không tìm thấy đúng một dòng kết quả và bộ nhớ.");
+    const a=results[0],b=memory[0];
+    if(a.r[1]!==e.doc_type||a.r[3]!==e.title||a.r[4]!==e.ref||a.r[6]!==e.fingerprint||
+       ![e.old_agency,e.agency].includes(a.r[2])||
+       b.r[1]!==e.ref||b.r[2]!==e.memory_title||b.r[3]!==e.fingerprint||
+       b.r[4]!==e.doc_type||b.r[6]!==e.memory_identity||b.r[7])
+      throw Error("Dòng kết quả hoặc bộ nhớ đã thay đổi; lập đối soát mới.");
+    plan.push({ref:e.ref,url:e.url,agency:e.agency,old_agency:e.old_agency,doc_type:e.doc_type,
+      proof_kind:e.proof_kind,catalog_url:e.catalog_url,proof:e.pdf_sha256,issue_date:e.issue_date,
+      fingerprint:e.fingerprint,identity:e.memory_identity,needs_change:a.r[2]!==e.agency,
+      result_row:a.i+2,memory_row:b.i+2,result_before:a.r.slice(),memory_before:b.r.slice()});
+  }
+  return plan;
+}
+function centralIssuerRepair_(ss,data,apply){
+  const result=ss.getSheetByName(CONFIG.SHEET_RESULTS),memory=ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  if(!result||!memory)throw Error("Thiếu bảng kết quả hoặc bộ nhớ.");
+  const rows=result.getLastRow()>1?result.getRange(2,1,result.getLastRow()-1,8).getDisplayValues():[];
+  const saved=memory.getLastRow()>1?memory.getRange(2,1,memory.getLastRow()-1,8).getDisplayValues():[];
+  const plan=planCentralIssuerRepair_(rows,saved,data.repairs);
+  const pending=plan.filter(p=>p.needs_change);
+  const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(plan))
+      .map(b=>(b&255).toString(16).padStart(2,"0")).join("");
+  if(!apply)return {status:"central_issuer_repair_preview",count:pending.length,digest,plan};
+  // Even an idempotent retry uses a fresh digest and actual readback.
+  if(data.confirm!=="REPAIR_CENTRAL_ISSUER"||data.digest!==digest)throw Error("Bản đối soát đã thay đổi.");
+  if(pending.length){
+    const journalName="_Nhật ký sửa cơ quan văn bản";
+    let journal=ss.getSheetByName(journalName);
+    if(!journal)journal=ss.insertSheet(journalName);
+    const headers=["Thời điểm","Mã đối soát","Số hiệu","Liên kết","Kết quả trước sửa (JSON)","Bộ nhớ trước sửa (JSON)","Cơ quan đúng","Nguồn đối soát","Loại bằng chứng","SHA-256 PDF","Ngày ban hành"];
+    if(journal.getLastRow()===0)journal.getRange(1,1,1,headers.length).setValues([headers]);
+    if(JSON.stringify(journal.getRange(1,1,1,headers.length).getDisplayValues()[0])!==JSON.stringify(headers))throw Error("Bảng sao lưu không đúng cấu trúc.");
+    const stamp=Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss");
+    const backups=pending.map(p=>[stamp,digest,p.ref,p.url,JSON.stringify(p.result_before),JSON.stringify(p.memory_before),p.agency,p.catalog_url,p.proof_kind,p.proof,p.issue_date]);
+    const range=journal.getRange(journal.getLastRow()+1,1,backups.length,headers.length);
+    range.setNumberFormat("@");range.setValues(backups);SpreadsheetApp.flush();
+    if(JSON.stringify(range.getDisplayValues())!==JSON.stringify(backups))throw Error("Chưa xác nhận bản sao lưu.");
+    for(const p of pending){
+      if(JSON.stringify(result.getRange(p.result_row,1,1,8).getDisplayValues()[0])!==JSON.stringify(p.result_before)||
+         JSON.stringify(memory.getRange(p.memory_row,1,1,8).getDisplayValues()[0])!==JSON.stringify(p.memory_before))
+        throw Error("Dòng đã thay đổi; giữ nguyên bản sao lưu.");
+      // The only permitted mutation is the result's issuer cell. Its central
+      // identity, link, fingerprint, title and hidden memory row are unchanged.
+      result.getRange(p.result_row,3).setValue(p.agency);
+    }
+    SpreadsheetApp.flush();
+  }
+  const verified=[];
+  for(const p of plan){
+    const a=result.getRange(p.result_row,1,1,8).getDisplayValues()[0],b=memory.getRange(p.memory_row,1,1,8).getDisplayValues()[0];
+    const expected=p.result_before.slice();expected[2]=p.agency;
+    if(JSON.stringify(a)!==JSON.stringify(expected)||JSON.stringify(b)!==JSON.stringify(p.memory_before))
+      throw Error("Chưa xác nhận đúng cơ quan hoặc bộ nhớ; không cấp xác nhận.");
+    verified.push({ref:p.ref,url:p.url,agency:p.agency,identity:p.identity,fingerprint:p.fingerprint});
+  }
+  return {status:"central_issuer_repair_applied",count:pending.length,digest,verified};
 }
 
 function readPdfSnapshot_(ss) {

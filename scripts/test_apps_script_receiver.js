@@ -289,6 +289,56 @@ if(!backupRejected||backupFailResult.v[1][4]!==repairManifest[0].old_number||bac
   throw Error("Failed backup must not modify either production table");
 
 
+/* Exact central issuer repair: metadata only, no old key or row removal. */
+const issuerManifest=JSON.parse(fs.readFileSync("central_issuer_repair_manifest.json","utf8")).repairs;
+const issuerRows=issuerManifest.map(e=>["",e.doc_type,e.old_agency,e.title,e.ref,e.url,e.fingerprint,"Văn bản quy phạm pháp luật"]);
+const issuerMemory=issuerManifest.map(e=>[e.url,e.ref,e.memory_title,e.fingerprint,e.doc_type,"2026-12-28",e.memory_identity,""]);
+const pdf66=issuerManifest.find(e=>e.ref==="66/2026/TT-BYT");
+issuerMemory.push([pdf66.catalog_url,pdf66.ref,pdf66.memory_title,pdf66.fingerprint,pdf66.doc_type,"2026-12-28",pdf66.memory_identity,""]);
+if(JSON.parse(context.doGet().text).central_issuer_repair!==1)throw Error("Missing issuer repair capability");
+if(context.planCentralIssuerRepair_(issuerRows,issuerMemory,issuerManifest).filter(p=>p.needs_change).length!==12)throw Error("Twelve exact audited issuer rows must be planned");
+function rejectIssuer(rs,ms,rr) {
+  let rejected=false;try{context.planCentralIssuerRepair_(rs,ms,rr);}catch(e){rejected=true;}
+  if(!rejected)throw Error("Unsafe issuer correction accepted");
+}
+let isBad=clone(issuerRows);isBad[0][6]="changed";rejectIssuer(isBad,issuerMemory,issuerManifest);
+isBad=clone(issuerRows);isBad[0][2]="Cơ quan ban hành khác";rejectIssuer(isBad,issuerMemory,issuerManifest);
+isBad=clone(issuerMemory);isBad[0][7]="archived:"+"a".repeat(40);rejectIssuer(issuerRows,isBad,issuerManifest);
+isBad=clone(issuerMemory);isBad[0][6]="wrong identity";rejectIssuer(issuerRows,isBad,issuerManifest);
+rejectIssuer([...issuerRows,issuerRows[0]],issuerMemory,issuerManifest);
+isBad=clone(issuerManifest);isBad[0].agency="Bộ Tài chính";rejectIssuer(issuerRows,issuerMemory,isBad);
+isBad=clone(issuerManifest);isBad[0].catalog_url="https://chinhphu.vn/?pageid=27160&docid=999";rejectIssuer(issuerRows,issuerMemory,isBad);
+isBad=clone(issuerManifest);isBad.find(e=>e.ref==="66/2026/TT-BYT").pdf_sha256="a".repeat(64);rejectIssuer(issuerRows,issuerMemory,isBad);
+const issuerResultMock=mockSheet([Array(8).fill("header"),...issuerRows]);
+const issuerMemoryMock=mockSheet([Array(8).fill("header"),...issuerMemory]);
+const issuerTables={"Văn Bản Mới":issuerResultMock,"_Bộ Nhớ Văn Bản":issuerMemoryMock};
+const issuerSS={getSheetByName:k=>issuerTables[k]||null,insertSheet:k=>issuerTables[k]=mockSheet([])};
+const issuerPreview=context.centralIssuerRepair_(issuerSS,{repairs:issuerManifest},false);
+if(issuerPreview.count!==12||issuerTables["_Nhật ký sửa cơ quan văn bản"])throw Error("Issuer preview changed data");
+let issuerStale=false;
+try{context.centralIssuerRepair_(issuerSS,{repairs:issuerManifest,confirm:"REPAIR_CENTRAL_ISSUER",digest:"stale"},true);}catch(e){issuerStale=true;}
+if(!issuerStale||issuerTables["_Nhật ký sửa cơ quan văn bản"])throw Error("Stale preview accepted");
+const expectedIssuerRows=issuerRows.map((row,i)=>{const copy=row.slice();copy[2]=issuerManifest[i].agency;return copy;});
+const issuerApplied=context.centralIssuerRepair_(issuerSS,{repairs:issuerManifest,confirm:"REPAIR_CENTRAL_ISSUER",digest:issuerPreview.digest},true);
+if(issuerApplied.count!==12||issuerApplied.verified.length!==12||issuerTables["_Nhật ký sửa cơ quan văn bản"].getLastRow()!==13||
+   JSON.stringify(issuerResultMock.v.slice(1))!==JSON.stringify(expectedIssuerRows)||
+   JSON.stringify(issuerMemoryMock.v.slice(1))!==JSON.stringify(issuerMemory))throw Error("Issuer repair changed non-issuer fields or missed backup");
+const freshIssuer=context.centralIssuerRepair_(issuerSS,{repairs:issuerManifest},false);
+if(freshIssuer.count!==0||context.centralIssuerRepair_(issuerSS,{repairs:issuerManifest,confirm:"REPAIR_CENTRAL_ISSUER",digest:freshIssuer.digest},true).verified.length!==12)
+  throw Error("Idempotent repair must still verify actual agency cells");
+const badIssuerResult=mockSheet([Array(8).fill("header"),...issuerRows]);
+const badIssuerMemory=mockSheet([Array(8).fill("header"),...issuerMemory]);
+const badIssuerTables={"Văn Bản Mới":badIssuerResult,"_Bộ Nhớ Văn Bản":badIssuerMemory};
+const badIssuerSS={getSheetByName:k=>badIssuerTables[k]||null,insertSheet:k=>{
+  const sh=mockSheet([]),get=sh.getRange;
+  sh.getRange=(r,c,n,w)=>{const range=get(r,c,n,w);if(r>1)range.setValues=()=>{};return range;};
+  return badIssuerTables[k]=sh;
+}};
+let badBackupRejected=false;try{context.centralIssuerRepair_(badIssuerSS,{repairs:issuerManifest,confirm:"REPAIR_CENTRAL_ISSUER",digest:issuerPreview.digest},true);}
+catch(e){badBackupRejected=true;}
+if(!badBackupRejected||JSON.stringify(badIssuerResult.v.slice(1))!==JSON.stringify(issuerRows))throw Error("Failed issuer backup modified production rows");
+console.log("[APPS SCRIPT TEST] Twelve exact issuer repairs; backup, full readback, unchanged memory, stale and idempotent guards passed.");
+
 // Party portal navigation is comparison-only at the shared receiver. The
 // exact raw links, historical fingerprints, archive keys and echo contract stay intact.
 const party="https://dangcongsan.vn/van-ban-cua-dang/huong-dan-so-27-hd-btgtw-ngay-24-12-2026.html";
