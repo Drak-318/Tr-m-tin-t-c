@@ -1835,10 +1835,10 @@
       "status": "error"
     },
     "201/2026/TT-BCA": {
-      "attempts": 5,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22201%2F2026%2FTT-BCA%22) > operation timed out",
-      "last_checked_at": "2026-12-27T08:54:05+00:00",
-      "retry_after": "2026-12-28T08:54:05+00:00",
+      "attempts": 6,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-28T09:14:59+00:00",
+      "retry_after": "2026-12-29T09:14:59+00:00",
       "status": "error"
     },
     "201/2026/TT-BCA-C06": {
