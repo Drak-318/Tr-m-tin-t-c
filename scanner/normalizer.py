@@ -298,6 +298,13 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
 
     return any(re.search(pattern, text, re.I) for pattern in PERSONAL_OR_ONE_OFF_PATTERNS)
 
+def local_organizer_decision(number,agency):
+    """An explicitly identified local committee is not a central BTC issuer."""
+    return bool(re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-BTC",normalize_document_number(number))
+                and re.fullmatch(r"Ban Tổ chức .+ \(UBND (?:tỉnh|thành phố) [^()]+\)",clean_title(agency),re.I))
+
+
+
 def is_relevant_local_document(title, doc_type="", doc_number=""):
     """Keep local instruments only for the user's selected public-interest fields.
 
@@ -712,6 +719,8 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
 
 
 def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None,*,evidence=None):
+    if local_organizer_decision(doc_number,agency) and not is_relevant_local_document(title,doc_type,doc_number):
+        return False,98
     if local_dispatch_body(doc_number) and not local_dispatch_agency_matches(doc_number,agency):
         return False,95
     if is_draft_feedback_report(title): return False,95
@@ -883,6 +892,8 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     """
     row=evidence or {}
     from .angiang_detail import catalogue_status as angiang_catalogue_status
+    if local_organizer_decision(doc_number,agency) and not is_relevant_local_document(title,doc_type,doc_number):
+        return False,98
     if angiang_catalogue_status(title,doc_number,doc_type,row,issue_date)=="pending":
         return False,95
     if government_resolution_catalogue_status(title,doc_number,doc_type,row,issue_date)=="pending":
@@ -1363,6 +1374,9 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
     structured=bool((evidence.get("structured_number_evidence") and evidence.get("structured_issue_date_evidence"))
                     or (evidence.get("catalog_number_evidence") and evidence.get("issue_date") and own==number and kind==doc_type))
     header=evidence.get("date_source")=="document_first_page" or evidence.get("header_evidence") is True
+    if (header and evidence.get("local_organizer_masthead") is True
+            and local_organizer_decision(number,reported_agency)):
+        return clean_title(reported_agency),"document_header_organizer"
     strong_series=bool(re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ0-9-]+|NQ-(?:CP|QH\d+|UBTVQH\d+)|QH\d+)",number))
     if (central and not is_draft_title(title,evidence,number,doc_type) and (header or explicit or (structured and strong_series) or _government_catalogue_own_number(number,doc_type,evidence) or verified_issued_central_document(title,evidence,number,doc_type))):
         return central, "document_number"

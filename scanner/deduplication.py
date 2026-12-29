@@ -185,6 +185,11 @@ def document_identity(doc_number,title,agency="",link="",issue_year=""):
         issuer=parts[-1] if len(parts)>1 else ""
         issuer=re.sub(r"\d{4}","",issuer).strip("-")
         agency_clean=_clean_title(agency).casefold()
+        # BTC is shared by the Ministry and local organizing committees.
+        # The latter have no nationally unique number; keep URL identity.
+        if (re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-BTC",n)
+                and re.fullmatch(r"ban tổ chức .+ \(ubnd (?:tỉnh|thành phố) [^()]+\)",agency_clean)):
+            return f"url:{document_url_key(link)}"
         # Chairperson decisions are a separate LOCAL authority, never a
         # nationally unique serial. A source label or province in the subject
         # cannot establish the locality. Keep ambiguous cases URL-scoped.
