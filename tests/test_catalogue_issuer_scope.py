@@ -76,6 +76,29 @@ class CatalogueIssuerScope(unittest.TestCase):
         self.assertFalse(verified_local_policy_plan(generic,kind,num,actual,row))
         self.assertEqual(catalogue_local_issuer(generic,num,kind,row),"")
 
+    def test_explicit_hcm_plan_issuer_applies_local_rollout_filter(self):
+        # Exact actual new Sheet row on 29 Dec: the aggregator label had
+        # allowed a local implementation plan to take the central lane.
+        title=("Kế hoạch 736/KH-UBND của Ủy ban nhân dân Thành phố Hồ Chí Minh "
+               "triển khai thực hiện Đề án phát triển cây xanh trên địa bàn Thành phố Hồ Chí Minh năm 2027")
+        num="736/KH-UBND"
+        url="https://luatvietnam.vn/xay-dung/ke-hoach-736-kh-ubnd-tp-ho-chi-minh-2026-phat-trien-cay-xanh-tren-dia-ban-462552-d2.html"
+        today=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat()
+        row=evidence(num,url,issue_date=today)
+        self.assertEqual(catalogue_local_issuer(title,num,"Kế hoạch",row),
+                         "UBND thành phố Hồ Chí Minh")
+        actual=resolve_document_agency(title,num,"Kế hoạch",LABEL,evidence=row)[0]
+        self.assertEqual(actual,"UBND thành phố Hồ Chí Minh")
+        self.assertFalse(verified_local_policy_plan(title,"Kế hoạch",num,actual,row))
+        self.assertEqual(classify_for_delivery(title,actual,"Kế hoạch",num,"Văn Bản TW",issue_date=today,evidence=row),(False,96))
+        for bad in (title.replace("của Ủy ban nhân dân Thành phố Hồ Chí Minh ",""),
+                    title.replace("của Ủy ban nhân dân Thành phố Hồ Chí Minh","của Ủy ban nhân dân tỉnh Cao Bằng"),
+                    "Tin về "+title, "Dự thảo "+title):
+            self.assertEqual(catalogue_local_issuer(bad,num,"Kế hoạch",row),"")
+        for bad in ({"link":url.replace("tp-ho-chi-minh","cao-bang")},
+                    {"catalog_number_evidence":False},{"detail_identity_conflict":True}):
+            self.assertEqual(catalogue_local_issuer(title,num,"Kế hoạch",{**row,**bad}),"")
+
     def test_government_catalogue_2588_without_number_in_subject(self):
         title="Ban hành Kế hoạch triển khai thi hành Luật sửa đổi, bổ sung một số điều của Luật Điện lực"
         num="2588/QĐ-TTG"

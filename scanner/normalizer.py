@@ -991,10 +991,6 @@ def catalogue_local_issuer(title, number, doc_type, evidence):
     series=re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(QĐ|NQ|CT|KH|TB)-(UBND|HĐND|CTUBND)",number)
     if not series or document_type_from_number(number)!=doc_type or (series[2]=="CTUBND" and doc_type!="Quyết định"):
         return ""
-    # Correcting a short-title plan changes the local rollout gate. Only
-    # admit the observed public-interest housing exception in this revision.
-    if series[1]=="KH" and not re.search(r"\bnhà ở xã hội\b",title,re.I):
-        return ""
     from .admin_routing import PROVINCES, fold
     try:
         p=urlsplit(row.get("source_url") or row.get("link") or "")
@@ -1020,6 +1016,12 @@ def catalogue_local_issuer(title, number, doc_type, evidence):
     body_label=(r"Chủ tịch\s+(?:UBND|Ủy ban nhân dân)" if body=="CTUBND" else
                 r"(?:UBND|Ủy ban nhân dân)" if body=="UBND" else r"(?:HĐND|Hội đồng nhân dân)")
     named=re.match(r"của\s+"+body_label+r"\s+(tỉnh|thành phố)\s+",tail,re.I)
+    # Keep the existing short-title social-housing exception. Other plans
+    # need the issuing body explicitly named immediately after their own
+    # number (and matching province slug below). Resolving the issuer lets
+    # the normal local rollout filter apply; it does not admit the plan.
+    if series[1]=="KH" and not named and not re.search(r"\bnhà ở xã hội\b",title,re.I):
+        return ""
     level_hint=named[1].casefold() if named else ""
     if named:
         tail=tail[named.end():]
