@@ -6,6 +6,19 @@ LOCAL_KEYWORDS = ["ubnd","ủy ban nhân dân","hđnd","hội đồng nhân dân
 
 def _is_draft_title(title):
     low = re.sub(r"\s+", " ", str(title or "")).strip().casefold()
+    # The approved digital two-way communication project names public
+    # consultation tools as part of its subject. This is not an invitation
+    # to comment on the instrument. Match the observed complete subject
+    # (catalogue and header variants), never a generic "phê duyệt" prefix.
+    # This removes a false draft signal only; it supplies no number/date.
+    if re.fullmatch(
+        r"(?:quyết định\s+(?:số\s*)?\d{1,7}/qđ-ttg\s+(?:của thủ tướng chính phủ:\s*)?)?"
+        r"(?:về việc\s+)?phê duyệt đề án\s+[“\"']?"
+        r"thiết lập và vận hành hiệu quả hệ thống thông tin hai chiều giữa nhà nước và người dân "
+        r"thông qua các nền tảng số, các công cụ lấy ý kiến nhân dân[”\"']?"
+        r"(?:\s+thủ tướng chính phủ)?[.]?", low
+    ):
+        return False
     return any(term in low for term in ("dự thảo", "du thao", "lấy ý kiến", "lay y kien", "hồ sơ dự thảo"))
 
 

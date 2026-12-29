@@ -5,7 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from .date_verifier import parse_date, extract_issue_date, resolve_document_date, has_document_date
-from .classification import classify_document
+from .classification import classify_document, _is_draft_title
 from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity, is_sbv_return_link, danang_detail_key
 
 DOC_REGEX = re.compile(
@@ -401,8 +401,7 @@ def is_draft_feedback_report(title):
 
 
 def is_draft_title(title):
-    low=clean_title(title).casefold()
-    return any(x in low for x in ("dự thảo","du thao","lấy ý kiến","lay y kien","hồ sơ dự thảo"))
+    return _is_draft_title(clean_title(title))
 
 def extract_government_announcement(text):
     """A government signing statement is a lead, not an original-file receipt."""
