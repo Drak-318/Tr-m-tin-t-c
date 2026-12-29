@@ -59,6 +59,7 @@ LOCAL_RELEVANCE_TOPICS = (
     "an sinh xã hội", "chính sách hỗ trợ", "trợ giúp xã hội", "định mức hỗ trợ",
     "quản lý nhà nước trong lĩnh vực xây dựng", "quản lý vật liệu xây dựng",
     "quy định về đấu thầu", "quy định lựa chọn nhà thầu", "quy trình lựa chọn nhà thầu",
+    "đơn giá nhân công xây dựng", "đình chỉ lưu hành và thu hồi sản phẩm mỹ phẩm",
 )
 
 PERSONAL_OR_ONE_OFF_PATTERNS = (
@@ -1049,6 +1050,43 @@ def catalogue_local_issuer(title, number, doc_type, evidence):
     return ""
 
 
+
+def scoped_department_issuer(title,number,doc_type,evidence):
+    """Explicit own-number department metadata on two observed public routes.
+
+    Neither a commune posting a provincial dispatch nor a catalogue subject
+    mentioning a city is itself proof of the issuing department.
+    """
+    row=evidence or {}
+    number=normalize_document_number(number)
+    if row.get("detail_identity_conflict") or is_draft_title(title):
+        return ""
+    if row.get("doc_number") and normalize_document_number(row["doc_number"])!=number:
+        return ""
+    try:
+        p=urlsplit(row.get("source_url") or row.get("link") or "")
+        if (p.scheme!="https" or p.username or p.password or p.port not in (None,443)
+                or p.query or p.fragment):
+            return ""
+    except (TypeError,ValueError):
+        return ""
+    text=clean_title(title)
+    construction=re.fullmatch(r"(\d{1,7})/QĐ-SXD",number)
+    if (construction and doc_type=="Quyết định" and row.get("catalog_number_evidence") is True
+            and p.hostname in {"luatvietnam.vn","www.luatvietnam.vn"}):
+        route=re.fullmatch(r"/xay-dung/quyet-dinh-"+construction[1]+r"-qd-sxd-hai-phong-(20\d{2})-[a-z0-9-]+-[1-9]\d*-d2\.html",p.path)
+        day=parse_date(row.get("issue_date"))
+        if (route and (not day or day.year==int(route[1]))
+                and re.match(r"^Quyết định\s+(?:số\s*)?"+re.escape(number)+r"\s+của\s+Sở Xây dựng thành phố Hải Phòng\s+về việc\b",text,re.I)):
+            return "Sở Xây dựng thành phố Hải Phòng"
+    health=re.fullmatch(r"(\d{1,7})/SYT-NVD",number)
+    if health and doc_type=="Công văn" and p.hostname=="thankhe.hungyen.gov.vn":
+        own=re.match(r"^Công văn\s+(?:số\s*)?"+re.escape(number)+r"\s+ngày\s+(\d{2}/\d{2}/20\d{2})\s+của\s+Sở Y tế tỉnh Hưng Yên\s+về việc\b",text,re.I)
+        if (own and parse_date(own[1]) and re.fullmatch(r"/cong-van-so-"+health[1]+r"syt-nvd-ngay-"+own[1].replace("/","")+r"-cua-so-y-te-tinh-hung-yen-ve-viec-[a-z0-9-]+-c[1-9]\d*\.html",p.path)):
+            return "Sở Y tế tỉnh Hưng Yên"
+    return ""
+
+
 def education_dispatch_catalogue_issuer(title, number, doc_type, evidence):
     """Own SGDĐT-QLCL dispatch: direct catalogue title and province slug.
 
@@ -1262,6 +1300,12 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
         catalogue_issuer=catalogue_local_issuer(title,number,doc_type,evidence) or tax_dispatch_catalogue_issuer(title,number,doc_type,evidence) or education_dispatch_catalogue_issuer(title,number,doc_type,evidence)
         if catalogue_issuer:
             return catalogue_issuer,"catalogue_title_slug"
+    if not (header or evidence.get("structured_agency_evidence")) and (
+            not reported or reported.casefold().startswith("luatvietnam")
+            or reported.casefold().startswith("thanh khê - chính sách pháp luật")):
+        department=scoped_department_issuer(title,number,doc_type,evidence)
+        if department:
+            return department,"explicit_title_issuer"
     if local_dispatch_body(number) and explicit and not header:
         from .admin_routing import PROVINCES
         # Only a named body immediately following the own dispatch number.
