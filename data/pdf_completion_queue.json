@@ -99,20 +99,19 @@
       "updated_at": "2026-12-10T04:52:31+00:00"
     },
     "02/2026/TT-BCA": {
-      "attempts": 21,
+      "attempts": 22,
       "candidate_checks": {},
       "created_at": "2026-12-24T09:03:45+00:00",
       "doc_number": "02/2026/TT-BCA",
       "first_discovered_at": "2026-12-24T09:03:45+00:00",
       "last_discovered_at": "2026-12-26T09:41:03+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "not_found",
       "origin": "discovery",
-      "retry_after": "2026-12-29T14:53:36+00:00",
+      "retry_after": "2026-12-29T20:57:50+00:00",
       "sources": [],
       "status": "pending",
       "title": "Thông tư số 02/2026/TT-BCA Sửa đổi, bổ sung một số điều của Thông tư số 75/2024/TT-BCA ngày 15 tháng 11 năm 2024 của Bộ trưởng Bộ Công an quy định chi tiết một số điều của Luật Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ; Thông tư số 77/ - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-29T08:53:33+00:00"
+      "updated_at": "2026-12-29T14:57:48+00:00"
     },
     "02/2026/TT-KTNN": {
       "attempts": 3,
@@ -1231,16 +1230,28 @@
       "first_discovered_at": "2026-12-03T21:58:03+00:00",
       "last_discovered_at": "2026-12-04T11:54:53+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "historical_date_only",
       "origin": "discovery",
-      "retry_after": "2026-12-30T04:47:07+00:00",
+      "resolution": {
+        "basis": "corroborated_official_historical_date_only",
+        "checked_at": "2026-12-29",
+        "doc_number": "06/2026/TT-TANDTC",
+        "issue_date": "2026-03-09",
+        "issuer": "Tòa án nhân dân tối cao",
+        "official_references": [
+          "https://vbpq.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND384323#page=30",
+          "https://www.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND388131#page=10"
+        ],
+        "original_pdf_verified": false
+      },
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-TANDTC-Quy-che-bo-nhiem-chuc-vu-lanh-dao-quan-ly-cua-Toa-an-nhan-dan-698895.aspx",
         "https://luatvietnam.vn/co-cau-to-chuc/thong-tu-06-2026-tt-tandtc-toa-an-nhan-dan-toi-cao-429741-d1.html"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư số 06/2026/TT-TANDTC Ban hành Quy chế bổ nhiệm, bổ nhiệm lại, cho thôi giữ chức vụ, từ chức, miễn nhiệm, cách chức, tạm đình chỉ công tác, luân chuyển, điều động, biệt phái các chức vụ lãnh đạo, quản lý của Tòa án nhân dân - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-29T04:47:02+00:00"
+      "triage_reason": "Hai tài liệu công khai của cơ quan ban hành xác nhận ngày quá 60 ngày; chưa xác minh PDF gốc",
+      "updated_at": "2026-12-29T14:58:36+00:00"
     },
     "06/2026/TT-TTCP": {
       "attempts": 3,
@@ -1443,9 +1454,20 @@
       "first_discovered_at": "2026-12-02T18:18:20+00:00",
       "last_discovered_at": "2026-12-04T03:52:54+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "historical_date_only",
       "origin": "discovery",
-      "retry_after": "2026-12-30T04:47:05+00:00",
+      "resolution": {
+        "basis": "corroborated_official_historical_date_only",
+        "checked_at": "2026-12-29",
+        "doc_number": "07/2026/TT-BVHTTDL",
+        "issue_date": "2026-04-06",
+        "issuer": "Bộ Văn hóa, Thể thao và Du lịch",
+        "official_references": [
+          "https://bvhttdl.gov.vn/nang-cao-hieu-qua-trien-khai-chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa.htm",
+          "https://bvhttdl.gov.vn/Pages/chi-tiet.aspx?url=%2Fcan-tho-phan-dau-phat-trien-cac-nganh-cong-nghiep-van-hoa-dong-gop-khoang-7-vao-grdp-thanh-pho.htm"
+        ],
+        "original_pdf_verified": false
+      },
       "sources": [
         "https://phapluat.gov.vn/legal-documents/629375d0-63a9-11f1-8031-b99a648ca809",
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-07-2026-tt-bvhttdl-huong-dan-thuc-hien-mot-so-noi-dung-thuoc-chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-giai-doan-2025-2035-giai-doan-i-tu-nam-2025-den-nam-2030-thuoc-pham-vi-quan-ly-nha-nuoc-cua-bo-van-hoa-the-thao-va-du-lich--629375d0-63a9-11f1-8031-b99a648ca809",
@@ -1454,9 +1476,10 @@
         "https://luatvietnam.vn/van-hoa/thong-tu-07-2026-tt-bvhttdl-huong-dan-chuong-trinh-phat-trien-van-hoa-2025-2035-439539-d1.html",
         "https://vbpl.vn/en/van-ban/chi-tiet/thong-tu-07-2026-tt-bvhttdl-huong-dan-thuc-hien-mot-so-noi-dung-thuoc-chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa-giai-doan-2025-2035-giai-doan-i-tu-nam-2025-den-nam-2030-thuoc-pham-vi-quan-ly-nha-nuoc-cua-bo-van-hoa-the-thao-va-du-lich--629375d0-63a9-11f1-8031-b99a648ca809"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư 07/2026/TT-BVHTTDL Hướng dẫn thực hiện một số nội dung thuộc Chương trình mục tiêu quốc gia về phát triển văn hóa giai đoạn 2025 - 2035, giai đoạn I: từ năm 2025 đến năm 2030 thuộc phạm vi quản lý nhà nước của Bộ Văn hóa, Thể thao và - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-29T04:47:02+00:00"
+      "triage_reason": "Hai tài liệu công khai của cơ quan ban hành xác nhận ngày quá 60 ngày; chưa xác minh PDF gốc",
+      "updated_at": "2026-12-29T14:58:36+00:00"
     },
     "07/2026/TT-KTNN": {
       "attempts": 3,
@@ -2969,10 +2992,10 @@
       "updated_at": "2026-12-10T04:52:31+00:00"
     },
     "104/2026/TT-BCA": {
-      "attempts": 48,
+      "attempts": 49,
       "candidate_checks": {
-        "https://m.thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-104-2026-TT-BCA-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx": 3,
-        "https://phapluat.gov.vn/legal-documents/fe6a4fd0-c248-11f1-b8a4-99ddbb6f681a": 6,
+        "https://m.thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-104-2026-TT-BCA-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx": 4,
+        "https://phapluat.gov.vn/legal-documents/fe6a4fd0-c248-11f1-b8a4-99ddbb6f681a": 7,
         "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-104-2026-TT-BCA-cong-tac-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx": 29,
         "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-104-2026-TT-BCA-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx": 29,
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-104-2026-tt-bca-quy-dinh-ve-cong-tac-thi-hanh-an-hinh-su-tai-cong-dong--fe6a4fd0-c248-11f1-b8a4-99ddbb6f681a": 29
@@ -2984,7 +3007,7 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-29T14:41:09+00:00",
+      "retry_after": "2026-12-30T14:58:03+00:00",
       "sources": [
         "https://m.thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-104-2026-TT-BCA-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx",
         "https://phapluat.gov.vn/legal-documents/fe6a4fd0-c248-11f1-b8a4-99ddbb6f681a",
@@ -2994,7 +3017,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 104/2026/TT-BCA Quy định về công tác thi hành án hình sự tại cộng đồng - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-28T14:41:05+00:00"
+      "updated_at": "2026-12-29T14:58:00+00:00"
     },
     "104/2026/TT-BGDĐT": {
       "attempts": 15,
@@ -5605,24 +5628,36 @@
       "first_discovered_at": "2026-12-28T01:31:16+00:00",
       "last_discovered_at": "2026-12-28T01:31:16+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "historical_date_only",
       "origin": "discovery",
-      "retry_after": "2026-12-29T16:49:21+00:00",
+      "resolution": {
+        "basis": "corroborated_official_historical_date_only",
+        "checked_at": "2026-12-29",
+        "doc_number": "13/2026/TT-TANDTC",
+        "issue_date": "2026-05-30",
+        "issuer": "Tòa án nhân dân tối cao",
+        "official_references": [
+          "https://vbpq.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND384323",
+          "https://www.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND388131#page=10"
+        ],
+        "original_pdf_verified": false
+      },
       "sources": [
         "https://anle.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND381136",
         "https://luatvietnam.vn/tu-phap/thong-tu-13-2026-tt-tandtc-quy-dinh-ve-phong-xu-an-hoa-giai-doi-thoai-448652-d1.html",
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-13-2026-TT-TANDTC-phong-xu-an-phong-hoa-giai-doi-thoai-728300.aspx",
         "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND381136"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Thông tư 13/2026/TT-TANDTC phòng xử án phòng hòa giải đối ...",
-      "updated_at": "2026-12-29T10:49:09+00:00"
+      "triage_reason": "Hai tài liệu công khai của cơ quan ban hành xác nhận ngày quá 60 ngày; chưa xác minh PDF gốc",
+      "updated_at": "2026-12-29T14:58:36+00:00"
     },
     "131/2026/TT-BQP": {
-      "attempts": 12,
+      "attempts": 13,
       "candidate_checks": {
-        "https://luatvietnam.vn/giao-thong/thong-tu-131-2026-tt-bqp-quy-dinh-dao-tao-sat-hach-cap-giay-phep-lai-xe-quan-su-447731-d1.html": 12,
-        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx": 12
+        "https://luatvietnam.vn/giao-thong/thong-tu-131-2026-tt-bqp-quy-dinh-dao-tao-sat-hach-cap-giay-phep-lai-xe-quan-su-447731-d1.html": 13,
+        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx": 13
       },
       "created_at": "2026-12-27T08:43:25+00:00",
       "doc_number": "131/2026/TT-BQP",
@@ -5631,14 +5666,14 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-29T14:53:39+00:00",
+      "retry_after": "2026-12-29T20:57:54+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx",
         "https://luatvietnam.vn/giao-thong/thong-tu-131-2026-tt-bqp-quy-dinh-dao-tao-sat-hach-cap-giay-phep-lai-xe-quan-su-447731-d1.html"
       ],
       "status": "pending",
       "title": "Thời hạn sử dụng Giấy phép lái xe quân sự theo Thông tư 131/2026/TT-BQP ra sao? GPLX quân sự không có hiệu lực khi nào? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-29T08:53:33+00:00"
+      "updated_at": "2026-12-29T14:57:48+00:00"
     },
     "134/2026/TT-BTC": {
       "attempts": 39,
@@ -5733,10 +5768,10 @@
       "updated_at": "2026-12-14T12:02:48+00:00"
     },
     "135/2026/TT-BQP": {
-      "attempts": 25,
+      "attempts": 26,
       "candidate_checks": {
-        "https://luatvietnam.vn/giao-thong/thong-tu-135-2026-tt-bqp-kiem-dinh-an-toan-ky-thuat-va-moi-truong-xe-co-gioi-448008-d1.html": 25,
-        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx": 25
+        "https://luatvietnam.vn/giao-thong/thong-tu-135-2026-tt-bqp-kiem-dinh-an-toan-ky-thuat-va-moi-truong-xe-co-gioi-448008-d1.html": 26,
+        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx": 26
       },
       "created_at": "2026-12-23T03:25:52+00:00",
       "doc_number": "135/2026/TT-BQP",
@@ -5745,14 +5780,14 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-29T14:53:40+00:00",
+      "retry_after": "2026-12-29T20:57:56+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx",
         "https://luatvietnam.vn/giao-thong/thong-tu-135-2026-tt-bqp-kiem-dinh-an-toan-ky-thuat-va-moi-truong-xe-co-gioi-448008-d1.html"
       ],
       "status": "pending",
       "title": "Kiểm định viên xe máy, xe cơ giới trong Bộ Quốc phòng cần đáp ứng tiêu chuẩn gì theo Thông tư 135/2026/TT-BQP? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-29T08:53:33+00:00"
+      "updated_at": "2026-12-29T14:57:48+00:00"
     },
     "136/2026/TT-BTC": {
       "attempts": 3,
@@ -7074,7 +7109,7 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "151/2026/TT-BCA": {
-      "attempts": 48,
+      "attempts": 49,
       "candidate_checks": {},
       "created_at": "2026-12-02T07:05:37+00:00",
       "doc_number": "151/2026/TT-BCA",
@@ -7082,11 +7117,11 @@
       "last_discovered_at": "2026-12-10T19:02:39+00:00",
       "lookup_status": "not_found",
       "origin": "discovery",
-      "retry_after": "2026-12-29T14:41:04+00:00",
+      "retry_after": "2026-12-30T14:57:58+00:00",
       "sources": [],
       "status": "pending",
       "title": "Thông tư số 151/2026/TT-BCA Quy định chế độ, chính sách đối với huấn luyện viên, vận động viên các đội thể thao Bộ Công an tham gia tập trung tập huấn, thi đấu - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-28T14:41:01+00:00"
+      "updated_at": "2026-12-29T14:57:56+00:00"
     },
     "151/2026/TT-BTC": {
       "attempts": 40,
@@ -7262,13 +7297,13 @@
       "updated_at": "2026-12-15T11:38:22+00:00"
     },
     "154/2026/TT-BCA": {
-      "attempts": 48,
+      "attempts": 49,
       "candidate_checks": {
         "https://luatvietnam.vn/cong-nghiep/thong-tu-154-2026-tt-bca-quan-ly-dinh-danh-va-truy-xuat-nguon-goc-hoa-chat-dac-biet-448377-d1.html": 20,
         "https://m.thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-va-xac-thuc-dien-tu-717340.aspx": 19,
         "https://thuvienphapluat.vn/van-ban/EN/Thuong-mai/Circular-154-2026-TT-BCA-management-of-chemicals-requiring-special-control-on-electronic-identification/736516/tieng-anh.aspx": 19,
-        "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-154-2026-TT-BCA-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-dien-tu-717340.aspx": 19,
-        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-154-2026-tt-bca-quy-dinh-ve-quan-ly-dinh-danh-va-truy-xuat-nguon-goc-doi-voi-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-va-xac-thuc-dien-tu--16c868e0-c30d-11f1-bd4a-63b5238d0b1c": 19
+        "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-154-2026-TT-BCA-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-dien-tu-717340.aspx": 20,
+        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-154-2026-tt-bca-quy-dinh-ve-quan-ly-dinh-danh-va-truy-xuat-nguon-goc-doi-voi-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-va-xac-thuc-dien-tu--16c868e0-c30d-11f1-bd4a-63b5238d0b1c": 20
       },
       "created_at": "2026-12-02T09:48:35+00:00",
       "doc_number": "154/2026/TT-BCA",
@@ -7277,17 +7312,17 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-29T14:41:05+00:00",
+      "retry_after": "2026-12-30T14:57:59+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-154-2026-TT-BCA-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-dien-tu-717340.aspx",
-        "https://luatvietnam.vn/cong-nghiep/thong-tu-154-2026-tt-bca-quan-ly-dinh-danh-va-truy-xuat-nguon-goc-hoa-chat-dac-biet-448377-d1.html",
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-154-2026-tt-bca-quy-dinh-ve-quan-ly-dinh-danh-va-truy-xuat-nguon-goc-doi-voi-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-va-xac-thuc-dien-tu--16c868e0-c30d-11f1-bd4a-63b5238d0b1c",
         "https://thuvienphapluat.vn/van-ban/EN/Thuong-mai/Circular-154-2026-TT-BCA-management-of-chemicals-requiring-special-control-on-electronic-identification/736516/tieng-anh.aspx",
-        "https://m.thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-va-xac-thuc-dien-tu-717340.aspx"
+        "https://m.thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-va-xac-thuc-dien-tu-717340.aspx",
+        "https://luatvietnam.vn/cong-nghiep/thong-tu-154-2026-tt-bca-quan-ly-dinh-danh-va-truy-xuat-nguon-goc-hoa-chat-dac-biet-448377-d1.html"
       ],
       "status": "pending",
       "title": "Phòng Cảnh sát QLHC về TTXH: Những điểm mới của Thông tư số 154/2026/TT-BCA về quản lý hóa chất trên Nền tảng định danh điện tử - Công an Thành phố Hải Phòng",
-      "updated_at": "2026-12-28T14:41:01+00:00"
+      "updated_at": "2026-12-29T14:57:56+00:00"
     },
     "154/2026/TT-BTC": {
       "attempts": 40,
@@ -7897,9 +7932,20 @@
       "first_discovered_at": "2026-12-05T08:57:07+00:00",
       "last_discovered_at": "2026-12-29T00:55:24+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "historical_date_only",
       "origin": "discovery",
-      "retry_after": "2026-12-30T01:04:09+00:00",
+      "resolution": {
+        "basis": "corroborated_official_historical_date_only",
+        "checked_at": "2026-12-29",
+        "doc_number": "16/2026/TT-TANDTC",
+        "issue_date": "2026-09-10",
+        "issuer": "Tòa án nhân dân tối cao",
+        "official_references": [
+          "https://vbpq.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND384323#page=32",
+          "https://www.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND388131#page=10"
+        ],
+        "original_pdf_verified": false
+      },
       "sources": [
         "https://tttp.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119&Tab=vblq",
         "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119",
@@ -7908,9 +7954,10 @@
         "https://luatvietnam.vn/hanh-chinh/thong-tu-16-2026-tt-tandtc-quy-dinh-cong-khai-hoat-dong-toa-an-nhan-dan-448134-d1.html",
         "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-16-2026-TT-TANDTC-cong-khai-hoat-dong-cua-Toa-an-nhan-dan-726002.aspx"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "16/2026/TT-TANDTC : Thông tư 16/2026/TT-TANDTC quy định về công khai hoạt động của Tòa án nhân dân",
-      "updated_at": "2026-12-29T01:03:57+00:00"
+      "triage_reason": "Hai tài liệu công khai của cơ quan ban hành xác nhận ngày quá 60 ngày; chưa xác minh PDF gốc",
+      "updated_at": "2026-12-29T14:58:36+00:00"
     },
     "160/2026/TT-BTC": {
       "attempts": 8,
@@ -9550,10 +9597,10 @@
       "updated_at": "2026-12-20T10:28:31+00:00"
     },
     "178/2026/TT-BCA": {
-      "attempts": 48,
+      "attempts": 49,
       "candidate_checks": {
-        "https://luatvietnam.vn/giao-duc/thong-tu-178-2026-tt-bca-quy-dinh-cham-dut-truoc-thoi-han-giao-duc-tai-truong-giao-duong-458330-d1.html": 47,
-        "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-178-2026-TT-BCA-cham-dut-truoc-thoi-han-chap-hanh-bien-phap-giao-duc-tai-truong-giao-duong-736175.aspx": 47
+        "https://luatvietnam.vn/giao-duc/thong-tu-178-2026-tt-bca-quy-dinh-cham-dut-truoc-thoi-han-giao-duc-tai-truong-giao-duong-458330-d1.html": 48,
+        "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-178-2026-TT-BCA-cham-dut-truoc-thoi-han-chap-hanh-bien-phap-giao-duc-tai-truong-giao-duong-736175.aspx": 48
       },
       "created_at": "2026-12-02T07:04:44+00:00",
       "doc_number": "178/2026/TT-BCA",
@@ -9563,14 +9610,14 @@
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/giao-duc/thong-tu-178-2026-tt-bca-quy-dinh-cham-dut-truoc-thoi-han-giao-duc-tai-truong-giao-duong-458330-d1.html",
-      "retry_after": "2026-12-29T14:41:05+00:00",
+      "retry_after": "2026-12-30T14:58:00+00:00",
       "sources": [
         "https://luatvietnam.vn/giao-duc/thong-tu-178-2026-tt-bca-quy-dinh-cham-dut-truoc-thoi-han-giao-duc-tai-truong-giao-duong-458330-d1.html",
         "https://thuvienphapluat.vn/van-ban/Thu-tuc-To-tung/Thong-tu-178-2026-TT-BCA-cham-dut-truoc-thoi-han-chap-hanh-bien-phap-giao-duc-tai-truong-giao-duong-736175.aspx"
       ],
       "status": "pending",
       "title": "Thông tư 178/2026/TT-BCA: Quy định chấm dứt trước thời hạn giáo dục tại trường giáo dưỡng - LuatVietnam",
-      "updated_at": "2026-12-29T14:28:45+00:00"
+      "updated_at": "2026-12-29T14:57:56+00:00"
     },
     "178/2026/TT-BQP": {
       "attempts": 5,
