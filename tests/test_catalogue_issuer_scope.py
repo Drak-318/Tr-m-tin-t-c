@@ -111,10 +111,12 @@ class CatalogueIssuerScope(unittest.TestCase):
             ("Quyết định 8729/QĐ-UBND TP.HCM 2026 thành lập Mô hình một cửa chăm sóc sức khỏe phụ nữ và trẻ em bị bạo lực", "8729/QĐ-UBND", "Quyết định", "UBND thành phố Hồ Chí Minh", "https://luatvietnam.vn/y-te/quyet-dinh-8729-qd-ubnd-tp-hcm-2026-thanh-lap-mo-hinh-mot-cua-cham-soc-suc-khoe-phu-nu-va-tre-em-bi-bao-luc-462554-d2.html"),
             ("Quyết định 4065/QĐ-UBND Hưng Yên 2026 duyệt quy trình thủ tục hành chính lĩnh vực Điện", "4065/QĐ-UBND", "Quyết định", "UBND tỉnh Hưng Yên", "https://luatvietnam.vn/hanh-chinh/quyet-dinh-4065-qd-ubnd-hung-yen-2026-duyet-quy-trinh-thu-tuc-hanh-chinh-linh-vuc-dien-462533-d2.html"),
             ("Kế hoạch 501/KH-UBND Hưng Yên 2026 triển khai thi hành Luật Hòa giải ở cơ sở", "501/KH-UBND", "Kế hoạch", "UBND tỉnh Hưng Yên", "https://luatvietnam.vn/tu-phap/ke-hoach-501-kh-ubnd-hung-yen-2026-trien-khai-thi-hanh-luat-hoa-giai-o-co-so-462536-d2.html"),
+            ("Quyết định 171/2026/QĐ-UBND Đắk Lắk quy định tạm ứng tiền dịch vụ môi trường rừng", "171/2026/QĐ-UBND", "Quyết định", "UBND tỉnh Đắk Lắk", "https://luatvietnam.vn/tai-nguyen/quyet-dinh-171-2026-qd-ubnd-dak-lak-quy-dinh-tam-ung-tien-dich-vu-moi-truong-rung-462587-d2.html"),
         )
         today=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
         day=today.strftime("%d/%m/%Y")
         roots=("https://luatvietnam.vn/van-ban/tim-kiem.html",
+               "https://luatvietnam.vn/van-ban/tim-kiem.html?AdvancedSearch=1",
                "https://luatvietnam.vn/van-ban/tim-kiem.html?RowAmount=20&PageSize=20&PageIndex=2")
         data=load_source_config()
         for root in roots:
