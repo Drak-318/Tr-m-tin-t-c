@@ -9,6 +9,65 @@ class PdfCompletionTests(unittest.TestCase):
         self.news={"doc_number":"432/2026/NĐ-CP","doc_type":"Nghị định","agency":"Chính phủ","title":"Quy định mới về quỹ dự trữ phát hành tiền","link":"https://baochinhphu.vn/432.htm","document_date":"2026-12-01"}
         self.pdf={**self.news,"attachment_kind":"pdf","attachment_url":"https://datafiles.chinhphu.vn/432.pdf","date_source":"document_first_page","issue_date":"2026-12-01"}
         self.now=datetime(2026,12,2,tzinfo=timezone.utc)
+    def test_historical_date_only_keeps_exact_tasks_without_pdf_claim(self):
+        from scanner.pdf_completion import HISTORICAL_DATE_ONLY_AUDITS, triage_pdf_backlog
+        import copy
+        now=datetime(2026,12,29,tzinfo=timezone.utc)
+        def row(ref,a):
+            return {"doc_number":ref,"status":"pending","title":a["title"],
+                    "created_at":a["created_at"],"sources":[a["source"]],
+                    "attempts":82,"retry_after":"2026-12-30T12:00:00+00:00"}
+        items={ref:row(ref,a) for ref,a in HISTORICAL_DATE_ONLY_AUDITS.items()}
+        original=copy.deepcopy(items)
+        q={"items":items}
+        self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],4)
+        for ref,entry in items.items():
+            self.assertEqual(entry["status"],"excluded_old")
+            self.assertEqual(entry["lookup_status"],"historical_date_only")
+            self.assertFalse(entry["resolution"]["original_pdf_verified"])
+            self.assertEqual(len(entry["resolution"]["official_references"]),2)
+            self.assertNotIn("proof",entry)
+            self.assertNotIn("receipt_status",entry)
+            self.assertNotIn("retry_after",entry)
+            self.assertEqual(entry["attempts"],original[ref]["attempts"])
+            self.assertEqual(entry["sources"],original[ref]["sources"])
+            self.assertEqual(entry["title"],original[ref]["title"])
+            self.assertEqual(entry["created_at"],original[ref]["created_at"])
+            self.assertIsNone(completion_document(entry,now=now))
+        self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],0)
+        ref="06/2026/TT-TANDTC"
+        a=HISTORICAL_DATE_ONLY_AUDITS[ref]
+        for delta in ({"title":"A different subject"},{"created_at":"2026-12-29T00:00:00+00:00"},
+                      {"sources":["https://example.org/6"]},{"previous_link":"https://toaan.gov.vn/old"},
+                      {"receipt_status":"pdf_updated"},{"issue_date":"2026-12-28"},{"status":"ready"}):
+            pending={**row(ref,a),**delta}
+            self.assertEqual(triage_pdf_backlog({"items":{ref:pending}},now)["excluded_old"],0)
+        self.assertEqual(triage_pdf_backlog({"items":{ref:row(ref,a)}},datetime(2026,3,10,tzinfo=timezone.utc))["excluded_old"],0)
+
+    def test_historical_date_only_reopens_on_conflicting_verified_original_only(self):
+        from scanner.pdf_completion import HISTORICAL_DATE_ONLY_AUDITS, triage_pdf_backlog
+        now=datetime(2026,12,29,tzinfo=timezone.utc)
+        ref="06/2026/TT-TANDTC"
+        a=HISTORICAL_DATE_ONLY_AUDITS[ref]
+        entry={"doc_number":ref,"status":"pending","title":a["title"],
+               "created_at":a["created_at"],"sources":[a["source"]]}
+        q={"items":{ref:entry}}
+        self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],1)
+        new={"doc_number":ref,"doc_type":"Thông tư","title":"Thông tư 06/2026/TT-TANDTC giả lập",
+             "agency":"Tòa án nhân dân tối cao","issue_date":"2026-12-27",
+             "attachment_url":"https://datafiles.chinhphu.vn/fixture-06.pdf","attachment_kind":"pdf",
+             "date_source":"document_first_page","header_evidence":True}
+        for delta in ({"header_evidence":False},{"date_source":"source_posted_day"},{"agency":"Bộ Tư pháp"},
+                      {"attachment_url":"https://example.org/file.pdf"},{"issue_date":a["date"]}):
+            self.assertFalse(schedule(q,{**new,**delta},now=now))
+        self.assertEqual(entry["status"],"excluded_old")
+        self.assertTrue(schedule(q,new,now=now))
+        self.assertEqual(entry["status"],"ready")
+        self.assertEqual(entry["proof"]["date"],"2026-12-27")
+        self.assertEqual(entry["prior_historical_date_resolution"]["issue_date"],a["date"])
+        self.assertEqual(entry["prior_historical_date_resolution"]["prior_title"],a["title"])
+        self.assertNotIn("receipt_status",entry)
+
     def test_news_is_not_pdf_and_later_file_upgrades_same_task(self):
         queue={"items":{}}
         self.assertFalse(verified_pdf(self.news))
