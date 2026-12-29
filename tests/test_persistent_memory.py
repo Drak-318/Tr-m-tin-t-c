@@ -304,6 +304,37 @@ class PersistentMemoryTests(unittest.TestCase):
         self.assertEqual([row["name"] for row in deferred], ["Recent"])
         self.assertEqual(deferred[0]["retry_delay_minutes"], 30)
 
+    def test_sustained_noncore_404_daily_probe_preserves_other_sources(self):
+        now=datetime(2026,12,29,16,0,tzinfo=timezone.utc)
+        base={"status":"retry_pending","attempts":10,"http_status":404,"last_error":"HTTP: Website trả HTTP 404",
+              "first_failed_at":(now-timedelta(hours=52)).isoformat(),
+              "last_failed_at":(now-timedelta(hours=8)).isoformat(),
+              "primary_access_ok":False,"fallback_used":False,"last_items_collected":0}
+        cases={
+            "stale":base,
+            "core":base,
+            "few":{**base,"attempts":5},
+            "short":{**base,"first_failed_at":(now-timedelta(hours=10)).isoformat()},
+            "fallback":{**base,"fallback_used":True},
+            "items":{**base,"last_items_collected":2},
+            "unknown":{**base,"first_failed_at":"bad"},
+            "healthy":{**base,"status":"recovered"},
+            "503":{**base,"http_status":503,"last_error":"HTTP: Website trả HTTP 503"}
+        }
+        sources=[{"name":name,"url":"https://example.gov.vn/"+name} for name in cases]
+        memory._write_json(memory.SOURCE_RETRY_QUEUE_PATH,{"version":1,"items":{row["url"]:cases[row["name"]] for row in sources}})
+        core=["https://example.gov.vn/core"]
+        due,deferred=memory.filter_sources_due_for_retry(sources,now=now,priority_retry_urls=core)
+        self.assertEqual([row["name"] for row in deferred],["stale"])
+        self.assertEqual(deferred[0]["retry_delay_minutes"],1440)
+        self.assertEqual({row["name"] for row in due},set(cases)-{"stale"})
+        due,deferred=memory.filter_sources_due_for_retry(sources,now=now+timedelta(hours=16),priority_retry_urls=core)
+        self.assertEqual(len(due),len(sources))
+        self.assertEqual(deferred,[])
+        # A scan deferral does not set status recovered or delete the retry record.
+        self.assertEqual(memory.load_source_retry_queue()["https://example.gov.vn/stale"]["status"],"retry_pending")
+
+
     def test_http_403_uses_24_hour_cooldown(self):
         now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
         url = "https://blocked.gov.vn/list"
