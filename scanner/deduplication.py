@@ -40,7 +40,7 @@ def danang_detail_key(url):
 
 
 def audited_party_document_key(url):
-    """Only the verified December 2026 directive's public representations.
+    """Only independently verified December 2026 Party-document representations.
 
     Both detail pages gave the same own number/date/issuer and their signed
     PDF files were byte-identical. The news page directly links that detail.
@@ -53,6 +53,13 @@ def audited_party_document_key(url):
         slug="chi-thi-so-22-ct-tw-ngay-22-12-2026-cua-bo-chinh-tri-ve-tang-cuong-vai-tro-lanh-dao-cua-dang-doi-voi-hoat-dong-giam-sat-.html"
         canonical="https://tulieuvankien.dangcongsan.vn/he-thong-van-ban/van-ban-cua-dang/"+slug
         pairs=parse_qsl(p.query,keep_blank_values=True)
+        # 10-TB/CQTTBCĐ: the full-text news directly links the numbered
+        # detail; both exact category variants show the same fields.
+        # Keep the linked PDF separately eligible for attachment enrichment.
+        notification="/he-thong-van-ban/van-ban-cua-dang/thong-bao-ket-luan-so-10-tb-cqttbcd-ngay-26-12-2026-cua-ban-chi-dao-chuyen-doi-so-trong-cac-co-quan-dang-tai-hoi-nghi-to.html"
+        if p.hostname=="tulieuvankien.dangcongsan.vn":
+            if (p.path==notification and pairs in ([],[("categoryId","102000091")],[("categoryId","102000092")])) or (p.path=="/chu-chuong-chinh-sach-moi/thong-bao-ket-luan-cua-ban-chi-dao-chuyen-doi-so-trong-cac-co-quan-dang-tai-hoi-nghi-tong-ket-cong-tac-nam-2026-va-trien.html" and not pairs):
+                return "https://tulieuvankien.dangcongsan.vn"+notification
         if p.hostname=="tulieuvankien.dangcongsan.vn" and p.path=="/he-thong-van-ban/van-ban-cua-dang/"+slug and pairs in ([],[("categoryId","102000092")]):
             return canonical
         if p.hostname=="dangcongsan.vn" and p.path=="/van-ban-cua-dang/"+slug and not pairs:
