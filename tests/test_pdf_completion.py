@@ -20,7 +20,7 @@ class PdfCompletionTests(unittest.TestCase):
         items={ref:row(ref,a) for ref,a in HISTORICAL_DATE_ONLY_AUDITS.items()}
         original=copy.deepcopy(items)
         q={"items":items}
-        self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],4)
+        self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],8)
         for ref,entry in items.items():
             self.assertEqual(entry["status"],"excluded_old")
             self.assertEqual(entry["lookup_status"],"historical_date_only")

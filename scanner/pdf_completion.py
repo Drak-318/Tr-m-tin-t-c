@@ -1583,6 +1583,46 @@ HISTORICAL_DATE_ONLY_AUDITS = {
             "https://bvhttdl.gov.vn/Pages/chi-tiet.aspx?url=%2Fcan-tho-phan-dau-phat-trien-cac-nganh-cong-nghiep-van-hoa-dong-gop-khoang-7-vao-grdp-thanh-pho.htm"
         ]
     },
+    "04/2026/TT-NHNN": {
+        "date": "2026-03-31",
+        "title": "Cách tính phí bảo hiểm tiền gửi theo Thông tư 04/2026/TT-NHNN như thế nào? - LuatVietnam",
+        "created_at": "2026-12-28T03:45:17+00:00",
+        "source": "https://thuvienphapluat.vn/van-ban/EN/Tien-te-Ngan-hang/Circular-04-2026-TT-NHNN-guidance-for-certain-aspects-of-deposit-insurance-activities/704488/tieng-anh.aspx",
+        "official_references": [
+            "https://congbao.chinhphu.vn/van-ban/thong-tu-so-04-2026-tt-nhnn-469397.htm",
+            "https://www.div.gov.vn/to-chuc-tham-gia-bao-hiem-tien-gui-can-luu-y-gi-khi-tinh-va-nop-phi-bao-hiem-tien-gui"
+        ]
+    },
+    "05/2026/TT-BCA": {
+        "date": "2026-01-10",
+        "title": "Thông tư 05/2026/TT-BCA quy định chế độ, chính sách đối với công an đã xuất ngũ, thôi việc như thế nào? - LuatVietnam",
+        "created_at": "2026-12-28T04:15:25+00:00",
+        "source": "https://luatvietnam.vn/lao-dong/thong-tu-05-2026-tt-bca-che-do-chinh-sach-cho-can-bo-chien-si-cong-an-nhan-dan-431616-d1.html",
+        "official_references": [
+            "https://bocongan.gov.vn/media/bca-media/library-20260612143039-e75fc73d-190d-4ac8-be77-e7f0dfc9a8a6-quyet-inh-2052-2026.pdf#page=1",
+            "https://pbgdpl.cantho.gov.vn/quy-dinh-ho-so-xet-huong-che-do-va-trinh-tu-trach-nhiem-thoi-han-giai-quyet-che-do-huu-tri-che-do-tro-cap-mot-lan-doi-voi-doi-tuong-tham-gia-chien-tranh-bao-ve-to-quoc-lam-nhiem-vu-quoc-te-o-campuchia-giup-ban-lao"
+        ]
+    },
+    "09/2026/TT-BCA": {
+        "date": "2026-01-21",
+        "title": "Thông tư số 09/2026/TT-BCA Quy định về tổ chức lễ tang trong Công an nhân dân - Cổng Pháp luật quốc gia",
+        "created_at": "2026-12-12T04:27:53+00:00",
+        "source": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-09-2026-TT-BCA-to-chuc-le-tang-trong-Cong-an-nhan-dan-702006.aspx",
+        "official_references": [
+            "https://mps.gov.vn/hoi-dap/chi-tiet-cau-hoi/82941db7-331d-4b3c-9baf-f27a1b9619c8?page=%2Fbo-voi-cu-tri",
+            "https://pbgdpl.cantho.gov.vn/quy-dinh-ve-nghi-thuc-le-tang-va-trach-nhiem-to-chuc-le-tang"
+        ]
+    },
+    "44/2026/TT-BTC": {
+        "date": "2026-04-22",
+        "title": "Trọn bộ Mẫu báo cáo giám sát đánh giá đầu tư dự án đầu tư theo Thông tư 44/2026/TT-BTC bao gồm gì? - Thư Viện Pháp Luật",
+        "created_at": "2026-12-10T04:17:09+00:00",
+        "source": "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-44-2026-TT-BTC-mau-bao-cao-giam-sat-danh-gia-dau-tu-che-do-bao-cao-truc-tuyen-703171.aspx",
+        "official_references": [
+            "https://portal.mof.gov.vn/hoidapcstc/home/cthoidap/161407",
+            "https://stc.quangngai.gov.vn/thong-tin-hoat-dong-nganh/thuc-hien-bao-cao-giam-sat-danh-gia-dau-tu-theo-thong-tu-so-44-2026-tt-btc-ngay-22-4-2026-cua-bo-tai-chinh..html"
+        ]
+    },
 }
 
 
@@ -1603,7 +1643,7 @@ def triage_exact_historical_date_only(ref,row,now):
                            "issuer":issuer_from_document_number(ref),
                            "official_references":list(audit["official_references"]),
                            "checked_at":"2026-12-29","original_pdf_verified":False},
-               triage_reason="Hai tài liệu công khai của cơ quan ban hành xác nhận ngày quá 60 ngày; chưa xác minh PDF gốc",
+               triage_reason="Hai tài liệu công khai chính thức đối chứng ngày quá 60 ngày; chưa xác minh PDF gốc",
                updated_at=now.isoformat(timespec="seconds"))
     row.pop("retry_after",None)
     return True
