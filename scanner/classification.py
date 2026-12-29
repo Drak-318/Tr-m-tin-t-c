@@ -25,6 +25,17 @@ def _is_draft_title(title):
 def classify_document(title,agency="",doc_type="",doc_number="",source_url="",*,issued_instrument=False):
     s=f"{title} {agency} {doc_number} {source_url}".casefold()
     if _is_draft_title(title) and not issued_instrument: return "Dự thảo"
+    # Office-specific Party identifiers have a type code before the issuer,
+    # not /TW. Require the exact observed own series and issuing body rather
+    # than a Party word in the subject or the posting portal name.
+    party_offices=((r"\d+-HD/BTCTW","Ban Tổ chức Trung ương","Hướng dẫn"),
+                   (r"\d+-HD/BTGTW","Ban Tuyên giáo Trung ương","Hướng dẫn"),
+                   (r"\d+-(?:QĐ|QD)/VPTW","Văn phòng Trung ương Đảng","Quyết định"),
+                   (r"\d+-TB/CQTTBCĐ","Văn phòng Trung ương Đảng","Thông báo"))
+    office=re.sub(r"\s+"," ",str(agency or "")).strip().casefold()
+    if any(office==issuer.casefold() and doc_type==kind and re.fullmatch(pattern,str(doc_number or "").strip(),re.I)
+           for pattern,issuer,kind in party_offices):
+        return "Văn bản Đảng"
     if any(x in str(agency).casefold() for x in ("văn kiện đảng","ban chấp hành trung ương","ban bí thư","bộ chính trị","đảng cộng sản","đảng bộ","tỉnh ủy","tỉnh uỷ","thành ủy","thành uỷ")) or re.search(r"(?:NQ|CT|KL|QĐ|QD|HD|HĐ|CV)(?:-|/)(?:TW|TU)(?:$|/)",str(doc_number),re.I): return "Văn bản Đảng"
     if doc_type=="Công văn" or re.search(r"(?:^|/)CV-|/VPCP-|/BTC-|/BTP-|/BXD-",str(doc_number),re.I): return "Công văn"
     # Local HĐND/UBND instruments are kept distinct from central normative documents.

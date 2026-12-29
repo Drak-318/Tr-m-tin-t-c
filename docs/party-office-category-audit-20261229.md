@@ -1,0 +1,5 @@
+# Party office category audit, 29 December 2026
+
+The actual Sheet row for 17-HD/BTCTW was registered 28/12/2026 19:22:16 at the exact official Party catalogue URL, number 17-HD/BTCTW and issuer Ban Tổ chức Trung ương; existing fingerprint 4095e6e3fa56337b5dd5ddb4b94c77b2bd94f75dc9452e5809d1a84764383522 is recorded in the source spreadsheet. Category was Văn bản khác, not Văn bản Đảng. The correct issue date is 27/12/2026, effective 01/01/2027 as confirmed separately on the PDF; neither is the scan timestamp. The source's effective-date field is inconsistent, so no new effective-date claims are exported from it.
+
+Use only the previously audited own Party office series with compatible issuing body and type to classify new rows, including 10-TB/CQTTBCĐ after the number/issuer fix. Do not infer Party status from a cited number or an unrelated title. Draft guard remains first. Existing historic row and key remain unchanged pending safe receiver migration; no direct data edits or retroactive PDF receipt claim.
