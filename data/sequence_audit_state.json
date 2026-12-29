@@ -127,11 +127,11 @@
       "status": "error"
     },
     "102/2026/TT-BGD": {
-      "attempts": 873,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-29T14:11:20+00:00",
-      "retry_after": "2026-12-30T14:11:20+00:00",
-      "status": "no_result"
+      "attempts": 874,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T14:47:35+00:00",
+      "retry_after": "2026-12-30T14:47:35+00:00",
+      "status": "error"
     },
     "102/2026/TT-BGDDT": {
       "attempts": 1,
@@ -253,10 +253,10 @@
       "status": "no_result"
     },
     "106/2026/TT-BXD": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:50+00:00",
-      "retry_after": "2026-12-29T14:26:50+00:00",
+      "last_checked_at": "2026-12-29T14:47:45+00:00",
+      "retry_after": "2026-12-30T14:47:45+00:00",
       "status": "error"
     },
     "107/2026/TT-BGD": {
@@ -561,11 +561,11 @@
       "status": "error"
     },
     "120/2026/TT-BGDĐT": {
-      "attempts": 4,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:39+00:00",
-      "retry_after": "2026-12-29T14:26:39+00:00",
-      "status": "error"
+      "attempts": 5,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-29T14:47:36+00:00",
+      "retry_after": "2026-12-30T14:47:36+00:00",
+      "status": "no_result"
     },
     "121/2026/TT-BGD": {
       "attempts": 2,
@@ -1548,11 +1548,11 @@
       "status": "error"
     },
     "190/2026/TT-BCA": {
-      "attempts": 7,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:37+00:00",
-      "retry_after": "2026-12-29T14:26:37+00:00",
-      "status": "error"
+      "attempts": 8,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-29T14:47:37+00:00",
+      "retry_after": "2026-12-30T14:47:37+00:00",
+      "status": "no_result"
     },
     "190/2026/TT-BCA-C06": {
       "attempts": 2,
@@ -1744,11 +1744,11 @@
       "status": "error"
     },
     "199/2026/TT-BTC": {
-      "attempts": 3,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:43+00:00",
-      "retry_after": "2026-12-29T14:26:43+00:00",
-      "status": "error"
+      "attempts": 4,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-29T14:47:41+00:00",
+      "retry_after": "2026-12-30T14:47:41+00:00",
+      "status": "no_result"
     },
     "2/2026/QH15": {
       "attempts": 167,
@@ -2591,10 +2591,10 @@
       "status": "error"
     },
     "249/2026/TT-BQP": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:59+00:00",
-      "retry_after": "2026-12-29T14:26:59+00:00",
+      "last_checked_at": "2026-12-29T14:47:54+00:00",
+      "retry_after": "2026-12-30T14:47:54+00:00",
       "status": "error"
     },
     "25/2026/TT-BNG": {
@@ -2745,10 +2745,10 @@
       "status": "error"
     },
     "29/2026/TT-BNG": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:47+00:00",
-      "retry_after": "2026-12-29T14:26:47+00:00",
+      "last_checked_at": "2026-12-29T14:47:44+00:00",
+      "retry_after": "2026-12-30T14:47:44+00:00",
       "status": "error"
     },
     "29/2026/TT-BNV": {
@@ -2843,10 +2843,10 @@
       "status": "error"
     },
     "30/2026/TT-TANDTC": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:49+00:00",
-      "retry_after": "2026-12-29T14:26:49+00:00",
+      "last_checked_at": "2026-12-29T14:47:46+00:00",
+      "retry_after": "2026-12-30T14:47:46+00:00",
       "status": "error"
     },
     "31/2026/TT-BNG": {
@@ -2955,10 +2955,10 @@
       "status": "found"
     },
     "34/2026/TT-BTP": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:44+00:00",
-      "retry_after": "2026-12-29T14:26:44+00:00",
+      "last_checked_at": "2026-12-29T14:47:42+00:00",
+      "retry_after": "2026-12-30T14:47:42+00:00",
       "status": "error"
     },
     "34/2026/TT-BVHTTDL": {
@@ -3410,10 +3410,10 @@
       "status": "error"
     },
     "44/2026/TT-BVHTTDL": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:46+00:00",
-      "retry_after": "2026-12-29T14:26:46+00:00",
+      "last_checked_at": "2026-12-29T14:47:43+00:00",
+      "retry_after": "2026-12-30T14:47:43+00:00",
       "status": "error"
     },
     "44/2026/TT-NHNN": {
@@ -3704,10 +3704,10 @@
       "status": "error"
     },
     "465/2026/NĐ-CP": {
-      "attempts": 6,
+      "attempts": 7,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:41+00:00",
-      "retry_after": "2026-12-29T14:26:41+00:00",
+      "last_checked_at": "2026-12-29T14:47:40+00:00",
+      "retry_after": "2026-12-30T14:47:40+00:00",
       "status": "error"
     },
     "465/2026/TT-BNNMT": {
@@ -4047,10 +4047,10 @@
       "status": "error"
     },
     "491/2026/TT-BNNMT": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:55+00:00",
-      "retry_after": "2026-12-29T14:26:55+00:00",
+      "last_checked_at": "2026-12-29T14:47:52+00:00",
+      "retry_after": "2026-12-30T14:47:52+00:00",
       "status": "error"
     },
     "492/2026/TT-BNNMT": {
@@ -4124,10 +4124,10 @@
       "status": "no_result"
     },
     "50/2026/TT-BNV": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:57+00:00",
-      "retry_after": "2026-12-29T14:26:57+00:00",
+      "last_checked_at": "2026-12-29T14:47:53+00:00",
+      "retry_after": "2026-12-30T14:47:53+00:00",
       "status": "error"
     },
     "50/2026/TT-BVHTTDL": {
@@ -4607,10 +4607,10 @@
       "status": "no_result"
     },
     "67/2026/QH16": {
-      "attempts": 14,
+      "attempts": 15,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:38+00:00",
-      "retry_after": "2026-12-29T14:26:38+00:00",
+      "last_checked_at": "2026-12-29T14:47:39+00:00",
+      "retry_after": "2026-12-30T14:47:39+00:00",
       "status": "error"
     },
     "67/2026/TT-BCT": {
@@ -5020,10 +5020,10 @@
       "status": "error"
     },
     "76/2026/TT-NHNN": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:26:52+00:00",
-      "retry_after": "2026-12-29T14:26:52+00:00",
+      "last_checked_at": "2026-12-29T14:47:49+00:00",
+      "retry_after": "2026-12-30T14:47:49+00:00",
       "status": "error"
     },
     "77/2026/TT-BCT": {
@@ -5314,10 +5314,10 @@
       "status": "no_result"
     },
     "82/2026/TT-BYT": {
-      "attempts": 2,
+      "attempts": 3,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:27:02+00:00",
-      "retry_after": "2026-12-29T14:27:02+00:00",
+      "last_checked_at": "2026-12-29T14:47:48+00:00",
+      "retry_after": "2026-12-30T14:47:48+00:00",
       "status": "error"
     },
     "82/2026/TT-NHNN": {
@@ -5797,11 +5797,11 @@
       "status": "found"
     },
     "94/2026/TT-BKHCN": {
-      "attempts": 3,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-28T14:26:54+00:00",
-      "retry_after": "2026-12-29T14:26:54+00:00",
-      "status": "no_result"
+      "attempts": 4,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T14:47:51+00:00",
+      "retry_after": "2026-12-30T14:47:51+00:00",
+      "status": "error"
     },
     "94/2026/TT-BXD": {
       "attempts": 10,
@@ -5916,10 +5916,10 @@
       "status": "error"
     },
     "98/2026/TT-BCT": {
-      "attempts": 3,
+      "attempts": 4,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T14:27:00+00:00",
-      "retry_after": "2026-12-29T14:27:00+00:00",
+      "last_checked_at": "2026-12-29T14:47:50+00:00",
+      "retry_after": "2026-12-30T14:47:50+00:00",
       "status": "error"
     },
     "98/2026/TT-BGD": {
