@@ -7,6 +7,20 @@ from scanner.export_lane import enqueue_scan_exports, drain_fresh, is_fresh_pack
 
 
 class FreshExportTests(unittest.TestCase):
+    def test_radar_metadata_timeout_uses_only_existing_budget(self):
+        from scanner.export_lane import legacy_request_timeout
+        radar={"new_docs":[],"review_docs":[{"link":"review"}],"review_updates":[{"link":"review"}],"refresh_radar":True}
+        self.assertEqual(legacy_request_timeout(radar,60),40)
+        self.assertEqual(legacy_request_timeout(radar,50),35)
+        self.assertEqual(legacy_request_timeout(radar,39),24)
+        self.assertEqual(legacy_request_timeout(radar,30),20)
+        self.assertEqual(legacy_request_timeout(radar,9.8),9)
+        self.assertEqual(legacy_request_timeout(radar,1.9),1)
+        for ordinary in ({**radar,"refresh_radar":False},{**radar,"refresh_radar":"true"},{**radar,"new_docs":[self.doc(1)]},{"new_docs":[],"review_docs":[{"link":"other"}]}):
+            self.assertEqual(legacy_request_timeout(ordinary,60),20)
+            self.assertEqual(legacy_request_timeout(ordinary,7),7)
+
+
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)

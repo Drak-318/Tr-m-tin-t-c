@@ -1545,7 +1545,7 @@ def main():
     if WEB_APP_URL and pending_exports:
         try:
             receiver_health=receiver_health or check_receiver_version()
-            from scanner.export_lane import drain_fresh
+            from scanner.export_lane import drain_fresh, legacy_request_timeout
             fresh_result=drain_fresh(state,receiver_health,deadline=time.monotonic()+60,max_batches=6)
             saved+=fresh_result["added"]
             accumulate_delivery_receipts(delivery_receipts,fresh_result)
@@ -1573,7 +1573,7 @@ def main():
                 export_result=save_results_in_batches(
                     payload.get("new_docs",[]),payload.get("source_status",[]),SAVE_BATCH_SIZE,
                     payload.get("review_docs",[]),payload.get("review_updates",[]),receiver=receiver_health,
-                    request_timeout=min(20,max(1,int(remaining))),request_attempts=1,
+                    request_timeout=legacy_request_timeout(payload,remaining),request_attempts=1,
                     refresh_radar=payload.get("refresh_radar")
                 )
                 # Checkpoint after EACH explicit receiver receipt. A failure
