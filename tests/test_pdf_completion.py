@@ -12,7 +12,7 @@ class PdfCompletionTests(unittest.TestCase):
     def test_historical_date_only_keeps_exact_tasks_without_pdf_claim(self):
         from scanner.pdf_completion import HISTORICAL_DATE_ONLY_AUDITS, triage_pdf_backlog
         import copy
-        now=datetime(2026,12,29,tzinfo=timezone.utc)
+        now=datetime(2026,12,30,tzinfo=timezone.utc)
         def row(ref,a):
             return {"doc_number":ref,"status":"pending","title":a["title"],
                     "created_at":a["created_at"],"sources":[a["source"]],
@@ -20,7 +20,7 @@ class PdfCompletionTests(unittest.TestCase):
         items={ref:row(ref,a) for ref,a in HISTORICAL_DATE_ONLY_AUDITS.items()}
         original=copy.deepcopy(items)
         q={"items":items}
-        self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],8)
+        self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],12)
         for ref,entry in items.items():
             self.assertEqual(entry["status"],"excluded_old")
             self.assertEqual(entry["lookup_status"],"historical_date_only")
@@ -35,6 +35,11 @@ class PdfCompletionTests(unittest.TestCase):
             self.assertEqual(entry["created_at"],original[ref]["created_at"])
             self.assertIsNone(completion_document(entry,now=now))
         self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],0)
+        boundary="176/2026/TT-BCA"
+        boundary_row=row(boundary,HISTORICAL_DATE_ONLY_AUDITS[boundary])
+        boundary_queue={"items":{boundary:boundary_row}}
+        self.assertEqual(triage_pdf_backlog(boundary_queue,datetime(2026,12,29,16,59,tzinfo=timezone.utc))["excluded_old"],0)
+        self.assertEqual(triage_pdf_backlog(boundary_queue,datetime(2026,12,29,17,0,tzinfo=timezone.utc))["excluded_old"],1)
         ref="06/2026/TT-TANDTC"
         a=HISTORICAL_DATE_ONLY_AUDITS[ref]
         for delta in ({"title":"A different subject"},{"created_at":"2026-12-29T00:00:00+00:00"},

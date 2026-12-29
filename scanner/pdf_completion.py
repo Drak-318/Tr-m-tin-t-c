@@ -1623,6 +1623,50 @@ HISTORICAL_DATE_ONLY_AUDITS = {
             "https://stc.quangngai.gov.vn/thong-tin-hoat-dong-nganh/thuc-hien-bao-cao-giam-sat-danh-gia-dau-tu-theo-thong-tu-so-44-2026-tt-btc-ngay-22-4-2026-cua-bo-tai-chinh..html"
         ]
     },
+    "150/2026/TT-BCA": {
+        "date": "2026-08-28",
+        "title": "[150/2026/TT-BCA] Thông tư quy định Danh mục phương tiện, thiết bị kỹ thuật nghiệp vụ để phát hiện vi phạm hành chính phải kiểm định, hiệu chuẩn, thử nghiệm, so sánh trước khi đưa vào sử dụng trong Công an nhân dân",
+        "created_at": "2026-12-16T08:53:22+00:00",
+        "source": "https://luatvietnam.vn/vi-pham-hanh-chinh/thong-tu-150-2026-tt-bca-danh-muc-thiet-bi-ky-thuat-can-kiem-dinh-trong-cong-an-446718-d1.html",
+        "official_references": [
+            "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Thong-tu-quy-dinh-Danh-muc-phuong-tien-thiet-bi-ky-thuat-nghiep-vu-de-phat-hien-vi-pham-hanh-chinh-phai-kiem-dinh-hieu-chuan-thu-nghiem-so-sanh-truoc-khi-dua-vao-su-dung-trong-cong-an-nhan-dan-203/?download=1&id=0#page=1",
+            "https://congan.khanhhoa.gov.vn/vi/quy-dinh-danh-muc-phuong-tien-thiet-bi-ky-thuat-nghiep-vu-de-phat-hien-vi-pham-hanh-chinh-phai-kiem"
+        ],
+        "checked_at": "2026-12-30"
+    },
+    "154/2026/TT-BCA": {
+        "date": "2026-09-04",
+        "title": "Phòng Cảnh sát QLHC về TTXH: Những điểm mới của Thông tư số 154/2026/TT-BCA về quản lý hóa chất trên Nền tảng định danh điện tử - Công an Thành phố Hải Phòng",
+        "created_at": "2026-12-02T09:48:35+00:00",
+        "source": "https://thuvienphapluat.vn/van-ban/Thuong-mai/Thong-tu-154-2026-TT-BCA-quan-ly-hoa-chat-can-kiem-soat-dac-biet-tren-nen-tang-dinh-danh-dien-tu-717340.aspx",
+        "official_references": [
+            "https://moj.gov.vn/portal/tin-tuc/infographic/4-truong-hop-cham-dut-hieu-luc-ma-inh-danh-hoa-chat-can-kiem-soat-ac-biet-tmo4u54370.html",
+            "https://congan.khanhhoa.gov.vn/vi/quy-dinh-ve-quan-ly-dinh-danh-va-truy-xuat-nguon-goc-doi-voi-hoa-chat-can-kiem-soat-dac-biet-tren"
+        ],
+        "checked_at": "2026-12-30"
+    },
+    "156/2026/TT-BCA": {
+        "date": "2026-09-08",
+        "title": "[156/2026/TT-BCA] Thông tư sửa đổi, bổ sung một số điều của Thông tư số 28/2026/TT-BCА ngày 28 tháng 3 năm 2026 của Bộ trưởng Bộ Công an quy định về phát ngôn và cung cấp thông tin cho báo chí của Công an nhân dân",
+        "created_at": "2026-12-13T09:13:14+00:00",
+        "source": "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-156-2026-TT-BCA-sua-doi-Thong-tu-28-2026-TT-BC%2525D0%252590-phat-ngon-va-cung-cap-thong-tin-cho-bao-chi-726568.aspx",
+        "official_references": [
+            "https://congan.angiang.gov.vn/sites/default/files/2026/10/van-ban/thong-tu-so-156-sua-oi-thong-tu-so-28-2026.pdf#page=1",
+            "https://congan.khanhhoa.gov.vn/vi/thong-tu-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-282026ttbc-ngay-28-thang-3-nam-2026-cua-bo"
+        ],
+        "checked_at": "2026-12-30"
+    },
+    "176/2026/TT-BCA": {
+        "date": "2026-10-30",
+        "title": "Thông tư 176/2026/TT-BCA tiếp nhận phân loại xử lý đơn trong ...",
+        "created_at": "2026-12-11T10:03:56+00:00",
+        "source": "https://vanban.bocongan.gov.vn/co-so-du-lieu-van-ban/thong-tu-quy-dinh-ve-tiep-nhan-phan-loai-xu-ly-don-va-quan-ly-cong-tac-giai-quyet-don-trong-cong-an-nhan-dan-1795139131",
+        "official_references": [
+            "https://congan.khanhhoa.gov.vn/vi/quy-dinh-ve-tiep-nhan-phan-loai-xu-ly-don-va-quan-ly-cong-tac-giai-quyet-don-trong-cong-an-nhan-dan",
+            "https://congan.hue.gov.vn/bai-viet/mot-so-noi-dung-cot-loi-cua-thong-tu-so-1762026tt-bca-ngay-30102026-cua-bo-truong-bo-cong-an-quy-din-9177"
+        ],
+        "checked_at": "2026-12-30"
+    },
 }
 
 
@@ -1642,7 +1686,7 @@ def triage_exact_historical_date_only(ref,row,now):
                            "doc_number":ref,"issue_date":audit["date"],
                            "issuer":issuer_from_document_number(ref),
                            "official_references":list(audit["official_references"]),
-                           "checked_at":"2026-12-29","original_pdf_verified":False},
+                           "checked_at":audit.get("checked_at","2026-12-29"),"original_pdf_verified":False},
                triage_reason="Hai tài liệu công khai chính thức đối chứng ngày quá 60 ngày; chưa xác minh PDF gốc",
                updated_at=now.isoformat(timespec="seconds"))
     row.pop("retry_after",None)
