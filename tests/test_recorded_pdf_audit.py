@@ -15,7 +15,7 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),67)
+        self.assertEqual(len(active),69)
         self.assertIn("67/2026/TT-BYT",active)
         self.assertEqual(self.hints["67/2026/TT-BYT"]["sha256"],"3860300219bde34be31e15ce435094ea2705f881e1df306e82633f48456b9048")
         self.assertNotIn("61/2026/TT-BYT",active)
@@ -308,6 +308,32 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
         h=copy.deepcopy(self.hints);h[self.ref]["first_page_audit"]["size_bytes"]=60105262
         self.assertEqual(audited_pdf_proof(self.ref,self.row,h,now),{})
         self.assertEqual(audited_pdf_proof(ref,row,self.hints,datetime(2027,1,5,tzinfo=timezone.utc)),{})
+
+    def test_nd456_pinned_oversize_and_tt189_handwritten_header(self):
+        from scanner.pdf_completion import completion_document
+        now=datetime(2026,12,29,tzinfo=timezone.utc)
+        ref="456/2026/NĐ-CP"
+        row={"doc_number":ref,"status":"pending"}
+        proof=audited_pdf_proof(ref,row,self.hints,now)
+        self.assertEqual(proof["audit_sha256"],"144a791098b00a91c0587c7a5c1664bd50ff4e9541b90d07ddd83b7bbd77ac03")
+        self.assertEqual(completion_document({**row,"proof":proof},now,{})["link"],proof["attachment_url"])
+        self.assertEqual(row["status"],"pending")
+        self.assertNotIn("receipt_status",proof)
+        for field,bad in (("sha256","b"*64),("catalog_url","https://chinhphu.vn/?pageid=27160&docid=220920"),
+                          ("signature_cn","OTHER"),("signature_integrity","unknown"),
+                          ("url",self.hints[ref]["url"].replace(".pdf","-trang-1.pdf"))):
+            h=copy.deepcopy(self.hints);h[ref][field]=bad
+            self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+        for field,bad in (("size_bytes",80432322),("pages",208),("date","2026-12-29")):
+            h=copy.deepcopy(self.hints);h[ref]["first_page_audit"][field]=bad
+            self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+        self.assertEqual(audited_pdf_proof(ref,row,self.hints,datetime(2027,1,6,tzinfo=timezone.utc)),{})
+        ref189="189/2026/TT-BTC"
+        proof189=audited_pdf_proof(ref189,{"doc_number":ref189,"status":"pending"},self.hints,now)
+        self.assertEqual(proof189["date"],"2026-12-25")
+        self.assertEqual(proof189["agency"],"Bộ Tài chính")
+        self.assertEqual(proof189["audit_sha256"],"730332cafde744d63e0461372e320823be99de6c1d4c1c7a2e207ec23fc3164c")
+        self.assertNotIn("receipt_status",proof189)
 
     def test_mst_number_first_main_pdf_route_requires_matching_catalogue_and_reference(self):
         from scanner.pdf_completion import public_url, official_audit_origin, completion_document

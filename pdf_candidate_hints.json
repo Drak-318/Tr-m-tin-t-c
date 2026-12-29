@@ -2796,5 +2796,41 @@
       "pages": 29,
       "method": "pdf_ocr_header"
     }
+  },
+  "189/2026/TT-BTC": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/189-btc.signed.pdf",
+    "date": "2026-12-25",
+    "sha256": "730332cafde744d63e0461372e320823be99de6c1d4c1c7a2e207ec23fc3164c",
+    "provenance": "Exact official Government catalogue attachment downloaded HTTP 200. Local rendering independently confirms handwritten 189 and 25 December against the catalogue; OCR corroborates printed issuer, subject and date but misreads the handwritten number. Later ministry and publication signatures are not issue dates. Existing receiver receipt and conflict guard required.",
+    "checked_at": "2026-12-29",
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220925&classid=1&orggroupid=4",
+    "first_page_audit": {
+      "doc_number": "189/2026/TT-BTC",
+      "date": "2026-12-25",
+      "agency": "Bộ Tài chính",
+      "title": "Quy định nội dung, mức chi tổ chức Hội giảng nhà giáo giáo dục nghề nghiệp và Hội thi thiết bị đào tạo tự làm",
+      "size_bytes": 2018720,
+      "pages": 4,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "456/2026/NĐ-CP": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/456_2026_ndcp_25122026-signed.signed.pdf",
+    "date": "2026-12-25",
+    "sha256": "144a791098b00a91c0587c7a5c1664bd50ff4e9541b90d07ddd83b7bbd77ac03",
+    "checked_at": "2026-12-29",
+    "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=220919",
+    "signature_cn": "CỤC THÔNG TIN VÀ TRUYỀN THÔNG CHÍNH PHỦ",
+    "signature_integrity": "whole_document_valid_chain_unverified",
+    "provenance": "Exact labelled public Government detail 456/2026/NĐ-CР links this full PDF. Independently downloaded complete HTTP 200 bytes; visually inspected and OCR-confirmed own first-page number, date, issuing authority and subject. pdfsig reports valid final signature covering total document, certificate issuer unknown; not an independently established trust chain. Size above normal 32 MiB cap: pinned exact evidence only, no larger runtime limit. Later publication signature timestamp is not issue date; receiver acknowledgement still required.",
+    "first_page_audit": {
+      "doc_number": "456/2026/NĐ-CP",
+      "date": "2026-12-25",
+      "agency": "Chính phủ",
+      "title": "Về đăng ký biện pháp bảo đảm",
+      "size_bytes": 80432323,
+      "pages": 209,
+      "method": "pdf_ocr_header"
+    }
   }
 }
