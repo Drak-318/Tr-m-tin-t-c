@@ -161,6 +161,47 @@ class ProvincialMirrorPolicy(unittest.TestCase):
         self.assertEqual(config["mirror_listing_limit"],96)
         self.assertTrue(config["mirror_backfill"])
 
+    def test_slow_ninh_binh_petition_files_are_stage_only_even_in_backfill(self):
+        from scanner.config import load_source_config
+        from scanner.provincial_mirrors import configure_backfill
+        from scanner.collectors import scan_source
+
+        source={"url":"https://hdnd.ninhbinh.gov.vn/kien-nghi-cu-tri/van-ban-tra-loi-cua-cac-bo-nganh-trung-uong",
+                "name":"Ninh Bình - văn bản trả lời kiến nghị cử tri","group":"Địa phương"}
+        cfg=config_for_source(source,load_source_config())
+        self.assertEqual(cfg["optional_work_budget_seconds"],60)
+        self.assertEqual(cfg["mirror_immediate_checks"],0)
+        self.assertTrue(cfg["provincial_mirror_discovery"])
+        self.assertEqual(configure_backfill(cfg)["mirror_immediate_checks"],0)
+        files={f"https://file-hdnd.ninhbinh.gov.vn/vanban/file-{i}.pdf" for i in range(10)}
+        # Model the actual 10 public catalogue candidates. Staging does not
+        # assert any PDF identity or download bytes in the collection lane.
+        def listing(session,url,config,*args,**kwargs):
+            config["_mirror_listing_candidates"]={url:{"url":url,"label":"Tải về","article_url":source["url"]} for url in files}
+            return [],1,200
+        for variant in (cfg,configure_backfill(cfg)):
+            scoped={**variant,"source_validation_only":True,"browser_fallback":False,
+                    "browser_fallback_auto":False,"sitemap_path_regex":"","sitemap_article_only":False,
+                    "fallback_feed_urls":[]}
+            with patch("scanner.collectors._collect_primary",side_effect=listing), \
+                 patch("scanner.deep_document_discovery.inspect_candidates") as inspect:
+                result=scan_source(source,scoped)
+            inspect.assert_not_called()
+            self.assertEqual(result["items"],[])
+            self.assertEqual({row["link"] for row in result["document_leads"]},files)
+            self.assertTrue(all(row["review_lead"] and row["require_original_header"] for row in result["document_leads"]))
+
+    def test_tax_portal_optional_budget_is_exact_and_does_not_weaken_proof(self):
+        from scanner.config import load_source_config
+        cfg=load_source_config()
+        source={"url":"https://angiang.gdt.gov.vn/","name":"Thuế An Giang","group":"Địa phương"}
+        self.assertEqual(config_for_source(source,cfg)["optional_work_budget_seconds"],45)
+        self.assertNotIn("optional_work_budget_seconds",config_for_source({**source,
+            "url":"https://angiang.gdt.gov.vn/other"},cfg))
+        self.assertNotIn("require_document_attachment",config_for_source(source,cfg))
+        # Other provincial catalogs retain their original immediate checks.
+        self.assertEqual(config_for_source({"url":BN},cfg)["mirror_immediate_checks"],2)
+
     def test_source_configuration(self):
         for url in (NB,LD,BN):
             config=config_for_source({"url":url,"group":"Địa phương"},{"defaults":{},"sources":{}})
