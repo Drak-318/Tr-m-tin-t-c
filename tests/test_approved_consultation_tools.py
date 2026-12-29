@@ -1,7 +1,7 @@
 import unittest
 from html import escape
 from scanner.classification import classify_document
-from scanner.normalizer import is_draft_title, resolve_document_agency
+from scanner.normalizer import is_draft_title, resolve_document_agency, parse_date
 from scanner.config import config_for_source, load_source_config
 from scanner.collectors import parse_html_items, _select_listing
 from scanner.deduplication import document_identity
@@ -20,7 +20,9 @@ class ApprovedConsultationToolsTests(unittest.TestCase):
             self.assertEqual(classify_document(title,"Thủ tướng Chính phủ","Quyết định",NUMBER),"Văn bản khác")
         # The actual Sheet titles were initially stored as draft records.
         # A reconstructed catalogue fixture verifies preservation of labelled
-        # number/date; it is not an independent download of the source PDF.
+        # number/date. The official detail and PDF first page were later
+        # independently checked: 2616/QĐ-TTg, 28/12/2026, Thủ tướng Chính phủ.
+        # PDF SHA256 0a3f16a43ef516c6e98212f8a417769eaa7c5b5eadb0dcb73de4730b11aa2865.
         root="https://chinhphu.vn/he-thong-van-ban"
         cfg=config_for_source({"url":root},load_source_config())
         html=f'''<table class="table search-result"><tr><th>Số ký hiệu</th><th>Ngày ban hành</th><th>Trích yếu</th></tr>
@@ -32,7 +34,7 @@ class ApprovedConsultationToolsTests(unittest.TestCase):
         row=rows[0]
         self.assertEqual(row["doc_number"],NUMBER)
         self.assertEqual(row["doc_type"],"Quyết định")
-        self.assertEqual(row["issue_date"],"2026-12-28")
+        self.assertEqual(parse_date(row["issue_date"]).date().isoformat(),"2026-12-28")
         self.assertEqual(resolve_document_agency(row["title"],NUMBER,row["doc_type"],row.get("agency"),"Hệ thống Văn bản Chính phủ",row)[0],"Thủ tướng Chính phủ")
         self.assertFalse(is_draft_title(row["title"]))
         self.assertEqual(document_identity(NUMBER,TITLE,"Thủ tướng Chính phủ",URL),
