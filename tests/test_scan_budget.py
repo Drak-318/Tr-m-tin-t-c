@@ -129,6 +129,36 @@ class ScanBudgetTests(unittest.TestCase):
         self.assertFalse(guard.blocked({"url":"https://other.haiphong.gov.vn/van-ban"}))
         self.assertFalse(guard.blocked({"url":"http://sonnmt.haiphong.gov.vn/van-ban"}))
 
+    def test_long_public_query_keeps_initial_transport_evidence(self):
+        from unittest.mock import patch
+        from scanner.collectors import scan_source, SourceFetchError
+        host="thainguyen.dms.gov.vn"
+        path="/web/guest/van-ban-phap-luat?p_p_id="+("com_soft_elegaldocument_"*18)
+        source={"url":"https://"+host+path,"name":"catalogue"}
+        prefix=f"Hết thời gian chờ: HTTPSConnectionPool(host='{host}', port=443): Max retries exceeded with url: {path}"
+        error=prefix+f" (Caused by ConnectTimeoutError('Connection to {host} timed out.'))"
+        cfg={"mode":"html","source_validation_only":True,"browser_fallback":False,"browser_fallback_auto":False}
+        with patch("scanner.collectors.make_session"), patch("scanner.collectors._collect_primary",
+                side_effect=SourceFetchError("TIMEOUT",error,url=source["url"])):
+            result=scan_source(source,cfg)
+        self.assertNotIn("ConnectTimeoutError",result["primary_error"])
+        self.assertEqual(transport_failure(source,result),"connect_timeout")
+        self.assertEqual(result["primary_transport"]["origin"],("https",host,443))
+        guard=RunTransportGuard()
+        guard.observe(source,result)
+        guard.observe({"url":"https://"+host+"/vi/web/guest/van-ban-quy-pham-phap-luat"},
+                      self.failure(host,"ConnectTimeoutError"))
+        self.assertTrue(guard.blocked({"url":"https://"+host+"/third"}))
+        self.assertFalse(guard.blocked({"url":"https://other."+host+"/third"}))
+        for changes in ({"primary_access_ok":True},{"http_status":403},{"document_leads":[{"link":"https://"+host+"/doc"}]},
+                        {"browser_status":"no_items"},{"fallback_used":True},{"items":[{"link":"x"}]}):
+            self.assertEqual(transport_failure(source,{**result,**changes}),"")
+        for bad in (prefix+" (Caused by ReadTimeoutError('read timeout'))",
+                    prefix+"ConnectTimeoutError",
+                    prefix.replace(host,"other.gov.vn")+" (Caused by ConnectTimeoutError('connection timeout'))"):
+            self.assertEqual(transport_failure(source,{"primary_access_ok":False,"http_status":None,
+                "primary_error":"TIMEOUT: "+bad}),"")
+
     def test_observe_all_completed_before_refilling_same_origin(self):
         from unittest.mock import patch
         from concurrent.futures import wait as real_wait, ALL_COMPLETED

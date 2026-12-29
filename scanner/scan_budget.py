@@ -52,15 +52,31 @@ def transport_failure(source,result):
             or result.get("document_leads") or result.get("fallback_used")
             or result.get("browser_status") in {"success","no_items"}):
         return ""
+    # The collector parses the complete initial error before shortening the
+    # human-readable diagnostic. Long Liferay query strings can otherwise
+    # hide the actual socket exception beyond the log limit.
+    evidence=result.get("primary_transport") or {}
+    if (isinstance(evidence,dict) and isinstance(evidence.get("origin"),(tuple,list))
+            and tuple(evidence["origin"])==origin
+            and evidence.get("kind") in {"hard_transport","connect_timeout"}):
+        return evidence["kind"]
     error=str(result.get("primary_error") or "")
     pool=re.search(r"\b(HTTPS?ConnectionPool)\(host=['\"]([^'\"]+)['\"],\s*port=(\d+)",error,re.I)
     if (not pool or pool[2].lower()!=origin[1] or int(pool[3])!=origin[2]
             or pool[1].lower()!=origin[0]+"connectionpool"):
         return ""
+    # With urllib3's request-path format, classify the exception, not a
+    # keyword that may be embedded in the URL. Truncated messages lacking
+    # the cause cannot establish a transport failure.
+    cause=error[pool.end():]
+    if "Max retries exceeded with url:" in cause:
+        if " (Caused by " not in cause:
+            return ""
+        cause=cause.rsplit(" (Caused by ",1)[-1]
     if error.startswith("CONNECTION:") and re.search(
-            r"NameResolutionError|Failed to resolve|Network is unreachable|No route to host",error,re.I):
+            r"NameResolutionError|Failed to resolve|Network is unreachable|No route to host",cause,re.I):
         return "hard_transport"
-    if error.startswith("TIMEOUT:") and "ConnectTimeoutError" in error and "ReadTimeoutError" not in error:
+    if error.startswith("TIMEOUT:") and "ConnectTimeoutError" in cause and "ReadTimeoutError" not in cause:
         return "connect_timeout"
     return ""
 
@@ -122,12 +138,15 @@ class RunTransportGuard:
             self.hard.discard(origin)
             self.timeouts.pop(origin,None)
             return
+        previously_blocked=self.blocked(source)
         kind=transport_failure(source,result)
         if kind=="hard_transport":
             self.hard.add(origin)
         elif kind=="connect_timeout":
             # Two distinct URLs, not repeated requests to the same route.
             self.timeouts.setdefault(origin,set()).add(source.get("url"))
+        if not previously_blocked and self.blocked(source):
+            print(f"[TRANSPORT-GUARD] {origin[0]}://{origin[1]}:{origin[2]} kind={kind}; chỉ hoãn đường dẫn chưa chạy cùng máy chủ trong lượt này.")
     def blocked(self,source):
         origin=exact_origin(source)
         return bool(origin and (origin in self.hard or len(self.timeouts.get(origin,()))>=2))

@@ -1856,6 +1856,7 @@ def scan_source(source,config):
     max_items=max(1,int(config.get("max_items",200))); max_pages=max(1,min(int(config.get("max_pages",1)),10))
     items=[]; page_count=0; errors=[]; primary_errors=[]; fallback_used=False; http_status=None
     primary_access_ok=False
+    primary_transport={}
     browser_attempted=False
     browser_status="not_needed"
     retrieval_method="direct"
@@ -1902,6 +1903,15 @@ def scan_source(source,config):
             primary_errors.append(f"{exc.kind}: {exc}")
             errors.append(f"{exc.kind}: {exc}")
             http_status=exc.http_status
+            # Record only compact exact-origin transport evidence from the
+            # full initial exception, before diagnostics are truncated.
+            from .scan_budget import exact_origin, transport_failure
+            origin=exact_origin(source)
+            if origin and origin==exact_origin({"url":base_url}):
+                kind=transport_failure(source,{"primary_access_ok":False,
+                    "http_status":http_status,"primary_error":primary_errors[-1]})
+                if kind:
+                    primary_transport={"origin":origin,"kind":kind}
             # Use headless Chromium only for explicitly enabled sources after
             # the standard HTTP collector fails. Never bypass access controls.
             # Do not launch a browser for explicit access denials or rate limits.
@@ -2425,7 +2435,7 @@ def scan_source(source,config):
                     "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],
                     "fallback_used":fallback_used,"feed_supplement_used":feed_supplement_used,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
-                    "primary_error":"; ".join(primary_errors)[:350],
+                    "primary_error":"; ".join(primary_errors)[:350],"primary_transport":primary_transport,
                     "primary_item_count":primary_item_count,"deep_transport_deferred":config.get("_deep_transport_deferred",0),"pdf_missing_count":pdf_missing_count,"attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "discovered_candidates":discovered_candidates,"document_leads":document_leads,
                     "retrieval_method":(
@@ -2437,7 +2447,7 @@ def scan_source(source,config):
                     "error":"; ".join(errors)[:500],"fallback_used":fallback_used,
                     "attachment_missing_count":attachment_missing_count,"access_review":access_review,"header_verified_count":header_verified_count,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
-                    "primary_error":"; ".join(primary_errors)[:350],
+                    "primary_error":"; ".join(primary_errors)[:350],"primary_transport":primary_transport,
                     "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,
                     "browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         if pdf_missing_count:
@@ -2445,7 +2455,7 @@ def scan_source(source,config):
                     "pages":page_count,"duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),
                     "error":"","fallback_used":fallback_used,"pdf_missing_count":pdf_missing_count,
                     "primary_access_ok":bool(primary_access_ok and not primary_errors),
-                    "primary_error":"; ".join(primary_errors)[:350],
+                    "primary_error":"; ".join(primary_errors)[:350],"primary_transport":primary_transport,
                     "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,
                     "browser_status":browser_status,"discovered_candidates":discovered_candidates,"document_leads":document_leads}
         # A supplemental feed failure must not relabel a successfully accessed primary page.
@@ -2461,12 +2471,12 @@ def scan_source(source,config):
             primary_kind=(primary_errors[0] if primary_errors else errors[0]).split(":",1)[0]
             return {"items":[],"status":f"Lỗi: {primary_kind}"[:45],"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
-                    "primary_access_ok":False,"primary_error":"; ".join(primary_errors)[:350],
+                    "primary_access_ok":False,"primary_error":"; ".join(primary_errors)[:350],"primary_transport":primary_transport,
                     "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
                     "discovered_candidates":discovered_candidates,"document_leads":document_leads}
         return {"items":[],"status":"Đã truy cập, chưa tìm thấy mục","http_status":http_status,"pages":page_count,
                 "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"","fallback_used":False,
-                "primary_access_ok":bool(primary_access_ok and not primary_errors),"primary_error":"; ".join(primary_errors)[:350],
+                "primary_access_ok":bool(primary_access_ok and not primary_errors),"primary_error":"; ".join(primary_errors)[:350],"primary_transport":primary_transport,
                 "retrieval_method":retrieval_method,"browser_attempted":browser_attempted,"browser_status":browser_status,
                 "discovered_candidates":discovered_candidates,"document_leads":document_leads}
     except Exception as exc:
