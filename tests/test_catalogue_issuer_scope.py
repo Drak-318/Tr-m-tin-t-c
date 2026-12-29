@@ -74,7 +74,8 @@ class CatalogueIssuerScope(unittest.TestCase):
         self.assertFalse(verified_local_policy_plan(title,kind,num,actual,{**row,"catalog_number_evidence":False}))
         generic=title.replace("phát triển nhà ở xã hội","phổ biến nội dung")
         self.assertFalse(verified_local_policy_plan(generic,kind,num,actual,row))
-        self.assertEqual(catalogue_local_issuer(generic,num,kind,row),"")
+        self.assertEqual(catalogue_local_issuer(generic,num,kind,row),agency)
+        self.assertEqual(classify_for_delivery(generic,agency,kind,num,"Văn Bản TW",issue_date=today,evidence=row),(False,96))
 
     def test_explicit_hcm_plan_issuer_applies_local_rollout_filter(self):
         # Exact actual new Sheet row on 29 Dec: the aggregator label had
@@ -98,6 +99,47 @@ class CatalogueIssuerScope(unittest.TestCase):
         for bad in ({"link":url.replace("tp-ho-chi-minh","cao-bang")},
                     {"catalog_number_evidence":False},{"detail_identity_conflict":True}):
             self.assertEqual(catalogue_local_issuer(title,num,"Kế hoạch",{**row,**bad}),"")
+
+    def test_public_search_catalogue_preserves_local_issuer_and_policy_scope(self):
+        from html import escape
+        from scanner.config import config_for_source, load_source_config
+        from scanner.collectors import parse_html_items
+        cases=(
+            ("Quyết định 4726/QĐ-UBND Cà Mau 2026 phê duyệt Quy hoạch chung đô thị Vĩnh Phước", "4726/QĐ-UBND", "Quyết định", "UBND tỉnh Cà Mau", "https://luatvietnam.vn/xay-dung/quyet-dinh-4726-qd-ubnd-ca-mau-2026-phe-duyet-quy-hoach-chung-do-thi-vinh-phuoc-462570-d2.html"),
+            ("Quyết định 4738/QĐ-UBND Cà Mau 2026 phê duyệt Quy hoạch chung xã Biển Bạch đến 2050", "4738/QĐ-UBND", "Quyết định", "UBND tỉnh Cà Mau", "https://luatvietnam.vn/xay-dung/quyet-dinh-4738-qd-ubnd-ca-mau-2026-phe-duyet-quy-hoach-chung-xa-bien-bach-den-2050-462571-d2.html"),
+            ("Quyết định 4704/QĐ-UBND Cà Mau 2026 phê duyệt Quy hoạch chung xã Quách Phẩm đến 2050", "4704/QĐ-UBND", "Quyết định", "UBND tỉnh Cà Mau", "https://luatvietnam.vn/xay-dung/quyet-dinh-4704-qd-ubnd-ca-mau-2026-phe-duyet-quy-hoach-chung-xa-quach-pham-den-2050-462569-d2.html"),
+            ("Quyết định 8729/QĐ-UBND TP.HCM 2026 thành lập Mô hình một cửa chăm sóc sức khỏe phụ nữ và trẻ em bị bạo lực", "8729/QĐ-UBND", "Quyết định", "UBND thành phố Hồ Chí Minh", "https://luatvietnam.vn/y-te/quyet-dinh-8729-qd-ubnd-tp-hcm-2026-thanh-lap-mo-hinh-mot-cua-cham-soc-suc-khoe-phu-nu-va-tre-em-bi-bao-luc-462554-d2.html"),
+            ("Quyết định 4065/QĐ-UBND Hưng Yên 2026 duyệt quy trình thủ tục hành chính lĩnh vực Điện", "4065/QĐ-UBND", "Quyết định", "UBND tỉnh Hưng Yên", "https://luatvietnam.vn/hanh-chinh/quyet-dinh-4065-qd-ubnd-hung-yen-2026-duyet-quy-trinh-thu-tuc-hanh-chinh-linh-vuc-dien-462533-d2.html"),
+            ("Kế hoạch 501/KH-UBND Hưng Yên 2026 triển khai thi hành Luật Hòa giải ở cơ sở", "501/KH-UBND", "Kế hoạch", "UBND tỉnh Hưng Yên", "https://luatvietnam.vn/tu-phap/ke-hoach-501-kh-ubnd-hung-yen-2026-trien-khai-thi-hanh-luat-hoa-giai-o-co-so-462536-d2.html"),
+        )
+        today=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+        day=today.strftime("%d/%m/%Y")
+        roots=("https://luatvietnam.vn/van-ban/tim-kiem.html",
+               "https://luatvietnam.vn/van-ban/tim-kiem.html?RowAmount=20&PageSize=20&PageIndex=2")
+        data=load_source_config()
+        for root in roots:
+            cfg=config_for_source({"url":root},data)
+            self.assertEqual(cfg["annotate_direct_document_catalog"],"luatvietnam")
+            self.assertFalse(cfg.get("public_document_catalog"))
+            for title,num,kind,agency,url in cases:
+                with self.subTest(root=root,number=num):
+                    html=f'<article><h3><a href="{escape(url)}">{escape(title)}</a></h3><p>Ban hành: {day}</p><p>Cập nhật: 01/01/2020</p></article>'
+                    actual,_=parse_html_items(html,root,cfg)
+                    row=next(x for x in actual if x["link"]==url)
+                    self.assertTrue(row["catalog_number_evidence"])
+                    self.assertEqual(row["issue_date"],today.isoformat())
+                    self.assertEqual(resolve_document_agency(title,num,kind,LABEL,evidence=row),
+                                     (agency,"catalogue_title_slug"))
+                    if num=="501/KH-UBND":
+                        self.assertEqual(classify_for_delivery(title,agency,kind,num,"Văn Bản TW",issue_date=today.isoformat(),evidence=row),(False,96))
+                    elif num!="4065/QĐ-UBND":
+                        self.assertTrue(classify_for_delivery(title,agency,kind,num,"Văn Bản TW",issue_date=today.isoformat(),evidence=row)[0])
+                    # Exact catalogue annotation must not turn an editorial
+                    # citation, draft or conflicting province into proof.
+                    article=url.replace("-d2.html","-article.html")
+                    news,_=parse_html_items(f'<article><a href="{article}">{escape(title)}</a></article>',root,cfg)
+                    self.assertFalse(any(x.get("catalog_number_evidence") for x in news))
+            self.assertNotIn("annotate_direct_document_catalog",config_for_source({"url":root.split("?")[0]+"?unverified=1"},data))
 
     def test_government_catalogue_2588_without_number_in_subject(self):
         title="Ban hành Kế hoạch triển khai thi hành Luật sửa đổi, bổ sung một số điều của Luật Điện lực"
