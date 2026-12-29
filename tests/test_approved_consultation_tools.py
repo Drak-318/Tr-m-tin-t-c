@@ -15,7 +15,8 @@ class ApprovedConsultationToolsTests(unittest.TestCase):
     def test_observed_catalogue_and_pdf_subjects_are_not_drafts(self):
         for title in (TITLE,TITLE+" THỦ TƯỚNG CHÍNH PHỦ",
                       TITLE.replace("“","").replace("”",""),
-                      "Quyết định 2616/QĐ-TTG "+TITLE):
+                      "Quyết định 2616/QĐ-TTG "+TITLE,
+                      "Quyết định số 2616/QĐ-TTg của Thủ tướng Chính phủ: "+TITLE):
             self.assertFalse(is_draft_title(title))
             self.assertEqual(classify_document(title,"Thủ tướng Chính phủ","Quyết định",NUMBER),"Văn bản khác")
         # The actual Sheet titles were initially stored as draft records.

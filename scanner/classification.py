@@ -12,7 +12,7 @@ def _is_draft_title(title):
     # (catalogue and header variants), never a generic "phê duyệt" prefix.
     # This removes a false draft signal only; it supplies no number/date.
     if re.fullmatch(
-        r"(?:quyết định\s+(?:số\s*)?\d{1,7}/qđ-ttg\s+)?"
+        r"(?:quyết định\s+(?:số\s*)?\d{1,7}/qđ-ttg\s+(?:của thủ tướng chính phủ:\s*)?)?"
         r"(?:về việc\s+)?phê duyệt đề án\s+[“\"']?"
         r"thiết lập và vận hành hiệu quả hệ thống thông tin hai chiều giữa nhà nước và người dân "
         r"thông qua các nền tảng số, các công cụ lấy ý kiến nhân dân[”\"']?"
