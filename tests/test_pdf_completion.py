@@ -77,6 +77,67 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertTrue(schedule_subject(q,{**candidate,"link":page.replace("220867","220868")}))
         self.assertEqual(len(q["subjects"]),2)
 
+    def test_exact_government_citation_never_creates_new_old_number_task(self):
+        from scanner.normalizer import unverified_listing_citation
+        from scanner.pdf_completion import discovery_pdf_lead, pdf_reference, schedule
+        old="27/2026/NĐ-CP"
+        actual="458/2026/NĐ-CP"
+        source="https://vanban.chinhphu.vn/?pageid=27160&docid=220917"
+        title="Sửa đổi, bổ sung một số điều của Nghị định số 27/2026/NĐ-CP ngày 19 tháng 01 năm 2026 của Chính phủ quy định về Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức 28/12/2026"
+        row={"title":title,"doc_number":old,"doc_type":"Nghị định","link":source}
+        self.assertTrue(unverified_listing_citation(title,old,row))
+        self.assertEqual(pdf_reference(row),"")
+        self.assertFalse(schedule({"items":{}},row))
+        self.assertIsNone(discovery_pdf_lead(row))
+        labelled={**row,"doc_number":actual,"structured_number_evidence":True,"structured_issue_date_evidence":True}
+        self.assertFalse(unverified_listing_citation(title,actual,labelled))
+        self.assertEqual(pdf_reference(labelled),actual)
+        self.assertEqual(discovery_pdf_lead(labelled)["doc_number"],actual)
+        # Other exact public subject-only amendments remain unnumbered leads.
+        other={**row,"link":source.replace("220917","220918")}
+        self.assertEqual(discovery_pdf_lead(other)["doc_number"],"")
+        self.assertEqual(pdf_reference({**row,"link":"https://example.gov.vn/file"}),old)
+        explicit={**row,"title":"Nghị định số 27/2026/NĐ-CP quy định về cơ sở dữ liệu"}
+        self.assertEqual(pdf_reference(explicit),old)
+
+    def test_audited_citation_resolution_requires_exact_source_and_delivered_target(self):
+        import copy
+        from scanner.pdf_completion import reconcile_known_number_alias, NUMBER_ALIAS_AUDITS, schedule
+        old="27/2026/NĐ-CP"
+        ref="458/2026/NĐ-CP"
+        a=NUMBER_ALIAS_AUDITS[old]
+        source=a["source_url"]
+        row={"doc_number":old,"status":"pending","title":a["misattributed_title"],
+             "source_posted_day":a["issue_date"],"sources":[source],"candidate_checks":{source:1},"attempts":1,"retry_after":"2026-12-29T11:38:00+00:00"}
+        target={"doc_number":ref,"status":"delivered","receipt_status":"confirmed_memory_receipt","title":a["title"],
+                "proof":{"doc_number":ref,"date":a["issue_date"],"agency":a["agency"],"date_source":"document_first_page",
+                         "attachment_kind":"pdf","attachment_url":a["official_pdf"],"catalog_url":a["official_catalogue"]}}
+        queue={"items":{old:copy.deepcopy(row),ref:copy.deepcopy(target)}}
+        self.assertTrue(reconcile_known_number_alias(queue["items"][old],old,queue))
+        resolved=queue["items"][old]
+        self.assertEqual(resolved["status"],"resolved_number_alias")
+        self.assertEqual(resolved["resolved_doc_number"],ref)
+        self.assertEqual(resolved["candidate_checks"],row["candidate_checks"])
+        self.assertEqual(resolved["sources"],row["sources"])
+        self.assertNotIn("receipt_status",resolved)
+        self.assertNotIn("proof",resolved)
+        self.assertEqual(queue["items"][ref],target)
+        self.assertFalse(schedule(queue,{"title":a["misattributed_title"],"doc_number":old,"link":source}))
+        self.assertTrue(schedule(queue,{"title":"Nghị định số 27/2026/NĐ-CP","doc_number":old,
+                                        "link":"https://vanban.chinhphu.vn/?pageid=27160&docid=216000"}))
+        self.assertEqual(queue["items"][old]["status"],"pending")
+        for field,bad in (("sources",[source,"https://example.gov.vn/27.pdf"]),("candidate_checks",{source:1,"https://example.gov.vn/27.pdf":1}),
+                          ("proof",{"doc_number":old}),("title","Nghị định số 27/2026/NĐ-CP"),("source_posted_day","2026-01-19")):
+            q={"items":{old:{**copy.deepcopy(row),field:bad},ref:copy.deepcopy(target)}}
+            self.assertFalse(reconcile_known_number_alias(q["items"][old],old,q))
+        for field,bad in (("status","ready"),("receipt_status","duplicate"),("title","Other")):
+            q={"items":{old:copy.deepcopy(row),ref:{**copy.deepcopy(target),field:bad}}}
+            self.assertFalse(reconcile_known_number_alias(q["items"][old],old,q))
+        for field,bad in (("attachment_url","https://datafiles.chinhphu.vn/other.pdf"),("date","2026-12-29"),("catalog_url",source.replace("220917","220918"))):
+            q={"items":{old:copy.deepcopy(row),ref:copy.deepcopy(target)}}
+            q["items"][ref]["proof"][field]=bad
+            self.assertFalse(reconcile_known_number_alias(q["items"][old],old,q))
+
     def test_confirmed_vbhn_reconciles_subject_without_pdf_receipt(self):
         from scanner.pdf_completion import reconcile_consolidated_subjects
         subject="Quy định địa bàn, khoảng cách làm căn cứ xác định học sinh, học viên không thể đi đến trường và trở về nhà trong ngày; danh mục trang cấp đồ dùng cá nhân và học phẩm cho học sinh trường phổ thông dân tộc nội trú, cơ sở giáo dục phổ thông được cấp có thẩm quyền giao thực hiện nhiệm vụ giáo dục học sinh dân tộc nội trú theo quy định tại Nghị định số 66/2025/NĐ-CP ngày 12 tháng 3 năm 2025 của Chính phủ áp dụng trên địa bàn tỉnh Quảng Ngãi"
