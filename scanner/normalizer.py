@@ -502,9 +502,30 @@ def extract_government_announcement(text):
             "agency":issuer_from_document_number(number)}
 
 
+def government_subject_only_citation(title,number,evidence=None):
+    """An amendment subject at an official catalogue URL is not its own ID.
+
+    The actual labelled catalogue number or verified header remains authoritative.
+    A bare subject containing the old instrument's reference is only a lead.
+    Scope to exact Government detail routes and explicit amendment wording.
+    """
+    row=evidence or {}
+    number=normalize_document_number(number)
+    if (not number or not government_resolution_detail_key(row.get("source_url") or row.get("link"))
+            or (normalize_document_number(row.get("doc_number"))==number
+                and (any(row.get(k) for k in ("structured_number_evidence","catalog_number_evidence","header_evidence"))
+                     or row.get("date_source")=="document_first_page"))):
+        return False
+    subject=clean_title(title)
+    return bool(re.match(r"^(?:Sửa đổi(?:\s*,\s*bổ sung)?|Bổ sung|Bãi bỏ|Thay thế)\s+",subject,re.I)
+                and re.search(r"(?<![\w/])"+re.escape(number)+r"(?![\w/&-])",subject,re.I))
+
+
 def unverified_listing_citation(title,number,evidence=None):
     """Reject a cited instrument masquerading as a separate unstructured own number."""
     evidence=evidence or {}
+    if government_subject_only_citation(title,number,evidence):
+        return True
     if any(evidence.get(k) for k in ("structured_number_evidence","catalog_number_evidence","header_evidence")) or evidence.get("date_source")=="document_first_page":
         return False
     kind,own=extract_doc_info(title)

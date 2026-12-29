@@ -8,7 +8,8 @@ from .persistent_memory import DATA_DIR, _read_json, _write_json, record_documen
 from .normalizer import (normalize_document_number, canonicalize_url,
     document_type_from_number, issuer_from_document_number, is_draft_title,
     is_local_scope, make_fingerprint, document_identity, classify_document,
-    has_verified_original_attachment, reconcile_listing_number, is_legal_news_article)
+    has_verified_original_attachment, reconcile_listing_number, is_legal_news_article,
+    government_subject_only_citation, government_resolution_detail_key)
 from .date_verifier import parse_date, VIETNAM_TZ
 from .pdf_file_roles import is_supplement_pdf
 
@@ -45,6 +46,17 @@ SIGNED_HISTORICAL_ONLY = {"09/2026/TT-BTP": "2026-06-15", "35/2026/TT-BTC": "202
 # 476 but its own attached full PDF says 46, and pages 2–145 match the
 # official government PDF. Only the old number-only task can be retired.
 NUMBER_ALIAS_AUDITS = {
+    "27/2026/NĐ-CP": {
+        "kind":"catalogue_citation", "correct_doc_number":"458/2026/NĐ-CP",
+        "title":"Sửa đổi, bổ sung một số điều của Nghị định số 27/2026/NĐ-CP ngày 19 tháng 01 năm 2026 của Chính phủ quy định về Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức",
+        "misattributed_title":"Sửa đổi, bổ sung một số điều của Nghị định số 27/2026/NĐ-CP ngày 19 tháng 01 năm 2026 của Chính phủ quy định về Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức 28/12/2026",
+        "source_url":"https://vanban.chinhphu.vn/?pageid=27160&docid=220917",
+        "official_catalogue":"https://chinhphu.vn/?pageid=27160&docid=220917",
+        "official_pdf":"https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/458_2026_ndcp_28122026-signed.signed.pdf",
+        "official_fingerprint":"36264824f26342fe6900ea8d12ac210c90621ac6705359dfa8c5ba17e3ea94bc",
+        "agency":"Chính phủ", "issue_date":"2026-12-28", "audited_on":"2026-12-29",
+        "receipt_run":52487816715
+    },
     "476/2026/TT-BNNMT": {
         "correct_doc_number": "46/2026/TT-BNNMT",
         "title": "Quy định Kiến trúc dữ liệu, Khung quản trị, quản lý dữ liệu và Từ điển dữ liệu lĩnh vực giảm nghèo",
@@ -73,6 +85,8 @@ DOMAINS=("media.vietnamplus.vn","phapluat.gov.vn","sav.gov.vn","toaan.gov.vn","q
 def pdf_reference(row):
     n=(normalize_document_number(row.get("doc_number")) if row.get("date_source")=="document_first_page" else reconcile_listing_number(row.get("title",""),row.get("doc_number")))
     n=re.sub(r"/TT-BGDDT$","/TT-BGDĐT",n)
+    if government_subject_only_citation(row.get("title",""),n,row):
+        return ""
     if not re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-(?:BTC|BTP|BYT|BXD|BCT|BNV|BNG|BGDĐT|BCA|BQP|TTCP|BKHCN|BNNMT|BNN|BTNMT|BTTTT|NHNN|BDTTG|BVHTTDL|KTNN|TANDTC|VPCP))",n):
         return ""
     kind=document_type_from_number(n)
@@ -82,12 +96,12 @@ def pdf_reference(row):
         return ""
     return n
 
-def lead_reference(title,link,number=""):
+def lead_reference(title,link,number="",evidence=None):
     """A public editorial slug is a lead only, never evidence of a signed file."""
     from .normalizer import extract_doc_info
     from urllib.parse import unquote
     kind,own=extract_doc_info(title)
-    explicit=pdf_reference({"doc_number":reconcile_listing_number(title,number or own),"title":title,"doc_type":kind or ""})
+    explicit=pdf_reference({**(evidence or {}),"doc_number":reconcile_listing_number(title,number or own),"title":title,"doc_type":kind or "","link":link})
     if explicit:
         return explicit
     if is_draft_title(title):
@@ -119,11 +133,19 @@ def discovery_pdf_lead(item):
                   or item.get("header_evidence") or item.get("date_source")=="document_first_page")
     if not page or (verified and supplied and own_kind and own_kind not in {"Nghị định","Thông tư"}):
         return None
-    number=lead_reference(title,page,item.get("doc_number",""))
+    number=lead_reference(title,page,item.get("doc_number",""),item)
+    # This exact already delivered catalogue record was misread as the old
+    # cited decree. Do not create a second numbered or unnumbered search for it.
+    audit=NUMBER_ALIAS_AUDITS["27/2026/NĐ-CP"]
+    if (not number and title in {audit["title"],audit["misattributed_title"]}
+            and government_resolution_detail_key(page)==government_resolution_detail_key(audit["official_catalogue"])):
+        return None
     lead={"title":title[:500],"link":page,"doc_number":number,
           "doc_type":item.get("doc_type") or document_type_from_number(number),
           "agency":issuer_from_document_number(number) or item.get("agency",""),
           "source_published_date":item.get("source_published_date") or item.get("published_date")}
+    if verified and number and supplied==number:
+        lead.update({k:item[k] for k in ("structured_number_evidence","catalog_number_evidence","header_evidence","date_source") if k in item})
     if not number:
         # An explicitly typed non-NĐ/TT record must not be overwritten
         # by a reference quoted in its title, even before a number is known.
@@ -583,8 +605,9 @@ def schedule(queue,row,existing=False,now=None):
         # mislabelled catalogue or its known 46 PDF cannot resurrect 476.
         incoming=[public_url(row.get(k)) for k in ("attachment_url","pdf_url","source_url","link")]
         # Non-catalogue URLs have an empty key and remain independent.
+        key=government_resolution_detail_key if alias.get("kind")=="catalogue_citation" else official_catalog_key
         independent=[v for v in incoming if v and v not in {alias.get("source_url"),alias.get("source_pdf"),alias.get("official_pdf")}
-                     and not (official_catalog_key(v) and official_catalog_key(v)==official_catalog_key(alias.get("official_catalogue","")))]
+                     and not (key(v) and key(v)==key(alias.get("official_catalogue","")))]
         if not independent:
             return False
         entry["prior_number_alias_resolution"]=entry.pop("resolution",{})
@@ -1373,9 +1396,45 @@ def eligible_ready_delivery(queue,now=None,receipts=None):
             or repair_retry_token(ref,row,receipts)]
 
 
+def reconcile_known_catalogue_citation(row,ref,queue,audit):
+    """Close only this wrong cited-number task with an actual original receipt.
+
+    Retain the attempted source and counters, do not mark the old NĐ delivered.
+    A separate source, old-number proof, historical link, or conflict blocks
+    resolution. Independent evidence can reopen the real old-number task.
+    """
+    key=government_resolution_detail_key(audit["official_catalogue"])
+    sources=row.get("sources") or []
+    checks=row.get("candidate_checks") or {}
+    if (row.get("status")!="pending" or row.get("doc_number")!=ref
+            or row.get("title")!=audit["misattributed_title"] or row.get("source_posted_day")!=audit["issue_date"]
+            or row.get("proof") or row.get("previous_link") or row.get("prior_number_alias_resolution")
+            or row.get("receipt_status") or row.get("delivery_attempts")
+            or not key or not sources or not checks
+            or any(government_resolution_detail_key(u)!=key for u in [*sources,*checks])):
+        return False
+    target=queue.get("items",{}).get(audit["correct_doc_number"],{})
+    proof=target.get("proof",{})
+    if (target.get("status")!="delivered" or target.get("doc_number")!=audit["correct_doc_number"]
+            or target.get("receipt_status") not in {"pdf_added","pdf_updated","pdf_already_present","confirmed_memory_receipt"}
+            or target.get("title")!=audit["title"] or proof.get("doc_number")!=audit["correct_doc_number"]
+            or proof.get("date")!=audit["issue_date"] or proof.get("agency")!=audit["agency"]
+            or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf"
+            or proof.get("attachment_url")!=audit["official_pdf"]
+            or government_resolution_detail_key(proof.get("catalog_url"))!=key):
+        return False
+    row.update(status="resolved_number_alias",resolved_doc_number=audit["correct_doc_number"],
+               resolution={"basis":"exact_catalogue_citation_and_existing_original_pdf_receipt",**audit},
+               triage_reason="Số hiệu dẫn chiếu trong trích yếu; danh mục và PDF gốc đã xác nhận văn bản khác",updated_at=now_iso())
+    row.pop("retry_after",None)
+    return True
+
+
 def reconcile_known_number_alias(row,ref,queue):
     """Retire the one proven mislabel without treating it as a PDF receipt."""
     audit=NUMBER_ALIAS_AUDITS.get(ref)
+    if audit and audit.get("kind")=="catalogue_citation":
+        return reconcile_known_catalogue_citation(row,ref,queue,audit)
     if (not audit or row.get("status")!="pending" or row.get("doc_number")!=ref
             or row.get("title")!=audit["title"] or row.get("proof") or row.get("sources")
             or row.get("candidate_checks") or row.get("previous_link") or row.get("prior_number_alias_resolution")):
