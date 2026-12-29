@@ -24,7 +24,7 @@ from scanner.sheets import save_results_in_batches, check_receiver_version, empt
 from scanner.source_registry import load_sources_from_csv, filter_priority_sources, filter_non_priority_sources
 from scanner.source_discovery import record_candidates, pending_candidates, update_candidate, blocked_validation_hosts
 from scanner.persistent_memory import (confirmed_delivery, load_state, RunSeenIndex, record_documents, append_history, recent_scan_history,
-    enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_result, filter_sources_due_for_retry,
+    enqueue_review_documents, enqueue_sheets_export, load_sheets_export_queue, clear_sheets_export_queue, load_review_queue, pending_review_documents, update_review_document, pending_source_retries, record_source_scan_results, filter_sources_due_for_retry,
     load_sequence_audit_state, record_sequence_audit_result)
 from scanner.relationship_tracer import collect_local_document_relations, merge_relationships, resolve_reference_candidates
 from scanner.run_health import validate_run_outcome, build_quality_warnings, summarize_source_counts
@@ -193,7 +193,7 @@ def main():
     print(f"[INIT] Nguồn: GitHub/danh_sach_nguon.csv | Profile: {profile} | Tổng nguồn: {len(sources)} | Đồng thời: {max_workers}")
     print(f"[INIT] Bộ nhớ GitHub: {len(state['documents'])} văn bản | {len(state['urls'])} URL")
 
-    quality_history=recent_scan_history(50)
+    quality_history=run_history[-50:]
     recent_quality=summarize_source_quality(quality_history,{},window=10)
     retry_empty=select_empty_recovery_sources(recent_quality,sources,time.time(),
         config_for=lambda source:config_for_source(source,config_data))
@@ -412,7 +412,7 @@ def main():
     # their primary-access cooldown or counting them as recovered.
     from scanner.provincial_recovery import select_recovery_feeds
     provincial_recovery=[]
-    for probe in select_recovery_feeds(deferred_sources,worker_registry,recent_scan_history(10),limit=2):
+    for probe in select_recovery_feeds(deferred_sources,worker_registry,run_history[-10:],limit=2):
         if not supplemental_allowed("provincial_recovery"):
             break
         lookup=probe["source"]
@@ -906,9 +906,11 @@ def main():
         relation_matched=sum(1 for row in relation_rows if row.get("resolution_status")=="found_in_scan_index")
         relation_ambiguous=sum(1 for row in relation_rows if row.get("resolution_status")=="ambiguous_multiple_matches")
     new_docs=[]; review_docs=list(worker_leads); source_status=[]; accepted_for_memory=[]
-    for source,result in results_by_index.values():
-        if not source.get("provincial_recovery"):
-            record_source_scan_result(source,result)
+    retry_observations=[(source,result) for source,result in results_by_index.values()
+                        if not source.get("provincial_recovery")]
+    retry_batch_started=time.monotonic()
+    record_source_scan_results(retry_observations)
+    print(f"[SOURCE-RETRY-BATCH] observations={len(retry_observations)} duration={time.monotonic()-retry_batch_started:.3f}s")
     existing_review=load_review_queue()
     existing_review_urls=set(existing_review)
     # Undated documents are tracked by identity in the review queue as well as
@@ -1675,7 +1677,7 @@ def main():
         quality_warnings.append(f"{len(school_archive_deferred)} trang danh mục Pháp chế TP.HCM được xoay vòng; chưa quét trong lượt, không kết luận nguồn đã phục hồi.")
     if supplemental_deferred:
         quality_warnings.append("Công việc bổ sung hoãn để bảo vệ thời gian đồng bộ: "+", ".join(sorted(supplemental_deferred)))
-    recent_delivery=recent_scan_history(2)
+    recent_delivery=run_history[-2:]
     if (len(recent_delivery)>=2 and saved+pdf_stats.get("delivered",0)==0
             and all(row.get("new_to_sheets")==0 and row.get("pdf_completion",{}).get("delivered",0)==0 for row in recent_delivery)
             and pdf_stats.get("pending",0)>0):
