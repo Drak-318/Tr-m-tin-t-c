@@ -433,10 +433,10 @@ def parse_html_items(html,page_url,config):
                     item["structured_agency_evidence"]=True
             # The origin of the own structured fields matters when a
             # different portal embeds this exact Government detail link.
-            from .normalizer import government_resolution_detail_key
+            from .normalizer import government_resolution_detail_key, government_issued_series
             listing=urlsplit(page_url)
             if (item.get("structured_number_evidence") and item.get("structured_issue_date_evidence")
-                    and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",item.get("doc_number",""))
+                    and government_issued_series(item.get("doc_number",""))
                     and government_resolution_detail_key(item["link"])
                     and listing.scheme=="https" and listing.netloc in {"chinhphu.vn","vanban.chinhphu.vn"}
                     and listing.path in {"/","/he-thong-van-ban"}):
@@ -1235,15 +1235,15 @@ def enrich_items_from_detail(session, items, base_url, config):
                 if detail_agency:
                     item["agency"]=detail_agency
                     item["structured_agency_evidence"]=True
-                from .normalizer import government_resolution_detail_key
+                from .normalizer import government_resolution_detail_key, government_issued_series, issuer_from_document_number
                 gov_key=government_resolution_detail_key(link)
                 if (gov_key and government_resolution_detail_key(final_url)==gov_key
-                        and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",own_number)
+                        and government_issued_series(own_number)
                         and item.get("structured_issue_date_evidence") and not evidence.get("date_conflict")
-                        and clean_title(detail_agency).casefold()=="chính phủ"):
+                        and clean_title(detail_agency).casefold()==issuer_from_document_number(own_number).casefold()):
                     item["government_catalogue_detail_evidence"]=True
                     subjects=set(_field_values(soup,r"(?:trích\s*yếu(?:\s*nội\s*dung)?)"))
-                    if len(subjects)==1:
+                    if len(subjects)==1 and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",own_number):
                         subject=next(iter(subjects))
                         if len(subject)>=12:
                             prefix=f"Nghị quyết {own_number}"
