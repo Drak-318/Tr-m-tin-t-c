@@ -271,6 +271,9 @@ def needs_deep_header_refresh(result):
 
 def needs_exact_review_refresh(url,result,sha256):
     """Invalidate old URL validators only on independently audited files."""
+    if (url=="https://www.nso.gov.vn/wp-content/uploads/2026/12/QD-ban-hanh-quy-che-pho-bien-cung-cap-TTTK_F.pdf"
+            and sha256=="1d7fae1df11e8a3e250d35c56ec8925cf7cc04b4befff5b5017d20995e6e7e0e"):
+        return (result.get("doc_number"),result.get("agency"),result.get("issuer_masthead_evidence"))!=("963/QĐ-CTK","Cục Thống kê",True)
     if (unquote(str(url or ""))=="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/10-QĐ-BTC.pdf"
             and sha256=="2f5f30f55a64a30ae2dfe7f4c379ccc06c8ea26bcf1064c786ff8025a45da710"):
         return (result.get("doc_number"),result.get("organizer_masthead_parser"),result.get("verification_method"))!=("10/QĐ-BTC",1,"reviewed_scan_sha256")
@@ -568,10 +571,11 @@ def parse_header(text, allow_undated_law=False):
         result["organizer_masthead_parser"]=1
         if organizer_masthead:
             result["local_organizer_masthead"]=True
-    # For the observed VHTTDL catalogue authority disagreements, distinguish
-    # an actually printed masthead from agency inferred from the number code.
-    # Do not infer a positive flag from signature overlay or cited subject.
-    if issuer in {"Bộ Văn hóa, Thể thao và Du lịch","Thủ tướng Chính phủ"}:
+    # Printed issuer evidence is distinct from a number-code inference.
+    # Collect only the pre-serial masthead; never read the subject or signature.
+    result["issuer_masthead_parser"]=2
+    stats_decision=bool(re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTK",number) and kind=="Quyết định")
+    if (issuer and agency==issuer) or stats_decision:
         masthead=[]
         for line in identity_head[:12]:
             if re.search(r"(?i)(?:^|\s)(?:số|so)\s*[:：]?\s*\d",line) or re.search(r"(?i)^\s*v\s*/\s*v\b",line):
@@ -579,10 +583,15 @@ def parse_header(text, allow_undated_law=False):
             visible=" ".join(re.sub(r"[^a-z0-9]+"," ",fold(authority_line(line))).split())
             if visible:
                 masthead.append(visible)
-        expected=" ".join(re.sub(r"[^a-z0-9]+"," ",fold(issuer)).split())
-        if any(line==expected or (i+1<len(masthead) and line+" "+masthead[i+1]==expected)
-               for i,line in enumerate(masthead)):
-            result["issuer_masthead_evidence"]=True
+        if stats_decision:
+            if any(a=="bo tai chinh" and b=="cuc thong ke" for a,b in zip(masthead,masthead[1:])):
+                result["agency"]="Cục Thống kê"
+                result["issuer_masthead_evidence"]=True
+        elif issuer:
+            expected=" ".join(re.sub(r"[^a-z0-9]+"," ",fold(issuer)).split())
+            if any(line==expected or (i+1<len(masthead) and line+" "+masthead[i+1]==expected)
+                   for i,line in enumerate(masthead)):
+                result["issuer_masthead_evidence"]=True
     if kind: result["doc_type"]=kind
     if is_chair:
         result["chair_masthead_parser"]=1
@@ -763,7 +772,7 @@ def _persist_header_cache():
         temp.replace(p)
     except OSError: pass
 
-def cached_header_bytes(data,kind,enable_ocr=True):
+def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False):
     # Human transcription of a reviewed image-only original. Bind to exact bytes;
     # changed files, including replacements at the same URL, must be rechecked.
     if kind=="pdf" and hashlib.sha256(data).hexdigest()=="8ef17ac269fb830640d80d93791024ad8e3781cb1318a2189f3b64b4dba7b8eb":
@@ -781,6 +790,13 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    # Exact visual first-page audit of the 18-page official statistics original.
+    # The text layer omits digits; current complete bytes must match the audit.
+    if kind=="pdf" and digest=="1d7fae1df11e8a3e250d35c56ec8925cf7cc04b4befff5b5017d20995e6e7e0e":
+        return {"doc_number":"963/QĐ-CTK","doc_type":"Quyết định","agency":"Cục Thống kê",
+                "issue_date":"2026-12-25","header_evidence":True,"issuer_masthead_evidence":True,
+                "issuer_masthead_parser":2,"verification_method":"reviewed_scan_sha256",
+                "title":"Quyết định số 963/QĐ-CTK về việc ban hành Quy chế phổ biến và cung cấp thông tin thống kê nhà nước của Cục Thống kê"}
     # Exact signed one-page Đắk Lắk original. The suffix BTC is the event
     # organizing committee, not the Ministry of Finance. Bound to file bytes.
     if kind=="pdf" and digest=="2f5f30f55a64a30ae2dfe7f4c379ccc06c8ea26bcf1064c786ff8025a45da710":
@@ -854,7 +870,9 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     with _CACHE_LOCK:
         _load_header_cache()
         cached=_CONTENT_CACHE.get(key)
-        if cached and not needs_header_subject_refresh(cached): return dict(cached)
+        if (cached and not needs_header_subject_refresh(cached)
+                and (not require_issuer_masthead or cached.get("issuer_masthead_evidence") or cached.get("issuer_masthead_parser")==2)):
+            return dict(cached)
     result=extract_header_bytes(data,kind,enable_ocr)
     if result and (result.get("header_evidence") or non_instrument_kind(result)):
         with _CACHE_LOCK:
@@ -886,6 +904,8 @@ def fetch_document_header(session,url,kind,domains,config):
             headers={}
             # Force a bounded full refresh every six hours even if the server keeps stale validators.
             if (not needs_header_subject_refresh(previous.get("result",{}))
+                    and (not config.get("require_issuer_masthead") or previous.get("result",{}).get("issuer_masthead_evidence")
+                         or previous.get("result",{}).get("issuer_masthead_parser")==2)
                     and not signed_resolution_number_conflicts(url,previous.get("result",{}))
                     and not needs_exact_review_refresh(url,previous.get("result",{}),previous.get("sha256",""))) and time.time()-float(previous.get("checked_at",0) or 0)<21600:
                 if previous.get("etag"): headers["If-None-Match"]=previous["etag"]
@@ -909,7 +929,8 @@ def fetch_document_header(session,url,kind,domains,config):
                 digest=hashlib.sha256(data).hexdigest()
                 if previous.get("sha256") and previous["sha256"]!=digest:
                     print("[ATTACHMENT-CONTENT-CHANGE] File bytes changed at unchanged URL; revalidating header.")
-                result=cached_header_bytes(bytes(data),kind,enable_ocr=config.get("enable_header_ocr",True))
+                header_options={"require_issuer_masthead":True} if config.get("require_issuer_masthead") else {}
+                result=cached_header_bytes(bytes(data),kind,enable_ocr=config.get("enable_header_ocr",True),**header_options)
                 if kind=="pdf" and signed_resolution_number_conflicts(url,result):
                     return failed("ATTACHMENT_HEADER_SIGNED_SERIAL_CONFLICT")
                 if result.get("header_evidence") or non_instrument_kind(result):

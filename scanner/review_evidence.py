@@ -144,6 +144,8 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 if not mirror_public_file(verified):
                     return {"date":"","basis":"unknown","error":"Tệp chuyển hướng ra ngoài kho công khai đã duyệt."}
             header_config={**settings,"large_numbered_pdf":bool(expected)}
+            if row.get("nso_catalogue"):
+                header_config["require_issuer_masthead"]=True
             header=fetch_document_header(session,verified,kind,domains,header_config)
             reference_kind=non_instrument_kind(header,header_config.get("_header_error",""))
             if reference_kind:
@@ -152,6 +154,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
                 return {"date":"","basis":"unknown","error":header_config.get("_header_error") or ("ATTACHMENT_HEADER_NUMBER_MISMATCH" if expected and actual and actual!=expected else "ATTACHMENT_HEADER_UNVERIFIED")}
+            if row.get("nso_catalogue"):
+                from .nso_catalogue import verified_header
+                if not verified_header(row,header,verified,kind):
+                    return {"date":"","basis":"unknown","error":"NSO_OWN_HEADER_MISMATCH: số hiệu/ngày/cơ quan chưa khớp danh mục"}
             if row.get("angiang_catalogue"):
                 from .angiang_detail import verified_file
                 if not verified_file(row,header,verified,kind):
