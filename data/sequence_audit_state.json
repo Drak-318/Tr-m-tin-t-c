@@ -154,6 +154,13 @@
       "retry_after": "2026-12-29T12:03:44+00:00",
       "status": "error"
     },
+    "103/2026/TT-BCT": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T08:19:09+00:00",
+      "retry_after": "2026-12-30T08:19:09+00:00",
+      "status": "error"
+    },
     "103/2026/TT-BGD": {
       "attempts": 270,
       "detail": "DDGSException: No results found.",
@@ -2661,11 +2668,11 @@
       "status": "found"
     },
     "26/2026/TT-BTP": {
-      "attempts": 3,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-28T08:10:15+00:00",
-      "retry_after": "2026-12-29T08:10:15+00:00",
-      "status": "no_result"
+      "attempts": 4,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T08:19:08+00:00",
+      "retry_after": "2026-12-30T08:19:08+00:00",
+      "status": "error"
     },
     "26/2026/TT-TANDTC": {
       "attempts": 3,
@@ -3893,11 +3900,11 @@
       "status": "error"
     },
     "479/2026/TT-BNNMT": {
-      "attempts": 2,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-28T08:10:13+00:00",
-      "retry_after": "2026-12-29T08:10:13+00:00",
-      "status": "no_result"
+      "attempts": 3,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T08:19:07+00:00",
+      "retry_after": "2026-12-30T08:19:07+00:00",
+      "status": "error"
     },
     "48/2026/TT-BNV": {
       "attempts": 3,
@@ -5370,10 +5377,10 @@
       "status": "error"
     },
     "85/2026/TT-BCT": {
-      "attempts": 9,
+      "attempts": 10,
       "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-28T15:36:56+00:00",
-      "retry_after": "2026-12-29T15:36:56+00:00",
+      "last_checked_at": "2026-12-29T08:19:06+00:00",
+      "retry_after": "2026-12-30T08:19:06+00:00",
       "status": "no_result"
     },
     "85/2026/TT-BGD": {
