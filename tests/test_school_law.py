@@ -53,3 +53,68 @@ class SchoolLawTests(unittest.TestCase):
         self.assertEqual(p["max_pages"],1)
         self.assertTrue(p["deep_document_discovery"])
         self.assertEqual(config_for_source({"url":SCHOOL_LAW_ROOT+"?unknown=1"},config)["max_pages"],5)
+
+
+CHALLENGE="""<html><body><div>Please enable JavaScript to view the page content.</div>
+<p>Your support ID is: 123456789. This question is for testing whether you are a human visitor and to prevent automated spam submission.</p>
+<form><p>What code is in the image?</p><input><button>submit</button></form></body></html>"""
+
+class SchoolLawHumanVerificationTests(unittest.TestCase):
+    def test_exact_challenge_not_generic_malformed_html(self):
+        from scanner.collectors import parse_html_items, SourceFetchError
+        from scanner.school_law import human_verification_page
+        soup=BeautifulSoup(CHALLENGE,"html.parser")
+        self.assertTrue(human_verification_page(soup,SCHOOL_LAW_ROOT))
+        self.assertTrue(human_verification_page(soup,SCHOOL_LAW_ROOT+"?trang=16"))
+        self.assertFalse(human_verification_page(soup,"https://example.org/"))
+        self.assertFalse(human_verification_page(BeautifulSoup("<p>What code is in the image?</p>","html.parser"),SCHOOL_LAW_ROOT))
+        cfg={}
+        with self.assertRaises(SourceFetchError) as err:
+            parse_html_items(CHALLENGE,SCHOOL_LAW_ROOT,cfg)
+        self.assertEqual(err.exception.kind,"ACCESS_RESTRICTED")
+        self.assertIsNone(err.exception.http_status)
+        self.assertTrue(cfg["_school_law_human_verification"])
+        cfg={}
+        with self.assertRaises(SourceFetchError) as err:
+            parse_html_items("<html><body>Unknown layout</body></html>",SCHOOL_LAW_ROOT,cfg)
+        self.assertEqual(err.exception.kind,"PARSER")
+        self.assertNotIn("_school_law_human_verification",cfg)
+        # Exact genuine table is not rejected even if its page contains a
+        # quotation about human verification.
+        rows,_=parse_html_items(table()+CHALLENGE,SCHOOL_LAW_ROOT,{})
+        self.assertEqual(len(rows),1)
+
+    def test_source_stops_after_challenge_and_preserves_prior_page_leads(self):
+        from unittest.mock import patch, Mock
+        from scanner.collectors import scan_source
+        from scanner.fallback_policy import should_try_browser_fallback
+        self.assertFalse(should_try_browser_fallback({"browser_fallback":True},"ACCESS_RESTRICTED"))
+        self.assertFalse(should_try_browser_fallback({"browser_fallback":True},"RATE_LIMIT"))
+        def response(url,html):
+            return Mock(url=url,text=html,headers={"Content-Type":"text/html"},status_code=200)
+        source={"url":SCHOOL_LAW_ROOT,"group":"Địa phương","name":"Phòng Kiểm tra - Pháp chế TP.HCM"}
+        cfg={"mode":"html","max_pages":3,"max_items":150,"follow_pagination":True,
+             "browser_fallback":True,"fallback_feed_urls":["https://example.org/rss"],
+             "deep_document_discovery":True,"_deep_memory_source":SCHOOL_LAW_ROOT,
+             "detail_metadata_enrichment":True}
+        first=response(SCHOOL_LAW_ROOT,table())
+        block=response(SCHOOL_LAW_ROOT+"?trang=2",CHALLENGE)
+        for calls,n,leads in (([response(SCHOOL_LAW_ROOT,CHALLENGE)],1,0),([first,block],2,1)):
+            with self.subTest(leads=leads), patch("scanner.collectors.make_session"), \
+                 patch("scanner.collectors.fetch_response",side_effect=calls) as fetch, \
+                 patch("scanner.browser_collector.fetch_rendered_html") as browser, \
+                 patch("scanner.collectors.enrich_items_from_detail") as enrich:
+                result=scan_source(source,cfg)
+                self.assertEqual(fetch.call_count,n)
+                browser.assert_not_called()
+                enrich.assert_not_called()
+                self.assertFalse(result["primary_access_ok"])
+                self.assertEqual(result["status"],"Lỗi: ACCESS_RESTRICTED")
+                self.assertEqual(result["items"],[])
+                self.assertEqual(len(result["document_leads"]),leads)
+                if leads:
+                    lead=result["document_leads"][0]
+                    self.assertTrue(lead["review_lead"])
+                    self.assertTrue(lead["require_original_header"])
+                    self.assertEqual(lead["doc_number"],"413/2026/NĐ-CP")
+                    self.assertNotIn("issue_date",lead)
