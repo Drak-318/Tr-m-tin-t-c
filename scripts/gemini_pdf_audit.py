@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 from scanner.document_header import parse_header, canonical_number, _ocr, _normalize_ocr_header
 from scanner.pdf_file_roles import is_supplement_pdf
+from scanner.pdf_completion import audited_pdf_proof, pdf_candidate_hints
 
 OFFICIAL = ("chinhphu.vn", "cdnchinhphu.vn", "vbpl.vn", "moet.gov.vn", "moh.gov.vn",
             "mof.gov.vn", "mofa.gov.vn", "moj.gov.vn", "moha.gov.vn", "moit.gov.vn", "moc.gov.vn",
@@ -45,11 +46,16 @@ def retry_due(row, now):
         return False
 
 
-def select_candidates(queue, now=None):
+def select_candidates(queue, now=None, hints=None):
     now = now or dt.datetime.now(dt.timezone.utc)
+    hints = pdf_candidate_hints() if hints is None else hints
     rows = []
     for ref, row in queue.get("items", {}).items():
         if row.get("status") != "pending" or not retry_due(row, now) or not re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ]+)", ref):
+            continue
+        # An accepted local audit proof is sufficient for the ordinary PDF
+        # completion lane; never spend an AI candidate on the same document.
+        if audited_pdf_proof(ref,row,hints,now):
             continue
         # Exact labelled catalogue file leads outrank arbitrary source URLs.
         # They are still only candidates and may lack readable first-page digits.
@@ -80,25 +86,36 @@ def local_header(text, image):
     return parsed
 
 
+class LocalPDFHeaderError(ValueError):
+    """Report bounded local failures without exposing document/API contents."""
+    def __init__(self, reason, http_status=None):
+        super().__init__(reason)
+        self.reason=reason
+        self.http_status=http_status
+
+
 def read_header(url):
     import pymupdf
     import requests
     if not public_pdf(url):
-        raise ValueError("not a public official PDF")
+        raise LocalPDFHeaderError("unapproved_url")
     # Refuse all redirects: do not send data from an unvalidated destination.
     with requests.get(url, stream=True, allow_redirects=False, timeout=(5, 12)) as response:
         if response.status_code != 200:
-            raise ValueError("PDF unavailable")
+            raise LocalPDFHeaderError("http_status",response.status_code)
+        length=str(response.headers.get("Content-Length","")).strip()
+        if length.isdigit() and int(length)>MAX_BYTES:
+            raise LocalPDFHeaderError("size_limit")
         data = bytearray()
         for chunk in response.iter_content(65536):
             data.extend(chunk)
             if len(data) > MAX_BYTES:
-                raise ValueError("PDF too large")
+                raise LocalPDFHeaderError("size_limit")
     if not data.lstrip().startswith(b"%PDF-"):
-        raise ValueError("not PDF bytes")
+        raise LocalPDFHeaderError("invalid_pdf")
     with pymupdf.open(stream=bytes(data), filetype="pdf") as pdf:
         if not len(pdf):
-            raise ValueError("empty PDF")
+            raise LocalPDFHeaderError("empty_pdf")
         page = pdf[0]
         clip = pymupdf.Rect(page.rect.x0, page.rect.y0, page.rect.x1, page.rect.y0+page.rect.height*.45)
         scale = min(2.5, 1800/max(clip.width, clip.height, 1))
@@ -207,6 +224,10 @@ def main():
                 result["method"] = local.get("audit_method", "text")
             else:
                 result.update(assess(expected, gemini_transcribe(image, key, model)))
+        except LocalPDFHeaderError as exc:
+            result.update(status="local_header_deferred",reason=exc.reason)
+            if exc.http_status is not None:
+                result["http_status"]=exc.http_status
         except GeminiTransportError:
             result.update(status="audit_error",error="GeminiTransportError")
             report.append(result)
@@ -228,7 +249,7 @@ def main():
         with open(summary, "a", encoding="utf-8") as f:
             f.write("## Gemini – public PDF review suggestions (not verified)\n\n")
             for row in report:
-                f.write("- " + row["number"] + " | " + row["status"] + " | " + row.get("date", "") + "\n")
+                f.write("- " + row["number"] + " | " + row["status"] + " | " + row.get("date",row.get("reason","")) + "\n")
     print(json.dumps(report, ensure_ascii=False))
 
 
