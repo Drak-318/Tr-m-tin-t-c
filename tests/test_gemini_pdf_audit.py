@@ -104,6 +104,39 @@ class GeminiAuditTests(unittest.TestCase):
             call.assert_not_called()
             self.assertEqual(json.loads(log.call_args.args[0]),{"eligible_candidates":0,"maximum_ai_calls":0})
 
+    def test_valid_independent_audit_is_not_a_gemini_candidate(self):
+        from scanner.pdf_completion import pdf_candidate_hints
+        ref="194/2026/TT-BCA"
+        now=datetime(2026,12,29,tzinfo=timezone.utc)
+        queue={"items":{ref:{"doc_number":ref,"status":"pending","sources":["https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/194-bca.signed.pdf"]}}}
+        hints=pdf_candidate_hints()
+        self.assertEqual(select_candidates(queue,now,hints),[])
+        self.assertEqual(select_candidates(queue,now,{}),[(ref,"https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/194-bca.signed.pdf")])
+        self.assertEqual(select_candidates(queue,datetime(2027,1,6,tzinfo=timezone.utc),hints),[(ref,"https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/194-bca.signed.pdf")])
+
+    def test_oversized_header_reports_local_defer_without_stream_or_ai(self):
+        from unittest.mock import MagicMock
+        from scripts.gemini_pdf_audit import read_header, LocalPDFHeaderError, MAX_BYTES
+        response=MagicMock()
+        response.__enter__.return_value=response
+        response.status_code=200
+        response.headers={"Content-Length":str(MAX_BYTES+1)}
+        with patch("requests.get",return_value=response):
+            with self.assertRaises(LocalPDFHeaderError) as err:
+                read_header("https://datafiles.chinhphu.vn/file.pdf")
+            self.assertEqual(err.exception.reason,"size_limit")
+            response.iter_content.assert_not_called()
+        queue={"items":{"1/2026/TT-BTC":{"status":"pending","sources":["https://mof.gov.vn/1.pdf"]}}}
+        with patch.dict("os.environ",{"GEMINI_API_KEY":"test-key"},clear=True), \
+             patch("pathlib.Path.read_text",return_value=json.dumps(queue)),patch("pathlib.Path.exists",return_value=False), \
+             patch("scripts.gemini_pdf_audit.read_header",side_effect=LocalPDFHeaderError("size_limit")), \
+             patch("scripts.gemini_pdf_audit.gemini_transcribe") as call,patch("builtins.print") as log:
+            main()
+            call.assert_not_called()
+            result=json.loads(log.call_args.args[0])[0]
+            self.assertEqual(result["status"],"local_header_deferred")
+            self.assertEqual(result["reason"],"size_limit")
+
     def test_ai_proposal_not_proof(self):
         text="BỘ TÀI CHÍNH\nCỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nSố: 1/2026/TT-BTC\nHà Nội, ngày 18 tháng 12 năm 2026\nTHÔNG TƯ"
         result=assess("1/2026/TT-BTC",text,today=date(2026,12,23))

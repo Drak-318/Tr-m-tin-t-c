@@ -1,0 +1,7 @@
+# Optional AI header budget audit, 29 December 2026
+
+The independent public attachment for 194/2026/TT-BCA returned HTTP 200, complete 15,885,441 bytes and 51 pages. SHA-256 49ef76724cddaeec7ae767d8cc0605aa864e315b2a2d60a8bcabb8f6f768e23a. The official catalogue labels own number, issuer and 22 December issue date, also visible on the cropped local header. OCR misread handwritten digits; no document-body analysis or additional AI call needed. The old Gemini run 52481455293 reported generic ValueError on this exact PDF. Its full size exceeds the unchanged optional 12 MiB cap, consistent with that local failure; ordinary PDF verification's 32 MiB bound allows it. Use exact independent proof metadata and existing receipt gate.
+
+Actual Sheet already has central exact catalogue row fingerprint cdfc4e88f1238c7f96cd155464cc44066ff07434851bc321472bfdf66f4d4531. A separate old provincial row has malformed suffix 194/2026/TT-BCA-C06, fingerprint 158d023059f0453ce76b5fc57611e6d982e25ca8323b503cfa4610dd36ae04a2. Leave that historical record untouched pending separate mirror verification and guarded repair.
+
+The optional AI lane should skip valid independent audit proofs before downloading or invoking AI. A declared oversized file should be deferred before reading the body, with a specific local size reason; no cap increases or new paid requests. Existing non-200, invalid PDF, streamed-size and cooldown safeguards remain.
