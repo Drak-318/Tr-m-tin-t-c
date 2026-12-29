@@ -13953,14 +13953,30 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-29T11:38:00+00:00",
+      "resolution": {
+        "agency": "Chính phủ",
+        "audited_on": "2026-12-29",
+        "basis": "exact_catalogue_citation_and_existing_original_pdf_receipt",
+        "correct_doc_number": "458/2026/NĐ-CP",
+        "issue_date": "2026-12-28",
+        "kind": "catalogue_citation",
+        "misattributed_title": "Sửa đổi, bổ sung một số điều của Nghị định số 27/2026/NĐ-CP ngày 19 tháng 01 năm 2026 của Chính phủ quy định về Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức 28/12/2026",
+        "official_catalogue": "https://chinhphu.vn/?pageid=27160&docid=220917",
+        "official_fingerprint": "36264824f26342fe6900ea8d12ac210c90621ac6705359dfa8c5ba17e3ea94bc",
+        "official_pdf": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/458_2026_ndcp_28122026-signed.signed.pdf",
+        "receipt_run": 52487816715,
+        "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220917",
+        "title": "Sửa đổi, bổ sung một số điều của Nghị định số 27/2026/NĐ-CP ngày 19 tháng 01 năm 2026 của Chính phủ quy định về Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức"
+      },
+      "resolved_doc_number": "458/2026/NĐ-CP",
       "source_posted_day": "2026-12-28",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220917"
       ],
-      "status": "pending",
+      "status": "resolved_number_alias",
       "title": "Sửa đổi, bổ sung một số điều của Nghị định số 27/2026/NĐ-CP ngày 19 tháng 01 năm 2026 của Chính phủ quy định về Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức 28/12/2026",
-      "updated_at": "2026-12-29T10:41:28+00:00"
+      "triage_reason": "Số hiệu dẫn chiếu trong trích yếu; danh mục và PDF gốc đã xác nhận văn bản khác",
+      "updated_at": "2026-12-29T11:14:37+00:00"
     },
     "27/2026/TT-BNNMT": {
       "attempts": 1,
