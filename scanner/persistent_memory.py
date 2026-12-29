@@ -727,6 +727,31 @@ def pending_source_retries(limit=20):
     rows.sort(key=lambda row:(str(row.get("last_failed_at","")),int(row.get("attempts",0))))
     return rows[:max(0,int(limit))]
 
+def persistent_not_found(record):
+    """Require a long, unrecovered, empty HTTP 404 streak before slow probing.
+
+    A single 404, unknown history, partial result or alternate-source success
+    never qualifies. The source remains in the registry and is retried.
+    """
+    if (record.get("http_status")!=404 or record.get("primary_access_ok") is not False
+            or record.get("fallback_used") is not False or type(record.get("last_items_collected")) is not int
+            or record["last_items_collected"]!=0):
+        return False
+    try:
+        if int(record.get("attempts",0))<6:
+            return False
+        first=datetime.fromisoformat(str(record.get("first_failed_at","")).replace("Z","+00:00"))
+        last=datetime.fromisoformat(str(record.get("last_failed_at","")).replace("Z","+00:00"))
+        if first.tzinfo is None:
+            first=first.replace(tzinfo=timezone.utc)
+        if last.tzinfo is None:
+            last=last.replace(tzinfo=timezone.utc)
+        return last-first>=timedelta(hours=24)
+    except (TypeError,ValueError,OverflowError):
+        return False
+
+
+
 def filter_sources_due_for_retry(sources, now=None, priority_retry_urls=()):
     """Throttle repeated failures with exponential backoff without deleting sources.
 
@@ -756,6 +781,8 @@ def filter_sources_due_for_retry(sources, now=None, priority_retry_urls=()):
             # Chromium is intentionally not used to bypass these responses.
             if http_status in {401,403,407} or "HTTP 403" in error_text or "HTTP 401" in error_text:
                 delay=1440  # 24 hours for explicit access denial
+            elif url not in core_urls and persistent_not_found(record):
+                delay=1440  # repeated stale public URL: daily probe, never delete or mark recovered
             elif http_status == 429 or "HTTP 429" in error_text:
                 delay=360   # 6 hours for rate limiting
             elif "SSL:" in error_text:
