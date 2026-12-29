@@ -5,6 +5,51 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+    def test_local_event_btc_masthead_not_finance_ministry(self):
+        from scanner.normalizer import resolve_document_agency,classify_for_delivery,document_identity
+        text="""UBND TỈNH ĐẮK LẮK    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+BAN TỔ CHỨC LỄ HỘI CÀ      Độc lập - Tự do - Hạnh phúc
+PHÊ BUÔN MA THUỘT LẦN
+THỨ 10 NĂM 2027
+Số: 10 /QĐ-BTC    Đắk Lắk, ngày 18 tháng 12 năm 2026
+QUYẾT ĐỊNH
+Về việc ban hành Quy định quyền lợi tài trợ Lễ hội
+Cà phê Buôn Ma Thuột lần thứ 10 năm 2027
+BAN TỔ CHỨC LỄ HỘI CÀ PHÊ BUÔN MA THUỘT
+LẦN THỨ 10 NĂM 2027
+Căn cứ Luật Tổ chức chính quyền địa phương ngày 16/6/2025;"""
+        r=parse_header(text)
+        self.assertEqual(r["doc_number"],"10/QĐ-BTC")
+        self.assertEqual(r["issue_date"],"2026-12-18")
+        self.assertTrue(r["local_organizer_masthead"])
+        self.assertIn("(UBND tỉnh Đắk Lắk)",r["agency"])
+        url="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/10-QĐ-BTC.pdf"
+        agency,basis=resolve_document_agency(r["title"],r["doc_number"],r["doc_type"],r["agency"],"",r)
+        self.assertEqual(basis,"document_header_organizer")
+        self.assertFalse(classify_for_delivery(r["title"],agency,r["doc_type"],r["doc_number"],"Văn Bản TW",issue_date=r["issue_date"],evidence=r)[0])
+        self.assertTrue(document_identity(r["doc_number"],r["title"],agency,url,issue_year="2026").startswith("url:"))
+        self.assertNotEqual(document_identity(r["doc_number"],r["title"],agency,url,issue_year="2026"),
+                            document_identity("10/QĐ-BTC","Quyết định của Bộ Tài chính","Bộ Tài chính","https://mof.gov.vn/a.pdf",issue_year="2026"))
+        # A subject mention alone, or a different issuing masthead, is not an
+        # organizer. Genuine Ministry decisions retain their central issuer.
+        for other in (text.replace("UBND TỈNH ĐẮK LẮK","BỘ TÀI CHÍNH"),
+                      text.replace("BAN TỔ CHỨC LỄ HỘI CÀ      Độc lập - Tự do - Hạnh phúc","BỘ TÀI CHÍNH      Độc lập - Tự do - Hạnh phúc")):
+            result=parse_header(other)
+            self.assertFalse(result.get("local_organizer_masthead",False))
+            self.assertEqual(result["agency"],"Bộ Tài chính")
+
+    def test_exact_organizer_pdf_cache_refresh(self):
+        from scanner.document_header import needs_exact_review_refresh,needs_header_subject_refresh,needs_deep_header_refresh
+        url="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/10-QĐ-BTC.pdf"
+        digest="2f5f30f55a64a30ae2dfe7f4c379ccc06c8ea26bcf1064c786ff8025a45da710"
+        old={"doc_number":"10/QĐ-BTC","agency":"Bộ Tài chính","title":"Quy định tài trợ BAN TỔ CHỨC LỄ HỘI"}
+        self.assertTrue(needs_exact_review_refresh(url,old,digest))
+        self.assertFalse(needs_exact_review_refresh(url,old,"0"*64))
+        self.assertTrue(needs_header_subject_refresh(old))
+        self.assertTrue(needs_deep_header_refresh({**old,"link":url}))
+        self.assertFalse(needs_deep_header_refresh({**old,"link":url.replace("10-QĐ", "11-QĐ")}))
+        self.assertFalse(needs_exact_review_refresh(url,{**old,"organizer_masthead_parser":1,"verification_method":"reviewed_scan_sha256"},digest))
+
     def test_actual_daklak_dispatch_subject_does_not_replace_masthead_issuer(self):
         from scanner.document_header import needs_local_dispatch_issuer_refresh
         from scanner.normalizer import resolve_document_agency,classify_for_delivery

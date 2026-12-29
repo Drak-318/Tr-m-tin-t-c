@@ -102,8 +102,43 @@ def needs_local_dispatch_issuer_refresh(result):
     return bool(local_dispatch_body(result.get("doc_number")) and not local_dispatch_agency_matches(result.get("doc_number"),result.get("agency")))
 
 
+def local_organizer_masthead(number,identity_head,subject_head,authority_line):
+    """BTC can be Ban Tổ chức, not Bộ Tài chính. Read the printed local parent
+    and repeated issuing committee, never just a province in the subject."""
+    if not re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-BTC",number):
+        return ""
+    from .admin_routing import PROVINCES
+    regions={"tỉnh "+p:p for p in PROVINCES.values()}
+    regions.update({"thành phố "+p:p for p in ("Hà Nội","Hồ Chí Minh","Hải Phòng","Huế","Đà Nẵng","Cần Thơ")})
+    labels=[]
+    for line in identity_head[:16]:
+        if re.search(r"(?i)(?:^|\s)(?:số|so)\s*[:：]?\s*\d",line):
+            break
+        visible=authority_line(line)
+        if visible:
+            labels.append(visible)
+    if len(labels)<2 or len(labels)>6:
+        return ""
+    parent=fold(labels[0])
+    region=next((r for r in regions if parent in {"ubnd "+fold(r),"uy ban nhan dan "+fold(r)}),"")
+    if not region:
+        return ""
+    committee=" ".join(labels[1:])
+    name=fold(committee)
+    if not re.fullmatch(r"ban to chuc\s+[\w ,().–-]{5,180}",name):
+        return ""
+    if not re.search(r"(?:^|\s)"+re.escape(name)+r"$",fold(" ".join(subject_head))):
+        return ""
+    return committee+" (UBND "+region+")"
+
+
+
 def needs_header_subject_refresh(result):
     own=canonical_number(result.get("doc_number"))
+    if (re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-BTC",own)
+            and result.get("organizer_masthead_parser")!=1
+            and "ban tổ chức" in str(result.get("title","")).casefold()):
+        return True
     if re.fullmatch(r"\d{1,7}/SGDĐT-QLCL",own) and result.get("education_masthead_parser")!=1:
         return True
     if re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",own) and not result.get("agency") and result.get("chair_wrap_masthead_parser")!=1:
@@ -224,6 +259,11 @@ def needs_deep_header_refresh(result):
     # Only the independently reviewed misidentified file/number, not every
     # NQ-HĐND with this serial or every press article. A replaced file is read
     # again before accepting its identity; the old Sheet receipt is untouched.
+    if (canonical_number(result.get("doc_number"))=="10/QĐ-BTC"
+            and result.get("agency")=="Bộ Tài chính"
+            and any(unquote(str(result.get(k) or ""))=="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/10-QĐ-BTC.pdf"
+                    for k in ("link","attachment_url","discovery_candidate_url"))):
+        return True
     return audited_ocop_certificate_row(result) or needs_local_dispatch_issuer_refresh(result) or (
         canonical_number(result.get("doc_number"))=="60/2026/NQ-HĐND"
         and PRESS_RELEASE_AUDIT_URL in {result.get("link"),result.get("attachment_url"),result.get("discovery_candidate_url")}
@@ -231,6 +271,9 @@ def needs_deep_header_refresh(result):
 
 def needs_exact_review_refresh(url,result,sha256):
     """Invalidate old URL validators only on independently audited files."""
+    if (unquote(str(url or ""))=="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/10-QĐ-BTC.pdf"
+            and sha256=="2f5f30f55a64a30ae2dfe7f4c379ccc06c8ea26bcf1064c786ff8025a45da710"):
+        return (result.get("doc_number"),result.get("organizer_masthead_parser"),result.get("verification_method"))!=("10/QĐ-BTC",1,"reviewed_scan_sha256")
     if url==PRESS_RELEASE_AUDIT_URL and sha256==PRESS_RELEASE_AUDIT_SHA:
         return result.get("non_instrument")!="press_release"
     if OCOP_CERTIFICATE_AUDITS.get(url)==sha256 and sha256:
@@ -464,6 +507,9 @@ def parse_header(text, allow_undated_law=False):
                 if label in {"ubnd","uy ban nhan dan"} and own_masthead[i+1:i+3]==[parent,"so giao duc va dao tao"]:
                     candidates.add(display)
         agency=next(iter(candidates)) if len(candidates)==1 else ""
+    organizer_masthead=local_organizer_masthead(number,identity_head,head[boundary+1:],authority_line) if boundary is not None and kind=="Quyết định" else ""
+    if organizer_masthead:
+        agency=organizer_masthead
     if local_body and not local_dispatch_agency_matches(number,agency):
         return {}
     # Exact multi-line steering committee masthead from a public signed
@@ -518,6 +564,10 @@ def parse_header(text, allow_undated_law=False):
     if dates: result["issue_date"]=dates[0]
     else: result["header_identity"]=True
     if agency: result["agency"]=agency
+    if kind=="Quyết định" and re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-BTC",number):
+        result["organizer_masthead_parser"]=1
+        if organizer_masthead:
+            result["local_organizer_masthead"]=True
     # For the observed VHTTDL catalogue authority disagreements, distinguish
     # an actually printed masthead from agency inferred from the number code.
     # Do not infer a positive flag from signature overlay or cited subject.
@@ -731,6 +781,14 @@ def cached_header_bytes(data,kind,enable_ocr=True):
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    # Exact signed one-page Đắk Lắk original. The suffix BTC is the event
+    # organizing committee, not the Ministry of Finance. Bound to file bytes.
+    if kind=="pdf" and digest=="2f5f30f55a64a30ae2dfe7f4c379ccc06c8ea26bcf1064c786ff8025a45da710":
+        return {"doc_number":"10/QĐ-BTC","doc_type":"Quyết định",
+                "agency":"Ban Tổ chức Lễ hội Cà phê Buôn Ma Thuột lần thứ 10 năm 2027 (UBND tỉnh Đắk Lắk)",
+                "issue_date":"2026-12-18","header_evidence":True,"organizer_masthead_parser":1,
+                "local_organizer_masthead":True,"verification_method":"reviewed_scan_sha256",
+                "title":"Về việc ban hành Quy định quyền lợi tài trợ Lễ hội Cà phê Buôn Ma Thuột lần thứ 10 năm 2027"}
     # Exact two official Điện Biên public files reviewed independently. The
     # catalogue says QĐ-UBND but the original prints QĐ-CTUBND. The separate
     # 84-page annex only cites the decision, not a second instrument.
