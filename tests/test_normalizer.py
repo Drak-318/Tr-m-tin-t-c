@@ -315,6 +315,44 @@ class NormalizerTests(unittest.TestCase):
         )
         self.assertTrue(keep)
 
+    def test_named_commune_education_asset_transfers_are_case_decisions(self):
+        from scanner.normalizer import is_personal_or_one_off_document
+        # Twelve exact documents written in the 29 December 09:12 scan.
+        cases=[
+            ("2897/QĐ-UBND", "QUYẾT ĐỊNH Điều chuyển tài sản công của đơn vị sự nghiệp giáo dục trên địa bàn xã Nà Bủng cho Trường Mầm non Nà Bủng quản lý, sử dụng (Giao UBND xã gửi QĐ đến Hiệu trưởng các Trường)"),
+            ("2894/QĐ-UBND", "QUYẾT ĐỊNH Điều chuyển và chuyển đổi công năng sử dụng tài sản công của các đơn vị sự nghiệp giáo dục cho đơn vị trên địa bàn xã Thanh Nưa quản lý, sử dụng (Giao UBND xã gửi QĐ đến Giám đốc Trung tâm Dịch vụ tổng hợp xã Thanh Nưa, Hiệu trưởng Trường Mầm non Thanh Nưa)"),
+            ("2903/QĐ-UBND", "Điều chuyển và chuyển đổi công năng sử dụng tài sản cơ sở nhà, đất của các đơn vị sự nghiệp giáo dục trên địa bàn xã Sín Thầu cho phòng Văn hóa - Xã hội xã Sín Thầu và Trung tâm Dịch vụ Tổng hợp xã Sín Thầu quản lý, sử dụng. (Giao UBND xã gửi QĐ đến Giám đốc Trung tâm Dịch vụ tổng hợp xã Sín Thầu,Hiệu trưởng các Trường: PTDTBT Tiểu học Sín Thầu, Mầm non Sín Thầu)"),
+            ("2900/QĐ-UBND", "Giao tài sản công là các cơ sở nhà, đất cho các cơ sở Giáo dục công lập trên địa bàn phường Mường Lay quản lý, sử dụng (Giao UBND phường gửi QĐ đến Hiệutrưởng các trường)"),
+            ("2904/QĐ-UBND", "Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã Mường Nhà quản lý, sử dụng (Giao UBND xã gửi QĐ đến Hiệu trưởng các trường)"),
+            ("2905/QĐ-UBND", "Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã Mường Tùng quản lý quản lý, sử dụng (Giao UBND xã gửi QĐ đến Hiệu trưởng các trường)"),
+            ("2890/QĐ-UBND", "Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã Nậm Kè quản lý, sử dụng CHỦ TỊCH ỦY BAN NHÂN DÂN TỈNH ĐIỆN BIÊN"),
+            ("2898/QĐ-UBND", "Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã Sáng Nhè quản lý, sử dụng (Giao UBND xã gửi QĐ đến Hiệu trưởng các trường)"),
+            ("2892/QĐ-UBND", "Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã Sín Thầu quản lý, sử dụng CHỦ TỊCH ỦY BAN NHÂN DÂN TỈNH ĐIỆN BIÊN"),
+            ("2902/QĐ-UBND", "Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã Tuần Giáo quản lý quản lý, sử dụng (Giao UBND xã gửi QĐ đến Hiệu trưởng các trường)"),
+            ("2891/QĐ-UBND", "Giao tài sản công là cơ sở nhà, đất của các đơn vị sự nghiệp giáo dục công lập trên địa bàn xã Chiềng Sinh quản lý, sử dụng CHỦ TỊCH ỦY BAN NHÂN DÂN TỈNH ĐIỆN BIÊN"),
+            ("2895/QĐ-UBND", "QUYẾT ĐỊNH Giao tài sản công là các cơ sở nhà, đất sự nghiệp giáo dục cho các đơn vị trên địa bàn xã Thanh Yên quản lý, sử dụng (Giao UBND xã gửi QĐ đến Hiệu trưởng các trường)"),
+        ]
+        for number,title in cases:
+            with self.subTest(number=number):
+                self.assertTrue(is_personal_or_one_off_document(title,"Quyết định",number))
+                keep,_=classify_and_score(title,"UBND tỉnh Điện Biên","Quyết định",number,"Địa phương")
+                self.assertFalse(keep)
+
+    def test_education_asset_rule_preserves_general_policy_and_unknown_scope(self):
+        from scanner.normalizer import is_personal_or_one_off_document
+        for number,title in (
+            ("2880/QĐ-UBND","Chấp thuận điều chỉnh tài liệu giáo dục địa phương tỉnh Điện Biên từ lớp 1 đến lớp 12"),
+            ("12/2026/QĐ-UBND","Quy định việc giao tài sản công là cơ sở nhà, đất cho các cơ sở giáo dục công lập quản lý, sử dụng"),
+            ("2890/QĐ-UBND","Quy định trình tự giao tài sản công là cơ sở nhà, đất của các đơn vị sự nghiệp giáo dục trên địa bàn xã Nậm Kè quản lý, sử dụng"),
+            ("2890/QĐ-UBND","Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn tỉnh Điện Biên quản lý, sử dụng"),
+            ("2890/QĐ-UBND","Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn các xã quản lý, sử dụng"),
+            ("2890/QĐ-UBND","Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã có khó khăn quản lý, sử dụng"),
+            ("","Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã Mường Tùng quản lý, sử dụng"),
+            ("2890/QĐ-BGDĐT","Giao tài sản công là cơ sở nhà, đất cho các đơn vị sự nghiệp giáo dục trên địa bàn xã Mường Tùng quản lý, sử dụng"),
+        ):
+            with self.subTest(number=number,title=title):
+                self.assertFalse(is_personal_or_one_off_document(title,"Quyết định",number))
+
     def test_local_personal_land_recovery_is_excluded(self):
         keep, _ = classify_and_score(
             "Quyết định thu hồi đất của hộ ông Nguyễn Văn A để thực hiện dự án",
