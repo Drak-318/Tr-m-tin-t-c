@@ -2041,6 +2041,13 @@ def scan_source(source,config):
                 url=safe_public_url(hint["link"],base_url,config["allowed_final_domains"])
                 if url and is_article(url) and calendar_date.today().isoformat()<=hint["until"]:
                     items=[{"link":url,"title":hint["title"],"published_date":None}]+[x for x in items if x.get("link")!=url]
+        # Some public catalogues spend minutes on optional article metadata
+        # after their listings have already been collected. A post-listing
+        # budget protects pagination and discovered leads, without changing
+        # strict attachment checks or extending an existing source deadline.
+        enrichment_budget=float(config.get("optional_enrichment_budget_seconds",0) or 0)
+        if enrichment_budget>0 and not (config.get("require_document_attachment") or config.get("require_pdf_attachment")):
+            config["_optional_deadline"]=min(config.get("_optional_deadline",float("inf")),time.monotonic()+enrichment_budget)
         if config.get("deep_document_discovery") and config.get("_deep_memory_source"):
             # Retain known monthly articles under their canonical listing, not
             # as separate crawlers of repeated sidebar/navigation links.
