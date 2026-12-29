@@ -20,6 +20,20 @@ class DeduplicationIdentityTests(unittest.TestCase):
         self.assertFalse(index.contains("",f.replace("c8b39","other")))
 
 
+    def test_audited_party_notification_alias_preserves_unseen_pdf_and_other_queries(self):
+        from scanner.deduplication import document_url_key
+        from scanner.persistent_memory import RunSeenIndex
+        a="https://tulieuvankien.dangcongsan.vn/he-thong-van-ban/van-ban-cua-dang/thong-bao-ket-luan-so-10-tb-cqttbcd-ngay-26-12-2026-cua-ban-chi-dao-chuyen-doi-so-trong-cac-co-quan-dang-tai-hoi-nghi-to.html"
+        news="https://tulieuvankien.dangcongsan.vn/chu-chuong-chinh-sach-moi/thong-bao-ket-luan-cua-ban-chi-dao-chuyen-doi-so-trong-cac-co-quan-dang-tai-hoi-nghi-tong-ket-cong-tac-nam-2026-va-trien.html"
+        original="https://tulieuvankien.dangcongsan.vn/upload/3000006/20261229/A80-BCD57_CQTT2025-TB-0010-2026_dadongdau_9c03b.pdf"
+        index=RunSeenIndex({"urls":{a+"?categoryId=102000092":True}})
+        for url in (a,a+"?categoryId=102000091",news):
+            self.assertEqual(document_url_key(url),a)
+            self.assertTrue(index.contains("",url))
+        for url in (a+"?categoryId=999",a+"?categoryId=102000092&revision=2",a.replace("2026","2025"),news+"?version=2",original):
+            self.assertNotEqual(document_url_key(url),a)
+            self.assertFalse(index.contains("",url))
+
     def test_party_menu_navigation_alias_retains_other_identifiers(self):
         from scanner.deduplication import document_url_key
         from scanner.persistent_memory import RunSeenIndex

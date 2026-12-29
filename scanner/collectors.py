@@ -666,12 +666,16 @@ def party_detail_metadata(soup,page_url):
     office_party=any(re.fullmatch(pattern,number) and agency==issuer for pattern,issuer in (
         (r"\d+-HD/BTGTW","Ban Tuyên giáo Trung ương"),
         (r"\d+-HD/BTCTW","Ban Tổ chức Trung ương"),
-        (r"\d+-(?:QĐ|QD)/VPTW","Văn phòng Trung ương Đảng")))
+        (r"\d+-(?:QĐ|QD)/VPTW","Văn phòng Trung ương Đảng"),
+        (r"\d+-TB/CQTTBCĐ","Văn phòng Trung ương Đảng")))
     if (not (central_party or office_party) or not day or not kind
             or document_type_from_number(number)!=kind or title_kind!=kind or normalize_document_number(title_number)!=number):
         return {}
     # Heading must print the same own date, not the catalogue posting day.
-    heading_date=re.match(r"^\s*"+re.escape(kind)+r"\s+(?:số\s*)?"+re.escape(number)
+    heading_kind=re.escape(kind)
+    if kind=="Thông báo" and re.fullmatch(r"\d+-TB/CQTTBCĐ",number):
+        heading_kind+=r"(?:\s+kết luận)?"
+    heading_date=re.match(r"^\s*"+heading_kind+r"\s+(?:số\s*)?"+re.escape(number)
                           +r"\s*,?\s+ngày\s+(\d{1,2}/\d{1,2}/20\d{2})(?!\d)",title,re.I)
     if not heading_date or not parse_date(heading_date[1]) or parse_date(heading_date[1]).date()!=day.date():
         return {}

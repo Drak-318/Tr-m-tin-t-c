@@ -552,6 +552,12 @@ def extract_doc_info(title):
     # This prevents a later citation (e.g. a decree being implemented) from
     # replacing the local resolution/dispatch number.
     number_pattern=r"([0-9]{1,7}(?:/[0-9]{4})?/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*(?:/[A-ZĐƯƠĂÂÊÔ0-9-]+(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)?|[0-9]{1,7}-[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*/[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*)"
+    # A compound Party notification heading identifies its own TB number,
+    # not a separately cited conclusion or an arbitrary notification series.
+    if leading=="Thông báo":
+        own=re.match(r"^\s*Thông báo\s+kết luận\s+số\s+(\d+-TB/CQTTBCĐ)(?![\w/&-])",title,re.I)
+        if own:
+            return leading,normalize_document_number(own[1])
     if leading:
         after=title[len(leading):].lstrip()
         immediate=re.match(r"(?:số\s*)?"+number_pattern+r"(?![\w/&-])",after,re.I)
@@ -938,6 +944,8 @@ def document_type_from_number(doc_number):
                 "QD":"Quyết định","NQLT":"Nghị quyết liên tịch","CV":"Công văn",
                 "QC":"Quy chế"}.get(parts[-2].split("-")[-1],"")
     # Dedicated, independently observed Party office instrument series.
+    if re.fullmatch(r"\d+-TB/CQTTBCĐ",number):
+        return "Thông báo"
     if re.fullmatch(r"\d+-HD/(?:BTGTW|BTCTW)",number):
         return "Hướng dẫn"
     if re.fullmatch(r"\d+-(?:QĐ|QD)/VPTW",number):

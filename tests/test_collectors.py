@@ -128,6 +128,32 @@ class CollectorTests(unittest.TestCase):
                 self.assertFalse(party_detail_metadata(BeautifulSoup(html([(k,changed[1] if k==changed[0] else v) for k,v in fields]),"html.parser"),url))
             self.assertFalse(party_detail_metadata(BeautifulSoup(html(fields),"html.parser"),url.replace("dangcongsan.vn","other.gov.vn")))
 
+    def test_party_notification_compound_heading_requires_own_fields(self):
+        from scanner.collectors import party_detail_metadata
+        from scanner.normalizer import extract_doc_info, document_type_from_number
+        number="10-TB/CQTTBCĐ"
+        title=f"Thông báo kết luận số {number} ngày 26/12/2026 của Ban Chỉ đạo chuyển đổi số trong các cơ quan đảng tại Hội nghị tổng kết công tác năm 2026 và triển khai nhiệm vụ năm 2027"
+        fields=[("Số hiệu",number),("Loại văn bản","Thông báo"),("Ngày ban hành","26/12/2026"),
+                ("Ngày hiệu lực","26/12/2026"),("Cơ quan BH","Văn phòng Trung ương Đảng")]
+        def html(heading, fields):
+            return '<div class="docummnent-detail-type2"><div class="title-doccumnent">'+heading+'</div><div class="cont-document">'+''.join(
+                '<div class="layout-info"><div class="col-left">'+k+':</div><div class="flex-1">'+v+'</div></div>'
+                for k,v in fields)+'</div></div>'
+        url="https://tulieuvankien.dangcongsan.vn/he-thong-van-ban/van-ban-cua-dang/thong-bao-ket-luan-so-10-tb-cqttbcd-ngay-26-12-2026-cua-ban-chi-dao-chuyen-doi-so-trong-cac-co-quan-dang-tai-hoi-nghi-to.html?categoryId=102000091"
+        result=party_detail_metadata(BeautifulSoup(html(title,fields),"html.parser"),url)
+        self.assertEqual(result["doc_number"],number)
+        self.assertEqual(result["doc_type"],"Thông báo")
+        self.assertEqual(result["agency"],"Văn phòng Trung ương Đảng")
+        self.assertEqual(result["issue_date"],"2026-12-26")
+        self.assertTrue(result["structured_number_evidence"])
+        self.assertEqual(extract_doc_info(title),("Thông báo",number))
+        self.assertEqual(document_type_from_number(number),"Thông báo")
+        self.assertEqual(extract_doc_info("Thông báo kết luận của hội nghị về thực hiện văn bản 10-TB/CQTTBCĐ"),("Thông báo",None))
+        for field,bad in [("Số hiệu","11-TB/CQTTBCĐ"),("Cơ quan BH","Bộ Chính trị"),("Loại văn bản","Kết luận"),("Ngày ban hành","29/12/2026")]:
+            self.assertFalse(party_detail_metadata(BeautifulSoup(html(title,[(k,bad if k==field else v) for k,v in fields]),"html.parser"),url))
+        self.assertFalse(party_detail_metadata(BeautifulSoup(html(title.replace("số 10","số 11"),fields),"html.parser"),url))
+        self.assertFalse(party_detail_metadata(BeautifulSoup(html(title,fields),"html.parser"),url.replace("tulieuvankien.dangcongsan.vn","other.gov.vn")))
+
     def test_hard_routing_unreachable_defers_to_source_retry_queue(self):
         from scanner.collectors import ScanRetry
         from urllib3.exceptions import NewConnectionError, MaxRetryError, ReadTimeoutError
