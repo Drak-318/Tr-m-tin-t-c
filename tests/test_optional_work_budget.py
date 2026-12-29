@@ -28,6 +28,69 @@ class OptionalBudgetTests(unittest.TestCase):
         custom={"defaults":{},"sources":{root:{"optional_work_budget_seconds":80}}}
         self.assertEqual(config_for_source({"url":root},custom)["optional_work_budget_seconds"],80)
 
+    def test_sbv_observed_public_catalogue_routes_only(self):
+        from scanner.config import config_for_source, load_source_config
+        root="https://sbv.gov.vn/vi/van-ban-cai-cach-hanh-chinh"
+        portlet="com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_ncdx"
+        query=(f"?p_p_id={portlet}&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view"
+               f"&_{portlet}_redirect=%2Fvi%2Fvan-ban-cai-cach-hanh-chinh"
+               f"&_{portlet}_delta=10&p_r_p_resetCur=false&_{portlet}_cur=")
+        data=load_source_config()
+        for url in [root]+[root+query+str(page) for page in range(1,6)]:
+            with self.subTest(url=url):
+                cfg=config_for_source({"url":url},data)
+                self.assertEqual(cfg["optional_enrichment_budget_seconds"],55)
+                self.assertNotIn("optional_work_budget_seconds",cfg)
+                self.assertEqual(cfg["max_pages"],data["defaults"]["max_pages"])
+                self.assertEqual(cfg["max_items"],data["defaults"]["max_items"])
+                self.assertTrue(cfg["follow_pagination"])
+        for url in (root+query+"6",root+"?id=12",root.replace("sbv.gov.vn","example.gov.vn"),
+                    "https://sbv.gov.vn/vi/van-ban-cchc"):
+            self.assertNotIn("optional_enrichment_budget_seconds",config_for_source({"url":url},data))
+
+    def test_post_listing_budget_keeps_pages_and_candidates(self):
+        from scanner.collectors import scan_source
+        source={"url":"https://example.gov.vn/list","name":"public catalogue"}
+        item={"title":"Thông tư 99/2026/TT-BGDĐT","link":"https://example.gov.vn/99"}
+        now=[1]
+        def primary(session,url,cfg,max_items,max_pages,**kwargs):
+            self.assertNotIn("_optional_deadline",cfg)
+            self.assertEqual(max_pages,5)
+            now[0]=300  # Full primary pagination is deliberately unaffected.
+            return [item],5,200
+        def detail(session,items,url,cfg):
+            self.assertEqual(cfg["_optional_deadline"],355)
+            now[0]=356
+            return enrich_items_from_detail(session,items,url,cfg)
+        config={"mode":"html","max_pages":5,"max_items":250,
+                "source_validation_only":True,"detail_metadata_enrichment":True,
+                "optional_enrichment_budget_seconds":55}
+        with patch("scanner.collectors.time.monotonic",side_effect=lambda:now[0]), \
+                patch("scanner.collectors.make_session"), \
+                patch("scanner.collectors._collect_primary",side_effect=primary), \
+                patch("scanner.collectors.enrich_items_from_detail",side_effect=detail), \
+                patch("scanner.collectors.fetch_response") as fetch:
+            result=scan_source(source,config)
+        self.assertEqual(result["items"],[item])
+        self.assertEqual(result["pages"],5)
+        self.assertIn("OPTIONAL_BUDGET",result["error"])
+        fetch.assert_not_called()
+
+    def test_post_listing_budget_never_limits_strict_attachment_gate(self):
+        from scanner.collectors import scan_source
+        source={"url":"https://example.gov.vn/list","name":"strict catalogue"}
+        items=[{"title":"Thông tư 99/2026/TT-BGDĐT","link":"https://example.gov.vn/99"}]
+        for key in ("require_document_attachment","require_pdf_attachment"):
+            with self.subTest(key=key):
+                cfg={"mode":"html","source_validation_only":True,
+                     "optional_enrichment_budget_seconds":55,key:True}
+                with patch("scanner.collectors.make_session"), \
+                        patch("scanner.collectors._collect_primary",return_value=(items,1,200)), \
+                        patch("scanner.collectors.enrich_items_from_detail",return_value=items) as detail:
+                    scan_source(source,cfg)
+                detail.assert_called_once()
+                self.assertNotIn("_optional_deadline",detail.call_args.args[3])
+
     @staticmethod
     def streamed_response(url, content_type, chunks):
         from requests import Response
