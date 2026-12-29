@@ -292,19 +292,42 @@ async function testPdfRecovery() {
   assert.equal(scheduler.pdfRecoveryDecision([old],{items:{a:{status:"ready",delivery_error:"URL_CONFLICT"}}},now),false);
   assert.equal(scheduler.pdfRecoveryDecision([old],{items:{a:{status:"pending",retry_after:"2026-12-25T03:00:00Z"}}},now),false);
   assert.equal(scheduler.pdfRecoveryDecision([{status:"completed",created_at:"bad"}],queue,now),false);
-  const sent=[];
-  const github={request:idleLease,rest:{actions:{
-    listWorkflowRuns:async ({workflow_id})=>({data:{workflow_runs:workflow_id==="pdf_worker.yml"?[old]:[]}}),
-    listJobsForWorkflowRun:async()=>({data:{jobs:[]}}),
-    createWorkflowDispatch:async args=>sent.push(args)
-  }}};
-  const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
+  // Simulate the controller first appearing at 08:00, with the PDF
+  // worker overdue since yesterday. Sources resume before PDF catch-up.
   const real=Date.now; Date.now=()=>now;
   try {
-    await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},
-      core:{summary,info(){},warning(){}},pdfQueue:()=>queue});
-    assert.equal(sent.length,1);
-    assert.equal(sent[0].workflow_id,"pdf_worker.yml");
+    const completed = new Date(now - 10*60_000).toISOString();
+    const run={id:10,status:"completed",created_at:completed};
+    const sourceJob={name:"priority-scan",status:"completed",completed_at:completed};
+    const previousDay={...sourceJob,conclusion:"success",completed_at:"2026-12-24T16:55:00Z"};
+    const skipped={...sourceJob,conclusion:"success",steps:[
+      {name:"Check Vietnam scan window before setup",conclusion:"skipped"},
+      {name:"Run priority-source scanner",conclusion:"skipped"}
+    ]};
+    for(const [label,job,expected] of [
+      ["No morning source attempt",null,"auto_scan.yml"],
+      ["Yesterday's source attempt",previousDay,"auto_scan.yml"],
+      ["Skipped morning source gate",skipped,"auto_scan.yml"],
+      ["Completed morning source attempt",{...sourceJob,conclusion:"success"},"pdf_worker.yml"],
+      ["Failed morning setup",{...sourceJob,conclusion:"failure"},"pdf_worker.yml"]
+    ]){
+      const sent=[];let pdfReads=0;
+      const github={request:idleLease,rest:{actions:{
+        listWorkflowRuns:async ({workflow_id})=>{
+          if(workflow_id==="pdf_worker.yml"){pdfReads++;return {data:{workflow_runs:[old]}};}
+          return {data:{workflow_runs:workflow_id==="auto_scan.yml"&&job?[run]:[]}};
+        },
+        listJobsForWorkflowRun:async()=>({data:{jobs:job?[job]:[]}}),
+        createWorkflowDispatch:async args=>sent.push(args)
+      }}};
+      const summary={addHeading(){return this},addTable(){return this},async write(){return this}};
+      await scheduler({github,context:{repo:{owner:"test",repo:"repo"},runId:1},
+        core:{summary,info(){},warning(){}},pdfQueue:()=>queue});
+      assert.equal(sent.length,1,label);
+      assert.equal(sent[0].workflow_id,expected,label);
+      assert.equal(pdfReads,expected==="pdf_worker.yml"?1:0,label);
+      if(expected==="auto_scan.yml")assert.equal(sent[0].inputs.profile,"full",label);
+    }
   } finally {Date.now=real;}
 }
 
