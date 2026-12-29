@@ -43,6 +43,20 @@ class GovernmentResolutionCrossSource(unittest.TestCase):
         self.assertEqual(classify_for_delivery(TITLE,LOCAL,KIND,REF,"Văn Bản TW",DAY,issue_date=DAY,evidence=row),(False,95))
         self.assertIsNone(prepare_fast_document({"name":LOCAL,"group":"Địa phương"},row,{},today=date(2026,12,28)))
 
+    def test_subject_only_direct_government_circular_needs_own_number(self):
+        title="Sửa đổi, bổ sung một số điều của Thông tư số 52/2024/TT-BYT ngày 31 tháng 12 năm 2024 về chất lượng nước sạch 28/12/2026"
+        page="https://vanban.chinhphu.vn/?pageid=27160&docid=220921"
+        row={"title":title,"doc_type":"Thông tư","link":page,"published_date":"2026-12-28","doc_number":""}
+        for number in ("","52/2024/TT-BYT","Đang cập nhật","67/2026/NQ-CP"):
+            self.assertEqual(government_resolution_catalogue_status(title,number,"Thông tư",row),"pending")
+            self.assertEqual(classify_for_delivery(title,"Cổng Thông tin điện tử Chính phủ","Thông tư",number,"Văn Bản TW","2026-12-28",evidence=row),(False,95))
+        structured={**row,"doc_number":"67/2026/TT-BYT","structured_number_evidence":True,"issue_date":"2026-12-28"}
+        self.assertEqual(government_resolution_catalogue_status(title,"67/2026/TT-BYT","Thông tư",structured),"")
+        self.assertEqual(government_resolution_catalogue_status(title,"","Thông tư",{**row,"link":"https://moh.gov.vn/doc"}),"")
+        self.assertEqual(government_resolution_catalogue_status("Dự thảo "+title,"","Thông tư",row),"")
+        self.assertEqual(government_resolution_catalogue_status("Sửa đổi Nghị định số 27/2026/NĐ-CP","27/2026/NĐ-CP","Nghị định",row),"pending")
+        self.assertEqual(government_resolution_catalogue_status("Nghị định số 458/2026/NĐ-CP","458/2026/NĐ-CP","Nghị định",row),"")
+
     def test_same_expected_number_retains_labelled_fields_and_matches_old_receipt(self):
         result=proof()
         self.assertEqual(result["date"],DAY)

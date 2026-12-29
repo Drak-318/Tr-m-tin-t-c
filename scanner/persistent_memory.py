@@ -273,6 +273,68 @@ def _received_collective_comparison(identity,row):
     return alias
 
 
+def _received_audited_government_catalogue_urls(state,now=None):
+    """Comparison only: exact receipt of an independently audited Government PDF.
+
+    A recorded audit may outlive its short delivery-proof reuse window. Check
+    the audit as of its original inspection day, not as a fresh download;
+    require the persisted exact same PDF/number/issuer/day receipt. A bare
+    candidate hint, unresolved proof, ambiguous catalogue ID or mirror URL
+    must not suppress an unseen document.
+    """
+    from .normalizer import government_resolution_detail_key,parse_date
+    from .deduplication import document_identity
+    from .pdf_completion import pdf_candidate_hints,audited_pdf_proof,public_url
+    from urllib.parse import urlsplit
+    import re
+    documents=state.get("documents") or {}
+    if not documents:
+        return set()
+    now=now or datetime.now(timezone.utc)
+    hints=pdf_candidate_hints()
+    by_catalogue={}
+    for ref,hint in hints.items():
+        if isinstance(hint,dict):
+            key=government_resolution_detail_key(hint.get("catalog_url"))
+            if key:
+                by_catalogue.setdefault(key,set()).add(ref)
+    result=set()
+    for docid,refs in by_catalogue.items():
+        if len(refs)!=1:
+            continue
+        ref=next(iter(refs))
+        hint=hints[ref]
+        link=public_url(hint.get("url"))
+        checked=hint.get("checked_at","")
+        if (not link or urlsplit(link).hostname!="datafiles.chinhphu.vn"
+                or not isinstance(checked,str) or not re.fullmatch(r"20\d{2}-\d{2}-\d{2}",checked)):
+            continue
+        try:
+            when=datetime.fromisoformat(checked).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        if when.date()>now.date():
+            continue
+        proof=audited_pdf_proof(ref,{"doc_number":ref,"status":"pending"},hints,when)
+        if not proof:
+            continue
+        agency=proof["agency"]
+        identity=document_identity(ref,proof["title"],agency,link,proof["date"][:4])
+        row=documents.get(identity,{})
+        if not isinstance(row,dict):
+            continue
+        actual_day=parse_date(row.get("document_date"))
+        if (row.get("doc_number")==ref and row.get("agency")==agency
+                and row.get("doc_type")==proof["doc_type"]
+                and row.get("date_source")=="document_first_page"
+                and actual_day and actual_day.date().isoformat()==proof["date"]
+                and canonicalize_url(row.get("link",""))==canonicalize_url(link)
+                and canonicalize_url(row.get("attachment_url",""))==canonicalize_url(link)
+                and row.get("sheets_receipt")==[ref,agency,canonicalize_url(link)]):
+            result.add(document_url_key(hint["catalog_url"]))
+    return result
+
+
 class RunSeenIndex:
     """Track identities and URL aliases both within the scan and across scans."""
     def __init__(self, state=None):
@@ -297,8 +359,12 @@ class RunSeenIndex:
                     self.identities.add(ag_alias)
                     ag_comparison=collective_comparison_key(ag_alias)
                     if ag_comparison:self.collective_comparisons.add(ag_comparison)
+        self.audited_catalogue_urls=_received_audited_government_catalogue_urls(state)
         self.urls = {document_url_key(url) for url in (state.get("urls") or {}) if url}
+        self.urls.update(self.audited_catalogue_urls)
 
+    def matches_received_audited_catalogue(self,url):
+        return document_url_key(url) in self.audited_catalogue_urls
 
     def contains(self, identity, url, *aliases):
         return bool((identity and identity in self.identities)
