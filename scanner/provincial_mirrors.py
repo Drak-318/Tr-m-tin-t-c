@@ -113,4 +113,8 @@ def configure_backfill(config):
             "optional_work_budget_seconds":65,"deep_budget_seconds":40,
             "deep_max_articles":max(int(config.get("deep_max_articles",5)),12),
             "max_detail_enrichment":max(int(config.get("max_detail_enrichment",12)),22),
-            "mirror_listing_limit":96,"mirror_immediate_checks":2,"mirror_backfill":True}
+            "mirror_listing_limit":96,
+            # Respect explicit stage-only routes: slow direct PDFs belong in
+            # the review lane, even during the broader rotating backfill.
+            "mirror_immediate_checks":max(0,min(2,int(config.get("mirror_immediate_checks",2)))),
+            "mirror_backfill":True}
