@@ -15,7 +15,9 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),66)
+        self.assertEqual(len(active),67)
+        self.assertIn("67/2026/TT-BYT",active)
+        self.assertEqual(self.hints["67/2026/TT-BYT"]["sha256"],"3860300219bde34be31e15ce435094ea2705f881e1df306e82633f48456b9048")
         self.assertNotIn("61/2026/TT-BYT",active)
         for ref in active:
             with self.subTest(ref=ref):
