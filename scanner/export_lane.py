@@ -20,6 +20,22 @@ def is_fresh_package(payload):
     )
 
 
+def legacy_request_timeout(payload, remaining):
+    """Give radar-bearing metadata one bounded chance to finish.
+
+    Two actual scans timed out after 20 s on a review-only/radar package,
+    although fresh documents had already received their exact readbacks.
+    Preserve the ordinary timeout, fresh lane, FIFO ordering and single
+    attempt. Allow a longer read only within the remaining legacy budget,
+    reserving the configured 15 s HTTP connect timeout.
+    """
+    ordinary=min(20,max(1,int(remaining)))
+    if payload.get("refresh_radar") is True and not payload.get("new_docs"):
+        return min(40,max(ordinary,int(remaining)-15))
+    return ordinary
+
+
+
 def enqueue_scan_exports(payload, batch_size=10):
     """Keep metadata FIFO, but give the current run's eligible docs their own lane."""
     docs = list(payload.get("new_docs", []))
