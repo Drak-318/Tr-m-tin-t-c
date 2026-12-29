@@ -597,8 +597,25 @@ def schedule(queue,row,existing=False,now=None):
         return False
     entries=queue.setdefault("items",{})
     entry=entries.setdefault(ref,{"status":"pending","attempts":0,"created_at":now_iso(),"sources":[]})
-    if entry.get("status") in {"delivered","excluded_old"}:
+    if entry.get("status")=="delivered":
         return False
+    if entry.get("status")=="excluded_old":
+        # A metadata-only historical classification is not a first-page proof.
+        # Reopen only if new independently verified own header evidence and
+        # the exact central issuer establish a conflicting current issue day.
+        resolution=entry.get("resolution") or {}
+        day=parse_date(row.get("issue_date") or row.get("document_date") or row.get("verified_date"))
+        today=vietnam_calendar_day(now)
+        if (resolution.get("basis")!="corroborated_official_historical_date_only"
+                or not day or not 0<=(today-day.date()).days<=60
+                or day.date().isoformat()==resolution.get("issue_date")
+                or row.get("date_source")!="document_first_page" or row.get("header_evidence") is not True
+                or not verified_pdf(row) or row.get("agency")!=issuer_from_document_number(ref)
+                or not public_url(row.get("attachment_url"))):
+            return False
+        entry["prior_historical_date_resolution"]={**entry.pop("resolution"),"prior_title":entry.get("title","")}
+        entry.update(status="pending",lookup_status="pending",title=str(row.get("title") or ref)[:500])
+        entry.pop("triage_reason",None)
     if entry.get("status")=="resolved_number_alias":
         alias=NUMBER_ALIAS_AUDITS.get(ref,{})
         # Reopen only on genuinely independent public evidence; the exact
@@ -1521,6 +1538,77 @@ def triage_exact_padded_history_alias(ref, row, hints, now):
     return True
 
 
+# Exact public historical issue-date corroboration, not an original-PDF audit.
+# Two distinct official publications identify each own number/date/subject.
+# The original PDF remains unverified; these records leave only the active
+# 60-day search lane. Retain their original queue metadata for archival review.
+HISTORICAL_DATE_ONLY_AUDITS = {
+    "06/2026/TT-TANDTC": {
+        "date": "2026-03-09",
+        "title": "Thông tư số 06/2026/TT-TANDTC Ban hành Quy chế bổ nhiệm, bổ nhiệm lại, cho thôi giữ chức vụ, từ chức, miễn nhiệm, cách chức, tạm đình chỉ công tác, luân chuyển, điều động, biệt phái các chức vụ lãnh đạo, quản lý của Tòa án nhân dân - Cổng Pháp luật quốc gia",
+        "created_at": "2026-12-03T21:58:03+00:00",
+        "source": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-06-2026-TT-TANDTC-Quy-che-bo-nhiem-chuc-vu-lanh-dao-quan-ly-cua-Toa-an-nhan-dan-698895.aspx",
+        "official_references": [
+            "https://vbpq.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND384323#page=30",
+            "https://www.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND388131#page=10"
+        ]
+    },
+    "13/2026/TT-TANDTC": {
+        "date": "2026-05-30",
+        "title": "Thông tư 13/2026/TT-TANDTC phòng xử án phòng hòa giải đối ...",
+        "created_at": "2026-12-28T01:31:16+00:00",
+        "source": "https://anle.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND381136",
+        "official_references": [
+            "https://vbpq.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND384323",
+            "https://www.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND388131#page=10"
+        ]
+    },
+    "16/2026/TT-TANDTC": {
+        "date": "2026-09-10",
+        "title": "16/2026/TT-TANDTC : Thông tư 16/2026/TT-TANDTC quy định về công khai hoạt động của Tòa án nhân dân",
+        "created_at": "2026-12-05T08:57:07+00:00",
+        "source": "https://tttp.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND382119&Tab=vblq",
+        "official_references": [
+            "https://vbpq.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND384323#page=32",
+            "https://www.toaan.gov.vn/webcenter/ShowProperty?nodeId=%2FUCMServer%2FTAND388131#page=10"
+        ]
+    },
+    "07/2026/TT-BVHTTDL": {
+        "date": "2026-04-06",
+        "title": "Thông tư 07/2026/TT-BVHTTDL Hướng dẫn thực hiện một số nội dung thuộc Chương trình mục tiêu quốc gia về phát triển văn hóa giai đoạn 2025 - 2035, giai đoạn I: từ năm 2025 đến năm 2030 thuộc phạm vi quản lý nhà nước của Bộ Văn hóa, Thể thao và - Cổng Pháp luật quốc gia",
+        "created_at": "2026-12-02T18:18:20+00:00",
+        "source": "https://phapluat.gov.vn/legal-documents/629375d0-63a9-11f1-8031-b99a648ca809",
+        "official_references": [
+            "https://bvhttdl.gov.vn/nang-cao-hieu-qua-trien-khai-chuong-trinh-muc-tieu-quoc-gia-ve-phat-trien-van-hoa.htm",
+            "https://bvhttdl.gov.vn/Pages/chi-tiet.aspx?url=%2Fcan-tho-phan-dau-phat-trien-cac-nganh-cong-nghiep-van-hoa-dong-gop-khoang-7-vao-grdp-thanh-pho.htm"
+        ]
+    },
+}
+
+
+def triage_exact_historical_date_only(ref,row,now):
+    audit=HISTORICAL_DATE_ONLY_AUDITS.get(ref)
+    if (not audit or row.get("doc_number")!=ref or row.get("status")!="pending"
+            or row.get("title")!=audit["title"] or row.get("created_at")!=audit["created_at"]
+            or audit["source"] not in row.get("sources",[])
+            or any(row.get(k) for k in ("proof","receipt_status","previous_link","delivery_error",
+                                        "delivery_attempts","issue_date","verified_date","document_date","resolution"))):
+        return False
+    day=parse_date(audit["date"])
+    if not day or (vietnam_calendar_day(now)-day.date()).days<=60:
+        return False
+    row.update(status="excluded_old",lookup_status="historical_date_only",
+               resolution={"basis":"corroborated_official_historical_date_only",
+                           "doc_number":ref,"issue_date":audit["date"],
+                           "issuer":issuer_from_document_number(ref),
+                           "official_references":list(audit["official_references"]),
+                           "checked_at":"2026-12-29","original_pdf_verified":False},
+               triage_reason="Hai tài liệu công khai của cơ quan ban hành xác nhận ngày quá 60 ngày; chưa xác minh PDF gốc",
+               updated_at=now.isoformat(timespec="seconds"))
+    row.pop("retry_after",None)
+    return True
+
+
 def triage_pdf_backlog(queue,now=None):
     """Close proven historical records and exact audited number aliases; preserve other mismatches."""
     now=now or datetime.now(timezone.utc)
@@ -1531,6 +1619,9 @@ def triage_pdf_backlog(queue,now=None):
             stats["number_conflict"]+=1
             continue
         if triage_exact_padded_history_alias(ref,row,hints,now):
+            stats["excluded_old"]+=1
+            continue
+        if triage_exact_historical_date_only(ref,row,now):
             stats["excluded_old"]+=1
             continue
         if row.get("status") not in {"pending","manual_review","ready"}:
