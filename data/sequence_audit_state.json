@@ -435,10 +435,10 @@
       "status": "error"
     },
     "114/2026/TT-BGD": {
-      "attempts": 2,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T15:12:01+00:00",
-      "retry_after": "2026-12-29T15:12:01+00:00",
+      "attempts": 3,
+      "detail": "HTTP: Website trả HTTP 503: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22114/2026/TT-BGD%22&hl=vi&gl=VN&ceid=VN:vi | SECONDARY_SEARCH_DEFERRED",
+      "last_checked_at": "2026-12-29T15:32:57+00:00",
+      "retry_after": "2026-12-30T15:32:57+00:00",
       "status": "error"
     },
     "114/2026/TT-BGDĐT": {
@@ -561,11 +561,11 @@
       "status": "error"
     },
     "120/2026/TT-BGDĐT": {
-      "attempts": 6,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-29T15:04:35+00:00",
-      "retry_after": "2026-12-30T15:04:35+00:00",
-      "status": "no_result"
+      "attempts": 7,
+      "detail": "HTTP: Website trả HTTP 503: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22120/2026/TT-BGD%C4%90T%22&hl=vi&gl=VN&ceid=VN:vi | SECONDARY_SEARCH_DEFERRED",
+      "last_checked_at": "2026-12-29T15:32:32+00:00",
+      "retry_after": "2026-12-30T15:32:32+00:00",
+      "status": "error"
     },
     "121/2026/TT-BGD": {
       "attempts": 2,
