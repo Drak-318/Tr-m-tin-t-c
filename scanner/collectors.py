@@ -321,9 +321,12 @@ def parse_html_items(html,page_url,config):
         return scoped,soup
     from .source_urls import school_law_listing_page
     if school_law_listing_page(page_url) is not None:
-        from .school_law import catalogue_rows
+        from .school_law import catalogue_rows, human_verification_page
         scoped=catalogue_rows(soup,page_url)
         if scoped is None:
+            if human_verification_page(soup,page_url):
+                config["_school_law_human_verification"]=True
+                raise SourceFetchError("ACCESS_RESTRICTED","Phòng Kiểm tra - Pháp chế TP.HCM: website yêu cầu xác minh người dùng; không truy cập tiếp.",url=page_url)
             raise SourceFetchError("PARSER","Phòng Kiểm tra - Pháp chế TP.HCM: cấu trúc danh mục chưa xác minh.",url=page_url)
         return scoped,soup
     from .source_urls import MEDINET_CATALOGUES
@@ -1514,7 +1517,16 @@ def _collect_primary(session,base_url,config,max_items,max_pages,initial_respons
         visible_text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True) if html else ""
         if len(visible_text) < 180 and re.search(r"(__NEXT_DATA__|__NUXT__|ng-version|webpack|chunk-vendors)", html or "", re.I):
             config["_browser_render_suspected"] = True
-        page_items,soup=parse_html_items(html,page_url,config); items.extend(page_items)
+        try:
+            page_items,soup=parse_html_items(html,page_url,config)
+        except SourceFetchError as exc:
+            if config.get("_school_law_human_verification") and page_count>1:
+                # Preserve pages collected before the interstitial, not the challenge.
+                config.setdefault("_partial_errors",[]).append(f"Pagination {exc.kind}: {exc}")
+                page_count-=1
+                break
+            raise
+        items.extend(page_items)
         raw_count+=len(page_items)
         if discovery_sink is not None:
             from .source_discovery import extract_source_candidates
@@ -1543,7 +1555,7 @@ def _collect_primary(session,base_url,config,max_items,max_pages,initial_respons
             break
         page_url,html=nr.url,nr.text; page_count+=1
     native_feed_count=0
-    if native_feed_url and not optional_budget_exhausted(config):
+    if native_feed_url and not config.get("_school_law_human_verification") and not optional_budget_exhausted(config):
         domains=config.get("allowed_final_domains") or [urlsplit(response.url).hostname]
         if allowed_host(native_feed_url,domains):
             try:
@@ -1870,7 +1882,7 @@ def scan_source(source,config):
             errors.extend(primary_errors)
             # HTTP 200 may still be an empty JavaScript shell. Render only
             # explicitly configured sources once before reporting no documents.
-            if ((not items or config.get("browser_year_label") or (needs_quality_recovery(items,config) and not optional_budget_exhausted(config))) and (config.get("browser_fallback", False) or
+            if (not config.get("_school_law_human_verification") and (not items or config.get("browser_year_label") or (needs_quality_recovery(items,config) and not optional_budget_exhausted(config))) and (config.get("browser_fallback", False) or
                     (config.get("browser_fallback_auto", True) and config.get("_browser_render_suspected")))
                     and str(config.get("mode", "auto")).lower() != "rss"):
                 try:
@@ -1939,6 +1951,24 @@ def scan_source(source,config):
                 except Exception as browser_exc:
                     browser_status=f"error:{type(browser_exc).__name__}"
                     errors.append(f"CHROMIUM: {type(browser_exc).__name__}: {browser_exc}"[:350])
+        if config.get("_school_law_human_verification"):
+            # A real interstitial is not a broken parser or a JS shell. Do
+            # not use RSS, sitemap, cached detail refresh or a different browser
+            # to continue this source in the same run. Prior valid pages
+            # survive as ordinary verification leads, not delivered originals.
+            msg="ACCESS_RESTRICTED: Phòng Kiểm tra - Pháp chế TP.HCM: website yêu cầu xác minh người dùng."
+            staged=[{**it,"review_lead":True,"require_original_header":True,
+                     "source_group":source.get("group","Địa phương"),
+                     "reason":"Danh mục đã đọc trước trang yêu cầu xác minh; giữ để hậu kiểm.",
+                     "verification_priority":55}
+                    for it in items if it.get("school_law_catalogue") and it.get("link")]
+            return {"items":[],"document_leads":staged,
+                    "http_status":http_status,"pages":page_count,"duration":round(time.monotonic()-started,2),
+                    "status":"Lỗi: ACCESS_RESTRICTED","error":msg,"primary_error":msg,
+                    "primary_access_ok":False,"fallback_used":False,"feed_supplement_used":False,
+                    "retrieval_method":"direct" if staged else "none","browser_attempted":browser_attempted,
+                    "browser_status":browser_status,"primary_item_count":len(staged),
+                    "listing_metrics":config.get("_listing_metrics",{}),"discovered_candidates":discovered_candidates}
         # A dedicated Google News RSS discovery source is accepted only after
         # redirects resolve to explicitly allowed official domains. Its feed
         # timestamp is provenance, never an issuance date.

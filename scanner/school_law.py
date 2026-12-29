@@ -7,6 +7,18 @@ from .source_urls import school_law_listing_page, school_law_detail_id
 HEADERS=["Số ký hiệu · trích yếu · ngày đăng · cơ quan","Tệp đính kèm"]
 
 
+def human_verification_page(soup,page_url):
+    """Recognize the exact observed human-check page, not empty catalogues."""
+    if school_law_listing_page(page_url) is None:
+        return False
+    text=clean_title(soup.get_text(" ",strip=True)).casefold()
+    return all(marker in text for marker in (
+        "your support id is:",
+        "this question is for testing whether you are a human visitor and to prevent automated spam submission",
+        "what code is in the image?",
+    ))
+
+
 def catalogue_rows(soup,page_url):
     if school_law_listing_page(page_url) is None:
         return None
