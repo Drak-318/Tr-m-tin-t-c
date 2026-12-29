@@ -1667,6 +1667,39 @@ HISTORICAL_DATE_ONLY_AUDITS = {
         ],
         "checked_at": "2026-12-30"
     },
+    "46/2026/TT-BCA": {
+        "date": "2026-05-08",
+        "title": "Thông tư số 46/2026/TT-BCA Quy định quy trình giải quyết hưởng chế độ bảo hiểm xã hội trong Công an nhân dân - Cổng Pháp luật quốc gia",
+        "created_at": "2026-12-11T04:17:56+00:00",
+        "source": "https://vbpl.vn/en/van-ban/chi-tiet/thong-tu-so-46-2026-tt-bca-quy-dinh-quy-trinh-giai-quyet-huong-che-do-bao-hiem-xa-hoi-trong-cong-an-nhan-dan--96115300-857d-11f1-8dda-2d1ac6017174",
+        "official_references": [
+            "https://congan.khanhhoa.gov.vn/vi/quy-dinh-quy-trinh-giai-quyet-huong-che-do-bao-hiem-xa-hoi-trong-cong-an-nhan-dan",
+            "https://congan.vinhlong.gov.vn/thong-tin-can-biet/thong-tu-moi-ve-quy-trinh-giai-quyet-huong-che-do-bao-hiem-xa-hoi-trong-cand-va-tich-hop-the-bhyt-cua-can-bo-chien-si-tren-vneid-4050.html"
+        ],
+        "checked_at": "2026-12-30"
+    },
+    "73/2026/TT-BCA": {
+        "date": "2026-05-28",
+        "title": "[73/2026/TT-BCA] Thông tư quy định về tổ chức bộ máy của Cơ quan quản lý thi hành án hình sự, Cơ quan thi hành án hình sự, Cơ quan quản lý tạm giữ, tạm giam và cấm đi khỏi nơi cư trú, Cơ quan thi hành tạm giữ, tạm giam trong Công an nhân dân",
+        "created_at": "2026-12-16T11:01:39+00:00",
+        "source": "https://luatvietnam.vn/hinh-su/thong-tu-73-2026-tt-bca-quy-dinh-to-chuc-bo-may-thi-hanh-an-hinh-su-tam-giu-tam-giam-446719-d1.html",
+        "official_references": [
+            "https://congan.khanhhoa.gov.vn/vi/quy-dinh-ve-to-chuc-bo-may-cua-co-quan-quan-ly-thi-hanh-an-hinh-su-co-quan-thi-hanh-an-hinh-su-co",
+            "https://congan.thainguyen.gov.vn/index.php/van-ban-phap-luat/detail/Thong-tu-quy-dinh-ve-to-chuc-bo-may-cua-Co-quan-quan-ly-thi-hanh-an-hinh-su-Co-quan-thi-hanh-an-hinh-su-Co-quan-quan-ly-tam-giu-tam-giam-va-cam-di-khoi-noi-cu-tru-Co-quan-thi-hanh-tam-giu-tam-giam-trong-Cong-an-nhan-dan-205/?download=1&id=0#page=1"
+        ],
+        "checked_at": "2026-12-30"
+    },
+    "95/2026/TT-BTC": {
+        "date": "2026-07-01",
+        "title": "APA song phương là gì? Thẩm quyền giải quyết hồ sơ APA song phương và đa phương theo Thông tư 95/2026/TT-BTC được quy định thế nào? - Thư Viện Pháp Luật",
+        "created_at": "2026-12-12T10:25:20+00:00",
+        "source": "https://vbpl.vn/van-ban/chi-tiet/61973760-8038-11f1-928b-d7c51d7d74f2",
+        "official_references": [
+            "https://mof.gov.vn/chuyen-doi-so/bo-tai-chinh-chuyen-doi-so/bo-tai-chinh-cat-giam-don-gian-hoa-826-thu-tuc-hanh-chinh-tiet-kiem-hon-40000-ty-dong",
+            "https://english.gdt.gov.vn/wps/wcm/connect/24d0a9c6-7461-4208-b602-5ad37f9f1c9d/Q%C4%90%2B1911.pdf?CACHEID=ROOTWORKSPACE24d0a9c6-7461-4208-b602-5ad37f9f1c9d&MOD=AJPERES#page=3"
+        ],
+        "checked_at": "2026-12-30"
+    },
 }
 
 
