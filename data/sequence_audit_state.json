@@ -1597,11 +1597,11 @@
       "status": "no_result"
     },
     "193/2026/TT-BCA": {
-      "attempts": 8,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-28T04:44:46+00:00",
-      "retry_after": "2026-12-29T04:44:46+00:00",
-      "status": "no_result"
+      "attempts": 9,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T04:50:53+00:00",
+      "retry_after": "2026-12-30T04:50:53+00:00",
+      "status": "error"
     },
     "193/2026/TT-BCA-C06": {
       "attempts": 2,
@@ -1681,10 +1681,10 @@
       "status": "error"
     },
     "197/2026/TT-BCA-C06": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T04:44:50+00:00",
-      "retry_after": "2026-12-29T04:44:50+00:00",
+      "last_checked_at": "2026-12-29T04:50:55+00:00",
+      "retry_after": "2026-12-30T04:50:55+00:00",
       "status": "error"
     },
     "197/2026/TT-BTC": {
@@ -1702,10 +1702,10 @@
       "status": "error"
     },
     "198/2026/TT-BCA-C06": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T04:44:51+00:00",
-      "retry_after": "2026-12-29T04:44:51+00:00",
+      "last_checked_at": "2026-12-29T04:50:56+00:00",
+      "retry_after": "2026-12-30T04:50:56+00:00",
       "status": "error"
     },
     "198/2026/TT-BTC": {
@@ -1723,10 +1723,10 @@
       "status": "error"
     },
     "199/2026/TT-BCA-C06": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T04:44:53+00:00",
-      "retry_after": "2026-12-29T04:44:53+00:00",
+      "last_checked_at": "2026-12-29T04:50:57+00:00",
+      "retry_after": "2026-12-30T04:50:57+00:00",
       "status": "error"
     },
     "199/2026/TT-BTC": {
@@ -1821,10 +1821,10 @@
       "status": "no_result"
     },
     "200/2026/TT-BCA-C06": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T04:44:55+00:00",
-      "retry_after": "2026-12-29T04:44:55+00:00",
+      "last_checked_at": "2026-12-29T04:50:59+00:00",
+      "retry_after": "2026-12-30T04:50:59+00:00",
       "status": "error"
     },
     "200/2026/TT-BQP": {
@@ -1849,10 +1849,10 @@
       "status": "error"
     },
     "201/2026/TT-BCA-C06": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T04:44:57+00:00",
-      "retry_after": "2026-12-29T04:44:57+00:00",
+      "last_checked_at": "2026-12-29T04:50:59+00:00",
+      "retry_after": "2026-12-30T04:50:59+00:00",
       "status": "error"
     },
     "201/2026/TT-BQP": {
@@ -1877,10 +1877,10 @@
       "status": "error"
     },
     "202/2026/TT-BCA-C06": {
-      "attempts": 1,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T04:44:59+00:00",
-      "retry_after": "2026-12-29T04:44:59+00:00",
+      "attempts": 2,
+      "detail": "RATE_LIMIT: Website trả HTTP 429: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=%22202/2026/TT-BCA-C06%22&hl=vi&gl=VN&ceid=VN:vi | DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T04:51:03+00:00",
+      "retry_after": "2026-12-30T04:51:03+00:00",
       "status": "error"
     },
     "202/2026/TT-BQP": {
@@ -5531,10 +5531,10 @@
       "status": "error"
     },
     "89/2026/TT-BGD": {
-      "attempts": 7,
+      "attempts": 8,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-28T04:44:48+00:00",
-      "retry_after": "2026-12-29T04:44:48+00:00",
+      "last_checked_at": "2026-12-29T04:50:54+00:00",
+      "retry_after": "2026-12-30T04:50:54+00:00",
       "status": "error"
     },
     "89/2026/TT-BGDDT": {
