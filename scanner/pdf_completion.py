@@ -827,23 +827,28 @@ def official_signed_ministry_origin(ref, link, hint):
 def independently_audited_large_government_file(ref, link, hint):
     """Exact complete oversized publication, not a higher network/file cap.
 
-    The operator read the printed first page and the final signed page of the
-    complete official bytes; the last PDF signature covers the whole file.
-    Reuse only that immutable evidence. No arbitrary oversized upload, host,
-    changed SHA, first-page-only file or filename match qualifies.
+    The operator checked the printed first page of the complete official
+    bytes and a final PDF signature covering the whole file. Reuse only
+    those pinned proofs; never accept arbitrary oversized uploads,
+    changed hashes, partial copies, or filename matches.
     """
+    expected={
+        "444/2026/NĐ-CP": (
+            "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/444_2026_ndcp_17122026-signed.signed.pdf",
+            "https://vanban.chinhphu.vn/?pageid=27160&docid=220768",
+            "295e1a429f863d9c586d1400a4d9b26b2020cda1f873891a776679dd0ae3864e",60105262,123,"2026-12-17"),
+        "456/2026/NĐ-CP": (
+            "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/456_2026_ndcp_25122026-signed.signed.pdf",
+            "https://chinhphu.vn/?pageid=27160&docid=220919",
+            "144a791098b00a91c0587c7a5c1664bd50ff4e9541b90d07ddd83b7bbd77ac03",80432323,209,"2026-12-25"),
+    }.get(ref)
     audit=hint.get("first_page_audit",{})
-    return (
-        ref=="444/2026/NĐ-CP"
-        and link=="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/444_2026_ndcp_17122026-signed.signed.pdf"
-        and hint.get("catalog_url")=="https://vanban.chinhphu.vn/?pageid=27160&docid=220768"
-        and hint.get("sha256")=="295e1a429f863d9c586d1400a4d9b26b2020cda1f873891a776679dd0ae3864e"
+    return bool(
+        expected and isinstance(audit,dict)
+        and (link,hint.get("catalog_url"),hint.get("sha256"),audit.get("size_bytes"),
+             audit.get("pages"),audit.get("date"))==expected
         and hint.get("signature_cn")=="CỤC THÔNG TIN VÀ TRUYỀN THÔNG CHÍNH PHỦ"
         and hint.get("signature_integrity")=="whole_document_valid_chain_unverified"
-        and isinstance(audit,dict)
-        and audit.get("size_bytes")==60105262
-        and audit.get("pages")==123
-        and audit.get("date")=="2026-12-17"
     )
 
 
