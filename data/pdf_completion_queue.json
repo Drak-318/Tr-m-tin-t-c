@@ -5567,10 +5567,10 @@
       "updated_at": "2026-12-27T02:31:17+00:00"
     },
     "13/2026/TT-TANDTC": {
-      "attempts": 9,
+      "attempts": 10,
       "candidate_checks": {
-        "https://anle.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND381136": 4,
-        "https://luatvietnam.vn/tu-phap/thong-tu-13-2026-tt-tandtc-quy-dinh-ve-phong-xu-an-hoa-giai-doi-thoai-448652-d1.html": 4,
+        "https://anle.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND381136": 5,
+        "https://luatvietnam.vn/tu-phap/thong-tu-13-2026-tt-tandtc-quy-dinh-ve-phong-xu-an-hoa-giai-doi-thoai-448652-d1.html": 5,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-13-2026-TT-TANDTC-phong-xu-an-phong-hoa-giai-doi-thoai-728300.aspx": 5,
         "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND381136": 5
       },
@@ -5581,16 +5581,16 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-29T02:30:01+00:00",
+      "retry_after": "2026-12-29T09:27:55+00:00",
       "sources": [
         "https://anle.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND381136",
-        "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-13-2026-TT-TANDTC-phong-xu-an-phong-hoa-giai-doi-thoai-728300.aspx",
         "https://luatvietnam.vn/tu-phap/thong-tu-13-2026-tt-tandtc-quy-dinh-ve-phong-xu-an-hoa-giai-doi-thoai-448652-d1.html",
+        "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-13-2026-TT-TANDTC-phong-xu-an-phong-hoa-giai-doi-thoai-728300.aspx",
         "https://vbpq.toaan.gov.vn/webcenter/portal/htvb/chi-tiet?dDocName=TAND381136"
       ],
       "status": "pending",
       "title": "Thông tư 13/2026/TT-TANDTC phòng xử án phòng hòa giải đối ...",
-      "updated_at": "2026-12-29T00:29:55+00:00"
+      "updated_at": "2026-12-29T03:27:48+00:00"
     },
     "131/2026/TT-BQP": {
       "attempts": 11,
@@ -12261,13 +12261,14 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "22/2026/TT-BTP": {
-      "attempts": 31,
+      "attempts": 32,
       "candidate_checks": {
         "https://chinhphu.vn/?pageid=27160&docid=220739": 3,
         "https://chinhphu.vn/?pageid=27160&docid=220739&classid=0": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220739&classid=1": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220739&classid=1&orggroupid=4": 2,
         "https://chinhphu.vn/?pageid=27160&docid=220739&classid=1&typegroupid=6": 2,
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-final.signed.pdf": 1,
         "https://luatvietnam.vn/hanh-chinh/thong-tu-22-2026-tt-btp-ve-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-461525-d1.html": 5,
         "https://luatvietnam.vn/tin-van-ban-moi/thong-tu-22-2026-tt-btp-khong-duoc-tu-choi-tiep-nhan-ho-so-vi-thu-tuc-hanh-chinh-chua-duoc-cong-bo-cong-khai-186-117578-article.html": 5,
         "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-22-2026-TT-BTP-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-740366.aspx": 5,
@@ -12280,21 +12281,68 @@
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=0": 2,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=1": 2,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=1&orggroupid=4": 4,
-        "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=1&typegroupid=6": 3
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=1&typegroupid=6": 3,
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=220914&classid=1&orggroupid=4": 1
       },
+      "catalogue_pdf_leads": [
+        {
+          "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220914&classid=1&orggroupid=4",
+          "date": "2026-12-20",
+          "doc_number": "22/2026/TT-BTP",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-final.signed.pdf"
+        },
+        {
+          "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220914&classid=1&orggroupid=4",
+          "date": "2026-12-20",
+          "doc_number": "22/2026/TT-BTP",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-kem-final.pdf"
+        }
+      ],
       "created_at": "2026-12-21T08:03:50+00:00",
       "doc_number": "22/2026/TT-BTP",
       "first_discovered_at": "2026-12-21T08:03:50+00:00",
       "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_discovered_at": "2026-12-29T03:32:57+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=1&orggroupid=4",
+      "proof": {
+        "agency": "Bộ Tư pháp",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-final.signed.pdf",
+        "basis": "issue_date_attachment",
+        "catalog_issue_date": "2026-12-20",
+        "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220914&classid=1&orggroupid=4",
+        "catalogue_checked_pdf_urls": [
+          "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-final.signed.pdf"
+        ],
+        "catalogue_pdf_leads": [
+          {
+            "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220914&classid=1&orggroupid=4",
+            "date": "2026-12-20",
+            "doc_number": "22/2026/TT-BTP",
+            "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-final.signed.pdf"
+          },
+          {
+            "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220914&classid=1&orggroupid=4",
+            "date": "2026-12-20",
+            "doc_number": "22/2026/TT-BTP",
+            "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-kem-final.pdf"
+          }
+        ],
+        "date": "2026-12-20",
+        "date_source": "document_first_page",
+        "doc_number": "22/2026/TT-BTP",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu tệp công khai: số hiệu trùng khớp",
+        "title": "Hướng dẫn về nghiệp vụ kiểm soát thủ tục hành chính"
+      },
       "source_posted_day": "2026-12-20",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220914&classid=1&orggroupid=4",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220739&classid=1&orggroupid=4",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-final.signed.pdf",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/22-btp-kem-final.pdf",
         "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/chu-de/thong-tu-222026tt-btp",
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-22-2026-TT-BTP-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-740366.aspx",
         "https://luatvietnam.vn/hanh-chinh/thong-tu-22-2026-tt-btp-ve-nghiep-vu-kiem-soat-thu-tuc-hanh-chinh-461525-d1.html",
@@ -12304,7 +12352,7 @@
         "https://luatvietnam.vn/tin-van-ban-moi/thong-tu-22-2026-tt-btp-khong-duoc-tu-choi-tiep-nhan-ho-so-vi-thu-tuc-hanh-chinh-chua-duoc-cong-bo-cong-khai-186-117578-article.html",
         "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=926&TypeVB=1"
       ],
-      "status": "pending",
+      "status": "ready",
       "title": "22/2026/TT-BTP 20/12/2026",
       "updated_at": "2026-12-29T03:32:57+00:00"
     },
@@ -22585,11 +22633,11 @@
       "updated_at": "2026-12-25T06:19:33+00:00"
     },
     "44/2026/TT-BTC": {
-      "attempts": 43,
+      "attempts": 44,
       "candidate_checks": {
         "https://luatvietnam.vn/dau-tu/thong-tu-44-2026-tt-btc-quy-dinh-mau-bao-cao-giam-sat-danh-gia-dau-tu-va-quan-ly-he-thong-thong-tin-432959-d1.html": 23,
-        "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-44-2026-TT-BTC-mau-bao-cao-giam-sat-danh-gia-dau-tu-che-do-bao-cao-truc-tuyen-703171.aspx": 22,
-        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-44-2026-tt-btc-quy-dinh-ve-mau-bao-cao-giam-sat-danh-gia-dau-tu-che-do-bao-cao-truc-tuyen-va-quan-ly-van-hanh-he-thong-thong-tin-ve-giam-sat-danh-gia-dau-tu--f443cf20-6890-11f1-ba48-7df73da68019": 23
+        "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-44-2026-TT-BTC-mau-bao-cao-giam-sat-danh-gia-dau-tu-che-do-bao-cao-truc-tuyen-703171.aspx": 23,
+        "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-44-2026-tt-btc-quy-dinh-ve-mau-bao-cao-giam-sat-danh-gia-dau-tu-che-do-bao-cao-truc-tuyen-va-quan-ly-van-hanh-he-thong-thong-tin-ve-giam-sat-danh-gia-dau-tu--f443cf20-6890-11f1-ba48-7df73da68019": 24
       },
       "created_at": "2026-12-10T04:17:09+00:00",
       "doc_number": "44/2026/TT-BTC",
@@ -22598,15 +22646,15 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-29T02:59:20+00:00",
+      "retry_after": "2026-12-30T03:27:51+00:00",
       "sources": [
+        "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-44-2026-TT-BTC-mau-bao-cao-giam-sat-danh-gia-dau-tu-che-do-bao-cao-truc-tuyen-703171.aspx",
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-44-2026-tt-btc-quy-dinh-ve-mau-bao-cao-giam-sat-danh-gia-dau-tu-che-do-bao-cao-truc-tuyen-va-quan-ly-van-hanh-he-thong-thong-tin-ve-giam-sat-danh-gia-dau-tu--f443cf20-6890-11f1-ba48-7df73da68019",
-        "https://luatvietnam.vn/dau-tu/thong-tu-44-2026-tt-btc-quy-dinh-mau-bao-cao-giam-sat-danh-gia-dau-tu-va-quan-ly-he-thong-thong-tin-432959-d1.html",
-        "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-44-2026-TT-BTC-mau-bao-cao-giam-sat-danh-gia-dau-tu-che-do-bao-cao-truc-tuyen-703171.aspx"
+        "https://luatvietnam.vn/dau-tu/thong-tu-44-2026-tt-btc-quy-dinh-mau-bao-cao-giam-sat-danh-gia-dau-tu-va-quan-ly-he-thong-thong-tin-432959-d1.html"
       ],
       "status": "pending",
       "title": "Trọn bộ Mẫu báo cáo giám sát đánh giá đầu tư dự án đầu tư theo Thông tư 44/2026/TT-BTC bao gồm gì? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-28T02:59:14+00:00"
+      "updated_at": "2026-12-29T03:27:48+00:00"
     },
     "44/2026/TT-BYT": {
       "attempts": 67,
