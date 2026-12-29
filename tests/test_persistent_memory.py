@@ -34,6 +34,58 @@ class PersistentMemoryTests(unittest.TestCase):
             item.stop()
         self.temp.cleanup()
 
+    def test_batch_source_retry_matches_ordered_single_writes_with_one_io(self):
+        now=datetime(2026,12,30,0,0,tzinfo=timezone.utc)
+        prior={"version":1,"items":{},"opaque_metadata":{"preserve":True}}
+        for i in range(205):
+            url=f"https://example.gov.vn/old/{i}"
+            prior["items"][url]={"url":url,"status":"recovered",
+                "recovered_at":(now-timedelta(minutes=i+10)).isoformat()}
+        url="https://example.gov.vn/list"
+        prior["items"][url]={"url":url,"status":"retry_pending","attempts":4,
+            "first_failed_at":"2026-12-27T00:00:00+00:00","worker_a":{"keep":1}}
+        outcomes=[]
+        for i in range(234):
+            source={"url":f"https://example.gov.vn/doc/{i}","name":str(i)}
+            result={"primary_access_ok":i%2==0,"items":[],"error":"TIMEOUT"}
+            outcomes.append((source,result))
+        outcomes.extend([
+            ({"url":url},{"primary_access_ok":False,"fallback_used":True,"items":[{"title":"lead"}],"error":"CONNECTION"}),
+            ({"url":url},{"primary_access_ok":True,"items":[]}),
+            ({"url":url},{"primary_access_ok":False,"items":[],"error":"TIMEOUT"}),
+            ({"url":"https://example.gov.vn/old/0"},{"primary_access_ok":True,"items":[]}),
+        ])
+        memory._write_json(self.source_retry,prior)
+        for source,result in outcomes:
+            expected_count=memory.record_source_scan_result(source,result,observed_at=now)
+        expected=self.source_retry.read_bytes()
+        memory._write_json(self.source_retry,prior)
+        with patch.object(memory,"_read_json",wraps=memory._read_json) as read, \
+             patch.object(memory,"_write_json",wraps=memory._write_json) as write:
+            actual_count=memory.record_source_scan_results(outcomes,observed_at=now)
+            self.assertEqual(read.call_count,1)
+            self.assertEqual(write.call_count,1)
+        self.assertEqual(actual_count,expected_count)
+        self.assertEqual(self.source_retry.read_bytes(),expected)
+        queue=json.loads(expected)
+        self.assertEqual(queue["opaque_metadata"],{"preserve":True})
+        self.assertEqual(queue["items"][url]["attempts"],1)
+        self.assertEqual(queue["items"][url]["worker_a"],{"keep":1})
+        self.assertLessEqual(sum(r.get("status")=="recovered" for r in queue["items"].values()),200)
+
+    def test_batch_source_retry_no_partial_write_or_empty_write(self):
+        memory._write_json(self.source_retry,{"version":1,"items":{}})
+        baseline=self.source_retry.read_bytes()
+        with patch.object(memory,"_write_json",wraps=memory._write_json) as write:
+            self.assertEqual(memory.record_source_scan_results([]),0)
+            with self.assertRaises(TypeError):
+                memory.record_source_scan_results([
+                    ({"url":"https://example.gov.vn/one"},{"primary_access_ok":False,"items":[]}),
+                    ({"url":"https://example.gov.vn/two"},{"primary_access_ok":False,"items":None}),
+                ])
+            self.assertEqual(write.call_count,0)
+        self.assertEqual(self.source_retry.read_bytes(),baseline)
+
     def test_received_audited_catalogue_alias_requires_exact_pdf_receipt(self):
         from scanner.pdf_completion import pdf_candidate_hints
         from scanner.deduplication import document_identity,document_url_key

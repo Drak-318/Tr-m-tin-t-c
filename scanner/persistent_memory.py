@@ -668,12 +668,11 @@ def load_source_retry_queue():
     return queue.get("items",{})
 
 
-def record_source_scan_result(source,result,*,observed_at=None):
-    """Persist source-level failures for automatic retry; resolve recovered sources."""
+def _apply_source_scan_result(queue,source,result,*,observed_at=None):
+    """Apply one valid observation, preserving the legacy per-observation trim."""
     url=canonicalize_url(source.get("url",""))
     if not url:
-        return len(load_source_retry_queue())
-    queue=_read_json(SOURCE_RETRY_QUEUE_PATH,{"version":1,"items":{}})
+        return None
     items=queue.setdefault("items",{})
     now=(observed_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds")
     # A fallback feed can provide useful documents while the registered
@@ -717,8 +716,34 @@ def record_source_scan_result(source,result,*,observed_at=None):
     pending={k:v for k,v in items.items() if v.get("status")!="recovered"}
     queue["items"]={**pending,**dict(recovered[:200])}
     queue["updated_at"]=max(str(queue.get("updated_at","")),now)
-    _write_json(SOURCE_RETRY_QUEUE_PATH,queue)
     return len(pending)
+
+
+def record_source_scan_results(observations,*,observed_at=None):
+    """Persist completed source observations with one atomic local queue write.
+
+    The serialized scanner has already finished collecting these outcomes.
+    Apply the same ordered transitions and recovered-record limit as the
+    single-observation path. No deferred or alternate RSS rows are supplied.
+    """
+    queue=_read_json(SOURCE_RETRY_QUEUE_PATH,{"version":1,"items":{}})
+    changed=False
+    result_count=len(queue.get("items",{}))
+    for source,result in observations:
+        count=_apply_source_scan_result(queue,source,result,observed_at=observed_at)
+        if count is None:
+            result_count=len(queue.get("items",{}))
+            continue
+        changed=True
+        result_count=count
+    if changed:
+        _write_json(SOURCE_RETRY_QUEUE_PATH,queue)
+    return result_count
+
+
+def record_source_scan_result(source,result,*,observed_at=None):
+    """Persist one observation using the same atomic transition as batch scans."""
+    return record_source_scan_results([(source,result)],observed_at=observed_at)
 
 
 def pending_source_retries(limit=20):
