@@ -4,6 +4,52 @@ from scanner.quality_audit import audit_source_outcomes
 
 
 class ScanBudgetTests(unittest.TestCase):
+    def test_chronic_exact_connect_policy_alternates_browser_without_hiding_source(self):
+        from datetime import datetime,timedelta,timezone
+        from scanner.scan_budget import chronic_connect_probe_policy
+        source={"url":"https://sonnmt.haiphong.gov.vn/van-ban-hanh-chinh"}
+        now=datetime(2026,12,30,tzinfo=timezone.utc)
+        error="TIMEOUT: HTTPSConnectionPool(host='sonnmt.haiphong.gov.vn', port=443): Max retries exceeded with url: /van-ban-hanh-chinh (Caused by ConnectTimeoutError('timeout'))"
+        record={"url":source["url"],"status":"retry_pending","attempts":19,"primary_access_ok":False,"http_status":None,
+                "last_items_collected":0,"fallback_used":False,"last_error":error,
+                "first_failed_at":(now-timedelta(days=3)).isoformat(),"last_failed_at":(now-timedelta(hours=4)).isoformat(),
+                "browser_attempted":True,"browser_status":"error:TimeoutError"}
+        config={"mode":"html"}
+        policy=chronic_connect_probe_policy(source,config,record,now=now)
+        self.assertEqual(policy,{"url":source["url"],"optional_budget_seconds":45,"defer_browser":True})
+        recovery=chronic_connect_probe_policy(source,config,{**record,"browser_attempted":False,"browser_status":"deferred_after_repeated_timeout"},now=now)
+        self.assertFalse(recovery["defer_browser"])
+        for delta in ({"attempts":5},{"first_failed_at":(now-timedelta(hours=8)).isoformat()},
+                      {"fallback_used":True},{"primary_access_ok":True},{"http_status":403},
+                      {"last_error":error.replace("ConnectTimeoutError","ReadTimeoutError")},
+                      {"last_error":error.replace("/van-ban-hanh-chinh","/other-path")}):
+            self.assertEqual(chronic_connect_probe_policy(source,config,{**record,**delta},now=now),{})
+        self.assertEqual(chronic_connect_probe_policy(source,{"mode":"rss"},record,now=now),{})
+        self.assertEqual(chronic_connect_probe_policy(source,{**config,"listing_url":source["url"]+"/other"},record,now=now),{})
+
+    def test_actual_initial_connect_failure_skips_only_alternate_browser_probe(self):
+        from unittest.mock import patch
+        from scanner.collectors import scan_source,SourceFetchError
+        source={"url":"https://sonnmt.haiphong.gov.vn/van-ban-hanh-chinh","name":"catalogue"}
+        error="HTTPSConnectionPool(host='sonnmt.haiphong.gov.vn', port=443): Max retries exceeded with url: /van-ban-hanh-chinh (Caused by ConnectTimeoutError('timeout'))"
+        policy={"url":source["url"],"optional_budget_seconds":45,"defer_browser":True}
+        cfg={"mode":"html","source_validation_only":True,"browser_fallback":True,"_chronic_connect_probe":policy}
+        with patch("scanner.collectors.make_session"),patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("TIMEOUT",error,url=source["url"])),patch("scanner.browser_collector.fetch_rendered_html") as browser:
+            result=scan_source(source,cfg)
+        browser.assert_not_called()
+        self.assertFalse(result["primary_access_ok"])
+        self.assertFalse(result["browser_attempted"])
+        self.assertEqual(result["browser_status"],"deferred_after_repeated_timeout")
+        self.assertEqual(result["primary_transport"]["kind"],"connect_timeout")
+        for current_error,change in ((error,{"defer_browser":False}),
+                                     (error.replace("ConnectTimeoutError","ReadTimeoutError"),{"defer_browser":True})):
+            with patch("scanner.collectors.make_session"),patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("TIMEOUT",current_error,url=source["url"])),patch("scanner.browser_collector.fetch_rendered_html",side_effect=TimeoutError) as browser:
+                result=scan_source(source,{**cfg,"_chronic_connect_probe":{**policy,**change}})
+            browser.assert_called_once()
+            self.assertTrue(result["browser_attempted"])
+            self.assertEqual(result["browser_status"],"error:TimeoutError")
+
+
     def test_partial_scan_keeps_completed_results_and_rotates_remaining(self):
         sources=[{"url":str(i)} for i in range(5)]
         results=[]

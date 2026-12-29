@@ -125,6 +125,33 @@ def repeated_connect_probe_url(source, config, record, *, now=None):
         return ""
 
 
+def chronic_connect_probe_policy(source,config,record,*,now=None):
+    """Bound optional work only after a repeated exact initial connection failure.
+
+    Preserve the direct test every due run. Alternate a previously failed
+    browser timeout with a direct-only probe; the next run restores browser
+    fallback because the prior result records that no browser was attempted.
+    Never apply to ambiguous/redirect, recovered, RSS or denied sources.
+    """
+    probe=repeated_connect_probe_url(source,config,record,now=now)
+    if not probe:
+        return {}
+    try:
+        first=datetime.fromisoformat(str(record.get("first_failed_at","")).replace("Z","+00:00"))
+        last=datetime.fromisoformat(str(record.get("last_failed_at","")).replace("Z","+00:00"))
+        if first.tzinfo is None:
+            first=first.replace(tzinfo=timezone.utc)
+        if last.tzinfo is None:
+            last=last.replace(tzinfo=timezone.utc)
+        if int(record.get("attempts",0))<6 or last-first<timedelta(hours=24):
+            return {}
+        return {"url":probe,"optional_budget_seconds":45,
+                "defer_browser":record.get("browser_attempted") is True and record.get("browser_status")=="error:TimeoutError"}
+    except (TypeError,ValueError,OverflowError):
+        return {}
+
+
+
 class RunTransportGuard:
     """Defer later paths on the same observed failing origin in this run only."""
     def __init__(self):

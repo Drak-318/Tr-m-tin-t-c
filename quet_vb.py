@@ -122,7 +122,7 @@ def main():
         if school_archive_deferred:
             print(f"[SCHOOL-ARCHIVE-ROTATION] Hoãn {len(school_archive_deferred)} trang danh mục cũ; giữ tối đa 1 trang bổ sung đến hạn, không thay đổi nguồn gốc hoặc lịch retry.")
     sources=list(assign_sources(sources))
-    from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget, repeated_connect_probe_url
+    from scanner.scan_budget import prioritize_deferred_sources, collect_with_budget, repeated_connect_probe_url, chronic_connect_probe_policy
     from scanner.persistent_memory import load_source_retry_queue
     # Read retry observations once before workers run. Never change cooldowns
     # or prioritize a failure merely because its next probe will be cheaper.
@@ -233,11 +233,16 @@ def main():
             source_config["timeout_connect"]=min(max(3,int(source_config.get("timeout_connect",8))),6)
             source_config["timeout_read"]=min(max(5,int(source_config.get("timeout_read",18))),12)
         source_config.pop("_repeated_connect_probe_url",None)
+        source_config.pop("_chronic_connect_probe",None)
         probe=""
         if profile!="priority" and canonicalize_url(source["url"]) not in protected_probe_urls:
             probe=repeated_connect_probe_url(source,source_config,source_retry_snapshot.get(canonicalize_url(source["url"]),{}))
             if probe:
                 source_config["_repeated_connect_probe_url"]=probe
+                if source["url"] not in retry_empty:
+                    policy=chronic_connect_probe_policy(source,source_config,source_retry_snapshot.get(canonicalize_url(source["url"]),{}))
+                    if policy:
+                        source_config["_chronic_connect_probe"]=policy
         result=scan_source(source,source_config)
         if probe:
             result["repeated_connect_probe"]=True

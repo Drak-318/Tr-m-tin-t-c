@@ -1971,7 +1971,21 @@ def scan_source(source,config):
             # Use headless Chromium only for explicitly enabled sources after
             # the standard HTTP collector fails. Never bypass access controls.
             # Do not launch a browser for explicit access denials or rate limits.
-            if should_try_browser_fallback(config, exc.kind, exc.http_status):
+            # A chronic exact-origin connection failure can consume the optional
+            # budget on old cached articles and the same browser timeout.
+            # Only after this run's direct probe fails; successful HTTP and
+            # other error kinds retain the ordinary configured behavior.
+            policy=config.get("_chronic_connect_probe") or {}
+            deferred_browser=False
+            if (isinstance(policy,dict) and policy.get("url")==base_url==source.get("url")
+                    and policy.get("optional_budget_seconds")==45 and primary_transport.get("kind")=="connect_timeout"):
+                deadline=started+45
+                config["_optional_deadline"]=min(float(config.get("_optional_deadline") or deadline),deadline)
+                deferred_browser=policy.get("defer_browser") is True and should_try_browser_fallback(config,exc.kind,exc.http_status)
+                if deferred_browser:
+                    browser_status="deferred_after_repeated_timeout"
+                print(f"[CONNECT-PROBE-BOUND] {source.get('name',base_url)}: giới hạn hậu kiểm; hoãn Chromium={deferred_browser}, giữ nguồn và hàng chờ.")
+            if not deferred_browser and should_try_browser_fallback(config, exc.kind, exc.http_status):
                 try:
                     from .browser_collector import fetch_rendered_html
                     browser_attempted=True
