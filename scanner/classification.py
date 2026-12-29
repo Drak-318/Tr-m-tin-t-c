@@ -29,6 +29,7 @@ def classify_document(title,agency="",doc_type="",doc_number="",source_url="",*,
     # not /TW. Require the exact observed own series and issuing body rather
     # than a Party word in the subject or the posting portal name.
     party_offices=((r"\d+-HD/BTCTW","Ban Tổ chức Trung ương","Hướng dẫn"),
+                   (r"\d+-(?:QĐ|QD)/BTCTW","Ban Tổ chức Trung ương","Quyết định"),
                    (r"\d+-HD/BTGTW","Ban Tuyên giáo Trung ương","Hướng dẫn"),
                    (r"\d+-(?:QĐ|QD)/VPTW","Văn phòng Trung ương Đảng","Quyết định"),
                    (r"\d+-TB/CQTTBCĐ","Văn phòng Trung ương Đảng","Thông báo"))

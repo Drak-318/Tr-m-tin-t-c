@@ -234,6 +234,23 @@ def _education_dispatch_catalogue_alias(row):
     return document_identity(number,title,issuer,link,str(day.year))
 
 
+def _party_806_legacy_alias(identity,row):
+    """Exact historical row confirmed in main Sheet and hidden memory.
+    The official public SAV catalogue and Party news corroborate own number,
+    issuer, subject and date. The old URL key remains untouched.
+    """
+    from .deduplication import document_identity
+    link="https://luatvietnam.vn/hanh-chinh/quyet-dinh-806-qd-btctw-2026-sua-doi-thu-tuc-hanh-chinh-cua-dang-thuoc-quan-ly-cua-ban-to-chuc-trung-uong-456122-d11.html"
+    title="Quyết định 806-QĐ/BTCTW của Ban Tổ chức Ban Chấp hành Trung ương về việc sửa đổi thủ tục hành chính của Đảng thuộc phạm vi chức năng quản lý của Ban Tổ chức Trung ương"
+    if (identity=="url:"+link and row.get("link")==link
+            and row.get("title")==title and row.get("doc_number")=="Đang cập nhật"
+            and row.get("agency")=="LuatVietnam - Văn bản mới - Văn bản của Đảng"
+            and row.get("category")=="Văn bản Đảng"
+            and row.get("first_seen")=="2026-11-28T05:43:23+00:00"):
+        return document_identity("806-QĐ/BTCTW",title,"Ban Tổ chức Trung ương",link,"2026")
+    return ""
+
+
 def _received_collective_comparison(identity,row):
     """Historical alias requires exact acknowledged tuple and own issue date."""
     from .deduplication import collective_comparison_key,document_identity
@@ -273,7 +290,7 @@ class RunSeenIndex:
             if isinstance(row,dict):
                 comparison=_received_collective_comparison(identity,row)
                 if comparison: self.collective_comparisons.add(comparison)
-                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row) or _education_dispatch_catalogue_alias(row)
+                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row) or _education_dispatch_catalogue_alias(row) or _party_806_legacy_alias(identity,row)
                 if alias: self.identities.add(alias)
                 ag_alias=audited_legacy_alias(row,identity)
                 if ag_alias:
