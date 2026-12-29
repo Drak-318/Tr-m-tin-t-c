@@ -47,6 +47,8 @@ LOCAL_RELEVANCE_TOPICS = (
     "giá đất", "quy hoạch sử dụng đất", "kế hoạch sử dụng đất",
     "đấu giá quyền sử dụng đất", "nhà ở xã hội", "nhà ở", "quy hoạch xây dựng",
     "quy hoạch đô thị", "quy hoạch tỉnh", "quy hoạch phân khu",
+    "quy hoạch chung đô thị", "quy hoạch chung xã",
+    "chăm sóc sức khỏe phụ nữ và trẻ em bị bạo lực",
     # Other public policy fields requested for provincial coverage. Use
     # specific phrases (not a bare "phí", "đất" or "hỗ trợ").
     "phòng cháy", "chữa cháy", "cứu nạn cứu hộ", "cứu nạn, cứu hộ",
@@ -1016,12 +1018,10 @@ def catalogue_local_issuer(title, number, doc_type, evidence):
     body_label=(r"Chủ tịch\s+(?:UBND|Ủy ban nhân dân)" if body=="CTUBND" else
                 r"(?:UBND|Ủy ban nhân dân)" if body=="UBND" else r"(?:HĐND|Hội đồng nhân dân)")
     named=re.match(r"của\s+"+body_label+r"\s+(tỉnh|thành phố)\s+",tail,re.I)
-    # Keep the existing short-title social-housing exception. Other plans
-    # need the issuing body explicitly named immediately after their own
-    # number (and matching province slug below). Resolving the issuer lets
-    # the normal local rollout filter apply; it does not admit the plan.
-    if series[1]=="KH" and not named and not re.search(r"\bnhà ở xã hội\b",title,re.I):
-        return ""
+    # Own-number catalogue plans with a matching province slug establish
+    # catalogue-level issuer metadata just like decisions. Admission is
+    # separate: generic local rollout is still excluded by the policy gate,
+    # and the social-housing exception remains subject/date scoped.
     level_hint=named[1].casefold() if named else ""
     if named:
         tail=tail[named.end():]
