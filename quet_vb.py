@@ -928,7 +928,7 @@ def main():
         if is_legal_news_article(review_url) and not has_verified_original_attachment(row):
             continue
         agency=row.get("agency","")
-        number="" if is_draft_title(title) else row.get("doc_number","")
+        number="" if is_draft_title(title,row) else row.get("doc_number","")
         # Old unverified review rows may have a truncated education suffix.
         # Use the same exact own-title reconciliation as the collecting lane.
         if (re.fullmatch(r"\d+/20\d{2}/TT-BGD",normalize_document_number(number))
@@ -940,14 +940,14 @@ def main():
             continue
         if status in {"excluded_old","already_seen","excluded_by_filter","manual_review"}:
             continue
-        if is_too_old(title,number,MAX_AGE_DAYS,verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None):
+        if is_too_old(title,number,MAX_AGE_DAYS,verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None,evidence=row):
             update_review_document(review_url,{"status":"excluded_old","verification_status":"excluded_old"})
             continue
         doc_type,_=extract_doc_info(title)
         doc_type=row.get("doc_type") or doc_type or document_type_from_number(number)
         doc_type=resolve_ambiguous_dispatch_type(title,number,doc_type)
         agency,agency_basis=resolve_document_agency(title,number,doc_type,agency,"",row)
-        if is_draft_title(title):
+        if is_draft_title(title,row,number,doc_type):
             doc_type="Dự thảo"
         if angiang_catalogue_status(title,number,doc_type,row,verified_date)=="pending":
             if not row.get("angiang_metadata_recheck"):
@@ -974,12 +974,12 @@ def main():
         keep,priority=classify_for_delivery(title,agency,doc_type,number,"Văn Bản TW" if gov_status=="verified" else row.get("source_group",""),verified_date,issue_date=verified_date if str(row.get("date_basis","")).startswith("issue_date") else None,evidence=row)
         if not keep:
             continue
-        record_document_trace({"title":title,"doc_number":number,"link":review_url,"category":classify_document(title,agency,doc_type,number,review_url)},
+        record_document_trace({"title":title,"doc_number":number,"link":review_url,"category":classify_document(title,agency,doc_type,number,review_url,evidence=row)},
                               "deduplication","ready_for_delivery","Hồ sơ đã xác minh ngày từ hàng chờ cũ.")
         new_docs.append({"priority":priority,"doc_type":doc_type,"agency":agency,"title":title,
                          "doc_number":number,"link":delivery_link,"source_url":review_url,
                          "fingerprint":make_fingerprint(number,title),
-                         "category":classify_document(title,agency,doc_type,number,review_url),
+                         "category":classify_document(title,agency,doc_type,number,review_url,evidence=row),
                          "identity":identity,"published_date":verified_date,
                          "document_date":verified_date,"date_basis":row.get("date_basis","unknown"),
                          "date_status":"Đã xác minh ngày" if verified_date else "Chưa xác minh ngày - giữ lại hậu kiểm",
@@ -1080,7 +1080,7 @@ def main():
             ref=pdf_reference(pdf_candidate)
             if ref and ref in completed_pdf_refs and not verified_pdf(pdf_candidate):
                 continue
-            if ref and not is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date) and (not verified_pdf(pdf_candidate) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
+            if ref and not is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date,evidence=item) and (not verified_pdf(pdf_candidate) or pdf_queue.get("items",{}).get(ref,{}).get("previous_link")):
                 if schedule_pdf(pdf_queue,pdf_candidate):
                     record_document_trace(trace_doc,"attachment_verification","pending_original_pdf","Đã phát hiện số hiệu; tiếp tục hậu kiểm PDF.")
                 # Verified catalog pages may be delivered before PDF completion.
@@ -1098,7 +1098,7 @@ def main():
             if is_draft_feedback_report(title):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Tài liệu tổng hợp/tiếp thu/giải trình ý kiến; không phải bản dự thảo chính.")
                 continue
-            if is_draft_title(title):
+            if is_draft_title(title,item,number,doc_type):
                 doc_type="Dự thảo"
                 number=""
             item_group="Văn Bản TW" if govt_status=="verified" else effective_group(item,group)
@@ -1112,14 +1112,14 @@ def main():
                 continue
             agency,agency_basis=resolve_document_agency(title,number,doc_type,item.get("agency"),name,item)
             recognized+=1; totals["recognized"]+=1
-            category=classify_document(title,agency,doc_type,number,source_link)
+            category=classify_document(title,agency,doc_type,number,source_link,evidence=item)
             record_document_trace({"title":title,"doc_number":number,"link":source_link,"category":category},
                                   "classification","classified",f"Phân loại: {category}.",
                                   metadata={"agency":agency,"agency_basis":agency_basis,"source_name":name})
             # Reject clearly historical instruments before the undated branch.
             # Their own identifier year is reliable for years before the current
             # year, even when the listing page omits a publication/issue date.
-            if is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date):
+            if is_too_old(title,number,MAX_AGE_DAYS,pub,issue_date=issue_date,evidence=item):
                 totals["old"]+=1
                 record_document_trace({**trace_doc,"category":category},"date_verification",
                                       "excluded_old",f"Quá thời hạn lọc {MAX_AGE_DAYS} ngày.")
@@ -1309,7 +1309,7 @@ def main():
                 agency=row.get("agency","")
                 doc_type,extracted_number=extract_doc_info(title)
                 doc_type=row.get("doc_type") or doc_type or document_type_from_number(number)
-                if is_draft_title(title):
+                if is_draft_title(title,row,number,doc_type):
                     doc_type="Dự thảo"
                     number=""
                 elif (not number or number=="Đang cập nhật") and extracted_number:
@@ -1325,7 +1325,7 @@ def main():
                 record_document_trace({**row,"doc_number":number},"date_verification","date_verified",
                                       "Đã tìm thấy ngày trên trang chi tiết.",
                                       {"date_basis":basis})
-                if is_too_old(title,number,MAX_AGE_DAYS,date_value,issue_date=date_value if str(basis).startswith("issue_date") else None):
+                if is_too_old(title,number,MAX_AGE_DAYS,date_value,issue_date=date_value if str(basis).startswith("issue_date") else None,evidence=row):
                     detail_stats["old"]+=1
                     record_document_trace(row,"date_verification","excluded_old",
                                           f"Ngày xác minh vượt bộ lọc {MAX_AGE_DAYS} ngày.")
@@ -1341,7 +1341,7 @@ def main():
                                           "Đã xác minh ngày nhưng chưa nhận diện được loại văn bản.")
                     update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                 else:
-                    category=classify_document(title,agency,doc_type,number,row.get("link",""))
+                    category=classify_document(title,agency,doc_type,number,row.get("link",""),evidence=row)
                     gov_status=government_resolution_catalogue_status(title,number,doc_type,row,date_value)
                     group_for_review="Văn Bản TW" if gov_status=="verified" else effective_group(row,row.get("source_group",""))
                     keep,priority=classify_for_delivery(title,agency,doc_type,number,group_for_review,date_value,issue_date=date_value if str(basis).startswith("issue_date") else None,evidence=row)

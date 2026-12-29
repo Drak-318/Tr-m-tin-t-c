@@ -5,7 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from .date_verifier import parse_date, extract_issue_date, resolve_document_date, has_document_date
-from .classification import classify_document, _is_draft_title
+from .classification import classify_document as _classify_document, _is_draft_title
 from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity, is_sbv_return_link, danang_detail_key
 
 DOC_REGEX = re.compile(
@@ -400,8 +400,80 @@ def is_draft_feedback_report(title):
     return bool(re.search(r"^\s*(?:bản\s+|bảng\s+|báo cáo\s+|tài liệu\s+)?(?:tổng hợp(?:,?\s+tiếp thu)?|tiếp thu|giải trình)(?:.{0,90})?(?:ý kiến|góp ý)",low))
 
 
-def is_draft_title(title):
-    return _is_draft_title(clean_title(title))
+def government_issued_series(number):
+    """Central Government decision/resolution series with known own issuer."""
+    return bool(re.fullmatch(r"\d{1,7}/(?:(?:20\d{2}/)?NQ-CP|QĐ-TTG)",
+                             normalize_document_number(number)))
+
+
+def verified_issued_central_document(title,evidence=None,number=None,doc_type=None):
+    """Positive own-document evidence, never a mere draft-related headline.
+
+    A numbered Government decision or resolution can discuss a different
+    draft instrument. Only exact labelled official catalogue fields or a
+    verified Government original PDF header can remove that draft signal.
+    """
+    row=evidence or {}
+    actual=normalize_document_number(row.get("doc_number"))
+    if not government_issued_series(actual) or (number is not None and normalize_document_number(number)!=actual):
+        return False
+    kind=document_type_from_number(actual)
+    if (doc_type is not None and doc_type!=kind) or (row.get("doc_type") and row["doc_type"]!=kind):
+        return False
+    if row.get("detail_identity_conflict") or row.get("date_conflict") or row.get("non_instrument"):
+        return False
+    if row.get("title") and clean_title(row["title"])!=clean_title(title):
+        return False
+    text=clean_title(title)
+    # Never let a real invitation/draft title inherit a cited issued number.
+    # Strip only an explicit own instrument heading (if one exists).
+    heading=re.match(r"^(?:Nghị quyết|Quyết định)\s+(?:số\s*)?(\d{1,7}/(?:20\d{2}/)?(?:NQ-CP|QĐ-TTG))\b",text,re.I)
+    if heading:
+        if normalize_document_number(heading[1])!=actual:
+            return False
+        text=re.sub(r"^\s*(?:của\s+(?:Chính phủ|Thủ tướng Chính phủ)\s*)?[:–—-]?\s*","",text[heading.end():],flags=re.I)
+    if re.match(r"^(?:(?:về việc|v/v)\s+)?(?:dự thảo|du thao|hồ sơ dự thảo|bản dự thảo|lấy ý kiến|lay y kien|xin ý kiến|góp ý|mời góp ý|đề nghị góp ý)\b",text,re.I):
+        return False
+    issuer=issuer_from_document_number(actual)
+    if not issuer or (row.get("structured_agency_evidence") is True and clean_title(row.get("agency")).casefold()!=issuer.casefold()):
+        return False
+    header=row.get("header_evidence") is True and row.get("date_source")=="document_first_page"
+    day=parse_date((row.get("verified_date") or row.get("issue_date")) if header else (row.get("issue_date") or (row.get("verified_date") if str(row.get("date_basis","")).startswith("issue_date") else None)))
+    year=re.search(r"/(20\d{2})/",actual)
+    if row.get("verified_date") and row.get("issue_date"):
+        stored_day=parse_date(row["verified_date"])
+        issue_day=parse_date(row["issue_date"])
+        if not stored_day or not issue_day or stored_day.date()!=issue_day.date():
+            return False
+    if not day or (year and day.year!=int(year[1])):
+        return False
+    if header and row.get("attachment_kind")=="pdf" and clean_title(row.get("agency")).casefold()==issuer.casefold():
+        try:
+            p=urlsplit(row.get("attachment_url") or "")
+            if (p.scheme=="https" and p.hostname=="datafiles.chinhphu.vn"
+                    and p.port in (None,443) and not p.username and not p.password and not p.query and not p.fragment
+                    and p.path.startswith("/cpp/files/vbpq/") and p.path.lower().endswith(".pdf")):
+                return True
+        except (TypeError,ValueError):
+            pass
+    # Provenance must come from the official list or the matching labelled
+    # detail; a third-party link and a structured-looking number are not enough.
+    return bool(government_resolution_detail_key(row.get("source_url") or row.get("link"))
+                and row.get("structured_number_evidence") is True
+                and row.get("structured_issue_date_evidence") is True
+                and (row.get("government_catalogue_origin") is True
+                     or (row.get("government_catalogue_detail_evidence") is True
+                         and row.get("structured_agency_evidence") is True
+                         and clean_title(row.get("agency")).casefold()==issuer.casefold())))
+
+
+def is_draft_title(title,evidence=None,number=None,doc_type=None):
+    return _is_draft_title(clean_title(title)) and not verified_issued_central_document(title,evidence,number,doc_type)
+
+
+def classify_document(title,agency="",doc_type="",doc_number="",source_url="",*,evidence=None):
+    issued=verified_issued_central_document(title,evidence,doc_number,doc_type) if _is_draft_title(clean_title(title)) else False
+    return _classify_document(title,agency,doc_type,doc_number,source_url,issued_instrument=issued)
 
 def extract_government_announcement(text):
     """A government signing statement is a lead, not an original-file receipt."""
@@ -580,7 +652,7 @@ def _as_vietnam_naive_datetime(value):
     return value
 
 
-def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issue_date=None):
+def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issue_date=None,*,evidence=None):
     """Exclude proven-old instruments without mistaking a repost date for issue date.
 
     The year in the document's own identifier proves that a 2018/2019/2020
@@ -592,7 +664,7 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
     )
     # A draft may cite an old instrument while itself being newly published.
     # Its citation number is not the draft's own issuance year.
-    if is_draft_title(title):
+    if is_draft_title(title,evidence,doc_number):
         posted = _as_vietnam_naive_datetime(parse_date(published_date))
         return bool(posted and (current-posted).days > max_days)
     d, _basis = resolve_document_date(title, published_date, issue_date=issue_date, today=current.date())
@@ -612,12 +684,12 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
     return False
 
 
-def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None):
+def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None,*,evidence=None):
     if local_dispatch_body(doc_number) and not local_dispatch_agency_matches(doc_number,agency):
         return False,95
     if is_draft_feedback_report(title): return False,95
     if is_local_scope(group,agency) and is_local_central_rollout(title,doc_type,doc_number): return False,96
-    if is_too_old(title,doc_number,60,published_date,issue_date=issue_date): return False,99
+    if is_too_old(title,doc_number,60,published_date,issue_date=issue_date,evidence=evidence): return False,99
 
     # Individual/case-specific outcomes are not useful to this collection,
     # regardless of whether they come from a central or local portal.
@@ -684,7 +756,7 @@ def classify_and_score(title,agency,doc_type,doc_number,group,published_date=Non
             return False,96
         return True,30
 
-    c=classify_document(title,agency,doc_type,doc_number)
+    c=classify_document(title,agency,doc_type,doc_number,evidence=evidence)
     if c=="Dự thảo": return True,12
     if c=="Văn bản Đảng": return True,13
     if c=="Công văn": return True,14
@@ -798,7 +870,7 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
         # The generic heading does not establish public policy. Retain the
         # review record unless separate original-file evidence determines scope.
         return False,98 if (evidence or {}).get("land_case_specific") is True else 95
-    keep,priority=classify_and_score(title,agency,doc_type,doc_number,group,published_date,issue_date)
+    keep,priority=classify_and_score(title,agency,doc_type,doc_number,group,published_date,issue_date,evidence=row)
     if keep or priority!=97:
         return keep,priority
     row=evidence or {}
@@ -1184,7 +1256,7 @@ def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_
     row=evidence or {}
     number=normalize_document_number(number)
     m=re.fullmatch(r"\d{1,7}/(20\d{2})/NQ-CP",number)
-    if (not m or doc_type!="Nghị quyết" or is_draft_title(title)
+    if (not m or doc_type!="Nghị quyết" or is_draft_title(title,row,number,doc_type)
             or not government_resolution_detail_key(row.get("source_url") or row.get("link"))):
         return ""
     day=parse_date(issue_date or row.get("issue_date") or row.get("verified_date"))
@@ -1253,7 +1325,7 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
                     or (evidence.get("catalog_number_evidence") and evidence.get("issue_date") and own==number and kind==doc_type))
     header=evidence.get("date_source")=="document_first_page" or evidence.get("header_evidence") is True
     strong_series=bool(re.fullmatch(r"\d+/20\d{2}/(?:NĐ-CP|TT-[A-ZĐ0-9-]+|NQ-(?:CP|QH\d+|UBTVQH\d+)|QH\d+)",number))
-    if (central and not is_draft_title(title) and (header or explicit or (structured and strong_series) or _government_catalogue_own_number(number,doc_type,evidence))):
+    if (central and not is_draft_title(title,evidence,number,doc_type) and (header or explicit or (structured and strong_series) or _government_catalogue_own_number(number,doc_type,evidence) or verified_issued_central_document(title,evidence,number,doc_type))):
         return central, "document_number"
     # The /TW series is shared by several Party authorities. A posting
     # portal is not the issuer. Only an immediate own-number authority
