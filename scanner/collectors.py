@@ -1827,6 +1827,45 @@ def scan_source(source,config):
                     "retrieval_method":"direct" if pages else "none","browser_attempted":False,"browser_status":"not_needed"}
         finally:
             session.close()
+    if config.get("parser")=="nso_catalogue":
+        # One official static inventory; no pagination, RSS, sitemap, deep
+        # crawl or per-file downloads here. The review lane owns proof.
+        from .nso_catalogue import listing_scope,parse_catalogue,catalogue_leads
+        try:
+            if not listing_scope(source["url"]):
+                raise SourceFetchError("PARSER","Cục Thống kê: sai đường dẫn danh mục.",url=source["url"])
+            response=fetch_response(session,source["url"],config)
+            parsed=parse_catalogue(response.text,response.url)
+            if parsed is None:
+                raise SourceFetchError("PARSER","Cục Thống kê: cấu trúc danh mục chưa xác minh.",url=response.url)
+            rows,metrics=parsed
+            leads,unresolved,historical=catalogue_leads(rows,source)
+            metrics.update(raw_listing_links=metrics["date_labels"],unique_links=len({u for r in rows for u in r["urls"]}),
+                           selected_links=len(leads),pages=1,historical_labels=historical,unresolved_current=len(unresolved))
+            warnings=[]
+            if metrics["orphan_date_labels"]:
+                warnings.append(f"NSO_ORPHAN_DATE_LABELS: {metrics['orphan_date_labels']}")
+            if unresolved:
+                warnings.append(f"NSO_UNRESOLVED_CURRENT: {len(unresolved)}")
+            print(f"[NSO-CATALOGUE] {metrics['date_labels']} nhãn ngày; {historical} mục ngoài cửa sổ, {len(leads)} đầu mối, {metrics['shared_url_rows']} hàng trùng URL, {len(unresolved)} cần đối chiếu.")
+            return {"items":[],"document_leads":leads,"http_status":response.status_code,"pages":1,
+                    "duration":round(time.monotonic()-started,2),"listing_metrics":metrics,
+                    "status":"Đã truy cập, cần hậu kiểm độ bao phủ" if warnings else "Đã truy cập, chưa xác minh được tệp văn bản" if leads else "Đã truy cập, chưa tìm thấy mục",
+                    "attachment_missing_count":len(leads),"header_verified_count":0,
+                    "access_review":unresolved[:15],"primary_access_ok":True,"primary_error":"","error":"; ".join(warnings),
+                    "fallback_used":False,"retrieval_method":"direct","browser_attempted":False,"browser_status":"not_needed"}
+        except SourceFetchError as exc:
+            return {"items":[],"document_leads":[],"status":f"Lỗi: {exc.kind}","http_status":exc.http_status,
+                    "pages":0,"duration":round(time.monotonic()-started,2),"error":str(exc)[:500],
+                    "primary_error":f"{exc.kind}: {exc}"[:350],"primary_access_ok":False,
+                    "fallback_used":False,"retrieval_method":"none","browser_attempted":False,"browser_status":"not_needed"}
+        except Exception as exc:
+            return {"items":[],"document_leads":[],"status":f"Lỗi: {type(exc).__name__}","http_status":None,
+                    "pages":0,"duration":round(time.monotonic()-started,2),"error":type(exc).__name__,
+                    "primary_error":type(exc).__name__,"primary_access_ok":False,"fallback_used":False,
+                    "retrieval_method":"none","browser_attempted":False,"browser_status":"not_needed"}
+        finally:
+            session.close()
     if config.get("parser")=="ninhbinh_hdnd":
         # This table includes direct files with slow servers. Stage all exact
         # numbered leads once, then let the bounded review lane verify bytes.
