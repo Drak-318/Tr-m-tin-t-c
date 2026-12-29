@@ -223,6 +223,19 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
         if (own.endswith("/QĐ-BCT") and re.fullmatch(
                 r"thu hồi giấy xác nhận đủ điều kiện làm thương nhân phân phối xăng dầu[.]?",heading)):
             return True
+        # Individual education-property transfers to identified commune/ward
+        # recipients are operational case decisions, not general land or
+        # education policy. Match the non-year decision family, own action,
+        # named locality, education assets and management/use outcome.
+        # General regulations and province-wide plans remain eligible.
+        if (re.fullmatch(r"\d{1,7}/QĐ-UBND",own)
+                and re.match(r"^(?:giao tài sản công|điều chuyển(?: và chuyển đổi công năng sử dụng)? tài sản(?: công)?)\b",heading)
+                and re.search(r"\b(?:đơn vị sự nghiệp giáo dục|cơ sở giáo dục công lập|sự nghiệp giáo dục)\b",heading)
+                and re.search(r"\bquản lý(?:\s+quản lý)?\s*,\s*sử dụng\b",heading)
+                and re.search(r"(?i:\btrên địa bàn\s+(?:xã|phường)\s+)"
+                              r"[A-ZÀ-ỸĐ][^\W\d_]+(?:\s+[A-ZÀ-ỸĐ][^\W\d_]+){1,4}\b",
+                              clean_title(title))):
+            return True
         # Individual land-use progress extension (actual municipal case), not
         # a generally applicable rule or a grant to companies as a class.
         if (own.endswith("/QĐ-UBND") and re.fullmatch(
