@@ -557,6 +557,33 @@ class PdfCompletionTests(unittest.TestCase):
                 self.assertNotIn("receipt_status",proof)
                 self.assertFalse(audited_pdf_proof(ref,row,hints,now))
 
+    def test_tvpl_193_pdf_is_live_hint_not_receipt_or_official_audit(self):
+        from scanner.pdf_completion import audited_pdf_proof, pdf_candidate_hints, untried_pdf_hint, find_pdf
+        ref="193/2026/TT-BTC"
+        url="https://cdn.thuvienphapluat.vn/uploads/tvpldatanew/phap-luat-doanh-nghiep/ngothituyetnhi/2026-12-28/Thong-tu-193.pdf"
+        hints=pdf_candidate_hints()
+        self.assertEqual(hints[ref]["date"],"2026-12-28")
+        self.assertTrue(hints[ref]["mirror_header_lead"])
+        row={"doc_number":ref,"status":"pending","sources":[]}
+        self.assertFalse(audited_pdf_proof(ref,row,hints,datetime(2026,12,29,tzinfo=timezone.utc)))
+        self.assertEqual(untried_pdf_hint(ref,row,hints),url)
+        proof={"doc_number":ref,"attachment_url":url,"attachment_kind":"pdf",
+               "date_source":"document_first_page","header_evidence":True,
+               "date":"2026-12-28","agency":"Bộ Tài chính"}
+        for change in ({},{"date":"2026-12-27"},{"agency":"Bộ Tư pháp"},{"header_evidence":False},
+                       {"doc_number":"192/2026/TT-BTC"}):
+            task={**row,"sources":[]}
+            with patch("scanner.review_evidence.verify_review_evidence",return_value={**proof,**change}) as live, \
+                 patch("scanner.collectors.search_central_reference_web",return_value=([],"")) as search:
+                result=find_pdf(task)
+                self.assertTrue(live.called)
+                if change:
+                    self.assertEqual(result,{})
+                else:
+                    self.assertEqual(result,proof)
+                    self.assertNotIn("receipt_status",result)
+                    search.assert_not_called()
+
     def test_reported_183_audit_has_real_header_and_no_receipt_claim(self):
         from scanner.pdf_completion import audited_pdf_proof, pdf_candidate_hints
         from datetime import datetime,timezone
