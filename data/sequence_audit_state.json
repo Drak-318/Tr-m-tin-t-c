@@ -2332,10 +2332,10 @@
       "status": "error"
     },
     "222/2026/TT-BQP": {
-      "attempts": 215,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%22222%2F2026%2FTT-BQP%22) > operation timed out",
-      "last_checked_at": "2026-12-28T07:18:54+00:00",
-      "retry_after": "2026-12-29T07:18:54+00:00",
+      "attempts": 216,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T07:33:03+00:00",
+      "retry_after": "2026-12-30T07:33:03+00:00",
       "status": "error"
     },
     "223/2026/TT-BQP": {
@@ -3137,10 +3137,10 @@
       "status": "error"
     },
     "4/2026/TT-TANDTC": {
-      "attempts": 5,
-      "detail": "TimeoutException: error sending request for url (https://www.mojeek.com/search?q=%224%2F2026%2FTT-TANDTC%22) > operation timed out",
-      "last_checked_at": "2026-12-28T07:19:05+00:00",
-      "retry_after": "2026-12-29T07:19:05+00:00",
+      "attempts": 6,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-29T07:33:04+00:00",
+      "retry_after": "2026-12-30T07:33:04+00:00",
       "status": "error"
     },
     "4/2026/TT-VPCP": {
