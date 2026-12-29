@@ -1278,12 +1278,22 @@ def government_resolution_detail_key(url):
 def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_date=None):
     """A provincial posting of a Government detail URL is not its issuer.
 
-    Scope to the observed year-qualified NQ-CP series; exact own number/date
-    evidence (or original header) is required before crossing the source lanes.
-    A citation or a publication timestamp alone must stay in review.
+    Require own number/date for year-qualified NQ-CP. Also hold exact direct
+    Government circular/decree URLs when their own number is missing or only
+    cited. A publication timestamp alone must not create an unidentified row.
     """
     row=evidence or {}
     number=normalize_document_number(number)
+    # Subject-only Government circular/decree links sometimes reach the
+    # generic listing parser without their own number. A posting date or a
+    # cited older circular is not enough to create a blank-number main row.
+    # Keep valid existing numbered collection behaviour unchanged.
+    if (doc_type in {"Thông tư","Nghị định"}
+            and government_resolution_detail_key(row.get("source_url") or row.get("link"))
+            and not is_draft_title(title,row,number,doc_type)
+            and (not re.fullmatch(r"\d{1,7}/20\d{2}/"+(r"TT-[A-ZĐ0-9-]+" if doc_type=="Thông tư" else r"NĐ-CP"),number)
+                 or government_subject_only_citation(title,number,row))):
+        return "pending"
     m=re.fullmatch(r"\d{1,7}/(20\d{2})/NQ-CP",number)
     if (not m or doc_type!="Nghị quyết" or is_draft_title(title,row,number,doc_type)
             or not government_resolution_detail_key(row.get("source_url") or row.get("link"))):

@@ -956,6 +956,10 @@ def main():
             continue
         gov_status=government_resolution_catalogue_status(title,number,doc_type,row,verified_date)
         if gov_status=="pending":
+            if seen_index.matches_received_audited_catalogue(review_url):
+                update_review_document(review_url,{"status":"already_seen","verification_status":"already_seen",
+                    "date_evidence":"Danh mục Chính phủ đã khớp PDF gốc và biên nhận trước đó."})
+                continue
             if not row.get("gov_metadata_recheck"):
                 update_review_document(review_url,{"status":"pending","verification_status":"pending",
                     "gov_metadata_recheck":True,"verification_priority":45})
@@ -1352,8 +1356,12 @@ def main():
                         record_document_trace(row,"classification","needs_manual_review","Tệp gốc đã xác minh số/ngày nhưng thiếu trích yếu.")
                         update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                     elif gov_status=="pending":
-                        record_document_trace(row,"classification","needs_manual_review","Chưa xác minh đủ dữ liệu chi tiết Chính phủ.")
-                        update.update({"status":"manual_review","verification_status":"manual_review"})
+                        if seen_index.matches_received_audited_catalogue(row.get("link","")):
+                            record_document_trace(row,"deduplication","duplicate","Danh mục Chính phủ đã khớp PDF gốc và biên nhận.")
+                            update.update({"status":"already_seen","verification_status":"already_seen"})
+                        else:
+                            record_document_trace(row,"classification","needs_manual_review","Chưa xác minh đủ dữ liệu chi tiết Chính phủ.")
+                            update.update({"status":"manual_review","verification_status":"manual_review"})
                     elif not keep and local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency):
                         record_document_trace(row,"classification","needs_manual_review",
                                               "Đã xác minh ngày nhưng chưa xác minh đúng cơ quan ban hành địa phương.")

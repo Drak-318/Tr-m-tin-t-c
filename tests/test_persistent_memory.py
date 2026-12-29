@@ -34,6 +34,41 @@ class PersistentMemoryTests(unittest.TestCase):
             item.stop()
         self.temp.cleanup()
 
+    def test_received_audited_catalogue_alias_requires_exact_pdf_receipt(self):
+        from scanner.pdf_completion import pdf_candidate_hints
+        from scanner.deduplication import document_identity,document_url_key
+        import copy
+        ref="67/2026/TT-BYT"
+        hints=pdf_candidate_hints()
+        hint=hints[ref]; audit=hint["first_page_audit"]
+        link=hint["url"]; url=hint["catalog_url"]; agency=audit["agency"]
+        key=document_identity(ref,audit["title"],agency,link,"2026")
+        row={"doc_number":ref,"agency":agency,"doc_type":"Thông tư","title":audit["title"],
+             "link":link,"attachment_url":link,"date_source":"document_first_page",
+             "document_date":audit["date"],"sheets_receipt":[ref,agency,link]}
+        state={"documents":{key:row},"urls":{link:key}}
+        with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=hints):
+            aliases=memory._received_audited_government_catalogue_urls(state,datetime(2027,1,15,tzinfo=timezone.utc))
+            self.assertIn(document_url_key(url),aliases)
+            index=memory.RunSeenIndex(state)
+            self.assertTrue(index.contains("", "https://chinhphu.vn/?docid=220921&pageid=27160"))
+            self.assertTrue(index.matches_received_audited_catalogue(url))
+            self.assertFalse(index.contains("",url.replace("220921","220922")))
+            self.assertEqual(list(state["urls"]),[link])
+        for bad in ({"sheets_receipt":[]},{"document_date":"2026-12-27"},{"agency":"Bộ Tư pháp"},
+                    {"date_source":"source_posted_date"},{"attachment_url":link+"?other=1"},{"doc_number":"68/2026/TT-BYT"}):
+            with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=hints):
+                self.assertFalse(memory.RunSeenIndex({"documents":{key:{**row,**bad}}}).matches_received_audited_catalogue(url))
+        for mode in ("bare","ambiguous","wrong_hash","triage_only","future"):
+            changed=copy.deepcopy(hints)
+            if mode=="bare": changed[ref].pop("first_page_audit")
+            elif mode=="ambiguous": changed["999/2026/TT-BYT"]={**hint}
+            elif mode=="wrong_hash": changed[ref]["sha256"]="wrong"
+            elif mode=="triage_only": changed[ref]["triage_only"]=True
+            else: changed[ref]["checked_at"]="2035-01-01"
+            with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=changed):
+                self.assertFalse(memory.RunSeenIndex(state).matches_received_audited_catalogue(url))
+
     def test_audited_party_806_legacy_alias_preserves_exact_url_key(self):
         from scanner.deduplication import document_identity
         row={"agency":"LuatVietnam - Văn bản mới - Văn bản của Đảng","category":"Văn bản Đảng","doc_number":"Đang cập nhật","first_seen":"2026-11-28T05:43:23+00:00","last_seen":"2026-11-28T05:43:23+00:00","link":"https://luatvietnam.vn/hanh-chinh/quyet-dinh-806-qd-btctw-2026-sua-doi-thu-tuc-hanh-chinh-cua-dang-thuoc-quan-ly-cua-ban-to-chuc-trung-uong-456122-d11.html","title":"Quyết định 806-QĐ/BTCTW của Ban Tổ chức Ban Chấp hành Trung ương về việc sửa đổi thủ tục hành chính của Đảng thuộc phạm vi chức năng quản lý của Ban Tổ chức Trung ương"}
