@@ -969,7 +969,7 @@ def document_type_from_number(doc_number):
         return "Thông báo"
     if re.fullmatch(r"\d+-HD/(?:BTGTW|BTCTW)",number):
         return "Hướng dẫn"
-    if re.fullmatch(r"\d+-(?:QĐ|QD)/VPTW",number):
+    if re.fullmatch(r"\d+-(?:QĐ|QD)/(?:VPTW|BTCTW)",number):
         return "Quyết định"
     if suffix=="TW" and len(parts)>1:
         suffix=parts[-2].split("-")[-1]
@@ -1369,6 +1369,18 @@ def resolve_document_agency(title, number, doc_type, reported_agency="", source_
             issuer=next(name for name in ("Bộ Chính trị","Ban Bí thư","Ban Chấp hành Trung ương")
                         if name.casefold()==own_issuer[1].casefold())
             return issuer,"explicit_title_issuer"
+    # Exact own Party decision series: only an immediate named authority
+    # can improve an unstructured publisher label. Never infer it from a
+    # cited decision or replace conflicting labelled detail/header evidence.
+    if (explicit and doc_type=="Quyết định" and re.fullmatch(r"\d+-(?:QĐ|QD)/BTCTW",number)
+            and not is_draft_title(title,evidence,number,doc_type)
+            and not (header or evidence.get("structured_agency_evidence"))
+            and (not clean_title(reported_agency) or clean_title(reported_agency).casefold().startswith("luatvietnam"))):
+        own_issuer=re.match(r"^\s*Quyết định\s+(?:số\s*)?"+re.escape(number)
+                           +r"(?:\s*,?\s+ngày\s+\d{1,2}/\d{1,2}/20\d{2})?\s+của\s+"
+                           r"Ban Tổ chức (?:Ban Chấp hành )?Trung ương(?![\w-])",clean_title(title),re.I)
+        if own_issuer:
+            return "Ban Tổ chức Trung ương","explicit_title_issuer"
     # TTPVHCC is a local series shared by different provinces. Use only the
     # explicit named issuing body immediately after the instrument's OWN
     # number; never infer Hanoi from a place mentioned later in the subject.

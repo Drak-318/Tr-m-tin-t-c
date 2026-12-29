@@ -666,6 +666,7 @@ def party_detail_metadata(soup,page_url):
     office_party=any(re.fullmatch(pattern,number) and agency==issuer for pattern,issuer in (
         (r"\d+-HD/BTGTW","Ban Tuyên giáo Trung ương"),
         (r"\d+-HD/BTCTW","Ban Tổ chức Trung ương"),
+        (r"\d+-(?:QĐ|QD)/BTCTW","Ban Tổ chức Trung ương"),
         (r"\d+-(?:QĐ|QD)/VPTW","Văn phòng Trung ương Đảng"),
         (r"\d+-TB/CQTTBCĐ","Văn phòng Trung ương Đảng")))
     if (not (central_party or office_party) or not day or not kind

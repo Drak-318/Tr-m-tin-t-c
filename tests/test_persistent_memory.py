@@ -34,6 +34,22 @@ class PersistentMemoryTests(unittest.TestCase):
             item.stop()
         self.temp.cleanup()
 
+    def test_audited_party_806_legacy_alias_preserves_exact_url_key(self):
+        from scanner.deduplication import document_identity
+        row={"agency":"LuatVietnam - Văn bản mới - Văn bản của Đảng","category":"Văn bản Đảng","doc_number":"Đang cập nhật","first_seen":"2026-11-28T05:43:23+00:00","last_seen":"2026-11-28T05:43:23+00:00","link":"https://luatvietnam.vn/hanh-chinh/quyet-dinh-806-qd-btctw-2026-sua-doi-thu-tuc-hanh-chinh-cua-dang-thuoc-quan-ly-cua-ban-to-chuc-trung-uong-456122-d11.html","title":"Quyết định 806-QĐ/BTCTW của Ban Tổ chức Ban Chấp hành Trung ương về việc sửa đổi thủ tục hành chính của Đảng thuộc phạm vi chức năng quản lý của Ban Tổ chức Trung ương"}
+        old_key="url:"+row["link"]
+        new_url="https://www.sav.gov.vn/vi/van-ban/2fa297c3-27bf-4ba5-d862-08df44792807"
+        key=document_identity("806-QĐ/BTCTW",row["title"],"Ban Tổ chức Trung ương",new_url,"2026")
+        state={"documents":{old_key:row},"urls":{row["link"]:old_key}}
+        self.assertTrue(memory.RunSeenIndex(state).contains(key,new_url))
+        self.assertEqual(list(state["documents"]),[old_key])
+        self.assertEqual(row["doc_number"],"Đang cập nhật")
+        for change in ({"title":"Một văn bản viện dẫn 806-QĐ/BTCTW"},{"link":"https://example.gov.vn/old"},
+                       {"doc_number":"807-QĐ/BTCTW"},{"agency":"Bộ Nội vụ"},{"first_seen":"2026-11-29T05:43:23+00:00"}):
+            self.assertFalse(memory.RunSeenIndex({"documents":{old_key:{**row,**change}}}).contains(key,new_url))
+        other=document_identity("807-QĐ/BTCTW",row["title"],"Ban Tổ chức Trung ương",new_url,"2026")
+        self.assertFalse(memory.RunSeenIndex(state).contains(other,new_url))
+
     def test_source_audit_preserves_observed_time_instead_of_batch_completion(self):
         source={"url":"https://example.gov.vn/van-ban","name":"Fixture"}
         observed=datetime(2026,12,25,10,0,tzinfo=timezone.utc)

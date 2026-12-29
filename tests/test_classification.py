@@ -11,6 +11,7 @@ class ClassificationServiceTests(unittest.TestCase):
 
     def test_numbered_party_office_instruments_use_party_category(self):
         cases=[("17-HD/BTCTW","Ban Tổ chức Trung ương","Hướng dẫn"),
+               ("806-QĐ/BTCTW","Ban Tổ chức Trung ương","Quyết định"),
                ("27-HD/BTGTW","Ban Tuyên giáo Trung ương","Hướng dẫn"),
                ("762-QĐ/VPTW","Văn phòng Trung ương Đảng","Quyết định"),
                ("10-TB/CQTTBCĐ","Văn phòng Trung ương Đảng","Thông báo")]

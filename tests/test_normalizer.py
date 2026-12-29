@@ -487,6 +487,21 @@ class NormalizerTests(unittest.TestCase):
         self.assertEqual(document_identity(number,title,agency,"https://a.gov.vn/doc"),document_identity(number,title,"Bộ Giáo dục và Đào tạo","https://b.gov.vn/doc"))
         self.assertEqual(resolve_document_agency("Triển khai "+title,number,"Thông tư","Sở Giáo dục tỉnh Đồng Nai")[1],"unverified_source_or_agency")
 
+    def test_party_decision_own_issuer_not_quoted_or_publisher(self):
+        from scanner.normalizer import resolve_document_agency
+        number="806-QĐ/BTCTW"
+        title="Quyết định 806-QĐ/BTCTW của Ban Tổ chức Ban Chấp hành Trung ương về việc sửa đổi thủ tục hành chính của Đảng thuộc phạm vi chức năng quản lý của Ban Tổ chức Trung ương"
+        source="LuatVietnam - Văn bản mới - Văn bản của Đảng"
+        self.assertEqual(extract_doc_info(title),("Quyết định",number))
+        self.assertEqual(document_type_from_number(number),"Quyết định")
+        self.assertEqual(resolve_document_agency(title,number,"Quyết định",source),
+                         ("Ban Tổ chức Trung ương","explicit_title_issuer"))
+        for bad in ("Triển khai "+title,"Quyết định 99/QĐ-UBND về thực hiện "+title,"Dự thảo "+title,
+                    "Quyết định 806-QĐ/BTCTW về việc giao Ban Tổ chức Trung ương"):
+            self.assertEqual(resolve_document_agency(bad,number,"Quyết định",source)[0],source)
+        self.assertEqual(resolve_document_agency(title,number,"Quyết định","Bộ Nội vụ",
+                         evidence={"structured_agency_evidence":True,"structured_number_evidence":True})[0],"Bộ Nội vụ")
+
     def test_customs_current_decision_series_resolves_only_own_number(self):
         from scanner.normalizer import resolve_document_agency
         title="Quyết định 2077/QĐ-CHQ của Cục Hải quan về việc thay đổi chức danh lãnh đạo, quản lý"

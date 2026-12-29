@@ -111,6 +111,7 @@ class CollectorTests(unittest.TestCase):
         from scanner.collectors import party_detail_metadata
         cases=[("27-HD/BTGTW","Hướng dẫn","24/12/2026","Ban Tuyên giáo Trung ương",""),
                ("14-HD/BTCTW","Hướng dẫn","15/12/2026","Ban Tổ chức Trung ương",""),
+               ("806-QĐ/BTCTW","Quyết định","07/11/2026","Ban Tổ chức Trung ương",""),
                ("762-QĐ/VPTW","Quyết định","31/10/2026","Văn phòng Trung ương Đảng",",")]
         for number,kind,day,agency,comma in cases:
             title=f"{kind} số {number}{comma} ngày {day} của {agency} về công tác năm 2027"
