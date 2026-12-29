@@ -429,6 +429,20 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
       ? (now - Date.parse(latestAnyCompleted.job.completed_at)) / 60000
       : Number.POSITIVE_INFINITY;
   
+    // When GitHub creates its first controller very late in the morning,
+    // the independent PDF timer may already be overdue. Do not let that
+    // backlog consume the first source-scan slot of the day. An actual
+    // source attempt (even a failed setup) releases this preference, so
+    // an unhealthy source never permanently starves independent recovery.
+    const openingUtc = Date.UTC(vietnamNow.getUTCFullYear(), vietnamNow.getUTCMonth(),
+      vietnamNow.getUTCDate(), 6) - 420 * 60_000;
+    const sourceAttemptedToday = scanJobs.some(row => {
+      const completed = Date.parse(row.job.completed_at);
+      return Number.isFinite(completed) && openingUtc <= completed &&
+        completed <= now && isScanAttempt(row.job);
+    });
+    const preferOpeningSource = inScanWindow && !sourceAttemptedToday &&
+      (fullDue || fullRetryDue || priorityDue);
     const dueQueue=inScanWindow&&globalCooldownAge>=5?pdfQueue():null;
     const mayDispatch=inScanWindow&&globalCooldownAge>=5&&
       (fullDue||fullRetryDue||priorityDue||hasDuePdfBacklog(dueQueue,now));
@@ -447,13 +461,15 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
       action="WAIT_SHARED_UNKNOWN";
       reason="Shared scanner group could not be verified; leave normal cron unchanged and do not dispatch blindly.";
       core.warning(reason);
-    } else if (await recoverIndependentPdf({github,owner,repo,core,now,queue:dueQueue})) {
+    } else if (!preferOpeningSource && await recoverIndependentPdf({github,owner,repo,core,now,queue:dueQueue})) {
       action = "DISPATCH_PDF_RECOVERY";
       reason = "Independent PDF verification overdue by at least 90 operating minutes; pending work is due. Resume source cadence next controller tick.";
     } else if (fullDue) {
       dispatchedProfile = "full";
       action = "DISPATCH_FULL";
-      reason = `30-minute full-scan cadence reached; last full completion: ${Number.isFinite(fullAge) ? Math.round(fullAge) + "m ago" : "not found"}`;
+      reason = preferOpeningSource
+        ? "No source attempt completed today; resume sources before independent PDF catch-up."
+        : `30-minute full-scan cadence reached; last full completion: ${Number.isFinite(fullAge) ? Math.round(fullAge) + "m ago" : "not found"}`;
     } else if (fullRetryDue) {
       dispatchedProfile = "full";
       action = "DISPATCH_FULL";
