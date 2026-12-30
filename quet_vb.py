@@ -256,10 +256,10 @@ def main():
             probe=repeated_connect_probe_url(source,source_config,source_retry_snapshot.get(canonicalize_url(source["url"]),{}))
             if probe:
                 source_config["_repeated_connect_probe_url"]=probe
-                if source["url"] not in retry_empty:
-                    policy=chronic_connect_probe_policy(source,source_config,source_retry_snapshot.get(canonicalize_url(source["url"]),{}))
-                    if policy:
-                        source_config["_chronic_connect_probe"]=policy
+            if source["url"] not in retry_empty:
+                policy=chronic_connect_probe_policy(source,source_config,source_retry_snapshot.get(canonicalize_url(source["url"]),{}))
+                if policy:
+                    source_config["_chronic_connect_probe"]=policy
         result=scan_source(source,source_config)
         if probe:
             result["repeated_connect_probe"]=True

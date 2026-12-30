@@ -2110,7 +2110,7 @@ def scan_source(source,config):
             http_status=exc.http_status
             # Record only compact exact-origin transport evidence from the
             # full initial exception, before diagnostics are truncated.
-            from .scan_budget import exact_origin, transport_failure
+            from .scan_budget import exact_origin, transport_failure, exact_attempted_path
             origin=exact_origin(source)
             if origin and origin==exact_origin({"url":base_url}):
                 kind=transport_failure(source,{"primary_access_ok":False,
@@ -2127,13 +2127,17 @@ def scan_source(source,config):
             policy=config.get("_chronic_connect_probe") or {}
             deferred_browser=False
             if (isinstance(policy,dict) and policy.get("url")==base_url==source.get("url")
-                    and policy.get("optional_budget_seconds")==45 and primary_transport.get("kind")=="connect_timeout"):
-                deadline=started+45
-                config["_optional_deadline"]=min(float(config.get("_optional_deadline") or deadline),deadline)
+                    and policy.get("optional_budget_seconds")==45
+                    and primary_transport.get("kind")==policy.get("transport_kind","connect_timeout")
+                    and exact_attempted_path(base_url,primary_errors[-1])):
+                hard=primary_transport["kind"]=="hard_transport"
+                if not hard:
+                    deadline=started+45
+                    config["_optional_deadline"]=min(float(config.get("_optional_deadline") or deadline),deadline)
                 deferred_browser=policy.get("defer_browser") is True and should_try_browser_fallback(config,exc.kind,exc.http_status)
                 if deferred_browser:
-                    browser_status="deferred_after_repeated_timeout"
-                print(f"[CONNECT-PROBE-BOUND] {source.get('name',base_url)}: giới hạn hậu kiểm; hoãn Chromium={deferred_browser}, giữ nguồn và hàng chờ.")
+                    browser_status="deferred_after_repeated_transport" if hard else "deferred_after_repeated_timeout"
+                print(f"[CONNECT-PROBE-BOUND] {source.get('name',base_url)}: {primary_transport['kind']}; hoãn Chromium={deferred_browser}, giữ nguồn và hàng chờ.")
             if not deferred_browser and should_try_browser_fallback(config, exc.kind, exc.http_status):
                 try:
                     from .browser_collector import fetch_rendered_html
