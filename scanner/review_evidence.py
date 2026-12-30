@@ -264,6 +264,24 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 result["final_url"]=final
                 soup=BeautifulSoup(response.text,"html.parser")
                 metadata=extract_detail_identity(soup)
+                from .provincial_detail_issuer import detail_key as provincial_key, own_decision, dongthap_record, phutho_lead, phutho_record, contradicts as provincial_contradicts
+                if provincial_key(page) and own_decision(expected):
+                    key=provincial_key(page)
+                    exact=None
+                    if key==provincial_key(final):
+                        if key[0]=="dongthap":
+                            exact=dongthap_record(soup,final)
+                        elif check_attachments:
+                            lead=phutho_lead(soup,final)
+                            if lead and canonical_number(lead["number"])==expected:
+                                header=fetch_document_header(session,lead["url"],"pdf",["phutho.dcs.vn"],
+                                                             {**settings,"require_issuer_masthead":True})
+                                exact=phutho_record(lead,header)
+                    if exact and not provincial_contradicts(row,exact):
+                        return {**exact,"date":exact["issue_date"],"basis":"issue_date_attachment" if exact.get("header_evidence") else "issue_date_detail",
+                                "final_url":final,"evidence":"Chi tiết công khai khớp số hiệu, ngày và cơ quan ban hành."}
+                    return {"date":"","basis":"unknown","error":"PROVINCIAL_OWN_ISSUER_UNVERIFIED",
+                            "final_url":final,**({"date_conflict":True} if exact else {})}
                 from .source_urls import bvhttdl_detail_id
                 if bvhttdl_detail_id(page):
                     from .bvhttdl import detail_record

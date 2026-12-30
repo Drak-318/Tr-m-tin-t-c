@@ -1037,6 +1037,10 @@ def enrich_items_from_detail(session, items, base_url, config):
                  re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|TB)-(?:UBND|HĐND|CTUBND)",own_ref)))
         govt_local_consolidated=government_local_consolidated_number(own_ref or govt_own)
         needs_subject=needs_subject or needs_local_issuer
+        from .provincial_detail_issuer import detail_key as provincial_issuer_key, issuer_pending as provincial_issuer_pending
+        provincial_key=provincial_issuer_key(link)
+        needs_provincial_issuer=bool(provincial_key and provincial_issuer_pending(own_ref or govt_own,item))
+        needs_subject=needs_subject or needs_provincial_issuer
         if party_document_route(link) and not item.get("structured_agency_evidence"):
             needs_subject=True  # bounded detail fetch supplies own labelled agency/number/date
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
@@ -1160,6 +1164,29 @@ def enrich_items_from_detail(session, items, base_url, config):
                     item["detail_identity_conflict"]=True
                     item["detail_access_status"]="retryable_error"
                     continue
+            if needs_provincial_issuer:
+                from .provincial_detail_issuer import dongthap_record, phutho_lead, phutho_record, contradicts
+                if provincial_issuer_key(final_url)!=provincial_key:
+                    item["detail_identity_conflict"]=True
+                    continue
+                exact=None
+                if provincial_key[0]=="dongthap":
+                    exact=dongthap_record(soup,final_url)
+                elif not optional_budget_exhausted(config):
+                    lead=phutho_lead(soup,final_url)
+                    # Bound this to the one literal embedded PDF and the own
+                    # decision identity; never follow a sidebar or cited file.
+                    if lead and lead["number"]==(own_ref or govt_own):
+                        header=fetch_document_header(session,lead["url"],"pdf",["phutho.dcs.vn"],
+                                                     {**config,"require_issuer_masthead":True})
+                        exact=phutho_record(lead,header)
+                if exact and not contradicts(item,exact):
+                    item.update(exact)
+                elif exact:
+                    item["detail_identity_conflict"]=True
+                else:
+                    item["detail_access_status"]="official_issuer_unverified"
+                continue
             party=party_detail_metadata(soup,final_url)
             if party:
                 current=normalize_document_number(item.get("doc_number"))

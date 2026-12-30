@@ -151,6 +151,12 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
         return True
     if re.search(r"\b(?:bổ nhiệm(?: lại)?|điều động|luân chuyển|miễn nhiệm|tiếp nhận)\s+(?:ông|bà|đồng chí)\b", text) and not general_rule:
         return True
+    # A named person in an explicit disposition of an individual complaint
+    # is not a rule governing complaints or a general administrative procedure.
+    if (is_decision and not general_rule and re.fullmatch(r"\d{1,7}/QĐ-UBND",normalize_document_number(doc_number))
+            and re.match(r"^(?:quyết định(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+)?đình chỉ giải quyết khiếu nại\s+\(vụ việc\s+",clean_title(title),re.I)
+            and _person_name_in_parentheses(re.sub(r"\(vụ việc\s+","(",clean_title(title),flags=re.I))):
+        return True
     if re.search(r"\b(?:giao đất|cho thuê đất|thu hồi đất|chuyển mục đích sử dụng đất)\b.{0,180}\b(?:công ty|doanh nghiệp|hợp tác xã|tập đoàn|ban quản lý dự án|ông|bà|hộ gia đình)\b", text) and not general_rule:
         return True
     if re.search(r"\bcho\s+(?:công ty|doanh nghiệp|hợp tác xã|tập đoàn)\b.{0,140}\bthuê đất\b", text) and not general_rule:
@@ -902,6 +908,9 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
     row=evidence or {}
+    from .provincial_detail_issuer import issuer_pending as provincial_issuer_pending
+    if provincial_issuer_pending(doc_number,row):
+        return False,95
     from .angiang_detail import catalogue_status as angiang_catalogue_status
     if local_organizer_decision(doc_number,agency) and not is_relevant_local_document(title,doc_type,doc_number):
         return False,98
