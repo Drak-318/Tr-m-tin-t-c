@@ -18,9 +18,43 @@
     "https://luatvietnam.vn/van-ban-luat-viet-nam.html": {"annotate_direct_document_catalog": "luatvietnam"},
     "https://luatvietnam.vn/van-ban-luat-viet-nam.html?PageSize=20&PageIndex=2": {"annotate_direct_document_catalog": "luatvietnam"},
     "https://luatvietnam.vn/van-ban-moi.html?PageSize=20&PageIndex=2": {"annotate_direct_document_catalog": "luatvietnam"},
+    "https://luatvietnam.vn/van-ban-cua-dang.html": {"annotate_direct_document_catalog": "luatvietnam"},
+    "https://luatvietnam.vn/van-ban/tim-van-ban.html": {"annotate_direct_document_catalog": "luatvietnam"},
     "https://luatvietnam.vn/van-ban/tim-kiem.html": {"annotate_direct_document_catalog": "luatvietnam"},
     "https://luatvietnam.vn/van-ban/tim-kiem.html?AdvancedSearch=1": {"annotate_direct_document_catalog": "luatvietnam"},
     "https://luatvietnam.vn/van-ban/tim-kiem.html?RowAmount=20&PageSize=20&PageIndex=2": {"annotate_direct_document_catalog": "luatvietnam"},
+    "https://chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=6": {
+      "mode": "html",
+      "allowed_final_domains": ["chinhphu.vn"],
+      "item_selector": "table.search-result > tr, table.search-result > tbody > tr",
+      "title_selector": "td:nth-child(3) > a[href]",
+      "link_selector": "td:nth-child(3) > a[href]",
+      "document_number_selector": "td:nth-child(1) span.code",
+      "issue_date_selector": "td:nth-child(2) > span.issued-date",
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 12,
+      "verify_local_government_issuer": 12,
+      "optional_work_budget_seconds": 55,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": ["chinhphu.vn", "cdnchinhphu.vn"],
+      "discover_structured_document_first": true
+    },
+    "https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&orggroupid=6": {
+      "mode": "html",
+      "allowed_final_domains": ["vanban.chinhphu.vn"],
+      "item_selector": "table.search-result > tr, table.search-result > tbody > tr",
+      "title_selector": "td:nth-child(3) > a[href]",
+      "link_selector": "td:nth-child(3) > a[href]",
+      "document_number_selector": "td:nth-child(1) span.code",
+      "issue_date_selector": "td:nth-child(2) > span.issued-date",
+      "detail_metadata_enrichment": true,
+      "max_detail_enrichment": 12,
+      "verify_local_government_issuer": 12,
+      "optional_work_budget_seconds": 55,
+      "require_document_attachment": true,
+      "attachment_allowed_domains": ["chinhphu.vn", "cdnchinhphu.vn"],
+      "discover_structured_document_first": true
+    },
     "https://chinhphu.vn/?pageid=41852&mode=0": {
       "mode": "html",
       "allowed_final_domains": [
@@ -1499,6 +1533,7 @@
       "discover_structured_document_first": true
     },
     "https://chinhphu.vn/he-thong-van-ban": {
+      "verify_local_government_issuer": 12,
       "mode": "html",
       "max_pages": 5,
       "max_items": 250,
