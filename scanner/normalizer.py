@@ -154,9 +154,15 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
     # A named person in an explicit disposition of an individual complaint
     # is not a rule governing complaints or a general administrative procedure.
     if (is_decision and not general_rule and re.fullmatch(r"\d{1,7}/QĐ-UBND",normalize_document_number(doc_number))
-            and re.match(r"^(?:quyết định(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+)?đình chỉ giải quyết khiếu nại\s+\(vụ việc\s+",clean_title(title),re.I)
-            and _person_name_in_parentheses(re.sub(r"\(vụ việc\s+","(",clean_title(title),flags=re.I))):
-        return True
+            and re.match(r"^(?:quyết định(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+)?đình chỉ giải quyết khiếu nại\s+",clean_title(title),re.I)):
+        if (re.search(r"\(vụ việc\s+",clean_title(title),re.I)
+                and _person_name_in_parentheses(re.sub(r"\(vụ việc\s+","(",clean_title(title),flags=re.I))):
+            return True
+        person=re.search(r"(?i:đình chỉ giải quyết khiếu nại\s+của\s+(?:ông|bà)\s+)([^,;()]{3,90})[.]?$",clean_title(title))
+        if person:
+            words=person[1].strip(" .").split()
+            if (2<=len(words)<=6 and all(re.fullmatch(r"[^\W\d_]+",w,re.UNICODE) and w[0].isupper() and w[1:].islower() for w in words)):
+                return True
     if re.search(r"\b(?:giao đất|cho thuê đất|thu hồi đất|chuyển mục đích sử dụng đất)\b.{0,180}\b(?:công ty|doanh nghiệp|hợp tác xã|tập đoàn|ban quản lý dự án|ông|bà|hộ gia đình)\b", text) and not general_rule:
         return True
     if re.search(r"\bcho\s+(?:công ty|doanh nghiệp|hợp tác xã|tập đoàn)\b.{0,140}\bthuê đất\b", text) and not general_rule:
@@ -392,6 +398,8 @@ def is_legal_news_article(url):
         path=parsed.path.casefold()
         if host in {"baochinhphu.vn","cms.baochinhphu.vn","xaydungchinhsach.chinhphu.vn","vpcp.chinhphu.vn"}:
             return bool(re.search(r"-\d{12,}\.htm$",path))
+        if host=="kcb.vn":
+            return bool(re.fullmatch(r"/tin-tuc/[^/]+\.html",path))
         if host=="luatvietnam.vn" or host.endswith(".luatvietnam.vn"):
             return path.endswith("-article.html") or path.startswith("/tin-van-ban-moi/")
         if host=="thuvienphapluat.vn" or host.endswith(".thuvienphapluat.vn"):
@@ -1382,6 +1390,9 @@ def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_
     """
     row=evidence or {}
     number=normalize_document_number(number)
+    from .central_public_detail import pending as central_detail_pending
+    if central_detail_pending(title,number,doc_type,row):
+        return "pending"
     if government_number_only_title(title,number,row.get("source_url") or row.get("link")):
         return "pending"
     if government_local_consolidated_number(number) and government_resolution_detail_key(row.get("source_url") or row.get("link")):

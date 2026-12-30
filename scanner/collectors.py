@@ -1045,6 +1045,11 @@ def enrich_items_from_detail(session, items, base_url, config):
         provincial_key=provincial_issuer_key(link)
         needs_provincial_issuer=bool(provincial_key and provincial_issuer_pending(own_ref or govt_own,item))
         needs_subject=needs_subject or needs_provincial_issuer
+        from .central_public_detail import detail_key as central_detail_key, pending as central_detail_pending
+        central_key=central_detail_key(link)
+        central_kind=item.get("doc_type") or extract_doc_info(title)[0] or document_type_from_number(own_ref)
+        needs_central_detail=bool(central_key and central_detail_pending(title,own_ref or govt_own,central_kind,item))
+        needs_subject=needs_subject or needs_central_detail
         if party_document_route(link) and not item.get("structured_agency_evidence"):
             needs_subject=True  # bounded detail fetch supplies own labelled agency/number/date
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
@@ -1096,6 +1101,10 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_identity_conflict"]=True
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            from .central_public_detail import kcb_announcement
+            announcement=kcb_announcement(soup,final_url)
+            if announcement and canonicalize_url(link)==canonicalize_url(final_url):
+                config.setdefault("_central_announcement_reviews",[]).append(announcement)
             if govt_number_only or (needs_local_issuer and (govt_local_consolidated or government_local_collective_number(own_ref))):
                 exact=government_number_only_subject(soup,link,final_url,govt_own or own_ref,
                     item.get("issue_date") if item.get("structured_issue_date_evidence") else None)
@@ -1168,6 +1177,16 @@ def enrich_items_from_detail(session, items, base_url, config):
                     item["detail_identity_conflict"]=True
                     item["detail_access_status"]="retryable_error"
                     continue
+            if needs_central_detail:
+                from .central_public_detail import record as central_detail_record, contradicts as central_detail_contradicts
+                exact=central_detail_record(soup,final_url) if central_detail_key(final_url)==central_key else None
+                if exact and not central_detail_contradicts(item,exact):
+                    item.update(exact)
+                elif exact or central_detail_key(final_url)!=central_key:
+                    item["detail_identity_conflict"]=True
+                else:
+                    item["detail_access_status"]="official_central_detail_unverified"
+                continue
             if needs_provincial_issuer:
                 from .provincial_detail_issuer import dongthap_record, phutho_lead, phutho_record, contradicts
                 if provincial_issuer_key(final_url)!=provincial_key:
@@ -2345,6 +2364,7 @@ def scan_source(source,config):
             if enriched or config.get("require_pdf_attachment"):
                 print(f"[DETAIL-METADATA] {source.get('name',base_url)}: bổ sung metadata {enriched}/{before}; tìm thấy PDF {pdf_found}/{before}.")
 
+        document_leads.extend(config.get("_central_announcement_reviews",[]))
         # Preserve discovery evidence independently of the strict attachment gate.
         # A rejected file must not erase the number or public source page.
         from .pdf_completion import discovery_pdf_lead

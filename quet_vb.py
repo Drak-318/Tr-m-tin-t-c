@@ -275,7 +275,11 @@ def main():
         for lead in [*result.get("document_leads",[]),*case_reviews]:
             if lead.get("review_lead"):
                 url=canonicalize_url(lead.get("link",""))
-                if url and url not in dispatch_review_urls and not seen_index.contains(lead.get("identity"),url):
+                # A verified issuance announcement is still a review lead, not
+                # delivery. A legacy unnumbered news row cannot suppress the
+                # new own-number search; already received own identity can.
+                identity_seen=seen_index.contains(lead.get("identity"),"" if lead.get("kcb_announcement") is True else url)
+                if url and url not in dispatch_review_urls and not identity_seen:
                     dispatch_review_urls.add(url)
                     fresh_reviews.append(lead)
                 continue
@@ -1326,7 +1330,7 @@ def main():
             elif result.get("date"):
                 # Carry exact-number first-page proof into classification,
                 # review persistence, and delivery, not just the date.
-                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","catalog_number_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence","government_catalogue_detail_evidence","angiang_catalogue") if result.get(k)}
+                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","catalog_number_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence","government_catalogue_detail_evidence","angiang_catalogue","central_public_detail_evidence") if result.get(k)}
                 if result.get("land_case_specific") is True:
                     verified_fields["land_case_specific"]=True
                 if verified_fields:
