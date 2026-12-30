@@ -1316,9 +1316,14 @@ def government_local_consolidated_number(number):
     return bool(re.fullmatch(r"\d{1,7}/20\d{2}/VBHN-(?:QĐ-UBND|NQ-HĐND)",normalize_document_number(number)))
 
 
+def government_local_collective_number(number):
+    """Own ordinary provincial decision/resolution series, never a central issuer."""
+    return bool(re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(?:QĐ-UBND|NQ-HĐND)",normalize_document_number(number)))
+
+
 def government_local_consolidated_issuer(number,agency):
-    """Explicit labelled provincial consolidator, never infer from subject."""
-    if not government_local_consolidated_number(number):
+    """Explicit labelled provincial body, never infer it from a subject."""
+    if not (government_local_consolidated_number(number) or government_local_collective_number(number)):
         return ""
     from .admin_routing import PROVINCES
     body=normalize_document_number(number).rsplit("-",1)[-1]
@@ -1340,7 +1345,7 @@ def government_number_only_title(title,number,link):
     own=normalize_document_number(number)
     consolidated=government_local_consolidated_number(own) or bool(re.fullmatch(r"\d{1,7}/20\d{2}/VBHN-(?:(?:TT|NĐ)-[A-ZĐ0-9]+|LQ-VPQH)",own)
                       and issuer_from_document_number(own))
-    if not (consolidated or government_issued_series(own) or re.fullmatch(r"\d{1,7}/20\d{2}/(?:TT-[A-ZĐ0-9-]+|NĐ-CP)",own)):
+    if not (consolidated or government_local_collective_number(own) or government_issued_series(own) or re.fullmatch(r"\d{1,7}/20\d{2}/(?:TT-[A-ZĐ0-9-]+|NĐ-CP)",own)):
         return False
     if not government_resolution_detail_key(link):
         try:
@@ -1353,6 +1358,8 @@ def government_number_only_title(title,number,link):
             return False
     kind=document_type_from_number(own)
     text=clean_title(title)
+    if kind and text.casefold()==kind.casefold():
+        return True  # Generic type label is not an own substantive subject.
     if kind:
         text=re.sub(r"^"+re.escape(kind)+r"\s+","",text,flags=re.I)
     text=re.sub(r"^số\s*[:：]?\s*","",text,flags=re.I)
@@ -1385,6 +1392,30 @@ def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_
                 or not government_local_consolidated_issuer(number,row.get("agency",""))
                 or not all(row.get(k) is True for k in ("structured_number_evidence","structured_issue_date_evidence",
                        "structured_agency_evidence","government_catalogue_detail_evidence"))):
+            return "pending"
+    link=row.get("source_url") or row.get("link")
+    if government_local_collective_number(number) and government_resolution_detail_key(link):
+        day=parse_date(issue_date or row.get("issue_date") or row.get("verified_date"))
+        own_year=re.search(r"/(20\d{2})/",number)
+        if (row.get("detail_identity_conflict") or row.get("date_conflict")
+                or normalize_document_number(row.get("doc_number"))!=number or not day
+                or (own_year and day.year!=int(own_year[1]))
+                or not government_local_consolidated_issuer(number,row.get("agency",""))
+                or not ((row.get("header_evidence") and row.get("date_source")=="document_first_page")
+                        or all(row.get(k) is True for k in ("structured_number_evidence","structured_issue_date_evidence",
+                                                         "structured_agency_evidence","government_catalogue_detail_evidence")))):
+            return "pending"
+    if government_local_consolidated_number(number):
+        try:
+            target=urlsplit(link or "")
+            direct=(target.scheme=="https" and target.hostname=="datafiles.chinhphu.vn"
+                    and not target.username and not target.password and target.port in (None,443)
+                    and not target.query and not target.fragment
+                    and re.fullmatch(r"/cpp/files/vbpq/20\d{2}/\d{2}/[^/]+\.pdf",target.path,re.I))
+        except ValueError:
+            direct=False
+        if direct and (not government_local_consolidated_issuer(number,row.get("agency",""))
+                       or not row.get("header_evidence") or row.get("date_source")!="document_first_page"):
             return "pending"
     # Subject-only Government circular/decree links sometimes reach the
     # generic listing parser without their own number. A posting date or a

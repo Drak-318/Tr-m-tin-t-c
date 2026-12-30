@@ -101,7 +101,10 @@ class GovernmentResolutionCrossSource(unittest.TestCase):
         for bad in ({"structured_agency_evidence":True},{"government_catalogue_origin":False},{"detail_identity_conflict":True},
                     {"doc_number":"52/2026/NQ-CP"},{"issue_date":"2025-12-25"}):
             self.assertEqual(government_resolution_catalogue_status(TITLE,REF,KIND,{**row,**bad}),"pending")
-        self.assertEqual(government_resolution_catalogue_status(TITLE,"51/2026/NQ-HĐND",KIND,row),"")
+        # Local collective series now has its own strict issuer gate. A
+        # central row with a mismatching local own number must be held too.
+        self.assertEqual(government_resolution_catalogue_status(TITLE,"51/2026/NQ-HĐND",KIND,row),"pending")
+        self.assertEqual(government_resolution_catalogue_status(TITLE,"51/2026/NQ-UBTVQH15",KIND,row),"")
         self.assertEqual(government_resolution_catalogue_status(TITLE,REF,KIND,{**row,"government_catalogue_origin":False,"agency":"Chính phủ","structured_agency_evidence":True}),"pending")
         header=candidate(date_source="document_first_page",attachment_url="https://datafiles.chinhphu.vn/example.pdf",
                          agency="Chính phủ",issue_date=DAY)
