@@ -56,6 +56,12 @@ jobs:
           fi
           tesseract --list-langs
           tesseract --list-langs | grep -qx vie
+      - name: Install optional PDF layout extractor
+        if: ${{ steps.window.outputs.allowed == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          command -v pdftotext >/dev/null || timeout --kill-after=5s 45s bash -c 'sudo apt-get update -qq && sudo apt-get install -y poppler-utils'
       - name: Check Vietnam scan window before scanner
         id: scanner_window
         if: ${{ steps.window.outputs.allowed == 'true' }}

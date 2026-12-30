@@ -20,6 +20,10 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Ensure PDF layout extractor for cross-check regression
+        run: |
+          command -v pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          pdftotext -v
       - name: Compile modules
         run: python -m compileall -q scanner scripts/source_diagnostics.py quet_vb.py
       - name: Check Apps Script and GitHub scheduler JavaScript syntax
