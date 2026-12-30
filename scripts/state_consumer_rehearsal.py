@@ -67,7 +67,7 @@ def compare_mcp(raw, restored):
 
 
 def prove_scoped_writers(raw,hydrated):
-    """Offline no-op receipt checkpoint parity on real immutable state copies.
+    """Offline no-op scoped checkpoint parity on real immutable state copies.
 
     No synthetic receipt is created and neither input is modified. Check both
     authoritative collection contents and every unowned file's exact bytes.
@@ -84,7 +84,7 @@ def prove_scoped_writers(raw,hydrated):
         originals=[root/"raw",root/"hydrated"]
         for source,destination in zip((raw,hydrated),originals):
             shutil.copytree(source,destination/"data")
-        for writer in ("pdf_publish","delivery"):
+        for writer in ("pdf_publish","delivery","source_audit"):
             scope=SCOPES[writer]
             local=root/writer
             (local/"data").mkdir(parents=True)
@@ -108,7 +108,7 @@ def prove_scoped_writers(raw,hydrated):
                 for name,collections in expected.items():
                     state=json.loads((dest/"data"/(name+".json")).read_text(encoding="utf-8"))
                     if any(state.get(key,{} if key=="subjects" else None)!=value for key,value in collections.items()):
-                        raise ValueError("Scoped no-op receipt state changed: "+name)
+                        raise ValueError("Scoped no-op state changed: "+name)
                 outcomes.append(after)
             if outcomes[0]!=outcomes[1]:
                 raise ValueError("Scoped writer hydration parity mismatch: "+writer)

@@ -52,6 +52,47 @@ class StateMergeTests(unittest.TestCase):
                 merge_scoped_state_files(local,root,"pdf_publish")
             for path,raw in before.items():self.assertEqual(path.read_bytes(),raw)
 
+    def test_source_audit_scoped_publish_without_third_party_packages(self):
+        import subprocess
+        import sys
+        from scanner.state_merge import merge_scoped_state_files
+        repo=Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)/"root"; local=Path(temp)/"audit"
+            for folder in (root,local):
+                (folder/"data").mkdir(parents=True)
+            retry="data/source_retry_queue.json"
+            u="https://example.gov.vn/van-ban"
+            current={"status":"recovered","recovered_at":"2026-12-30T10:00:00+00:00"}
+            (root/retry).write_text(json.dumps({"items":{u:current},"updated_at":"2026-12-30T10:00:00+00:00"}))
+            # Other writer state must be byte-identical, including formatting.
+            (root/"data/scan_history.json").write_text('[ {"run_id":"old"} ]')
+            (root/"data/sheets_export_queue.json").write_text('{"items": [ {"queued_at":"pending"} ]}')
+            def run_at(stamp):
+                (local/retry).write_text(json.dumps({"items":{u:{"status":"retry_pending","last_failed_at":stamp}},"updated_at":stamp}))
+                result=subprocess.check_output([sys.executable,"-S","-m","scanner.state_merge",
+                    "--local-dir",str(local),"--repo-root",str(root),"--writer","source_audit"],cwd=repo,text=True)
+                self.assertIn('"scoped_files": 1',result)
+            before={p:p.read_bytes() for p in (root/"data").glob("*.json") if p!=root/retry}
+            for stamp in ("2026-12-30T09:59:59+00:00","2026-12-30T10:00:00+00:00"):
+                run_at(stamp)
+                self.assertEqual(json.loads((root/retry).read_text())["items"][u],current)
+            run_at("2026-12-30T10:00:01+00:00")
+            self.assertEqual(json.loads((root/retry).read_text())["items"][u]["status"],"retry_pending")
+            for p,value in before.items():self.assertEqual(p.read_bytes(),value)
+            subprocess.check_call([sys.executable,"-S","-m","scripts.state_publish","--help"],cwd=repo,stdout=subprocess.DEVNULL)
+            # A malformed or extra artifact cannot touch even the owned file.
+            snapshot=(root/retry).read_bytes()
+            (local/"data/sheets_export_queue.json").write_text('{"items":[]}')
+            with self.assertRaisesRegex(ValueError,"Incomplete or out-of-scope"):
+                merge_scoped_state_files(local,root,"source_audit")
+            self.assertEqual((root/retry).read_bytes(),snapshot)
+            (local/"data/sheets_export_queue.json").unlink()
+            (local/retry).write_text('{"items": []}')
+            with self.assertRaisesRegex(ValueError,"Invalid runtime state collection"):
+                merge_scoped_state_files(local,root,"source_audit")
+            self.assertEqual((root/retry).read_bytes(),snapshot)
+
     def test_retry_state_audit_older_or_tied_observation_cannot_overwrite_authority(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)/"repo"; local=Path(temp)/"local"

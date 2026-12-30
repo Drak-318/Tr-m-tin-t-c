@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 from .persistent_memory import SCAN_HISTORY_LIMIT, trim_scan_history
-from .relationship_tracer import merge_relationships
 
 STATE_FILES = (
     "data/seen_documents.json",
@@ -107,7 +106,25 @@ def merge_scan_history(remote, local, limit=SCAN_HISTORY_LIMIT):
     return trim_scan_history(rows, limit=limit)
 
 
+def merge_source_retry_queue(remote, local):
+    """Merge observations by timestamp without touching other runtime state."""
+    items = dict(remote.get("items", {}))
+    for url, row in local.get("items", {}).items():
+        current = items.get(url)
+        local_time = str(row.get("recovered_at") or row.get("last_failed_at") or "")
+        remote_time = str((current or {}).get("recovered_at") or (current or {}).get("last_failed_at") or "")
+        if current is None or local_time > remote_time:
+            items[url] = row
+        # Seconds-resolution ties cannot prove a later observation.
+    return {"version": 1, "items": items,
+            "updated_at": max(str(remote.get("updated_at", "")),
+                              str(local.get("updated_at", "")))}
+
+
 def merge_state_files(local_dir, repo_root="."):
+    # Only the full scanner/receipt merge needs the HTML helper's dependencies.
+    # The source audit publisher uses Python's standard library alone.
+    from .relationship_tracer import merge_relationships
     local_root = Path(local_dir)
     root = Path(repo_root)
     # Preflight both complete remote state and scoped local snapshot before
@@ -193,18 +210,7 @@ def merge_state_files(local_dir, repo_root="."):
     local_retry_path = local_root / "data/source_retry_queue.json"
     remote_retry = _read(retry_path, {"version": 1, "items": {}})
     local_retry = _read(local_retry_path, {"version": 1, "items": {}})
-    retry_items = dict(remote_retry.get("items", {}))
-    for url, row in local_retry.get("items", {}).items():
-        current = retry_items.get(url)
-        local_time = str(row.get("recovered_at") or row.get("last_failed_at") or "")
-        remote_time = str((current or {}).get("recovered_at") or (current or {}).get("last_failed_at") or "")
-        if current is None or local_time > remote_time:
-            retry_items[url] = row
-        # Seconds-resolution ties cannot prove a later observation. Preserve
-        # the current authoritative event rather than replaying a stale audit.
-    _write(retry_path, {"version": 1, "items": retry_items,
-                        "updated_at": max(str(remote_retry.get("updated_at", "")),
-                                          str(local_retry.get("updated_at", "")))} )
+    _write(retry_path, merge_source_retry_queue(remote_retry, local_retry))
 
     # Merge sequence-audit attempts by the newest check timestamp so overlapping
     # runs do not erase retry cooldowns or repeat the same missing-number searches.
@@ -267,7 +273,7 @@ def merge_state_files(local_dir, repo_root="."):
 
 
 def merge_scoped_state_files(local_dir, repo_root, writer):
-    """Merge only the declared receipt writer's state into a private projection.
+    """Merge only the declared scoped writer's state into a private projection.
 
     Both authoritative and local containers are preflighted, and the complete
     scoped snapshot must exist. Reuse the existing merge semantics, then copy
@@ -279,14 +285,14 @@ def merge_scoped_state_files(local_dir, repo_root, writer):
     import tempfile
     from scripts.state_generation import SCOPES
 
-    if writer not in {"pdf_publish", "delivery"}:
-        raise ValueError("Unknown scoped receipt writer")
+    if writer not in {"pdf_publish", "delivery", "source_audit"}:
+        raise ValueError("Unknown scoped state writer")
     expected=set(SCOPES[writer])
     root=Path(repo_root).resolve()
     local=Path(local_dir).resolve()
     present={str(path.relative_to(local)) for path in (local/"data").glob("*.json")}
     if present!=expected:
-        raise ValueError("Incomplete or out-of-scope receipt snapshot")
+        raise ValueError("Incomplete or out-of-scope state snapshot")
     for path in expected:
         for parent in (root,local):
             file=parent/path
@@ -302,7 +308,12 @@ def merge_scoped_state_files(local_dir, repo_root, writer):
             dest=stage/path
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(root/path,dest)
-        merge_state_files(local,stage)
+        if writer == "source_audit":
+            path = "data/source_retry_queue.json"
+            merged = merge_source_retry_queue(_read(stage/path, {}), _read(local/path, {}))
+            _write(stage/path, merged)
+        else:
+            merge_state_files(local,stage)
         validate_state_tree(stage)
         changed=[]
         for path in sorted(expected):
@@ -316,7 +327,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--local-dir", required=True)
     parser.add_argument("--repo-root", default=".")
-    parser.add_argument("--writer", choices=("pdf_publish","delivery"))
+    parser.add_argument("--writer", choices=("pdf_publish","delivery","source_audit"))
     args = parser.parse_args()
     result = (merge_scoped_state_files(args.local_dir,args.repo_root,args.writer) if args.writer
               else merge_state_files(args.local_dir,args.repo_root))

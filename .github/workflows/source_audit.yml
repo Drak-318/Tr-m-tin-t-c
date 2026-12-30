@@ -137,14 +137,14 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            python -m scanner.state_merge --local-dir /tmp/source-audit-state --repo-root .
+            python -S -m scanner.state_merge --local-dir /tmp/source-audit-state --repo-root . --writer source_audit
             git add data/source_retry_queue.json
             if git diff --cached --quiet; then
               echo "Không có thay đổi trạng thái nguồn cần lưu."
               exit 0
             fi
             git commit -m "Persist source access audit results [skip ci]"
-            if python -m scripts.state_publish --expected HEAD^ --current HEAD^ --candidate HEAD --writer source_audit --branch main; then
+            if python -S -m scripts.state_publish --expected HEAD^ --current HEAD^ --candidate HEAD --writer source_audit --branch main; then
               echo "Đã lưu trạng thái kiểm tra nguồn lên main."
               exit 0
             else
