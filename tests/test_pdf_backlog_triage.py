@@ -3,6 +3,26 @@ from datetime import datetime, timezone
 from scanner.pdf_completion import triage_pdf_backlog
 
 class PDFBacklogTriageTests(unittest.TestCase):
+
+    def test_reopened_citation_27_is_independently_verified_historical_original(self):
+        from scanner.pdf_completion import audited_pdf_proof,pdf_candidate_hints
+        ref="27/2026/NĐ-CP"
+        prior={"correct_doc_number":"458/2026/NĐ-CP","kind":"catalogue_citation"}
+        row={"status":"pending","doc_number":ref,"attempts":2,
+             "title":"Tích hợp đăng nhập Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức bằng VNeID",
+             "prior_number_alias_resolution":prior.copy(),
+             "sources":["https://vanban.chinhphu.vn/?pageid=27160&docid=220917",
+                        "https://luatvietnam.vn/tin-van-ban-moi/dang-nhap-co-so-du-lieu-quoc-gia-ve-can-bo-cong-chuc-vien-chuc-bang-vneid-186-117998-article.html"]}
+        now=datetime(2026,12,30,tzinfo=timezone.utc)
+        self.assertFalse(audited_pdf_proof(ref,row,pdf_candidate_hints(),now))
+        q={"items":{ref:row}}
+        self.assertEqual(triage_pdf_backlog(q,now)["excluded_old"],1)
+        self.assertEqual(row["status"],"excluded_old")
+        self.assertEqual(row["proof"]["date"],"2026-01-19")
+        self.assertEqual(row["proof"]["doc_number"],ref)
+        self.assertEqual(row["attempts"],2)
+        self.assertEqual(row["prior_number_alias_resolution"],prior)
+        self.assertNotIn("receipt_status",row)
     def test_exact_misnumbered_pdf_task_retired_without_rewriting_original(self):
         from scanner.pdf_completion import schedule,completion_document,NUMBER_ALIAS_AUDITS
         from copy import deepcopy

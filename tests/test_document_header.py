@@ -6,6 +6,28 @@ from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
 
+    def test_actual_daklak_ttr_header_no_motto_or_rule_in_identity(self):
+        from scanner.document_header import needs_header_subject_refresh,needs_deep_header_refresh
+        text="""ỦY BAN NHÂN DÂN       CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+  TỈNH     ĐẮK LẮK               Độc______________________________________lập - Tự do - Hạnh phúc         ___________
+Số: 815  /TTr-UBND            Đắk Lắk, ngày 29 tháng 12 năm 2026
+TỜ TRÌNH
+Đề nghị ban hành Nghị quyết của Hội đồng nhân dân tỉnh
+quy định chính sách thu hút, đào tạo, hỗ trợ và phát triển nguồn nhân lực
+y tế trên địa bàn tỉnh Đắk Lắk giai đoạn 2027 - 2030                                  __________________________________
+Kính gửi: Hội đồng nhân dân tỉnh"""
+        result=parse_header(text)
+        self.assertEqual(result["doc_number"],"815/TTR-UBND")
+        self.assertEqual(result["issue_date"],"2026-12-29")
+        self.assertEqual(result["doc_type"],"Tờ trình")
+        self.assertEqual(result["agency"],"ỦY BAN NHÂN DÂN TỈNH ĐẮK LẮK")
+        self.assertTrue(result["title"].endswith("2027 - 2030"))
+        self.assertFalse(needs_header_subject_refresh(result))
+        old={**result,"agency":result["agency"]+" Độc______________________________________lập - Tự do - Hạnh phúc ___________","title":result["title"]+" __________________________________"}
+        self.assertTrue(needs_header_subject_refresh(old))
+        self.assertTrue(needs_deep_header_refresh(old))
+        self.assertFalse(parse_header(text.replace("Số: 815  /TTr-UBND","Số:") + "\nSố: 815/TTr-UBND"))
+
     def test_actual_ct_pc_tax_dispatch_printed_masthead(self):
         from scanner.document_header import needs_header_subject_refresh
         from scanner.normalizer import issuer_from_document_number,resolve_document_agency

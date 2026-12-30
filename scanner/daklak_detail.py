@@ -34,12 +34,13 @@ def detail_key(url):
 
 def primary_url_matches(url,number,issue_date):
     day=parse_date(issue_date)
-    m=re.fullmatch(r"([1-9]\d{0,6})/(QĐ|KH)-UBND",normalize_document_number(number))
+    m=re.fullmatch(r"([1-9]\d{0,6})/(QĐ|KH|TTR)-UBND",normalize_document_number(number))
     if not m or not day:
         return False
     try:
         p=urlsplit(str(url or ""))
-        path=f"/CMS/Content/VanBan/{day.year}/{day.month:02d}.{day.year}/{m[1]}_{m[2]}_UBND.pdf"
+        code="TTr" if m[2]=="TTR" else m[2]
+        path=f"/CMS/Content/VanBan/{day.year}/{day.month:02d}.{day.year}/{m[1]}_{code}_UBND.pdf"
         return bool(p.scheme=="https" and p.hostname==HOST and not p.username and not p.password
                     and p.port in (None,443) and not p.query and not p.fragment
                     and unquote(p.path)==path)
@@ -68,14 +69,21 @@ def primary_candidate(soup,page):
     number=normalize_document_number(text("Số / ký hiệu"))
     date=text("Ngày ban hành")
     day=parse_date(date)
-    m=re.fullmatch(r"([1-9]\d{0,6})/(QĐ|KH)-UBND",number)
-    if (not m or text("Số / ký hiệu")!=number or not day
+    m=re.fullmatch(r"([1-9]\d{0,6})/(QĐ|KH|TTR)-UBND",number)
+    if (not m or not day
             or not re.fullmatch(r"\d{1,2}/\d{1,2}/20\d{2}",date)
             or text("Cơ quan ban hành")!="Văn bản của tỉnh"):
         return None
-    kind="Quyết định" if m[2]=="QĐ" else "Kế hoạch"
+    raw=text("Số / ký hiệu")
+    # The observed Tờ trình uses a mixed-case TTr serial and the portal's
+    # generic Công văn category. Neither category alone establishes identity.
+    kind={"QĐ":"Quyết định","KH":"Kế hoạch","TTR":"Tờ trình"}[m[2]]
+    if (raw!=number and not (m[2]=="TTR" and raw==m[1]+"/TTr-UBND")):
+        return None
+    catalogue_kind=text("Loại văn bản")
     title=text("Trích yếu")
-    if (text("Loại văn bản")!=kind or not title.casefold().startswith(kind.casefold()+" ")
+    if ((catalogue_kind!=kind and not (kind=="Tờ trình" and catalogue_kind=="Công văn"))
+            or not title.casefold().startswith(kind.casefold()+" ")
             or len(title)<25 or title.casefold().startswith("dự thảo")):
         return None
     attachment=fields.get("File đính kèm")
@@ -96,9 +104,9 @@ def verified_primary(row,header,verified,kind):
     number=normalize_document_number(row.get("number") or row.get("doc_number"))
     date=parse_date(row.get("catalogue_issue_date"))
     issued=parse_date(header.get("issue_date"))
-    expected="Quyết định" if number.endswith("/QĐ-UBND") else "Kế hoạch"
+    expected={"QĐ-UBND":"Quyết định","KH-UBND":"Kế hoạch","TTR-UBND":"Tờ trình"}.get(number.rsplit("/",1)[-1])
     lead_url=row.get("url") or row.get("link")
-    return bool(kind=="pdf" and detail_key(row.get("article_url") or row.get("discovery_article_url"))
+    return bool(expected and kind=="pdf" and detail_key(row.get("article_url") or row.get("discovery_article_url"))
         and primary_url_matches(lead_url,number,date) and primary_url_matches(verified,number,date)
         and header.get("header_evidence") and normalize_document_number(header.get("doc_number"))==number
         and header.get("doc_type")==expected and date and issued and date.date()==issued.date()
