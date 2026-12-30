@@ -343,9 +343,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 from .normalizer import government_resolution_detail_key
                 gov_key=government_resolution_detail_key(page)
                 subject_catalog_day=None
-                from .normalizer import government_number_only_title,government_local_consolidated_number
+                from .normalizer import government_number_only_title,government_local_consolidated_number,government_local_collective_number
                 if gov_key and (government_number_only_title(row.get("title",""),expected,page)
-                                or government_local_consolidated_number(expected)):
+                                or government_local_consolidated_number(expected)
+                                or government_local_collective_number(expected)):
                     from .collectors import government_number_only_subject
                     exact=government_number_only_subject(soup,page,final,expected,
                         row.get("issue_date") if row.get("structured_issue_date_evidence") else None)
@@ -359,6 +360,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         result.update(date="",basis="unknown",error="GOV_SUBJECT_UNVERIFIED")
                     else:
                         result.update(exact,date=exact["issue_date"],basis="issue_date_detail")
+                        # Proven own local catalogue metadata can enter the ordinary
+                        # review lane without re-fetching the separately queued PDF.
+                        if (government_local_collective_number(expected) or government_local_consolidated_number(expected)) and not row.get("require_original_header"):
+                            return {**result,"evidence":"Số hiệu, ngày, trích yếu và cơ quan khớp chi tiết Chính phủ."}
                 if gov_key and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",expected):
                     day=parse_date(result.get("date"))
                     if (government_resolution_detail_key(final)==gov_key and actual==expected

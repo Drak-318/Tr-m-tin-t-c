@@ -150,6 +150,37 @@ def _quangngai_vbhn_03_alias(row):
     return document_identity(row["doc_number"],row.get("title",""),"UBND tỉnh Quảng Ngãi",row["link"])
 
 
+def _government_local_dec30_alias(row):
+    """Comparison-only identities for three exact received legacy catalogue/file rows.
+
+    Each public own detail and its linked signed PDF was independently read
+    on 30 December 2026. The original Sheet row and key remain unchanged.
+    Never infer province from another record with the same annual number.
+    """
+    if row.get("doc_number") not in {"118/2026/QĐ-UBND","181/2026/QĐ-UBND","10/2026/VBHN-QĐ-UBND"} or row.get("document_date")!="2026-12-29":
+        return ""
+    from .deduplication import document_identity
+    proof={
+        "https://chinhphu.vn/?pageid=27160&docid=220962":(
+            "118/2026/QĐ-UBND","UBND tỉnh Lào Cai","Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Tất cả văn bản",
+            "Ban hành quy định định mức kinh tế - kỹ thuật thống kê, kiểm kê đất đai và lập bản đồ hiện trạng sử dụng đất trên địa bàn tỉnh Lào Cai"),
+        "https://chinhphu.vn/?pageid=27160&docid=220963":(
+            "181/2026/QĐ-UBND","UBND tỉnh An Giang","Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Tất cả văn bản",
+            "Ban hành Quy định về quản lý hoạt động đo đạc và bản đồ trên địa bàn tỉnh An Giang"),
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/10-vbhn-ubnd-thanh-hoa.signed.pdf":(
+            "10/2026/VBHN-QĐ-UBND","UBND tỉnh Thanh Hóa","Hệ thống văn bản Chính phủ - Bộ, cơ quan ngang Bộ",
+            "Văn bản hợp nhất")}
+    link=row.get("link","")
+    checked=proof.get(link)
+    if not checked:return ""
+    number,issuer,old_agency,title=checked
+    if (row.get("doc_number")==number and row.get("document_date")=="2026-12-29"
+            and row.get("agency")==old_agency and row.get("title")==title
+            and row.get("sheets_receipt")==[number,old_agency,link]):
+        return document_identity(number,title,issuer,link,"2026")
+    return ""
+
+
 def _mst_vbhn_41_alias(row):
     """Exact official catalogue/PDF pair: retain the received legacy key."""
     from .deduplication import document_identity
@@ -354,6 +385,11 @@ class RunSeenIndex:
                 if comparison: self.collective_comparisons.add(comparison)
                 alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row) or _education_dispatch_catalogue_alias(row) or _party_806_legacy_alias(identity,row)
                 if alias: self.identities.add(alias)
+                gov_alias=_government_local_dec30_alias(row)
+                if gov_alias:
+                    self.identities.add(gov_alias)
+                    comparison=collective_comparison_key(gov_alias)
+                    if comparison:self.collective_comparisons.add(comparison)
                 ag_alias=audited_legacy_alias(row,identity)
                 if ag_alias:
                     self.identities.add(ag_alias)
