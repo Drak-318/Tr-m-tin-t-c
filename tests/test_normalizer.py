@@ -862,4 +862,27 @@ class NormalizerTests(unittest.TestCase):
         self.assertEqual(issuer_from_document_number("1234/BTC-TCT"), "Bộ Tài chính")
 
 
+    def test_specific_conversion_charge_and_named_pagoda_grant_are_cases(self):
+        from scanner.normalizer import is_personal_or_one_off_document,is_relevant_local_document
+        cases=[
+            ("Quyết định số 5799/QĐ-UBND Phê duyệt giá đất cụ thể tính tiền chuyển mục đích sử dụng từ đất trồng cây lâu năm sang đất ở để thực hiện dự án Khu dân cư nông thôn kiểu mẫu Green View tại Phường 2 Bảo Lộc","5799/QĐ-UBND"),
+            ("Quyết định về việc giao đất cho chùa Trúc Lâm Bửu Thạch tại xã Lộc Thành thành phố Đồng Nai",""),
+            ("Quyết định về việc giao đất cho chùa Lộc Thành tại xã Lộc Thành, thành phố Đồng Nai","3890/QĐ-UBND"),
+        ]
+        for title,number in cases:
+            with self.subTest(title=title):
+                self.assertTrue(is_personal_or_one_off_document(title,"Quyết định",number))
+                self.assertFalse(is_relevant_local_document(title,"Quyết định",number))
+        for title,number in [
+            ("Quyết định ban hành Quy định mức hỗ trợ đào tạo, chuyển đổi nghề và tìm kiếm việc làm cho người có đất thu hồi trên địa bàn thành phố Đồng Nai",""),
+            ("Quyết định quy định giá đất cụ thể để thực hiện dự án khu dân cư trên địa bàn tỉnh","1/2026/QĐ-UBND"),
+            ("Quyết định về việc giao đất cho chùa tại xã Lộc Thành","1/QĐ-UBND"),
+            ("Quyết định về việc giao đất cho chùa trên địa bàn xã Lộc Thành","2/QĐ-UBND"),
+            ("Quyết định quy định giao đất cho chùa Trúc Lâm Bửu Thạch tại xã Lộc Thành, thành phố Đồng Nai","3/2026/QĐ-UBND"),
+            ("Quyết định phê duyệt giá đất cụ thể tính tiền chuyển mục đích sử dụng từ đất trồng cây lâu năm sang đất ở để thực hiện dự án Khu dân cư nông thôn kiểu mẫu Green View tại Phường 2 Bảo Lộc","1/2026/QĐ-UBND"),
+        ]:
+            with self.subTest(title=title):
+                self.assertFalse(is_personal_or_one_off_document(title,"Quyết định",number))
+
+
 if __name__=="__main__": unittest.main()

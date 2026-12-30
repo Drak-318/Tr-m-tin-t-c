@@ -239,6 +239,33 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
         return True
 
 
+    # Gazette 5799/QĐ-UBND uses "tính tiền ... để thực hiện dự án"
+    # instead of "đối với dự án". Require the own local decision number,
+    # the actual conversion-charge action and a named development/locality.
+    if (is_decision and not general_rule
+            and re.fullmatch(r"\d{1,7}/QĐ-UBND",normalize_document_number(doc_number))
+            and re.match(r"^(?:quyết định(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+)?"
+                         r"phê duyệt giá đất cụ thể tính tiền chuyển mục đích sử dụng "
+                         r"(?:đất\s+)?từ đất [^.;]{1,100} sang đất [^.;]{1,100} để thực hiện dự án "
+                         r"khu dân cư\s+[^.;]{2,160}\s+tại\s+(?:xã|phường)\s+[^.;]{2,100}[.]?$",
+                         clean_title(title).casefold())):
+        return True
+
+    # The official local headline can omit the decision number. Only an
+    # operative grant to one named pagoda at a named commune/ward is a case
+    # disposition; never exclude religious land policies or a class of sites.
+    if is_decision and not general_rule:
+        grant=re.fullmatch(
+            r"(?i:(?:quyết định(?:\s+(?:số\s*)?\d[^\s]*)?\s+)?(?:về việc\s+)?giao đất cho chùa\s+)"
+            r"([^,;()]{3,100})(?i:\s+tại\s+(?:xã|phường)\s+)"
+            r"([^,;()]{2,100}?)(?:\s*,?\s+(?i:tỉnh|thành phố)\s+[^;()]{2,100})?[.]?",clean_title(title))
+        if grant:
+            name=grant[1].strip().split()
+            place=grant[2].strip().split()
+            if (2<=len(name)<=8 and all(w.isalpha() and w[0].isupper() for w in name)
+                    and 1<=len(place)<=6 and all(w.isalpha() and w[0].isupper() for w in place)):
+                return True
+
     # Operational individual investment/licence/land decisions and one-off
     # annual department payments, rather than public regulatory policies.
     heading=clean_title(title).casefold()
