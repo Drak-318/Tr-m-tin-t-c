@@ -3962,6 +3962,13 @@
       "retry_after": "2026-12-30T08:43:19+00:00",
       "status": "error"
     },
+    "481/2026/NĐ-CP": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-30T03:22:37+00:00",
+      "retry_after": "2026-12-31T03:22:37+00:00",
+      "status": "error"
+    },
     "481/2026/TT-BNNMT": {
       "attempts": 4,
       "detail": "DDGSException: No results found.",
@@ -4516,11 +4523,11 @@
       "status": "found"
     },
     "64/2026/TT-NHNN": {
-      "attempts": 26,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-30T03:04:27+00:00",
-      "retry_after": "2026-12-31T03:04:27+00:00",
-      "status": "no_result"
+      "attempts": 27,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-30T03:22:35+00:00",
+      "retry_after": "2026-12-31T03:22:35+00:00",
+      "status": "error"
     },
     "65/2026/QH16": {
       "attempts": 764,
