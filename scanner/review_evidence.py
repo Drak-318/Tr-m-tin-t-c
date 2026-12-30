@@ -264,6 +264,27 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 result["final_url"]=final
                 soup=BeautifulSoup(response.text,"html.parser")
                 metadata=extract_detail_identity(soup)
+                from .central_public_detail import detail_key as central_key, supported as central_supported, record as central_record, contradicts as central_contradicts, matching_header
+                central=central_key(page)
+                if central and central_supported(central,expected,row.get("doc_type","") or document_type_from_number(expected),row.get("title","")):
+                    exact=central_record(soup,final) if central_key(final)==central else None
+                    if not exact or central_contradicts(row,exact):
+                        return {"date":"","basis":"unknown","error":"CENTRAL_PUBLIC_OWN_DETAIL_UNVERIFIED","final_url":final,**({"date_conflict":True} if exact else {})}
+                    own={k:v for k,v in exact.items() if k!="attachment_candidates"}
+                    if check_attachments:
+                        candidate=exact["attachment_candidates"][0]
+                        file_domains=list(dict.fromkeys([*domains,"media.bcy.gov.vn"] if central[0]=="bcy" else domains))
+                        verified,kind,error=verify_document_attachment(session,candidate["url"],file_domains,settings)
+                        if verified and kind=="pdf" and canonicalize_url(verified)==canonicalize_url(candidate["url"]):
+                            header=fetch_document_header(session,verified,kind,file_domains,settings)
+                            if matching_header(exact,header):
+                                return {**own,"date":exact["issue_date"],"basis":"issue_date_attachment","date_source":"document_first_page",
+                                        "header_evidence":True,"attachment_url":verified,"attachment_kind":kind,"final_url":final,
+                                        "evidence":"Số hiệu, ngày, cơ quan trên tệp gốc khớp chi tiết công khai."}
+                    if row.get("require_original_header"):
+                        return {"date":"","basis":"unknown","error":"CENTRAL_PUBLIC_OWN_FILE_UNVERIFIED","final_url":final}
+                    return {**own,"date":exact["issue_date"],"basis":"issue_date_detail","final_url":final,
+                            "evidence":"Số hiệu, ngày và trích yếu trên chi tiết danh mục công khai."}
                 from .provincial_detail_issuer import detail_key as provincial_key, own_decision, dongthap_record, phutho_lead, phutho_record, contradicts as provincial_contradicts
                 if provincial_key(page) and own_decision(expected):
                     key=provincial_key(page)
@@ -472,6 +493,11 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     if exact_catalog and not attachment_error:
                         attachment_error="ATTACHMENT_HEADER_UNVERIFIED"
                     continue
+                if row.get("kcb_announcement") is True:
+                    announced_day=parse_date(row.get("issue_date"))
+                    if (not announced_day or announced_day.date()!=date.date()
+                            or clean_title(header.get("agency","")).casefold()!="bộ y tế"):
+                        continue  # Annual serials may be repeated in older files.
                 # A signing date or misread OCR date must not outweigh the
                 # independently labelled issue date on the same exact catalogue.
                 if official_pdf and catalog_issue_date and date.date()!=catalog_issue_date.date():
