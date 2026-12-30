@@ -3,10 +3,18 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: "Apply one exact audited An Giang identity correction (preview only by default)"
+        description: "Apply selected exact audited correction (preview only by default)"
         required: true
         default: false
         type: boolean
+      repair_target:
+        description: "Choose an independently audited exact row"
+        required: true
+        default: angiang
+        type: choice
+        options:
+          - angiang
+          - kcb4031
 permissions:
   contents: write
 jobs:
@@ -37,17 +45,23 @@ jobs:
           node --check < apps_script/Code.gs
           node scripts/test_apps_script_receiver.js
           python -m unittest discover -s tests -p 'test_local_identity_repair.py' -v
+          python -m unittest discover -s tests -p 'test_kcb_metadata_repair.py' -v
       - name: Preview or apply exact audited correction
         if: ${{ steps.window.outputs.allowed == 'true' }}
         env:
           SHEETS_WEB_APP_URL: ${{ secrets.SHEETS_WEB_APP_URL }}
           SHEETS_API_TOKEN: ${{ secrets.SHEETS_API_TOKEN }}
           APPLY_REPAIR: ${{ inputs.apply }}
+          REPAIR_TARGET: ${{ inputs.repair_target }}
         run: |
           git rev-parse HEAD > /tmp/local-identity-repair-base.txt
           args=()
           if [[ "$APPLY_REPAIR" == "true" ]]; then args+=(--apply); fi
-          python -m scripts.local_identity_repair "${args[@]}"
+          case "$REPAIR_TARGET" in
+            angiang) python -m scripts.local_identity_repair "${args[@]}" ;;
+            kcb4031) python -m scripts.kcb_metadata_repair "${args[@]}" ;;
+            *) echo "Unknown audited repair target"; exit 1 ;;
+          esac
       - name: Persist independently read back local identity
         id: save_receipts
         if: ${{ always() && steps.window.outputs.allowed == 'true' && inputs.apply == true }}

@@ -19,3 +19,20 @@ replay is held only for exact URL + old number + fingerprint. Distinct files
 with the same reference are not merged; changed bytes must be validated normally.
 4031 remains an unresolved exact-number coverage gap until guarded correction
 and actual Sheet/hidden-memory reconciliation (receiver deployment not verified).
+
+## Guarded same-URL repair for KCB 4031
+
+The authored receiver now has a separate exact KCB capability and immutable
+audit allowlist, not a general spreadsheet editing endpoint. The existing
+manual audited identity workflow offers target `kcb4031` (preview by default,
+An Giang remains default). Its common concurrency group prevents overlapping
+production writers. An explicit apply is needed, the live receiver must
+advertise the capability, the exact public PDF SHA and first page must match,
+and the preview digest binds both fresh full-table rows. The receiver journals
+both pre-images before any mutation, verifies both after-images, and the Python
+client only rekeys its locally persisted state after that readback. No new
+visible row or URL, no archive, no deletion. A timed-out or partly applied
+repair is not blindly retried; inspect the journal and both tables. If Sheets
+was corrected but GitHub state was not published, a fresh count-zero readback
+can recover the state. Quiet hours prevent apply; there is no new scheduler.
+The legacy 15.17 live receiver remains a blocker, not evidence of deployment.

@@ -29,7 +29,7 @@ jobs:
               if not re.fullmatch(r"\d+(?:\.\d+){1,2}",version):
                   raise RuntimeError("invalid receiver version")
               print("receiver version:", version)
-              for capability in ("delivery_audit", "pdf_backlog_snapshot", "browser_notifications", "pdf_identity_repair", "party_menu_alias", "central_issuer_repair", "central_issuer_repair_batches", "local_identity_repair"):
+              for capability in ("delivery_audit", "pdf_backlog_snapshot", "browser_notifications", "pdf_identity_repair", "party_menu_alias", "central_issuer_repair", "central_issuer_repair_batches", "local_identity_repair", "kcb_metadata_repair"):
                   print("receiver capability", capability + ":", health.get(capability) == 1)
               if health.get("delivery_audit") != 1:
                   raise RuntimeError("capability missing")
@@ -42,7 +42,7 @@ jobs:
               print("Live delivery_audit endpoint verified")
               # Existing receiver versions remain operational with the old
               # protocol. Do not mistake that success for deployed new features.
-              missing=[name for name in ("pdf_identity_repair","party_menu_alias","central_issuer_repair","central_issuer_repair_batches","local_identity_repair") if health.get(name) != 1]
+              missing=[name for name in ("pdf_identity_repair","party_menu_alias","central_issuer_repair","central_issuer_repair_batches","local_identity_repair", "kcb_metadata_repair") if health.get(name) != 1]
               if tuple(map(int,version.split("."))) < (15,18):
                   missing.insert(0,"receiver >= 15.18")
               if missing:
