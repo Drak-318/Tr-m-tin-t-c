@@ -15,7 +15,9 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),70)
+        self.assertEqual(len(active),72)
+        self.assertIn("63/2026/TT-NHNN",active)
+        self.assertIn("194/2026/TT-BTC",active)
         self.assertIn("67/2026/TT-BYT",active)
         self.assertEqual(self.hints["67/2026/TT-BYT"]["sha256"],"3860300219bde34be31e15ce435094ea2705f881e1df306e82633f48456b9048")
         self.assertNotIn("61/2026/TT-BYT",active)
@@ -52,6 +54,10 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
             audited={ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only")}
             now=max(self.now,*(datetime.fromisoformat(self.hints[ref]["checked_at"]).replace(tzinfo=timezone.utc) for ref in audited))
+            # Registry entries can age out as newer audits arrive. Only
+            # currently reusable first-page proofs precede unrelated searches.
+            audited={ref for ref in audited if audited_pdf_proof(ref,items[ref],self.hints,now)}
+            self.assertNotIn("30/2026/TT-BNV",audited)
             picked=select_due({"items":items},len(audited)+2,now,include_ready=False)
             self.assertEqual(set(ref for ref,_ in picked[:len(audited)]),audited)
             self.assertEqual(len(picked),len(audited)+2)

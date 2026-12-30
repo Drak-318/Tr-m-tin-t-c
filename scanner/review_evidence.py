@@ -76,6 +76,38 @@ def matching_detail_title(soup,expected,original):
     return ""
 
 
+def local_catalogue_review_identity(row,expected,page,final,metadata,result,soup):
+    """Rebuild lost catalogue provenance only for the same exact public d2 page.
+
+    A labelled issue date alone does not establish locality; the own number,
+    title and province slug must agree under the existing catalogue rule.
+    """
+    from .normalizer import catalogue_local_issuer,normalize_document_number
+    from .admin_routing import fold
+    if not expected or not page or canonicalize_url(page)!=canonicalize_url(final):
+        return {}
+    if metadata.get("conflict") or result.get("date_conflict") or (
+            metadata.get("number") and normalize_document_number(metadata["number"])!=expected):
+        return {}
+    if result.get("basis")!="issue_date_detail" or not parse_date(result.get("date")):
+        return {}
+    kind=document_type_from_number(expected)
+    evidence={"doc_number":expected,"link":page,"catalog_number_evidence":True}
+    agency=catalogue_local_issuer(row.get("title",""),expected,kind,evidence)
+    if not agency:
+        return {}
+    def agency_alias(value):
+        text=re.sub(r"[^a-z0-9]+"," ",fold(value)).strip()
+        text=text.replace("uy ban nhan dan","ubnd").replace("hoi dong nhan dan","hdnd")
+        return text.replace("tp hcm","thanh pho ho chi minh").replace("tp ho chi minh","thanh pho ho chi minh")
+    from .collectors import _field_values,_AGENCY_LABEL
+    labels={agency_alias(v) for v in _field_values(soup,_AGENCY_LABEL) if 3<=len(v)<=150}
+    if labels and labels!={agency_alias(agency)}:
+        return {"date":"","basis":"unknown","error":"LOCAL_CATALOGUE_ISSUER_CONFLICT"}
+    # Catalogue-level evidence, not independent original-file proof.
+    return {"doc_number":expected,"doc_type":kind,"agency":agency,"catalog_number_evidence":True}
+
+
 def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
     page=str(row.get("link") or "")
     host=(urlsplit(page).hostname or "").lower().removeprefix("www.")
@@ -286,14 +318,16 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     if metadata.get("agency"):
                         result["agency"]=metadata["agency"]
                         result["structured_agency_evidence"]=True
+                result.update(local_catalogue_review_identity(row,expected,page,final,metadata,result,soup))
                 # Both public Government detail aliases carry labelled own
                 # number/date/issuer. The same expected number used to get a
                 # date alone, losing authoritative agency on a provincial link.
                 from .normalizer import government_resolution_detail_key
                 gov_key=government_resolution_detail_key(page)
                 subject_catalog_day=None
-                from .normalizer import government_number_only_title
-                if gov_key and government_number_only_title(row.get("title",""),expected,page):
+                from .normalizer import government_number_only_title,government_local_consolidated_number
+                if gov_key and (government_number_only_title(row.get("title",""),expected,page)
+                                or government_local_consolidated_number(expected)):
                     from .collectors import government_number_only_subject
                     exact=government_number_only_subject(soup,page,final,expected,
                         row.get("issue_date") if row.get("structured_issue_date_evidence") else None)

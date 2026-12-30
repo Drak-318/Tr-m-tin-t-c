@@ -700,7 +700,8 @@ def extract_detail_identity(soup):
 
 def government_number_only_subject(soup,page_url,final_url,expected,listing_issue_date=None):
     """Exact own labelled fields; never turn an unrelated linked page into proof."""
-    from .normalizer import government_resolution_detail_key, government_number_only_title, parse_date
+    from .normalizer import (government_resolution_detail_key, government_number_only_title, parse_date,
+                             government_local_consolidated_number,government_local_consolidated_issuer)
     expected=normalize_document_number(expected)
     key=government_resolution_detail_key(page_url)
     if not key or government_resolution_detail_key(final_url)!=key:
@@ -715,6 +716,9 @@ def government_number_only_subject(soup,page_url,final_url,expected,listing_issu
     agency=issuer_from_document_number(expected)
     labels={v.casefold() for v in _field_values(soup,_AGENCY_LABEL) if 3<=len(v)<=150}
     labelled=labels=={agency.casefold()}
+    if government_local_consolidated_number(expected):
+        agency=government_local_consolidated_issuer(expected,meta.get("agency",""))
+        labelled=bool(agency and len(labels)==1)
     # Existing exact-number central TT/NĐ evidence determines its issuer
     # even if the Browser A/B detail omits the separate agency label.
     # An ambiguous or explicitly incompatible label never qualifies.
@@ -723,7 +727,8 @@ def government_number_only_subject(soup,page_url,final_url,expected,listing_issu
     if (meta.get("conflict") or meta.get("number")!=expected or not agency
             or not (labelled or implicit)
             or ev.get("basis")!="issue_date_detail" or ev.get("date_conflict") or not day
-            or (listed and listed.date()!=day.date()) or not kind or len(subjects)!=1):
+            or (listed and listed.date()!=day.date()) or not kind or len(subjects)!=1
+            or (kind=="Văn bản hợp nhất" and day.year!=int(expected.split("/")[1]))):
         return {}
     subject=next(iter(subjects))
     if len(subject)<12 or government_number_only_title(subject,expected,page_url):
@@ -1021,14 +1026,16 @@ def enrich_items_from_detail(session, items, base_url, config):
             needs_subject=True  # own labels must be checked, not a cited serial
         # A local number/date alone does not identify its province. Use the
         # existing bounded detail lane for exact Government catalogue rows.
-        from .normalizer import government_resolution_detail_key
+        from .normalizer import government_resolution_detail_key,government_local_consolidated_number
         govt_local_key=government_resolution_detail_key(link)
         own_ref=normalize_document_number(item.get("doc_number"))
         needs_local_issuer=bool(local_issuer_checks<local_issuer_limit and govt_local_key
             and item.get("structured_number_evidence") is True
             and item.get("structured_issue_date_evidence") is True
             and not item.get("structured_agency_evidence")
-            and re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|TB)-(?:UBND|HĐND|CTUBND)",own_ref))
+            and (government_local_consolidated_number(own_ref) or
+                 re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|TB)-(?:UBND|HĐND|CTUBND)",own_ref)))
+        govt_local_consolidated=government_local_consolidated_number(own_ref or govt_own)
         needs_subject=needs_subject or needs_local_issuer
         if party_document_route(link) and not item.get("structured_agency_evidence"):
             needs_subject=True  # bounded detail fetch supplies own labelled agency/number/date
@@ -1081,14 +1088,21 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_identity_conflict"]=True
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
-            if govt_number_only:
-                exact=government_number_only_subject(soup,link,final_url,govt_own,
+            if govt_number_only or (needs_local_issuer and govt_local_consolidated):
+                exact=government_number_only_subject(soup,link,final_url,govt_own or own_ref,
                     item.get("issue_date") if item.get("structured_issue_date_evidence") else None)
                 if not exact:
                     item["detail_identity_conflict"]=True
                     continue
                 item.update(exact)
                 title=exact["title"]
+                if govt_local_consolidated:
+                    # Preserve canonical province and exact original candidates.
+                    discovered=attachment_candidates(soup,final_url,attachment_domains,exact["doc_number"])
+                    current=item.setdefault("attachment_candidates",[])
+                    known={v.get("url") for v in current}
+                    current.extend(v for v in discovered if v.get("url") not in known)
+                    continue
             if config.get("parser")=="party_fulltext":
                 from .party_fulltext import article_key, metadata
                 exact=metadata(soup,final_url) if article_key(final_url)==article_key(link) else {}

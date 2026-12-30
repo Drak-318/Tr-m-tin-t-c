@@ -1292,10 +1292,35 @@ def government_resolution_detail_key(url):
     return ""
 
 
+def government_local_consolidated_number(number):
+    return bool(re.fullmatch(r"\d{1,7}/20\d{2}/VBHN-(?:QĐ-UBND|NQ-HĐND)",normalize_document_number(number)))
+
+
+def government_local_consolidated_issuer(number,agency):
+    """Explicit labelled provincial consolidator, never infer from subject."""
+    if not government_local_consolidated_number(number):
+        return ""
+    from .admin_routing import PROVINCES
+    body=normalize_document_number(number).rsplit("-",1)[-1]
+    label=r"(?:UBND|Ủy ban nhân dân)" if body=="UBND" else r"(?:HĐND|Hội đồng nhân dân)"
+    m=re.fullmatch(label+r"\s+(tỉnh|thành phố|TP\.?)\s+(.+)",clean_title(agency),re.I)
+    if not m:
+        return ""
+    aliases={v.casefold():v for v in PROVINCES.values()}|{"hồ chí minh":"TP.HCM"}
+    province=aliases.get(m[2].casefold())
+    cities={"Hà Nội","TP.HCM","Hải Phòng","Huế","Đà Nẵng","Cần Thơ"}
+    if not province or (m[1].casefold()=="tỉnh")!=(province not in cities):
+        return ""
+    level="thành phố" if province in cities else "tỉnh"
+    return f"{body} {level} "+("Hồ Chí Minh" if province=="TP.HCM" else province)
+
+
 def government_number_only_title(title,number,link):
     """Number-only Government catalogue/file labels cannot prove relevance."""
     own=normalize_document_number(number)
-    if not (government_issued_series(own) or re.fullmatch(r"\d{1,7}/20\d{2}/(?:TT-[A-ZĐ0-9-]+|NĐ-CP)",own)):
+    consolidated=government_local_consolidated_number(own) or bool(re.fullmatch(r"\d{1,7}/20\d{2}/VBHN-(?:(?:TT|NĐ)-[A-ZĐ0-9]+|LQ-VPQH)",own)
+                      and issuer_from_document_number(own))
+    if not (consolidated or government_issued_series(own) or re.fullmatch(r"\d{1,7}/20\d{2}/(?:TT-[A-ZĐ0-9-]+|NĐ-CP)",own)):
         return False
     if not government_resolution_detail_key(link):
         try:
@@ -1312,6 +1337,12 @@ def government_number_only_title(title,number,link):
         text=re.sub(r"^"+re.escape(kind)+r"\s+","",text,flags=re.I)
     text=re.sub(r"^số\s*[:：]?\s*","",text,flags=re.I)
     text=re.sub(r"\s*([/-])\s*",r"\1",text).strip(" :.-–")
+    if consolidated:
+        # The actual consolidated catalogue's number anchor embeds the
+        # issue date. A date is not a subject or a verification of that date.
+        dated=re.fullmatch(re.escape(own)+r"\s+(\d{1,2}/\d{1,2}/20\d{2})",text,re.I)
+        if dated:
+            return True
     return text.casefold()==own.casefold()
 
 
@@ -1326,6 +1357,15 @@ def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_
     number=normalize_document_number(number)
     if government_number_only_title(title,number,row.get("source_url") or row.get("link")):
         return "pending"
+    if government_local_consolidated_number(number) and government_resolution_detail_key(row.get("source_url") or row.get("link")):
+        day=parse_date(issue_date or row.get("issue_date") or row.get("verified_date"))
+        if (row.get("detail_identity_conflict") or row.get("date_conflict")
+                or normalize_document_number(row.get("doc_number"))!=number
+                or not day or day.year!=int(number.split("/")[1])
+                or not government_local_consolidated_issuer(number,row.get("agency",""))
+                or not all(row.get(k) is True for k in ("structured_number_evidence","structured_issue_date_evidence",
+                       "structured_agency_evidence","government_catalogue_detail_evidence"))):
+            return "pending"
     # Subject-only Government circular/decree links sometimes reach the
     # generic listing parser without their own number. A posting date or a
     # cited older circular is not enough to create a blank-number main row.
