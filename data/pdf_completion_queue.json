@@ -14138,7 +14138,7 @@
       "first_discovered_at": "2026-12-29T09:24:45+00:00",
       "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_discovered_at": "2026-12-30T02:51:52+00:00",
-      "lookup_status": "header_unverified",
+      "lookup_status": "verified",
       "origin": "discovery",
       "prior_number_alias_resolution": {
         "agency": "Chính phủ",
@@ -14155,21 +14155,36 @@
         "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=220917",
         "title": "Sửa đổi, bổ sung một số điều của Nghị định số 27/2026/NĐ-CP ngày 19 tháng 01 năm 2026 của Chính phủ quy định về Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức"
       },
+      "proof": {
+        "agency": "Chính phủ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/27-cp.signed.pdf",
+        "audit_date": "2026-12-30",
+        "audit_sha256": "6264369bf9f68fd4acf01ce0d1fe862cf2b92f8bc2f38b12ee62013b36e6e40f",
+        "basis": "issue_date_attachment",
+        "date": "2026-01-19",
+        "date_source": "document_first_page",
+        "doc_number": "27/2026/NĐ-CP",
+        "doc_type": "Nghị định",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định về Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức"
+      },
       "resolved_doc_number": "458/2026/NĐ-CP",
-      "retry_after": "2026-12-30T03:31:39+00:00",
       "source_posted_day": "2026-12-28",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=216689",
         "https://vanban.chinhphu.vn/?pageid=27160&docid=220917",
-        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/27-cp.signed.pdf",
         "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Nghi-dinh-27-2026-ND-CP-Co-so-du-lieu-quoc-gia-can-bo-cong-chuc-vien-chuc-690118.aspx",
         "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-27-2026-nd-cp-468805.htm",
         "https://luatvietnam.vn/can-bo/nghi-dinh-27-2026-nd-cp-quy-dinh-co-so-du-lieu-quoc-gia-ve-can-bo-cong-chuc-vien-chuc-424217-d1.html",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/27-cp.signed.pdf",
         "https://luatvietnam.vn/tin-van-ban-moi/dang-nhap-co-so-du-lieu-quoc-gia-ve-can-bo-cong-chuc-vien-chuc-bang-vneid-186-117998-article.html"
       ],
-      "status": "pending",
+      "status": "excluded_old",
       "title": "Tích hợp đăng nhập Cơ sở dữ liệu quốc gia về cán bộ, công chức, viên chức bằng VNeID",
-      "updated_at": "2026-12-30T03:16:28+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-30T03:25:56+00:00"
     },
     "27/2026/TT-BNNMT": {
       "attempts": 1,
