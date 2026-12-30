@@ -1083,9 +1083,13 @@ def main():
                 reason="Chờ khớp số hiệu, ngày và cơ quan trên chi tiết Chính phủ."
                 record_document_trace(trace_doc,"date_verification","pending_date_verification",reason)
                 if source_link not in existing_review_urls and identity not in review_identity_seen:
+                    from scanner.normalizer import government_number_only_title
+                    missing_subject=government_number_only_title(title,number,source_link)
                     review_docs.append({"title":title,"doc_number":number,"doc_type":doc_type,
                         "link":source_link,"identity":identity,"source_group":"Văn Bản TW",
-                        "verification_priority":45,"reason":reason})
+                        "verification_priority":45,"reason":reason,
+                        **({"deep_file":True,"require_original_header":True}
+                           if missing_subject and urlsplit(source_link).path.lower().endswith(".pdf") else {})})
                     review_identity_seen.add(identity)
                     existing_review_urls.add(source_link)
                 continue

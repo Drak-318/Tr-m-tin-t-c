@@ -55,7 +55,8 @@ class GovernmentResolutionCrossSource(unittest.TestCase):
         self.assertEqual(government_resolution_catalogue_status(title,"","Thông tư",{**row,"link":"https://moh.gov.vn/doc"}),"")
         self.assertEqual(government_resolution_catalogue_status("Dự thảo "+title,"","Thông tư",row),"")
         self.assertEqual(government_resolution_catalogue_status("Sửa đổi Nghị định số 27/2026/NĐ-CP","27/2026/NĐ-CP","Nghị định",row),"pending")
-        self.assertEqual(government_resolution_catalogue_status("Nghị định số 458/2026/NĐ-CP","458/2026/NĐ-CP","Nghị định",row),"")
+        # A bare own number still lacks the subject needed for relevance.
+        self.assertEqual(government_resolution_catalogue_status("Nghị định số 458/2026/NĐ-CP","458/2026/NĐ-CP","Nghị định",row),"pending")
 
     def test_same_expected_number_retains_labelled_fields_and_matches_old_receipt(self):
         result=proof()

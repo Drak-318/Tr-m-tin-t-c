@@ -698,6 +698,44 @@ def extract_detail_identity(soup):
             "agency":next(iter(agencies)) if len(agencies)==1 else ""}
 
 
+def government_number_only_subject(soup,page_url,final_url,expected,listing_issue_date=None):
+    """Exact own labelled fields; never turn an unrelated linked page into proof."""
+    from .normalizer import government_resolution_detail_key, government_number_only_title, parse_date
+    expected=normalize_document_number(expected)
+    key=government_resolution_detail_key(page_url)
+    if not key or government_resolution_detail_key(final_url)!=key:
+        return {}
+    if not government_number_only_title(expected,expected,page_url):
+        return {}
+    meta=extract_detail_identity(soup)
+    ev=extract_detail_date(str(soup))
+    day=parse_date(ev.get("date"))
+    listed=parse_date(listing_issue_date)
+    kind=document_type_from_number(expected)
+    agency=issuer_from_document_number(expected)
+    labels={v.casefold() for v in _field_values(soup,_AGENCY_LABEL) if 3<=len(v)<=150}
+    labelled=labels=={agency.casefold()}
+    # Existing exact-number central TT/NĐ evidence determines its issuer
+    # even if the Browser A/B detail omits the separate agency label.
+    # An ambiguous or explicitly incompatible label never qualifies.
+    implicit=not labels and bool(re.fullmatch(r"\d{1,7}/20\d{2}/(?:TT-[A-ZĐ0-9-]+|NĐ-CP)",expected))
+    subjects=set(_field_values(soup,r"(?:trích\s*yếu(?:\s*nội\s*dung)?)"))
+    if (meta.get("conflict") or meta.get("number")!=expected or not agency
+            or not (labelled or implicit)
+            or ev.get("basis")!="issue_date_detail" or ev.get("date_conflict") or not day
+            or (listed and listed.date()!=day.date()) or not kind or len(subjects)!=1):
+        return {}
+    subject=next(iter(subjects))
+    if len(subject)<12 or government_number_only_title(subject,expected,page_url):
+        return {}
+    # The own number is already established by its labelled cell. Preserve
+    # the entire trích yếu; classification needs the actual administrative action.
+    return {"title":subject,"doc_number":expected,"doc_type":kind,"agency":agency,
+            "issue_date":day.date().isoformat(),"date_source":"issue_date_detail",
+            "structured_number_evidence":True,"structured_issue_date_evidence":True,
+            **({"structured_agency_evidence":True,"government_catalogue_detail_evidence":True} if labelled else {})}
+
+
 def danang_detail_subject(soup, page_url, expected):
     """Use separated own-number and subject fields, never a body citation or SEO title."""
     if not danang_detail_key(page_url) or not expected:
@@ -973,6 +1011,11 @@ def enrich_items_from_detail(session, items, base_url, config):
         needs_number=not item.get("doc_number") or str(item.get("doc_number")).strip().casefold()=="đang cập nhật"
         needs_type=not item.get("doc_type")
         needs_subject=danang_number_only_title(title,normalize_document_number(item.get("doc_number")) or normalize_document_number(extract_doc_info(title)[1]),link)
+        from .normalizer import government_number_only_title, government_resolution_detail_key
+        govt_own=normalize_document_number(item.get("doc_number")) or normalize_document_number(title) or normalize_document_number(extract_doc_info(title)[1])
+        govt_number_only=bool(government_resolution_detail_key(link)
+                              and government_number_only_title(title,govt_own,link))
+        needs_subject=needs_subject or govt_number_only
         from .angiang_detail import source_key as angiang_node_key
         if angiang_node_key(link) and not item.get("angiang_catalogue"):
             needs_subject=True  # own labels must be checked, not a cited serial
@@ -995,7 +1038,7 @@ def enrich_items_from_detail(session, items, base_url, config):
             continue
         if requires_attachment and item.get("_direct_attachment_lead") and item.get("attachment_candidates"):
             continue  # Validate file signature and header once in the attachment gate.
-        if not needs_local_issuer and requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
+        if not (needs_local_issuer or govt_number_only) and requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
         # A known number/type does not establish the actual issuance date.
@@ -1038,6 +1081,14 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_identity_conflict"]=True
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            if govt_number_only:
+                exact=government_number_only_subject(soup,link,final_url,govt_own,
+                    item.get("issue_date") if item.get("structured_issue_date_evidence") else None)
+                if not exact:
+                    item["detail_identity_conflict"]=True
+                    continue
+                item.update(exact)
+                title=exact["title"]
             if config.get("parser")=="party_fulltext":
                 from .party_fulltext import article_key, metadata
                 exact=metadata(soup,final_url) if article_key(final_url)==article_key(link) else {}

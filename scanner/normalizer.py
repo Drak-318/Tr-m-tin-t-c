@@ -1292,6 +1292,29 @@ def government_resolution_detail_key(url):
     return ""
 
 
+def government_number_only_title(title,number,link):
+    """Number-only Government catalogue/file labels cannot prove relevance."""
+    own=normalize_document_number(number)
+    if not (government_issued_series(own) or re.fullmatch(r"\d{1,7}/20\d{2}/(?:TT-[A-ZĐ0-9-]+|NĐ-CP)",own)):
+        return False
+    if not government_resolution_detail_key(link):
+        try:
+            p=urlsplit(str(link or ""))
+            if (p.scheme!="https" or p.hostname!="datafiles.chinhphu.vn"
+                    or p.username or p.password or p.port not in (None,443) or p.query or p.fragment
+                    or not re.fullmatch(r"/cpp/files/vbpq/20\d{2}/\d{2}/[^/]+\.pdf",p.path,re.I)):
+                return False
+        except ValueError:
+            return False
+    kind=document_type_from_number(own)
+    text=clean_title(title)
+    if kind:
+        text=re.sub(r"^"+re.escape(kind)+r"\s+","",text,flags=re.I)
+    text=re.sub(r"^số\s*[:：]?\s*","",text,flags=re.I)
+    text=re.sub(r"\s*([/-])\s*",r"\1",text).strip(" :.-–")
+    return text.casefold()==own.casefold()
+
+
 def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_date=None):
     """A provincial posting of a Government detail URL is not its issuer.
 
@@ -1301,6 +1324,8 @@ def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_
     """
     row=evidence or {}
     number=normalize_document_number(number)
+    if government_number_only_title(title,number,row.get("source_url") or row.get("link")):
+        return "pending"
     # Subject-only Government circular/decree links sometimes reach the
     # generic listing parser without their own number. A posting date or a
     # cited older circular is not enough to create a blank-number main row.
