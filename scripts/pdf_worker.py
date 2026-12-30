@@ -3,6 +3,42 @@ import json, sys, time
 from pathlib import Path
 from scanner.pdf_completion import load_queue, save_queue, process_queue, triage_pdf_backlog
 
+def verification_changes(before,after,now=None):
+    """Transport newly verified proof, never an isolated terminal decision.
+
+    process_queue may discover an older original and classify it in the
+    isolated checkout. Dropping its change loses the verified bytes/attempt
+    and makes the next worker search again. Stage that exact proof as ready;
+    the serialized publisher must apply its own age/conflict triage before
+    any delivery. Date-only exclusions and alias resolutions are not staged.
+    """
+    from datetime import datetime,timezone
+    from copy import deepcopy
+    from scanner.pdf_completion import verified_old_pdf,HISTORICAL_PDF_TRIAGE_REASON
+    now=now or datetime.now(timezone.utc)
+    changes={}
+    for ref,row in after.items():
+        prior=before.get(ref)
+        if not prior or prior.get("status")!="pending" or row==prior:
+            continue
+        if row.get("status") in ("pending","ready"):
+            changes[ref]=[prior,row]
+        elif (row.get("status")=="excluded_old" and row.get("doc_number")==ref
+                and row.get("triage_reason")==HISTORICAL_PDF_TRIAGE_REASON
+                and verified_old_pdf(ref,row,now)):
+            staged=deepcopy(row)
+            staged["status"]="ready"
+            # Recompute terminal reason and any newly discovered distinct
+            # reference in the shared queue instead of publishing stale decisions.
+            for field in ("triage_reason","conflicting_new_reference"):
+                if field in prior:
+                    staged[field]=prior[field]
+                else:
+                    staged.pop(field,None)
+            changes[ref]=[prior,staged]
+    return changes
+
+
 def merge(queue, changes):
     accepted=0
     stamps={"updated_at","last_discovered_at"}
@@ -97,7 +133,7 @@ def main():
         before=deepcopy(queue["items"])
         queue["subjects"]={}
         stats=process_queue(queue,{},limit=12,delivery_limit=0,deadline=time.monotonic()+150,lane="backlog",verify_only=True,lookup=bounded_lookup)
-        changes={k:[before[k],v] for k,v in queue["items"].items() if k in before and v!=before[k] and before[k].get("status")=="pending" and v.get("status") in ("pending","ready")}
+        changes=verification_changes(before,queue["items"])
         path.write_text(json.dumps(changes))
         print("checked",stats["checked"],"changes",len(changes),"timeouts",sum(v.get("last_error")=="TimeoutExpired" for _,v in changes.values()),"ready",sum(v.get("status")=="ready" for _,v in changes.values()))
     else:

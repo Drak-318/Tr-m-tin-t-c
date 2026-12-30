@@ -195,6 +195,17 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
                              r"công ty\s+[^\W\d_]+", health_heading)):
             return True
 
+    # The actual 5876/QĐ-UBND Lâm Đồng is a certificate-revocation
+    # decision whose Gazette heading omits the recipient's name. Only the
+    # complete standalone operative legal-practice credential heading is
+    # sufficient; keep regulations/procedures, even if they mention revocation.
+    if (is_decision and not general_rule
+            and re.fullmatch(r"\d{1,7}/QĐ-UBND",normalize_document_number(doc_number))
+            and re.fullmatch(r"(?:quyết định(?:\s+(?:số\s*)?\d{1,7}/qđ-ubnd)?\s+)?"
+                             r"(?:về việc\s+|v\s*/\s*v\s*[:.]?\s*)?"
+                             r"thu hồi chứng chỉ hành nghề luật sư[.!]?",clean_title(title).casefold())):
+        return True
+
     # Individual certificates/appointments are case outcomes, not public policy.
     if is_decision and re.search(
         r"\b(?:bổ nhiệm|điều động|luân chuyển|miễn nhiệm|tiếp nhận)\b.{0,100}\b(?:ông|bà|cá nhân)\b",

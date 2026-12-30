@@ -1472,6 +1472,18 @@ def reconcile_known_number_alias(row,ref,queue):
     return True
 
 
+HISTORICAL_PDF_TRIAGE_REASON="Ngày ban hành trên trang đầu PDF vượt 60 ngày"
+
+
+def verified_old_pdf(ref,row,now):
+    """Shared exact first-page age gate for isolated and serialized work."""
+    proof=row.get("proof") or {}
+    day=parse_date(proof.get("date"))
+    return bool(day and proof.get("date_source")=="document_first_page" and proof.get("attachment_kind")=="pdf"
+                and normalize_document_number(proof.get("doc_number"))==ref and public_url(proof.get("attachment_url"))
+                and (vietnam_calendar_day(now)-day.date()).days>60)
+
+
 def triage_verified_old(queue,ref,row,now):
     """Classify a proven historical PDF immediately, keeping its evidence.
 
@@ -1479,11 +1491,7 @@ def triage_verified_old(queue,ref,row,now):
     from listing dates, mismatched numbers or unsupported files.
     Returns (excluded, conflicting_new_reference).
     """
-    proof=row.get("proof") or {}
-    day=parse_date(proof.get("date"))
-    if not day or proof.get("date_source")!="document_first_page" or proof.get("attachment_kind")!="pdf" or normalize_document_number(proof.get("doc_number"))!=ref or not public_url(proof.get("attachment_url")):
-        return False,False
-    if (vietnam_calendar_day(now)-day.date()).days<=60:
+    if not verified_old_pdf(ref,row,now):
         return False,False
     # A conflicting title/number may name a distinct newer instrument.
     # Preserve the proof, and schedule the explicit reference independently.
@@ -1494,7 +1502,7 @@ def triage_verified_old(queue,ref,row,now):
     if conflict:
         schedule(queue,{"title":row.get("title",""),"doc_number":hinted,"doc_type":document_type_from_number(hinted)},now=now)
         row["conflicting_new_reference"]=hinted
-    row.update({"status":"excluded_old","triage_reason":"Ngày ban hành trên trang đầu PDF vượt 60 ngày","updated_at":now.isoformat(timespec="seconds")})
+    row.update({"status":"excluded_old","triage_reason":HISTORICAL_PDF_TRIAGE_REASON,"updated_at":now.isoformat(timespec="seconds")})
     row.pop("retry_after",None)
     return True,conflict
 
