@@ -926,6 +926,8 @@ def enrich_items_from_detail(session, items, base_url, config):
     allowed_detail=config.get("allowed_final_domains") or [base_host]
     limit=max(1,min(int(config.get("max_detail_enrichment",80)),200))
     checked=0
+    local_issuer_checks=0
+    local_issuer_limit=max(0,min(12,int(config.get("verify_local_government_issuer",0))))
     deep_enabled=bool(config.get("deep_document_discovery"))
     passive_checks=0
     if deep_enabled:
@@ -974,6 +976,17 @@ def enrich_items_from_detail(session, items, base_url, config):
         from .angiang_detail import source_key as angiang_node_key
         if angiang_node_key(link) and not item.get("angiang_catalogue"):
             needs_subject=True  # own labels must be checked, not a cited serial
+        # A local number/date alone does not identify its province. Use the
+        # existing bounded detail lane for exact Government catalogue rows.
+        from .normalizer import government_resolution_detail_key
+        govt_local_key=government_resolution_detail_key(link)
+        own_ref=normalize_document_number(item.get("doc_number"))
+        needs_local_issuer=bool(local_issuer_checks<local_issuer_limit and govt_local_key
+            and item.get("structured_number_evidence") is True
+            and item.get("structured_issue_date_evidence") is True
+            and not item.get("structured_agency_evidence")
+            and re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?(?:QĐ|NQ|CT|KH|TB)-(?:UBND|HĐND|CTUBND)",own_ref))
+        needs_subject=needs_subject or needs_local_issuer
         if party_document_route(link) and not item.get("structured_agency_evidence"):
             needs_subject=True  # bounded detail fetch supplies own labelled agency/number/date
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
@@ -982,7 +995,7 @@ def enrich_items_from_detail(session, items, base_url, config):
             continue
         if requires_attachment and item.get("_direct_attachment_lead") and item.get("attachment_candidates"):
             continue  # Validate file signature and header once in the attachment gate.
-        if requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
+        if not needs_local_issuer and requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
         # A known number/type does not establish the actual issuance date.
@@ -991,6 +1004,8 @@ def enrich_items_from_detail(session, items, base_url, config):
         if not needs_subject and not needs_number and not needs_type and not needs_pdf and not needs_attachment and not needs_issue_date and not config.get("collect_linked_references") and not deep_article and not verify_gazette:
             continue
         checked+=1
+        if needs_local_issuer:
+            local_issuer_checks+=1
         try:
             attachment_domains=config.get("attachment_allowed_domains") or config.get("pdf_allowed_domains") or [base_host]
             if requires_attachment and urlsplit(link).path.lower().endswith(FILE_SUFFIXES) and not urlsplit(link).path.lower().endswith(IMAGE_SUFFIXES):
@@ -1018,6 +1033,9 @@ def enrich_items_from_detail(session, items, base_url, config):
                 continue
             if not allowed_host(final_url,allowed_detail):
                 item["detail_access_status"]="outside_approved_source"
+                continue
+            if needs_local_issuer and government_resolution_detail_key(final_url)!=govt_local_key:
+                item["detail_identity_conflict"]=True
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
             if config.get("parser")=="party_fulltext":
@@ -1216,6 +1234,22 @@ def enrich_items_from_detail(session, items, base_url, config):
             metadata=extract_detail_identity(soup)
             current_number=normalize_document_number(item.get("doc_number")) or normalize_document_number(extract_doc_info(item.get("title",title))[1])
             own_number=metadata.get("number")
+            if needs_local_issuer:
+                from .normalizer import parse_date
+                listing_day=parse_date(old_issue_date)
+                detail_day=parse_date(evidence.get("date"))
+                from .admin_routing import PROVINCES
+                authority=own_ref.rsplit("-",1)[-1]
+                label={"UBND":r"(?:UBND|Ủy ban nhân dân)",
+                       "HĐND":r"(?:HĐND|Hội đồng nhân dân)",
+                       "CTUBND":r"Chủ tịch\s+(?:UBND|Ủy ban nhân dân)"}[authority]
+                named=re.fullmatch(label+r"\s+(?:tỉnh|thành phố)\s+(.+)",
+                                  clean_title(metadata.get("agency","")),re.I)
+                provinces={v.casefold() for v in PROVINCES.values()}|{"hồ chí minh","tp. hồ chí minh"}
+                if (not own_number or own_number!=own_ref or not listing_day or not detail_day
+                        or listing_day.date()!=detail_day.date() or evidence.get("date_conflict")
+                        or not named or named[1].casefold() not in provinces):
+                    metadata["conflict"]=True
             if verify_gazette and own_number==current_number:
                 from .normalizer import parse_date
                 listing_day=parse_date(old_issue_date)
