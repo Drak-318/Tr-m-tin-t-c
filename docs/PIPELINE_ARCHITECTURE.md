@@ -60,3 +60,7 @@ Mỗi vai trò trong `scanner/pipeline_roles.py` khai báo rõ dữ liệu đư�
 - Đợt 5: tích hợp các phương thức HTTP, Chromium và Google Fetch dưới một bộ quản lý truy cập nguồn; không để từng module tự retry không kiểm soát.
 
 Không thay đổi cấu trúc Google Sheets trong các đợt này nếu chưa có kiểm tra tương thích.
+
+### Kiểm tra hàng đợi qua MCP
+
+`scripts/mcp_server.py` cung cấp `delivery_health` chỉ đọc dữ liệu đã lưu, không gọi mạng hoặc ghi Sheets. Các tổng `pdf_completion_queue` và `review_queue` được giữ để tương thích, nhưng bao gồm hồ sơ lịch sử đã đóng. Dùng `pdf_backlog.numbered_active` cho số PDF có số hiệu còn chờ (pending, ready, manual_review), `ready_manual_conflicts` cho hồ sơ cần xử lý xung đột, và `unnumbered_by_status.pending` riêng cho hồ sơ chưa xác định số hiệu. `review_by_status` cho biết lý do từng nhóm hồ sơ; trạng thái không nhận diện được là unknown, không phải đã xử lý. Thiếu dữ liệu được báo unavailable, không suy thành 0. Số hồ sơ ready không xung đột chưa phải cam kết gửi thành công; trạng thái delivered và biên nhận đã lưu không thay thế đối chiếu Google Sheets thực tế.
