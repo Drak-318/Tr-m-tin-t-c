@@ -37,7 +37,7 @@ def catalogue_rows(soup,page_url):
         title_node=cells[0].select_one("a.qi-vb-ten[href]")
         number_node=cells[0].select_one(".qi-vb-so")
         date_node=cells[0].select_one(".qi-vb-ngay[title='Ngày đăng']")
-        if title_node is None or number_node is None or date_node is None:
+        if title_node is None or date_node is None:
             return None
         link=urljoin(page_url,title_node["href"])
         detail=school_law_detail_id(link)
@@ -47,7 +47,11 @@ def catalogue_rows(soup,page_url):
         seen.add(detail)
         # The CMS uses Icelandic eth Ð in the dedicated Vietnamese serial
         # cell (NÐ-CP, TT-BGDÐT, NQ-HÐND, QÐ-BGDÐT), not in the subject.
-        raw=clean_title(number_node.get_text(" ",strip=True)).replace("Ð","Đ").replace("ð","đ")
+        # Older catalogue rows (and potentially newly published unnumbered
+        # notices) omit the serial element entirely. This is equivalent to a
+        # blank serial, not an invalid table. Do not discard numbered siblings
+        # or infer the own number from a potentially cited title.
+        raw=clean_title(number_node.get_text(" ",strip=True) if number_node is not None else "").replace("Ð","Đ").replace("ð","đ")
         number=normalize_document_number(raw)
         posted_raw=clean_title(date_node.get_text(" ",strip=True))
         day=parse_date(posted_raw) if re.fullmatch(r"\d{1,2}/\d{1,2}/20\d{2}",posted_raw) else None

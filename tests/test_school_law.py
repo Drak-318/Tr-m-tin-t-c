@@ -38,6 +38,26 @@ class SchoolLawTests(unittest.TestCase):
         self.assertNotIn("doc_number",r)
         self.assertTrue(r["_sitemap_attachment_only"])
 
+    def test_omitted_serial_cell_keeps_numbered_siblings_and_attachment_only(self):
+        # Actual public page 17 contained unnumbered catalogues intermixed
+        # with numbered regulations. An absent serial node is valid.
+        src=BeautifulSoup(table(), "html.parser")
+        first=src.select_one("tbody tr")
+        missing=BeautifulSoup(table("", "Danh mục văn bản viện dẫn Nghị định số 289/2025/NĐ-CP", DETAIL2),"html.parser").select_one("tbody tr")
+        missing.select_one(".qi-vb-so").decompose()
+        first.insert_before(missing)
+        rows=catalogue_rows(src,SCHOOL_LAW_ROOT+"?trang=17")
+        self.assertEqual(len(rows),2)
+        self.assertTrue(rows[0]["_sitemap_attachment_only"])
+        self.assertNotIn("doc_number",rows[0])
+        self.assertNotIn("structured_number_evidence",rows[0])
+        self.assertEqual(rows[0]["source_published_date"],"2026-12-24")
+        self.assertEqual(rows[1]["doc_number"],"413/2026/NĐ-CP")
+        self.assertTrue(rows[1]["structured_number_evidence"])
+        # Other mandatory schema markers remain required.
+        missing.select_one(".qi-vb-ngay").decompose()
+        self.assertIsNone(catalogue_rows(src,SCHOOL_LAW_ROOT+"?trang=17"))
+
     def test_scope_schema_and_exact_next_page(self):
         s=BeautifulSoup(table(),"html.parser")
         self.assertEqual(next_page(s,SCHOOL_LAW_ROOT),SCHOOL_LAW_ROOT+"?trang=2")
