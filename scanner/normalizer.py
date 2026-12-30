@@ -1240,18 +1240,22 @@ def education_dispatch_catalogue_issuer(title, number, doc_type, evidence):
 
 
 def tax_dispatch_catalogue_issuer(title, number, doc_type, evidence):
-    """Only an own CĐ-CT with a national tax issuer on the exact d6 route.
+    """Own CĐ-CT or CT-PC with a national tax issuer on an exact d6 route.
 
     CT is ambiguous. Never map it globally to Cục Thuế or infer a
     national issuer from a local tax authority mentioned in a subject.
     """
     row=evidence or {}
     number=normalize_document_number(number)
-    match=re.fullmatch(r"(\d{1,7})/C[ĐD]-CT",number)
-    if (not match or doc_type!="Công điện" or row.get("detail_identity_conflict")
+    series={"Công điện":(r"C[ĐD]-CT","cong-dien","cd-ct"),
+            "Công văn":(r"CT-PC","cong-van","ct-pc")}.get(doc_type)
+    if not series:
+        return ""
+    match=re.fullmatch(r"(\d{1,7})/"+series[0],number)
+    if (not match or row.get("detail_identity_conflict")
             or normalize_document_number(row.get("doc_number"))!=number or is_draft_title(title)):
         return ""
-    named=re.match(r"^\s*Công điện\s+(?:số\s*)?"+re.escape(number)
+    named=re.match(r"^\s*"+re.escape(doc_type)+r"\s+(?:số\s*)?"+re.escape(number)
         +r"(?:\s+(20\d{2}))?\s+của\s+Cục Thuế\s+(?:triển khai|về việc|hướng dẫn|chỉ đạo|thực hiện)\b",clean_title(title),re.I)
     if not named:
         return ""
@@ -1260,7 +1264,9 @@ def tax_dispatch_catalogue_issuer(title, number, doc_type, evidence):
         if (p.scheme!="https" or p.hostname not in {"luatvietnam.vn","www.luatvietnam.vn"}
                 or p.username or p.password or p.port not in (None,443) or p.query or p.fragment):
             return ""
-        route=re.fullmatch(r"/thue/cong-dien-"+match[1]+r"-cd-ct-(20\d{2})-cua-cuc-thue-(?:trien-khai|ve-viec|huong-dan|chi-dao|thuc-hien)-[a-z0-9-]+-[1-9]\d*-d6\.html",p.path)
+        subject_slug=(r"(?:trien-khai|ve-viec|huong-dan|chi-dao|thuc-hien|ve-trien-khai)"
+                      if doc_type=="Công văn" else r"(?:trien-khai|ve-viec|huong-dan|chi-dao|thuc-hien)")
+        route=re.fullmatch(r"/thue/"+series[1]+"-"+match[1]+"-"+series[2]+r"-(20\d{2})-cua-cuc-thue-"+subject_slug+r"-[a-z0-9-]+-[1-9]\d*-d6\.html",p.path)
         day=parse_date(row.get("issue_date"))
         if not route or (named[1] and named[1]!=route[1]) or (day and day.year!=int(route[1])):
             return ""

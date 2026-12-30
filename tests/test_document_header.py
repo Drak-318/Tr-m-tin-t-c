@@ -5,6 +5,30 @@ from scanner.document_header import parse_header, extract_header_bytes
 from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
+
+    def test_actual_ct_pc_tax_dispatch_printed_masthead(self):
+        from scanner.document_header import needs_header_subject_refresh
+        from scanner.normalizer import issuer_from_document_number,resolve_document_agency
+        text="""BỘ TÀI CHÍNH     CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+CỤC THUẾ           Độc lập - Tự do - Hạnh phúc
+Số: 10020 /CT - PC    Hà Nội, ngày 28 tháng 12 năm 2026
+V/v triển khai thực hiện Điều 9,
+Điều 11 và khoản 1 Điều 131 Luật
+Xử lý vi phạm hành chính số
+40/2026/QH16.
+Kính gửi: Thuế các tỉnh, thành phố"""
+        result=parse_header(text)
+        self.assertEqual(result["doc_number"],"10020/CT-PC")
+        self.assertEqual(result["issue_date"],"2026-12-28")
+        self.assertEqual(result["doc_type"],"Công văn")
+        self.assertEqual(result["agency"],"Cục Thuế")
+        self.assertTrue(result["issuer_masthead_evidence"])
+        self.assertFalse(needs_header_subject_refresh(result))
+        self.assertTrue(needs_header_subject_refresh({**result,"tax_masthead_parser":0}))
+        self.assertFalse(issuer_from_document_number(result["doc_number"]))
+        self.assertEqual(resolve_document_agency(result["title"],result["doc_number"],result["doc_type"],result["agency"],evidence=result),("Cục Thuế","document_header"))
+        for other in (text.replace("CỤC THUẾ","THUẾ TỈNH HÀ NỘI"),text.replace("CỤC THUẾ",""),text.replace("BỘ TÀI CHÍNH","UBND TỈNH HÀ NỘI")):
+            self.assertNotEqual(parse_header(other).get("agency"),"Cục Thuế")
     def test_local_event_btc_masthead_not_finance_ministry(self):
         from scanner.normalizer import resolve_document_agency,classify_for_delivery,document_identity
         text="""UBND TỈNH ĐẮK LẮK    CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
