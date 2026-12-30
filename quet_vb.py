@@ -43,6 +43,22 @@ MAX_WORKERS=5  # Tổng ngân sách: priority 2 + full/remaining 3, tối đa 5 
 SAVE_BATCH_SIZE=50
 MAX_AGE_DAYS=60
 
+def is_tayninh_menu_banner(item):
+    """Exclude only the observed rotating menu, preserving document links."""
+    from urllib.parse import urlsplit, parse_qs
+    if " ".join(str(item.get("title") or "").lower().split()) != "góp ý văn bản dự thảo":
+        return False
+    if any(item.get(k) for k in ("doc_number", "issue_date", "attachment_url", "pdf_url")):
+        return False
+    try:
+        url = urlsplit(str(item.get("link") or ""))
+        params = parse_qs(url.query, keep_blank_values=True)
+        return (url.hostname == "hdnd.tayninh.gov.vn" and url.path == "/vi/banners/click/"
+                and params.get("id") == ["140"] and set(params) <= {"id", "s"})
+    except ValueError:
+        return False
+
+
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
@@ -1008,6 +1024,9 @@ def main():
         if result.get("feed_supplement_used"): totals["feed_supplements"]+=1
         recognized=0
         for item in result["items"]:
+            if is_tayninh_menu_banner(item):
+                totals["menu_banners_skipped"] = totals.get("menu_banners_skipped", 0) + 1
+                continue
             title=item["title"]; link=canonicalize_url(item["link"]); source_link=canonicalize_url(item.get("source_url") or link)
             pub=item.get("published_date")
             issue_date=item.get("issue_date")
