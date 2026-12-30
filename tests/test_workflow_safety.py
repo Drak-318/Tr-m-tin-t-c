@@ -81,7 +81,8 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn("ref: main",publish)
         self.assertIn("git add data/source_retry_queue.json",publish)
         self.assertIn("--writer source_audit",publish)
-        self.assertIn("python -m scripts.state_publish",publish)
+        self.assertIn("python -S -m scripts.state_publish",publish)
+        self.assertIn("python -S -m scanner.state_merge --local-dir /tmp/source-audit-state --repo-root . --writer source_audit",publish)
         self.assertIn("--branch main",publish)
         self.assertIn('if [[ "$rc" -eq 2 ]]',publish)
 

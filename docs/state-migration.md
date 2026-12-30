@@ -154,3 +154,12 @@ and FIFO acknowledgements, stale complete queues and a remote rewind race.
 The local baseline ref is not published; the only remote update remains
 the exact verified direct child. Scanner jobs and archival workflows keep
 their existing checkout policy until normal receipt publication is verified.
+
+
+## Dependency-free source audit publisher
+
+The scoped source access audit publisher previously ran the full state merge without installing its HTML dependencies. Reproduced on the exact committed code with `python -S -m scanner.state_merge --help` and `python -S -m scripts.state_publish --help`: both failed importing requests from the unrelated relationship tracer. The publisher now uses the same monotone retry observation merge as the full scanner, but only for the exact one-file source audit artifact. A stale or tied observation cannot overwrite a newer recovery; missing, irregular, malformed or extra input aborts before any write. Runtime container validation and the generation/scope/expected-head CAS remain in place. Both entrypoints run explicitly with `-S` to prove the publisher needs no site packages, while the read-only audit network job retains its dependencies.
+
+The compressed-branch proof now compares all three scoped writers, including source audit, against raw and hydrated copies of the actual state. Neither proof contacts Sheets, dispatches a scan, nor changes production state. Manual-only audit is unchanged; no new schedule or branch cutover.
+
+On the 31 December 04:00 ICT snapshot (main d7dcddce3fe607fa93370e8b904e00b7bd1cde28), a dependency-free scoped no-op completed in 3.403 seconds locally, preserved all 450 source retry records and byte-identical digests for all 14 runtime files. All three scoped writer parity checks passed against disposable copies. A timing for a no-op is not a production scanner throughput measurement.
