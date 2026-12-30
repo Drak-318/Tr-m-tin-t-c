@@ -559,4 +559,16 @@ testLaneSourceAndReceiptHealth();
   const early={...actual,job:{steps:[{...actual.job.steps[0],started_at:"2026-12-26T23:10:00Z"}]},run:{created_at:"2026-12-26T23:05:00Z"}};
   assert.equal(scheduler.openingScanHealth([early,actual],now).warnings.length,0);
   assert.equal(scheduler.openingScanHealth([actual],opening+90*60000).warnings.length,0);
+  const previousReport=Date.parse("2026-12-26T17:04:11Z"); // 00:04 Vietnam
+  const late=opening+70*60000;
+  const lateReport=scheduler.summarizeDataHealth([{finished_at:new Date(previousReport).toISOString()}],late);
+  assert.equal(lateReport.latestReportAt,previousReport);
+  const lateMissing=scheduler.openingScanHealth([skipped,queued],late,lateReport.latestReportAt);
+  assert.ok(lateMissing.warnings.some(w=>w.includes("70 phút")&&w.includes("báo cáo gần nhất vẫn trước 06:00")));
+  assert.equal(scheduler.openingScanHealth([skipped],late).warnings.length,0);
+  assert.equal(scheduler.openingScanHealth([skipped],late,opening+20*60000).warnings.length,0);
+  assert.equal(scheduler.openingScanHealth([skipped],now,opening+20*60000).warnings.length,0);
+  assert.equal(scheduler.openingScanHealth([actual],late,previousReport).warnings.length,0);
+  assert.equal(scheduler.openingScanHealth([skipped],late,late+60000).warnings.length,0);
+  assert.equal(scheduler.openingScanHealth([skipped],opening-60000,previousReport).warnings.length,0);
 }

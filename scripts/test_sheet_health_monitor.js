@@ -15,7 +15,19 @@ result=assess(now-10*60000,now-20*60000,metrics,now);
 assert.equal(result.alerts.length,0);
 result=assess(NaN,NaN,{},now);
 assert.equal(result.alerts.length,3);
-console.log("Independent Sheets monitor: timestamp, quiet-data, overnight and missing-metrics tests passed.");
+// Report timestamp after midnight but before the 06:00 opening is still old.
+const opening=parse("19/12/2026 06:00:00"), oldReport=parse("19/12/2026 00:04:11");
+const staleAt=(minutes,report=oldReport)=>assess(report,oldReport,metrics,opening+minutes*60000).alerts.filter(a=>a.code==="REPORT_STALE");
+assert.equal(staleAt(-1).length,0);
+assert.equal(staleAt(29).length,0);
+assert.equal(staleAt(30).length,1);
+assert.ok(staleAt(30)[0].text.includes("30 phút từ 06:00"));
+assert.equal(staleAt(70).length,1);
+assert.ok(staleAt(70)[0].text.includes("70 phút từ 06:00"));
+assert.equal(staleAt(30,opening+5*60000).length,0);
+assert.equal(staleAt(70,opening+20*60000).length,0);
+assert.ok(staleAt(100,opening+20*60000)[0].text.includes("quá 60 phút"));
+console.log("Independent Sheets monitor: timestamp, opening delay, quiet-data, overnight and missing-metrics tests passed.");
 
 const decide=ctx.tramHealthNotification_;
 let state={}, t=now;

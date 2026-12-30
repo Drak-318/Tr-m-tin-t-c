@@ -9,6 +9,7 @@ const TRAM_HEALTH = {
   stateKey: "TRAM_HEALTH_MONITOR_STATE_V2",
   recipientKey: "TRAM_HEALTH_MONITOR_RECIPIENT",
   reportMinutes: 60,
+  openingReportMinutes: 30,
   quietMinutes: 90,
   quietEmailMinutes: 240,
   sourceChecks: 4,
@@ -43,7 +44,15 @@ function tramHealthAssess_(reportTime, latestDoc, metrics, now) {
   const future = v => Number.isFinite(v) && v > now + 5*60000;
   const reportAge = Number.isFinite(reportTime) && !future(reportTime) ? tramHealthActiveMinutes_(reportTime,now) : null;
   const docAge = Number.isFinite(latestDoc) && !future(latestDoc) ? tramHealthActiveMinutes_(latestDoc,now) : null;
-  if (reportAge === null || reportAge > TRAM_HEALTH.reportMinutes) alerts.push({code:"REPORT_STALE",text:"Báo cáo điều hành thiếu, sai thời gian hoặc quá 60 phút trong giờ quét."});
+  const local=new Date(now+420*60000);
+  const opening=Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate(),6)-420*60000;
+  // The previous report can finish shortly after midnight. It still is not a
+  // report from today's opening. Keep the existing alert key and debounce:
+  // this detects no new report, not that no job exists or data was lost.
+  const openingLate=reportAge!==null && reportTime<opening &&
+    now-opening>=TRAM_HEALTH.openingReportMinutes*60000;
+  if (openingLate) alerts.push({code:"REPORT_STALE",text:"Đã quá "+Math.floor((now-opening)/60000)+" phút từ 06:00 nhưng chưa có báo cáo điều hành mới; kiểm tra lịch quét."});
+  else if (reportAge === null || reportAge > TRAM_HEALTH.reportMinutes) alerts.push({code:"REPORT_STALE",text:"Báo cáo điều hành thiếu, sai thời gian hoặc quá 60 phút trong giờ quét."});
   if (docAge === null) alerts.push({code:"DOC_TIME_UNKNOWN",text:"Không xác định được thời gian văn bản mới nhất; cần kiểm tra cột thời gian."});
   else if (docAge >= TRAM_HEALTH.quietMinutes) alerts.push({code:"DOC_QUIET",text:"Không có dòng văn bản mới trong "+Math.floor(docAge)+" phút hoạt động; cần đối chiếu, chưa phải bằng chứng lỗi."});
   if (Number(metrics["Gói dữ liệu chưa xác nhận"]) > 0) alerts.push({code:"PENDING_EXPORT",text:"Còn gói dữ liệu chưa xác nhận: "+metrics["Gói dữ liệu chưa xác nhận"]+"."});

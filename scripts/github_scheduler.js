@@ -51,7 +51,7 @@ function scanMinutesBetween(from, to) {
 // A skipped gate or setup-only job is not evidence the 06:00 scan resumed.
 // The job list is bounded; make an opening-delay warning only within the
 // first operating hour, and label timestamps as observed, not exhaustive.
-function openingScanHealth(scanJobs, now) {
+function openingScanHealth(scanJobs, now, latestReportAt = null) {
   const local = new Date(now + 420 * 60_000);
   const opening = Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate(),6)-420*60_000;
   const elapsed = (now-opening)/60000;
@@ -83,10 +83,18 @@ function openingScanHealth(scanJobs, now) {
     ["Phút từ 06:00 đến bước quét quan sát",minutes===null?"Chưa đo được":String(minutes)]
   ];
   const warnings=[];
-  if (elapsed<=60 && elapsed>15 && (first===null || (first-opening)/60000>15)) {
-    warnings.push(first===null
-      ? "Đã qua "+Math.floor(elapsed)+" phút từ 06:00 nhưng chưa thấy bước quét thực sự trong danh sách job; kiểm tra lịch GitHub/runner."
-      : "Bước quét sáng sớm nhất quan sát được khởi động sau "+minutes+" phút; vượt mục tiêu 15 phút. Chưa phải bằng chứng mất văn bản.");
+  const reportValid=Number.isFinite(latestReportAt) && latestReportAt<=now;
+  const reportSinceOpening=reportValid && latestReportAt>=opening;
+  // Later in the day bounded job history alone cannot prove a missing first
+  // start. However, a real last report still before opening corroborates the
+  // missing job evidence; do not silently lose that warning at 07:00.
+  if (elapsed>15 && first===null && !reportSinceOpening &&
+      (elapsed<=60 || reportValid)) {
+    warnings.push("Đã qua "+Math.floor(elapsed)+" phút từ 06:00 nhưng chưa thấy bước quét thực sự trong danh sách job"+
+      (reportValid ? " và báo cáo gần nhất vẫn trước 06:00" : "")+
+      "; kiểm tra lịch GitHub/runner.");
+  } else if (elapsed<=60 && elapsed>15 && first!==null && (first-opening)/60000>15) {
+    warnings.push("Bước quét sáng sớm nhất quan sát được khởi động sau "+minutes+" phút; vượt mục tiêu 15 phút. Chưa phải bằng chứng mất văn bản.");
   }
   return {rows,warnings};
 }
@@ -193,7 +201,7 @@ function summarizeDataHealth(history, now = Date.now()) {
   if (pending === null || added === null) warnings.push("Báo cáo thiếu số liệu xác nhận Sheets.");
   const laneHealth = laneDataHealth(ordered, now);
   warnings.push(...laneHealth.warnings);
-  return {rows: [
+  return {latestReportAt: Date.parse(latest.finished_at), rows: [
     ["Báo cáo dữ liệu gần nhất (UTC)", latest.finished_at],
     ["Tuổi báo cáo (phút)", String(Math.round(age))],
     ["Tuổi báo cáo trong giờ quét (phút)", String(Math.round(activeAge))],
@@ -493,7 +501,7 @@ module.exports = async function runScheduler({ github, context, core, pdfQueue =
   }
   
   const health = readDataHealth(now);
-  const openingHealth = openingScanHealth(scanJobs,now);
+  const openingHealth = openingScanHealth(scanJobs,now,health.latestReportAt);
   if (inScanWindow) for (const warning of [...health.warnings,...openingHealth.warnings]) core.warning(warning);
   await core.summary
     .addHeading("Trạm Tin Tức – Bộ điều phối GitHub")
