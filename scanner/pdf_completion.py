@@ -1775,15 +1775,24 @@ def triage_pdf_backlog(queue,now=None):
         stats["number_conflict"]+=int(conflict)
     return stats
 
-def pdf_lane_view(queue,lane,now=None):
-    """Filter selection only; all mutations still target the original queue."""
+def pdf_lane_view(queue,lane,now=None,*,include_fresh_audits=False):
+    """Filter selection only; all mutations still target the original queue.
+
+    The isolated backlog verifier may also stage a fresh, independently
+    audited original already in the registry. Such proof needs no network
+    search, and the shared publisher still applies stale/receipt guards.
+    Ordinary fresh discoveries and unverified candidate hints remain in
+    the fresh scanner lane so the worker never duplicates its network work.
+    """
     if lane=="all":
         return queue
     if lane not in {"fresh","backlog"}:
         raise ValueError("Unknown PDF lane")
     now=now or datetime.now(timezone.utc)
+    hints=pdf_candidate_hints() if lane=="backlog" and include_fresh_audits else {}
     return {**queue,"items":{ref:row for ref,row in queue.get("items",{}).items()
-                            if fresh_discovery(row,now)==(lane=="fresh")}}
+                            if fresh_discovery(row,now)==(lane=="fresh")
+                            or (hints and audited_pdf_proof(ref,row,hints,now))}}
 
 
 def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver_health=None,lane="all",verify_only=False,lookup=None):
@@ -1915,7 +1924,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
             row["last_error"]=type(exc).__name__
             row["retry_after"]=(datetime.now(timezone.utc)+timedelta(minutes=120)).isoformat(timespec="seconds")
         return ref,row
-    due=select_due(pdf_lane_view(queue,lane,lane_now),limit,include_ready=False)
+    due=select_due(pdf_lane_view(queue,lane,lane_now,include_fresh_audits=verify_only),limit,include_ready=False)
     with ThreadPoolExecutor(max_workers=3) as pool:
         for offset in range(0,len(due),3):
             if remaining(deadline)<1:

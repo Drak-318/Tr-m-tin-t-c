@@ -400,6 +400,10 @@ def is_legal_news_article(url):
             return bool(re.search(r"-\d{12,}\.htm$",path))
         if host=="kcb.vn":
             return bool(re.fullmatch(r"/tin-tuc/[^/]+\.html",path))
+        if host=="moj.gov.vn":
+            # News about drafting is not the proposed legal instrument;
+            # dedicated public document/draft routes remain distinct.
+            return bool(re.fullmatch(r"/portal/tin-tuc/chi-tiet/[^/]+\.html",path))
         if host=="luatvietnam.vn" or host.endswith(".luatvietnam.vn"):
             return path.endswith("-article.html") or path.startswith("/tin-van-ban-moi/")
         if host=="thuvienphapluat.vn" or host.endswith(".thuvienphapluat.vn"):
@@ -427,7 +431,7 @@ def is_draft_feedback_report(title):
     # An internal instruction to submit comments on a draft is not the draft
     # itself or a public invitation to comment. Keep actual drafts and broad
     # consultations eligible; only the explicit assignment phrase qualifies.
-    if re.match(r"^\s*(?:(?:công văn|văn bản)\s+(?:số\s*)?\d{1,7}/[\wĐđ-]+\s+)?(?:v\s*/\s*v|về việc)\s+giao\s+góp ý\s+hồ sơ\s+dự thảo\b",low):
+    if re.match(r"^\s*(?:(?:công văn|văn bản)\s+(?:số\s*)?\d{1,7}/[\wĐđ-]+\s+)?(?:v\s*/\s*v|về việc)\s+giao\s+góp ý\s+(?:hồ sơ\s+dự thảo\b|dự thảo\s+(?:kế hoạch|nghị định|thông tư|quyết định|nghị quyết|luật|văn bản|đề án|chỉ thị)\b)",low):
         return True
     return bool(re.search(r"^\s*(?:bản\s+|bảng\s+|báo cáo\s+|tài liệu\s+)?(?:tổng hợp(?:,?\s+tiếp thu)?|tiếp thu|giải trình)(?:.{0,90})?(?:ý kiến|góp ý)",low))
 
