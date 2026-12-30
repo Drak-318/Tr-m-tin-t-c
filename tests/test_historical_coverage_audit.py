@@ -39,3 +39,11 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
         n="14/2026/TT-BCT"
         registry={n:{"agency":"Bộ Giáo dục và Đào tạo","date":"2026-03-25","catalogue":"https://vanban.chinhphu.vn/?pageid=27160&docid=217885"}}
         self.assertEqual(historical_coverage_audit([n],{},date(2026,12,25),registry),[])
+
+    def test_december_30_catalogue_checks_classify_two_old_gaps_only(self):
+        gaps=["209/2026/NĐ-CP","11/2026/TT-BXD","05/2026/TT-BCA","4031/QĐ-BYT"]
+        rows=historical_coverage_audit(gaps,{},date(2026,12,30))
+        self.assertEqual({row["number"]:row["date"] for row in rows},
+                         {"209/2026/NĐ-CP":"2026-06-15","11/2026/TT-BXD":"2026-03-31"})
+        self.assertEqual(len(gaps),4)
+        self.assertEqual(historical_coverage_audit(gaps,{"209/2026/NĐ-CP":{date(2026,12,30)}},date(2026,12,30))[0]["number"],"11/2026/TT-BXD")
