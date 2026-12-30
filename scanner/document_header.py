@@ -144,7 +144,7 @@ def needs_header_subject_refresh(result):
     if re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",own) and not result.get("agency") and result.get("chair_wrap_masthead_parser")!=1:
         return True
     if (re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",own) and result.get("chair_masthead_parser")!=1
-            or re.fullmatch(r"\d{1,7}/C[ĐD]-CT",own) and result.get("tax_masthead_parser")!=1):
+            or re.fullmatch(r"\d{1,7}/(?:C[ĐD]-CT|CT-PC)",own) and result.get("tax_masthead_parser")!=1):
         return True
     return needs_local_dispatch_issuer_refresh(result) or needs_plan_subject_refresh(result) or (
         result.get("doc_type")=="Văn bản hợp nhất"
@@ -448,9 +448,11 @@ def parse_header(text, allow_undated_law=False):
     # Do not promote a signatory, addressee, Gazette stamp, or cited body.
     is_chair=bool(re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-CTUBND",number))
     is_tax_dispatch=bool(re.fullmatch(r"\d{1,7}/C[ĐD]-CT",number))
+    is_tax_letter=(boundary is None and bool(re.fullmatch(r"\d{1,7}/CT-PC",number))
+                   and any(re.search(r"(?:^|\s)v\s*/\s*v\b",line,re.I) for line in head))
     is_education_dispatch=bool(re.fullmatch(r"\d{1,7}/SGDĐT-QLCL",number))
     own_masthead=[]
-    if ((is_chair or is_tax_dispatch) and boundary is not None) or is_education_dispatch:
+    if ((is_chair or is_tax_dispatch) and boundary is not None) or is_education_dispatch or is_tax_letter:
         for line in identity_head[:18]:
             if re.search(r"(?i)(?:^|\s)(?:số|so)\s*[:：]?\s*\d",line):
                 break
@@ -486,7 +488,7 @@ def parse_header(text, allow_undated_law=False):
             agency=next(iter(candidates))
         else:
             agency=""
-    if is_tax_dispatch and boundary is not None:
+    if (is_tax_dispatch and boundary is not None) or is_tax_letter:
         tax_masthead=any(a=="bo tai chinh" and b=="cuc thue" for a,b in zip(own_masthead,own_masthead[1:]))
         if tax_masthead:
             agency="Cục Thuế"
@@ -596,7 +598,8 @@ def parse_header(text, allow_undated_law=False):
     if is_chair:
         result["chair_masthead_parser"]=1
         result["chair_wrap_masthead_parser"]=1
-    if is_tax_dispatch: result["tax_masthead_parser"]=1
+    if is_tax_dispatch or re.fullmatch(r"\d{1,7}/CT-PC",number): result["tax_masthead_parser"]=1
+    if is_tax_letter and tax_masthead: result["issuer_masthead_evidence"]=True
     if is_education_dispatch: result["education_masthead_parser"]=1
     if kind=="Quyết định" and number.endswith(("/QĐ-UBND","/QĐ-CTUBND")):
         if investment_heading is not None:

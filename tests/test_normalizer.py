@@ -7,6 +7,24 @@ from scanner.normalizer import (
 
 class NormalizerTests(unittest.TestCase):
 
+    def test_actual_ct_pc_tax_dispatch_catalogue_issuer(self):
+        from scanner.normalizer import resolve_document_agency
+        number="10020/CT-PC"
+        title="Công văn 10020/CT-PC 2026 của Cục Thuế về việc triển khai thực hiện Điều 9, Điều 11 và khoản 1 Điều 131 Luật Xử lý vi phạm hành chính"
+        url="https://luatvietnam.vn/thue/cong-van-10020-ct-pc-2026-cua-cuc-thue-ve-trien-khai-dieu-9-11-va-khoan-1-dieu-131-luat-xu-ly-vi-pham-hanh-chinh-462703-d6.html"
+        agency="LuatVietnam - Văn bản mới - Tìm nâng cao"
+        row={"doc_number":number,"link":url,"issue_date":"2026-12-28"}
+        self.assertEqual(resolve_document_agency(title,number,"Công văn",agency,evidence=row),("Cục Thuế","catalogue_title_slug"))
+        self.assertFalse(issuer_from_document_number(number))
+        for changed in ({**row,"link":url.replace("10020-ct-pc","10021-ct-pc")},
+                        {**row,"link":url.replace("luatvietnam.vn","example.org")},
+                        {**row,"link":url.replace("2026-cua","2025-cua")},
+                        {**row,"issue_date":"2025-12-28"},{**row,"detail_identity_conflict":True},
+                        {**row,"doc_number":"10021/CT-PC"}):
+            self.assertEqual(resolve_document_agency(title,number,"Công văn",agency,evidence=changed)[0],agency)
+        self.assertEqual(resolve_document_agency(title.replace("của Cục Thuế","của Thuế tỉnh Hà Nội"),number,"Công văn",agency,evidence=row)[0],agency)
+        self.assertEqual(resolve_document_agency(title,number,"Công văn","Thuế tỉnh Hà Nội",evidence={**row,"header_evidence":True})[0],"Thuế tỉnh Hà Nội")
+
     def test_proposal_does_not_borrow_resolution_number(self):
         self.assertEqual(extract_doc_info("Tờ trình về việc sửa đổi Nghị quyết số 65/NQ-HĐND"),("Tờ trình",None))
         self.assertEqual(extract_doc_info("Tờ trình số 12/TTr-UBND về việc sửa đổi Nghị quyết số 65/NQ-HĐND"),("Tờ trình","12/TTR-UBND"))

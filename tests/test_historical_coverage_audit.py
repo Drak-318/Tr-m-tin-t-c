@@ -30,6 +30,11 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
         self.assertEqual({r["number"] for r in rows},set(refs))
         self.assertEqual(len(gaps),10)
 
+    def test_april_education_circular_remains_historical_only(self):
+        n="30/2026/TT-BGDĐT"
+        self.assertEqual(historical_coverage_audit([n],{},date(2026,12,30))[0]["date"],"2026-04-14")
+        self.assertEqual(historical_coverage_audit([n],{n:{date(2026,12,29)}},date(2026,12,30)),[])
+
     def test_circular_requires_exact_canonical_issuer(self):
         n="14/2026/TT-BCT"
         registry={n:{"agency":"Bộ Giáo dục và Đào tạo","date":"2026-03-25","catalogue":"https://vanban.chinhphu.vn/?pageid=27160&docid=217885"}}
