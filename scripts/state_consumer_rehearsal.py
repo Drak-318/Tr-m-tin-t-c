@@ -116,6 +116,57 @@ def prove_scoped_writers(raw,hydrated):
     return checked
 
 
+def prove_complete_writer(raw, hydrated):
+    """Rehearse the 13-file scanner merge on immutable raw/hydrated copies.
+
+    The scanner has intentional normalization and bounded history/trace
+    retention. Require equal result/bytes on both paths, and preserve the
+    authoritative dedup identities, export/PDF queues and scheduler state.
+    Report actual byte differences rather than treating formatting changes
+    as lost data. There are no new discoveries or synthetic receipts.
+    """
+    import shutil
+    import tempfile
+    from scanner.state_merge import merge_state_files
+    from scripts.state_inventory import inventory
+
+    with tempfile.TemporaryDirectory(prefix="ttt-complete-writer-proof-") as tmp:
+        root=Path(tmp)
+        local=root/"local"
+        shutil.copytree(raw,local/"data")
+        expected={}
+        critical={
+            "seen_documents": ("documents","urls"),
+            "sheets_export_queue": ("items",),
+            "pdf_completion_queue": ("items","subjects"),
+        }
+        for name, keys in critical.items():
+            state=json.loads((local/"data"/(name+".json")).read_text(encoding="utf-8"))
+            expected[name]={key:state.get(key,{} if key=="subjects" else None) for key in keys}
+        outcomes=[]
+        for name, source in (("raw",raw),("hydrated",hydrated)):
+            dest=root/name
+            shutil.copytree(source,dest/"data")
+            before=inventory(dest)
+            summary=merge_state_files(local,dest)
+            after=inventory(dest)
+            if before["scheduler_health"]!=after["scheduler_health"]:
+                raise ValueError("Unowned scheduler state changed")
+            for critical_name, collections in expected.items():
+                state=json.loads((dest/"data"/(critical_name+".json")).read_text(encoding="utf-8"))
+                if any(state.get(key,{} if key=="subjects" else None)!=value for key,value in collections.items()):
+                    raise ValueError("Complete scanner lost authoritative state: "+critical_name)
+            outcomes.append((before,after,summary))
+        if outcomes[0]!=outcomes[1]:
+            raise ValueError("Complete scanner hydration parity mismatch")
+        before,after,summary=outcomes[0]
+        return {"complete_writer_checks":1,
+                "complete_writer_changed_files":sum(before[name]!=after[name] for name in RUNTIME),
+                "complete_writer_documents":summary["documents"],
+                "complete_writer_history":summary["history"],
+                "complete_writer_relationships":summary["relationships"]}
+
+
 def prove_consumers(source_root, commit, restored, raw_root):
     """Source state is read from immutable objects, never mutable raw files."""
     raw = Path(raw_root)
@@ -133,4 +184,5 @@ def prove_consumers(source_root, commit, restored, raw_root):
         text=True, timeout=60))
     if outcome != {"watchdog_checks": 5}:
         raise ValueError("Unexpected watchdog proof result")
-    return {"mcp_checks": checked, **outcome, "scoped_writer_checks":prove_scoped_writers(raw,hydrated)}
+    return {"mcp_checks": checked, **outcome, "scoped_writer_checks":prove_scoped_writers(raw,hydrated),
+            **prove_complete_writer(raw,hydrated)}
