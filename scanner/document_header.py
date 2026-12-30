@@ -141,7 +141,10 @@ def needs_ttr_header_refresh(result):
                      or re.search(r"\s_{3,}\s*$",str(result.get("title","")))))
 
 
-def needs_header_subject_refresh(result):
+def needs_header_subject_refresh(result,kind="pdf"):
+    from .pdf_layout import missing_printed_agency
+    if kind=="pdf" and missing_printed_agency(result) and result.get("layout_masthead_checked")!=1 and shutil.which("pdftotext"):
+        return True
     if needs_ttr_header_refresh(result):
         return True
     own=canonical_number(result.get("doc_number"))
@@ -731,8 +734,21 @@ def extract_header_bytes(data,kind,enable_ocr=True):
                 # Inspect the first page for identity; only undated laws need the closing pages.
                 text=page.get_text("text",sort=True)
                 result=parse_header(text)
-                if result: return result
+                if result:
+                    from .pdf_layout import missing_printed_agency,recover_layout_header
+                    if missing_printed_agency(result):
+                        layout=recover_layout_header(data,text)
+                        # Never overwrite a positive serial/date disagreement.
+                        if layout and all(layout.get(k)==result.get(k) for k in ("doc_number","issue_date","doc_type")):
+                            return layout
+                    return result
                 identity=parse_header(text,allow_undated_law=True)
+                if not identity:
+                    # Optional bounded layout cross-check before image OCR.
+                    # Both extractors must agree on the actual printed header.
+                    from .pdf_layout import recover_layout_header
+                    layout=recover_layout_header(data,text)
+                    if layout:return layout
                 if not identity and enable_ocr:
                     # Scan-first PDFs may have handwritten numbers. Give the upper
                     # header a higher-resolution pass before the ordinary full page.
@@ -936,10 +952,16 @@ def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False)
     with _CACHE_LOCK:
         _load_header_cache()
         cached=_CONTENT_CACHE.get(key)
-        if (cached and not needs_header_subject_refresh(cached)
+        if (cached and not needs_header_subject_refresh(cached,kind)
                 and (not require_issuer_masthead or cached.get("issuer_masthead_evidence") or cached.get("issuer_masthead_parser")==2)):
             return dict(cached)
     result=extract_header_bytes(data,kind,enable_ocr)
+    if kind=="pdf":
+        from .pdf_layout import missing_printed_agency
+        # One scoped cache refresh per old missing-issuer value. If it still
+        # cannot be proved, preserve existing review instead of retry storms.
+        if missing_printed_agency(result) and shutil.which("pdftotext"):
+            result={**result,"layout_masthead_checked":1}
     if result and (result.get("header_evidence") or non_instrument_kind(result)):
         with _CACHE_LOCK:
             _CONTENT_CACHE[key]=dict(result)
@@ -969,7 +991,7 @@ def fetch_document_header(session,url,kind,domains,config):
                 previous=dict(_VALIDATOR_CACHE.get(key,{}))
             headers={}
             # Force a bounded full refresh every six hours even if the server keeps stale validators.
-            if (not needs_header_subject_refresh(previous.get("result",{}))
+            if (not needs_header_subject_refresh(previous.get("result",{}),kind)
                     and (not config.get("require_issuer_masthead") or previous.get("result",{}).get("issuer_masthead_evidence")
                          or previous.get("result",{}).get("issuer_masthead_parser")==2)
                     and not signed_resolution_number_conflicts(url,previous.get("result",{}))

@@ -36,3 +36,30 @@ repair is not blindly retried; inspect the journal and both tables. If Sheets
 was corrected but GitHub state was not published, a fresh count-zero readback
 can recover the state. Quiet hours prevent apply; there is no new scheduler.
 The legacy 15.17 live receiver remains a blocker, not evidence of deployment.
+
+## Generalized split-overlay extraction (02h)
+In a separate local replay, downloaded the 5 prior public PDFs and two new
+Ninh Bình PDFs (417/KH-UBND, 4258/QĐ-UBND), checked SHA and visual first
+page. The old strict sorted PyMuPDF text parser alone returned no header
+for any of the six genuine instruments because of interleaved/staggered
+number/date overlays. The new bounded Poppler cross-check recovers all six
+without OCR or hash-exception shortcuts; image-only Bản nhận xét 2583 remains
+unrecognized in this path and its exact non-instrument hash guard is unchanged.
+Both text engines must agree on own printed serial, date components, issuer,
+national motto and formal heading; title comes from the horizontal primary
+subject, not Poppler's diagonal watermark fragments. Intermediate text fixtures
+are in tests/fixtures/pdf_layout_20261231.json. Results are a seven-file targeted
+replay, not a measured production recall rate. The new Ninh Bình originals:
+- 417/KH-UBND, 11/12/2026, UBND tỉnh Ninh Bình, SHA
+  bcb34898d66fe0bbdf3045bddfc7365df5b0d4ae252d9f40573d105bb967c3eb.
+  Actual Sheet agency blank; do not retroactively edit it.
+- 4258/QĐ-UBND, 26/11/2026, UBND tỉnh Ninh Bình, SHA
+  591716a402afd4a165be1e72386f65138ddb92c48b5f446c59791477209fce75.
+  Actual title includes issuer repeated at end; correct title on first page
+  ends “cơ cấu tổ chức của Sở Y tế tỉnh Ninh Bình”.
+The optional Poppler tool runs on only the observed code families, once for
+the first page, with 5-second timeout, 32 MiB input and 128 KiB text acceptance
+limits. Missing binary, split/contradictory identity or date all leave the
+existing OCR/review route intact. No blanket cache invalidation: old scoped
+missing-issuer headers are refreshed at most once if the tool is installed.
+No paid API, new schedule, PDF delivery, or live metadata repair.
