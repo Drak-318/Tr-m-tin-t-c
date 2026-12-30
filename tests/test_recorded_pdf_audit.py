@@ -62,7 +62,8 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),90)
+        self.assertEqual(len(refs),91)
+        self.assertIn("27/2026/NĐ-CP",refs)
         self.assertIn("218/2026/NĐ-CP",refs)
         self.assertIn("09/2026/TT-BTP",refs)
         self.assertIn("02/2026/TT-NHNN",refs)
