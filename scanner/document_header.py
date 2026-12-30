@@ -133,7 +133,17 @@ def local_organizer_masthead(number,identity_head,subject_head,authority_line):
 
 
 
+def needs_ttr_header_refresh(result):
+    """Refresh only a Tờ trình whose old header retained a rule or motto."""
+    own=canonical_number(result.get("doc_number"))
+    return bool(re.fullmatch(r"\d{1,7}/TTR-UBND",own)
+                and (re.search(r"\bdoc_+lap\b",fold(str(result.get("agency",""))))
+                     or re.search(r"\s_{3,}\s*$",str(result.get("title","")))))
+
+
 def needs_header_subject_refresh(result):
+    if needs_ttr_header_refresh(result):
+        return True
     own=canonical_number(result.get("doc_number"))
     if (re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-BTC",own)
             and result.get("organizer_masthead_parser")!=1
@@ -256,6 +266,8 @@ def ocop_certificate_reference(head):
     return ""
 
 def needs_deep_header_refresh(result):
+    if needs_ttr_header_refresh(result):
+        return True
     # Only the independently reviewed misidentified file/number, not every
     # NQ-HĐND with this serial or every press article. A replaced file is read
     # again before accepting its identity; the old Sheet receipt is untouched.
@@ -286,6 +298,8 @@ def needs_exact_review_refresh(url,result,sha256):
     decoded=unquote(str(url or ""))
     if decoded in BDTTG_1013_URLS and sha256==BDTTG_1013_SHA:
         return (result.get("doc_number"),result.get("issue_date"),result.get("verification_method"))!=(BDTTG_1013_NUMBER,"2026-12-11","reviewed_scan_sha256")
+    if decoded=="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/815_TTr_UBND_pl.pdf" and sha256=="ee21c75dc3515fabdc27e0c053a97bda0acbc4a6f18ea1e981bcfa7592f3aa39":
+        return result.get("non_instrument")!="reviewed_appendix"
     if decoded=="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/4119_QĐ_UBND_hdan.pdf" and sha256=="79c2b80f1e28ae27a6b5990d3cab892e5fc035a340942f6b516d2c7983e0bc99":
         return result.get("non_instrument")!="reviewed_appendix"
     if decoded in BDTTG_1013_APPENDIX_URLS and sha256==BDTTG_1013_APPENDIX_SHA:
@@ -327,7 +341,7 @@ def parse_header(text, allow_undated_law=False):
     # A subject may quote a different number and date; never use those as
     # the issuing identity. Letter/law layouts without this boundary retain
     # their conservative existing handling.
-    kind_heading=r"(?:thong tu|nghi dinh|quyet dinh|nghi quyet(?: lien tich)?|chi thi|thong bao|cong dien|ke hoach|bao cao|huong dan|van ban hop nhat|phap lenh)"
+    kind_heading=r"(?:thong tu|nghi dinh|quyet dinh|nghi quyet(?: lien tich)?|chi thi|thong bao|cong dien|ke hoach|bao cao|huong dan|van ban hop nhat|phap lenh|to trinh)"
     boundary=next((i for i,line in enumerate(head[:24])
                    if re.fullmatch(kind_heading,fold(line).strip(" .:;\"'’‘–—-"))),None)
     # A press release may quote an entire instrument number, its date and
@@ -405,8 +419,10 @@ def parse_header(text, allow_undated_law=False):
     def authority_line(line):
         # Accent loss is common in scanned PDF layers (e.g. XÃ HOI).
         # Fold only for locating the motto; retain the original agency spelling.
-        m=re.search(r"(?:^|\s)(?:cong\s+hoa\s+xa\s+hoi\b|doc\s+lap\s*(?:[-–—]\s*)?tu\s+do\b)",fold(line))
-        return line[:m.start()].strip() if m else line.strip()
+        # The PDF layout may put the national motto's horizontal rule
+        # between "Độc" and "lập" in the same text line as the issuer.
+        m=re.search(r"(?:^|\s)(?:cong\s+hoa\s+xa\s+hoi\b|doc[\s_]+lap\s*(?:[-–—]\s*)?tu\s+do\b)",fold(line))
+        return line[:m.start()].strip(" _") if m else line.strip(" _")
     # In a provincial dispatch the subject may wrap across lines and begin
     # a cited ministry's name at the left edge. Authority must be read from
     # the masthead only, before the V/v subject begins.
@@ -612,6 +628,8 @@ def parse_header(text, allow_undated_law=False):
         if boundary is not None and fold(head[boundary]).strip(" .:;–—-")=="ke hoach":
             title=plan_subject(text)
         result["plan_subject_parser"]=2
+    if kind=="Tờ trình":
+        title=re.sub(r"\s_{3,}\s*$","",title).strip()
     if title and len(title)<=800: result["title"]=title
     if requires_land_case_header(title,kind,number) and dates:
         # Only an explicit addressee plus an operative land-recovery clause
@@ -840,6 +858,9 @@ def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False)
                 "title":"Quyết định 1013/QĐ-BDTTG về việc công bố thủ tục hành chính mới ban hành, được sửa đổi, bổ sung và bị bãi bỏ trong lĩnh vực tín ngưỡng, tôn giáo thuộc phạm vi chức năng quản lý của Bộ Dân tộc và Tôn giáo",
                 "verification_method":"reviewed_scan_sha256"}
     # Actual standalone attachment only cites its parent 4119 in the heading.
+    # Five actual budget appendices I–V cite the Tờ trình, not a new instrument.
+    if kind=="pdf" and digest=="ee21c75dc3515fabdc27e0c053a97bda0acbc4a6f18ea1e981bcfa7592f3aa39":
+        return {"non_instrument":"reviewed_appendix","cited_document_number":"815/TTR-UBND"}
     if kind=="pdf" and digest=="79c2b80f1e28ae27a6b5990d3cab892e5fc035a340942f6b516d2c7983e0bc99":
         return {"non_instrument":"reviewed_appendix","cited_decision_number":"4119/QĐ-UBND"}
     if kind=="pdf" and digest==BDTTG_1013_APPENDIX_SHA:

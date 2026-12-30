@@ -47,6 +47,34 @@ class DaklakOwnDetailTests(unittest.TestCase):
         self.assertEqual([(c["url"],c["number"]) for c in candidates],[(FILE,N),(ANNEX,"")])
         self.assertTrue(verified_primary(lead,HEADER,FILE,"pdf"))
 
+    def test_actual_ttr_number_and_primary_not_catalogue_generic_type(self):
+        page=PAGE.replace("13129","13145")
+        pdf=FILE.replace("4119_QĐ","815_TTr")
+        annex=pdf.replace(".pdf","_pl.pdf")
+        number="815/TTR-UBND"
+        subject="Đề nghị ban hành Nghị quyết của Hội đồng nhân dân tỉnh quy định chính sách thu hút, đào tạo, hỗ trợ và phát triển nguồn nhân lực y tế trên địa bàn tỉnh Đắk Lắk giai đoạn 2027 - 2030"
+        html=HTML.replace(N,"815/TTr-UBND").replace("Quyết định "+SUBJECT,"Tờ trình "+subject).replace("<td>Quyết định</td>","<td>Công văn</td>").replace("28/12/2026","29/12/2026").replace(FILE,pdf).replace(ANNEX,annex)
+        # The original fixture has only one main file anchor; verify sibling.
+        lead=primary_candidate(self.soup(html),page)
+        self.assertEqual((lead["url"],lead["number"],lead["catalogue_issue_date"]),(pdf,number,"2026-12-29"))
+        candidates=discover_candidates(self.soup(html),page,["vpubnd.daklak.gov.vn"],limit=12,literal_files=True)
+        self.assertEqual([(c["url"],c["number"]) for c in candidates],[(pdf,number),(annex,"")])
+        header={**HEADER,"doc_number":number,"doc_type":"Tờ trình","title":subject,"issue_date":"2026-12-29"}
+        self.assertTrue(verified_primary(lead,header,pdf,"pdf"))
+        self.assertFalse(verified_primary(lead,{**header,"doc_type":"Công văn"},pdf,"pdf"))
+        self.assertFalse(verified_primary(lead,header,annex,"pdf"))
+        for wrong in (html.replace("815/TTr-UBND","816/TTr-UBND"),html.replace("Tờ trình "+subject,"Công văn "+subject),html.replace(pdf,annex)):
+            self.assertIsNone(primary_candidate(self.soup(wrong),page))
+        config={"detail_metadata_enrichment":True,"max_detail_enrichment":1}
+        parent={**PARENT,"link":page,"source_url":page,"doc_type":"Tờ trình","agency":"Văn phòng UBND tỉnh Đắk Lắk - 3","title":"Tờ trình "+subject,"document_date":"2026-12-29"}
+        child={**CHILD,**header,"link":pdf,"source_url":pdf,"attachment_url":pdf,"discovery_article_url":page,"document_date":"2026-12-29"}
+        self.assertEqual(proven_detail_parent_matches([parent],[child]),{0:{"matched_url":pdf,"matched_number":number,"status":"verified_detail_wrapper"}})
+        self.assertFalse(proven_detail_parent_matches([parent],[{**child,"agency":"UBND tỉnh khác"}]))
+        with patch("scanner.collectors.fetch_response",return_value=Mock(url=page,text=html,headers={"Content-Type":"text/html"})):
+            rows=enrich_items_from_detail(Mock(),[{"title":parent["title"],"link":page,"published_date":"2026-12-29"}],page,config)
+        self.assertTrue(rows[0]["_deep_parent"])
+        self.assertTrue(any(p.get("doc_number")==number and p.get("daklak_catalogue") for p in config["_deep_review"]))
+
     def test_conflicting_label_attachment_and_host_do_not_prove_identity(self):
         for bad in (HTML.replace(N,"4120/QĐ-UBND"),HTML.replace("Ngày ban hành","Ngày cập nhật"),
                     HTML.replace("Văn bản của tỉnh","UBND tỉnh"),HTML.replace("Tải File","hướng dẫn"),
@@ -109,6 +137,14 @@ class DaklakOwnDetailTests(unittest.TestCase):
             result=cached_header_bytes(b"fixture","pdf",False)
         self.assertEqual(non_instrument_kind(result),"reviewed_appendix")
         self.assertEqual(result["cited_decision_number"],N)
+        ttr_annex="https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/815_TTr_UBND_pl.pdf"
+        ttr_digest="ee21c75dc3515fabdc27e0c053a97bda0acbc4a6f18ea1e981bcfa7592f3aa39"
+        self.assertTrue(needs_exact_review_refresh(ttr_annex,{},ttr_digest))
+        self.assertFalse(needs_exact_review_refresh(ttr_annex,{},"0"*64))
+        with patch("scanner.document_header.hashlib.sha256",return_value=Mock(hexdigest=Mock(return_value=ttr_digest))):
+            result=cached_header_bytes(b"fixture","pdf",False)
+        self.assertEqual(non_instrument_kind(result),"reviewed_appendix")
+        self.assertEqual(result["cited_document_number"],"815/TTR-UBND")
 
     def test_case_specific_danang_news_vs_general_policy(self):
         title="Gia hạn 14 tháng tiến độ sử dụng đất đối với Công ty Cổ phần Đầu tư phát triển đô thị Ân Phú"

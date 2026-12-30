@@ -142,11 +142,10 @@ def proven_detail_parent_matches(rows, known_rows=()):
             continue
         issuer=str(row.get("agency") or "").strip()
         if key[0]=="daklak":
-            # The actual source registry label “Văn phòng UBND tỉnh Đắk Lắk - 4”
-            # is not a distinct issuer. Only inside this exact detail route,
-            # remove the observed numeric source suffix before comparison.
+            # Observed page-specific labels -3 and -4 are not issuers.
+            # Restrict aliases to the exact official detail route.
             issuer=re.sub(r"^văn phòng\s+","",issuer,flags=re.I)
-            issuer=re.sub(r"\s+- 4$","",issuer)
+            issuer=re.sub(r"\s+- [34]$","",issuer)
             if agency_key(issuer)!="ủy ban nhân dân tỉnh đắk lắk":
                 continue
         elif (issuer.casefold()!="ubnd tỉnh đồng nai - chỉ đạo điều hành"
