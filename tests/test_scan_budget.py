@@ -50,6 +50,48 @@ class ScanBudgetTests(unittest.TestCase):
             self.assertEqual(result["browser_status"],"error:TimeoutError")
 
 
+    def test_chronic_hard_transport_alternates_without_changing_http_retries(self):
+        from datetime import datetime,timedelta,timezone
+        from scanner.scan_budget import chronic_connect_probe_policy,repeated_connect_probe_url
+        source={"url":"https://bacninh.gov.vn/vi/web/so-noi-vu/van-ban-chi-dao"}
+        now=datetime(2026,12,30,14,tzinfo=timezone.utc)
+        error="CONNECTION: HTTPSConnectionPool(host='bacninh.gov.vn', port=443): Max retries exceeded with url: /vi/web/so-noi-vu/van-ban-chi-dao (Caused by NewConnectionError('[Errno 101] Network is unreachable'))"
+        row={"url":source["url"],"status":"retry_pending","attempts":73,"primary_access_ok":False,"http_status":None,
+             "last_items_collected":0,"fallback_used":False,"last_error":error,
+             "first_failed_at":(now-timedelta(days=14)).isoformat(),"last_failed_at":(now-timedelta(hours=1)).isoformat(),
+             "browser_attempted":True,"browser_status":"error:TimeoutError"}
+        self.assertEqual(repeated_connect_probe_url(source,{},row,now=now),"")
+        policy=chronic_connect_probe_policy(source,{},row,now=now)
+        self.assertEqual(policy["transport_kind"],"hard_transport")
+        self.assertTrue(policy["defer_browser"])
+        self.assertFalse(chronic_connect_probe_policy(source,{},dict(row,browser_attempted=False,browser_status="deferred_after_repeated_transport"),now=now)["defer_browser"])
+        for delta in ({"last_items_collected":1},{"fallback_used":True},{"attempts":5},{"http_status":403},
+                      {"last_error":error.replace("/van-ban-chi-dao","/other")},
+                      {"last_error":error.replace("Network is unreachable","Connection refused")},
+                      {"last_failed_at":(now-timedelta(days=3)).isoformat()},
+                      {"browser_status":"success"}):
+            self.assertEqual(chronic_connect_probe_policy(source,{},dict(row,**delta),now=now),{})
+
+    def test_hard_transport_browser_deferral_requires_current_exact_failure(self):
+        from unittest.mock import patch
+        from scanner.collectors import scan_source,SourceFetchError
+        source={"url":"https://bacninh.gov.vn/vi/web/so-noi-vu/van-ban-chi-dao","name":"catalogue"}
+        error="HTTPSConnectionPool(host='bacninh.gov.vn', port=443): Max retries exceeded with url: /vi/web/so-noi-vu/van-ban-chi-dao (Caused by NewConnectionError('[Errno 101] Network is unreachable'))"
+        policy={"url":source["url"],"optional_budget_seconds":45,"defer_browser":True,"transport_kind":"hard_transport"}
+        cfg={"mode":"html","source_validation_only":True,"browser_fallback":True,"_chronic_connect_probe":policy}
+        for err,p,expected in ((error,policy,False),
+                               (error,dict(policy,defer_browser=False),True),
+                               (error.replace("/van-ban-chi-dao","/other"),policy,True),
+                               (error.replace("Network is unreachable","Connection refused"),policy,True)):
+            with patch("scanner.collectors.make_session"),patch("scanner.collectors._collect_primary",side_effect=SourceFetchError("CONNECTION",err,url=source["url"])),patch("scanner.browser_collector.fetch_rendered_html",side_effect=TimeoutError) as browser:
+                result=scan_source(source,{**cfg,"_chronic_connect_probe":p})
+            self.assertEqual(browser.called,expected)
+            self.assertFalse(result["primary_access_ok"])
+            self.assertEqual(result["browser_attempted"],expected)
+            if not expected:
+                self.assertEqual(result["browser_status"],"deferred_after_repeated_transport")
+                self.assertEqual(result["primary_transport"]["kind"],"hard_transport")
+
     def test_partial_scan_keeps_completed_results_and_rotates_remaining(self):
         sources=[{"url":str(i)} for i in range(5)]
         results=[]

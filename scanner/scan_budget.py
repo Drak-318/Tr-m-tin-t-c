@@ -81,7 +81,7 @@ def transport_failure(source,result):
     return ""
 
 
-def repeated_connect_probe_url(source, config, record, *, now=None):
+def _repeated_transport_probe_url(source, config, record, *, now=None, kind="connect_timeout"):
     """One due direct connection attempt for a precisely observed recurring failure.
 
     Keep all retry scheduling, browser/feed fallbacks, read/status retries and
@@ -109,20 +109,32 @@ def repeated_connect_probe_url(source, config, record, *, now=None):
             return ""
         error=str(record.get("last_error",""))
         if transport_failure(source,{"primary_access_ok":False,"http_status":None,
-                "primary_error":error,"browser_status":record.get("browser_status")})!="connect_timeout":
+                "primary_error":error,"browser_status":record.get("browser_status")})!=kind:
             return ""
         # urllib3 logs its actual attempted request path. Do not transfer the
         # policy to a redirected page, another filter, or another pagination URL.
-        attempted=re.search(r"Max retries exceeded with url: (\S+) \(Caused by",error,re.I)
-        if not attempted:
-            return ""
-        from requests import Request
-        from requests.utils import requote_uri
-        if requote_uri(attempted[1])!=Request("GET",raw).prepare().path_url:
-            return ""
-        return raw
+        return raw if exact_attempted_path(raw,error) else ""
     except (TypeError,ValueError,OverflowError):
         return ""
+
+
+def exact_attempted_path(raw,error):
+    """Match the actual attempted URL path, not merely a common host."""
+    try:
+        attempted=re.search(r"Max retries exceeded with url: (\S+) \(Caused by",error,re.I)
+        if not attempted:
+            return False
+        from requests import Request
+        from requests.utils import requote_uri
+        return requote_uri(attempted[1])==Request("GET",raw).prepare().path_url
+    except (TypeError,ValueError):
+        return False
+
+
+def repeated_connect_probe_url(source,config,record,*,now=None):
+    # Only connect timeouts change the HTTP retry adapter; hard routing
+    # failures already fail fast in ScanRetry.
+    return _repeated_transport_probe_url(source,config,record,now=now)
 
 
 def chronic_connect_probe_policy(source,config,record,*,now=None):
@@ -134,6 +146,10 @@ def chronic_connect_probe_policy(source,config,record,*,now=None):
     Never apply to ambiguous/redirect, recovered, RSS or denied sources.
     """
     probe=repeated_connect_probe_url(source,config,record,now=now)
+    kind="connect_timeout"
+    if not probe:
+        probe=_repeated_transport_probe_url(source,config,record,now=now,kind="hard_transport")
+        kind="hard_transport"
     if not probe:
         return {}
     try:
@@ -145,8 +161,13 @@ def chronic_connect_probe_policy(source,config,record,*,now=None):
             last=last.replace(tzinfo=timezone.utc)
         if int(record.get("attempts",0))<6 or last-first<timedelta(hours=24):
             return {}
-        return {"url":probe,"optional_budget_seconds":45,
+        policy={"url":probe,"optional_budget_seconds":45,
                 "defer_browser":record.get("browser_attempted") is True and record.get("browser_status")=="error:TimeoutError"}
+        if kind=="hard_transport":
+            # Do not shrink the existing supplemental feed/detail budget.
+            # Only alternate the repeatedly timed-out same-runner browser.
+            policy["transport_kind"]=kind
+        return policy
     except (TypeError,ValueError,OverflowError):
         return {}
 
