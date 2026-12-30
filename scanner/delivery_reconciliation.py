@@ -1,7 +1,7 @@
 """Optional receiver readback; repair verified deliveries without trusting memory alone."""
 from datetime import datetime, timezone
 from .normalizer import (is_too_old, classify_and_score, has_verified_original_attachment, is_legal_news_article,
-    normalize_document_number, reconcile_listing_number, danang_number_only_title, daklak_pdf_missing_subject, canonicalize_url)
+    normalize_document_number, reconcile_listing_number, danang_number_only_title, local_pdf_missing_subject, canonicalize_url)
 from .date_verifier import parse_date
 from .session_watch import active_law_scope as law_scope
 from .sheets import _post, check_receiver_version
@@ -73,6 +73,10 @@ def retired_pdf_catalogues(pdf_queue):
 
 def replay_block_reason(row, retired):
     from .document_header import audited_ocop_certificate_row
+    from .lamdong_attachment_audit import stale_legacy_metadata
+    if stale_legacy_metadata(row):
+        return "audited_attachment_metadata_pending_repair"
+
     from .angiang_detail import audited_legacy_alias,audited_date_conflict_row
     if audited_date_conflict_row(row):
         return "audited_angiang_legacy_date_conflict"
@@ -91,7 +95,7 @@ def replay_block_reason(row, retired):
     if (number,canonicalize_url(row.get("link",""))) in retired:
         return "replaced_pdf_catalogue"
     if (danang_number_only_title(row.get("title",""),raw,row.get("link",""))
-            or daklak_pdf_missing_subject(row.get("title",""),row.get("doc_type",""),raw,row.get("attachment_url") or row.get("link"))):
+            or local_pdf_missing_subject(row.get("title",""),row.get("doc_type",""),raw,row.get("attachment_url") or row.get("link"))):
         return "missing_subject"
     return ""
 

@@ -16,7 +16,7 @@ from scanner.collectors import (scan_source, verify_document_detail_date,
     search_central_reference_web, is_original_central_document_result)
 from scanner.normalizer import (
     government_resolution_catalogue_status,
-    is_local_central_rollout, local_dispatch_body, local_dispatch_agency_matches, land_case_review_lead, requires_land_case_header, daklak_pdf_missing_subject, verified_local_policy_plan,
+    is_local_central_rollout, local_dispatch_body, local_dispatch_agency_matches, land_case_review_lead, requires_land_case_header, local_pdf_missing_subject, verified_local_policy_plan,
     extract_doc_info, classify_for_delivery, classify_and_score, make_fingerprint, canonicalize_url,
     classify_document, document_identity, is_too_old, has_document_date, resolve_document_date,
     is_local_scope, extract_central_references, document_type_from_number, issuer_from_document_number, normalize_document_number, resolve_ambiguous_dispatch_type, reconcile_listing_number, resolve_document_agency,
@@ -1164,7 +1164,7 @@ def main():
                                       "excluded_old",f"Quá thời hạn lọc {MAX_AGE_DAYS} ngày.")
                 continue
             from scanner.normalizer import danang_number_only_title
-            opaque_pdf=daklak_pdf_missing_subject(title,doc_type,number,item.get("attachment_url") or link)
+            opaque_pdf=local_pdf_missing_subject(title,doc_type,number,item.get("attachment_url") or link)
             opaque_subject=opaque_pdf or danang_number_only_title(title,number,source_link)
             issuer_pending=bool((local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency))
                                 or provincial_issuer_pending(number,{**item,"source_url":source_link}))
@@ -1390,7 +1390,7 @@ def main():
                     delivery_link=canonicalize_url(row.get("attachment_url") if has_verified_original_attachment(row) else row.get("link",""))
                     match_urls=delivery_match_urls(row.get("link",""),delivery_link,has_verified_original_attachment(row))
                     identity=document_identity(number,title,agency,match_urls[0],issue_year=str(date_value)[:4] if str(basis).startswith("issue_date") else "")
-                    if not keep and daklak_pdf_missing_subject(title,doc_type,number,row.get("attachment_url") or row.get("link")):
+                    if not keep and local_pdf_missing_subject(title,doc_type,number,row.get("attachment_url") or row.get("link")):
                         record_document_trace(row,"classification","needs_manual_review","Tệp gốc đã xác minh số/ngày nhưng thiếu trích yếu.")
                         update.update({"status":"manual_review","verification_status":"needs_manual_review"})
                     elif gov_status=="pending":
