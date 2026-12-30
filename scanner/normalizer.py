@@ -1264,7 +1264,9 @@ def tax_dispatch_catalogue_issuer(title, number, doc_type, evidence):
         if (p.scheme!="https" or p.hostname not in {"luatvietnam.vn","www.luatvietnam.vn"}
                 or p.username or p.password or p.port not in (None,443) or p.query or p.fragment):
             return ""
-        route=re.fullmatch(r"/thue/"+series[1]+"-"+match[1]+"-"+series[2]+r"-(20\d{2})-cua-cuc-thue-(?:trien-khai|ve-viec|huong-dan|chi-dao|thuc-hien)-[a-z0-9-]+-[1-9]\d*-d6\.html",p.path)
+        subject_slug=(r"(?:trien-khai|ve-viec|huong-dan|chi-dao|thuc-hien|ve-trien-khai)"
+                      if doc_type=="Công văn" else r"(?:trien-khai|ve-viec|huong-dan|chi-dao|thuc-hien)")
+        route=re.fullmatch(r"/thue/"+series[1]+"-"+match[1]+"-"+series[2]+r"-(20\d{2})-cua-cuc-thue-"+subject_slug+r"-[a-z0-9-]+-[1-9]\d*-d6\.html",p.path)
         day=parse_date(row.get("issue_date"))
         if not route or (named[1] and named[1]!=route[1]) or (day and day.year!=int(route[1])):
             return ""
