@@ -135,11 +135,13 @@ def merge_state_files(local_dir, repo_root="."):
     local_seen_path = local_root / "data/seen_documents.json"
     remote_seen = _read(seen_path, {"version": 1, "documents": {}, "urls": {}})
     local_seen = _read(local_seen_path, {"version": 1, "documents": {}, "urls": {}})
-    _write(seen_path, merge_seen_documents(remote_seen, local_seen))
+    merged_seen = merge_seen_documents(remote_seen, local_seen)
+    _write(seen_path, merged_seen)
 
     history_path = root / "data/scan_history.json"
     local_history_path = local_root / "data/scan_history.json"
-    _write(history_path, merge_scan_history(_read(history_path, []), _read(local_history_path, [])))
+    merged_history = merge_scan_history(_read(history_path, []), _read(local_history_path, []))
+    _write(history_path, merged_history)
 
     relations_path = root / "data/document_relationships.json"
     local_relations_path = local_root / "data/document_relationships.json"
@@ -265,8 +267,8 @@ def merge_state_files(local_dir, repo_root="."):
         _write(bootstrap_path, _read(local_bootstrap_path, {}))
 
     return {
-        "documents": len(merge_seen_documents(remote_seen, local_seen)["documents"]),
-        "history": len(merge_scan_history(_read(history_path, []), [])),
+        "documents": len(merged_seen["documents"]),
+        "history": len(merged_history),
         "relationships": len(relations),
     }
 

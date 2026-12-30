@@ -126,6 +126,28 @@ class StateMergeTests(unittest.TestCase):
             merged=json.loads((root/"data/sequence_audit_state.json").read_text(encoding="utf-8"))
             self.assertEqual(merged["references"]["414/2026/NĐ-CP"]["status"],"found")
 
+    def test_full_merge_reports_written_state_without_remerging(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)/"root"; local=Path(temp)/"local"
+            for folder in (root,local):
+                (folder/"data").mkdir(parents=True)
+            for folder,identity in ((root,"old"),(local,"new")):
+                (folder/"data/seen_documents.json").write_text(json.dumps({
+                    "documents":{identity:{"last_seen":"2026-12-31"}},
+                    "urls":{"https://example.invalid/"+identity:identity}}))
+                (folder/"data/scan_history.json").write_text(json.dumps([
+                    {"finished_at":"2026-12-30T10:00:00Z","run_id":identity}]))
+            with patch("scanner.state_merge.merge_scan_history",wraps=merge_scan_history) as history, \
+                 patch("scanner.state_merge.merge_seen_documents",wraps=merge_seen_documents) as seen:
+                summary=merge_state_files(local,root)
+                self.assertEqual(history.call_count,1)
+                self.assertEqual(seen.call_count,1)
+            self.assertEqual(summary["documents"],len(json.loads((root/"data/seen_documents.json").read_text())["documents"]))
+            self.assertEqual(summary["history"],len(json.loads((root/"data/scan_history.json").read_text())))
+            self.assertEqual(summary["documents"],2)
+            self.assertEqual(summary["history"],2)
+
     def test_seen_documents_union_preserves_distinct_local_authorities(self):
         remote = {"version":1,"documents":{"a":{"doc_number":"12/QĐ-UBND","agency":"UBND tỉnh A","last_seen":"2026-11-01"}},
                   "urls":{"https://a.gov.vn/12":"a"}}
