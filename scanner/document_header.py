@@ -296,6 +296,9 @@ BTC_10_COPY_SHA="af38a65ec24a96784cb5f57387ad78f11578f2e56a5ce0505fe08e721601c63
 
 def needs_exact_review_refresh(url,result,sha256):
     """Invalidate old URL validators only on independently audited files."""
+    from .lamdong_attachment_audit import exact_refresh
+    if exact_refresh(url,result,sha256):
+        return True
     if MOET_118_APPENDIX_AUDITS.get(url)==sha256 and sha256:
         return result.get("non_instrument")!="reviewed_appendix"
     if url==MOET_118_MAIN_URL and sha256==MOET_118_MAIN_SHA:
@@ -830,6 +833,11 @@ def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False)
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    if kind=="pdf":
+        from .lamdong_attachment_audit import reviewed_bytes
+        reviewed=reviewed_bytes(digest)
+        if reviewed:
+            return reviewed
     # Official complete stamped Ministry circular, all three articles on
     # a single page; the curricula are separate references. OCR confuses
     # the handwritten own number and date, not the visually inspected file.

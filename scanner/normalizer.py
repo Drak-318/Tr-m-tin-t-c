@@ -900,22 +900,29 @@ def danang_number_only_title(title, number, link):
 
 
 
-def daklak_pdf_missing_subject(title,doc_type,number,link):
-    """Keep a verified-file lead, not a number-only result, on this exact portal."""
+def local_pdf_missing_subject(title,doc_type,number,link):
+    """Keep a verified-file lead, not a number-only result, on exact public provincial attachment routes."""
     try:
         p=urlsplit(str(link or ""))
-        if (p.scheme!="https" or p.hostname!="vpubnd.daklak.gov.vn"
-                or p.username or p.password or p.port not in (None,443)
-                or not p.path.startswith("/CMS/Content/VanBan/") or not p.path.lower().endswith(".pdf")):
+        if (p.scheme!="https" or p.username or p.password or p.port not in (None,443)
+                or not p.path.lower().endswith(".pdf")):
+            return False
+        daklak=p.hostname=="vpubnd.daklak.gov.vn" and p.path.startswith("/CMS/Content/VanBan/")
+        lamdong=p.hostname=="storage-vnportal.vnpt.vn" and bool(re.fullmatch(r"/gov-ldg/\d+/vanban/[^/]+\.pdf",p.path,re.I))
+        if not (daklak or lamdong):
             return False
     except ValueError:
         return False
     own=normalize_document_number(number)
-    if doc_type not in {"Quyết định","Kế hoạch"} or not own:
+    if not own or doc_type not in ({"Quyết định","Kế hoạch","Báo cáo"} if lamdong else {"Quyết định","Kế hoạch"}):
         return False
     text=re.sub(r"^"+re.escape(doc_type)+r"\s+","",clean_title(title),flags=re.I)
     text=re.sub(r"^số\s+","",text,flags=re.I)
     return text.strip(" :.-–").casefold()==own.casefold()
+
+
+# Compatibility for callers/tests of the earlier Đắk Lắk-only guard.
+daklak_pdf_missing_subject=local_pdf_missing_subject
 
 
 def verified_local_policy_plan(title,doc_type,number,agency,evidence):
@@ -958,7 +965,7 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     if government_resolution_catalogue_status(title,doc_number,doc_type,row,issue_date)=="pending":
         return False,95  # Date alone is not a Government resolution's own metadata.
     if (danang_number_only_title(title,doc_number,row.get("source_url") or row.get("link"))
-            or daklak_pdf_missing_subject(title,doc_type,doc_number,row.get("attachment_url") or row.get("link"))):
+            or local_pdf_missing_subject(title,doc_type,doc_number,row.get("attachment_url") or row.get("link"))):
         return False,95
     if (verified_local_policy_plan(title,doc_type,doc_number,agency,row) and parse_date(issue_date)
             and not is_too_old(title,doc_number,60,published_date,issue_date=issue_date)):
