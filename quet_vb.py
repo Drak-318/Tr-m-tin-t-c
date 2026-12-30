@@ -1183,7 +1183,9 @@ def main():
                                     "source_published_date":item.get("source_published_date",""),
                                     "date_basis":"unknown","date_source":item.get("date_source",""),
                                         "reason":("Chưa xác minh cơ quan ban hành; giữ lại để hậu kiểm." if issuer_pending else "Chưa xác minh trích yếu; giữ lại để hậu kiểm." if opaque_subject else "Chưa có ngày xác minh; giữ lại để hậu kiểm.")+(" Ưu tiên số hiệu gần hoặc vượt mốc đã xác minh." if hint["priority"] else ""),
-                                        "sequence_hint":hint,"source_group":group,**({"deep_file":True,"require_original_header":True} if opaque_pdf else {"require_original_header":True} if issuer_pending else {})})
+                                        "sequence_hint":hint,"source_group":group,
+                                        **({"catalog_number_evidence":True} if item.get("catalog_number_evidence") is True and normalize_document_number(item.get("doc_number"))==number else {}),
+                                        **({"deep_file":True,"require_original_header":True} if opaque_pdf else {"require_original_header":True} if issuer_pending else {})})
                     review_identity_seen.add(identity)
                 # Do not export an undated item to the main results sheet.
                 # It remains visible only in the dedicated date-verification queue.
@@ -1322,7 +1324,7 @@ def main():
             elif result.get("date"):
                 # Carry exact-number first-page proof into classification,
                 # review persistence, and delivery, not just the date.
-                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence","government_catalogue_detail_evidence","angiang_catalogue") if result.get(k)}
+                verified_fields={k:result[k] for k in ("attachment_url","attachment_kind","date_source","doc_number","doc_type","agency","title","header_evidence","catalog_number_evidence","structured_number_evidence","structured_agency_evidence","structured_issue_date_evidence","government_catalogue_detail_evidence","angiang_catalogue") if result.get(k)}
                 if result.get("land_case_specific") is True:
                     verified_fields["land_case_specific"]=True
                 if verified_fields:
