@@ -21,19 +21,77 @@ def scan_health() -> dict:
                      for row in history[-5:]]}
 
 
+# Keep these labels aligned with the scanner's durable queue schema. MCP
+# deliberately does not import scanner modules (nor initialize network clients).
+PDF_ACTIVE = ("pending", "ready", "manual_review")
+PDF_TERMINAL = ("delivered", "excluded_old", "resolved_number_alias")
+PDF_CONFLICTS = frozenset(("PDF_CONFLICT", "DUPLICATE_ROWS", "ARCHIVED_RECORD",
+                           "URL_CONFLICT", "PROOF_REJECTED"))
+SUBJECT_STATES = ("pending", "resolved_non_pdf_lane", "resolved_numbered_pdf",
+                  "excluded_non_issued_subject", "excluded_old_subject")
+REVIEW_STATES = ("pending", "manual_review", "fetch_error", "not_found",
+                 "excluded_old", "already_seen", "excluded_by_filter", "verified_included")
+
+
+def status_counts(rows, states):
+    """Retain unknown/malformed rows as unknown; never silently count as done."""
+    if not isinstance(rows, dict):
+        raise TypeError("Expected keyed records")
+    counts = dict.fromkeys(states, 0)
+    counts["unknown"] = 0
+    for row in rows.values():
+        status = row.get("status") if isinstance(row, dict) else None
+        counts[status if isinstance(status, str) and status in states else "unknown"] += 1
+    return counts
+
+
+def pdf_backlog_counts(queue):
+    items = queue["items"]
+    counts = status_counts(items, PDF_ACTIVE + PDF_TERMINAL)
+    conflicts = sum(
+        1 for row in items.values()
+        if isinstance(row, dict) and row.get("status") == "ready"
+        and isinstance(row.get("delivery_error"), str) and row["delivery_error"] in PDF_CONFLICTS
+    )
+    subjects = queue.get("subjects")
+    return {
+        "numbered_total": len(items),
+        "numbered_active": sum(counts[state] for state in PDF_ACTIVE),
+        "numbered_by_status": counts,
+        "ready_manual_conflicts": conflicts,
+        "ready_without_manual_conflict": counts["ready"] - conflicts,
+        "unnumbered_by_status": status_counts(subjects, SUBJECT_STATES)
+        if isinstance(subjects, dict) else "unavailable",
+    }
+
+
 def delivery_health() -> dict:
-    """Queue sizes and receipt count. Missing files never count as zero."""
+    """Stored queue sizes/statuses; historical ACKs are not live Sheets readback."""
     result = {}
     for name in ("review_queue", "pdf_completion_queue", "sheets_export_queue", "seen_documents"):
         try:
-            rows = read(name)["documents" if name == "seen_documents" else "items"]
+            data = read(name)
+            rows = data["documents" if name == "seen_documents" else "items"]
             if not isinstance(rows, (dict, list)):
                 raise TypeError
-            result[name] = len(rows)
+            result[name] = len(rows)  # legacy total, including closed records
             if name == "seen_documents":
                 result["receipts"] = sum(bool(row.get("sheets_receipt")) for row in rows.values())
+            elif name == "review_queue":
+                result["review_by_status"] = status_counts(rows, REVIEW_STATES)
+            elif name == "pdf_completion_queue":
+                result["pdf_backlog"] = pdf_backlog_counts(data)
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             result[name] = "unavailable"
+            if name == "pdf_completion_queue":
+                result["pdf_backlog"] = "unavailable"
+            elif name == "review_queue":
+                result["review_by_status"] = "unavailable"
+    result["interpretation"] = (
+        "Legacy queue totals include history; numbered_active counts pending/ready/manual_review only. "
+        "Unknown is not resolved; ready without manual conflict is not a delivery guarantee. "
+        "Delivered status and stored receipts are historical, not live Sheets readback."
+    )
     return result
 
 
