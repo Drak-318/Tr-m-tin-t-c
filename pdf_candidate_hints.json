@@ -2937,5 +2937,67 @@
       "pages": 16,
       "method": "pdf_ocr_header"
     }
+  },
+  "118/2026/TT-BGDĐT": {
+    "url": "https://moet.gov.vn/upload/2007219/20261229/Thong_tu_118_GDPT_2026_Tuyen_0001_21c2_f78eb.pdf",
+    "date": "2026-12-25",
+    "sha256": "536f77144880f1cdb05056ce4718e56be966461cedaf7f617c35f0e6cb2a569f",
+    "provenance": "Exact Ministry catalogue HTTP 200 lists two one-page main variants and two separate curricula. Independently downloaded complete sealed copy: all three articles, handwritten own 118 and 25/12/2026, deputy minister signature and ministry seal on the single page. OCR corroborates issuer/subject but misreads handwritten digits; Ministry announcement corroborates date. Separate curricula are not main instruments. No embedded digital signature; actual receiver acknowledgement required.",
+    "checked_at": "2026-12-30",
+    "catalog_url": "https://moet.gov.vn/van-ban/van-ban-quy-pham-phap-luat/thong-tu-ban-hanh-chuong-trinh-giao-duc-pho-thong-mon-hoc-tieng-muong-tieng-co-tu-cap-tieu-hoc.html?categoryId=101914860",
+    "official_announcement": "https://dangcongsan.org.vn/bogiaoducdaotao/tin-tuc-hoat-dong/ban-hanh-chuong-trinh-giao-duc-pho-thong-mon-hoc-tieng-muong-tieng-co-tu-cap-tieu-hoc.html",
+    "alternate_main_url": "https://moet.gov.vn/upload/2007219/20261229/118_2026_TT_BGDDT_0001_0f2b_fb56e.pdf",
+    "appendices": [
+      {
+        "title": "Chương trình môn học Tiếng Mường cấp tiểu học",
+        "url": "https://moet.gov.vn/upload/2007219/20261229/Mon_hoc_Tieng_Muong_cap_Tieu_hoc_0001_8e05_c333b.pdf",
+        "size_bytes": 19296906,
+        "pages": 59,
+        "sha256": "5de4c2fad256304b5071cb5ea87ebc2723ae8f931212b250624fb422a1d6a0ca"
+      },
+      {
+        "title": "Chương trình môn học Tiếng Cơ Tu cấp tiểu học",
+        "url": "https://moet.gov.vn/upload/2007219/20261229/Mon_hoc_tieng_Co_Tu_cap_Tieu_hoc_0001_a54c_ffb69.pdf",
+        "size_bytes": 19437439,
+        "pages": 59,
+        "sha256": "4148e17f59abe06db1bf8f815935ebada3940e3d216c7ab05df474e367c76081"
+      }
+    ],
+    "first_page_audit": {
+      "doc_number": "118/2026/TT-BGDĐT",
+      "date": "2026-12-25",
+      "agency": "Bộ Giáo dục và Đào tạo",
+      "title": "Ban hành Chương trình giáo dục phổ thông môn học Tiếng Mường, Chương trình giáo dục phổ thông môn học Tiếng Cơ Tu cấp tiểu học",
+      "size_bytes": 479422,
+      "pages": 1,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "11/2026/TT-BXD": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/11-bxd.pdf",
+    "date": "2026-03-31",
+    "sha256": "e60cb81c0387df6affcfbd128785cb4c5c380d9a471fe9b77b7054a7e73e771b",
+    "provenance": "Exact public Government catalogue labels 11/2026/TT-BXD, 31 March and Bộ Xây dựng; linked complete PDF downloaded HTTP 200. First-page text proves printed own number, date, ministry and subject. Historical triage only, no Sheet delivery or deletion.",
+    "checked_at": "2026-12-30",
+    "triage_only": true,
+    "catalog_url": "https://vanban.chinhphu.vn/?classid=1&docid=217841&pageid=27160",
+    "first_page_audit": {
+      "doc_number": "11/2026/TT-BXD",
+      "date": "2026-03-31",
+      "agency": "Bộ Xây dựng",
+      "title": "Quy định danh mục, quy cách và chỉ tiêu kỹ thuật khoáng sản làm vật liệu xây dựng được phép xuất khẩu",
+      "size_bytes": 755267,
+      "pages": 8,
+      "method": "pdf_text_header"
+    }
+  },
+  "10/2026/TT-BTC": {
+    "url": "https://cdn.thuvienphapluat.vn/uploads/nhadat/2026/NTTU/11022026/TT-10.pdf",
+    "date": "2026-02-04",
+    "sha256": "af38a65ec24a96784cb5f57387ad78f11578f2e56a5ce0505fe08e721601c633",
+    "checked_at": "2026-12-30",
+    "mirror_header_lead": true,
+    "source_url": "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/bai-bo-06-thong-tu-ve-che-do-tai-chinh-doi-voi-to-chuc-tin-dung-tu-21032026-18948.html",
+    "provenance": "Public TVPL PDF, independently retrieved HTTP 200, 849591 bytes 3 pages; first-page printed own 10/2026/TT-BTC, 04 February, Bộ Tài chính and full subject visually confirmed. pdfsig reports entire document signature valid with Ministry of Finance certificate expired, chain unverified. Mirror candidate only: live exact bytes/header check needed before historical triage, not official audit or delivery."
   }
 }

@@ -281,8 +281,27 @@ def needs_deep_header_refresh(result):
         and PRESS_RELEASE_AUDIT_URL in {result.get("link"),result.get("attachment_url"),result.get("discovery_candidate_url")}
     )
 
+# MOET publishes a complete one-page stamped circular plus two separate
+# 59-page curricula (their covers explicitly say "Kèm theo"). Bind to
+# inspected bytes, never assume a replacement URL has the same role.
+MOET_118_MAIN_URL="https://moet.gov.vn/upload/2007219/20261229/Thong_tu_118_GDPT_2026_Tuyen_0001_21c2_f78eb.pdf"
+MOET_118_MAIN_SHA="536f77144880f1cdb05056ce4718e56be966461cedaf7f617c35f0e6cb2a569f"
+MOET_118_APPENDIX_AUDITS={
+    "https://moet.gov.vn/upload/2007219/20261229/Mon_hoc_Tieng_Muong_cap_Tieu_hoc_0001_8e05_c333b.pdf":"5de4c2fad256304b5071cb5ea87ebc2723ae8f931212b250624fb422a1d6a0ca",
+    "https://moet.gov.vn/upload/2007219/20261229/Mon_hoc_tieng_Co_Tu_cap_Tieu_hoc_0001_a54c_ffb69.pdf":"4148e17f59abe06db1bf8f815935ebada3940e3d216c7ab05df474e367c76081",
+}
+BTC_10_COPY_URL="https://cdn.thuvienphapluat.vn/uploads/nhadat/2026/NTTU/11022026/TT-10.pdf"
+BTC_10_COPY_SHA="af38a65ec24a96784cb5f57387ad78f11578f2e56a5ce0505fe08e721601c633"
+
+
 def needs_exact_review_refresh(url,result,sha256):
     """Invalidate old URL validators only on independently audited files."""
+    if MOET_118_APPENDIX_AUDITS.get(url)==sha256 and sha256:
+        return result.get("non_instrument")!="reviewed_appendix"
+    if url==MOET_118_MAIN_URL and sha256==MOET_118_MAIN_SHA:
+        return (result.get("doc_number"),result.get("verification_method"))!=("118/2026/TT-BGDĐT","reviewed_scan_sha256")
+    if url==BTC_10_COPY_URL and sha256==BTC_10_COPY_SHA:
+        return (result.get("doc_number"),result.get("verification_method"))!=("10/2026/TT-BTC","reviewed_scan_sha256")
     if (url=="https://www.nso.gov.vn/wp-content/uploads/2026/12/QD-ban-hanh-quy-che-pho-bien-cung-cap-TTTK_F.pdf"
             and sha256=="1d7fae1df11e8a3e250d35c56ec8925cf7cc04b4befff5b5017d20995e6e7e0e"):
         return (result.get("doc_number"),result.get("agency"),result.get("issuer_masthead_evidence"))!=("963/QĐ-CTK","Cục Thống kê",True)
@@ -811,6 +830,21 @@ def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False)
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    # Official complete stamped Ministry circular, all three articles on
+    # a single page; the curricula are separate references. OCR confuses
+    # the handwritten own number and date, not the visually inspected file.
+    if kind=="pdf" and digest in MOET_118_APPENDIX_AUDITS.values():
+        return {"non_instrument":"reviewed_appendix","cited_document_number":"118/2026/TT-BGDĐT"}
+    if kind=="pdf" and digest==MOET_118_MAIN_SHA:
+        return {"doc_number":"118/2026/TT-BGDĐT","doc_type":"Thông tư","agency":"Bộ Giáo dục và Đào tạo",
+                "issue_date":"2026-12-25","header_evidence":True,"verification_method":"reviewed_scan_sha256",
+                "title":"Ban hành Chương trình giáo dục phổ thông môn học Tiếng Mường, Chương trình giáo dục phổ thông môn học Tiếng Cơ Tu cấp tiểu học"}
+    # Exact visually reviewed historical mirror. Header recognition is not
+    # official-host provenance, certificate trust, or a delivery receipt.
+    if kind=="pdf" and digest==BTC_10_COPY_SHA:
+        return {"doc_number":"10/2026/TT-BTC","doc_type":"Thông tư","agency":"Bộ Tài chính",
+                "issue_date":"2026-02-04","header_evidence":True,"verification_method":"reviewed_scan_sha256",
+                "title":"Bãi bỏ một số Thông tư của Bộ Tài chính hướng dẫn Nghị định số 93/2017/NĐ-CP ngày 07 tháng 8 năm 2017 của Chính phủ về chế độ tài chính đối với tổ chức tín dụng, chi nhánh ngân hàng nước ngoài và giám sát tài chính, đánh giá hiệu quả đầu tư vốn nhà nước tại tổ chức tín dụng do Nhà nước nắm giữ 100% vốn điều lệ và tổ chức tín dụng có vốn nhà nước"}
     # Exact visual first-page audit of the 18-page official statistics original.
     # The text layer omits digits; current complete bytes must match the audit.
     if kind=="pdf" and digest=="1d7fae1df11e8a3e250d35c56ec8925cf7cc04b4befff5b5017d20995e6e7e0e":
