@@ -291,6 +291,22 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 # date alone, losing authoritative agency on a provincial link.
                 from .normalizer import government_resolution_detail_key
                 gov_key=government_resolution_detail_key(page)
+                subject_catalog_day=None
+                from .normalizer import government_number_only_title
+                if gov_key and government_number_only_title(row.get("title",""),expected,page):
+                    from .collectors import government_number_only_subject
+                    exact=government_number_only_subject(soup,page,final,expected,
+                        row.get("issue_date") if row.get("structured_issue_date_evidence") else None)
+                    if not exact:
+                        if (actual==expected and not metadata.get("conflict") and not result.get("date_conflict")
+                                and result.get("basis")=="issue_date_detail"):
+                            subject_catalog_day=parse_date(result.get("date"))
+                        # Do not turn the date alone into a verified subject.
+                        # Existing independent PDF verification can still
+                        # prove the exact original even if HTML is incomplete.
+                        result.update(date="",basis="unknown",error="GOV_SUBJECT_UNVERIFIED")
+                    else:
+                        result.update(exact,date=exact["issue_date"],basis="issue_date_detail")
                 if gov_key and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",expected):
                     day=parse_date(result.get("date"))
                     if (government_resolution_detail_key(final)==gov_key and actual==expected
@@ -334,8 +350,9 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         from .pdf_completion import official_catalog_key
                         key=official_catalog_key(page)
                         exact_catalog=bool(key and official_catalog_key(final)==key and actual==expected and not metadata.get("conflict"))
-                        if exact_catalog and result.get("basis")=="issue_date_detail":
-                            catalog_issue_date=parse_date(result.get("date"))
+                        if exact_catalog:
+                            catalog_issue_date=(parse_date(result.get("date")) if result.get("basis")=="issue_date_detail"
+                                                else subject_catalog_day)
                     discovered=(bvhttdl_item["attachment_candidates"] if bvhttdl_item is not None
                                 else attachment_candidates(soup,final,domains,expected))
                     candidates.extend(discovered)
