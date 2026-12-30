@@ -43,10 +43,17 @@ class LiveReceiverHealthProbeTests(unittest.TestCase):
 
     def test_new_capabilities_are_not_live_feature_acceptance(self):
         code, text, calls = self.probe({**BASE, "version": "15.18",
-                                        "pdf_identity_repair": 1, "party_menu_alias": 1, "central_issuer_repair": 1, "central_issuer_repair_batches": 1, "local_identity_repair": 1})
+                                        "pdf_identity_repair": 1, "party_menu_alias": 1, "central_issuer_repair": 1, "central_issuer_repair_batches": 1, "local_identity_repair": 1, "kcb_metadata_repair": 1})
         self.assertEqual((code, calls), (0, 2))
         self.assertIn("live feature-specific readback/repair preview still required", text)
         self.assertNotIn("Upgrade acceptance: PENDING", text)
+
+    def test_existing_local_repair_is_not_kcb_metadata_acceptance(self):
+        code,text,calls=self.probe({**BASE,"version":"15.18","pdf_identity_repair":1,"party_menu_alias":1,
+            "central_issuer_repair":1,"central_issuer_repair_batches":1,"local_identity_repair":1})
+        self.assertEqual((code,calls),(0,2))
+        self.assertIn("Upgrade acceptance: PENDING",text)
+        self.assertIn("kcb_metadata_repair",text)
 
     def test_central_batches_alone_do_not_prove_local_identity_repair(self):
         code,text,calls=self.probe({**BASE,"version":"15.18","pdf_identity_repair":1,"party_menu_alias":1,

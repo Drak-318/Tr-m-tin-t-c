@@ -28,7 +28,7 @@ function jsonOutput_(obj) {
 }
 
 function doGet() {
-  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1, central_issuer_repair_batches: 1, local_identity_repair: 1, angiang_legacy_comparison: 1});
+  return jsonOutput_({status: "ok", service: "Tram Tin Tuc API", version: "15.18", browser_notifications: 1, delivery_audit: 1, pdf_backlog_snapshot: 1, pdf_identity_repair: 1, party_menu_alias: 1, central_issuer_repair: 1, central_issuer_repair_batches: 1, local_identity_repair: 1, kcb_metadata_repair: 1, angiang_legacy_comparison: 1});
 }
 
 function doPost(e) {
@@ -80,6 +80,8 @@ function doPost(e) {
     if (data.action === "central_issuer_repair_apply") return jsonOutput_(centralIssuerRepair_(ss,data,true));
     if (data.action === "local_identity_repair_preview") return jsonOutput_(localIdentityRepair_(ss,data,false));
     if (data.action === "local_identity_repair_apply") return jsonOutput_(localIdentityRepair_(ss,data,true));
+    if (data.action === "kcb_metadata_repair_preview") return jsonOutput_(kcbMetadataRepair_(ss,data,false));
+    if (data.action === "kcb_metadata_repair_apply") return jsonOutput_(kcbMetadataRepair_(ss,data,true));
     if (data.action === "pdf_identity_repair_preview") return jsonOutput_(pdfIdentityRepair_(ss,data,false));
     if (data.action === "pdf_identity_repair_apply") return jsonOutput_(pdfIdentityRepair_(ss,data,true));
     if (data.action === "complete_pdf_batch") return jsonOutput_(completePdfBatch_(ss,data.documents));
@@ -401,6 +403,96 @@ function pdfIdentityRepair_(ss,data,apply) {
       throw new Error("Chưa xác nhận sửa định danh; bản gốc đã lưu, cần đối soát phục hồi.");
   }
   return {status:"pdf_identity_repair_applied",count:plan.length,digest};
+}
+
+const KCB_METADATA_AUDIT_={
+  "url": "https://kcb.vn/upload/2005611/20261225/QD__Ban_hanh_Huong_dan_CD__va_DT_DTD_tip2_2026.12.22_final.signed_8290c.pdf",
+  "old_identity": "number:4031/QĐ-BYT11|issuer:QĐ-BYT11|locality:|authority:",
+  "old_number": "4031/QĐ-BYT11",
+  "old_agency": "BỘ Y TẾ",
+  "old_title": "Về việc ban hành tài liệu chuyên môn “Hƣớng dẫn chẩn đoán và điều trị đái tháo đƣờng típ 2” Ngoc_25/12/2026 Van Le BỘ TRƢỞNG BỘ Y TẾ",
+  "old_memory_title": "về việc ban hành tài liệu chuyên môn “hƣớng dẫn chẩn đoán và điều trị đái tháo đƣờng típ 2” ngoc_25/12/2026 van le bộ trƣởng bộ y tế",
+  "old_fingerprint": "bb970a802c31761080f29ebcea2fa5042843ea45630cfebfbb0560a3963e7923",
+  "doc_type": "Quyết định",
+  "category": "Văn bản khác",
+  "ref": "4031/QĐ-BYT",
+  "agency": "Bộ Y tế",
+  "title": "Về việc ban hành tài liệu chuyên môn Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2",
+  "memory_title": "về việc ban hành tài liệu chuyên môn hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2",
+  "fingerprint": "6e8c2261f341b0b5ef453494da95b16354ebfe46424397fb4e9134c13447e9c2",
+  "identity": "number:4031/QĐ-BYT|issuer:QĐ-BYT|locality:|authority:",
+  "pdf_sha256": "68aa2bf19fd28f5cf0c4ef5c5e47ca15745edb155a5a7d99845690c752788f58",
+  "pdf_pages": 94,
+  "issue_date": "2026-12-25"
+};
+
+// Exact audited KCB PDF row, with OCR-polluted serial and title. Same URL;
+// no insertion or deletion. Keep original snapshots in the repair journal.
+function planKcbMetadataRepair_(rows,saved,e) {
+  const a=KCB_METADATA_AUDIT_;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  if(!e||Object.keys(e).length!==Object.keys(a).length||Object.keys(a).some(k=>e[k]!==a[k]))
+    throw Error("Hồ sơ PDF ngoài phạm vi kiểm toán KCB.");
+  const rr=rows.map((r,i)=>({r,i})).filter(x=>x.r[5]===a.url);
+  const mm=saved.map((r,i)=>({r,i})).filter(x=>x.r[0]===a.url);
+  if(rr.length!==1||mm.length!==1)throw Error("Không tìm thấy duy nhất dòng KCB và bộ nhớ.");
+  const r=rr[0],m=mm[0];
+  const oldResult=[r.r[0],a.doc_type,a.old_agency,a.old_title,a.old_number,a.url,a.old_fingerprint,a.category];
+  const newResult=[r.r[0],a.doc_type,a.agency,a.title,a.ref,a.url,a.fingerprint,a.category];
+  const oldMemory=[a.url,a.old_number,a.old_memory_title,a.old_fingerprint,a.doc_type,m.r[5],a.old_identity,""];
+  const newMemory=[a.url,a.ref,a.memory_title,a.fingerprint,a.doc_type,m.r[5],a.identity,""];
+  const pending=eq(r.r,oldResult)&&eq(m.r,oldMemory);
+  if(!m.r[5]||(!pending&&!(eq(r.r,newResult)&&eq(m.r,newMemory))))
+    throw Error("Kết quả/bộ nhớ KCB đã thay đổi hoặc sửa dở; kiểm tra nhật ký.");
+  // Central reference is unique across agencies. No alternate visible result
+  // or hidden-memory key may already claim this audited reference.
+  if(rows.some((x,i)=>i!==r.i&&([a.ref,a.old_number].includes(String(x[4]))||
+      x[6]===a.fingerprint||x[6]===a.old_fingerprint))||
+     saved.some((x,i)=>i!==m.i&&([a.ref,a.old_number].includes(String(x[1]))||
+      [a.identity,a.old_identity].includes(x[6])||x[3]===a.fingerprint||x[3]===a.old_fingerprint)))
+    throw Error("Đã có định danh KCB khác; không tự hợp nhất.");
+  return {pending,result_row:r.i+2,memory_row:m.i+2,result_before:r.r.slice(),memory_before:m.r.slice(),
+    result_after:newResult,memory_after:newMemory,verified:{ref:a.ref,url:a.url,agency:a.agency,identity:a.identity,fingerprint:a.fingerprint}};
+}
+
+function kcbMetadataRepair_(ss,data,apply) {
+  const result=ss.getSheetByName(CONFIG.SHEET_RESULTS),memory=ss.getSheetByName(CONFIG.SHEET_MEMORY);
+  if(!result||!memory)throw Error("Thiếu bảng kết quả hoặc bộ nhớ.");
+  const read=sheet=>sheet.getLastRow()>1?sheet.getRange(2,1,sheet.getLastRow()-1,8).getDisplayValues():[];
+  const plan=planKcbMetadataRepair_(read(result),read(memory),data.repair);
+  const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(plan))
+      .map(b=>(b&255).toString(16).padStart(2,"0")).join("");
+  const count=plan.pending?1:0,eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  if(!apply)return {status:"kcb_metadata_repair_preview",count,digest,plan};
+  if(data.confirm!=="REPAIR_KCB_METADATA"||data.digest!==digest)throw Error("Bản đối soát KCB đã thay đổi.");
+  if(plan.pending){
+    const a=KCB_METADATA_AUDIT_,journalName="_Nhật ký sửa metadata KCB";
+    let journal=ss.getSheetByName(journalName);
+    if(!journal)journal=ss.insertSheet(journalName);
+    const headers=["Thời điểm","Mã đối soát","Số hiệu đúng","PDF gốc","Kết quả trước (JSON)","Bộ nhớ trước (JSON)","Kết quả sau (JSON)","Bộ nhớ sau (JSON)","SHA-256 PDF","Ngày ban hành"];
+    if(journal.getLastRow()===0)journal.getRange(1,1,1,headers.length).setValues([headers]);
+    if(!eq(journal.getRange(1,1,1,headers.length).getDisplayValues()[0],headers))
+      throw Error("Bảng sao lưu KCB không đúng cấu trúc.");
+    const backup=[[Utilities.formatDate(new Date(),CONFIG.TIMEZONE,"dd/MM/yyyy HH:mm:ss"),digest,a.ref,a.url,
+      JSON.stringify(plan.result_before),JSON.stringify(plan.memory_before),JSON.stringify(plan.result_after),
+      JSON.stringify(plan.memory_after),a.pdf_sha256,a.issue_date]];
+    const range=journal.getRange(journal.getLastRow()+1,1,1,headers.length);
+    range.setNumberFormat("@");range.setValues(backup);SpreadsheetApp.flush();
+    if(!eq(range.getDisplayValues(),backup))throw Error("Chưa xác nhận bản sao lưu KCB, không sửa.");
+    if(!eq(planKcbMetadataRepair_(read(result),read(memory),data.repair),plan))
+      throw Error("Dòng KCB thay đổi sau sao lưu, không sửa.");
+    // Preserve original timestamps, URL, type, category and archive marker.
+    memory.getRange(plan.memory_row,2,1,3).setValues([plan.memory_after.slice(1,4)]);
+    memory.getRange(plan.memory_row,7).setValue(a.identity);
+    result.getRange(plan.result_row,3,1,3).setValues([plan.result_after.slice(2,5)]);
+    result.getRange(plan.result_row,7).setValue(a.fingerprint);
+    SpreadsheetApp.flush();
+  }
+  const after=planKcbMetadataRepair_(read(result),read(memory),data.repair);
+  if(after.pending||!eq(after.result_before,plan.result_after)||!eq(after.memory_before,plan.memory_after)||
+     !eq(after.verified,plan.verified))
+    throw Error("Chưa xác nhận sửa KCB; kiểm tra bản sao lưu trước khi chạy lại.");
+  return {status:"kcb_metadata_repair_applied",count,digest,verified:after.verified};
 }
 
 // Single exact previously acknowledged An Giang row. This allowlist is

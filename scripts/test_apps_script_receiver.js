@@ -407,6 +407,40 @@ if(freshLocal.count!==0||context.localIdentityRepair_(localSS,{repair:le,confirm
 rejectLocal(localRs,[aliasOld,unrelatedMemory,aliasPdf]);
 console.log("[APPS SCRIPT TEST] One exact An Giang identity repair; existing row, old and PDF aliases, unrelated provinces, stale/partial guards passed.");
 
+
+// KCB 4031 real OCR metadata error: exact same URL, no second row.
+const ke=JSON.parse(fs.readFileSync("kcb_metadata_repair_manifest.json","utf8")).repair;
+if(JSON.parse(context.doGet().text).kcb_metadata_repair!==1)throw Error("Missing KCB repair capability");
+const kr=["",ke.doc_type,ke.old_agency,ke.old_title,ke.old_number,ke.url,ke.old_fingerprint,ke.category];
+const km=[ke.url,ke.old_number,ke.old_memory_title,ke.old_fingerprint,ke.doc_type,"25/12/2026 16:42:50",ke.old_identity,""];
+const kn=["",ke.doc_type,ke.agency,ke.title,ke.ref,ke.url,ke.fingerprint,ke.category];
+const kmm=[ke.url,ke.ref,ke.memory_title,ke.fingerprint,ke.doc_type,km[5],ke.identity,""];
+function rejectKcb(rs,ms,e=ke){
+  let refused=false;try{context.planKcbMetadataRepair_(rs,ms,e);}catch(err){refused=true;}
+  if(!refused)throw Error("Unsafe KCB correction accepted");
+}
+rejectKcb([kr],[km],{...ke,ref:"4032/QĐ-BYT"});
+rejectKcb([kr],[kmm]);rejectKcb([kn],[km]);
+rejectKcb([kr,kr],[km]);rejectKcb([kr],[km,km]);
+rejectKcb([kr,[...kn.slice(0,5),"https://example.gov.vn/other",...kn.slice(6)]],[km]);
+rejectKcb([kr],[km,[ "https://example.gov.vn/other",...kmm.slice(1)]]);
+rejectKcb([kr],[ [...km.slice(0,7),"archived:abc"] ]);
+const krs=mockSheet([Array(8).fill("header"),kr,unrelated]), kms=mockSheet([Array(8).fill("header"),km,unrelatedMemory]);
+const kt={"Văn Bản Mới":krs,"_Bộ Nhớ Văn Bản":kms},kss={getSheetByName:k=>kt[k]||null,insertSheet:k=>kt[k]=mockSheet([])};
+const kp=context.kcbMetadataRepair_(kss,{repair:ke},false);
+if(kp.count!==1||kt["_Nhật ký sửa metadata KCB"])throw Error("KCB preview changed data");
+let kstale=false;try{context.kcbMetadataRepair_(kss,{repair:ke,confirm:"REPAIR_KCB_METADATA",digest:"stale"},true);}catch(err){kstale=true;}
+if(!kstale||kt["_Nhật ký sửa metadata KCB"])throw Error("Stale KCB preview accepted");
+const kout=context.kcbMetadataRepair_(kss,{repair:ke,confirm:"REPAIR_KCB_METADATA",digest:kp.digest},true);
+if(kout.count!==1||kout.verified.identity!==ke.identity||
+    JSON.stringify(krs.v.slice(1))!==JSON.stringify([kn,unrelated])||
+    JSON.stringify(kms.v.slice(1))!==JSON.stringify([kmm,unrelatedMemory])||
+    kt["_Nhật ký sửa metadata KCB"].getLastRow()!==2)throw Error("KCB repair changed unrelated row or lacked backup");
+const knp=context.kcbMetadataRepair_(kss,{repair:ke},false);
+if(knp.count!==0||context.kcbMetadataRepair_(kss,{repair:ke,confirm:"REPAIR_KCB_METADATA",digest:knp.digest},true).verified.ref!==ke.ref)
+  throw Error("KCB recovery readback failed");
+console.log("[APPS SCRIPT TEST] Exact KCB OCR metadata repair; same URL, unique rows, backup, stale/mixed and readback guards passed.");
+
 // Party portal navigation is comparison-only at the shared receiver. The
 // exact raw links, historical fingerprints, archive keys and echo contract stay intact.
 const party="https://dangcongsan.vn/van-ban-cua-dang/huong-dan-so-27-hd-btgtw-ngay-24-12-2026.html";
