@@ -47,3 +47,6 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
                          {"209/2026/NĐ-CP":"2026-06-15","11/2026/TT-BXD":"2026-03-31"})
         self.assertEqual(len(gaps),4)
         self.assertEqual(historical_coverage_audit(gaps,{"209/2026/NĐ-CP":{date(2026,12,30)}},date(2026,12,30))[0]["number"],"11/2026/TT-BXD")
+        wrong={"11/2026/TT-BXD":{"agency":"Bộ Công Thương","date":"2026-03-31",
+             "catalogue":"https://vanban.chinhphu.vn/?pageid=27160&docid=217841"}}
+        self.assertEqual(historical_coverage_audit(["11/2026/TT-BXD"],{},date(2026,12,30),wrong),[])
