@@ -15,7 +15,8 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),72)
+        self.assertEqual(len(active),73)
+        self.assertIn("118/2026/TT-BGDĐT",active)
         self.assertIn("63/2026/TT-NHNN",active)
         self.assertIn("194/2026/TT-BTC",active)
         self.assertIn("67/2026/TT-BYT",active)
@@ -68,7 +69,8 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),91)
+        self.assertEqual(len(refs),92)
+        self.assertIn("11/2026/TT-BXD",refs)
         self.assertIn("27/2026/NĐ-CP",refs)
         self.assertIn("218/2026/NĐ-CP",refs)
         self.assertIn("09/2026/TT-BTP",refs)
