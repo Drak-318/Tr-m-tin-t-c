@@ -1688,11 +1688,11 @@
       "status": "error"
     },
     "196/2026/TT-BTC": {
-      "attempts": 4,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-30T11:47:31+00:00",
-      "retry_after": "2026-12-31T11:47:31+00:00",
-      "status": "no_result"
+      "attempts": 5,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-30T12:07:31+00:00",
+      "retry_after": "2026-12-31T12:07:31+00:00",
+      "status": "error"
     },
     "197/2026/TT-BCA": {
       "attempts": 8,
