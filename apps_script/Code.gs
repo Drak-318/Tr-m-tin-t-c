@@ -1469,6 +1469,8 @@ function resultComparisonLink_(value) {
 
 function buildMissingRadarRows_(values, yearNow, discoveries = []) {
   const groups = {};
+  // Reject observed truncated or concatenated education suffixes in both inputs.
+  const invalidSeries = code => /^(?:TT-B|TT-BGD|TT-BGDĐT[0-9]+)$/.test(code);
 
   values.forEach(row => {
     const number = String(row[1] || "").trim().toUpperCase().replace(/\/ND-CP$/, "/NĐ-CP").replace(/\/TT-BGDDT$/, "/TT-BGDĐT");
@@ -1485,6 +1487,7 @@ function buildMissingRadarRows_(values, yearNow, discoveries = []) {
     if (!match || match[2] !== yearNow || /DỰ THẢO|LẤY Ý KIẾN/.test(title)) return;
     if (type !== (match[3] === "NĐ-CP" ? "Nghị định" : "Thông tư")) return;
     const symbol = match[3];
+    if (invalidSeries(symbol)) return;
     const num = Number(match[1]);
     if (!groups[symbol]) groups[symbol] = new Set();
     groups[symbol].add(num);
@@ -1495,6 +1498,7 @@ function buildMissingRadarRows_(values, yearNow, discoveries = []) {
     const ref = String(row[3] || "").trim().toUpperCase().replace(/\/ND-CP$/, "/NĐ-CP").replace(/\/TT-BGDDT$/, "/TT-BGDĐT");
     const m = ref.match(/^(\d+)\/(\d{4})\/(NĐ-CP|TT-[A-ZĐƯƠĂÂÊÔ0-9-]+)$/);
     if (!m || m[2] !== yearNow || /DỰ THẢO|LẤY Ý KIẾN/i.test(String(row[2] || "")) || /TT-BCA|TT-BQP/.test(m[3])) return;
+    if (invalidSeries(m[3])) return;
     if (!groups[m[3]]) groups[m[3]] = new Set();
     if (!detected[m[3]]) detected[m[3]] = new Set();
     detected[m[3]].add(Number(m[1]));
