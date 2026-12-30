@@ -981,11 +981,11 @@
       "status": "found"
     },
     "16/2026/TT-TANDTC": {
-      "attempts": 6,
-      "detail": "Đã tìm thấy nguồn chính thức; chờ xác minh ngày và chống trùng.",
-      "last_checked_at": "2026-12-29T00:53:38+00:00",
-      "retry_after": "2026-12-30T00:53:38+00:00",
-      "status": "found"
+      "attempts": 7,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-30T00:54:40+00:00",
+      "retry_after": "2026-12-30T01:54:40+00:00",
+      "status": "deferred"
     },
     "16/2026/TT-VPCP": {
       "attempts": 5,
@@ -2402,11 +2402,11 @@
       "status": "found"
     },
     "23/2026/TT-BTP": {
-      "attempts": 258,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-29T00:53:28+00:00",
-      "retry_after": "2026-12-30T00:53:28+00:00",
-      "status": "error"
+      "attempts": 259,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-30T00:54:39+00:00",
+      "retry_after": "2026-12-30T01:54:39+00:00",
+      "status": "deferred"
     },
     "23/2026/TT-BVHTTDL": {
       "attempts": 3,
@@ -2458,10 +2458,10 @@
       "status": "error"
     },
     "235/2026/TT-BQP": {
-      "attempts": 63,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-29T00:53:27+00:00",
-      "retry_after": "2026-12-30T00:53:27+00:00",
+      "attempts": 64,
+      "detail": "TimeoutException: error sending request for url (https://html.duckduckgo.com/html/?q=%22235%2F2026%2FTT-BQP%22&b=&l=vn-vi) > operation timed out",
+      "last_checked_at": "2026-12-30T00:54:39+00:00",
+      "retry_after": "2026-12-31T00:54:39+00:00",
       "status": "error"
     },
     "236/2026/TT-BQP": {
@@ -3599,11 +3599,11 @@
       "status": "error"
     },
     "459/2026/NĐ-CP": {
-      "attempts": 3,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-29T00:53:33+00:00",
-      "retry_after": "2026-12-30T00:53:33+00:00",
-      "status": "error"
+      "attempts": 4,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-30T00:54:40+00:00",
+      "retry_after": "2026-12-30T01:54:40+00:00",
+      "status": "deferred"
     },
     "459/2026/TT-BNNMT": {
       "attempts": 4,
@@ -3893,10 +3893,10 @@
       "status": "error"
     },
     "477/2026/TT-BNNMT": {
-      "attempts": 610,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-29T00:53:25+00:00",
-      "retry_after": "2026-12-30T00:53:25+00:00",
+      "attempts": 611,
+      "detail": "TimeoutException: error sending request for url (https://html.duckduckgo.com/html/?q=%22477%2F2026%2FTT-BNNMT%22&b=&l=vn-vi) > operation timed out",
+      "last_checked_at": "2026-12-30T00:54:28+00:00",
+      "retry_after": "2026-12-31T00:54:28+00:00",
       "status": "error"
     },
     "478/2026/NĐ-CP": {
@@ -4110,11 +4110,11 @@
       "status": "error"
     },
     "5/2026/TT-VPCP": {
-      "attempts": 233,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-29T00:53:36+00:00",
-      "retry_after": "2026-12-30T00:53:36+00:00",
-      "status": "error"
+      "attempts": 234,
+      "detail": "RSS chưa có kết quả; tra cứu bổ sung tạm hoãn do ngân sách hoặc lỗi dịch vụ. Không kết luận âm tính.",
+      "last_checked_at": "2026-12-30T00:54:39+00:00",
+      "retry_after": "2026-12-30T01:54:39+00:00",
+      "status": "deferred"
     },
     "50/2026/TT-BKHCN": {
       "attempts": 2,
