@@ -129,7 +129,7 @@ def matching_header(exact,header):
 
 
 def kcb_announcement(soup,page):
-    """Single explicit issuing statement in the first article paragraph.
+    """Explicit issuing statement on an exact KCB public article.
 
     A ministry news post is a lead only, not the signed legal instrument.
     Its navigation labels must not set the document type/issuer.
@@ -146,10 +146,38 @@ def kcb_announcement(soup,page):
     if not first or len(headline)<12:return None
     text=clean_title(first.get_text(" ",strip=True))
     matches=list(re.finditer(r"(?<!\w)Bộ Y tế\s+(?:đã\s+|vừa\s+)?ban hành Quyết định số (\d{1,7}/QĐ-BYT) ngày (\d{1,2}/\d{1,2}/20\d{2})\s+về việc ban hành tài liệu chuyên môn\s+[“\"]([^”\"]+)[”\"]",text,re.I))
-    if len(matches)!=1:return None
-    m=matches[0];day=parse_date(m[2]);subject=clean_title(m[3])
-    if not day or subject.casefold()!=headline.casefold():return None
-    n=normalize_document_number(m[1]);title="Quyết định số "+n+" ban hành tài liệu chuyên môn "+subject
+    if len(matches)==1:
+        m=matches[0];day=parse_date(m[2]);subject=clean_title(m[3])
+        if not day or subject.casefold()!=headline.casefold():return None
+        n=normalize_document_number(m[1])
+    else:
+        # KCB's 25/12/2026 announcement of 4031 uses the actual number in
+        # the headline and slug, but the issuing statement omits the year.
+        # The explicit day/month must equal the unique article timestamp;
+        # this is only a dated discovery lead, never first-page proof.
+        head=re.fullmatch(r'Quyết định\s+(\d{1,7}/QĐ-BYT)\s+ban hành tài liệu chuyên môn\s+[“"]([^”"]+)[”"]',headline,re.I)
+        slug=re.fullmatch(r"/tin-tuc/quyet-dinh-(\d{1,7})-qd-byt-[^/]+\.html",p.path)
+        if not head or not slug or head[1].split("/")[0]!=slug[1]:return None
+        body=articles[0]
+        stamps=set(re.findall(r"(?<!\d)(\d{1,2}/\d{1,2}/20\d{2})\s*\|\s*\d{1,2}:\d{2}(?!\d)",clean_title(body.get_text(" ",strip=True))))
+        if len(stamps)!=1:return None
+        day=parse_date(next(iter(stamps)))
+        if not day:return None
+        n=normalize_document_number(head[1]);subject=clean_title(head[2])
+        prefix=re.compile(r"^Ngày\s+(\d{1,2})/(\d{1,2})(?:/(20\d{2}))?,\s+Bộ Y tế\s+đã có Quyết định\s+(\d{1,7}/QĐ-BYT)\s+ban hành Tài liệu chuyên môn\s+",re.I)
+        found=[]
+        for para in body.find_all("p",limit=3):
+            para_text=clean_title(para.get_text(" ",strip=True))
+            match=prefix.match(para_text)
+            if not match:continue
+            tail=para_text[match.end():].strip('“"')
+            if (int(match[1])==day.day and int(match[2])==day.month
+                    and (not match[3] or int(match[3])==day.year)
+                    and normalize_document_number(match[4])==n
+                    and re.match(re.escape(subject)+r'(?:[”"])?(?:\s+được áp dụng\b|[.,;]|$)',tail,re.I)):
+                found.append(match)
+        if len(found)!=1:return None
+    title="Quyết định số "+n+" ban hành tài liệu chuyên môn "+subject
     from .deduplication import document_identity
     return {"title":title,"link":page,"doc_number":n,"doc_type":"Quyết định","agency":"Bộ Y tế",
             "issue_date":day.date().isoformat(),"kcb_announcement":True,

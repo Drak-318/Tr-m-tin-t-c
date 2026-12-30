@@ -86,6 +86,34 @@ class CentralPublicDetail(unittest.TestCase):
         with patch("scanner.collectors.fetch_response",return_value=Mock(url=KCB,text=article(),headers={"Content-Type":"text/html"})):
             enrich_items_from_detail(Mock(),[{"link":KCB,"title":KT}],KCB,cfg)
         self.assertEqual(cfg["_central_announcement_reviews"][0]["doc_number"],"4128/QĐ-BYT")
+    def test_kcb_numbered_announcement_lead_never_proves_attachment(self):
+        url="https://kcb.vn/tin-tuc/quyet-dinh-4031-qd-byt-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-dai-thao-duong-tip-2-.html"
+        subject="Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2"
+        html=f'''<article><div>Thứ sáu, 25/12/2026 | 16:15</div>
+        <h1>Quyết định 4031/QĐ-BYT ban hành tài liệu chuyên môn "{subject}"</h1>
+        <a href="/upload/2005611/20261225/QD__Ban_hanh_Huong_dan_CD__va_DT_DTD_tip2_2026.12.22_final.signed_8290c.pdf">PDF</a>
+        <p>Tài liệu chuyên môn {subject} được áp dụng tại các cơ sở khám, chữa bệnh trong cả nước.</p>
+        <p>Ngày 25/12, Bộ Y tế đã có Quyết định 4031/QĐ-BYT ban hành Tài liệu chuyên môn {subject} được áp dụng tại các cơ sở khám, chữa bệnh trong cả nước.</p></article>'''
+        lead=kcb_announcement(soup(html),url)
+        self.assertEqual((lead["doc_number"],lead["issue_date"],lead["agency"]),("4031/QĐ-BYT","2026-12-25","Bộ Y tế"))
+        self.assertTrue(lead["review_lead"])
+        self.assertTrue(lead["require_original_header"])
+        self.assertFalse(lead.get("header_evidence"))
+        self.assertFalse(lead.get("attachment_url"))
+        self.assertFalse(lead.get("structured_number_evidence"))
+        for bad in (html.replace("Ngày 25/12,","Ngày 24/12,"),
+                    html.replace("25/12/2026 | 16:15",""),
+                    html.replace("đã có Quyết định","đề xuất Quyết định"),
+                    html.replace("Bộ Y tế đã có Quyết định 4031","Bộ Y tế đã có Quyết định 4032"),
+                    html.replace(subject+" được áp dụng",subject+" khác được áp dụng"),
+                    html.replace("16:15","16:15 26/12/2026 | 16:15")):
+            self.assertIsNone(kcb_announcement(soup(bad),url))
+        self.assertIsNone(kcb_announcement(soup(html),url.replace("4031","4032")))
+        cfg={"detail_metadata_enrichment":True}
+        with patch("scanner.collectors.fetch_response",return_value=Mock(url=url,text=html,headers={"Content-Type":"text/html"})):
+            enrich_items_from_detail(Mock(),[{"link":url,"title":"Quyết định 4031/QĐ-BYT ban hành tài liệu chuyên môn "+subject}],url,cfg)
+        self.assertEqual(cfg["_central_announcement_reviews"][0]["doc_number"],"4031/QĐ-BYT")
+
     def test_individual_complaint_disposition(self):
         for title in ["Quyết định số 4195/QĐ-UBND Về việc đình chỉ giải quyết khiếu nại của ông Nguyễn Văn An",
                       "Quyết định số 4195/QĐ-UBND Về việc đình chỉ giải quyết khiếu nại của bà Trần Thị Hạnh"]:
