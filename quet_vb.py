@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Trạm Tin Tức - quét toàn bộ hoặc nhóm nguồn ưu tiên, tối đa 5 nguồn đồng thời."""
 import concurrent.futures
+from scanner.provincial_detail_issuer import issuer_pending as provincial_issuer_pending
 import json
 from pathlib import Path
 import os
@@ -1161,7 +1162,8 @@ def main():
             from scanner.normalizer import danang_number_only_title
             opaque_pdf=daklak_pdf_missing_subject(title,doc_type,number,item.get("attachment_url") or link)
             opaque_subject=opaque_pdf or danang_number_only_title(title,number,source_link)
-            issuer_pending=bool(local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency))
+            issuer_pending=bool((local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency))
+                                or provincial_issuer_pending(number,{**item,"source_url":source_link}))
             if issuer_pending or opaque_subject or not has_document_date(title,pub,issue_date=issue_date):
                 # Keep undated documents for review, but deduplicate by identity
                 # across all sources in this run and across prior review-queue URLs.
@@ -1394,7 +1396,8 @@ def main():
                         else:
                             record_document_trace(row,"classification","needs_manual_review","Chưa xác minh đủ dữ liệu chi tiết Chính phủ.")
                             update.update({"status":"manual_review","verification_status":"manual_review"})
-                    elif not keep and local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency):
+                    elif not keep and ((local_dispatch_body(number) and not local_dispatch_agency_matches(number,agency))
+                                       or provincial_issuer_pending(number,row)):
                         record_document_trace(row,"classification","needs_manual_review",
                                               "Đã xác minh ngày nhưng chưa xác minh đúng cơ quan ban hành địa phương.")
                         update.update({"status":"manual_review","verification_status":"needs_manual_review"})
