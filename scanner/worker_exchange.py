@@ -188,6 +188,15 @@ def manual_feedback(row,state,reviews):
     update_review_document(link,{"manual_choice":choice,"manual_target":target})
     return "Đã ghi nhận ý kiến; chưa tự động loại hồ sơ khi chưa đối chiếu."
 
+def same_inbox_record(lead, existing, same_title):
+    # Shared catalogue URLs can refer to different issuing authorities.
+    if not lead.get("doc_number") and not existing.get("doc_number"):
+        return bool(same_title and lead.get("agency") and lead["agency"] == existing.get("agency"))
+    return bool(lead.get("doc_number") and lead.get("identity")
+                and lead["identity"] == existing.get("identity")
+                and normalize_document_number(existing.get("doc_number")) == lead["doc_number"])
+
+
 def exchange(registry_rows,state,pdf_queue):
     registry={canonicalize_url(s["url"]):s for s in registry_rows}
     import json
@@ -248,7 +257,7 @@ def exchange(registry_rows,state,pdf_queue):
         durable=bool(row.get("id") and row["id"] in set(existing.get("worker_inbox_ids",[])+[existing.get("worker_inbox_id")]))
         same_number=bool(lead.get("doc_number") and normalize_document_number(existing.get("doc_number"))==lead["doc_number"])
         same_title=clean_title(existing.get("title")).casefold()==clean_title(lead["title"]).casefold()
-        same_record=same_number or (not lead.get("doc_number") and not existing.get("doc_number") and same_title)
+        same_record = same_inbox_record(lead, existing, same_title)
         delivered_identities=delivered_urls.get(document_url_key(link),set())
         if (delivered_identities=={lead["identity"]} or (same_record and (existing.get("exported_to_sheets")
                 or existing.get("status") in {"already_seen","excluded_old","excluded_by_filter"}))
@@ -256,7 +265,7 @@ def exchange(registry_rows,state,pdf_queue):
             acks.append(row["id"])
             browser_acked+=int(is_browser)
         else:
-            if existing and existing.get("doc_number") and lead.get("doc_number") and not same_number:
+            if existing and existing.get("doc_number") and lead.get("doc_number") and (not same_number or (existing.get("identity") and not same_record)):
                 rejected.append(row.get("id"))
                 continue
             if ref and not lead.get("deep_file"):schedule(pdf_queue,lead)

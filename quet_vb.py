@@ -935,6 +935,8 @@ def main():
     retry_batch_started=time.monotonic()
     record_source_scan_results(retry_observations)
     print(f"[SOURCE-RETRY-BATCH] observations={len(retry_observations)} duration={time.monotonic()-retry_batch_started:.3f}s")
+    from scanner.receipt_review import reconcile
+    receipt_updates = reconcile(state) if WEB_APP_URL else []
     existing_review=load_review_queue()
     existing_review_urls=set(existing_review)
     # Undated documents are tracked by identity in the review queue as well as
@@ -1276,7 +1278,7 @@ def main():
     fresh_selected=select_browser_reviews(fresh_reviews,sequence_index,current_year,review_limit//2,sequence_watchlist)
     fresh_used={r.get("link") for r in fresh_selected}
     review_candidates=(fresh_selected+select_browser_reviews([r for r in due_reviews if r.get("link") not in fresh_used],sequence_index,current_year,review_limit-len(fresh_selected),sequence_watchlist)) if supplemental_allowed("date_review") else []
-    review_updates=[]
+    review_updates=list(receipt_updates)
     detail_stats={"checked":0,"dated":0,"new":0,"old":0,"errors":0,"isolated_errors":0}
     from scanner.review_evidence import verify_review_safely
     # Every candidate gets date verification; only a small rotating batch
@@ -1661,7 +1663,7 @@ def main():
     flush_document_trace()
     # Independent quotas: newly discovered files are checked first, then bounded backlog.
     # Keep a single writer so PDF completion cannot race normal Sheet delivery.
-    from scanner.pdf_completion import process_pdf_lanes
+    from scanner.pdf_completion import process_pdf_lanes, eligible_ready_delivery
     pdf_stats=process_pdf_lanes(pdf_queue,state,profile,started,receiver_health) if WEB_APP_URL else {"checked":0,"delivered":0,"pending":len(pdf_queue.get("items",{}))}
     print("[PDF-COMPLETION] "+json.dumps(pdf_stats,ensure_ascii=False))
     if WEB_APP_URL and ((receiver_health or {}).get("pdf_backlog_snapshot")==1 or pdf_stats.get("pdf_backlog_snapshot")==1):
@@ -1673,7 +1675,7 @@ def main():
     if WEB_APP_URL:
         try:
             from scanner.sheets import _post
-            report=_post({"action":"operations_summary","metrics":{"scanned":registry_scanned_count,"failed":source_audit["counts"]["failed"],"deferred":len(worker_deferred),"early":early_review_saved,"saved":saved,"review":review_saved,"pdf_pending":pdf_stats.get("pending",0),"pdf_ready":pdf_stats.get("ready",0),"pdf_conflicts":pdf_stats.get("delivery_conflicts",0),"pdf_delivered":pdf_stats.get("delivered",0),"export_pending":len(load_sheets_export_queue()),**delivery_receipts}},timeout=12,attempts=1)
+            report=_post({"action":"operations_summary","metrics":{"scanned":registry_scanned_count,"failed":source_audit["counts"]["failed"],"deferred":len(worker_deferred),"early":early_review_saved,"saved":saved,"review":review_saved,"pdf_pending":pdf_stats.get("pending",0),"pdf_ready":len(eligible_ready_delivery(pdf_queue)),"pdf_conflicts":pdf_stats.get("delivery_conflicts",0),"pdf_delivered":pdf_stats.get("delivered",0),"export_pending":len(load_sheets_export_queue()),**delivery_receipts}},timeout=12,attempts=1)
             print("[OPERATIONS-SUMMARY] "+str(report.get("status","unknown")))
         except Exception as exc:
             print(f"[OPERATIONS-SUMMARY] Chưa xác nhận bảng tổng quan ({type(exc).__name__}); không ảnh hưởng đồng bộ chính.")

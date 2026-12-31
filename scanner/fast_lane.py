@@ -417,11 +417,21 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
                 "exact_receipt_pct":round(100*ack/total,2) if total else None,
                 "accounted_pct":round(100*(total-unaccounted)/total,2) if total else None}
 
+    from hashlib import sha256
     per_source=[]
+    unsampled=[]
+    for source,result in results.values():
+        url = source.get("url")
+        if not url or url in source_refs:
+            continue
+        unsampled.append({"source":url.split("?")[0][:200],"source_id":sha256(url.encode()).hexdigest()[:16],
+                           "observed":0,"gap_pct":None,"unaccounted":0,
+                           "sample_status":"unavailable" if result.get("primary_access_ok") is False else "no_eligible_reference",
+                           "receipt_evidence":evidence_partition(set())})
     for url,refs in source_refs.items():
         gaps=refs-known-waiting
         corroborated=refs&eligible
-        per_source.append({"source":url.split("?")[0][:200],"observed":len(refs),
+        per_source.append({"source":url.split("?")[0][:200],"source_id":sha256(url.encode()).hexdigest()[:16],"observed":len(refs),
                            "waiting":len((refs-known)&waiting),
                            "receipt_evidence":evidence_partition(refs),
                            "dated_independent_receipt_evidence":evidence_partition(corroborated),
@@ -433,7 +443,7 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
                            "dated_independent":len(corroborated),
                            "dated_independent_gap_pct":round(100*len(corroborated&unresolved)/len(corroborated),1) if corroborated else None,
                            "sample":sorted(gaps)[:5]})
-    return {"by_source":per_source,"observed":len(observed),"in_acknowledged_memory":len(observed & known),
+    return {"by_source":per_source,"unsampled_sources":unsampled,"observed":len(observed),"in_acknowledged_memory":len(observed & known),
             # Legacy memory-based counters above remain for dashboards. The
             # explicit partitions distinguish accounting from receipt evidence.
             # Neither is a live Sheet readback or web-wide completeness proof.

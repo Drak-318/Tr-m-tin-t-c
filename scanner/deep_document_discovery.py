@@ -26,6 +26,12 @@ def is_article(url):
         return bool(re.search(r"(?:-post\d+|\d{8,})\.html?$",p.path,re.I) or re.search(r"-\d{8,}\.htm$",p.path,re.I))
     if re.search(r"/(?:newsid|articleid)/\d+(?:/|$)",p.path,re.I):
         return True
+    if p.hostname in {"ththanhxuantrung.hanoi.edu.vn","thcsnguyenhuetanphu.hcm.edu.vn"}:
+        if re.search(r"/(?:vbct|ct)/\d+/\d+/?$",p.path,re.I):
+            return True
+    if p.hostname in {"tochuc.hungyen.dcs.vn","tuyengiao.hungyen.dcs.vn"}:
+        if re.search(r"-c\d+\.html$",p.path,re.I) and not p.path.startswith("/chuyen-muc-"):
+            return True
     # Public detail routes used by provincial document catalogues.
     from .provincial_mirrors import provincial_host
     if provincial_host(url):

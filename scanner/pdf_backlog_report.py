@@ -27,7 +27,13 @@ def report_rows(queue,now=None):
             # verified PDF delivery cell blank.
             source=manual["download_page"]
             reason="PDF tải từ CSDL quốc gia; chưa có URL file trực tiếp (HTTP 403 trong kiểm tra HTTP trực tiếp). "+str(reason)
-        rows.append([number,MANUAL_STATUS if manual else STATUS[status],
+        label = MANUAL_STATUS if manual else STATUS[status]
+        if status == "ready":
+            from .pdf_completion import MANUAL_CONFLICT_CODES, repair_receipts, repair_retry_token
+            if reason in MANUAL_CONFLICT_CODES:
+                label = ("Đã sửa định danh – chờ xác nhận lại" if repair_retry_token(number,row,repair_receipts())
+                         else "Xung đột PDF – cần đối chiếu")
+        rows.append([number,label,
             proof.get("title") or (manual.get("subject") if manual else row.get("title","")),
             proof.get("agency") or manual.get("agency",""),proof.get("date") or manual.get("issue_date",""),
             reason,
@@ -36,7 +42,7 @@ def report_rows(queue,now=None):
     for row in queue.get("subjects",{}).values():
         if row.get("status")=="pending":
             rows.append(["","Chờ xác định số hiệu",row.get("title",""),"","",row.get("last_error",""),int(row.get("attempts",0)),0,row.get("updated_at",""),row.get("retry_after",""),link(row.get("link","")),"",0,row.get("created_at","")])
-    order={v:i for i,v in enumerate(STATUS.values())};order[MANUAL_STATUS]=2;order["Chờ xác định số hiệu"]=3
+    order={v:i for i,v in enumerate(STATUS.values())};order[MANUAL_STATUS]=2;order["Xung đột PDF – cần đối chiếu"]=1;order["Đã sửa định danh – chờ xác nhận lại"]=0;order["Chờ xác định số hiệu"]=3
     rows.sort(key=lambda r:(order[r[1]],-r[6],r[0]))
     return rows
 

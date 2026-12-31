@@ -132,7 +132,10 @@ def refresh_due(source, items, limit=1):
                   and r.get("status")=="checked" and r.get("article") not in listed
                   and cutoff<=r.get("updated_at","") and r.get("next_at","")<=stamp and legal_relevance(r)]
     candidates.sort(key=lambda r:(not legal_relevance(r),r.get("next_at","")))
-    if items and archived and limit>0 and (not candidates or now().hour%3==0):
+    # An overdue archived article must not depend on a particular cron hour.
+    overdue = (now()-timedelta(hours=24)).isoformat()
+    if items and archived and limit>0 and (not candidates or now().hour%3==0
+            or min(r["next_at"] for r in archived) <= overdue < candidates[0]["next_at"]):
         old=min(archived,key=lambda r:r["next_at"])
         current[old["article"]]={"link":old["article"],"title":old["title"]}
         candidates.insert(0,old)
