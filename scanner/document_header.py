@@ -142,6 +142,8 @@ def needs_ttr_header_refresh(result):
 
 
 def needs_header_subject_refresh(result,kind="pdf"):
+    from .local_vbhn import needs_review
+    if kind=="pdf" and needs_review(result):return True
     from .pdf_layout import missing_printed_agency
     if kind=="pdf" and missing_printed_agency(result) and result.get("layout_masthead_checked")!=1 and shutil.which("pdftotext"):
         return True
@@ -734,6 +736,16 @@ def extract_header_bytes(data,kind,enable_ocr=True):
                 # Inspect the first page for identity; only undated laws need the closing pages.
                 text=page.get_text("text",sort=True)
                 result=parse_header(text)
+                from .local_vbhn import recover as recover_local_vbhn, needs_review as needs_local_vbhn, generic_subject as local_vbhn_generic_subject
+                if not result or needs_local_vbhn(result):
+                    verified=recover_local_vbhn(data,text,doc)
+                    # A second parser cannot override a positive contradictory
+                    # identity or printed issuer from the ordinary parser.
+                    if verified and (not result or
+                            (all(verified.get(k)==result.get(k) for k in ("doc_number","issue_date","doc_type"))
+                             and (not result.get("agency") or result["agency"]==verified["agency"])
+                             and (local_vbhn_generic_subject(result.get("title")) or result["title"]==verified["title"]))):
+                        return verified
                 if result:
                     from .pdf_layout import missing_printed_agency,recover_layout_header
                     if missing_printed_agency(result):
@@ -962,6 +974,8 @@ def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False)
         # cannot be proved, preserve existing review instead of retry storms.
         if missing_printed_agency(result) and shutil.which("pdftotext"):
             result={**result,"layout_masthead_checked":1}
+        from .local_vbhn import needs_review
+        if needs_review(result):result={**result,"local_vbhn_checked":1}
     if result and (result.get("header_evidence") or non_instrument_kind(result)):
         with _CACHE_LOCK:
             _CONTENT_CACHE[key]=dict(result)

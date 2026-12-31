@@ -3,7 +3,7 @@ import unicodedata
 from html import unescape
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode, unquote
 from .date_verifier import parse_date, extract_issue_date, resolve_document_date, has_document_date
 from .classification import classify_document as _classify_document, _is_draft_title
 from .deduplication import CENTRAL_REFERENCE_REGEX, document_identity, is_sbv_return_link, danang_detail_key
@@ -909,12 +909,17 @@ def local_pdf_missing_subject(title,doc_type,number,link):
             return False
         daklak=p.hostname=="vpubnd.daklak.gov.vn" and p.path.startswith("/CMS/Content/VanBan/")
         lamdong=p.hostname=="storage-vnportal.vnpt.vn" and bool(re.fullmatch(r"/gov-ldg/\d+/vanban/[^/]+\.pdf",p.path,re.I))
-        if not (daklak or lamdong):
+        ninhbinh=p.hostname=="storage-vnportal.vnpt.vn" and bool(re.fullmatch(
+            r"/nbh-ubnd/2925/Năm 20\d{2}/Quyết định/[^/]+\.pdf",unquote(p.path),re.I))
+        if not (daklak or lamdong or ninhbinh):
             return False
     except ValueError:
         return False
     own=normalize_document_number(number)
-    if not own or doc_type not in ({"Quyết định","Kế hoạch","Báo cáo"} if lamdong else {"Quyết định","Kế hoạch"}):
+    if ninhbinh:
+        if doc_type!="Văn bản hợp nhất" or not re.fullmatch(r"\d{1,7}/20\d{2}/VBHN-QĐ-UBND",own):
+            return False
+    elif not own or doc_type not in ({"Quyết định","Kế hoạch","Báo cáo"} if lamdong else {"Quyết định","Kế hoạch"}):
         return False
     text=re.sub(r"^"+re.escape(doc_type)+r"\s+","",clean_title(title),flags=re.I)
     text=re.sub(r"^số\s+","",text,flags=re.I)

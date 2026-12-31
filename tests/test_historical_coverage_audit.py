@@ -50,3 +50,12 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
         wrong={"11/2026/TT-BXD":{"agency":"Bộ Công Thương","date":"2026-03-31",
              "catalogue":"https://vanban.chinhphu.vn/?pageid=27160&docid=217841"}}
         self.assertEqual(historical_coverage_audit(["11/2026/TT-BXD"],{},date(2026,12,30),wrong),[])
+
+
+    def test_december_31_official_law_decree_dates_but_not_bare_decision(self):
+        gaps=["398/2026/NĐ-CP","91/2025/QH15","1685/QĐ-TTG","5922/BYT-VPB"]
+        rows=historical_coverage_audit(gaps,{},date(2026,12,31))
+        self.assertEqual({r["number"]:r["date"] for r in rows},
+                         {"398/2026/NĐ-CP":"2026-10-29","91/2025/QH15":"2025-06-26"})
+        self.assertEqual(historical_coverage_audit([gaps[0]],{},date(2026,11,1)),[])
+        self.assertEqual(historical_coverage_audit([gaps[1]],{gaps[1]:{date(2026,12,30)}},date(2026,12,31)),[])
