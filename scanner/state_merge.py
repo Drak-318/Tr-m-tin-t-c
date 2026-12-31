@@ -97,8 +97,15 @@ def merge_seen_documents(remote, local):
     # The exact independently read-back KCB correction is a special
     # identity replacement; collapse only if the complete audited old and
     # replacement records agree (including the preserved history).
-    if ("number:4031/QĐ-BYT11|issuer:QĐ-BYT11|locality:|authority:" in documents
-            and "number:4031/QĐ-BYT|issuer:QĐ-BYT|locality:|authority:" in documents):
+    old_key="number:4031/QĐ-BYT11|issuer:QĐ-BYT11|locality:|authority:"
+    new_key="number:4031/QĐ-BYT|issuer:QĐ-BYT|locality:|authority:"
+    # One input must actually carry the completed transition. Merging two
+    # identical legacy snapshots is a no-op (including migration rehearsal).
+    # The serialized scanner first repairs its own snapshot, so publishing
+    # a repaired snapshot cannot resurrect the old key.
+    clean_transition=any(new_key in snapshot.get("documents",{}) and old_key not in snapshot.get("documents",{})
+                         for snapshot in (remote or {},local or {}))
+    if old_key in documents and new_key in documents and clean_transition:
         from scripts.kcb_metadata_repair import reconcile_merged_repair
         merged = reconcile_merged_repair(merged)
     return merged

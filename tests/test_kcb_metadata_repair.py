@@ -118,6 +118,9 @@ class KcbRepairTests(unittest.TestCase):
         self.assertEqual(old,before)
         corrupted=copy.deepcopy(new);corrupted["documents"][e["old_identity"]]=old["documents"][e["old_identity"]]
         self.assertEqual(reconcile_merged_repair(corrupted),new)
+        self.assertEqual(merge_seen_documents(corrupted,corrupted),corrupted)
+        self.assertEqual(merge_seen_documents(corrupted,new),new)
+        self.assertEqual(merge_seen_documents(new,corrupted),new)
         # Changed old metadata or untrusted/replaced new marker is not
         # authorized by the exact historical proof. Retain both records.
         for mutate in (
