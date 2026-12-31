@@ -105,7 +105,7 @@ class PrioritySourceTests(unittest.TestCase):
             cfg=config_for_source({"url":url},config)
             self.assertTrue(cfg["discover_structured_document_first"])
             self.assertTrue(cfg["require_document_attachment"])
-            self.assertEqual(cfg["issue_date_selector"],"td:nth-child(2)")
+            self.assertEqual(cfg["issue_date_selector"],"td:nth-child(2) > span.issued-date")
 
     def test_moet_connection_errors_do_not_repeat_chromium_but_timeout_can(self):
         import json

@@ -66,3 +66,9 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
         self.assertEqual({r["number"]:r["date"] for r in rows},
                          {"207/2026/NĐ-CP":"2026-06-15","45/2013/QĐ-TTG":"2013-07-25"})
         self.assertEqual(historical_coverage_audit([refs[0]],{refs[0]:{date(2026,12,30)}},date(2026,12,31)),[])
+
+    def test_finance_catalogue_exact_year_and_date(self):
+        ref="90/2026/TT-BTC"
+        rows=historical_coverage_audit([ref],{},date(2026,12,31))
+        self.assertEqual(rows[0]["date"],"2026-06-30")
+        self.assertEqual(historical_coverage_audit([ref],{ref:{date(2026,12,30)}},date(2026,12,31)),[])
