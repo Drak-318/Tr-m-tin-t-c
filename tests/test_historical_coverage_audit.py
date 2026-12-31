@@ -72,3 +72,8 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
         rows=historical_coverage_audit([ref],{},date(2026,12,31))
         self.assertEqual(rows[0]["date"],"2026-06-30")
         self.assertEqual(historical_coverage_audit([ref],{ref:{date(2026,12,30)}},date(2026,12,31)),[])
+
+    def test_science_circular_exact_date_only(self):
+        n="16/2026/TT-BKHCN"
+        self.assertEqual(historical_coverage_audit([n],{},date(2026,12,31))[0]["date"],"2026-04-09")
+        self.assertFalse(historical_coverage_audit([n],{n:{date(2026,12,30)}},date(2026,12,31)))
