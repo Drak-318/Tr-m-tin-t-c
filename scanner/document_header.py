@@ -141,7 +141,76 @@ def needs_ttr_header_refresh(result):
                      or re.search(r"\s_{3,}\s*$",str(result.get("title","")))))
 
 
+
+def _provincial_ubnd_label(value):
+    """A printed provincial authority, not a bare province or cited subject."""
+    from .admin_routing import PROVINCES
+    cities={"Hà Nội","TP.HCM","Hải Phòng","Huế","Đà Nẵng","Cần Thơ"}
+    regions={fold(("thành phố" if p in cities else "tỉnh")+" "+("Hồ Chí Minh" if p=="TP.HCM" else p))
+             for p in PROVINCES.values()}
+    label=" ".join(fold(value or "").split())
+    match=re.fullmatch(r"(?:uy ban nhan dan|ubnd) (.+)",label)
+    return match[1] if match and match[1] in regions else ""
+
+
+def provincial_decision_repeat_refresh(result):
+    """Only an old provincial decision subject ending in its uppercase issuer."""
+    if (result.get("doc_type")!="Quyết định" or result.get("decision_repeat_checked")==1
+            or not re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-UBND",canonical_number(result.get("doc_number")))):
+        return False
+    title=str(result.get("title") or "")
+    # This check triggers a re-read, never a direct string deletion.
+    match=re.search(r"\s((?:ỦY BAN NHÂN DÂN|UBND) (?:TỈNH|THÀNH PHỐ) [^\n]+)$",title)
+    return bool(match and match[1]==match[1].upper()
+                and _provincial_ubnd_label(match[1])
+                and _provincial_ubnd_label(match[1])==_provincial_ubnd_label(result.get("agency")))
+
+
+def provincial_decision_subject(text,number,identity_head,authority_line):
+    """Separate a repeated operative authority from the actual subject.
+
+    The two observed signed decisions have an upper-case body label isolated
+    by blank lines between the subject and legal bases. Require the matching
+    provincial masthead before its own serial; no title suffix heuristic or
+    issuer inference from a subject. Reject a conflicting operative authority.
+    Return (subject, agency, conflict), empty subject for unproven layouts.
+    """
+    if not re.fullmatch(r"\d{1,7}/(?:20\d{2}/)?QĐ-UBND",number):
+        return "","",False
+    labels=[]
+    for line in identity_head[:18]:
+        if re.search(r"(?i)(?:^|\s)(?:số|so)\s*[:：]?\s*\d",line):break
+        visible=authority_line(line)
+        if visible:labels.append(visible)
+    candidates={}
+    for i,part in enumerate(labels):
+        if fold(part) in {"uy ban nhan dan","ubnd"} and i+1<len(labels):
+            part+=" "+labels[i+1]
+        if (region:=_provincial_ubnd_label(part)):candidates[region]=part
+    if len(candidates)!=1:return "","",False
+    region,agency=next(iter(candidates.items()))
+    raw=[" ".join(line.split()) for line in unicodedata.normalize("NFC",text or "").splitlines()]
+    formal=[i for i,line in enumerate(raw[:45]) if fold(line)=="quyet dinh"]
+    if len(formal)!=1:return "","",False
+    h=formal[0]
+    bases=next((i for i in range(h+1,min(len(raw),h+25)) if re.match(r"^can cu\b",fold(raw[i]))),None)
+    if bases is None:return "","",False
+    j=bases-1
+    while j>h and not raw[j]:j-=1
+    repeated=raw[j]
+    other=_provincial_ubnd_label(repeated)
+    if (not other or repeated!=repeated.upper() or j<=h+2 or j+1>=bases
+            or raw[j-1] or raw[j+1]):
+        return "","",False
+    subject=" ".join(line for line in raw[h+1:j-1] if line)
+    if not 12<=len(subject)<=800 or not any(c.islower() for c in subject):
+        return "","",False
+    if region!=other:return "","",True
+    return subject,agency,False
+
+
 def needs_header_subject_refresh(result,kind="pdf"):
+    if provincial_decision_repeat_refresh(result):return True
     from .local_vbhn import needs_review
     if kind=="pdf" and needs_review(result):return True
     from .pdf_layout import missing_printed_agency
@@ -271,6 +340,7 @@ def ocop_certificate_reference(head):
     return ""
 
 def needs_deep_header_refresh(result):
+    if result.get("header_evidence") and provincial_decision_repeat_refresh(result):return True
     if needs_ttr_header_refresh(result):
         return True
     # Only the independently reviewed misidentified file/number, not every
@@ -648,6 +718,14 @@ def parse_header(text, allow_undated_law=False):
         if investment_heading is not None:
             title=" ".join(head[investment_heading:investment_heading+2])
         result["decision_subject_parser"]=1
+        if investment_heading is None and number.endswith("/QĐ-UBND"):
+            subject,printed_agency,conflict=provincial_decision_subject(text,number,identity_head,authority_line)
+            if conflict:return {}
+            result["decision_repeat_checked"]=1
+            if subject:
+                title=subject
+                result["agency"]=printed_agency
+                result["issuer_masthead_evidence"]=True
     if kind=="Văn bản hợp nhất" and vbhn_heading is not None:
         title=consolidated_subject(head,vbhn_heading)
         result["consolidated_subject_parser"]=1
