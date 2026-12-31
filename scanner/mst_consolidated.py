@@ -127,3 +127,75 @@ def review_lead(row, source):
             "reason":"Danh mục Bộ KH&CN có thể ghi rút gọn hoặc sai số hiệu; cần đối chiếu bản gốc trước khi ghi.",
             **({"issue_date":row["issue_date"],"structured_issue_date_evidence":True}
                if row.get("structured_issue_date_evidence") and row.get("issue_date") else {})}
+
+def numbered_circular_reference(row):
+    page=row.get("link") or ""
+    ref=normalize_document_number(row.get("doc_number"))
+    return ref if detail_key(page) and re.fullmatch(r"\d{1,7}/20\d{2}/TT-BKHCN",ref) else ""
+
+
+def _circular_subject(text):
+    # The catalogue prefixes its subject with the form name and uses ASCII
+    # quotation marks; the PDF prints typographic marks.
+    text=re.sub(r"^Thông tư\s+","",clean_title(text),flags=re.I)
+    return text.replace("“",'"').replace("”",'"').casefold()
+
+
+def numbered_circular_candidate(soup,page,ref):
+    """Exact official detail record, never a general CDN allowlist."""
+    from .pdf_completion import official_audit_origin
+    if not detail_key(page) or not re.fullmatch(r"\d{1,7}/20\d{2}/TT-BKHCN",ref):
+        return {}
+    tables=soup.select("#vbct1 .vb__dtable")
+    links=soup.select("a.doc-download[href]")
+    if len(tables)!=1 or len(links)!=1:
+        return {}
+    fields={}
+    for node in tables[0].select(".row"):
+        labels=node.select(":scope > .label")
+        values=node.select(":scope > .value")
+        if len(labels)!=1 or len(values)!=1:
+            return {}
+        name=clean_title(labels[0].get_text(" ",strip=True)).casefold()
+        value=clean_title(values[0].get_text(" ",strip=True))
+        fields.setdefault(name,set()).add(value)
+    def field(name):
+        values=fields.get(name,set())
+        return next(iter(values)) if len(values)==1 else ""
+    day=parse_date(field("ngày ban hành"))
+    url=links[0]["href"]
+    title=field("trích yếu nội dung")
+    if (field("số hiệu")!=ref or field("cơ quan ban hành")!=AGENCY
+            or field("hình thức văn bản")!="Thông tư" or not day
+            or day.year!=int(ref.split("/")[1]) or len(title)<12
+            or urlsplit(url).netloc!=HOST or not official_audit_origin(ref,url,page)):
+        return {}
+    return {"url":url,"subject":title,"issue_date":day.date().isoformat()}
+
+
+def fetch_numbered_circular(session,soup,page,row,config):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from .document_header import fetch_document_header
+    ref=numbered_circular_reference(row)
+    if not ref or detail_key(row["link"])!=detail_key(page):
+        return {}, "MST_DETAIL_IDENTITY_UNVERIFIED"
+    lead=numbered_circular_candidate(soup,page,ref)
+    listed=parse_date(row.get("issue_date")) if row.get("structured_issue_date_evidence") else None
+    if (not lead or (row.get("structured_issue_date_evidence") and (not listed or listed.date().isoformat()!=lead["issue_date"]))
+            or (row.get("structured_agency_evidence") and row.get("agency")!=AGENCY)):
+        return {}, "MST_MAIN_FILE_UNVERIFIED"
+    settings={**config,"require_issuer_masthead":True}
+    header=fetch_document_header(session,lead["url"],"pdf",[HOST],settings)
+    day=parse_date(header.get("issue_date"))
+    if (not header.get("header_evidence") or header.get("doc_number")!=ref
+            or header.get("doc_type")!="Thông tư" or header.get("agency")!=AGENCY
+            or header.get("issuer_masthead_evidence") is not True
+            or header.get("issuer_masthead_parser")!=2 or not day
+            or day.date().isoformat()!=lead["issue_date"]
+            or day.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+            or _circular_subject(header.get("title",""))!=_circular_subject(lead["subject"])):
+        return {},settings.get("_header_error") or "MST_HEADER_IDENTITY_UNVERIFIED"
+    return {**header,"issue_date":lead["issue_date"],"source_url":page,"link":lead["url"],
+            "attachment_url":lead["url"],"attachment_kind":"pdf","date_source":"document_first_page",
+            "catalog_issue_date":lead["issue_date"],"catalog_url":page}, ""

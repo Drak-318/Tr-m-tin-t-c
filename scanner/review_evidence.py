@@ -141,17 +141,23 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
         return {"date":"","basis":"fetch_error","error":"Nguồn ngoài phạm vi được duyệt."}
     expected=canonical_number(row.get("doc_number",""))
     settings={"timeout_connect":5,"timeout_read":8,"enable_header_ocr":True}
-    from .mst_consolidated import unverified_reference as mst_short_reference, fetch_verified as mst_fetch_verified
-    if mst_short_reference(row):
+    from .mst_consolidated import (unverified_reference as mst_short_reference,
+                                   fetch_verified as mst_fetch_verified,
+                                   numbered_circular_reference, fetch_numbered_circular)
+    mst_reference=numbered_circular_reference(row)
+    if mst_reference or mst_short_reference(row):
         if not check_attachments:
             return {"date":"","basis":"unknown","error":"MST_ORIGINAL_PENDING"}
         with make_session() as session:
             try:
                 response=fetch_response(session,page,settings)
             except SourceFetchError as exc:
-                return {"date":"","basis":"fetch_error","error":exc.kind}
-            exact,error=mst_fetch_verified(session,BeautifulSoup(response.text,"html.parser"),
-                                           canonicalize_url(response.url),row,settings)
+                denied=restricted_review_error(f"ATTACHMENT_HTTP_{exc.http_status}")
+                return {"date":"","basis":"fetch_error","error":denied or exc.kind,
+                        **({"attachment_error":denied,"access_restricted":True,"attachment_pending":True} if denied else {})}
+            verify_mst=fetch_numbered_circular if mst_reference else mst_fetch_verified
+            exact,error=verify_mst(session,BeautifulSoup(response.text,"html.parser"),
+                                  canonicalize_url(response.url),row,settings)
             if not exact:
                 denied=restricted_review_error(error.replace("ATTACHMENT_HEADER_HTTP_","ATTACHMENT_HTTP_"))
                 return {"date":"","basis":"unknown","error":error,"attachment_pending":True,
