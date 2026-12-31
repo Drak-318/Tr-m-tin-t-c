@@ -28,6 +28,8 @@ AUDITS = {
 # Only exact previous fingerprints, including 4031's own number polluted
 # by the PDF's watermark and the assessment that merely cites QĐ 2583.
 LEGACY = {
+    "https://storage-vnportal.vnpt.vn/nbh-ubnd/2925/Năm 2026/Quyết định/47_VBHN QD115-2025- QD114-2026- UBND_Ninh_Binh.pdf":
+        ("148/2026/VBHN-QĐ-UBND", "e39dc76d63bee952f9a385fff53d73b774ec9286fb165357c64e268ac0bdf6d3"),
     KCB_URL: ("4031/QĐ-BYT11", "bb970a802c31761080f29ebcea2fa5042843ea45630cfebfbb0560a3963e7923"),
     ASSESSMENT_URL: ("2583/QĐ-SNNMT", "3c6c673f51f602889922046b633836737a3d829ecbba10d72f040cf18ebba628"),
     next(u for u,a in AUDITS.items() if a[1]=="27814/QĐ-SNV"): ("27814/QĐ-SNV", "40c1be5c9d07f5472ee88c1a5bfcfa4d58581714f0ed0025c18fb930a5c01d2a"),
