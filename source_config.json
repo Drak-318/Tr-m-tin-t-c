@@ -1559,11 +1559,11 @@
       "allowed_final_domains": [
         "chinhphu.vn"
       ],
-      "item_selector": "table tr",
-      "title_selector": "td:nth-child(3) a[href]",
-      "link_selector": "td:nth-child(3) a[href]",
-      "document_number_selector": "td:nth-child(1)",
-      "issue_date_selector": "td:nth-child(2)",
+      "item_selector": "table.search-result > tr, table.search-result > tbody > tr",
+      "title_selector": "td:nth-child(3) > a[href]",
+      "link_selector": "td:nth-child(3) > a[href]",
+      "document_number_selector": "td:nth-child(1) span.code",
+      "issue_date_selector": "td:nth-child(2) > span.issued-date",
       "detail_metadata_enrichment": true,
       "max_detail_enrichment": 150,
       "require_document_attachment": true,

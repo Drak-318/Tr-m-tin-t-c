@@ -959,6 +959,9 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
     row=evidence or {}
+    from .mst_consolidated import short_reference
+    if short_reference({**row,"title":title,"doc_number":doc_number}):
+        return False,95
     from .provincial_detail_issuer import issuer_pending as provincial_issuer_pending
     if provincial_issuer_pending(doc_number,row):
         return False,95

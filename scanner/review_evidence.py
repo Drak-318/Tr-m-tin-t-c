@@ -130,6 +130,23 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
         return {"date":"","basis":"fetch_error","error":"Nguồn ngoài phạm vi được duyệt."}
     expected=canonical_number(row.get("doc_number",""))
     settings={"timeout_connect":5,"timeout_read":8,"enable_header_ocr":True}
+    from .mst_consolidated import short_reference as mst_short_reference, fetch_verified as mst_fetch_verified
+    if mst_short_reference(row):
+        if not check_attachments:
+            return {"date":"","basis":"unknown","error":"MST_CONSOLIDATED_PENDING"}
+        with make_session() as session:
+            try:
+                response=fetch_response(session,page,settings)
+            except SourceFetchError as exc:
+                return {"date":"","basis":"fetch_error","error":exc.kind}
+            exact,error=mst_fetch_verified(session,BeautifulSoup(response.text,"html.parser"),
+                                           canonicalize_url(response.url),row,settings)
+            if not exact:
+                denied=restricted_review_error(error.replace("ATTACHMENT_HEADER_HTTP_","ATTACHMENT_HTTP_"))
+                return {"date":"","basis":"unknown","error":error,"attachment_pending":True,
+                        **({"attachment_error":denied,"access_restricted":True} if denied else {})}
+            return {**exact,"date":exact["issue_date"],"basis":"issue_date_attachment",
+                    "evidence":"Trang đầu bản gốc Bộ KH&CN khớp số hiệu rút gọn và trích yếu."}
     if row.get("deep_file"):
         # Discovery hints are not issuance evidence. A direct file must pass the
         # same first-page checks even when the browser could not read its number.

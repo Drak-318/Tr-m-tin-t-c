@@ -6,6 +6,7 @@ from scanner.normalizer import parse_date
 
 ROUTES = [
     'https://vanban.chinhphu.vn/',
+    'https://chinhphu.vn/he-thong-van-ban',
     *('https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&'+x for x in
       ('orggroupid=2','orggroupid=4','typegroupid=3','typegroupid=4','typegroupid=6')),
 ]

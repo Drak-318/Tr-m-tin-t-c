@@ -37,6 +37,9 @@ def config_for_source(source, config_data):
     from urllib.parse import urlsplit
     # Host defaults apply to newly discovered descendant URLs as well.
     host=urlsplit(raw_url).hostname or ""
+    if host=="mst.gov.vn":
+        # Short consolidated references require the ministry detail and original.
+        merged.setdefault("detail_metadata_enrichment",True)
     if host=="snnmt.angiang.gov.vn":
         merged.update(detail_metadata_enrichment=True,max_detail_enrichment=12,optional_work_budget_seconds=45)
     if host=="hdnd.hue.gov.vn":

@@ -23,6 +23,9 @@ from .document_trace import record_document_trace, flush_document_trace
 
 def prepare_fast_document(source, item, pdf_queue, today=None):
     """Strict subset of normal delivery; the ordinary pipeline handles all other rows."""
+    from .mst_consolidated import short_reference
+    if short_reference(item):
+        return None
     title=str(item.get("title") or "").strip()
     source_link=public_url(item.get("source_url") or item.get("link"))
     link=public_url(item.get("attachment_url") or item.get("pdf_url") or item.get("link"))

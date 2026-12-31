@@ -1050,6 +1050,9 @@ def enrich_items_from_detail(session, items, base_url, config):
         central_kind=item.get("doc_type") or extract_doc_info(title)[0] or document_type_from_number(own_ref)
         needs_central_detail=bool(central_key and central_detail_pending(title,own_ref or govt_own,central_kind,item))
         needs_subject=needs_subject or needs_central_detail
+        from .mst_consolidated import short_reference as mst_short_reference
+        mst_short=bool(mst_short_reference(item))
+        needs_subject=needs_subject or mst_short
         if party_document_route(link) and not item.get("structured_agency_evidence"):
             needs_subject=True  # bounded detail fetch supplies own labelled agency/number/date
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
@@ -1058,7 +1061,7 @@ def enrich_items_from_detail(session, items, base_url, config):
             continue
         if requires_attachment and item.get("_direct_attachment_lead") and item.get("attachment_candidates"):
             continue  # Validate file signature and header once in the attachment gate.
-        if not (needs_local_issuer or govt_number_only) and requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
+        if not (needs_local_issuer or govt_number_only or mst_short) and requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
         # A known number/type does not establish the actual issuance date.
@@ -1101,6 +1104,15 @@ def enrich_items_from_detail(session, items, base_url, config):
                 item["detail_identity_conflict"]=True
                 continue
             soup=BeautifulSoup(response.text,"html.parser")
+            if mst_short:
+                from .mst_consolidated import fetch_verified
+                exact,error=fetch_verified(session,soup,final_url,item,config) if not optional_budget_exhausted(config) else ({},"MST_BUDGET_DEFERRED")
+                if exact:
+                    item.update(exact)
+                else:
+                    item["detail_access_status"]="mst_original_unverified"
+                    item["detail_access_error"]=error
+                continue
             from .central_public_detail import kcb_announcement
             announcement=kcb_announcement(soup,final_url)
             if announcement and canonicalize_url(link)==canonicalize_url(final_url):
@@ -2369,6 +2381,22 @@ def scan_source(source,config):
                 print(f"[DETAIL-METADATA] {source.get('name',base_url)}: bổ sung metadata {enriched}/{before}; tìm thấy PDF {pdf_found}/{before}.")
 
         document_leads.extend(config.get("_central_announcement_reviews",[]))
+        # Never deliver a short ministry consolidated reference from HTML,
+        # browser, RSS or a deferred detail. Preserve it for the same strict
+        # original-file review instead of creating an alias row in Sheets.
+        from .mst_consolidated import review_lead as mst_review_lead
+        held=[]
+        remaining=[]
+        for item in items:
+            lead=mst_review_lead(item,source)
+            if lead:
+                held.append(lead)
+            else:
+                remaining.append(item)
+        if held:
+            document_leads.extend(held)
+            errors.append(f"MST_CONSOLIDATED_PENDING: {len(held)} số rút gọn chờ bản gốc.")
+            items=remaining
         # Preserve discovery evidence independently of the strict attachment gate.
         # A rejected file must not erase the number or public source page.
         from .pdf_completion import discovery_pdf_lead

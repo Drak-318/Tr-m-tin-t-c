@@ -1,0 +1,105 @@
+"""The ministry's short consolidated-number labels are discovery, not identity.
+
+A complete original must prove the year-qualified own number, date, issuer and
+subject. Do not infer year from a publication date or construct a download URL.
+"""
+import re
+from urllib.parse import urlsplit
+from .normalizer import clean_title, normalize_document_number, parse_date, document_identity
+
+AGENCY = "Bộ Khoa học và Công nghệ"
+SHORT = re.compile(r"\d{1,7}/VBHN-BKHCN")
+FULL = re.compile(r"(\d{1,7})/(20\d{2})/VBHN-TT-BKHCN")
+HOST = "mic.mediacdn.vn"
+
+
+def detail_key(url):
+    try:
+        p=urlsplit(str(url or ""))
+        if (p.scheme=="https" and p.netloc=="mst.gov.vn" and not p.query and not p.fragment
+                and re.fullmatch(r"/van-ban-phap-luat/\d+\.htm", p.path)):
+            return p.path
+    except ValueError:
+        pass
+    return ""
+
+
+def short_reference(row):
+    if not detail_key(row.get("source_url") or row.get("link")):
+        return ""
+    supplied=normalize_document_number(row.get("doc_number"))
+    if SHORT.fullmatch(supplied):
+        return supplied
+    if supplied and row.get("header_evidence") and row.get("date_source")=="document_first_page":
+        return ""
+    title=clean_title(row.get("title"))
+    m=re.match(r"^(?:Xem chi tiết văn bản|Văn bản hợp nhất(?: số)?)\s+(\d{1,7}/VBHN-BKHCN)(?![\w/&-])",title,re.I)
+    return m[1].upper() if m else ""
+
+
+def candidate(soup, page, short):
+    if not detail_key(page) or not SHORT.fullmatch(short):
+        return {}
+    heads=soup.select("h1 > span.title-page-link")
+    links=soup.select("a.doc-download[href]")
+    if len(heads)!=1 or len(links)!=1:
+        return {}
+    heading=clean_title(heads[0].get_text(" ",strip=True))
+    m=re.fullmatch(r"Văn bản hợp nhất số "+re.escape(short)+r" của Bộ Khoa học và Công nghệ:\s*(.{12,600})",heading,re.I)
+    if not m:
+        return {}
+    url=links[0]["href"]
+    try:
+        up=urlsplit(url)
+        if (up.scheme!="https" or up.netloc!=HOST or up.query or up.fragment
+                or not re.fullmatch(r"/document/20\d{2}/\d{1,2}/\d{1,2}/[^/]+\.pdf",up.path,re.I)):
+            return {}
+    except ValueError:
+        return {}
+    return {"url":url,"subject":m[1]}
+
+
+def verified_record(row, short, lead, header, page):
+    full=FULL.fullmatch(str(header.get("doc_number","")))
+    day=parse_date(header.get("issue_date"))
+    listed=parse_date(row.get("issue_date")) if row.get("structured_issue_date_evidence") else None
+    if (not full or full[1]!=short.split("/")[0] or not day or int(full[2])!=day.year
+            or (listed and listed.date()!=day.date())
+            or (row.get("structured_issue_date_evidence") and not listed)
+            or (row.get("structured_agency_evidence") and row.get("agency")!=AGENCY)
+            or not header.get("header_evidence") or header.get("doc_type")!="Văn bản hợp nhất"
+            or header.get("agency")!=AGENCY or header.get("issuer_masthead_parser")!=2
+            or clean_title(header.get("title")).casefold()!=clean_title(lead.get("subject")).casefold()):
+        return {}
+    return {**header,"source_url":page,"link":lead["url"],"attachment_url":lead["url"],
+            "pdf_url":lead["url"],"attachment_kind":"pdf","date_source":"document_first_page",
+            "catalogue_number":short,"mst_consolidated_verified":True}
+
+
+def fetch_verified(session, soup, page, row, config):
+    from .document_header import fetch_document_header
+    short=short_reference(row)
+    if not short or detail_key(row.get("source_url") or row.get("link"))!=detail_key(page):
+        return {}, "MST_DETAIL_IDENTITY_UNVERIFIED"
+    lead=candidate(soup,page,short)
+    if not lead:
+        return {}, "MST_MAIN_FILE_UNVERIFIED"
+    settings={**config,"require_issuer_masthead":True,"enable_header_ocr":False}
+    header=fetch_document_header(session,lead["url"],"pdf",[HOST],settings)
+    exact=verified_record(row,short,lead,header,page)
+    return exact, "" if exact else (settings.get("_header_error") or "MST_HEADER_IDENTITY_UNVERIFIED")
+
+
+def review_lead(row, source):
+    short=short_reference(row)
+    if not short:
+        return None
+    page=row.get("source_url") or row.get("link")
+    return {"title":"Văn bản hợp nhất số "+short,"link":page,"doc_number":short,
+            "doc_type":"Văn bản hợp nhất","agency":AGENCY,
+            "identity":document_identity("", "", "", page),
+            "source_group":source.get("group",""),"require_original_header":True,
+            "review_lead":True,"verification_priority":42,
+            "reason":"Danh mục Bộ KH&CN ghi số hiệu rút gọn; cần đối chiếu bản gốc trước khi ghi.",
+            **({"issue_date":row["issue_date"],"structured_issue_date_evidence":True}
+               if row.get("structured_issue_date_evidence") and row.get("issue_date") else {})}
