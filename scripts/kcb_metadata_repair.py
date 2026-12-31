@@ -8,7 +8,7 @@ import copy
 import hashlib
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -88,6 +88,48 @@ def apply_verified_memory(state,e,verified):
     docs[e["identity"]]=row;urls[e["url"]]=e["identity"]
     validate_state(result,e)
     return result
+
+
+def reconcile_observed_sheet_readback(state, *, now=None, readback=None):
+    """Repair only the stale GitHub key after an independently read-back Sheet repair.
+
+    No receiver write or new acknowledgement is attempted. The exact main and
+    hidden-memory cells were independently checked as a unique matching pair.
+    Reuse the same audited manifest and full old-state validator; after the
+    one-day evidence window, fail closed rather than inventing a receipt.
+    The serialized scanner owns persistence, never an isolated verifier.
+    """
+    try:
+        e=load_repair()
+        if e["old_identity"] not in state.get("documents",{}):
+            return state
+        if readback is None:
+            readback=json.loads((ROOT/"kcb_metadata_repair_manifest.json").read_text(encoding="utf-8")).get("verified_sheet_readback")
+    except (OSError,ValueError,KeyError,TypeError):
+        return state
+    if not isinstance(readback,dict):
+        return state
+    try:
+        observed=datetime.fromisoformat(readback.get("observed_at",""))
+        current=now or datetime.now(timezone.utc)
+        if not timedelta(0)<=current-observed<=timedelta(hours=24):
+            return state
+    except (TypeError,ValueError,OverflowError):
+        return state
+    if (readback.get("basis")!="independent_main_and_hidden_memory_readback"
+            or type(readback.get("main_matches")) is not int or readback["main_matches"]!=1
+            or type(readback.get("memory_matches")) is not int or readback["memory_matches"]!=1
+            or readback.get("main")!=[e[k] for k in ("doc_type","agency","title","ref","url","fingerprint")]
+            or readback.get("memory")!=[e[k] for k in ("url","ref","memory_title","fingerprint","doc_type","identity")]):
+        return state
+    try:
+        repaired=apply_verified_memory(state,e,expected_readback(e))
+    except RuntimeError:
+        return state  # exact stale snapshot no longer matches: never guess
+    if repaired is not state:
+        repaired["documents"][e["identity"]]["legacy_identity_repair"]["readback_basis"]=readback["basis"]
+        repaired["documents"][e["identity"]]["legacy_identity_repair"]["readback_at"]=observed.isoformat()
+    return repaired
 
 
 def verify_pdf_bytes(e):

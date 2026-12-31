@@ -1,5 +1,5 @@
 import copy
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 import unittest
 from unittest.mock import patch
 
@@ -80,3 +80,25 @@ class KcbRepairTests(unittest.TestCase):
             clock.now.return_value=datetime(2026,12,31,1)
             with self.assertRaises(RuntimeError):run(True)
             state.assert_not_called()
+
+    def test_serialized_readback_reconciles_only_exact_fresh_pair(self):
+        import json
+        from pathlib import Path
+        from scripts.kcb_metadata_repair import reconcile_observed_sheet_readback, ROOT
+        e=self.e; before=copy.deepcopy(self.state)
+        evidence=json.loads((ROOT/"kcb_metadata_repair_manifest.json").read_text())["verified_sheet_readback"]
+        now=datetime(2026,12,31,15,5,tzinfo=timezone.utc)
+        with patch("scripts.kcb_metadata_repair._post") as post,patch("scripts.kcb_metadata_repair._write_json") as write:
+            after=reconcile_observed_sheet_readback(self.state,now=now,readback=evidence)
+            self.assertEqual(self.state,before)
+            self.assertEqual(validate_state(after,e),"new")
+            self.assertEqual(len(after["documents"]),len(before["documents"]))
+            self.assertEqual(len(after["urls"]),len(before["urls"]))
+            self.assertEqual(after["documents"][e["identity"]]["legacy_identity_repair"]["readback_basis"],evidence["basis"])
+            self.assertIs(reconcile_observed_sheet_readback(after,now=now,readback=evidence),after)
+            for field,bad in (("main_matches",2),("memory_matches",0),("basis","unverified"),("observed_at","2027-01-01T00:00:00+00:00"),("main",[]),("memory",[])):
+                self.assertIs(reconcile_observed_sheet_readback(self.state,now=now,readback={**evidence,field:bad}),self.state)
+            self.assertIs(reconcile_observed_sheet_readback(self.state,now=now+timedelta(days=1),readback=evidence),self.state)
+            stale=copy.deepcopy(self.state);stale["documents"][e["old_identity"]]["fingerprint"]="changed"
+            self.assertIs(reconcile_observed_sheet_readback(stale,now=now,readback=evidence),stale)
+            post.assert_not_called();write.assert_not_called()
