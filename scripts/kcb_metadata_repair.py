@@ -132,6 +132,44 @@ def reconcile_observed_sheet_readback(state, *, now=None, readback=None):
     return repaired
 
 
+def reconcile_merged_repair(state):
+    """Never resurrect the exact old key when snapshot union restores it.
+
+    Require the persisted audited replacement including independently observed
+    readback marker, full old and new records, and exactly one URL mapping.
+    Reconstruct the expected replacement from the old row rather than allowing
+    a marker to authorize arbitrary deletion. Every other old field must be
+    identical; if anything has changed, retain both for manual review.
+    """
+    docs=state.get("documents",{})
+    old_key="number:4031/QĐ-BYT11|issuer:QĐ-BYT11|locality:|authority:"
+    new_key="number:4031/QĐ-BYT|issuer:QĐ-BYT|locality:|authority:"
+    if old_key not in docs or new_key not in docs:
+        return state
+    try:
+        e=load_repair()
+        evidence=json.loads((ROOT/"kcb_metadata_repair_manifest.json").read_text(encoding="utf-8")).get("verified_sheet_readback",{})
+        observed=datetime.fromisoformat(evidence["observed_at"])
+        marker=docs[new_key].get("legacy_identity_repair",{})
+        if (marker.get("readback_at")!=observed.isoformat()
+                or marker.get("readback_basis")!="independent_main_and_hidden_memory_readback"):
+            return state
+        if {url for url,key in state.get("urls",{}).items() if key in (old_key,new_key)}!={e["url"]}:
+            return state
+        before=copy.deepcopy(state)
+        del before["documents"][new_key]
+        before["urls"][e["url"]]=old_key
+        # Reconstruct the readback that was already successfully applied at
+        # the recorded time, not a fresh application of an expired snapshot.
+        expected=reconcile_observed_sheet_readback(before,now=observed,readback=evidence)
+        if expected is before or expected["documents"].get(new_key)!=docs[new_key]:
+            return state
+        validate_state(expected,e)
+        return expected
+    except (OSError,ValueError,TypeError,KeyError,RuntimeError,AttributeError):
+        return state
+
+
 def verify_pdf_bytes(e):
     data=bytearray()
     with requests.get(e["url"],stream=True,allow_redirects=False,timeout=(5,20)) as r:

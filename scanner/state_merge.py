@@ -93,6 +93,14 @@ def merge_seen_documents(remote, local):
     urls.update((local or {}).get("urls", {}))
     merged["documents"] = documents
     merged["urls"] = urls
+    # A union of serialized snapshots normally retains every legacy key.
+    # The exact independently read-back KCB correction is a special
+    # identity replacement; collapse only if the complete audited old and
+    # replacement records agree (including the preserved history).
+    if ("number:4031/QĐ-BYT11|issuer:QĐ-BYT11|locality:|authority:" in documents
+            and "number:4031/QĐ-BYT|issuer:QĐ-BYT|locality:|authority:" in documents):
+        from scripts.kcb_metadata_repair import reconcile_merged_repair
+        merged = reconcile_merged_repair(merged)
     return merged
 
 

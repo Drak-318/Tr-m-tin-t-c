@@ -102,3 +102,29 @@ class KcbRepairTests(unittest.TestCase):
             stale=copy.deepcopy(self.state);stale["documents"][e["old_identity"]]["fingerprint"]="changed"
             self.assertIs(reconcile_observed_sheet_readback(stale,now=now,readback=evidence),stale)
             post.assert_not_called();write.assert_not_called()
+
+    def test_merge_never_resurrects_exact_audited_old_key(self):
+        import json
+        from scripts.kcb_metadata_repair import reconcile_merged_repair,reconcile_observed_sheet_readback,ROOT
+        from scanner.state_merge import merge_seen_documents
+        e=self.e;old=self.state;before=copy.deepcopy(old)
+        evidence=json.loads((ROOT/"kcb_metadata_repair_manifest.json").read_text())["verified_sheet_readback"]
+        new=reconcile_observed_sheet_readback(old,now=datetime(2026,12,31,15,5,tzinfo=timezone.utc),readback=evidence)
+        for remote,local in ((old,new),(new,old)):
+            merged=merge_seen_documents(remote,local)
+            self.assertEqual(merged,new)
+            self.assertEqual(validate_state(merged,e),"new")
+            self.assertEqual(len(merged["documents"]),len(old["documents"]))
+        self.assertEqual(old,before)
+        corrupted=copy.deepcopy(new);corrupted["documents"][e["old_identity"]]=old["documents"][e["old_identity"]]
+        self.assertEqual(reconcile_merged_repair(corrupted),new)
+        # Changed old metadata or untrusted/replaced new marker is not
+        # authorized by the exact historical proof. Retain both records.
+        for mutate in (
+            lambda x:x["documents"][e["old_identity"]].update(unrelated_field="changed"),
+            lambda x:x["documents"][e["identity"]]["legacy_identity_repair"].update(readback_at="2025-12-31T00:00:00+00:00"),
+            lambda x:x["documents"][e["identity"]].update(title="different"),
+            lambda x:x["urls"].update({"https://example.gov.vn/extra":e["identity"]}),
+        ):
+            bad=copy.deepcopy(corrupted);mutate(bad)
+            self.assertIs(reconcile_merged_repair(bad),bad)
