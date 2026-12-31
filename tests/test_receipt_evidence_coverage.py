@@ -75,3 +75,62 @@ class LegacyExactSheetAuditTests(unittest.TestCase):
         self.assertEqual(result["receipt_evidence"]["recorded_exact_receipt"],0)
         self.assertEqual(result["not_accounted_for"],0)
         self.assertEqual(result["legacy_sheet_audited_refs"][0]["number"],self.number)
+
+class ReceivedAliasCoverageTests(unittest.TestCase):
+    def setUp(self):
+        from datetime import date
+        self.today=date(2026,12,31)
+        self.issued=date(2026,12,24)
+        self.ref="41/2026/VBHN-TT-BKHCN"
+        self.key="number:41/VBHN-BKHCN|issuer:VBHN-BKHCN|locality:|authority:"
+        self.catalogue="https://vanban.chinhphu.vn/?pageid=27160&docid=220893"
+        self.link="https://mst.gov.vn/van-ban-phap-luat/35601.htm"
+        self.agency="Bộ Khoa học và Công nghệ"
+        self.row={"doc_number":"41/VBHN-BKHCN","agency":self.agency,"link":self.link,
+                  "document_date":self.issued.isoformat(),
+                  "title":"Xem chi tiết văn bản 41/VBHN-BKHCN",
+                  "fingerprint":"73bff091624744199b101ddc828448880f88b29cc6d139f4b5b9e0ea89a1ce5f",
+                  "sheets_receipt":["41/VBHN-BKHCN",self.agency,self.link]}
+        self.state={"documents":{self.key:self.row}}
+
+    def test_live_legacy_alias_only_with_exacting_evidence(self):
+        from scanner.fast_lane import scoped_received_alias_coverage
+        from datetime import date
+        urls={self.ref:{self.catalogue}}
+        days={self.ref:{self.issued}}
+        aliases=scoped_received_alias_coverage(urls,days,self.state,self.today)
+        self.assertEqual(aliases[0]["number"],self.ref)
+        self.assertTrue(aliases[0]["metadata_repair_pending"])
+        for changed in ({"fingerprint":"f"*64},{"sheets_receipt":[]},{"agency":"Khác"},
+                        {"document_date":"2025-12-24"},{"link":self.link.replace("35601","35600")},
+                        {"title":"Khác"}):
+            self.assertEqual(scoped_received_alias_coverage(urls,days,{"documents":{self.key:{**self.row,**changed}}},self.today),[])
+        for different_url in (self.catalogue.replace("220893","220892"),"https://example.invalid/?pageid=27160&docid=220893",
+                              self.catalogue+"&docid=220892","https://vanban.chinhphu.vn/tin-tuc?pageid=27160&docid=220893"):
+            self.assertEqual(scoped_received_alias_coverage({self.ref:{different_url}},days,self.state,self.today),[])
+        for other_dates in ({},{self.ref:{date(2026,12,23)}},{self.ref:{self.issued,date(2026,12,23)}}):
+            self.assertEqual(scoped_received_alias_coverage(urls,other_dates,self.state,self.today),[])
+        self.assertEqual(scoped_received_alias_coverage(urls,days,self.state,date(2027,3,1)),[])
+        self.assertEqual(scoped_received_alias_coverage(urls,days,{"documents":{}},self.today),[])
+
+    def test_alias_is_not_exact_receipt_and_does_not_mutate_state(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from scanner.fast_lane import scoped_received_alias_coverage
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        item={"doc_number":self.ref,"doc_type":"Văn bản hợp nhất","title":"Văn bản hợp nhất "+self.ref+" Quy định về quản lý đo lường trong kinh doanh vàng",
+              "issue_date":self.issued.isoformat(),"agency":self.agency,"structured_number_evidence":True,"link":self.catalogue}
+        src={"url":"https://vanban.chinhphu.vn/he-thong-van-ban","group":"Văn Bản TW","name":"Văn bản Chính phủ"}
+        second={"url":"https://luatvietnam.vn/van-ban-hop-nhat.html","group":"Văn Bản TW","name":"LuatVietnam"}
+        results={0:(src,{"items":[item]}),1:(second,{"items":[{**item,"link":"https://luatvietnam.vn/khoa-hoc/van-ban-hop-nhat-d5.html"}]})}
+        before=deepcopy(self.state)
+        with patch("scanner.fast_lane.datetime") as fake:
+            fake.now.return_value=datetime(2026,12,31,tzinfo=ZoneInfo("Asia/Ho_Chi_Minh"))
+            result=observed_reference_coverage(results,self.state,{},{"items":{}},[])
+        self.assertEqual(self.state,before)
+        self.assertEqual(result["receipt_evidence"]["recorded_exact_receipt"],0)
+        self.assertEqual(result["receipt_evidence"]["memory_without_exact_receipt"],1)
+        self.assertEqual(result["receipt_evidence"]["unaccounted"],0)
+        self.assertEqual(result["dated_multi_publisher_receipt_evidence"]["recorded_exact_receipt"],0)
+        self.assertEqual(result["audited_received_aliases"][0]["received_number"],"41/VBHN-BKHCN")

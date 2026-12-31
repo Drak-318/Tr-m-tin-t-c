@@ -288,6 +288,37 @@ def scoped_legacy_sheet_coverage(observed_urls,dates,state,today,registry=None):
         found.append({"number":n,"link":link,"date":day.date().isoformat(),"checked_on":checked.date().isoformat()})
     return found
 
+
+def scoped_received_alias_coverage(observed_urls,dates,state,today):
+    """Account for one independently verified legacy number without inventing an ACK.
+
+    The ministry's *received* short number and the own number on both original
+    PDFs are not identical strings. The actual Sheet fingerprint and receipt,
+    official observed detail and own issue date must all match. This only
+    annotates coverage; it neither repairs Sheets nor promotes an exact receipt.
+    """
+    from datetime import date
+    from .pdf_completion import official_catalog_key
+    from .persistent_memory import _mst_vbhn_41_alias
+    ref="41/2026/VBHN-TT-BKHCN"
+    issued=date(2026,12,24)
+    if ref not in observed_urls or dates.get(ref)!={issued} or not 0<=(today-issued).days<=60:
+        return []
+    # Exact independently read Government page, never a URL slug inference.
+    if not any(public_url(link)==link and official_catalog_key(link)=="gov:220893"
+               for link in observed_urls[ref] if isinstance(link,str) and link):
+        return []
+    key="number:41/VBHN-BKHCN|issuer:VBHN-BKHCN|locality:|authority:"
+    row=state.get("documents",{}).get(key,{})
+    if (not isinstance(row,dict) or not _mst_vbhn_41_alias(row)
+            or row.get("fingerprint")!="73bff091624744199b101ddc828448880f88b29cc6d139f4b5b9e0ea89a1ce5f"
+            or row.get("title")!="Xem chi tiết văn bản 41/VBHN-BKHCN"):
+        return []
+    return [{"number":ref,"received_number":row["doc_number"],"date":issued.isoformat(),
+             "link":row["link"],"catalogue":"https://vanban.chinhphu.vn/?pageid=27160&docid=220893",
+             "metadata_repair_pending":True}]
+
+
 def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     """Observed exact-number accounting and independent-publisher corroboration.
 
@@ -357,6 +388,10 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
     today=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
     legacy_audited=scoped_legacy_sheet_coverage(observed_urls,dates,state,today)
     known.update(r["number"] for r in legacy_audited)
+    alias_audited=[r for r in scoped_received_alias_coverage(observed_urls,dates,state,today)
+                   if r["number"] not in receipt_backed]
+    alias_refs={r["number"] for r in alias_audited}
+    known.update(alias_refs)
     missing=sorted(observed-known-waiting)
     independent={n for n,families in publishers.items() if len(families)>=2}
     independent_missing=sorted(independent-known-waiting)
@@ -386,6 +421,7 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
                            "waiting":len((refs-known)&waiting),
                            "receipt_evidence":evidence_partition(refs),
                            "dated_independent_receipt_evidence":evidence_partition(corroborated),
+                           "audited_received_aliases":len(refs&alias_refs),
                            "unacknowledged_pct":round(100*len(refs-known)/len(refs),1),
                            "corroborated_unacknowledged":sorted(corroborated-known)[:10],
                            "unaccounted":len(gaps),"audited_historical_gaps":len(gaps&historical_refs),
@@ -399,6 +435,7 @@ def observed_reference_coverage(results,state,reviews,pdf_queue,exports):
             # Neither is a live Sheet readback or web-wide completeness proof.
             "receipt_evidence":evidence_partition(observed),
             "legacy_sheet_audited_refs":legacy_audited,
+            "audited_received_aliases":alias_audited,
             "dated_multi_publisher_receipt_evidence":evidence_partition(eligible),
             "in_pending_queues":len((observed-known)&waiting),"not_accounted_for":len(missing),
             "not_accounted_for_sample":missing[:30],
