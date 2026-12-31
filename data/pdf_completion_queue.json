@@ -99,7 +99,7 @@
       "updated_at": "2026-12-10T04:52:31+00:00"
     },
     "02/2026/TT-BCA": {
-      "attempts": 26,
+      "attempts": 27,
       "candidate_checks": {},
       "created_at": "2026-12-24T09:03:45+00:00",
       "doc_number": "02/2026/TT-BCA",
@@ -108,11 +108,11 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-31T06:43:29+00:00",
+      "retry_after": "2026-12-31T13:36:40+00:00",
       "sources": [],
       "status": "pending",
       "title": "Thông tư số 02/2026/TT-BCA Sửa đổi, bổ sung một số điều của Thông tư số 75/2024/TT-BCA ngày 15 tháng 11 năm 2024 của Bộ trưởng Bộ Công an quy định chi tiết một số điều của Luật Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ; Thông tư số 77/ - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-31T00:43:28+00:00"
+      "updated_at": "2026-12-31T07:36:38+00:00"
     },
     "02/2026/TT-KTNN": {
       "attempts": 3,
@@ -6071,26 +6071,27 @@
       "updated_at": "2026-12-29T14:58:36+00:00"
     },
     "131/2026/TT-BQP": {
-      "attempts": 17,
+      "attempts": 18,
       "candidate_checks": {
         "https://luatvietnam.vn/giao-thong/thong-tu-131-2026-tt-bqp-quy-dinh-dao-tao-sat-hach-cap-giay-phep-lai-xe-quan-su-447731-d1.html": 17,
-        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx": 17
+        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx": 18
       },
       "created_at": "2026-12-27T08:43:25+00:00",
       "doc_number": "131/2026/TT-BQP",
       "first_discovered_at": "2026-12-27T08:43:25+00:00",
+      "last_attachment_error": "ATTACHMENT_HTTP_403",
       "last_discovered_at": "2026-12-27T11:30:37+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-31T06:43:34+00:00",
+      "retry_after": "2026-12-31T13:36:40+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx",
         "https://luatvietnam.vn/giao-thong/thong-tu-131-2026-tt-bqp-quy-dinh-dao-tao-sat-hach-cap-giay-phep-lai-xe-quan-su-447731-d1.html"
       ],
       "status": "pending",
       "title": "Thời hạn sử dụng Giấy phép lái xe quân sự theo Thông tư 131/2026/TT-BQP ra sao? GPLX quân sự không có hiệu lực khi nào? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-31T00:43:28+00:00"
+      "updated_at": "2026-12-31T07:36:38+00:00"
     },
     "134/2026/TT-BTC": {
       "attempts": 39,
@@ -13975,20 +13976,21 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "232/2026/TT-BQP": {
-      "attempts": 10,
+      "attempts": 11,
       "candidate_checks": {
         "https://luatvietnam.vn/khoa-hoc/thong-tu-232-2026-tt-bqp-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-462646-d1.html": 7,
         "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc-phong-741600.aspx": 7,
-        "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quy-dinh-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc-phong-741600.aspx": 6
+        "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quy-dinh-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc-phong-741600.aspx": 7
       },
       "created_at": "2026-12-30T01:44:48+00:00",
       "doc_number": "232/2026/TT-BQP",
       "first_discovered_at": "2026-12-30T01:44:48+00:00",
+      "last_attachment_error": "ATTACHMENT_HTTP_403",
       "last_discovered_at": "2026-12-31T01:53:48+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-31T07:16:48+00:00",
+      "retry_after": "2026-12-31T13:36:38+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quy-dinh-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc-phong-741600.aspx",
         "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc-phong-741600.aspx",
@@ -13996,7 +13998,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 232/2026/TT-BQP quy định quản lý chương trình khoa ...",
-      "updated_at": "2026-12-31T01:53:48+00:00"
+      "updated_at": "2026-12-31T07:36:37+00:00"
     },
     "233/2026/NĐ-CP": {
       "attempts": 2,
@@ -36353,7 +36355,7 @@
       "updated_at": "2026-12-09T03:21:12+00:00"
     },
     "92/2026/TT-BCT": {
-      "attempts": 2,
+      "attempts": 3,
       "candidate_checks": {
         "https://luatvietnam.vn/cong-nghiep/thong-tu-92-2026-tt-bct-quy-chuan-ky-thuat-cua-hang-xang-dau-462927-d1.html": 2
       },
@@ -36361,17 +36363,31 @@
       "doc_number": "92/2026/TT-BCT",
       "first_discovered_at": "2026-12-31T06:37:00+00:00",
       "last_discovered_at": "2026-12-31T07:31:12+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/cong-nghiep/thong-tu-92-2026-tt-bct-quy-chuan-ky-thuat-cua-hang-xang-dau-462927-d1.html",
-      "retry_after": "2026-12-31T09:07:06+00:00",
+      "proof": {
+        "agency": "Bộ Công Thương",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://moit.gov.vn/upload/2005517/20261231/92_2026_TT_BCT_ngay_30_12_2026_adeff.pdf",
+        "audit_date": "2026-12-31",
+        "audit_sha256": "f74344e48d48a8821bfa2f3db8517db58650bc83737aed51131d9a6438fb9531",
+        "basis": "issue_date_attachment",
+        "date": "2026-12-30",
+        "date_source": "document_first_page",
+        "doc_number": "92/2026/TT-BCT",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Ban hành Quy chuẩn kỹ thuật quốc gia về cửa hàng xăng dầu"
+      },
       "sources": [
+        "https://moit.gov.vn/upload/2005517/20261231/92_2026_TT_BCT_ngay_30_12_2026_adeff.pdf",
         "https://luatvietnam.vn/cong-nghiep/thong-tu-92-2026-tt-bct-quy-chuan-ky-thuat-cua-hang-xang-dau-462927-d1.html"
       ],
-      "status": "pending",
+      "status": "ready",
       "title": "Thông tư 92/2026/TT-BCT của Bộ Công Thương ban hành Quy chuẩn kỹ thuật quốc gia về cửa hàng xăng dầu",
-      "updated_at": "2026-12-31T07:31:12+00:00"
+      "updated_at": "2026-12-31T07:36:37+00:00"
     },
     "92/2026/TT-BGDĐT": {
       "attempts": 52,
@@ -36956,22 +36972,23 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "93/2026/TT-BXD": {
-      "attempts": 11,
+      "attempts": 12,
       "candidate_checks": {
         "https://luatvietnam.vn/xay-dung/thong-tu-93-2026-tt-bxd-sua-doi-thong-tu-41-2026-tt-bxd-462684-d1.html": 5,
         "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=943&TypeVB=1": 6,
         "https://moc.gov.vn/pl/pages/ChiTietVanBan.aspx?vID=943": 6,
-        "https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-93-2026-TT-BXD-sua-doi-Thong-tu-41-2026-TT-BXD-quan-ly-chat-luong-san-pham-hang-hoa-vat-lieu-xay-dung-741616.aspx": 5
+        "https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-93-2026-TT-BXD-sua-doi-Thong-tu-41-2026-TT-BXD-quan-ly-chat-luong-san-pham-hang-hoa-vat-lieu-xay-dung-741616.aspx": 6
       },
       "created_at": "2026-12-29T10:32:07+00:00",
       "doc_number": "93/2026/TT-BXD",
       "first_discovered_at": "2026-12-29T10:32:07+00:00",
+      "last_attachment_error": "ATTACHMENT_HTTP_403",
       "last_discovered_at": "2026-12-31T07:31:12+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/xay-dung/thong-tu-93-2026-tt-bxd-sua-doi-thong-tu-41-2026-tt-bxd-462684-d1.html",
-      "retry_after": "2026-12-31T06:43:35+00:00",
+      "retry_after": "2026-12-31T13:36:38+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-93-2026-TT-BXD-sua-doi-Thong-tu-41-2026-TT-BXD-quan-ly-chat-luong-san-pham-hang-hoa-vat-lieu-xay-dung-741616.aspx",
         "https://luatvietnam.vn/xay-dung/thong-tu-93-2026-tt-bxd-sua-doi-thong-tu-41-2026-tt-bxd-462684-d1.html",
@@ -36980,7 +36997,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 93/2026/TT-BXD sửa đổi Thông tư 41/2026/TT-BXD",
-      "updated_at": "2026-12-31T07:31:12+00:00"
+      "updated_at": "2026-12-31T07:36:37+00:00"
     },
     "94/2026/TT-BCA": {
       "attempts": 6,
