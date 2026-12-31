@@ -17,7 +17,18 @@ import re
 # caller must preserve the queue and not try another route in this batch.
 RESTRICTED_ATTACHMENT_ERRORS={f"ATTACHMENT_HTTP_{code}" for code in (401,403,407,429,451)}|{"ATTACHMENT_ACCESS_RESTRICTED"}
 
+def canonical_attachment_error(error):
+    """Preserve stage-specific transport diagnostics, normalize HTTP status.
+
+    A valid PDF signature from a prefix request does not prove the later
+    header download succeeded; a header-stage denial is the same restriction
+    as the same status at the signature stage.
+    """
+    error=str(error or "")
+    return re.sub(r"^ATTACHMENT_HEADER_HTTP_(\d{3})$",r"ATTACHMENT_HTTP_\1",error)
+
 def restricted_review_error(error):
+    error=canonical_attachment_error(error)
     return error if error in RESTRICTED_ATTACHMENT_ERRORS else ""
 
 
@@ -215,7 +226,9 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     if mirror_public_file(alt) and allowed_host(alt,domains):
                         verified,kind,error=verify_document_attachment(session,alt,domains,settings)
             if not verified:
-                return {"date":"","basis":"unknown","error":error}
+                denied=restricted_review_error(error)
+                return {"date":"","basis":"unknown","error":error,
+                        **({"attachment_error":denied,"access_restricted":True,"attachment_pending":True} if denied else {})}
             if row.get("provincial_mirror"):
                 from .provincial_mirrors import mirror_public_file
                 if not mirror_public_file(verified):
@@ -230,7 +243,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
             actual=canonical_number(header.get("doc_number"))
             date=parse_date(header.get("issue_date"))
             if not header.get("header_evidence") or not actual or (expected and actual!=expected) or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
-                return {"date":"","basis":"unknown","error":header_config.get("_header_error") or ("ATTACHMENT_HEADER_NUMBER_MISMATCH" if expected and actual and actual!=expected else "ATTACHMENT_HEADER_UNVERIFIED")}
+                error=canonical_attachment_error(header_config.get("_header_error")) or ("ATTACHMENT_HEADER_NUMBER_MISMATCH" if expected and actual and actual!=expected else "ATTACHMENT_HEADER_UNVERIFIED")
+                denied=restricted_review_error(error)
+                return {"date":"","basis":"unknown","error":error,
+                        **({"attachment_error":denied,"access_restricted":True,"attachment_pending":True} if denied else {})}
             if row.get("nso_catalogue"):
                 from .nso_catalogue import verified_header
                 if not verified_header(row,header,verified,kind):
@@ -524,8 +540,9 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         catalogue_checked.append(checked_url)
                 verified,kind,error=verify_document_attachment(session,url,domains,settings,allow_scan=bool(candidate.get("scan")))
                 if not verified:
-                    if restricted_review_error(error):
-                        attachment_error=error
+                    denied=restricted_review_error(error)
+                    if denied:
+                        attachment_error=denied
                         break  # No second candidate after access restriction.
                     if exact_catalog and re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",str(error or "")):
                         attachment_error=error
@@ -533,8 +550,9 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 official_pdf=exact_catalog and kind=="pdf" and urlsplit(verified).hostname=="datafiles.chinhphu.vn"
                 header_config={**settings,"large_numbered_pdf":True} if official_pdf else settings
                 header=fetch_document_header(session,verified,kind,domains,header_config)
-                if restricted_review_error(header_config.get("_header_error")):
-                    attachment_error=header_config["_header_error"]
+                denied=restricted_review_error(header_config.get("_header_error"))
+                if denied:
+                    attachment_error=denied
                     break
                 reference_kind=non_instrument_kind(header,header_config.get("_header_error",""))
                 if reference_kind:
@@ -549,8 +567,13 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                     vote=law_attachment_vote(header,row)
                     date=vote
                 if not header.get("header_evidence") or canonical_number(header.get("doc_number"))!=expected or not date or date.date()>datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date():
-                    if exact_catalog and not attachment_error:
-                        attachment_error="ATTACHMENT_HEADER_UNVERIFIED"
+                    if exact_catalog:
+                        detail_error=canonical_attachment_error(header_config.get("_header_error"))
+                        if re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",detail_error):
+                            attachment_error=detail_error
+                        elif not attachment_error:
+                            attachment_error=("ATTACHMENT_HEADER_NUMBER_MISMATCH" if canonical_number(header.get("doc_number")) and canonical_number(header.get("doc_number"))!=expected
+                                              else "ATTACHMENT_HEADER_UNVERIFIED")
                     continue
                 if row.get("kcb_announcement") is True:
                     announced_day=parse_date(row.get("issue_date"))

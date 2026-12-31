@@ -994,7 +994,11 @@ def audited_pdf_proof(ref,row,hints,now=None,*,triage_only=False):
 
 
 def prioritized_pdf_candidate(ref,row,hints,now=None):
-    return bool(untried_pdf_hint(ref,row,hints) or audited_pdf_proof(ref,row,hints,now))
+    from .review_evidence import restricted_review_error
+    # An independently downloaded audit is offline proof, not a new request.
+    # An ordinary untried hint cannot override an existing restriction cooldown.
+    return bool(audited_pdf_proof(ref,row,hints,now) or (
+        not restricted_review_error(row.get("last_attachment_error")) and untried_pdf_hint(ref,row,hints)))
 
 
 def select_due(queue,limit=2,now=None,include_ready=True):
@@ -1053,11 +1057,10 @@ def retry_minutes(row,now):
     attempts=int(row.get("attempts",0))
     # A newly discovered exact direct lead is useful at the next normal
     # cadence, but do not accelerate denied/rate-limited requests.
-    from .review_evidence import RESTRICTED_ATTACHMENT_ERRORS
-    if row.get("last_attachment_error") in RESTRICTED_ATTACHMENT_ERRORS:
+    from .review_evidence import restricted_review_error
+    if restricted_review_error(row.get("last_attachment_error")):
         return 1440 if attempts>=30 else 360 if attempts>=10 else 120
-    if (row.get("last_attachment_error") not in RESTRICTED_ATTACHMENT_ERRORS
-            and any(not candidate_count(row.get("candidate_checks",{}),v["url"]) for v in runtime_catalogue_leads(row))):
+    if any(not candidate_count(row.get("candidate_checks",{}),v["url"]) for v in runtime_catalogue_leads(row)):
         return 30
     if attempts>=10 and (row.get("last_error") or row.get("lookup_status") in {"not_found","header_unverified"}):
         return 1440 if attempts>=30 else 360
@@ -1164,7 +1167,7 @@ def known_candidate_rank(url,checks):
 def find_pdf(entry):
     """Rotate through public candidates rather than retry the same first two forever."""
     from .collectors import search_central_reference_web
-    from .review_evidence import verify_review_evidence, RESTRICTED_ATTACHMENT_ERRORS
+    from .review_evidence import verify_review_evidence, RESTRICTED_ATTACHMENT_ERRORS, canonical_attachment_error
     ref=entry["doc_number"]
     hints=pdf_candidate_hints()
     audited=audited_pdf_proof(ref,entry,hints)
@@ -1239,7 +1242,7 @@ def find_pdf(entry):
                 evidence={**evidence,"catalog_url":lead["catalog_url"],"catalog_issue_date":lead["date"]}
             entry["lookup_status"]="verified"
             return evidence
-        error=str(evidence.get("attachment_error") or evidence.get("error") or "")
+        error=canonical_attachment_error(evidence.get("attachment_error") or evidence.get("error"))
         if evidence.get("access_restricted") and error not in RESTRICTED_ATTACHMENT_ERRORS:
             error="ATTACHMENT_ACCESS_RESTRICTED"
         if re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",error):
@@ -1275,9 +1278,14 @@ def find_pdf(entry):
         # next merge. Deduplicate the *attempt plan*, including the final
         # post-search slice, without rewriting the actual transport URL.
         representatives={}
+        # If the direct file from an exact labelled catalogue was just tested,
+        # do not immediately reopen the same catalogue and fetch it a second
+        # time. Keep its evidence and retry on a later normal cadence.
+        exhausted_catalogues={official_catalog_key(v["catalog_url"]) for v in runtime_catalogue_leads(entry)
+                              if candidate_key(v["url"]) in keys}
         for u in entry["sources"]:
             key=candidate_key(u)
-            if key in keys or is_supplement_pdf(u):
+            if key in keys or is_supplement_pdf(u) or (official_catalog_key(u) and official_catalog_key(u) in exhausted_catalogues):
                 continue
             if key not in representatives or (school_attachment_retry_family(u)
                     and not checked.get(u) and checked.get(representatives[key])):
