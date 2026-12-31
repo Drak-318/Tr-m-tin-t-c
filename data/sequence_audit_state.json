@@ -2101,11 +2101,11 @@
       "status": "error"
     },
     "205/2026/TT-BTC": {
-      "attempts": 5,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-31T09:37:17+00:00",
-      "retry_after": "2027-01-01T09:37:17+00:00",
-      "status": "no_result"
+      "attempts": 6,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-31T09:53:51+00:00",
+      "retry_after": "2027-01-01T09:53:51+00:00",
+      "status": "error"
     },
     "206/2026/TT-BCA": {
       "attempts": 4,
