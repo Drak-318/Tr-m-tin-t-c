@@ -813,10 +813,10 @@
       "status": "found"
     },
     "14/2026/TT-TANDTC": {
-      "attempts": 6,
+      "attempts": 7,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T02:45:36+00:00",
-      "retry_after": "2026-12-31T02:45:36+00:00",
+      "last_checked_at": "2026-12-31T02:58:42+00:00",
+      "retry_after": "2027-01-01T02:58:42+00:00",
       "status": "error"
     },
     "14/2026/TT-VPCP": {
@@ -2437,11 +2437,11 @@
       "status": "error"
     },
     "228/2026/TT-BQP": {
-      "attempts": 7,
-      "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T02:45:39+00:00",
-      "retry_after": "2026-12-31T02:45:39+00:00",
-      "status": "error"
+      "attempts": 8,
+      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
+      "last_checked_at": "2026-12-31T02:58:45+00:00",
+      "retry_after": "2027-01-01T02:58:45+00:00",
+      "status": "no_result"
     },
     "23/2026/TT-BNG": {
       "attempts": 5,
@@ -2570,11 +2570,11 @@
       "status": "error"
     },
     "24/2026/TT-BVHTTDL": {
-      "attempts": 8,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-30T02:45:41+00:00",
-      "retry_after": "2026-12-31T02:45:41+00:00",
-      "status": "no_result"
+      "attempts": 9,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-31T02:58:47+00:00",
+      "retry_after": "2027-01-01T02:58:47+00:00",
+      "status": "error"
     },
     "24/2026/TT-TANDTC": {
       "attempts": 8,
@@ -3886,10 +3886,10 @@
       "status": "error"
     },
     "472/2026/TT-BNNMT": {
-      "attempts": 8,
+      "attempts": 9,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T02:45:38+00:00",
-      "retry_after": "2026-12-31T02:45:38+00:00",
+      "last_checked_at": "2026-12-31T02:58:43+00:00",
+      "retry_after": "2027-01-01T02:58:43+00:00",
       "status": "error"
     },
     "473/2026/NĐ-CP": {
