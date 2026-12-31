@@ -372,6 +372,7 @@ class RunSeenIndex:
         state = state or {}
         from .normalizer import is_local_central_rollout, is_local_scope
         from .angiang_detail import audited_legacy_alias
+        from .official_subject_original import dongnai_received_alias
         self.identities = set()
         self.collective_comparisons=set()
         for identity,row in (state.get("documents") or {}).items():
@@ -389,6 +390,11 @@ class RunSeenIndex:
                 if gov_alias:
                     self.identities.add(gov_alias)
                     comparison=collective_comparison_key(gov_alias)
+                    if comparison:self.collective_comparisons.add(comparison)
+                dn_alias=dongnai_received_alias(row,identity)
+                if dn_alias:
+                    self.identities.add(dn_alias)
+                    comparison=collective_comparison_key(dn_alias)
                     if comparison:self.collective_comparisons.add(comparison)
                 ag_alias=audited_legacy_alias(row,identity)
                 if ag_alias:

@@ -960,7 +960,8 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     """
     row=evidence or {}
     from .mst_consolidated import unverified_reference
-    if unverified_reference({**row,"title":title,"doc_number":doc_number}):
+    from .official_subject_original import pending as subject_pending
+    if unverified_reference({**row,"title":title,"doc_number":doc_number}) or subject_pending({**row,"title":title,"doc_number":doc_number,"doc_type":doc_type}):
         return False,95
     from .provincial_detail_issuer import issuer_pending as provincial_issuer_pending
     if provincial_issuer_pending(doc_number,row):

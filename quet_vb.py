@@ -946,6 +946,7 @@ def main():
     register_review_leads(worker_leads, existing_review_urls, review_identity_seen)
     backfilled_review_docs=0
     from scanner.mst_consolidated import unverified_reference as mst_short_reference, review_lead as mst_review_lead
+    from scanner.official_subject_original import pending as official_subject_pending, review_lead as subject_review_lead
     # Đưa các hồ sơ chưa rõ ngày đã tích lũy từ những lượt quét trước vào
     # bảng kết quả một lần; không để chúng chỉ nằm trong hàng đợi nội bộ.
     for review_url,row in existing_review.items():
@@ -953,7 +954,7 @@ def main():
         if row.get("exported_to_sheets"):
             continue
         title=row.get("title","")
-        if mst_short_reference(row):
+        if mst_short_reference(row) or official_subject_pending(row):
             if status not in {"excluded_old","already_seen","excluded_by_filter"} and not row.get("mst_original_recheck"):
                 update_review_document(review_url,{"status":"pending","verification_status":"pending",
                     "require_original_header":True,"verification_priority":42,"mst_original_recheck":True})
@@ -1039,7 +1040,7 @@ def main():
                 totals["menu_banners_skipped"] = totals.get("menu_banners_skipped", 0) + 1
                 continue
             title=item["title"]; link=canonicalize_url(item["link"]); source_link=canonicalize_url(item.get("source_url") or link)
-            mst_lead=mst_review_lead(item,source)
+            mst_lead=mst_review_lead(item,source) or subject_review_lead(item,source)
             if mst_lead:
                 if source_link not in existing_review_urls and not seen_index.contains("",source_link):
                     review_docs.append(mst_lead)

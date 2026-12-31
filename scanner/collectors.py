@@ -1053,6 +1053,9 @@ def enrich_items_from_detail(session, items, base_url, config):
         from .mst_consolidated import unverified_reference as mst_short_reference
         mst_short=bool(mst_short_reference(item))
         needs_subject=needs_subject or mst_short
+        from .official_subject_original import pending as official_subject_pending
+        subject_original=official_subject_pending(item)
+        needs_subject=needs_subject or subject_original
         if party_document_route(link) and not item.get("structured_agency_evidence"):
             needs_subject=True  # bounded detail fetch supplies own labelled agency/number/date
         needs_pdf=bool(config.get("require_pdf_attachment") or config.get("extract_pdf_attachment"))
@@ -1061,7 +1064,7 @@ def enrich_items_from_detail(session, items, base_url, config):
             continue
         if requires_attachment and item.get("_direct_attachment_lead") and item.get("attachment_candidates"):
             continue  # Validate file signature and header once in the attachment gate.
-        if not (needs_local_issuer or govt_number_only or mst_short) and requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
+        if not (needs_local_issuer or govt_number_only or mst_short or subject_original) and requires_attachment and item.get("attachment_candidates") and item.get("doc_number") and item.get("issue_date") and not needs_type:
             # Direct attachments are already associated with their own table row.
             continue
         # A known number/type does not establish the actual issuance date.
@@ -1111,6 +1114,15 @@ def enrich_items_from_detail(session, items, base_url, config):
                     item.update(exact)
                 else:
                     item["detail_access_status"]="mst_original_unverified"
+                    item["detail_access_error"]=error
+                continue
+            if subject_original:
+                from .official_subject_original import fetch_verified as subject_fetch
+                exact,error=subject_fetch(session,soup,final_url,item,config) if not optional_budget_exhausted(config) else ({},"OFFICIAL_SUBJECT_BUDGET_DEFERRED")
+                if exact:
+                    item.update(exact)
+                else:
+                    item["detail_access_status"]="official_subject_original_unverified"
                     item["detail_access_error"]=error
                 continue
             from .central_public_detail import kcb_announcement
@@ -2385,17 +2397,18 @@ def scan_source(source,config):
         # browser, RSS or a deferred detail. Preserve it for the same strict
         # original-file review instead of creating an alias row in Sheets.
         from .mst_consolidated import review_lead as mst_review_lead
+        from .official_subject_original import review_lead as subject_review_lead
         held=[]
         remaining=[]
         for item in items:
-            lead=mst_review_lead(item,source)
+            lead=mst_review_lead(item,source) or subject_review_lead(item,source)
             if lead:
                 held.append(lead)
             else:
                 remaining.append(item)
         if held:
             document_leads.extend(held)
-            errors.append(f"MST_ORIGINAL_PENDING: {len(held)} số hiệu danh mục chờ bản gốc.")
+            errors.append(f"OFFICIAL_ORIGINAL_PENDING: {len(held)} hồ sơ nguồn chính thức chờ bản gốc.")
             items=remaining
         # Preserve discovery evidence independently of the strict attachment gate.
         # A rejected file must not erase the number or public source page.

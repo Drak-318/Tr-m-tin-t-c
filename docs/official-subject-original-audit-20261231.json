@@ -1,0 +1,89 @@
+{
+  "checked_on": "2026-12-31",
+  "note": "Read-only actual Sheets and stored receipts. Existing blank-number rows preserved; do not overwrite or delete. No cryptographic certificate-trust claim. First-page visual inspection of both exact full original PDFs, OCR corroborates printed mastheads and subjects but misreads some handwritten digits. Source issue date and posting date distinguished.",
+  "cases": [
+    {
+      "catalogue": "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/thong-tu-ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cua-hang-xang-dau.html",
+      "raw_label": "Số: 92/2026/TT/BCT",
+      "verified_header": {
+        "doc_number": "92/2026/TT-BCT",
+        "doc_type": "Thông tư",
+        "agency": "Bộ Công Thương",
+        "issue_date": "2026-12-30",
+        "title": "Ban hành Quy chuẩn kỹ thuật quốc gia về cửa hàng xăng dầu",
+        "header_evidence": true,
+        "issuer_masthead_parser": 2,
+        "issuer_masthead_evidence": true,
+        "verification_method": "reviewed_scan_sha256"
+      },
+      "original_pdf": {
+        "url": "https://moit.gov.vn/upload/2005517/20261231/92_2026_TT_BCT_ngay_30_12_2026_adeff.pdf",
+        "sha256": "f74344e48d48a8821bfa2f3db8517db58650bc83737aed51131d9a6438fb9531",
+        "size_bytes": 9190061,
+        "pages": 34
+      },
+      "legacy_row": {
+        "doc_number": "",
+        "link": "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/thong-tu-ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cua-hang-xang-dau.html",
+        "title": "Thông tư Ban hành Quy chuẩn kỹ thuật quốc gia về cửa hàng xăng dầu",
+        "agency": "Bộ Công Thương - Văn bản pháp luật",
+        "document_date": "2026-12-30",
+        "fingerprint": "9ac111276528eff9e0b94f17f23f9b7dfdf29d50194d040f1ea121f71f7a60c3",
+        "sheets_receipt": [
+          "",
+          "Bộ Công Thương - Văn bản pháp luật",
+          "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/thong-tu-ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cua-hang-xang-dau.html"
+        ]
+      },
+      "canonical_row": {
+        "doc_number": "92/2026/TT-BCT",
+        "link": "https://luatvietnam.vn/cong-nghiep/thong-tu-92-2026-tt-bct-quy-chuan-ky-thuat-cua-hang-xang-dau-462927-d1.html",
+        "title": "Thông tư 92/2026/TT-BCT của Bộ Công Thương ban hành Quy chuẩn kỹ thuật quốc gia về cửa hàng xăng dầu",
+        "agency": "Bộ Công Thương",
+        "document_date": "2026-12-30",
+        "fingerprint": "a980b4953dd7f6550b4af4803d862acfeeae0a87bfd378fb133377cde8e1479f",
+        "sheets_receipt": [
+          "92/2026/TT-BCT",
+          "Bộ Công Thương",
+          "https://luatvietnam.vn/cong-nghiep/thong-tu-92-2026-tt-bct-quy-chuan-ky-thuat-cua-hang-xang-dau-462927-d1.html"
+        ]
+      },
+      "status": "canonical_existing_pdf_completion_pending_actual_receiver_receipt; legacy_blank_row_guarded_repair_pending"
+    },
+    {
+      "catalogue": "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-quy-dinh-muc-chi-dam-bao-cho-viec-to-chuc-thuc-hien-boi-thuong-ho-tro-tai-dinh-cu-khi-nha-nuoc-thu-hoi-dat-tren-dia-ban-thanh-pho-dong-nai-65582.html",
+      "announcement": "30/12/2026 Ủy ban nhân dân thành phố Đồng Nai ban hành Quyết định số 150/2026/QĐ-UBND",
+      "verified_header": {
+        "doc_number": "150/2026/QĐ-UBND",
+        "doc_type": "Quyết định",
+        "agency": "UBND thành phố Đồng Nai",
+        "issue_date": "2026-12-30",
+        "title": "Quy định mức chi đảm bảo cho việc tổ chức thực hiện bồi thường, hỗ trợ, tái định cư khi Nhà nước thu hồi đất trên địa bàn thành phố Đồng Nai",
+        "header_evidence": true,
+        "issuer_masthead_parser": 2,
+        "issuer_masthead_evidence": true,
+        "verification_method": "reviewed_scan_sha256"
+      },
+      "original_pdf": {
+        "url": "https://dongnai.gov.vn/uploads/binhphuoc/news/2026_12/150_qdqppl_qppl_2026.pdf",
+        "sha256": "c9055749243b6ccc1cca70e93263a40d554059dfb0b7fa5455bdef4106f7f5b2",
+        "size_bytes": 2300243,
+        "pages": 4
+      },
+      "legacy_row": {
+        "doc_number": "",
+        "link": "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-quy-dinh-muc-chi-dam-bao-cho-viec-to-chuc-thuc-hien-boi-thuong-ho-tro-tai-dinh-cu-khi-nha-nuoc-thu-hoi-dat-tren-dia-ban-thanh-pho-dong-nai-65582.html",
+        "title": "Quyết định quy định mức chi đảm bảo cho việc tổ chức thực hiện bồi thường, hỗ trợ, tái định cư khi Nhà nước thu hồi đất trên địa bàn thành phố Đồng Nai",
+        "agency": "UBND tỉnh Đồng Nai - Chỉ đạo điều hành",
+        "document_date": "2026-12-31",
+        "fingerprint": "b673cebb7bcb9d6cd300da7a0bd77a1e1273cb5e4307e3e27643936e49e474c6",
+        "sheets_receipt": [
+          "",
+          "UBND tỉnh Đồng Nai - Chỉ đạo điều hành",
+          "https://dongnai.gov.vn/vi/news/Tin-chi-dao-dieu-hanh/quyet-dinh-quy-dinh-muc-chi-dam-bao-cho-viec-to-chuc-thuc-hien-boi-thuong-ho-tro-tai-dinh-cu-khi-nha-nuoc-thu-hoi-dat-tren-dia-ban-thanh-pho-dong-nai-65582.html"
+        ]
+      },
+      "status": "exact_received_legacy_url_alias_only; guarded_metadata_repair_pending"
+    }
+  ]
+}

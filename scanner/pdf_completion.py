@@ -760,6 +760,9 @@ def official_audit_origin(ref,link,catalog):
     External catalogues are provenance, not first-page evidence. Do not extend
     this exception to arbitrary .gov.vn mirrors or first-page-only files.
     """
+    from .official_subject_original import MOIT_PAGE, MOIT_PDF
+    if ref=="92/2026/TT-BCT" and link==MOIT_PDF and catalog==MOIT_PAGE:
+        return True  # exact independently inspected official Ministry original
     file=urlsplit(link)
     if file.hostname in {"datafiles.chinhphu.vn","moet.gov.vn"}:
         return True
