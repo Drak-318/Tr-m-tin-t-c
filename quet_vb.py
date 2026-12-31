@@ -156,8 +156,10 @@ def main():
     state=load_state()
     # Serialized writer: the old KCB key is stale after an independently
     # verified, already completed Sheet/hidden-memory metadata repair.
-    from scripts.kcb_metadata_repair import reconcile_observed_sheet_readback
-    repaired_state=reconcile_observed_sheet_readback(state)
+    from scripts.kcb_metadata_repair import reconcile_observed_sheet_readback, reconcile_merged_repair
+    repaired_state=reconcile_merged_repair(state)
+    if repaired_state is state:
+        repaired_state=reconcile_observed_sheet_readback(state)
     if repaired_state is not state:
         state=repaired_state
         record_documents(state, [])
