@@ -730,6 +730,10 @@ def _apply_source_scan_result(queue,source,result,*,observed_at=None):
         same_failure_streak=previous.get("status")=="retry_pending"
         attempts=int(previous.get("attempts",0))+1 if same_failure_streak else 1
         first_failed_at=previous.get("first_failed_at",now) if same_failure_streak else now
+        browser_deferred=str(result.get("browser_status","")) in {"deferred_after_repeated_timeout","deferred_after_repeated_transport"}
+        prior_deferred=previous.get("browser_status") in {"deferred_after_repeated_timeout","deferred_after_repeated_transport"}
+        streak=(int(previous.get("browser_deferred_streak",int(prior_deferred)) or 0)+1) if browser_deferred and same_failure_streak and prior_deferred else int(browser_deferred)
+        transport=result.get("primary_transport") or {}
         items[url]={
             "name":source.get("name",""),"url":url,"group":source.get("group",""),
             "status":"retry_pending","attempts":attempts,
@@ -741,6 +745,8 @@ def _apply_source_scan_result(queue,source,result,*,observed_at=None):
             "retrieval_method":str(result.get("retrieval_method","unknown"))[:40],
             "browser_attempted":bool(result.get("browser_attempted",False)),
             "browser_status":str(result.get("browser_status","unknown"))[:80],
+            "browser_deferred_streak":streak,
+            "primary_transport":transport if isinstance(transport,dict) and transport.get("exact_request_url")==source.get("url") else {},
             "primary_access_ok":bool(result.get("primary_access_ok",False)),
             "fallback_used":bool(result.get("fallback_used",False)),
             "worker_a":previous.get("worker_a",{}),

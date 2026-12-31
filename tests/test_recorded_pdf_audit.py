@@ -15,7 +15,8 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),78)
+        self.assertEqual(len(active),79)
+        self.assertIn("41/2026/TT-BNV",active)
         self.assertIn("92/2026/TT-BCT",active)
         self.assertIn("197/2026/TT-BTC",active)
         self.assertIn("463/2026/NĐ-CP",active)
@@ -74,7 +75,8 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
     def test_historical_audits_are_triage_only_and_preserve_evidence(self):
         from scanner.pdf_completion import triage_pdf_backlog, completion_document, untried_pdf_hint
         refs=tuple(ref for ref,hint in self.hints.items() if hint.get("triage_only"))
-        self.assertEqual(len(refs),92)
+        self.assertEqual(len(refs),93)
+        self.assertIn("90/2026/NĐ-CP",refs)
         self.assertIn("11/2026/TT-BXD",refs)
         self.assertIn("27/2026/NĐ-CP",refs)
         self.assertIn("218/2026/NĐ-CP",refs)
@@ -82,18 +84,18 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
         self.assertIn("02/2026/TT-NHNN",refs)
         self.assertIn("56/2026/TT-BGDĐT",refs)
         self.assertIn("73/2026/TT-BXD",refs)
-        now=max(self.now,*(datetime.fromisoformat(self.hints[ref]['checked_at']).replace(tzinfo=timezone.utc) for ref in refs))
         items={ref:{"doc_number":ref,"status":"pending","title":ref,
                     "sources":[],"last_error":"SourceLookupError"} for ref in refs}
         with patch("scanner.pdf_completion.pdf_candidate_hints",return_value=self.hints):
             for ref,row in items.items():
+                now=max(self.now,datetime.fromisoformat(self.hints[ref]["checked_at"]).replace(tzinfo=timezone.utc))
                 self.assertEqual(audited_pdf_proof(ref,row,self.hints,now),{})
                 self.assertEqual(untried_pdf_hint(ref,row,self.hints),"")
                 self.assertEqual(audited_pdf_proof(ref,row,self.hints,now,triage_only=True)["doc_number"],ref)
-            result=triage_pdf_backlog({"items":items},now)
-            self.assertEqual(result["excluded_old"],len(refs))
-            self.assertEqual(triage_pdf_backlog({"items":items},now)["excluded_old"],0)
-            for ref,row in items.items():
+                single={"items":{ref:row}}
+                self.assertEqual(triage_pdf_backlog(single,now)["excluded_old"],1)
+                self.assertEqual(triage_pdf_backlog(single,now)["excluded_old"],0)
+
                 self.assertEqual(row["status"],"excluded_old")
                 self.assertEqual(row["proof"]["audit_sha256"],self.hints[ref]["sha256"])
                 self.assertIn(self.hints[ref]["url"],row["sources"])

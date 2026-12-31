@@ -668,6 +668,44 @@ def schedule(queue,row,existing=False,now=None):
             entry["status"]="ready"
     return True
 
+BNV41_REF="41/2026/TT-BNV"
+BNV41_MAIN="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/41-bnv.signed.pdf"
+BNV41_SUPPLEMENT="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/ii.1.qtkdv.1_2026sanbieudiendidong.pdf"
+
+
+def hold_audited_bnv41_supplement(queue,row,now):
+    """A real receiver receipt delivered a separate procedure as the main PDF.
+
+    Reclassify only this audited, unchanged receipt. Keep all original receipt,
+    proof and source history. The existing conflict guard prevents a write until
+    a guarded repair revision is actually provided.
+    """
+    ref=BNV41_REF
+    if (row.get("doc_number")!=ref or row.get("agency")!="Bộ Nội vụ"
+            or row.get("link")!=BNV41_SUPPLEMENT or row.get("attachment_url")!=BNV41_SUPPLEMENT
+            or row.get("fingerprint")!="7c340f131b9670cc1086578b9e315e447df26eb296057690b47c0ff8f77188d0"
+            or row.get("sheets_receipt")!=[ref,"Bộ Nội vụ",BNV41_SUPPLEMENT]):
+        return False
+    task=queue.get("items",{}).get(ref,{})
+    if (task.get("status")!="delivered" or task.get("receipt_status")!="pdf_updated"
+            or task.get("doc_number")!=ref
+            or task.get("proof",{}).get("attachment_url")!=BNV41_SUPPLEMENT
+            or task.get("proof",{}).get("date")!="2026-12-30"
+            or official_catalog_key(task.get("previous_link",""))!="gov:221005"
+            or task.get("prior_supplement_receipt")):
+        return False
+    proof=audited_pdf_proof(ref,{**task,"status":"pending"},pdf_candidate_hints(),now)
+    if not proof or proof.get("attachment_url")!=BNV41_MAIN:return False
+    task["prior_supplement_receipt"]={"receipt_status":task.pop("receipt_status"),
+        "proof":task.get("proof"),"previous_link":task.get("previous_link"),
+        "sheets_receipt":list(row["sheets_receipt"]),"fingerprint":row["fingerprint"]}
+    task.update(status="ready",proof=proof,previous_link=BNV41_SUPPLEMENT,
+                delivery_error="PDF_CONFLICT",last_error="AUDITED_SUPPLEMENT_RECEIPT",
+                lookup_status="verified",updated_at=now.isoformat(timespec="seconds"))
+    merge_pdf_candidates(task,(BNV41_MAIN,BNV41_SUPPLEMENT))
+    return True
+
+
 def seed_existing(queue,documents,now=None):
     now=now or datetime.now(timezone.utc)
     count=0
@@ -677,6 +715,9 @@ def seed_existing(queue,documents,now=None):
     # them through completion of a second record for the same number.
     verified_refs={pdf_reference(row) for row in documents if verified_pdf(row)}
     for row in documents:
+        if hold_audited_bnv41_supplement(queue,row,now):
+            count+=1
+            continue
         ref=pdf_reference(row)
         if ref and verified_pdf(row):
             task=queue.get("items",{}).get(ref)
@@ -1155,7 +1196,7 @@ def find_pdf(entry):
             if tried not in attempted:
                 attempted.add(tried)
                 checked[tried]=int(checked.get(tried,0))+1
-        if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")):
+        if evidence.get("attachment_kind")=="pdf" and evidence.get("date_source")=="document_first_page" and normalize_document_number(evidence.get("doc_number"))==ref and public_url(evidence.get("attachment_url")) and not is_supplement_pdf(evidence["attachment_url"]):
             # A previously labelled official catalogue attachment is a lead,
             # not proof. Require both the independently extracted header date
             # and the exact file link to agree with the catalogue lead.
@@ -1345,7 +1386,7 @@ def completion_document(entry,now=None,receipts=None):
     ref=entry["doc_number"]
     day=parse_date(proof.get("date"))
     url=public_url(proof.get("attachment_url"))
-    if not day or not url or proof.get("attachment_kind")!="pdf" or proof.get("date_source")!="document_first_page" or proof.get("doc_number")!=ref:
+    if not day or not url or is_supplement_pdf(url) or proof.get("attachment_kind")!="pdf" or proof.get("date_source")!="document_first_page" or proof.get("doc_number")!=ref:
         return None
     if not 0<=(vietnam_calendar_day(now)-day.date()).days<=60:
         return None

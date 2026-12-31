@@ -444,6 +444,16 @@ def parse_header(text, allow_undated_law=False):
     kind_heading=r"(?:thong tu|nghi dinh|quyet dinh|nghi quyet(?: lien tich)?|chi thi|thong bao|cong dien|ke hoach|bao cao|huong dan|van ban hop nhat|phap lenh|to trinh)"
     boundary=next((i for i,line in enumerate(head[:24])
                    if re.fullmatch(kind_heading,fold(line).strip(" .:;\"'’‘–—-"))),None)
+    # A standalone technical procedure with its own QTKĐ designation and
+    # an explicit "Kèm theo Thông tư" citation is not the parent circular.
+    # Require the heading before any standalone formal instrument heading.
+    procedure=next((i for i,line in enumerate(head[:20])
+                    if re.fullmatch(r"quy trinh kiem dinh ky thuat an toan lao dong",fold(line).strip(" .:;–—-"))),None)
+    if procedure is not None and (boundary is None or procedure<boundary):
+        tail=fold(" ".join(head[procedure+1:procedure+10]))
+        if (re.search(r"\bky hieu\s*:\s*qtk[dđ]\s+[a-z0-9.]+\s*:\s*20\d{2}/bnv\b",tail)
+                and re.search(r"\(\s*kem theo thong tu so\b",tail)):
+            return {"non_instrument":"reviewed_appendix"}
     # A press release may quote an entire instrument number, its date and
     # issuing authority immediately below its own heading. This is positive
     # evidence of a different document, not an unverified legal header to OCR
@@ -953,6 +963,10 @@ def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False)
     # Official complete stamped Ministry circular, all three articles on
     # a single page; the curricula are separate references. OCR confuses
     # the handwritten own number and date, not the visually inspected file.
+    # Exact 18-page BNV technical procedure: first-page QTKĐ V.1 and
+    # "Kèm theo Thông tư 41", not the parent three-page circular.
+    if kind=="pdf" and digest=="30bf54c9a052638e14cee1cf3ab35a7feca0f258c231b1f7504044ca6f3b6fa0":
+        return {"non_instrument":"reviewed_appendix","cited_document_number":"41/2026/TT-BNV"}
     if kind=="pdf" and digest in MOET_118_APPENDIX_AUDITS.values():
         return {"non_instrument":"reviewed_appendix","cited_document_number":"118/2026/TT-BGDĐT"}
     if kind=="pdf" and digest==MOET_118_MAIN_SHA:
@@ -1077,6 +1091,9 @@ def fetch_document_header(session,url,kind,domains,config):
         config["_header_error"]=code
         return {}
     if kind not in {"pdf","docx","jpeg","png","tiff"}: return failed("ATTACHMENT_HEADER_KIND_UNSUPPORTED")
+    from .pdf_file_roles import is_supplement_pdf
+    if kind=="pdf" and is_supplement_pdf(url):
+        return failed(NON_INSTRUMENT_REVIEWED_APPENDIX)
     cap=(32 if kind=="pdf" and config.get("large_numbered_pdf") else 12)*1024*1024
     try:
         for _ in range(4):

@@ -146,6 +146,9 @@ def main():
     source_retry_snapshot=load_source_retry_queue()
     protected_probe_urls={canonicalize_url(u) for u in [*priority_urls,*core_retry_urls]}
     previous_profile=next((row for row in reversed(run_history) if row.get("scan_profile")==profile),{})
+    # A badly starved previous broad pass warrants staggered chronic-only
+    # browser recovery; healthy sources and urgent priority retain existing probes.
+    stagger_chronic_browser=profile in {"full","remaining"} and len(previous_profile.get("budget_deferred_urls",[]))>=20
     sources=prioritize_deferred_sources(sources,previous_profile.get("budget_deferred_urls",[]),priority_data.get("core_urls",[]) if profile=="priority" and isinstance(priority_data,dict) else mirror_backfill_urls if profile=="remaining" else [])
     registry_scanned_count = len(sources)
     registry_deferred_count = len(deferred_sources)
@@ -257,7 +260,7 @@ def main():
             if probe:
                 source_config["_repeated_connect_probe_url"]=probe
             if source["url"] not in retry_empty:
-                policy=chronic_connect_probe_policy(source,source_config,source_retry_snapshot.get(canonicalize_url(source["url"]),{}))
+                policy=chronic_connect_probe_policy(source,source_config,source_retry_snapshot.get(canonicalize_url(source["url"]),{}),stagger=stagger_chronic_browser)
                 if policy:
                     source_config["_chronic_connect_probe"]=policy
         result=scan_source(source,source_config)

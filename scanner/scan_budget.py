@@ -1,6 +1,7 @@
 """Soft collection deadline: stop scheduling, drain in-flight sources, then deliver."""
 import time
 import re
+import hashlib
 from urllib.parse import urlsplit
 from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
@@ -108,12 +109,16 @@ def _repeated_transport_probe_url(source, config, record, *, now=None, kind="con
         if not timedelta(0)<=now-stamp<=timedelta(hours=24):
             return ""
         error=str(record.get("last_error",""))
+        compact=record.get("primary_transport") or {}
+        if not isinstance(compact,dict):
+            compact={}
         if transport_failure(source,{"primary_access_ok":False,"http_status":None,
-                "primary_error":error,"browser_status":record.get("browser_status")})!=kind:
+                "primary_error":error,"browser_status":record.get("browser_status"),
+                "primary_transport":compact})!=kind:
             return ""
         # urllib3 logs its actual attempted request path. Do not transfer the
         # policy to a redirected page, another filter, or another pagination URL.
-        return raw if exact_attempted_path(raw,error) else ""
+        return raw if exact_attempted_path(raw,error) or (compact.get("exact_request_url")==raw and isinstance(compact.get("origin"),(tuple,list)) and tuple(compact["origin"])==exact_origin(source) and compact.get("kind")==kind) else ""
     except (TypeError,ValueError,OverflowError):
         return ""
 
@@ -137,7 +142,7 @@ def repeated_connect_probe_url(source,config,record,*,now=None):
     return _repeated_transport_probe_url(source,config,record,now=now)
 
 
-def chronic_connect_probe_policy(source,config,record,*,now=None):
+def chronic_connect_probe_policy(source,config,record,*,now=None,stagger=False):
     """Bound optional work only after a repeated exact initial connection failure.
 
     Preserve the direct test every due run. Alternate a previously failed
@@ -163,6 +168,17 @@ def chronic_connect_probe_policy(source,config,record,*,now=None):
             return {}
         policy={"url":probe,"optional_budget_seconds":45,
                 "defer_browser":record.get("browser_attempted") is True and record.get("browser_status")=="error:TimeoutError"}
+        # When a broad scan is starving, spread returning same-runner
+        # browser probes across three time slots. The direct connection is
+        # still checked every admitted run. Force a browser opportunity after
+        # two actual direct-only deferrals, even if time-slot scheduling slips.
+        if stagger and record.get("browser_status") in {"deferred_after_repeated_timeout","deferred_after_repeated_transport"}:
+            streak=max(0,int(record.get("browser_deferred_streak",1)))
+            if streak<2:
+                stamp=now or datetime.now(timezone.utc)
+                slot=int(stamp.timestamp())//1800
+                phase=int(hashlib.sha256(probe.encode()).hexdigest()[:8],16)%3
+                policy["defer_browser"]=slot%3!=phase
         if kind=="hard_transport":
             # Do not shrink the existing supplemental feed/detail budget.
             # Only alternate the repeatedly timed-out same-runner browser.
@@ -188,6 +204,22 @@ class RunTransportGuard:
             return
         previously_blocked=self.blocked(source)
         kind=transport_failure(source,result)
+        if not kind:
+            # A freshly confirmed failed socket on this exact path is still
+            # transport evidence if already discovered, queued references
+            # survive. Do not hide these leads; only defer later same-origin
+            # paths when no fresh primary listing, browser or feed succeeded.
+            compact=result.get("primary_transport") or {}
+            if (result.get("primary_access_ok") is False and result.get("http_status") is None
+                    and result.get("primary_item_count")==0 and not result.get("items")
+                    and not result.get("fallback_used") and not result.get("feed_supplement_used")
+                    and result.get("browser_status") not in {"success","no_items"}
+                    and isinstance(compact,dict)
+                    and compact.get("exact_request_url")==source.get("url")
+                    and isinstance(compact.get("origin"),(tuple,list))
+                    and tuple(compact.get("origin",()))==origin
+                    and compact.get("kind") in {"hard_transport","connect_timeout"}):
+                kind=compact["kind"]
         if kind=="hard_transport":
             self.hard.add(origin)
         elif kind=="connect_timeout":
