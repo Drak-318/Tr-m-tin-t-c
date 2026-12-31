@@ -59,3 +59,10 @@ class HistoricalCoverageAuditTests(unittest.TestCase):
                          {"398/2026/NĐ-CP":"2026-10-29","91/2025/QH15":"2025-06-26"})
         self.assertEqual(historical_coverage_audit([gaps[0]],{},date(2026,11,1)),[])
         self.assertEqual(historical_coverage_audit([gaps[1]],{gaps[1]:{date(2026,12,30)}},date(2026,12,31)),[])
+
+    def test_verified_additional_decree_and_year_qualified_decision(self):
+        refs=["207/2026/NĐ-CP","45/2013/QĐ-TTG","336/QĐ-TTG","1685/QĐ-TTG"]
+        rows=historical_coverage_audit(refs,{},date(2026,12,31))
+        self.assertEqual({r["number"]:r["date"] for r in rows},
+                         {"207/2026/NĐ-CP":"2026-06-15","45/2013/QĐ-TTG":"2013-07-25"})
+        self.assertEqual(historical_coverage_audit([refs[0]],{refs[0]:{date(2026,12,30)}},date(2026,12,31)),[])
