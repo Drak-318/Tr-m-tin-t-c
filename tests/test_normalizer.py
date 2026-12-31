@@ -45,6 +45,19 @@ class NormalizerTests(unittest.TestCase):
         self.assertFalse(unverified_listing_citation(title,"122/2026/QĐ-UBND",{"structured_number_evidence":True}))
         self.assertFalse(unverified_listing_citation("Công văn 122/UBND-VP triển khai quyết định","122/UBND-VP"))
 
+    def test_local_rollout_title_is_not_the_cited_resolution(self):
+        from scanner.normalizer import unverified_listing_citation, classify_for_delivery
+        title="Triển khai thực hiện Nghị quyết số 47/2026/NQ-HĐND ngày 10/12/2026 của HĐND tỉnh Nghệ An quy định một số chính sách đối với công tác dân số"
+        number="47/2026/NQ-HĐND"
+        self.assertEqual(extract_doc_info(title),(None,None))
+        self.assertTrue(unverified_listing_citation(title,number))
+        self.assertEqual(classify_for_delivery(title,"Xã Quỳ Hợp","Nghị quyết",number,"Địa phương"),(False,96))
+        self.assertFalse(unverified_listing_citation(title,"2473/UBND-VHXH"))
+        self.assertFalse(unverified_listing_citation(title,number,{"structured_number_evidence":True}))
+        self.assertEqual(extract_doc_info("Nghị quyết số 47/2026/NQ-HĐND quy định chính sách dân số"),("Nghị quyết",number))
+        self.assertEqual(extract_doc_info("Công văn 2473/UBND-VHXH "+title),("Công văn","2473/UBND-VHXH"))
+        self.assertEqual(extract_doc_info("Kế hoạch 90/KH-UBND "+title),("Kế hoạch","90/KH-UBND"))
+
     def test_infer_type_from_number_suffix_when_title_omits_type(self):
         cases = [
             ("Số 123/2026/NĐ-CP về chính sách thuế", "Nghị định", "123/2026/NĐ-CP"),

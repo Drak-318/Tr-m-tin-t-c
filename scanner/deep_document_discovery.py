@@ -32,6 +32,10 @@ def is_article(url):
     if p.hostname in {"tochuc.hungyen.dcs.vn","tuyengiao.hungyen.dcs.vn"}:
         if re.search(r"-c\d+\.html$",p.path,re.I) and not p.path.startswith("/chuyen-muc-"):
             return True
+    # A Quy Hop legal information article may wrap a different signed
+    # dispatch. Check its literal attachment independently of the title.
+    if p.hostname=="quyhop.nghean.gov.vn" and re.fullmatch(r"/tiep-can-thong-tin-tuyen-truyen-pbpl/[^/]+-\d+",p.path,re.I):
+        return True
     # Public detail routes used by provincial document catalogues.
     from .provincial_mirrors import provincial_host
     if provincial_host(url):
