@@ -47,7 +47,13 @@ def attachment_candidates(container, page_url, domains, own_number=""):
             score=(100 if own and number==own else 0)+(20 if number else 0)+(10 if suffix==".pdf" else 5 if suffix in {".doc",".docx"} else 0)
             candidate={"url":url,"label":label,"number":number,"scan":scan,"score":score}
             if url not in result or score>result[url]["score"]: result[url]=candidate
-    candidates=sorted(result.values(),key=lambda x:-x["score"])
+    # A literal standalone PDF link and a PDF.js viewer query may have
+    # identical labels/scores. Prefer the published file path before an
+    # HTML wrapper so the two-attempt verifier does not spend a slot
+    # downloading a viewer. Retain legitimate query-based downloads and
+    # preserve explicit instrument-number ranking and access restrictions.
+    candidates=sorted(result.values(),key=lambda x:(
+        -x["score"],not unquote(urlsplit(x["url"]).path).lower().endswith(".pdf")))
     # Different explicitly named instruments in a news article are ambiguous.
     if not own and len({x["number"] for x in candidates if x["number"]})>1: return []
     return candidates[:5]
