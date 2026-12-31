@@ -123,6 +123,20 @@ def is_personal_or_one_off_document(title, doc_type="", doc_number=""):
     # Explicit administrative outcomes override broad topic keywords such as land.
     # General rules about these procedures are not outcomes.
     general_rule = bool(re.search(r"\b(?:quy định|quy chế|quy trình|trình tự|thủ tục|chính sách|tiêu chí|định mức|mức thu)\b", text))
+    headline = clean_title(title).casefold()
+    # A cited resolution does not turn a meeting notice into its original.
+    if re.match(r"^họp về kết quả triển khai thực hiện chính sách theo nghị quyết số\b",headline):
+        return True
+    if not general_rule:
+        if re.search(r"\bchấm dứt hiệu lực của quyết định khoanh tiền thuế nợ đối với "
+                     r"(?:công ty|doanh nghiệp|hộ kinh doanh|chi nhánh|ông|bà|hợp tác xã)\b",headline):
+            return True
+        if re.match(r"^(?:tb|thông báo)\s+(?:số\s*)?\d+/tb-tcs\d+\s+về việc người nộp thuế chuyển cơ quan thuế quản lý\s+\S",headline):
+            return True
+        if re.match(r"^quyết định công nhận danh hiệu [“\"']?lao động tiên tiến\b",headline):
+            return True
+        if re.match(r"^(?:thông báo|kế hoạch tổ chức) sinh hoạt chuyên đề\b",headline):
+            return True
     # Salary adjustments and personnel transfers for one named employee are
     # implementation decisions, not generally applicable salary policy.
     personnel_action=r"(?:nâng\s+(?:bậc\s+)?lương|xếp\s+lương|bổ nhiệm(?: lại)?|điều động|luân chuyển|miễn nhiệm|tiếp nhận)"
