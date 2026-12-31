@@ -2311,12 +2311,21 @@
         "http://vanban.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=2&_page=1&mode=detail&document_id=167065",
         "http://vanban.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=2&_page=1&mode=detail&document_id=167542"
       ],
-      "attempts": 32,
+      "attempts": 33,
       "count": 6,
       "error": "",
       "listing_signature": "f0604a287e1fa1b23bff67f017667c62bfee1a97a5d20bdb3b853434a3d587f2",
-      "next_at": "2026-12-31T00:30:12.960313+00:00",
+      "next_at": "2026-12-31T01:55:20.038685+00:00",
       "review": [
+        {
+          "article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-20-24-5-2013-102143444.htm",
+          "doc_number": "",
+          "error": "ATTACHMENT_HTTP_404",
+          "number_basis": "",
+          "status": "attachment_unverified",
+          "title": "giao",
+          "url": "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenthikimhue/20130521/40230001.pdf"
+        },
         {
           "article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-20-24-5-2013-102143444.htm",
           "doc_number": "53/2013/NĐ-CP",
@@ -2347,7 +2356,7 @@
         {
           "article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-20-24-5-2013-102143444.htm",
           "doc_number": "122/2007/QĐ-TTG",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "error": "DEEP_BUDGET_DEFERRED",
           "number_basis": "link_label",
           "status": "attachment_unverified",
           "title": "122/2007/QĐ-TTg",
@@ -2356,27 +2365,18 @@
         {
           "article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-20-24-5-2013-102143444.htm",
           "doc_number": "172/TB-VPCP",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "error": "DEEP_BUDGET_DEFERRED",
           "number_basis": "link_label",
           "status": "attachment_unverified",
           "title": "172/TB-VPCP",
           "url": "http://vanban.chinhphu.vn/portal/page/portal/chinhphu/hethongvanban?class_id=2&_page=1&mode=detail&document_id=167065"
-        },
-        {
-          "article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-20-24-5-2013-102143444.htm",
-          "doc_number": "",
-          "error": "DEEP_BUDGET_DEFERRED",
-          "number_basis": "",
-          "status": "attachment_unverified",
-          "title": "giao",
-          "url": "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenthikimhue/20130521/40230001.pdf"
         }
       ],
       "rows": [],
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
       "status": "pending",
       "title": "Chỉ đạo, điều hành của Chính phủ, Thủ tướng Chính phủ nổi bật trong tuần từ 20-24/5/2013",
-      "updated_at": "2026-12-31T00:00:12.960313+00:00"
+      "updated_at": "2026-12-31T01:25:20.038685+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-22-26-4-2013-102142085.htm": {
       "article": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-22-26-4-2013-102142085.htm",
@@ -2855,13 +2855,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "734e79896a65605fc35a1d6c7a0c034ba0c75d1ef99957b5ed259cb2d926803f",
-      "next_at": "2026-12-30T07:14:46.275422+00:00",
+      "next_at": "2026-12-31T03:24:56.926523+00:00",
       "review": [],
       "rows": [],
       "source": "https://baochinhphu.vn/chi-dao-dieu-hanh.htm",
       "status": "checked",
       "title": "Cử khoảng 1.800 cán bộ ra nước ngoài đào tạo",
-      "updated_at": "2026-12-30T05:14:46.275422+00:00"
+      "updated_at": "2026-12-31T01:24:56.926523+00:00"
     },
     "https://baochinhphu.vn/chi-dao-dieu-hanh.htm|https://baochinhphu.vn/cung-ung-dien-mien-bac-du-bao-cang-thang-trong-cac-thang-cao-diem-mua-kho-102261224174306463.htm": {
       "article": "https://baochinhphu.vn/cung-ung-dien-mien-bac-du-bao-cang-thang-trong-cac-thang-cao-diem-mua-kho-102261224174306463.htm",
@@ -25181,13 +25181,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "52d862919766c315f6085c74a2a27d09af7dc3fb5f713b4a50e4e293a4a74f70",
-      "next_at": "2026-12-31T03:12:41.580705+00:00",
+      "next_at": "2026-12-31T03:25:01.535642+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "AI hỗ trợ nghiên cứu, không thay thế trách nhiệm học thuật của con người",
-      "updated_at": "2026-12-31T01:12:41.580705+00:00"
+      "updated_at": "2026-12-31T01:25:01.535642+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/am-ap-nhung-phan-qua-trao-tang-gia-dinh-chinh-sach-o-an-giang-post804519.html": {
       "article": "https://giaoducthoidai.vn/am-ap-nhung-phan-qua-trao-tang-gia-dinh-chinh-sach-o-an-giang-post804519.html",
@@ -25695,13 +25695,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "e35ac461d91995401fc4591b97c4d67fc0b3b94037e11b087516c0c4bc62cc38",
-      "next_at": "2026-12-31T03:12:43.554255+00:00",
+      "next_at": "2026-12-31T03:25:03.325493+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Đà Nẵng tiếp nhận nguyên trạng Trường Cao đẳng Thương mại từ Bộ Công Thương",
-      "updated_at": "2026-12-31T01:12:43.554255+00:00"
+      "updated_at": "2026-12-31T01:25:03.325493+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/dak-lak-ho-tro-tre-em-giao-vien-mam-non-ngoai-cong-lap-post804403.html": {
       "article": "https://giaoducthoidai.vn/dak-lak-ho-tro-tre-em-giao-vien-mam-non-ngoai-cong-lap-post804403.html",
@@ -25855,13 +25855,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "17a38e88cf3609d26c376f3ed108aa0fd3d4748c80ff1fe48701cecfdb4f4b11",
-      "next_at": "2026-12-31T03:12:45.302882+00:00",
+      "next_at": "2026-12-31T03:25:05.121850+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Điều kiện xét thăng hạng II cho giáo viên THPT",
-      "updated_at": "2026-12-31T01:12:45.302882+00:00"
+      "updated_at": "2026-12-31T01:25:05.121850+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/doi-moi-bo-nhiem-chuc-danh-gs-pgs-giup-nang-cao-chat-luong-giao-duc-dai-hoc-post798787.html": {
       "article": "https://giaoducthoidai.vn/doi-moi-bo-nhiem-chuc-danh-gs-pgs-giup-nang-cao-chat-luong-giao-duc-dai-hoc-post798787.html",
@@ -25900,13 +25900,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "67a4ee6b0c77a478b087370f350190ca64e06095963aa26ec13fcb7d47974082",
-      "next_at": "2026-12-31T03:12:36.385813+00:00",
+      "next_at": "2026-12-31T03:24:50.049378+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Đổi mới quy trình bổ nhiệm chức danh giáo sư, phó giáo sư",
-      "updated_at": "2026-12-31T01:12:36.385813+00:00"
+      "updated_at": "2026-12-31T01:24:50.049378+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/doi-moi-truong-thpt-chuyen-ke-thua-gia-tri-phat-trien-tam-nhin-uom-tao-tai-nang-post803848.html": {
       "article": "https://giaoducthoidai.vn/doi-moi-truong-thpt-chuyen-ke-thua-gia-tri-phat-trien-tam-nhin-uom-tao-tai-nang-post803848.html",
@@ -26033,13 +26033,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "cc5884a255240748045a3a07dfb782d7df51b75d467e8faeac8bb799325e89a2",
-      "next_at": "2026-12-30T04:09:07.374137+00:00",
+      "next_at": "2026-12-31T03:24:47.155345+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Giáo dục đại học cần chuyển biến mạnh mẽ, tạo kết quả thực chất",
-      "updated_at": "2026-12-30T02:09:07.374137+00:00"
+      "updated_at": "2026-12-31T01:24:47.155345+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/giao-duc-dai-hoc-can-phai-thay-doi-de-thich-ung-voi-thoi-dai-moi-post794576.html": {
       "article": "https://giaoducthoidai.vn/giao-duc-dai-hoc-can-phai-thay-doi-de-thich-ung-voi-thoi-dai-moi-post794576.html",
@@ -26313,13 +26313,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "baf92d9a0e3e44fd9d593bf06891ce0bfd2aff5c4da587b20f42c3ff7ea5c0eb",
-      "next_at": "2026-12-31T03:12:40.277145+00:00",
+      "next_at": "2026-12-31T03:24:59.605508+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Hướng dẫn triển khai giáo dục AI cho học sinh phổ thông",
-      "updated_at": "2026-12-31T01:12:40.277145+00:00"
+      "updated_at": "2026-12-31T01:24:59.605508+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/khong-cam-hs-hoc-truong-quoc-te-bao-dam-quyen-loi-ich-hop-phap-cua-nguoi-hoc-post801844.html": {
       "article": "https://giaoducthoidai.vn/khong-cam-hs-hoc-truong-quoc-te-bao-dam-quyen-loi-ich-hop-phap-cua-nguoi-hoc-post801844.html",
@@ -26846,13 +26846,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "665ae500217ff3738a465c0ce053f7f5555004abe8f0154b44363b4be0c4c3ed",
-      "next_at": "2026-12-31T03:12:37.591052+00:00",
+      "next_at": "2026-12-31T03:24:53.690346+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Sinh viên phải học lại có được giảm học phí?",
-      "updated_at": "2026-12-31T01:12:37.591052+00:00"
+      "updated_at": "2026-12-31T01:24:53.690346+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/sua-dieu-le-truong-pho-thong-huong-den-cong-bang-giua-cac-diem-truong-post801828.html": {
       "article": "https://giaoducthoidai.vn/sua-dieu-le-truong-pho-thong-huong-den-cong-bang-giua-cac-diem-truong-post801828.html",
@@ -27109,13 +27109,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "780d1bf121f04afa2dae71196e05614ceb5aff1f89c96dd62c617290ecc95394",
-      "next_at": "2026-12-31T03:12:38.752739+00:00",
+      "next_at": "2026-12-31T03:24:55.737204+00:00",
       "review": [],
       "rows": [],
       "source": "https://giaoducthoidai.vn/chinh-sach/",
       "status": "checked",
       "title": "Triển khai Kết luận 107-KL/TW, đổi mới từ cách vận hành nhà trường",
-      "updated_at": "2026-12-31T01:12:38.752739+00:00"
+      "updated_at": "2026-12-31T01:24:55.737204+00:00"
     },
     "https://giaoducthoidai.vn/chinh-sach/|https://giaoducthoidai.vn/truong-dai-hoc-hanh-chinh-va-chinh-sach-cong-kien-tao-tam-voc-moi-post804281.html": {
       "article": "https://giaoducthoidai.vn/truong-dai-hoc-hanh-chinh-va-chinh-sach-cong-kien-tao-tam-voc-moi-post804281.html",
@@ -38259,11 +38259,11 @@
       "attachment_urls": [
         "http://kcb.vn/wp-content/uploads/2018/07/28.7.-Phatbieukhaimac-của-TT-Tiến-1.doc"
       ],
-      "attempts": 14,
+      "attempts": 15,
       "count": 1,
       "error": "",
       "listing_signature": "1689a3916c4650fd9d4af103db0d9e4b51e5c9e68e16fda1ca5703e7d7469f1a",
-      "next_at": "2026-12-31T01:15:58.078408+00:00",
+      "next_at": "2027-01-01T01:25:42.251842+00:00",
       "review": [
         {
           "article_url": "https://kcb.vn/tin-tuc/doi-ngu-dieu-duong-doi-moi-de-dap-ung-hoi-nhap.html",
@@ -38279,7 +38279,7 @@
       "source": "https://kcb.vn/tin-tuc",
       "status": "pending",
       "title": "Ngày 28/7 tại BV C Đà Nẵng, Bộ Y tế đã tổ chức Hội nghị Điều dưỡng trưởng năm 2018 với chủ đề “Đổi mới chính sách Điều dưỡng và dịch vụ chăm sóc hướng tới hài lòng người”.",
-      "updated_at": "2026-12-30T01:15:58.078408+00:00"
+      "updated_at": "2026-12-31T01:25:42.251842+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/tin-tuc/dong-vien-to-chuc-tet-cho-benh-nhan-o-lai-dieu-tri-tai-benh-.html": {
       "article": "https://kcb.vn/tin-tuc/dong-vien-to-chuc-tet-cho-benh-nhan-o-lai-dieu-tri-tai-benh-.html",
@@ -38493,13 +38493,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "550ab6b38c8da7c5acc47b2207126b0b5f439dcc38c89ebfb9a849ef068fba80",
-      "next_at": "2026-12-31T03:13:46.371953+00:00",
+      "next_at": "2026-12-31T03:25:57.616761+00:00",
       "review": [],
       "rows": [],
       "source": "https://kcb.vn/tin-tuc",
       "status": "checked",
       "title": "Nhằm nâng cao chất lượng khám bệnh, chữa bệnh (KBCB), tăng cường khả năng tiếp cận dịch vụ y tế và thúc đẩy chuyển đổi số trong lĩnh vực y tế, Bộ Y tế đã ban hành Quyết định số 4128/QĐ-BYT ngày 30/12/2026 về việc ban hành tài liệu chuyên môn “Hướng dẫn khám bệnh, chữa bệnh từ xa và hỗ trợ khám ...",
-      "updated_at": "2026-12-31T01:13:46.371953+00:00"
+      "updated_at": "2026-12-31T01:25:57.616761+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/tin-tuc/khai-giang-khoa-dao-tao-y-hoc-gia-dinh-tai-trung-tam-y-te-hu.html": {
       "article": "https://kcb.vn/tin-tuc/khai-giang-khoa-dao-tao-y-hoc-gia-dinh-tai-trung-tam-y-te-hu.html",
@@ -39249,11 +39249,11 @@
         "https://kcb.vn/tag/Quyết%20định%20số%202526/QĐ-TTg",
         "https://kcb.vn/upload/2005611/20261223/2526_QdTTg_19122026-signed_a32b9.pdf"
       ],
-      "attempts": 13,
+      "attempts": 14,
       "count": 2,
       "error": "",
       "listing_signature": "24785f4a8f1b78439f4110e23a0f95ee930bd770ee17ecdb96f927203df53cc1",
-      "next_at": "2026-12-31T01:16:07.759922+00:00",
+      "next_at": "2027-01-01T01:25:55.577865+00:00",
       "review": [
         {
           "article_url": "https://kcb.vn/tin-tuc/thu-tuong-chinh-phu-de-an-phat-trien-du-lich-y-te-giai-doan-2026-2030.html",
@@ -39288,7 +39288,7 @@
       "source": "https://kcb.vn/tin-tuc",
       "status": "pending",
       "title": "Thủ tướng Chính phủ phê duyệt Đề án Phát triển du lịch y tế giai đoạn 2026-2030",
-      "updated_at": "2026-12-30T01:16:07.759922+00:00"
+      "updated_at": "2026-12-31T01:25:55.577865+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/tin-tuc/thu-tuong-chinh-phu-de-an-phat-trien-du-lich-y-te-giai-doan-2026-2030.html?categoryId=101795265": {
       "article": "https://kcb.vn/tin-tuc/thu-tuong-chinh-phu-de-an-phat-trien-du-lich-y-te-giai-doan-2026-2030.html?categoryId=101795265",
@@ -39296,11 +39296,11 @@
         "https://kcb.vn/tag/Quyết%20định%20số%202526/QĐ-TTg",
         "https://kcb.vn/upload/2005611/20261223/2526_QdTTg_19122026-signed_a32b9.pdf"
       ],
-      "attempts": 13,
+      "attempts": 14,
       "count": 2,
       "error": "",
       "listing_signature": "7ef9c72f19757643b92b62b8a97fe75e3473f84b40f20e1de2bb44130869abb5",
-      "next_at": "2026-12-31T01:16:04.630020+00:00",
+      "next_at": "2027-01-01T01:25:51.452807+00:00",
       "review": [
         {
           "article_url": "https://kcb.vn/tin-tuc/thu-tuong-chinh-phu-de-an-phat-trien-du-lich-y-te-giai-doan-2026-2030.html?categoryId=101795265",
@@ -39335,7 +39335,7 @@
       "source": "https://kcb.vn/tin-tuc",
       "status": "pending",
       "title": "Thủ tướng Chính phủ ký Quyết định số 2526/QĐ-TTg ngày 19/12/2026 Phê duyệt \"Đề án Phát triển du lịch Y tế giai đoạn 2026-2030\".",
-      "updated_at": "2026-12-30T01:16:04.630020+00:00"
+      "updated_at": "2026-12-31T01:25:51.452807+00:00"
     },
     "https://kcb.vn/tin-tuc|https://kcb.vn/tin-tuc/tiep-tuc-nang-cao-hieu-qua-cong-tac-xa-hoi-trong-benh-vien.html": {
       "article": "https://kcb.vn/tin-tuc/tiep-tuc-nang-cao-hieu-qua-cong-tac-xa-hoi-trong-benh-vien.html",
@@ -39404,13 +39404,13 @@
       "count": 0,
       "error": "",
       "listing_signature": "060b1a785667c05ba0849488b34ab94a3a541ba07e0cf25aa68e865d9c079451",
-      "next_at": "2026-12-31T03:13:48.136782+00:00",
+      "next_at": "2026-12-31T03:25:59.527026+00:00",
       "review": [],
       "rows": [],
       "source": "https://kcb.vn/tin-tuc",
       "status": "checked",
       "title": "Chỉ thị, Quyết định",
-      "updated_at": "2026-12-31T01:13:48.136782+00:00"
+      "updated_at": "2026-12-31T01:25:59.527026+00:00"
     },
     "https://kcb.vn/van-ban/chi-dao-dieu-hanh/van-ban-qppl|https://kcb.vn/tin-tuc/7.000-luot-bac-si-tham-gia-dao-tao-chan-doan-dieu-tri-va-quan-ly-benh-tim-mach-than-va-chuyen-hoa.html": {
       "article": "https://kcb.vn/tin-tuc/7.000-luot-bac-si-tham-gia-dao-tao-chan-doan-dieu-tri-va-quan-ly-benh-tim-mach-than-va-chuyen-hoa.html",
@@ -338311,11 +338311,11 @@
         "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-339-2026-nd-cp-quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-xay-dung-quan-ly-cong-trinh-ha-tang-ky-thuat-quan-ly-phat-trien-nha-kinh-doanh-bat-dong-san-119260905094343023.htm",
         "https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-ve-dot-pha-phat-trien-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chuyen-doi-so-quoc-gia-119241224180048642.htm"
       ],
-      "attempts": 18,
+      "attempts": 19,
       "count": 2,
       "error": "",
       "listing_signature": "a2cd31eacd1d4b8acab7002bf70b2c2d2148f520430be5b3d281c8c032e2e30b",
-      "next_at": "2026-12-31T00:53:00.162661+00:00",
+      "next_at": "2027-01-01T01:26:20.917635+00:00",
       "review": [
         {
           "article_url": "https://xaydungchinhsach.chinhphu.vn/dieu-kien-doi-voi-to-chuc-ca-nhan-khi-kinh-doanh-bat-dong-san-11926121717402409.htm",
@@ -338340,7 +338340,7 @@
       "source": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",
       "status": "pending",
       "title": "Điều kiện đối với tổ chức, cá nhân khi kinh doanh bất động sản",
-      "updated_at": "2026-12-30T00:53:00.162661+00:00"
+      "updated_at": "2026-12-31T01:26:20.917635+00:00"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/dinh-muc-trang-phuc-vat-chat-dung-chung-cho-sinh-vien-hoc-mon-giao-duc-quoc-phong-va-an-ninh-119261213060929493.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/dinh-muc-trang-phuc-vat-chat-dung-chung-cho-sinh-vien-hoc-mon-giao-duc-quoc-phong-va-an-ninh-119261213060929493.htm",
@@ -338880,11 +338880,11 @@
         "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/6/130-cp-signed-1796558022456277969036.pdf",
         "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/6/435-2026-ndcp-05122026-1-signed-1796557961006639918018.pdf"
       ],
-      "attempts": 31,
+      "attempts": 32,
       "count": 6,
       "error": "",
       "listing_signature": "a361848837778a511663c79a89d010c0662f2a8f18208ab4ff33c98d5589ed8d",
-      "next_at": "2026-12-31T01:16:35.179056+00:00",
+      "next_at": "2026-12-31T01:56:41.984354+00:00",
       "review": [
         {
           "article_url": "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-435-2026-nd-cp-sua-doi-bo-sung-quy-dinh-thu-phi-su-dung-duong-bo-cao-toc-119261206185838539.htm",
@@ -338907,7 +338907,7 @@
         {
           "article_url": "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-435-2026-nd-cp-sua-doi-bo-sung-quy-dinh-thu-phi-su-dung-duong-bo-cao-toc-119261206185838539.htm",
           "doc_number": "435/2026/NĐ-CP",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "error": "DEEP_BUDGET_DEFERRED",
           "number_basis": "link_label",
           "status": "attachment_unverified",
           "title": "Nghị định số 435/2026/NĐ-CP",
@@ -338916,7 +338916,7 @@
         {
           "article_url": "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-435-2026-nd-cp-sua-doi-bo-sung-quy-dinh-thu-phi-su-dung-duong-bo-cao-toc-119261206185838539.htm",
           "doc_number": "57-NQ/TW",
-          "error": "ATTACHMENT_SIGNATURE_MISSING",
+          "error": "DEEP_BUDGET_DEFERRED",
           "number_basis": "link_label",
           "status": "attachment_unverified",
           "title": "TOÀN VĂN: Nghị quyết 57-NQ/TW về đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia",
@@ -338964,7 +338964,7 @@
       "source": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",
       "status": "pending",
       "title": "Nghị định số 435/2026/NĐ-CP sửa đổi, bổ sung quy định thu phí sử dụng đường bộ cao tốc",
-      "updated_at": "2026-12-30T01:16:35.179056+00:00"
+      "updated_at": "2026-12-31T01:26:41.984354+00:00"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-436-2026-nd-cp-sua-doi-bo-sung-quy-dinh-ve-thanh-toan-khong-dung-tien-mat-119261208171156647.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-436-2026-nd-cp-sua-doi-bo-sung-quy-dinh-ve-thanh-toan-khong-dung-tien-mat-119261208171156647.htm",
@@ -341452,11 +341452,11 @@
         "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-339-2026-nd-cp-quy-dinh-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-xay-dung-quan-ly-cong-trinh-ha-tang-ky-thuat-quan-ly-phat-trien-nha-kinh-doanh-bat-dong-san-119260905094343023.htm",
         "https://xaydungchinhsach.chinhphu.vn/toan-van-nghi-quyet-ve-dot-pha-phat-trien-khoa-hoc-cong-nghe-doi-moi-sang-tao-va-chuyen-doi-so-quoc-gia-119241224180048642.htm"
       ],
-      "attempts": 18,
+      "attempts": 19,
       "count": 2,
       "error": "",
       "listing_signature": "44e79f6cb6a1dce93b534caa1fcf45b30c468bc6230f833bea633981051a6911",
-      "next_at": "2026-12-31T01:05:32.622835+00:00",
+      "next_at": "2027-01-01T01:26:25.715857+00:00",
       "review": [
         {
           "article_url": "https://xaydungchinhsach.chinhphu.vn/toan-van-luat-kinh-doanh-bat-dong-san-119261217170822265.htm",
@@ -341481,7 +341481,7 @@
       "source": "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm",
       "status": "pending",
       "title": "TOÀN VĂN: Luật Kinh doanh bất động sản",
-      "updated_at": "2026-12-30T01:05:32.622835+00:00"
+      "updated_at": "2026-12-31T01:26:25.715857+00:00"
     },
     "https://xaydungchinhsach.chinhphu.vn/chinh-sach-moi.htm|https://xaydungchinhsach.chinhphu.vn/toan-van-luat-nha-o-119261217183935185.htm": {
       "article": "https://xaydungchinhsach.chinhphu.vn/toan-van-luat-nha-o-119261217183935185.htm",
