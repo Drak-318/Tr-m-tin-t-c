@@ -99,19 +99,20 @@
       "updated_at": "2026-12-10T04:52:31+00:00"
     },
     "02/2026/TT-BCA": {
-      "attempts": 25,
+      "attempts": 26,
       "candidate_checks": {},
       "created_at": "2026-12-24T09:03:45+00:00",
       "doc_number": "02/2026/TT-BCA",
       "first_discovered_at": "2026-12-24T09:03:45+00:00",
       "last_discovered_at": "2026-12-26T09:41:03+00:00",
-      "lookup_status": "not_found",
+      "last_error": "SourceLookupError",
+      "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-30T20:23:44+00:00",
+      "retry_after": "2026-12-31T06:43:29+00:00",
       "sources": [],
       "status": "pending",
       "title": "Thông tư số 02/2026/TT-BCA Sửa đổi, bổ sung một số điều của Thông tư số 75/2024/TT-BCA ngày 15 tháng 11 năm 2024 của Bộ trưởng Bộ Công an quy định chi tiết một số điều của Luật Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ; Thông tư số 77/ - Cổng Pháp luật quốc gia",
-      "updated_at": "2026-12-30T14:23:43+00:00"
+      "updated_at": "2026-12-31T00:43:28+00:00"
     },
     "02/2026/TT-KTNN": {
       "attempts": 3,
@@ -5793,10 +5794,10 @@
       "updated_at": "2026-12-29T14:58:36+00:00"
     },
     "131/2026/TT-BQP": {
-      "attempts": 16,
+      "attempts": 17,
       "candidate_checks": {
-        "https://luatvietnam.vn/giao-thong/thong-tu-131-2026-tt-bqp-quy-dinh-dao-tao-sat-hach-cap-giay-phep-lai-xe-quan-su-447731-d1.html": 16,
-        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx": 16
+        "https://luatvietnam.vn/giao-thong/thong-tu-131-2026-tt-bqp-quy-dinh-dao-tao-sat-hach-cap-giay-phep-lai-xe-quan-su-447731-d1.html": 17,
+        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx": 17
       },
       "created_at": "2026-12-27T08:43:25+00:00",
       "doc_number": "131/2026/TT-BQP",
@@ -5805,14 +5806,14 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-30T20:23:47+00:00",
+      "retry_after": "2026-12-31T06:43:34+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx",
         "https://luatvietnam.vn/giao-thong/thong-tu-131-2026-tt-bqp-quy-dinh-dao-tao-sat-hach-cap-giay-phep-lai-xe-quan-su-447731-d1.html"
       ],
       "status": "pending",
       "title": "Thời hạn sử dụng Giấy phép lái xe quân sự theo Thông tư 131/2026/TT-BQP ra sao? GPLX quân sự không có hiệu lực khi nào? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-30T14:23:43+00:00"
+      "updated_at": "2026-12-31T00:43:28+00:00"
     },
     "134/2026/TT-BTC": {
       "attempts": 39,
@@ -5907,10 +5908,10 @@
       "updated_at": "2026-12-14T12:02:48+00:00"
     },
     "135/2026/TT-BQP": {
-      "attempts": 29,
+      "attempts": 30,
       "candidate_checks": {
-        "https://luatvietnam.vn/giao-thong/thong-tu-135-2026-tt-bqp-kiem-dinh-an-toan-ky-thuat-va-moi-truong-xe-co-gioi-448008-d1.html": 29,
-        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx": 29
+        "https://luatvietnam.vn/giao-thong/thong-tu-135-2026-tt-bqp-kiem-dinh-an-toan-ky-thuat-va-moi-truong-xe-co-gioi-448008-d1.html": 30,
+        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx": 30
       },
       "created_at": "2026-12-23T03:25:52+00:00",
       "doc_number": "135/2026/TT-BQP",
@@ -5919,14 +5920,14 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2026-12-30T20:23:52+00:00",
+      "retry_after": "2027-01-01T00:43:41+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx",
         "https://luatvietnam.vn/giao-thong/thong-tu-135-2026-tt-bqp-kiem-dinh-an-toan-ky-thuat-va-moi-truong-xe-co-gioi-448008-d1.html"
       ],
       "status": "pending",
       "title": "Kiểm định viên xe máy, xe cơ giới trong Bộ Quốc phòng cần đáp ứng tiêu chuẩn gì theo Thông tư 135/2026/TT-BQP? - Thư Viện Pháp Luật",
-      "updated_at": "2026-12-30T14:23:48+00:00"
+      "updated_at": "2026-12-31T00:43:35+00:00"
     },
     "136/2026/TT-BTC": {
       "attempts": 3,
@@ -35557,11 +35558,11 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "93/2026/TT-BXD": {
-      "attempts": 10,
+      "attempts": 11,
       "candidate_checks": {
         "https://luatvietnam.vn/xay-dung/thong-tu-93-2026-tt-bxd-sua-doi-thong-tu-41-2026-tt-bxd-462684-d1.html": 5,
-        "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=943&TypeVB=1": 5,
-        "https://moc.gov.vn/pl/pages/ChiTietVanBan.aspx?vID=943": 5,
+        "https://moc.gov.vn/pl/Pages/ChiTietVanBan.aspx?vID=943&TypeVB=1": 6,
+        "https://moc.gov.vn/pl/pages/ChiTietVanBan.aspx?vID=943": 6,
         "https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-93-2026-TT-BXD-sua-doi-Thong-tu-41-2026-TT-BXD-quan-ly-chat-luong-san-pham-hang-hoa-vat-lieu-xay-dung-741616.aspx": 5
       },
       "created_at": "2026-12-29T10:32:07+00:00",
@@ -35572,7 +35573,7 @@
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/xay-dung/thong-tu-93-2026-tt-bxd-sua-doi-thong-tu-41-2026-tt-bxd-462684-d1.html",
-      "retry_after": "2026-12-30T20:23:47+00:00",
+      "retry_after": "2026-12-31T06:43:35+00:00",
       "sources": [
         "https://moc.gov.vn/pl/pages/ChiTietVanBan.aspx?vID=943",
         "https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-93-2026-TT-BXD-sua-doi-Thong-tu-41-2026-TT-BXD-quan-ly-chat-luong-san-pham-hang-hoa-vat-lieu-xay-dung-741616.aspx",
@@ -35581,7 +35582,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 93/2026/TT-BXD sửa đổi Thông tư 41/2026/TT-BXD",
-      "updated_at": "2026-12-31T00:40:46+00:00"
+      "updated_at": "2026-12-31T00:43:28+00:00"
     },
     "94/2026/TT-BCA": {
       "attempts": 6,
