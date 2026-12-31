@@ -63,3 +63,27 @@ class DecemberRollover(unittest.TestCase):
             known["sheets_receipt"]=[row["doc_number"],row["agency"],u]
             self.assertEqual(len(reconcile(state,path)),1)
             self.assertFalse(reconcile(state,path))
+
+    def test_pdf_preflight_timeout_preserves_repair_authorization(self):
+        from unittest.mock import patch
+        from scanner import pdf_completion as pdf
+        ref = "123/2026/TT-BTC"
+        url = "https://example.gov.vn/123.pdf"
+        row = {"status":"ready","doc_number":ref,"delivery_error":"URL_CONFLICT",
+               "proof":{"attachment_url":url}}
+        queue = {"items":{ref:row}}
+        clock = [0]
+        def prepare(*args, **kwargs):
+            clock[0] = 100
+            return {"doc_number":ref}
+        with patch("time.monotonic",side_effect=lambda:clock[0]), \
+             patch.object(pdf,"triage_pdf_backlog",return_value={"excluded_old":0,"number_conflict":0}), \
+             patch.object(pdf,"repair_receipts",return_value={ref:{"revision":"fixed","url":url}}), \
+             patch.object(pdf,"completion_document",side_effect=prepare) as prepared, \
+             patch("scanner.sheets.complete_pdf_batch") as send:
+            result = pdf.process_queue(queue,{},limit=0,delivery_limit=1,deadline=30,
+                                       receiver_health={"version":"15.17"})
+        prepared.assert_called_once()
+        send.assert_not_called()
+        self.assertEqual(result["delivery_requests"],0)
+        self.assertNotIn("operator_repair_revision",row)

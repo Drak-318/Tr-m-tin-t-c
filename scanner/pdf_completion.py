@@ -1912,9 +1912,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
             for ref,row in group:
                 stats["checked"]+=1
                 stats["delivery_attempted"]+=1
-                token=repair_retry_token(ref,row,receipts_for_retry)
-                if token:
-                    row["operator_repair_revision"]=token
+                # A preflight timeout is not an attempted receiver request.
                 row["delivery_attempts"]=int(row.get("delivery_attempts",0))+1
                 row["updated_at"]=now_iso()
                 try:
@@ -1933,6 +1931,10 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                 timeout=min(40,max(1,int(remaining(until)))) if until is not None else 40
                 if remaining(until)<1:
                     break
+                for entry,document in valid:
+                    revision=repair_retry_token(document["doc_number"],entry,receipts_for_retry)
+                    if revision:
+                        entry["operator_repair_revision"]=revision
                 stats["delivery_requests"]+=1
                 if stats["batch_delivery"]:
                     receipts=complete_pdf_batch([d for _,d in valid],receiver_checked=True,timeout=timeout,attempts=1)
