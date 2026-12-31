@@ -28,6 +28,12 @@ def source_route(source):
     if "thuvienphapluat.vn" in host: return "Pháp lý/TVPL"
     if host.endswith(("dangcongsan.vn","dcs.vn")) or "van ban dang" in group:
         return "Cơ quan Đảng/"+(province or "Trung ương")
+    if host == "thcsnguyenhuetanphu.hcm.edu.vn":
+        return "Địa phương/TP.HCM/Giáo dục"
+    if host == "ththanhxuantrung.hanoi.edu.vn":
+        return "Địa phương/Hà Nội/Giáo dục"
+    if host == "sonla.gdt.gov.vn":
+        return "Địa phương/Sơn La/Thuế"
     if province:
         if re.match(r"^(?:ubnd\s+)?(?:xa|phuong|dac khu)\b",name) or "xa " in name or "phuong " in name:
             unit="Cấp xã"
@@ -58,3 +64,4 @@ def assign_sources(sources):
         for key in list(queues):
             yield queues[key].popleft()
             if not queues[key]: del queues[key]
+
