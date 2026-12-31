@@ -154,6 +154,14 @@ def main():
     registry_deferred_count = len(deferred_sources)
 
     state=load_state()
+    # Serialized writer: the old KCB key is stale after an independently
+    # verified, already completed Sheet/hidden-memory metadata repair.
+    from scripts.kcb_metadata_repair import reconcile_observed_sheet_readback
+    repaired_state=reconcile_observed_sheet_readback(state)
+    if repaired_state is not state:
+        state=repaired_state
+        record_documents(state, [])
+        print("[KCB-STATE-READBACK] Reconciled exact existing Sheet and hidden-memory row; no new delivery.")
     from scanner.pdf_completion import load_queue as load_pdf_queue, save_queue as save_pdf_queue, seed_existing, schedule as schedule_pdf, pdf_reference, verified_pdf, document_delivery_link, process_queue as process_pdf_queue
     pdf_queue=load_pdf_queue()
     seed_existing(pdf_queue,state.get("documents",{}).values())
