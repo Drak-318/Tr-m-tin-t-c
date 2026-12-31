@@ -632,14 +632,14 @@
       "verification_status": "fetch_error"
     },
     "http://baodientu.chinhphu.vn/Uploaded_VGP/tranthithom/20130502/181_TB.pdf": {
-      "attempts": 1,
+      "attempts": 2,
       "date_evidence": "",
       "deep_file": true,
       "deep_number_conflict": false,
       "discovery_article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-29-4-4-5-2013-102142308.htm",
       "discovery_error": "ATTACHMENT_HTTP_404",
       "first_seen": "2026-12-23T08:11:09+00:00",
-      "last_checked": "2026-12-25T05:18:28+00:00",
+      "last_checked": "2026-12-31T06:52:44+00:00",
       "last_error": "ATTACHMENT_HOST_NOT_ALLOWED",
       "last_seen": "2026-12-23T08:11:09+00:00",
       "link": "http://baodientu.chinhphu.vn/Uploaded_VGP/tranthithom/20130502/181_TB.pdf",
@@ -651,14 +651,14 @@
       "verification_status": "fetch_error"
     },
     "http://baodientu.chinhphu.vn/Uploaded_VGP/tranthithom/20130504/33490001.pdf": {
-      "attempts": 1,
+      "attempts": 2,
       "date_evidence": "",
       "deep_file": true,
       "deep_number_conflict": false,
       "discovery_article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-29-4-4-5-2013-102142308.htm",
       "discovery_error": "ATTACHMENT_HTTP_404",
       "first_seen": "2026-12-23T08:11:09+00:00",
-      "last_checked": "2026-12-25T05:18:29+00:00",
+      "last_checked": "2026-12-31T06:52:44+00:00",
       "last_error": "ATTACHMENT_HOST_NOT_ALLOWED",
       "last_seen": "2026-12-23T08:11:09+00:00",
       "link": "http://baodientu.chinhphu.vn/Uploaded_VGP/tranthithom/20130504/33490001.pdf",
@@ -38922,6 +38922,38 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220859&classid=2629": {
+      "agency": "Bộ Xây dựng",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "24-12-2026",
+      "date_source": "issue_date_detail",
+      "doc_number": "142/2026/VBHN-NĐ-BXD",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "government_catalogue_detail_evidence": true,
+      "identity": "number:142/2026/VBHN-NĐ-BXD|issuer:VBHN-NĐ-BXD|locality:|authority:",
+      "last_checked": "2026-12-31T06:52:45+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220859&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220859&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_issue_date_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 142/2026/VBHN-NĐ-BXD Quy định về thu phí sử dụng đường bộ cao tốc đối với phương tiện lưu thông trên tuyến đường bộ cao tốc thuộc sở hữu toàn dân do nhà nước đại diện chủ sở hữu và trực tiếp quản lý, khai thác",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-24",
+      "worker_inbox_id": "c46cd6bed1c9c961bbe3e1348f4f31a70103027bbc79e3e80f842f4578b503f9",
+      "worker_inbox_ids": [
+        "c46cd6bed1c9c961bbe3e1348f4f31a70103027bbc79e3e80f842f4578b503f9"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220860": {
       "agency": "Văn phòng Quốc hội",
       "attempts": 1,
@@ -38977,6 +39009,35 @@
       "worker_inbox_id": "af1237434c7aa47d854030487296552853c4ab66f2e9909d2151edd258728f8b",
       "worker_inbox_ids": [
         "af1237434c7aa47d854030487296552853c4ab66f2e9909d2151edd258728f8b"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220860&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "217/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220860",
+      "last_checked": "2026-12-31T06:52:46+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220860&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220860&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 217/2026/VBHN-LQ-VPQH Luật Việc làm",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "bc0d9b8d913b116a7d6f3dc39a2ced77b2fdf7412906a41e061b5e6f887bdd19",
+      "worker_inbox_ids": [
+        "bc0d9b8d913b116a7d6f3dc39a2ced77b2fdf7412906a41e061b5e6f887bdd19"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -39038,6 +39099,35 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220861&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "218/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220861",
+      "last_checked": "2026-12-31T06:52:46+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220861&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220861&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 218/2026/VBHN-LQ-VPQH Luật Bình đẳng giới",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "aafadf59838a7718cfd7f60540e4642bc4119ee7450cae90e8e1928732a435fd",
+      "worker_inbox_ids": [
+        "aafadf59838a7718cfd7f60540e4642bc4119ee7450cae90e8e1928732a435fd"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220862": {
       "agency": "Văn phòng Quốc hội",
       "attempts": 1,
@@ -39096,6 +39186,35 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220862&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "219/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220862",
+      "last_checked": "2026-12-31T06:52:47+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220862&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220862&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 219/2026/VBHN-LQ-VPQH Luật Du lịch",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "6dbfbd12a57ead10342588c0cd303fdb9a4c963a4e4afdbba346819550d02e23",
+      "worker_inbox_ids": [
+        "6dbfbd12a57ead10342588c0cd303fdb9a4c963a4e4afdbba346819550d02e23"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220863": {
       "agency": "Văn phòng Quốc hội",
       "attempts": 1,
@@ -39151,6 +39270,35 @@
       "worker_inbox_id": "82fd97fd491d351908829b68a4f56bef2bd277946a5b51277f5f204aee38bc96",
       "worker_inbox_ids": [
         "82fd97fd491d351908829b68a4f56bef2bd277946a5b51277f5f204aee38bc96"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220863&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "220/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220863",
+      "last_checked": "2026-12-31T06:52:47+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220863&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220863&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 220/2026/VBHN-LQ-VPQH Luật Thể dục, thể thao",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "14dbd68da74b00acd5156d457ae9e478c772af2c3766bf1335b112c7b0b6776e",
+      "worker_inbox_ids": [
+        "14dbd68da74b00acd5156d457ae9e478c772af2c3766bf1335b112c7b0b6776e"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -39530,6 +39678,35 @@
       "worker_inbox_id": "0676cbdc9c1cef87e23c41b0c61a0075ce1e7d708afea12d2cf52617c67e409e",
       "worker_inbox_ids": [
         "0676cbdc9c1cef87e23c41b0c61a0075ce1e7d708afea12d2cf52617c67e409e"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220875&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "222/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220875",
+      "last_checked": "2026-12-31T06:52:48+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220875&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220875&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 222/2026/VBHN-LQ-VPQH Luật Xây dựng",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "506ac39ad01a9887c7d0c03c13a8e68dd95191a25b261aeb8a2c10c6d93abad1",
+      "worker_inbox_ids": [
+        "506ac39ad01a9887c7d0c03c13a8e68dd95191a25b261aeb8a2c10c6d93abad1"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -40084,6 +40261,38 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220893&classid=2629": {
+      "agency": "Bộ Khoa học và Công nghệ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "24-12-2026",
+      "date_source": "issue_date_detail",
+      "doc_number": "41/2026/VBHN-TT-BKHCN",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "government_catalogue_detail_evidence": true,
+      "identity": "number:41/2026/VBHN-TT-BKHCN|issuer:VBHN-TT-BKHCN|locality:|authority:",
+      "last_checked": "2026-12-31T06:52:49+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220893&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220893&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_issue_date_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 41/2026/VBHN-TT-BKHCN Quy định về quản lý đo lường trong kinh doanh vàng và quản lý chất lượng vàng trang sức, mỹ nghệ lưu thông trên thị trường",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-24",
+      "worker_inbox_id": "e8a824e3833ae955b3f34f50078cf9f1529323106760b36b77d101ce377924f1",
+      "worker_inbox_ids": [
+        "e8a824e3833ae955b3f34f50078cf9f1529323106760b36b77d101ce377924f1"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220894": {
       "agency": "Bộ Khoa học và Công nghệ",
       "attempts": 1,
@@ -40356,6 +40565,35 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220900&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "224/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220900",
+      "last_checked": "2026-12-31T06:52:49+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220900&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220900&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 224/2026/VBHN-LQ-VPQH Luật Di sản văn hóa",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "8f0394f0418daf4fd409e89153ef45866b7f06cdc13f4f594499e9c21cfa0736",
+      "worker_inbox_ids": [
+        "8f0394f0418daf4fd409e89153ef45866b7f06cdc13f4f594499e9c21cfa0736"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220901": {
       "agency": "Hệ thống Văn bản Chính phủ",
       "attempts": 1,
@@ -40383,6 +40621,35 @@
       "worker_inbox_ids": [
         "7c5ef24ad12ffc291820bfebeb738619490177db8649150adb4f81b7f6e2af82",
         "dba3ca25ff8c5b0131dfa2428596d0e69ca6ecb28c3d919ad98c13b78e37a7a4"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220901&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "225/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220901",
+      "last_checked": "2026-12-31T06:52:52+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220901&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220901&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 225/2026/VBHN-LQ-VPQH Luật Quảng cáo",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "57ba289bbb13bf1188ba1ec0d5062c417bd81bf89a20802af7345d8184a337e6",
+      "worker_inbox_ids": [
+        "57ba289bbb13bf1188ba1ec0d5062c417bd81bf89a20802af7345d8184a337e6"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -40416,6 +40683,35 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220902&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "227/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220902",
+      "last_checked": "2026-12-31T06:52:53+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220902&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220902&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 227/2026/VBHN-LQ-VPQH Luật Quản lý, sử dụng tài sản công",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "9b912084571e69d2b5470d0d930973ded343c20c42555d567fff4c8b9ed46219",
+      "worker_inbox_ids": [
+        "9b912084571e69d2b5470d0d930973ded343c20c42555d567fff4c8b9ed46219"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220903": {
       "agency": "Hệ thống Văn bản Chính phủ",
       "attempts": 1,
@@ -40443,6 +40739,35 @@
       "worker_inbox_ids": [
         "e062faee679817d1f80f38e2e1017cc2a9bc5c4ff865a7d6e0ba1aae03e6c3f4",
         "82483a320df8cf621cb2e4f375444a7bdaf1ea2d8edc2a619750799cf941cd32"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220903&classid=2629": {
+      "agency": "Văn phòng Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "229/2026/VBHN-LQ-VPQH",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220903",
+      "last_checked": "2026-12-31T06:52:53+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220903&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220903&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 229/2026/VBHN-LQ-VPQH Luật Báo chí",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "45bfbf931d8d0dfc3143f8293ae82be5990e0f5eeb424c928cda869f46af2a75",
+      "worker_inbox_ids": [
+        "45bfbf931d8d0dfc3143f8293ae82be5990e0f5eeb424c928cda869f46af2a75"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -41005,6 +41330,38 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220922&classid=2629": {
+      "agency": "Bộ Y tế",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "28-12-2026",
+      "date_source": "issue_date_detail",
+      "doc_number": "31/2026/VBHN-TT-BYT",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "government_catalogue_detail_evidence": true,
+      "identity": "number:31/2026/VBHN-TT-BYT|issuer:VBHN-TT-BYT|locality:|authority:",
+      "last_checked": "2026-12-31T06:52:54+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220922&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220922&classid=2629",
+      "status": "already_seen",
+      "structured_agency_evidence": true,
+      "structured_issue_date_evidence": true,
+      "structured_number_evidence": true,
+      "title": "Văn bản hợp nhất 31/2026/VBHN-TT-BYT Ban hành quy chuẩn kỹ thuật quốc gia và quy định kiểm tra, giám sát chất lượng nước sạch sử dụng cho mục đích sinh hoạt",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-28",
+      "worker_inbox_id": "30b703cf6c888ff9017a0fe80c86e55903dd3d328f98d9d2c914102b08ba5676",
+      "worker_inbox_ids": [
+        "30b703cf6c888ff9017a0fe80c86e55903dd3d328f98d9d2c914102b08ba5676"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220923": {
       "agency": "Bộ Công Thương",
       "attempts": 1,
@@ -41248,6 +41605,90 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220927&classid=2629": {
+      "agency": "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Văn bản hợp nhất",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220927",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220927&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220927&classid=2629",
+      "status": "pending",
+      "title": "Luật Viễn thông",
+      "verification_priority": 45,
+      "worker_inbox_id": "110fdd75630980274668df6d8ad0b0d2ce83887305fb6f18285058bc739d495f",
+      "worker_inbox_ids": [
+        "110fdd75630980274668df6d8ad0b0d2ce83887305fb6f18285058bc739d495f"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220930&classid=2629": {
+      "agency": "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Văn bản hợp nhất",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220930",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220930&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220930&classid=2629",
+      "status": "pending",
+      "title": "Luật Điện ảnh",
+      "verification_priority": 45,
+      "worker_inbox_id": "e15f1d8c348f4ef75fed6dbb33d03f73ca20d3d93ed178db633eb8e9ab33a8ec",
+      "worker_inbox_ids": [
+        "e15f1d8c348f4ef75fed6dbb33d03f73ca20d3d93ed178db633eb8e9ab33a8ec"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220931&classid=2629": {
+      "agency": "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Văn bản hợp nhất",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220931",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220931&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220931&classid=2629",
+      "status": "pending",
+      "title": "Luật Lưu trữ",
+      "verification_priority": 45,
+      "worker_inbox_id": "00c5c2e9ca09aa0dc63c76c86c743758f536222e5c0e6badc46dcf6a072d2d51",
+      "worker_inbox_ids": [
+        "00c5c2e9ca09aa0dc63c76c86c743758f536222e5c0e6badc46dcf6a072d2d51"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220932&classid=2629": {
+      "agency": "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Văn bản hợp nhất",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220932",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220932&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220932&classid=2629",
+      "status": "pending",
+      "title": "Luật Thi hành án hình sự",
+      "verification_priority": 45,
+      "worker_inbox_id": "7474b7dc1e21c10ddea6920884043c39e5f8fbbdea3d5b6601962dc87ce69132",
+      "worker_inbox_ids": [
+        "7474b7dc1e21c10ddea6920884043c39e5f8fbbdea3d5b6601962dc87ce69132"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220933": {
       "agency": "Chính phủ",
       "attempts": 1,
@@ -41410,6 +41851,28 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220942&classid=2629": {
+      "agency": "Bộ Quốc phòng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "83/2026/VBHN-TT-BQP",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "number:83/2026/VBHN-TT-BQP|issuer:VBHN-TT-BQP|locality:|authority:",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220942&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220942&classid=2629",
+      "status": "pending",
+      "title": "83/2026/VBHN-TT-BQP 24/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "febad8217c43dbd77ddc941ea58f4162c63a84554a9fa327794988530e51bdb5",
+      "worker_inbox_ids": [
+        "febad8217c43dbd77ddc941ea58f4162c63a84554a9fa327794988530e51bdb5"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220943": {
       "agency": "Bộ Quốc phòng",
       "attempts": 1,
@@ -41434,6 +41897,28 @@
       "worker_inbox_id": "e1e0f0a167400c82080d5097512671488a170fdcd3ac0791ec6758d835101e7e",
       "worker_inbox_ids": [
         "e1e0f0a167400c82080d5097512671488a170fdcd3ac0791ec6758d835101e7e"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220943&classid=2629": {
+      "agency": "Bộ Quốc phòng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "84/2026/VBHN-TT-BQP",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "number:84/2026/VBHN-TT-BQP|issuer:VBHN-TT-BQP|locality:|authority:",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220943&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220943&classid=2629",
+      "status": "pending",
+      "title": "84/2026/VBHN-TT-BQP 24/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "2c89d3a8e2650b10c09659ef91501ec73cb71e01f603c879dc1d3880958b23cf",
+      "worker_inbox_ids": [
+        "2c89d3a8e2650b10c09659ef91501ec73cb71e01f603c879dc1d3880958b23cf"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -41464,6 +41949,28 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220944&classid=2629": {
+      "agency": "Bộ Quốc phòng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "85/2026/VBHN-TT-BQP",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "number:85/2026/VBHN-TT-BQP|issuer:VBHN-TT-BQP|locality:|authority:",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220944&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220944&classid=2629",
+      "status": "pending",
+      "title": "85/2026/VBHN-TT-BQP 24/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "c3e95a0eb565d35f8515f8b3a4d3acbc7e60931ee54ba38d7b5dcd66fc9092fe",
+      "worker_inbox_ids": [
+        "c3e95a0eb565d35f8515f8b3a4d3acbc7e60931ee54ba38d7b5dcd66fc9092fe"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220945": {
       "agency": "Bộ Quốc phòng",
       "attempts": 1,
@@ -41488,6 +41995,28 @@
       "worker_inbox_id": "2f76123d7e27bfcfbab5a2bff54f00fb2ee0f401f706c2d73df54b366b01bcca",
       "worker_inbox_ids": [
         "2f76123d7e27bfcfbab5a2bff54f00fb2ee0f401f706c2d73df54b366b01bcca"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220945&classid=2629": {
+      "agency": "Bộ Quốc phòng",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "86/2026/VBHN-TT-BQP",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "number:86/2026/VBHN-TT-BQP|issuer:VBHN-TT-BQP|locality:|authority:",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220945&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220945&classid=2629",
+      "status": "pending",
+      "title": "86/2026/VBHN-TT-BQP 24/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "91aa5cfdcd26cdbb275acfe847e39d1f52ebd889713c957a5de60bb31bffcbe1",
+      "worker_inbox_ids": [
+        "91aa5cfdcd26cdbb275acfe847e39d1f52ebd889713c957a5de60bb31bffcbe1"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -41662,6 +42191,27 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220956&classid=2629": {
+      "agency": "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Văn bản hợp nhất",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_type": "Luật",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220956",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220956&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220956&classid=2629",
+      "status": "pending",
+      "title": "Luật Thư viện",
+      "verification_priority": 45,
+      "worker_inbox_id": "8ad7b508e4e8fc56839b6d7a43cf4706749a11cc454a095e64fa664dbe81f96d",
+      "worker_inbox_ids": [
+        "8ad7b508e4e8fc56839b6d7a43cf4706749a11cc454a095e64fa664dbe81f96d"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220957": {
       "agency": "Bộ Tài chính",
       "attempts": 1,
@@ -41740,6 +42290,28 @@
       "verification_priority": 45,
       "verification_status": "excluded_by_filter",
       "verified_date": "2026-12-29"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220961&classid=2629": {
+      "agency": "Hệ thống Văn bản Chính phủ - Luật - Pháp lệnh - Văn bản hợp nhất",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "10/2026/VBHN-QĐ-UBND",
+      "doc_type": "Văn bản hợp nhất",
+      "first_seen": "2026-12-31T06:48:17+00:00",
+      "identity": "url:https://vanban.chinhphu.vn/?pageid=27160&docid=220961",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220961&classid=2629",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220961&classid=2629",
+      "status": "pending",
+      "title": "10/2026/VBHN-QĐ-UBND 29/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "75f1da6145006754b76fcb1d69ce0aaa62cc97ec2422d460755af733cb82490e",
+      "worker_inbox_ids": [
+        "75f1da6145006754b76fcb1d69ce0aaa62cc97ec2422d460755af733cb82490e"
+      ],
+      "worker_origin": "Apps Script A"
     },
     "https://chinhphu.vn/?pageid=27160&docid=220977&classid=1&orggroupid=4": {
       "agency": "Bộ Nội vụ",
@@ -94700,7 +95272,7 @@
       "first_seen": "2026-12-06T01:04:23+00:00",
       "last_checked": "2026-12-06T05:17:10+00:00",
       "last_error": "",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://luatvietnam.vn/giao-duc/thong-tu-181-2026-tt-bca-quy-dinh-to-chuc-va-quan-ly-truong-van-hoa-cong-an-nhan-dan-454625-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "manual_review",
@@ -109282,6 +109854,19 @@
       "verification_status": "already_seen",
       "verified_date": "2026-12-29"
     },
+    "https://luatvietnam.vn/tiet-kiem/thong-tu-202-2026-tt-btc-quan-ly-co-so-du-lieu-tiet-kiem-chong-lang-phi-462926-d1.html": {
+      "agency": "Bộ Tài chính",
+      "attempts": 0,
+      "doc_number": "202/2026/TT-BTC",
+      "doc_type": "Thông tư",
+      "first_seen": "2026-12-31T06:52:14+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
+      "link": "https://luatvietnam.vn/tiet-kiem/thong-tu-202-2026-tt-btc-quan-ly-co-so-du-lieu-tiet-kiem-chong-lang-phi-462926-d1.html",
+      "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
+      "status": "pending",
+      "title": "Thông tư 202/2026/TT-BTC quản lý cơ sở dữ liệu tiết kiệm, chống lãng phí - LuatVietnam",
+      "verification_priority": 40
+    },
     "https://luatvietnam.vn/tin-van-ban-moi/chi-thi-43-ct-ttg-chi-tra-gop-2-thang-luong-huu-tro-cap-bhxh-vao-thang-01-2027-186-117871-article.html": {
       "agency": "Thủ tướng Chính phủ",
       "attempts": 6,
@@ -110655,7 +111240,7 @@
       "first_seen": "2026-12-23T23:35:48+00:00",
       "last_checked": "2026-12-31T00:40:44+00:00",
       "last_error": "",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://luatvietnam.vn/van-ban/ajax/searchajax?Keywords=th%C3%B4ng+t%C6%B0+28+cdc&IsSearchExact=0&SearchByDate=issueDate&DocGroupId=0&LanguageId=1&SearchOptions=1",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -116196,7 +116781,7 @@
       "first_seen": "2026-12-26T13:24:28+00:00",
       "last_checked": "2026-12-26T13:38:48+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://m.thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-104-2026-TT-BCA-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://m.thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-104-2026-TT-BCA-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -121042,7 +121627,7 @@
     "https://moet.gov.vn/upload/2007219/20261112/thong_tu_sua_doi_nhieu_thong_tu_trinh_ban_hanh_f_d642_12111536_signed_1538_c6324.pdf": {
       "agency": "Bộ Giáo dục và Đào tạo - Văn bản QPPL",
       "attachment_status": "pending_header",
-      "attempts": 35,
+      "attempts": 36,
       "date_basis": "unknown",
       "date_evidence": "",
       "deep_file": true,
@@ -121051,7 +121636,7 @@
       "doc_type": "Văn bản khác",
       "first_seen": "2026-12-08T09:54:27+00:00",
       "identity": "url:https://moet.gov.vn/upload/2007219/20261112/thong_tu_sua_doi_nhieu_thong_tu_trinh_ban_hanh_f_d642_12111536_signed_1538_c6324.pdf",
-      "last_checked": "2026-12-30T06:12:05+00:00",
+      "last_checked": "2026-12-31T06:52:42+00:00",
       "last_error": "ATTACHMENT_ConnectionError",
       "last_seen": "2026-12-08T10:00:27+00:00",
       "link": "https://moet.gov.vn/upload/2007219/20261112/thong_tu_sua_doi_nhieu_thong_tu_trinh_ban_hanh_f_d642_12111536_signed_1538_c6324.pdf",
@@ -121071,7 +121656,7 @@
     "https://moet.gov.vn/upload/2007219/20261126/26.11-TONG_HOP_Y_KIEN__Sau_dang_mang___1__0c16b.pdf": {
       "agency": "Bộ Giáo dục và Đào tạo - Dự thảo",
       "attachment_status": "pending_header",
-      "attempts": 35,
+      "attempts": 36,
       "date_basis": "unknown",
       "date_evidence": "",
       "deep_file": true,
@@ -121080,7 +121665,7 @@
       "doc_type": "Văn bản khác",
       "first_seen": "2026-12-08T09:54:27+00:00",
       "identity": "url:https://moet.gov.vn/upload/2007219/20261126/26.11-TONG_HOP_Y_KIEN__Sau_dang_mang___1__0c16b.pdf",
-      "last_checked": "2026-12-30T06:12:06+00:00",
+      "last_checked": "2026-12-31T06:52:43+00:00",
       "last_error": "ATTACHMENT_ConnectionError",
       "last_seen": "2026-12-08T10:00:27+00:00",
       "link": "https://moet.gov.vn/upload/2007219/20261126/26.11-TONG_HOP_Y_KIEN__Sau_dang_mang___1__0c16b.pdf",
@@ -133062,13 +133647,13 @@
     },
     "https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-e-viec-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-ong-vo-van-dem-dia-chi-thua--1117855": {
       "agency": "Xã Mỹ Quý",
-      "attempts": 15,
+      "attempts": 16,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_type": "Thông báo",
       "first_seen": "2026-12-19T07:25:57+00:00",
       "identity": "url:https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-e-viec-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-ong-vo-van-dem-dia-chi-thua--1117855",
-      "last_checked": "2026-12-27T07:07:25+00:00",
+      "last_checked": "2026-12-31T06:52:51+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='myquy.tayninh.gov.vn', port=443): Max retries exceeded with url: /chuyen-muc-thong-tin/thong-bao-e-viec-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-ong-vo-van-dem-dia-chi-thua--11178",
       "last_seen": "2026-12-19T07:31:51+00:00",
       "link": "https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-e-viec-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-ong-vo-van-dem-dia-chi-thua--1117855",
@@ -133312,13 +133897,13 @@
     },
     "https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-ve-viec-ban-hanh-thong-bao-ket-thuc-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-1117849": {
       "agency": "Xã Mỹ Quý",
-      "attempts": 15,
+      "attempts": 16,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_type": "Thông báo",
       "first_seen": "2026-12-19T07:25:57+00:00",
       "identity": "url:https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-ve-viec-ban-hanh-thong-bao-ket-thuc-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-1117849",
-      "last_checked": "2026-12-27T07:07:25+00:00",
+      "last_checked": "2026-12-31T06:52:51+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='myquy.tayninh.gov.vn', port=443): Max retries exceeded with url: /chuyen-muc-thong-tin/thong-bao-ve-viec-ban-hanh-thong-bao-ket-thuc-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-11178",
       "last_seen": "2026-12-19T07:31:51+00:00",
       "link": "https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-ve-viec-ban-hanh-thong-bao-ket-thuc-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-1117849",
@@ -133437,13 +134022,13 @@
     },
     "https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-ve-viec-ket-thuc-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-ong-truong-van-nen-1117856": {
       "agency": "Xã Mỹ Quý",
-      "attempts": 15,
+      "attempts": 16,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_type": "Thông báo",
       "first_seen": "2026-12-19T07:25:57+00:00",
       "identity": "url:https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-ve-viec-ket-thuc-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-ong-truong-van-nen-1117856",
-      "last_checked": "2026-12-27T07:07:25+00:00",
+      "last_checked": "2026-12-31T06:52:52+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='myquy.tayninh.gov.vn', port=443): Max retries exceeded with url: /chuyen-muc-thong-tin/thong-bao-ve-viec-ket-thuc-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-ong-truong-van-nen-11178",
       "last_seen": "2026-12-19T07:31:51+00:00",
       "link": "https://myquy.tayninh.gov.vn/chuyen-muc-thong-tin/thong-bao-ve-viec-ket-thuc-niem-yet-mat-giay-chung-nhan-quyen-su-dung-dat-cua-ong-truong-van-nen-1117856",
@@ -151257,7 +151842,7 @@
       "first_seen": "2026-12-31T01:48:48+00:00",
       "last_checked": "2026-12-31T01:54:31+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: No server for url: https://sbv.gov.vn/w/th%C3%B4ng-t%C6%B0-s%E1%BB%91-65/2026/tt-nhnn-ng%C3%A0y-29/12/2026-c%E1%BB%A7a-ng%C3%A2n-h%C3%A0ng-nh%C3%A0-n%C6%B0%E1%BB%9Bc-vi%E1%BB%87t-na",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://sbv.gov.vn/w/th%C3%B4ng-t%C6%B0-s%E1%BB%91-65/2026/tt-nhnn-ng%C3%A0y-29/12/2026-c%E1%BB%A7a-ng%C3%A2n-h%C3%A0ng-nh%C3%A0-n%C6%B0%E1%BB%9Bc-vi%E1%BB%87t-nam-quy-%C4%91%E1%BB%8Bnh-v%E1%BB%81-h%E1%BB%87-th%E1%BB%91ng-ki%E1%BB%83m-so%C3%A1t-n%E1%BB%99i-b%E1%BB%99-c",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -193356,13 +193941,13 @@
     },
     "https://stp.lamdong.gov.vn/?pageid=52186&p_steering=716743": {
       "agency": "Sở Tư pháp Lâm Đồng",
-      "attempts": 15,
+      "attempts": 16,
       "date_basis": "unknown",
       "date_evidence": "",
       "doc_type": "Dự thảo",
       "first_seen": "2026-12-19T06:40:43+00:00",
       "identity": "url:https://stp.lamdong.gov.vn/?p_steering=716743&pageid=52186",
-      "last_checked": "2026-12-27T06:53:39+00:00",
+      "last_checked": "2026-12-31T06:52:50+00:00",
       "last_error": "CONNECTION: Lỗi kết nối: HTTPSConnectionPool(host='stp.lamdong.gov.vn', port=443): Max retries exceeded with url: /?pageid=52186&p_steering=716743 (Caused by NewConnectionError(\"HTTPSConnection(host='stp.lamdong.gov.vn', port=443): Failed t",
       "last_seen": "2026-12-19T06:46:29+00:00",
       "link": "https://stp.lamdong.gov.vn/?pageid=52186&p_steering=716743",
@@ -211177,7 +211762,7 @@
       "first_seen": "2026-12-21T12:44:33+00:00",
       "last_checked": "2026-12-30T05:05:31+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -211250,7 +211835,7 @@
       "first_seen": "2026-12-23T23:35:48+00:00",
       "last_checked": "2026-12-31T00:52:39+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-1772026tt-bqp-ve-giao-dich-dien-tu-bao-hiem-xa-hoi-trong-bo-quoc-phong-cu-the-ra-sao-68184.html",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-1772026tt-bqp-ve-giao-dich-dien-tu-bao-hiem-xa-hoi-trong-bo-quoc-phong-cu-the-ra-sao-68184.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -211542,7 +212127,7 @@
       "first_seen": "2026-12-20T17:47:38+00:00",
       "last_checked": "2026-12-29T15:17:59+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -213111,7 +213696,7 @@
       "identity": "number:232/2026/TT-BQP|issuer:TT-BQP|locality:|authority:",
       "last_checked": "2026-12-30T01:47:22+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quy-dinh-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quy-dinh-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc-phong-741600.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "sequence_hint": {
@@ -213303,7 +213888,7 @@
       "first_seen": "2026-12-03T03:52:46+00:00",
       "last_checked": "2026-12-10T13:23:15+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-43-2026-TT-BYT-noi-dung-phuong-an-thiet-ke-xac-dinh-chi-phi-dau-tu-du-an-mua-sam-thiet-bi-y-te-731779.aspx",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-43-2026-TT-BYT-noi-dung-phuong-an-thiet-ke-xac-dinh-chi-phi-dau-tu-du-an-mua-sam-thiet-bi-y-te-731779.aspx",
       "manual_message": "Chưa xác nhận trùng: link đối chiếu chưa có trong bộ nhớ đã đồng bộ.",
       "manual_note": "",
@@ -214367,7 +214952,7 @@
       "first_seen": "2026-12-27T08:53:22+00:00",
       "last_checked": "2026-12-27T08:54:33+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -214384,7 +214969,7 @@
       "first_seen": "2026-12-23T03:51:49+00:00",
       "last_checked": "2026-12-30T14:44:52+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -214401,7 +214986,7 @@
       "first_seen": "2026-12-10T16:14:19+00:00",
       "last_checked": "2026-12-10T16:52:47+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-174-2026-TT-BQP-sua-doi-Khoan-2-Khoan-3-Dieu-10-Thong-tu-70-2024-TT-BQP-732281.aspx",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-174-2026-TT-BQP-sua-doi-Khoan-2-Khoan-3-Dieu-10-Thong-tu-70-2024-TT-BQP-732281.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "manual_review",
@@ -219219,7 +219804,7 @@
       "identity": "number:185/2026/TT-BCA|issuer:TT-BCA|locality:hải phòng - bộ công an - góp ý dự thảo|authority:công an tp. hải phòng - bộ công an - góp ý dự thảo",
       "last_checked": "2026-12-27T17:13:29+00:00",
       "last_error": "",
-      "last_seen": "2026-12-31T06:40:10+00:00",
+      "last_seen": "2026-12-31T06:52:56+00:00",
       "link": "https://vanban.bocongan.gov.vn/co-so-du-lieu-van-ban/thong-tu-ban-hanh-64-quy-trinh-giam-dinh-ky-thuat-hinh-su-1795765161",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "sequence_hint": {
@@ -282782,6 +283367,6 @@
       "verified_date": "2026-12-14"
     }
   },
-  "updated_at": "2026-12-31T06:40:33+00:00",
+  "updated_at": "2026-12-31T06:52:56+00:00",
   "version": 1
 }
