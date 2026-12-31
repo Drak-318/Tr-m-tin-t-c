@@ -3119,5 +3119,39 @@
       "pages": 156,
       "method": "pdf_ocr_header"
     }
+  },
+  "65/2026/TT-NHNN": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/65-nhnn.signed.pdf",
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=221013",
+    "date": "2026-12-29",
+    "sha256": "94a67af02b2b4744971b3df96901a7c8640b598537f84e5b088e3665a17c6c93",
+    "checked_at": "2026-12-31",
+    "provenance": "Exact official Government catalogue HTTP 200 labels own number, issuer, issue date and literal PDF. First direct request returned HTTP 503; a later ordinary retry downloaded the complete PDF HTTP 200. Visual first-page inspection confirms handwritten own serial/date, printed issuing bank and subject; damaged OCR layer misreads handwritten glyphs. 31 December copy and publication signature timestamps are not issue dates. Full-byte SHA256 and pages recorded; receiver acknowledgement still required.",
+    "first_page_audit": {
+      "doc_number": "65/2026/TT-NHNN",
+      "date": "2026-12-29",
+      "agency": "Ngân hàng Nhà nước Việt Nam",
+      "title": "Quy định về hệ thống kiểm soát nội bộ của tổ chức tín dụng phi ngân hàng",
+      "size_bytes": 6082243,
+      "pages": 55,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "67/2026/TT-NHNN": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/67-nhnn.signed.pdf",
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=221014",
+    "date": "2026-12-30",
+    "sha256": "442418643e7cacb95a837c406aa56243843a7ec4fd5c9e8a123f9b425fd1cc5c",
+    "checked_at": "2026-12-31",
+    "provenance": "Exact official Government catalogue HTTP 200 labels own number, issuer, issue date and literal PDF. First direct download timed out after 81588 bytes; a later ordinary retry downloaded the complete 13.7 MB PDF HTTP 200. Visual first-page inspection confirms handwritten own serial/date, printed issuing bank and subject; damaged OCR layer misreads handwritten glyphs. 31 December copy and publication signature timestamps are not issue dates. Full-byte SHA256 and pages recorded; receiver acknowledgement still required.",
+    "first_page_audit": {
+      "doc_number": "67/2026/TT-NHNN",
+      "date": "2026-12-30",
+      "agency": "Ngân hàng Nhà nước Việt Nam",
+      "title": "Quy định về giao nhận, bảo quản, vận chuyển tiền mặt, tài sản quý, giấy tờ có giá",
+      "size_bytes": 13735799,
+      "pages": 33,
+      "method": "pdf_ocr_header"
+    }
   }
 }
