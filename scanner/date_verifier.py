@@ -19,6 +19,10 @@ def parse_date(value):
         return parsed.astimezone(VIETNAM_TZ).replace(tzinfo=None) if parsed.tzinfo else parsed
     except ValueError:
         pass
+    dotted = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", s)
+    if dotted:
+        try: return datetime(int(dotted[3]), int(dotted[2]), int(dotted[1]))
+        except ValueError: return None
     natural=re.fullmatch(r"(?:ngày\s+)?(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})",s,re.I)
     if natural:
         try: return datetime(int(natural[3]),int(natural[2]),int(natural[1]))
@@ -47,6 +51,15 @@ def extract_issue_date(title):
     number = r"\d{1,7}\s*/\s*(?:20\d{2}\s*/\s*)?[A-ZĐƯƠĂÂÊÔ][A-ZĐƯƠĂÂÊÔ0-9-]*(?:&[A-ZĐƯƠĂÂÊÔ0-9-]+)*"
     label = r"(?:Bộ luật|Luật|Nghị định|Thông tư|Nghị quyết(?: liên tịch)?|Quyết định|Chỉ thị|Công văn|Thông báo|Kế hoạch|Báo cáo|Hướng dẫn|Văn bản hợp nhất|Pháp lệnh|Công điện)"
     own = re.match(r"^\s*(?:" + label + r"\s+(?:số\s*[:：]?\s*)?)?(" + number + r")(?![\w/&-])", text, re.I)
+    # Only a leading metadata field or one immediately after the document's
+    # own number can supply a labelled date. Ignore labels in citations.
+    field = text[own.end():] if own else text
+    label_date = re.match(
+        r"^[\s,;|]*(?:ngày\s+(?:ban hành|ký)|ban hành ngày)\s*[:：]\s*"
+        r"(?:ngày\s+)?(\d{1,2})([./-])(\d{1,2})\2(\d{4})(?=$|[\s,;|])",
+        field, re.I)
+    if label_date:
+        return parse_date("/".join(label_date.group(1, 3, 4)))
     normalized = lambda value: re.sub(r"\s+", "", value).upper()
     for match in pattern.finditer(text):
         before = text[:match.start()]
@@ -63,8 +76,10 @@ def extract_issue_date(title):
         # Date ranges in warnings/plans describe their period, not issuance.
         if re.search(r"(?:\btừ|\bđến|\bkể từ)\s*$",prefix):
             continue
+        if re.search(r"(?:thời hạn|hạn cuối|hạn nộp|hạn chót)(?:\s+\w+){0,6}\s*[:：,-]?\s*$", prefix):
+            continue
         # A future or past effective date is not the instrument's issuance date.
-        if re.search(r"(?:hiệu lực|áp dụng|thi hành)(?:\s+\w+){0,3}\s*$", prefix):
+        if re.search(r"(?:hiệu lực|áp dụng|thi hành)(?:\s+\w+){0,3}\s*[:：,-]?\s*$", prefix):
             continue
         if re.search(r"(?:đăng|cập nhật|công bố|đăng tải|ký số lúc)\s*[:,-]?\s*$",prefix):
             continue
@@ -109,4 +124,5 @@ def official_posted_date(text, number, today=None):
     if not date or not 0<=(current-date.date()).days<=60 or f"/{date.year}/" not in number:
         return ""
     return date.date().isoformat()
+
 
