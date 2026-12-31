@@ -1909,6 +1909,7 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
             group=due[:min(batch_size,delivery_limit-stats["delivery_attempted"])]
             due=due[len(group):]
             valid=[]
+            revisions=[]
             for ref,row in group:
                 stats["checked"]+=1
                 stats["delivery_attempted"]+=1
@@ -1923,6 +1924,9 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                         save_queue(queue)
                     else:
                         valid.append((row,doc))
+                        token=repair_retry_token(ref,row,receipts_for_retry)
+                        if token:
+                            revisions.append((row,token))
                 except Exception as exc:
                     fail_delivery(row,pdf_delivery_error_code(exc),type(exc).__name__)
             if not valid:
@@ -1931,10 +1935,8 @@ def process_queue(queue,state,limit=2,deadline=None,delivery_limit=None,receiver
                 timeout=min(40,max(1,int(remaining(until)))) if until is not None else 40
                 if remaining(until)<1:
                     break
-                for entry,document in valid:
-                    revision=repair_retry_token(document["doc_number"],entry,receipts_for_retry)
-                    if revision:
-                        entry["operator_repair_revision"]=revision
+                for entry,revision in revisions:
+                    entry["operator_repair_revision"]=revision
                 stats["delivery_requests"]+=1
                 if stats["batch_delivery"]:
                     receipts=complete_pdf_batch([d for _,d in valid],receiver_checked=True,timeout=timeout,attempts=1)
