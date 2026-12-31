@@ -480,14 +480,14 @@
       "verification_status": "fetch_error"
     },
     "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenthikimhue/20130619/4919.pdf": {
-      "attempts": 1,
+      "attempts": 2,
       "date_evidence": "",
       "deep_file": true,
       "deep_number_conflict": false,
       "discovery_article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-17-21-6-2013-102144831.htm",
       "discovery_error": "ATTACHMENT_HTTP_404",
       "first_seen": "2026-12-23T08:11:09+00:00",
-      "last_checked": "2026-12-25T04:50:33+00:00",
+      "last_checked": "2026-12-31T06:28:37+00:00",
       "last_error": "ATTACHMENT_HOST_NOT_ALLOWED",
       "last_seen": "2026-12-23T08:11:09+00:00",
       "link": "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenthikimhue/20130619/4919.pdf",
@@ -499,14 +499,14 @@
       "verification_status": "fetch_error"
     },
     "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenthikimhue/20130620/883.pdf": {
-      "attempts": 1,
+      "attempts": 2,
       "date_evidence": "",
       "deep_file": true,
       "deep_number_conflict": false,
       "discovery_article_url": "https://baochinhphu.vn/chi-dao-dieu-hanh-cua-chinh-phu-thu-tuong-chinh-phu-noi-bat-trong-tuan-tu-17-21-6-2013-102144831.htm",
       "discovery_error": "ATTACHMENT_HTTP_404",
       "first_seen": "2026-12-23T08:11:09+00:00",
-      "last_checked": "2026-12-25T04:50:33+00:00",
+      "last_checked": "2026-12-31T06:28:37+00:00",
       "last_error": "ATTACHMENT_HOST_NOT_ALLOWED",
       "last_seen": "2026-12-23T08:11:09+00:00",
       "link": "http://baodientu.chinhphu.vn/Uploaded_VGP/nguyenthikimhue/20130620/883.pdf",
@@ -34034,6 +34034,33 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220732&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "19-12-2026",
+      "doc_number": "80/CĐ-TTG",
+      "doc_type": "Công điện",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:80/CĐ-TTG|issuer:CĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:38+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220732&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220732&classid=2",
+      "status": "already_seen",
+      "title": "Công điện 80/CĐ-TTG Về vụ cháy nhà dân tại khu vực Thạnh Lợi, phường Trung Nhứt, thành phố Cần Thơ",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-19",
+      "worker_inbox_id": "29f0513f83a6300777d29ea3939bb36435510b37b5732fcbd5b3975ebb6faee0",
+      "worker_inbox_ids": [
+        "29f0513f83a6300777d29ea3939bb36435510b37b5732fcbd5b3975ebb6faee0"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220733": {
       "agency": "Văn phòng Chính phủ",
       "attempts": 1,
@@ -34085,6 +34112,59 @@
       "worker_inbox_id": "66e834a4341f553309793e6a23fe0a46cb8fa63618c9a503e87f0d932fb034a8",
       "worker_inbox_ids": [
         "66e834a4341f553309793e6a23fe0a46cb8fa63618c9a503e87f0d932fb034a8"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220733&classid=2": {
+      "agency": "Văn phòng Chính phủ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "18-12-2026",
+      "doc_number": "13054/VPCP-CN",
+      "doc_type": "Công văn",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:13054/VPCP-CN|issuer:VPCP-CN|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:39+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220733&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220733&classid=2",
+      "status": "already_seen",
+      "title": "Công văn 13054/VPCP-CN V/v rà soát sửa đổi, bổ sung các quy định xử phạt vi phạm hành chính trong lĩnh vực TTATGT đường bộ",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-18",
+      "worker_inbox_id": "2e31bff47a5e4c03016602b88f6cbe10834c0049efa96474e832675e17949d3f",
+      "worker_inbox_ids": [
+        "2e31bff47a5e4c03016602b88f6cbe10834c0049efa96474e832675e17949d3f"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220734&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 1,
+      "date_basis": "unknown",
+      "date_evidence": "Số hiệu trên trang chi tiết không khớp hồ sơ; cần đối chiếu bản gốc.",
+      "doc_number": "84/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:84/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:39+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220734&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220734&classid=2",
+      "status": "pending",
+      "title": "Về việc chấm dứt hiệu lực thi hành của Quyết định số 84/QĐ-TTg ngày 19 tháng 01 năm 2018 của Thủ tướng Chính phủ phê duyệt Kế hoạch phát triển đô thị tăng trưởng xanh Việt Nam đến năm 2030",
+      "verification_priority": 45,
+      "verification_status": "not_found",
+      "worker_inbox_id": "8182324844ff02c83d8c165f5c8758f24e1094a0407f20ad5c1703de586674ed",
+      "worker_inbox_ids": [
+        "8182324844ff02c83d8c165f5c8758f24e1094a0407f20ad5c1703de586674ed"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -34141,6 +34221,33 @@
       "worker_inbox_id": "438763d07ea90f4b4a4cd9167190267d131a0548c1b9cf028ae9e18c5a01ca4c",
       "worker_inbox_ids": [
         "438763d07ea90f4b4a4cd9167190267d131a0548c1b9cf028ae9e18c5a01ca4c"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220736&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "21-12-2026",
+      "doc_number": "81/CĐ-TTG",
+      "doc_type": "Công điện",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:81/CĐ-TTG|issuer:CĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:39+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220736&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220736&classid=2",
+      "status": "already_seen",
+      "title": "Công điện 81/CĐ-TTG Về vụ tai nạn giao thông đặc biệt nghiêm trọng trên địa bàn tỉnh Đắk Lắk; triển khai các giải pháp giữ gìn trật tự, an toàn giao thông",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-21",
+      "worker_inbox_id": "2d9d03ff2e4620c304f6c28bfbd938fcb5074183edfb6e53b0721574fa822ad5",
+      "worker_inbox_ids": [
+        "2d9d03ff2e4620c304f6c28bfbd938fcb5074183edfb6e53b0721574fa822ad5"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -34279,6 +34386,33 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220748&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "18-12-2026",
+      "doc_number": "2489/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:2489/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:40+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220748&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220748&classid=2",
+      "status": "already_seen",
+      "title": "Quyết định 2489/QĐ-TTG Phê duyệt Chiến lược dự trữ năng lượng quốc gia đến năm 2030, tầm nhìn đến năm 2045",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-18",
+      "worker_inbox_id": "7f7ffe706438b117b7b1634e8cb1bdcbb1293ce88b8ac2ddcae60be06b2b3ea6",
+      "worker_inbox_ids": [
+        "7f7ffe706438b117b7b1634e8cb1bdcbb1293ce88b8ac2ddcae60be06b2b3ea6"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220757": {
       "agency": "Thủ tướng Chính phủ",
       "attempts": 1,
@@ -34330,6 +34464,33 @@
       "worker_inbox_id": "007a26809d770956716c763c634414ce57e5bee53e5511aa5f2ad28f3d600a52",
       "worker_inbox_ids": [
         "007a26809d770956716c763c634414ce57e5bee53e5511aa5f2ad28f3d600a52"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220757&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "21-12-2026",
+      "doc_number": "2258/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:2258/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:40+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220757&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220757&classid=2",
+      "status": "already_seen",
+      "title": "Quyết định 2258/QĐ-TTG Ban hành Kế hoạch triển khai thi hành Luật Nuôi con nuôi",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-21",
+      "worker_inbox_id": "d4d76fffe0abf495e0e0a019556242836c23cb5a15992360cd5f9a9c39060fcc",
+      "worker_inbox_ids": [
+        "d4d76fffe0abf495e0e0a019556242836c23cb5a15992360cd5f9a9c39060fcc"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -35269,6 +35430,33 @@
       "worker_inbox_id": "7484b477f315a3e13a9a8005c0de5b8ae553fa3096c3e852b6265963c102f8b3",
       "worker_inbox_ids": [
         "7484b477f315a3e13a9a8005c0de5b8ae553fa3096c3e852b6265963c102f8b3"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220783&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "22-12-2026",
+      "doc_number": "2566/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:2566/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:41+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220783&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220783&classid=2",
+      "status": "already_seen",
+      "title": "Quyết định 2566/QĐ-TTG Về việc điều chỉnh phân công Lãnh đạo Chính phủ theo dõi, chỉ đạo thực hiện mục tiêu tăng trưởng kinh tế tại Quyết định số 923/QĐ-TTg của Thủ tướng Chính phủ",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-22",
+      "worker_inbox_id": "461311b2cd87b55354a53db4b21dee9c4ef2ecb2fd1d298c32547634e1edaae3",
+      "worker_inbox_ids": [
+        "461311b2cd87b55354a53db4b21dee9c4ef2ecb2fd1d298c32547634e1edaae3"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -36389,6 +36577,33 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220802&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "23-12-2026",
+      "doc_number": "2570/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:2570/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:43+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220802&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220802&classid=2",
+      "status": "already_seen",
+      "title": "Quyết định 2570/QĐ-TTG Ban hành Kế hoạch triển khai thi hành Luật sửa đổi, bổ sung một số điều của Luật Quản lý, sử dụng vũ khí, vật liệu nổ và công cụ hỗ trợ, Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-23",
+      "worker_inbox_id": "9a0092962c650fb8407353ba112bb775c81950544f4c3e549c33d9579fc578b0",
+      "worker_inbox_ids": [
+        "9a0092962c650fb8407353ba112bb775c81950544f4c3e549c33d9579fc578b0"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220806": {
       "agency": "Bộ Nội vụ",
       "attempts": 1,
@@ -36927,6 +37142,33 @@
       "worker_inbox_id": "4cc47f3236c9314f3e8b0215aabe17fac7f143bead54e5a4d944c9674b42b949",
       "worker_inbox_ids": [
         "4cc47f3236c9314f3e8b0215aabe17fac7f143bead54e5a4d944c9674b42b949"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220817&classid=2": {
+      "agency": "Bộ Giáo dục và Đào tạo",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "22-12-2026",
+      "doc_number": "3727/QĐ-BGDĐT",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:3727/QĐ-BGDĐT|issuer:QĐ-BGDĐT|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:43+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220817&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220817&classid=2",
+      "status": "already_seen",
+      "title": "Quyết định 3727/QĐ-BGDĐT Ban hành Chuẩn chương trình đào tạo lĩnh vực Báo chí và thông tin trình độ đại học",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-22",
+      "worker_inbox_id": "ce06c4ab870b6d3f525aa4a28416d2ace9ec4ec0b2f390261a0c1dec4c187645",
+      "worker_inbox_ids": [
+        "ce06c4ab870b6d3f525aa4a28416d2ace9ec4ec0b2f390261a0c1dec4c187645"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -37978,6 +38220,33 @@
       "worker_inbox_id": "86dd4c08adf98cfc9e065de589c680d507f477ab06999f21c0f32f99a987f1f0",
       "worker_inbox_ids": [
         "86dd4c08adf98cfc9e065de589c680d507f477ab06999f21c0f32f99a987f1f0"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220835&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "19-12-2026",
+      "doc_number": "2526/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:2526/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:44+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220835&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220835&classid=2",
+      "status": "already_seen",
+      "title": "Quyết định 2526/QĐ-TTG Phê duyệt Đề án “Phát triển du lịch y tế giai đoạn 2026 - 2030\"",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-19",
+      "worker_inbox_id": "afa6e0d8789f29df774b724accbfc164fe69b6385b041b043a06fbbd7113bb59",
+      "worker_inbox_ids": [
+        "afa6e0d8789f29df774b724accbfc164fe69b6385b041b043a06fbbd7113bb59"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -39318,6 +39587,33 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220876&classid=2": {
+      "agency": "Ủy ban Thường vụ Quốc hội",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "24-12-2026",
+      "doc_number": "490/NQ-UBTVQH16",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:490/NQ-UBTVQH16|issuer:NQ-UBTVQH16|locality:|authority:",
+      "last_checked": "2026-12-31T06:28:44+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220876&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220876&classid=2",
+      "status": "already_seen",
+      "title": "Nghị quyết 490/NQ-UBTVQH16 Chương trình công tác của Ủy ban Thường vụ Quốc hội năm 2027",
+      "verification_priority": 45,
+      "verification_status": "already_seen",
+      "verified_date": "2026-12-24",
+      "worker_inbox_id": "7ba6f87cd349cc3e72d17f3409ad46ff7a8089f82b116ceeaca8777e6e9d8ebe",
+      "worker_inbox_ids": [
+        "7ba6f87cd349cc3e72d17f3409ad46ff7a8089f82b116ceeaca8777e6e9d8ebe"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220878": {
       "agency": "Chính phủ",
       "attempts": 1,
@@ -39507,6 +39803,28 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220880&classid=2": {
+      "agency": "Chính phủ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "429/NQ-CP",
+      "doc_type": "Nghị quyết",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:429/NQ-CP|issuer:NQ-CP|locality:|authority:",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220880&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220880&classid=2",
+      "status": "pending",
+      "title": "429/NQ-CP 26/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "34047c6b5f3d7ecefaf98df054b45d27a1959dd7b1c93e4ce328855a5c981e91",
+      "worker_inbox_ids": [
+        "34047c6b5f3d7ecefaf98df054b45d27a1959dd7b1c93e4ce328855a5c981e91"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220881": {
       "agency": "Thủ tướng Chính phủ",
       "attempts": 1,
@@ -39531,6 +39849,28 @@
       "worker_inbox_id": "5f7ef094d9830f038191f9ebfd64c906a49ad3f2a8587baa4248d83ba4a5c392",
       "worker_inbox_ids": [
         "5f7ef094d9830f038191f9ebfd64c906a49ad3f2a8587baa4248d83ba4a5c392"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220881&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "43/CT-TTG",
+      "doc_type": "Chỉ thị",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:43/CT-TTG|issuer:CT-TTG|locality:|authority:",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220881&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220881&classid=2",
+      "status": "pending",
+      "title": "43/CT-TTg 26/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "d7e12bec191d284136a0e71c20f9a093427487e804aaa4b7576e3e49aa363383",
+      "worker_inbox_ids": [
+        "d7e12bec191d284136a0e71c20f9a093427487e804aaa4b7576e3e49aa363383"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -40118,6 +40458,28 @@
       ],
       "worker_origin": "Apps Script A"
     },
+    "https://chinhphu.vn/?pageid=27160&docid=220909&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "82/CĐ-TTG",
+      "doc_type": "Công điện",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:82/CĐ-TTG|issuer:CĐ-TTG|locality:|authority:",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220909&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220909&classid=2",
+      "status": "pending",
+      "title": "82/CĐ-TTg 28/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "108f48c6ca95d7e7490daab6d0aefac04fb13d933f39a4fc608ffdf1fb617f69",
+      "worker_inbox_ids": [
+        "108f48c6ca95d7e7490daab6d0aefac04fb13d933f39a4fc608ffdf1fb617f69"
+      ],
+      "worker_origin": "Apps Script A"
+    },
     "https://chinhphu.vn/?pageid=27160&docid=220911": {
       "agency": "Thủ tướng Chính phủ",
       "attempts": 1,
@@ -40142,6 +40504,28 @@
       "worker_inbox_id": "93143a787df2222ddae565487a187910632934c8bef52924cbd1dcd88b2e6143",
       "worker_inbox_ids": [
         "93143a787df2222ddae565487a187910632934c8bef52924cbd1dcd88b2e6143"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220911&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "2619/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:2619/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220911&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220911&classid=2",
+      "status": "pending",
+      "title": "2619/QĐ-TTg 28/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "93d96e6a5ba83aaf144b60b2e24401e562c4641a33787fe03161e438dc44515f",
+      "worker_inbox_ids": [
+        "93d96e6a5ba83aaf144b60b2e24401e562c4641a33787fe03161e438dc44515f"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -40223,6 +40607,28 @@
       "worker_inbox_id": "2f994ee7454643df5b32ba6f276eefd37835d53850b49c692279f6a53726c7ac",
       "worker_inbox_ids": [
         "2f994ee7454643df5b32ba6f276eefd37835d53850b49c692279f6a53726c7ac"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220915&classid=2": {
+      "agency": "Thủ tướng Chính phủ",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "2616/QĐ-TTG",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:2616/QĐ-TTG|issuer:QĐ-TTG|locality:|authority:",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220915&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220915&classid=2",
+      "status": "pending",
+      "title": "2616/QĐ-TTg 28/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "34317ed0ce7b37c41e4dcf534f3ab6d6f639949fc2c2947c169dcc32d85d9ab7",
+      "worker_inbox_ids": [
+        "34317ed0ce7b37c41e4dcf534f3ab6d6f639949fc2c2947c169dcc32d85d9ab7"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -41121,6 +41527,28 @@
       "worker_inbox_id": "727fec035d5070a080e562f73ef4c51c6183de87b65223afcdf77640a45cbca0",
       "worker_inbox_ids": [
         "727fec035d5070a080e562f73ef4c51c6183de87b65223afcdf77640a45cbca0"
+      ],
+      "worker_origin": "Apps Script A"
+    },
+    "https://chinhphu.vn/?pageid=27160&docid=220950&classid=2": {
+      "agency": "Bộ Tài chính",
+      "attempts": 0,
+      "date_basis": "unknown",
+      "doc_number": "3837/QĐ-BTC",
+      "doc_type": "Quyết định",
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "number:3837/QĐ-BTC|issuer:QĐ-BTC|locality:|authority:",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://chinhphu.vn/?pageid=27160&docid=220950&classid=2",
+      "reason": "Apps Script A phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://chinhphu.vn/?pageid=27160&docid=220950&classid=2",
+      "status": "pending",
+      "title": "3837/QĐ-BTC 29/12/2026",
+      "verification_priority": 45,
+      "worker_inbox_id": "7354c89397a1cdb896a3b093b1a19e221b72d253e09090abb37fcba763f45444",
+      "worker_inbox_ids": [
+        "7354c89397a1cdb896a3b093b1a19e221b72d253e09090abb37fcba763f45444"
       ],
       "worker_origin": "Apps Script A"
     },
@@ -70290,13 +70718,13 @@
     },
     "https://hdnd.hue.gov.vn/Van-ban/Nghi-quyet/Nghi-quyet-H%C4%90ND": {
       "agency": "HĐND TP Huế - Nghị quyết kỳ họp thứ nhất khóa IX",
-      "attempts": 15,
+      "attempts": 16,
       "date_basis": "unknown",
       "date_evidence": "Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết.",
       "doc_type": "Nghị quyết",
       "first_seen": "2026-12-18T10:34:14+00:00",
       "identity": "url:https://hdnd.hue.gov.vn/Van-ban/Nghi-quyet/Nghi-quyet-H%C4%90ND",
-      "last_checked": "2026-12-27T06:53:32+00:00",
+      "last_checked": "2026-12-31T06:28:41+00:00",
       "last_error": "",
       "last_seen": "2026-12-18T10:39:50+00:00",
       "link": "https://hdnd.hue.gov.vn/Van-ban/Nghi-quyet/Nghi-quyet-H%C4%90ND",
@@ -94216,7 +94644,7 @@
       "first_seen": "2026-12-06T01:04:23+00:00",
       "last_checked": "2026-12-06T05:17:10+00:00",
       "last_error": "",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://luatvietnam.vn/giao-duc/thong-tu-181-2026-tt-bca-quy-dinh-to-chuc-va-quan-ly-truong-van-hoa-cong-an-nhan-dan-454625-d1.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "manual_review",
@@ -110171,7 +110599,7 @@
       "first_seen": "2026-12-23T23:35:48+00:00",
       "last_checked": "2026-12-31T00:40:44+00:00",
       "last_error": "",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://luatvietnam.vn/van-ban/ajax/searchajax?Keywords=th%C3%B4ng+t%C6%B0+28+cdc&IsSearchExact=0&SearchByDate=issueDate&DocGroupId=0&LanguageId=1&SearchOptions=1",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -115712,7 +116140,7 @@
       "first_seen": "2026-12-26T13:24:28+00:00",
       "last_checked": "2026-12-26T13:38:48+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://m.thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-104-2026-TT-BCA-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://m.thuvienphapluat.vn/van-ban/Trach-nhiem-hinh-su/Thong-tu-104-2026-TT-BCA-thi-hanh-an-hinh-su-tai-cong-dong-736308.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -118991,14 +119419,14 @@
     },
     "https://medinet.hochiminhcity.gov.vn/chuyen-muc/chi-thi-so-11ct-ubnd-cua-uy-ban-nhan-dan-thanh-pho-c4677-60381.aspx": {
       "agency": "Medinet TP.HCM - Thư của Bộ trưởng Bộ Y tế nhân ngày Nhà giáo Việt Nam 2021",
-      "attempts": 15,
+      "attempts": 16,
       "date_basis": "unknown",
       "date_evidence": "Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết.",
       "doc_number": "11/CT-UBND",
       "doc_type": "Chỉ thị",
       "first_seen": "2026-12-18T12:04:12+00:00",
       "identity": "url:https://medinet.hochiminhcity.gov.vn/chuyen-muc/chi-thi-so-11ct-ubnd-cua-uy-ban-nhan-dan-thanh-pho-c4677-60381.aspx",
-      "last_checked": "2026-12-27T06:53:33+00:00",
+      "last_checked": "2026-12-31T06:28:42+00:00",
       "last_error": "",
       "last_seen": "2026-12-18T12:09:41+00:00",
       "link": "https://medinet.hochiminhcity.gov.vn/chuyen-muc/chi-thi-so-11ct-ubnd-cua-uy-ban-nhan-dan-thanh-pho-c4677-60381.aspx",
@@ -119017,14 +119445,14 @@
     },
     "https://medinet.hochiminhcity.gov.vn/chuyen-muc/ve-trien-khai-thuc-hien-chi-thi-so-19ct-ttg-ngay-24-thang-4-nam-2020-cua-thu-tu-c4638-27599.aspx": {
       "agency": "Medinet TP.HCM - Thư của Bộ trưởng Bộ Y tế nhân ngày Nhà giáo Việt Nam 2021",
-      "attempts": 15,
+      "attempts": 16,
       "date_basis": "unknown",
       "date_evidence": "Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết.",
       "doc_number": "19/CT-TTG",
       "doc_type": "Chỉ thị",
       "first_seen": "2026-12-18T12:04:12+00:00",
       "identity": "number:19/CT-TTG|issuer:CT-TTG|locality:|authority:",
-      "last_checked": "2026-12-27T06:53:34+00:00",
+      "last_checked": "2026-12-31T06:28:42+00:00",
       "last_error": "",
       "last_seen": "2026-12-18T12:09:41+00:00",
       "link": "https://medinet.hochiminhcity.gov.vn/chuyen-muc/ve-trien-khai-thuc-hien-chi-thi-so-19ct-ttg-ngay-24-thang-4-nam-2020-cua-thu-tu-c4638-27599.aspx",
@@ -119719,14 +120147,14 @@
     },
     "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat/ve-viec-ap-dung-nghi-quyet-so-342023nq-hdnd-ngay-08-thang-12-nam-2023-cua-hoi-d-vbct1291-74974.aspx": {
       "agency": "Medinet TP.HCM - Thư của Bộ trưởng Bộ Y tế nhân ngày Nhà giáo Việt Nam 2021",
-      "attempts": 15,
+      "attempts": 16,
       "date_basis": "unknown",
       "date_evidence": "Chưa tìm thấy ngày ban hành hoặc ngày đăng có căn cứ trên trang chi tiết.",
       "doc_number": "34/2023/NQ-HĐND",
       "doc_type": "Nghị quyết",
       "first_seen": "2026-12-18T12:04:12+00:00",
       "identity": "url:https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat/ve-viec-ap-dung-nghi-quyet-so-342023nq-hdnd-ngay-08-thang-12-nam-2023-cua-hoi-d-vbct1291-74974.aspx",
-      "last_checked": "2026-12-27T06:53:34+00:00",
+      "last_checked": "2026-12-31T06:28:42+00:00",
       "last_error": "",
       "last_seen": "2026-12-18T12:09:41+00:00",
       "link": "https://medinet.hochiminhcity.gov.vn/van-ban-phap-luat/ve-viec-ap-dung-nghi-quyet-so-342023nq-hdnd-ngay-08-thang-12-nam-2023-cua-hoi-d-vbct1291-74974.aspx",
@@ -120852,7 +121280,7 @@
     "https://moet.gov.vn/upload/2007219/20261202/98_2026_TT_BGDDT.signed_cb1a_2a5e2.pdf": {
       "agency": "Bộ Giáo dục và Đào tạo",
       "attachment_status": "pending_header",
-      "attempts": 35,
+      "attempts": 36,
       "date_basis": "unknown",
       "date_evidence": "",
       "deep_file": true,
@@ -120862,7 +121290,7 @@
       "doc_type": "Thông tư",
       "first_seen": "2026-12-08T08:55:26+00:00",
       "identity": "number:98/2026/TT-BGDĐT|issuer:TT-BGDĐT|locality:|authority:",
-      "last_checked": "2026-12-30T05:49:57+00:00",
+      "last_checked": "2026-12-31T06:28:35+00:00",
       "last_error": "ATTACHMENT_ConnectionError",
       "last_seen": "2026-12-08T08:55:26+00:00",
       "link": "https://moet.gov.vn/upload/2007219/20261202/98_2026_TT_BGDDT.signed_cb1a_2a5e2.pdf",
@@ -120882,7 +121310,7 @@
     "https://moet.gov.vn/upload/2007219/20261202/99_2026_TT_BGDDT.signed_1e01d.pdf": {
       "agency": "Bộ Giáo dục và Đào tạo",
       "attachment_status": "pending_header",
-      "attempts": 35,
+      "attempts": 36,
       "date_basis": "unknown",
       "date_evidence": "",
       "deep_file": true,
@@ -120892,7 +121320,7 @@
       "doc_type": "Thông tư",
       "first_seen": "2026-12-08T08:55:26+00:00",
       "identity": "number:99/2026/TT-BGDĐT|issuer:TT-BGDĐT|locality:|authority:",
-      "last_checked": "2026-12-30T05:49:58+00:00",
+      "last_checked": "2026-12-31T06:28:36+00:00",
       "last_error": "ATTACHMENT_ConnectionError",
       "last_seen": "2026-12-08T08:55:26+00:00",
       "link": "https://moet.gov.vn/upload/2007219/20261202/99_2026_TT_BGDDT.signed_1e01d.pdf",
@@ -130085,6 +130513,34 @@
       "worker_inbox_id": "B-80002f50d8f012f2ca6729a83796fd8af0a15d77bf8f87619137fa63607f175a",
       "worker_inbox_ids": [
         "B-80002f50d8f012f2ca6729a83796fd8af0a15d77bf8f87619137fa63607f175a"
+      ],
+      "worker_origin": "Browser B"
+    },
+    "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/thong-tu-ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cua-hang-xang-dau.html": {
+      "agency": "Bộ Công Thương - Văn bản pháp luật",
+      "attempts": 1,
+      "date_basis": "issue_date_detail",
+      "date_evidence": "30/12/2026",
+      "doc_type": "Thông tư",
+      "exported_at": "2026-12-31T06:29:02+00:00",
+      "exported_to_sheets": true,
+      "first_seen": "2026-12-31T06:25:20+00:00",
+      "identity": "url:https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/thong-tu-ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cua-hang-xang-dau.html",
+      "last_checked": "2026-12-31T06:29:02+00:00",
+      "last_error": "",
+      "last_seen": "2026-12-31T06:28:46+00:00",
+      "link": "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/thong-tu-ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cua-hang-xang-dau.html",
+      "reason": "Browser B phát hiện; chưa xác minh ngày hoặc tệp.",
+      "source_group": "Văn Bản TW",
+      "source_url": "https://moit.gov.vn/van-ban-phap-luat/van-ban-phap-quy/thong-tu-ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cua-hang-xang-dau.html",
+      "status": "verified_included",
+      "title": "Thông tư Ban hành Quy chuẩn kỹ thuật quốc gia về cửa hàng xăng dầu",
+      "verification_priority": 45,
+      "verification_status": "verified_included",
+      "verified_date": "2026-12-30",
+      "worker_inbox_id": "B-eb0cee28816b5d962bb4aa197329845be25dc4fef274877934ada84c8ba70f36",
+      "worker_inbox_ids": [
+        "B-eb0cee28816b5d962bb4aa197329845be25dc4fef274877934ada84c8ba70f36"
       ],
       "worker_origin": "Browser B"
     },
@@ -150745,7 +151201,7 @@
       "first_seen": "2026-12-31T01:48:48+00:00",
       "last_checked": "2026-12-31T01:54:31+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: No server for url: https://sbv.gov.vn/w/th%C3%B4ng-t%C6%B0-s%E1%BB%91-65/2026/tt-nhnn-ng%C3%A0y-29/12/2026-c%E1%BB%A7a-ng%C3%A2n-h%C3%A0ng-nh%C3%A0-n%C6%B0%E1%BB%9Bc-vi%E1%BB%87t-na",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://sbv.gov.vn/w/th%C3%B4ng-t%C6%B0-s%E1%BB%91-65/2026/tt-nhnn-ng%C3%A0y-29/12/2026-c%E1%BB%A7a-ng%C3%A2n-h%C3%A0ng-nh%C3%A0-n%C6%B0%E1%BB%9Bc-vi%E1%BB%87t-nam-quy-%C4%91%E1%BB%8Bnh-v%E1%BB%81-h%E1%BB%87-th%E1%BB%91ng-ki%E1%BB%83m-so%C3%A1t-n%E1%BB%99i-b%E1%BB%99-c",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -210665,7 +211121,7 @@
       "first_seen": "2026-12-21T12:44:33+00:00",
       "last_checked": "2026-12-30T05:05:31+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -210738,7 +211194,7 @@
       "first_seen": "2026-12-23T23:35:48+00:00",
       "last_checked": "2026-12-31T00:52:39+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-1772026tt-bqp-ve-giao-dich-dien-tu-bao-hiem-xa-hoi-trong-bo-quoc-phong-cu-the-ra-sao-68184.html",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-1772026tt-bqp-ve-giao-dich-dien-tu-bao-hiem-xa-hoi-trong-bo-quoc-phong-cu-the-ra-sao-68184.html",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -211030,7 +211486,7 @@
       "first_seen": "2026-12-20T17:47:38+00:00",
       "last_checked": "2026-12-29T15:17:59+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-166-2026-TT-BQP-quan-ly-thu-chi-bao-hiem-xa-hoi-bao-hiem-that-nghiep-bao-hiem-y-te-730258.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -212599,7 +213055,7 @@
       "identity": "number:232/2026/TT-BQP|issuer:TT-BQP|locality:|authority:",
       "last_checked": "2026-12-30T01:47:22+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quy-dinh-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Thong-tu-232-2026-TT-BQP-quy-dinh-quan-ly-chuong-trinh-khoa-hoc-cong-nghe-va-doi-moi-sang-tao-trong-Bo-Quoc-phong-741600.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "sequence_hint": {
@@ -212791,7 +213247,7 @@
       "first_seen": "2026-12-03T03:52:46+00:00",
       "last_checked": "2026-12-10T13:23:15+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-43-2026-TT-BYT-noi-dung-phuong-an-thiet-ke-xac-dinh-chi-phi-dau-tu-du-an-mua-sam-thiet-bi-y-te-731779.aspx",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Dau-tu/Thong-tu-43-2026-TT-BYT-noi-dung-phuong-an-thiet-ke-xac-dinh-chi-phi-dau-tu-du-an-mua-sam-thiet-bi-y-te-731779.aspx",
       "manual_message": "Chưa xác nhận trùng: link đối chiếu chưa có trong bộ nhớ đã đồng bộ.",
       "manual_note": "",
@@ -213855,7 +214311,7 @@
       "first_seen": "2026-12-27T08:53:22+00:00",
       "last_checked": "2026-12-27T08:54:33+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-131-2026-TT-BQP-dao-tao-sat-hach-cap-Giay-phep-lai-xe-quan-su-725316.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -213872,7 +214328,7 @@
       "first_seen": "2026-12-23T03:51:49+00:00",
       "last_checked": "2026-12-30T14:44:52+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-135-2026-TT-BQP-kiem-dinh-an-toan-ky-thuat-va-bao-ve-moi-truong-xe-co-gioi-725767.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "pending",
@@ -213889,7 +214345,7 @@
       "first_seen": "2026-12-10T16:14:19+00:00",
       "last_checked": "2026-12-10T16:52:47+00:00",
       "last_error": "ACCESS_RESTRICTED: Website trả HTTP 403: 403 Client Error: Forbidden for url: https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-174-2026-TT-BQP-sua-doi-Khoan-2-Khoan-3-Dieu-10-Thong-tu-70-2024-TT-BQP-732281.aspx",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-174-2026-TT-BQP-sua-doi-Khoan-2-Khoan-3-Dieu-10-Thong-tu-70-2024-TT-BQP-732281.aspx",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "status": "manual_review",
@@ -218707,7 +219163,7 @@
       "identity": "number:185/2026/TT-BCA|issuer:TT-BCA|locality:hải phòng - bộ công an - góp ý dự thảo|authority:công an tp. hải phòng - bộ công an - góp ý dự thảo",
       "last_checked": "2026-12-27T17:13:29+00:00",
       "last_error": "",
-      "last_seen": "2026-12-31T06:16:25+00:00",
+      "last_seen": "2026-12-31T06:28:46+00:00",
       "link": "https://vanban.bocongan.gov.vn/co-so-du-lieu-van-ban/thong-tu-ban-hanh-64-quy-trinh-giam-dinh-ky-thuat-hinh-su-1795765161",
       "reason": "Đã phát hiện số hiệu; đang xác minh bản PDF gốc, chưa đưa vào Văn Bản Mới.",
       "sequence_hint": {
@@ -282270,6 +282726,6 @@
       "verified_date": "2026-12-14"
     }
   },
-  "updated_at": "2026-12-31T06:16:25+00:00",
+  "updated_at": "2026-12-31T06:29:02+00:00",
   "version": 1
 }
