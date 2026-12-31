@@ -2141,6 +2141,8 @@ def scan_source(source,config):
                     "http_status":http_status,"primary_error":primary_errors[-1]})
                 if kind:
                     primary_transport={"origin":origin,"kind":kind}
+                    if base_url==source.get("url") and exact_attempted_path(base_url,primary_errors[-1]):
+                        primary_transport["exact_request_url"]=base_url
             # Use headless Chromium only for explicitly enabled sources after
             # the standard HTTP collector fails. Never bypass access controls.
             # Do not launch a browser for explicit access denials or rate limits.
@@ -2460,7 +2462,12 @@ def scan_source(source,config):
                             access_review.append({"title":item.get("title","")[:180],"url":page,"status":"attachment_unverified","error":"ATTACHMENT_DEFERRED_DISCOVERY_FIRST"})
                         continue
                 non_original=False
+                from .pdf_file_roles import is_supplement_pdf
                 for candidate in candidates[:5]:
+                    if is_supplement_pdf(candidate["url"]):
+                        # Keep separate attachments discoverable, but never
+                        # promote their cited serial to a main-document link.
+                        continue
                     if optional_budget_exhausted(config):
                         break
                     if own and candidate.get("number") and candidate["number"]!=own:
@@ -2755,6 +2762,7 @@ def scan_source(source,config):
             return {"items":[],"status":f"Lỗi: {primary_kind}"[:45],"http_status":http_status,"pages":page_count,
                     "duration":round(time.monotonic()-started,2),"listing_metrics":config.get("_listing_metrics",{}),"sitemap_metrics":config.get("_sitemap_metrics",{}),"error":"; ".join(errors)[:500],"fallback_used":False,
                     "primary_access_ok":False,"primary_error":"; ".join(primary_errors)[:350],"primary_transport":primary_transport,
+                    "primary_item_count":primary_item_count,
                     "retrieval_method":"none","browser_attempted":browser_attempted,"browser_status":browser_status,
                     "discovered_candidates":discovered_candidates,"document_leads":document_leads}
         return {"items":[],"status":"Đã truy cập, chưa tìm thấy mục","http_status":http_status,"pages":page_count,

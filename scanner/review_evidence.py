@@ -164,6 +164,9 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         **({"attachment_error":denied,"access_restricted":True} if denied else {})}
             return {**exact,"date":exact["issue_date"],"basis":"issue_date_attachment",
                     "evidence":"Số hiệu, ngày, cơ quan và trích yếu khớp bản gốc của nguồn chính thức."}
+    if is_supplement_pdf(page):
+        return {"date":"","basis":"not_original","non_instrument":"reviewed_appendix",
+                "error":NON_INSTRUMENT_ERRORS["reviewed_appendix"]}
     if row.get("deep_file"):
         # Discovery hints are not issuance evidence. A direct file must pass the
         # same first-page checks even when the browser could not read its number.
@@ -506,7 +509,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 url=candidate.get("url")
                 if not url or url in checked or not allowed_host(url,domains):
                     continue
-                if row.get("official_catalog_pdf") and is_supplement_pdf(url):
+                if is_supplement_pdf(url):
                     continue  # Forms/annexes remain discoverable, never main PDF proof.
                 if len(checked)>=2:
                     break
