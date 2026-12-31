@@ -84,11 +84,18 @@
       "retry_after": "2026-12-13T10:50:35+00:00",
       "status": "found"
     },
-    "100/2026/TT-BXD": {
-      "attempts": 4,
+    "100/2026/TT-BKHCN": {
+      "attempts": 1,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T11:14:35+00:00",
-      "retry_after": "2026-12-31T11:14:35+00:00",
+      "last_checked_at": "2026-12-31T11:19:22+00:00",
+      "retry_after": "2027-01-01T11:19:22+00:00",
+      "status": "error"
+    },
+    "100/2026/TT-BXD": {
+      "attempts": 5,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-31T11:19:02+00:00",
+      "retry_after": "2027-01-01T11:19:02+00:00",
       "status": "error"
     },
     "101/2026/TT-BCT": {
@@ -344,11 +351,11 @@
       "status": "error"
     },
     "109/2026/TT-BGD": {
-      "attempts": 4,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-30T10:54:32+00:00",
-      "retry_after": "2026-12-31T10:54:32+00:00",
-      "status": "no_result"
+      "attempts": 5,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-31T11:19:04+00:00",
+      "retry_after": "2027-01-01T11:19:04+00:00",
+      "status": "error"
     },
     "109/2026/TT-BGDĐT": {
       "attempts": 10,
@@ -400,11 +407,11 @@
       "status": "error"
     },
     "110/2026/TT-BGD": {
-      "attempts": 4,
-      "detail": "Chưa thấy trong nguồn tìm kiếm tự động; không kết luận văn bản không tồn tại; kiểm tra lại sau 1 ngày.",
-      "last_checked_at": "2026-12-30T11:14:38+00:00",
-      "retry_after": "2026-12-31T11:14:38+00:00",
-      "status": "no_result"
+      "attempts": 5,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-31T11:19:19+00:00",
+      "retry_after": "2027-01-01T11:19:19+00:00",
+      "status": "error"
     },
     "110/2026/TT-BGDĐT": {
       "attempts": 93,
@@ -491,10 +498,10 @@
       "status": "no_result"
     },
     "113/2026/TT-BXD": {
-      "attempts": 2,
+      "attempts": 3,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T11:14:43+00:00",
-      "retry_after": "2026-12-31T11:14:43+00:00",
+      "last_checked_at": "2026-12-31T11:19:16+00:00",
+      "retry_after": "2027-01-01T11:19:16+00:00",
       "status": "error"
     },
     "114/2026/TT-BGD": {
@@ -841,10 +848,10 @@
       "status": "error"
     },
     "139/2026/TT-BGDĐT": {
-      "attempts": 1,
+      "attempts": 2,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:43:19+00:00",
-      "retry_after": "2026-12-31T10:43:19+00:00",
+      "last_checked_at": "2026-12-31T11:19:15+00:00",
+      "retry_after": "2027-01-01T11:19:15+00:00",
       "status": "error"
     },
     "14/2026/TT-BNV": {
@@ -974,10 +981,10 @@
       "status": "found"
     },
     "15/2026/TT-VPCP": {
-      "attempts": 5,
+      "attempts": 6,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:54:48+00:00",
-      "retry_after": "2026-12-31T10:54:48+00:00",
+      "last_checked_at": "2026-12-31T11:19:14+00:00",
+      "retry_after": "2027-01-01T11:19:14+00:00",
       "status": "error"
     },
     "150/2026/TT-BCA": {
@@ -2738,17 +2745,17 @@
       "status": "error"
     },
     "242/2026/TT-BQP": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:54:34+00:00",
-      "retry_after": "2026-12-31T10:54:34+00:00",
+      "last_checked_at": "2026-12-31T11:19:05+00:00",
+      "retry_after": "2027-01-01T11:19:05+00:00",
       "status": "error"
     },
     "243/2026/TT-BQP": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T11:14:39+00:00",
-      "retry_after": "2026-12-31T11:14:39+00:00",
+      "last_checked_at": "2026-12-31T11:19:20+00:00",
+      "retry_after": "2027-01-01T11:19:20+00:00",
       "status": "error"
     },
     "244/2026/TT-BQP": {
@@ -2857,10 +2864,10 @@
       "status": "error"
     },
     "26/2026/TT-BNG": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:54:41+00:00",
-      "retry_after": "2026-12-31T10:54:41+00:00",
+      "last_checked_at": "2026-12-31T11:19:12+00:00",
+      "retry_after": "2027-01-01T11:19:12+00:00",
       "status": "error"
     },
     "26/2026/TT-BNV": {
@@ -2878,10 +2885,10 @@
       "status": "error"
     },
     "26/2026/TT-TANDTC": {
-      "attempts": 5,
+      "attempts": 6,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:54:37+00:00",
-      "retry_after": "2026-12-31T10:54:37+00:00",
+      "last_checked_at": "2026-12-31T11:19:10+00:00",
+      "retry_after": "2027-01-01T11:19:10+00:00",
       "status": "error"
     },
     "27/2026/TT-BNG": {
@@ -3053,10 +3060,10 @@
       "status": "error"
     },
     "31/2026/TT-BTP": {
-      "attempts": 5,
+      "attempts": 6,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:54:35+00:00",
-      "retry_after": "2026-12-31T10:54:35+00:00",
+      "last_checked_at": "2026-12-31T11:19:03+00:00",
+      "retry_after": "2027-01-01T11:19:03+00:00",
       "status": "error"
     },
     "31/2026/TT-BVHTTDL": {
@@ -3081,10 +3088,10 @@
       "status": "error"
     },
     "32/2026/TT-BTP": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T11:14:41+00:00",
-      "retry_after": "2026-12-31T11:14:41+00:00",
+      "last_checked_at": "2026-12-31T11:19:17+00:00",
+      "retry_after": "2027-01-01T11:19:17+00:00",
       "status": "error"
     },
     "32/2026/TT-BVHTTDL": {
@@ -3375,10 +3382,10 @@
       "status": "error"
     },
     "40/2026/TT-BVHTTDL": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T11:14:36+00:00",
-      "retry_after": "2026-12-31T11:14:36+00:00",
+      "last_checked_at": "2026-12-31T11:19:07+00:00",
+      "retry_after": "2027-01-01T11:19:07+00:00",
       "status": "error"
     },
     "40/2026/TT-BYT": {
@@ -3410,10 +3417,10 @@
       "status": "error"
     },
     "41/2026/TT-BVHTTDL": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T11:14:44+00:00",
-      "retry_after": "2026-12-31T11:14:44+00:00",
+      "last_checked_at": "2026-12-31T11:19:21+00:00",
+      "retry_after": "2027-01-01T11:19:21+00:00",
       "status": "error"
     },
     "41/2026/TT-BYT": {
@@ -4264,10 +4271,10 @@
       "status": "error"
     },
     "487/2026/TT-BNNMT": {
-      "attempts": 4,
+      "attempts": 5,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:54:44+00:00",
-      "retry_after": "2026-12-31T10:54:44+00:00",
+      "last_checked_at": "2026-12-31T11:19:13+00:00",
+      "retry_after": "2027-01-01T11:19:13+00:00",
       "status": "error"
     },
     "488/2026/NĐ-CP": {
@@ -5419,10 +5426,10 @@
       "status": "found"
     },
     "78/2026/TT-BYT": {
-      "attempts": 7,
+      "attempts": 8,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:54:42+00:00",
-      "retry_after": "2026-12-31T10:54:42+00:00",
+      "last_checked_at": "2026-12-31T11:19:08+00:00",
+      "retry_after": "2027-01-01T11:19:08+00:00",
       "status": "error"
     },
     "78/2026/TT-NHNN": {
@@ -5951,10 +5958,10 @@
       "status": "no_result"
     },
     "89/2026/TT-BKHCN": {
-      "attempts": 5,
+      "attempts": 6,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T10:54:39+00:00",
-      "retry_after": "2026-12-31T10:54:39+00:00",
+      "last_checked_at": "2026-12-31T11:19:09+00:00",
+      "retry_after": "2027-01-01T11:19:09+00:00",
       "status": "error"
     },
     "89/2026/TT-BXD": {
