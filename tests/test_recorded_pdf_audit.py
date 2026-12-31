@@ -15,7 +15,9 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
 
     def test_real_audits_are_valid_first_page_proof_not_receipts(self):
         active=tuple(ref for ref,hint in self.hints.items() if hint.get("first_page_audit") and not hint.get("triage_only"))
-        self.assertEqual(len(active),81)
+        self.assertEqual(len(active),83)
+        self.assertIn("80/2026/TT-BKHCN",active)
+        self.assertIn("466/2026/NĐ-CP",active)
         self.assertIn("65/2026/TT-NHNN",active)
         self.assertIn("67/2026/TT-NHNN",active)
         self.assertIn("41/2026/TT-BNV",active)
@@ -354,6 +356,26 @@ class RecordedFirstPageAuditTests(unittest.TestCase):
         self.assertEqual(proof189["agency"],"Bộ Tài chính")
         self.assertEqual(proof189["audit_sha256"],"730332cafde744d63e0461372e320823be99de6c1d4c1c7a2e207ec23fc3164c")
         self.assertNotIn("receipt_status",proof189)
+
+    def test_nd466_large_signed_complete_original_only(self):
+        from scanner.pdf_completion import completion_document
+        ref="466/2026/NĐ-CP"
+        now=datetime(2026,12,31,tzinfo=timezone.utc)
+        row={"doc_number":ref,"status":"pending","last_attachment_error":"ATTACHMENT_HEADER_SIZE_LIMIT"}
+        proof=audited_pdf_proof(ref,row,self.hints,now)
+        self.assertEqual(proof["audit_sha256"],"b587d6de7658929afd32dffba3cf79dca61bce890cd89eb30ae40e44f95f3eb8")
+        self.assertEqual(completion_document({**row,"proof":proof},now,{})["link"],proof["attachment_url"])
+        self.assertEqual(row["status"],"pending")
+        self.assertNotIn("receipt_status",proof)
+        for field,bad in (("sha256","b"*64),("catalog_url","https://vanban.chinhphu.vn/?pageid=27160&docid=221013"),
+                          ("url",self.hints[ref]["url"].replace(".pdf","-trang-1.pdf")),
+                          ("signature_integrity","unknown"),("signature_cn","other")):
+            h=copy.deepcopy(self.hints);h[ref][field]=bad
+            self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+        for field,bad in (("size_bytes",41106422),("pages",88),("date","2026-12-31")):
+            h=copy.deepcopy(self.hints);h[ref]["first_page_audit"][field]=bad
+            self.assertEqual(audited_pdf_proof(ref,row,h,now),{})
+        self.assertEqual(audited_pdf_proof(ref,row,self.hints,datetime(2027,1,8,tzinfo=timezone.utc)),{})
 
     def test_mst_number_first_main_pdf_route_requires_matching_catalogue_and_reference(self):
         from scanner.pdf_completion import public_url, official_audit_origin, completion_document

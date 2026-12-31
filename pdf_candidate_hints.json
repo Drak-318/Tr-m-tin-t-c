@@ -3153,5 +3153,41 @@
       "pages": 33,
       "method": "pdf_ocr_header"
     }
+  },
+  "466/2026/NĐ-CP": {
+    "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/466_2026_ndcp_30122026-signed.signed.pdf",
+    "date": "2026-12-30",
+    "sha256": "b587d6de7658929afd32dffba3cf79dca61bce890cd89eb30ae40e44f95f3eb8",
+    "provenance": "Official Government catalogue docid 221012 HTTP 200, labelled number, date, issuer, subject and exact downloadable file. Full HTTP 200 original downloaded, 89 pages, 41,106,423 bytes; first page visually confirms own printed number, issuance 30 December 2026, Chính phủ and subject. Page 89 contains final seal and signature. PDF signature #2 covers the full file and validates cryptographically; certificate chain not verified. Publication copy signature 31 December is not issue date. Exact pinned oversized proof only; routine download/OCR size limit unchanged.",
+    "checked_at": "2026-12-31",
+    "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=221012&classid=1&orggroupid=2",
+    "signature_cn": "CỤC THÔNG TIN VÀ TRUYỀN THÔNG CHÍNH PHỦ",
+    "signature_integrity": "whole_document_valid_chain_unverified",
+    "first_page_audit": {
+      "doc_number": "466/2026/NĐ-CP",
+      "date": "2026-12-30",
+      "agency": "Chính phủ",
+      "title": "Quy định xử phạt vi phạm hành chính trong lĩnh vực giáo dục",
+      "size_bytes": 41106423,
+      "pages": 89,
+      "method": "pdf_ocr_header"
+    }
+  },
+  "80/2026/TT-BKHCN": {
+    "url": "https://mic.mediacdn.vn/document/2026/12/31/tt802026-17987136404491738301264.pdf",
+    "date": "2026-12-30",
+    "sha256": "c1a0e86eceeec74dc440cae7f9bde41f0b4a4f0fdd2c2f201c9225ba1401b5dc",
+    "provenance": "Exact public MST catalogue 35614 HTTP 200 links TT80_2026.pdf. Complete 15-page 4,268,514-byte PDF downloaded HTTP 200. Printed first page visually and by text extraction confirms own number, issue date, Ministry and exact subject. 31 December CDN path is not an issue date. No acknowledgement inferred from proof.",
+    "checked_at": "2026-12-31",
+    "catalog_url": "https://mst.gov.vn/van-ban-phap-luat/35614.htm",
+    "first_page_audit": {
+      "doc_number": "80/2026/TT-BKHCN",
+      "date": "2026-12-30",
+      "agency": "Bộ Khoa học và Công nghệ",
+      "title": "Quy định danh mục vùng có điều kiện địa lý đặc biệt áp dụng đối với dịch vụ bưu chính KT1",
+      "size_bytes": 4268514,
+      "pages": 15,
+      "method": "pdf_text_header"
+    }
   }
 }

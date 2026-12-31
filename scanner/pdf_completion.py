@@ -925,6 +925,10 @@ def independently_audited_large_government_file(ref, link, hint):
             "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/456_2026_ndcp_25122026-signed.signed.pdf",
             "https://chinhphu.vn/?pageid=27160&docid=220919",
             "144a791098b00a91c0587c7a5c1664bd50ff4e9541b90d07ddd83b7bbd77ac03",80432323,209,"2026-12-25"),
+        "466/2026/NĐ-CP": (
+            "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/466_2026_ndcp_30122026-signed.signed.pdf",
+            "https://vanban.chinhphu.vn/?pageid=27160&docid=221012&classid=1&orggroupid=2",
+            "b587d6de7658929afd32dffba3cf79dca61bce890cd89eb30ae40e44f95f3eb8",41106423,89,"2026-12-30"),
     }.get(ref)
     audit=hint.get("first_page_audit",{})
     return bool(
