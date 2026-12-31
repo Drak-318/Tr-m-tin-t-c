@@ -1,0 +1,24 @@
+import unittest
+from scanner.collectors import parse_html_items
+
+URL="https://ththanhxuantrung.hanoi.edu.vn/van-ban/vbplus/21721/0/0/0"
+HTML="""<table><tr><th>Số ký hiệu · trích yếu · ngày đăng · cơ quan</th><th>Tệp đính kèm</th></tr>
+<tr><td class="qi-vb-trich"><span class="qi-vb-so">18-HD/BTCTW</span>
+<a class="qi-vb-ten" href="/van-ban/huong-dan/vbct/26654/176835">HƯỚNG DẪN nghiệp vụ công tác đảng viên</a>
+<span class="qi-vb-ngay" title="Ngày đăng">28/12/2026</span></td>
+<td class="qi-vb-tep"><a href="/file.pdf">Tải về</a></td></tr></table>"""
+
+
+class SchoolTable(unittest.TestCase):
+    def test_number_from_cell_not_a_citation(self):
+        rows,_ = parse_html_items(HTML,URL,{})
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["doc_number"],"18-HD/BTCTW")
+        self.assertTrue(rows[0]["require_original_header"])
+        self.assertIsNone(rows[0].get("issue_date"))
+        self.assertIsNone(rows[0]["published_date"])
+        self.assertEqual(rows[0]["source_published_date"],"2026-12-28")
+
+    def test_foreign_link_cannot_inherit_structured_proof(self):
+        rows,_ = parse_html_items(HTML.replace('href="/van-ban','href="https://other.edu.vn/van-ban'),URL,{})
+        self.assertFalse(any(x.get("structured_number_evidence") for x in rows))

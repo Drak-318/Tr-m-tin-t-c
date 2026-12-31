@@ -306,6 +306,12 @@ def parse_html_items(html,page_url,config):
         from .dien_bien import parse_dien_bien_table
         return parse_dien_bien_table(html,page_url,config)
     soup=BeautifulSoup(html,"html.parser"); results=[]
+    from .school_law import regional_listing
+    if regional_listing(page_url):
+        from .school_law import catalogue_rows
+        regional_rows = catalogue_rows(soup,page_url)
+        if regional_rows:
+            return regional_rows,soup
     if config.get("parser")=="party_fulltext":
         from .party_fulltext import listing_rows
         rows=listing_rows(soup,page_url)

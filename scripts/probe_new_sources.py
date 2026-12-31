@@ -27,6 +27,8 @@ def main():
             source_validation_only=True,quality_recovery=False,fallback_feed_urls=[],
             browser_fallback_auto=False,browser_fallback=False,detail_metadata_enrichment=False,deep_document_discovery=False,
             collect_linked_references=False,optional_work_budget_seconds=5,follow_pagination=False)
+        if row["url"]=="https://hcc.danang.gov.vn/":
+            config.update(timeout_connect=12,timeout_read=18)
         try:
             result=scan_source(row,config)
             items=result.get("items",[])
@@ -39,7 +41,7 @@ def main():
             elif recognized: recommendation="GitHub HTTP"
             elif not code or code>=500: recommendation="Retry HTTP or diagnostic"
             else: recommendation="Chromium public rendering diagnostic"
-            report={"name":row["name"],"url":row["url"],"owner":source_route(row),"items":count,"recognized":recognized,"http_status":code,"status":error,"recommended":recommendation}
+            report={"name":row["name"],"url":row["url"],"owner":source_route(row),"items":count,"recognized":recognized,"structured":sum(bool(x.get("structured_number_evidence")) for x in items),"http_status":code,"status":error,"recommended":recommendation}
         except Exception as exc:
             report={"name":row["name"],"url":row["url"],"owner":source_route(row),"items":0,"status":type(exc).__name__,"recommended":"Retry/diagnostic"}
         print(json.dumps(report,ensure_ascii=False),flush=True)

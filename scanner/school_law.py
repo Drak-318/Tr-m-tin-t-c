@@ -1,6 +1,6 @@
 """Read only the observed public school law table; posting metadata is not issuance evidence."""
 import re
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from .normalizer import clean_title, normalize_document_number, document_type_from_number, parse_date, extract_doc_info
 from .source_urls import school_law_listing_page, school_law_detail_id
 
@@ -19,8 +19,18 @@ def human_verification_page(soup,page_url):
     ))
 
 
+REGIONAL_SCHOOLS = {"ththanhxuantrung.hanoi.edu.vn","thcsnguyenhuetanphu.hcm.edu.vn"}
+
+
+def regional_listing(url):
+    parsed = urlsplit(url)
+    return (parsed.scheme == "https" and parsed.netloc in REGIONAL_SCHOOLS
+            and bool(re.fullmatch(r"/[^/]+/vbplus/\d+/\d+/\d+/\d+/?", parsed.path)))
+
+
 def catalogue_rows(soup,page_url):
-    if school_law_listing_page(page_url) is None:
+    regional = regional_listing(page_url)
+    if not regional and school_law_listing_page(page_url) is None:
         return None
     tables=[table for table in soup.find_all("table")
             if [clean_title(x.get_text(" ",strip=True)) for x in table.find_all("th")]==HEADERS]
@@ -40,7 +50,14 @@ def catalogue_rows(soup,page_url):
         if title_node is None or date_node is None:
             return None
         link=urljoin(page_url,title_node["href"])
-        detail=school_law_detail_id(link)
+        if regional:
+            target = urlsplit(link)
+            if (target.scheme!="https" or target.netloc!=urlsplit(page_url).netloc
+                    or not re.search(r"/vbct/\d+/\d+/?$",target.path)):
+                return None
+            detail = target.path
+        else:
+            detail=school_law_detail_id(link)
         title=clean_title(title_node.get_text(" ",strip=True))
         if not detail or not title or detail in seen:
             return None
@@ -61,6 +78,8 @@ def catalogue_rows(soup,page_url):
         item={"title":title,"link":link,"published_date":None,
               "source_published_date":day.date().isoformat() if day else None,
               "school_law_catalogue":True}
+        if regional:
+            item["require_original_header"]=True
         title_kind,title_number=extract_doc_info(title)
         title_ref=normalize_document_number(title_number)
         explicit_title=bool(title_kind and re.match(r"^"+re.escape(title_kind)+r"\s+(?:số\s*)?\d",title,re.I))
