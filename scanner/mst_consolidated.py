@@ -1,4 +1,4 @@
-"""The ministry's short consolidated-number labels are discovery, not identity.
+"""The ministry's short consolidated and dispatch labels are discovery, not identity.
 
 A complete original must prove the year-qualified own number, date, issuer and
 subject. Do not infer year from a publication date or construct a download URL.
@@ -9,6 +9,7 @@ from .normalizer import clean_title, normalize_document_number, parse_date, docu
 
 AGENCY = "Bộ Khoa học và Công nghệ"
 SHORT = re.compile(r"\d{1,7}/VBHN-BKHCN")
+DISPATCH = re.compile(r"(\d{1,7})/BKHCN-[A-ZĐ0-9-]+")
 FULL = re.compile(r"(\d{1,7})/(20\d{2})/VBHN-TT-BKHCN")
 HOST = "mic.mediacdn.vn"
 
@@ -37,15 +38,33 @@ def short_reference(row):
     return m[1].upper() if m else ""
 
 
+def unverified_reference(row):
+    short=short_reference(row)
+    if short:
+        return short
+    if not detail_key(row.get("source_url") or row.get("link")):
+        return ""
+    if (row.get("header_evidence") and row.get("date_source")=="document_first_page"
+            and DISPATCH.fullmatch(normalize_document_number(row.get("doc_number")))):
+        return ""
+    supplied=normalize_document_number(row.get("doc_number"))
+    if DISPATCH.fullmatch(supplied):
+        return supplied
+    title=clean_title(row.get("title"))
+    m=re.match(r"^(?:Xem chi tiết văn bản|Công văn(?: điều hành)?(?: số)?)\s+(\d{1,7}/BKHCN-[A-ZĐ0-9-]+)(?![\w/&-])",title,re.I)
+    return m[1].upper() if m else ""
+
+
 def candidate(soup, page, short):
-    if not detail_key(page) or not SHORT.fullmatch(short):
+    if not detail_key(page) or not (SHORT.fullmatch(short) or DISPATCH.fullmatch(short)):
         return {}
     heads=soup.select("h1 > span.title-page-link")
     links=soup.select("a.doc-download[href]")
     if len(heads)!=1 or len(links)!=1:
         return {}
     heading=clean_title(heads[0].get_text(" ",strip=True))
-    m=re.fullmatch(r"Văn bản hợp nhất số "+re.escape(short)+r" của Bộ Khoa học và Công nghệ:\s*(.{12,600})",heading,re.I)
+    label=r"Công văn(?: điều hành)? số " if DISPATCH.fullmatch(short) else r"Văn bản hợp nhất số "
+    m=re.fullmatch(label+re.escape(short)+r" của Bộ Khoa học và Công nghệ:\s*(.{12,600})",heading,re.I)
     if not m:
         return {}
     url=links[0]["href"]
@@ -60,25 +79,29 @@ def candidate(soup, page, short):
 
 
 def verified_record(row, short, lead, header, page):
-    full=FULL.fullmatch(str(header.get("doc_number","")))
+    dispatch=bool(DISPATCH.fullmatch(short))
+    full=(DISPATCH if dispatch else FULL).fullmatch(str(header.get("doc_number","")))
+    kind="Công văn" if dispatch else "Văn bản hợp nhất"
     day=parse_date(header.get("issue_date"))
     listed=parse_date(row.get("issue_date")) if row.get("structured_issue_date_evidence") else None
-    if (not full or full[1]!=short.split("/")[0] or not day or int(full[2])!=day.year
+    if (not full or full[1]!=short.split("/")[0] or not day or (not dispatch and int(full[2])!=day.year)
             or (listed and listed.date()!=day.date())
             or (row.get("structured_issue_date_evidence") and not listed)
             or (row.get("structured_agency_evidence") and row.get("agency")!=AGENCY)
-            or not header.get("header_evidence") or header.get("doc_type")!="Văn bản hợp nhất"
+            or not header.get("header_evidence") or header.get("doc_type")!=kind
             or header.get("agency")!=AGENCY or header.get("issuer_masthead_parser")!=2
+            or (dispatch and header.get("issuer_masthead_evidence") is not True)
             or clean_title(header.get("title")).casefold()!=clean_title(lead.get("subject")).casefold()):
         return {}
     return {**header,"source_url":page,"link":lead["url"],"attachment_url":lead["url"],
             "pdf_url":lead["url"],"attachment_kind":"pdf","date_source":"document_first_page",
-            "catalogue_number":short,"mst_consolidated_verified":True}
+            "catalogue_number":short,
+            **({"mst_dispatch_verified":True} if dispatch else {"mst_consolidated_verified":True})}
 
 
 def fetch_verified(session, soup, page, row, config):
     from .document_header import fetch_document_header
-    short=short_reference(row)
+    short=unverified_reference(row)
     if not short or detail_key(row.get("source_url") or row.get("link"))!=detail_key(page):
         return {}, "MST_DETAIL_IDENTITY_UNVERIFIED"
     lead=candidate(soup,page,short)
@@ -91,15 +114,16 @@ def fetch_verified(session, soup, page, row, config):
 
 
 def review_lead(row, source):
-    short=short_reference(row)
+    short=unverified_reference(row)
     if not short:
         return None
     page=row.get("source_url") or row.get("link")
-    return {"title":"Văn bản hợp nhất số "+short,"link":page,"doc_number":short,
-            "doc_type":"Văn bản hợp nhất","agency":AGENCY,
+    kind="Công văn" if DISPATCH.fullmatch(short) else "Văn bản hợp nhất"
+    return {"title":kind+" số "+short,"link":page,"doc_number":short,
+            "doc_type":kind,"agency":AGENCY,
             "identity":document_identity("", "", "", page),
             "source_group":source.get("group",""),"require_original_header":True,
             "review_lead":True,"verification_priority":42,
-            "reason":"Danh mục Bộ KH&CN ghi số hiệu rút gọn; cần đối chiếu bản gốc trước khi ghi.",
+            "reason":"Danh mục Bộ KH&CN có thể ghi rút gọn hoặc sai số hiệu; cần đối chiếu bản gốc trước khi ghi.",
             **({"issue_date":row["issue_date"],"structured_issue_date_evidence":True}
                if row.get("structured_issue_date_evidence") and row.get("issue_date") else {})}

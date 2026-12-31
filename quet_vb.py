@@ -945,7 +945,7 @@ def main():
     existing_review_identity=set(review_identity_seen)
     register_review_leads(worker_leads, existing_review_urls, review_identity_seen)
     backfilled_review_docs=0
-    from scanner.mst_consolidated import short_reference as mst_short_reference, review_lead as mst_review_lead
+    from scanner.mst_consolidated import unverified_reference as mst_short_reference, review_lead as mst_review_lead
     # Đưa các hồ sơ chưa rõ ngày đã tích lũy từ những lượt quét trước vào
     # bảng kết quả một lần; không để chúng chỉ nằm trong hàng đợi nội bộ.
     for review_url,row in existing_review.items():
