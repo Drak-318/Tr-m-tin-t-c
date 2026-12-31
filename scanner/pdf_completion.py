@@ -1009,7 +1009,10 @@ def retry_minutes(row,now):
     attempts=int(row.get("attempts",0))
     # A newly discovered exact direct lead is useful at the next normal
     # cadence, but do not accelerate denied/rate-limited requests.
-    if (row.get("last_attachment_error") not in {"ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429"}
+    from .review_evidence import RESTRICTED_ATTACHMENT_ERRORS
+    if row.get("last_attachment_error") in RESTRICTED_ATTACHMENT_ERRORS:
+        return 1440 if attempts>=30 else 360 if attempts>=10 else 120
+    if (row.get("last_attachment_error") not in RESTRICTED_ATTACHMENT_ERRORS
             and any(not candidate_count(row.get("candidate_checks",{}),v["url"]) for v in runtime_catalogue_leads(row))):
         return 30
     if attempts>=10 and (row.get("last_error") or row.get("lookup_status") in {"not_found","header_unverified"}):
@@ -1117,7 +1120,7 @@ def known_candidate_rank(url,checks):
 def find_pdf(entry):
     """Rotate through public candidates rather than retry the same first two forever."""
     from .collectors import search_central_reference_web
-    from .review_evidence import verify_review_evidence
+    from .review_evidence import verify_review_evidence, RESTRICTED_ATTACHMENT_ERRORS
     ref=entry["doc_number"]
     hints=pdf_candidate_hints()
     audited=audited_pdf_proof(ref,entry,hints)
@@ -1193,6 +1196,8 @@ def find_pdf(entry):
             entry["lookup_status"]="verified"
             return evidence
         error=str(evidence.get("attachment_error") or evidence.get("error") or "")
+        if evidence.get("access_restricted") and error not in RESTRICTED_ATTACHMENT_ERRORS:
+            error="ATTACHMENT_ACCESS_RESTRICTED"
         if re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",error):
             entry["last_attachment_error"]=error
             if urlsplit(url).path.lower().endswith(".pdf"):
@@ -1242,7 +1247,7 @@ def find_pdf(entry):
         evidence=check(known[0])
         if evidence:return evidence
     known=candidates_left()
-    restricted={"ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429"}
+    restricted=RESTRICTED_ATTACHMENT_ERRORS
     if len(attempted)==1 and observed_attachment_error not in restricted:
         first_host=urlsplit(next(iter(attempted))).hostname
         alternative=next((u for u in known if not candidate_count(checked,u)
@@ -1282,6 +1287,7 @@ def find_pdf(entry):
             pass
     candidates=candidates_left()
     for url in candidates[:max(0,2-len(attempted))]:
+        if observed_attachment_error in restricted:break
         evidence=check(url)
         if evidence:return evidence
     # Search-provider errors and access restrictions are not evidence of absence.
