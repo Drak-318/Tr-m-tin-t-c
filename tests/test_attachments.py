@@ -13,6 +13,21 @@ class AttachmentTests(unittest.TestCase):
         self.assertEqual([x["url"] for x in got],["https://moh.gov.vn/a.docx","https://moh.gov.vn/signed.png"])
         self.assertTrue(got[1]["scan"])
 
+    def test_literal_pdf_before_equal_rank_pdfjs_viewer(self):
+        path="/upload/2007219/20261231/123_2026_TT_BGDDT.signed_ab13_5d504.pdf"
+        viewer="/3rdparty/pdfjs/web/viewer.html?file="+path
+        soup=BeautifulSoup(f'<iframe src="{viewer}"></iframe><a href="{path}">Thông tư Quy định tổ chức bữa ăn</a>',"html.parser")
+        got=attachment_candidates(soup,"https://moet.gov.vn/van-ban",["moet.gov.vn"],"123/2026/TT-BGDĐT")
+        self.assertEqual(got[0]["url"],"https://moet.gov.vn"+path)
+        self.assertIn("viewer.html?file=",got[1]["url"])
+        self.assertEqual(got[0]["score"],got[1]["score"])
+        # A query-based attachment with the exact own number must still
+        # outrank a direct but unidentified file. No guessed URLs.
+        soup=BeautifulSoup('<a href="/other.pdf">Tải về</a><a href="/download?id=12&amp;filename=original.pdf">Thông tư 123/2026/TT-BGDĐT</a>',"html.parser")
+        got=attachment_candidates(soup,"https://moet.gov.vn/van-ban",["moet.gov.vn"],"123/2026/TT-BGDĐT")
+        self.assertIn("/download?",got[0]["url"])
+        self.assertEqual(got[0]["number"],"123/2026/TT-BGDĐT")
+
     def test_verify_formats_and_reject_html(self):
         b=io.BytesIO()
         with zipfile.ZipFile(b,"w") as z:
