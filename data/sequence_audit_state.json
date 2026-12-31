@@ -1583,10 +1583,10 @@
       "status": "found"
     },
     "19/2026/TT-TANDTC": {
-      "attempts": 198,
+      "attempts": 199,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T02:24:36+00:00",
-      "retry_after": "2026-12-31T02:24:36+00:00",
+      "last_checked_at": "2026-12-31T02:34:22+00:00",
+      "retry_after": "2027-01-01T02:34:22+00:00",
       "status": "error"
     },
     "19/2026/TT-VPCP": {
@@ -2458,10 +2458,10 @@
       "status": "found"
     },
     "23/2026/TT-BTP": {
-      "attempts": 261,
+      "attempts": 262,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T02:24:34+00:00",
-      "retry_after": "2026-12-31T02:24:34+00:00",
+      "last_checked_at": "2026-12-31T02:34:21+00:00",
+      "retry_after": "2027-01-01T02:34:21+00:00",
       "status": "error"
     },
     "23/2026/TT-BVHTTDL": {
@@ -4173,10 +4173,10 @@
       "status": "error"
     },
     "5/2026/TT-VPCP": {
-      "attempts": 236,
+      "attempts": 237,
       "detail": "DDGSException: No results found.",
-      "last_checked_at": "2026-12-30T02:24:37+00:00",
-      "retry_after": "2026-12-31T02:24:37+00:00",
+      "last_checked_at": "2026-12-31T02:34:23+00:00",
+      "retry_after": "2027-01-01T02:34:23+00:00",
       "status": "error"
     },
     "50/2026/TT-BKHCN": {
@@ -5698,6 +5698,13 @@
       "retry_after": "2026-12-17T08:21:47+00:00",
       "status": "no_result"
     },
+    "89/2026/TT-BYT": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-31T02:34:25+00:00",
+      "retry_after": "2027-01-01T02:34:25+00:00",
+      "status": "error"
+    },
     "9/2026/TT-BNG": {
       "attempts": 5,
       "detail": "DDGSException: No results found.",
@@ -5767,6 +5774,13 @@
       "last_checked_at": "2026-12-24T08:48:15+00:00",
       "retry_after": "2026-12-25T08:48:15+00:00",
       "status": "no_result"
+    },
+    "90/2026/TT-BYT": {
+      "attempts": 1,
+      "detail": "DDGSException: No results found.",
+      "last_checked_at": "2026-12-31T02:34:26+00:00",
+      "retry_after": "2027-01-01T02:34:26+00:00",
+      "status": "error"
     },
     "91/2026/TT-BCT": {
       "attempts": 6,
