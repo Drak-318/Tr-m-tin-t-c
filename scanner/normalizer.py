@@ -599,6 +599,12 @@ def government_subject_only_citation(title,number,evidence=None):
                 and re.search(r"(?<![\w/])"+re.escape(number)+r"(?![\w/&-])",subject,re.I))
 
 
+def local_rollout_cited_resolution(title):
+    """A bare implementation subject is not the cited HĐND instrument."""
+    match=re.match(r"^\s*(?:triển khai(?:\s+thực hiện)?|tổ chức thực hiện|hướng dẫn thực hiện|thực hiện|phổ biến|quán triệt)\s+nghị quyết\s+(?:số\s*[:：]?\s*)?(\d{1,7}/(?:20\d{2}/)?NQ-H[ĐD]ND)(?![\w/&-])",clean_title(title),re.I)
+    return normalize_document_number(match[1]) if match else ""
+
+
 def unverified_listing_citation(title,number,evidence=None):
     """Reject a cited instrument masquerading as a separate unstructured own number."""
     evidence=evidence or {}
@@ -608,6 +614,8 @@ def unverified_listing_citation(title,number,evidence=None):
         return False
     kind,own=extract_doc_info(title)
     number=normalize_document_number(number)
+    if number and number==local_rollout_cited_resolution(title):
+        return True
     if is_press_release_title(title) and number:
         return True
     if not kind or not number or own:
@@ -623,7 +631,7 @@ def extract_doc_info(title):
     """Extract a document's own type/number, prioritizing its own prefix over citations."""
     title=clean_title(title)
     title=re.sub(r"^Bộ luật\b","Luật",title,flags=re.I)
-    if not title or is_press_release_title(title):
+    if not title or is_press_release_title(title) or local_rollout_cited_resolution(title):
         return None,None
     statement=extract_government_announcement(title)
     if statement:
@@ -790,6 +798,9 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
 
 
 def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None,*,evidence=None):
+    if (normalize_document_number(doc_number) and normalize_document_number(doc_number)==local_rollout_cited_resolution(title)
+            and unverified_listing_citation(title,doc_number,evidence)):
+        return False,96
     if local_organizer_decision(doc_number,agency) and not is_relevant_local_document(title,doc_type,doc_number):
         return False,98
     if local_dispatch_body(doc_number) and not local_dispatch_agency_matches(doc_number,agency):

@@ -22,6 +22,23 @@ class DeepDiscoveryTest(unittest.TestCase):
         self.assertEqual({r["url"] for r in candidates},{"https://syt.lamdong.gov.vn/files/one.pdf","https://syt.lamdong.gov.vn/files/two.pdf"})
         self.assertEqual(next(r for r in candidates if r["url"].endswith("two.pdf"))["number"],"123/2026/TT-BTC")
 
+    @patch("scanner.deep_document_discovery.fetch_document_header")
+    @patch("scanner.deep_document_discovery.verify_document_attachment")
+    def test_quyhop_rollout_article_uses_own_attachment_number(self,verify,header):
+        page="https://quyhop.nghean.gov.vn/tiep-can-thong-tin-tuyen-truyen-pbpl/trien-khai-thuc-hien-nghi-quyet-so-47-2026-nq-hdnd--1105320"
+        attached="https://datafiles.nghean.gov.vn/nan-ubnd/2940/quantritintuc202612/cong%20v%C4%83n%202473.pdf"
+        settings={"deep_attachment_domains":["datafiles.nghean.gov.vn"]}
+        self.assertTrue(is_article(page))
+        self.assertFalse(is_article(page.rsplit("/",1)[0]))
+        self.assertFalse(is_article(page.replace("quyhop.nghean.gov.vn","other.example")))
+        soup=BeautifulSoup(f'<article><h1>Triển khai thực hiện Nghị quyết số 47/2026/NQ-HĐND</h1><a href="{attached}">Tải về</a><iframe src="{attached}"></iframe><a href="https://untrusted.example/false.pdf">Tải về</a></article>',"html.parser")
+        verify.return_value=(attached,"pdf","")
+        header.return_value={"doc_number":"2473/UBND-VHXH","issue_date":"2026-12-31","doc_type":"Công văn","agency":"UBND xã Quỳ Hợp","title":"V/v triển khai thực hiện Nghị quyết số 47/2026/NQ-HĐND"}
+        rows,review,count=inspect_article(None,soup,page,settings,lambda:False)
+        self.assertEqual(count,1)
+        self.assertEqual(review,[])
+        self.assertEqual([x["doc_number"] for x in rows],["2473/UBND-VHXH"])
+
     def test_multi_file_labels_and_safe_domains(self):
         rows=discover_candidates(BeautifulSoup(HTML,"html.parser"),PAGE,["ninhbinh.gov.vn","storage-vnportal.vnpt.vn"])
         self.assertEqual({r["url"] for r in rows},{A,B})
