@@ -11858,10 +11858,10 @@
       "updated_at": "2026-12-23T20:05:20+00:00"
     },
     "191/2026/TT-BTC": {
-      "attempts": 10,
+      "attempts": 11,
       "candidate_checks": {
-        "https://luatvietnam.vn/tai-chinh/thong-tu-191-2026-tt-btc-sua-doi-thong-tu-157-2025-tt-btc-462780-d1.html": 5,
-        "https://luatvietnam.vn/tin-van-ban-moi/truong-hop-tai-khoan-tai-kho-bac-nha-nuoc-duoc-tat-toan-tu-28-12-2026-186-118070-article.html": 5,
+        "https://luatvietnam.vn/tai-chinh/thong-tu-191-2026-tt-btc-sua-doi-thong-tu-157-2025-tt-btc-462780-d1.html": 6,
+        "https://luatvietnam.vn/tin-van-ban-moi/truong-hop-tai-khoan-tai-kho-bac-nha-nuoc-duoc-tat-toan-tu-28-12-2026-186-118070-article.html": 6,
         "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-191-2026-TT-BTC-dang-ky-su-dung-tai-khoan-tai-Kho-bac-Nha-nuoc-741719.aspx": 6
       },
       "created_at": "2026-12-30T06:46:52+00:00",
@@ -11873,7 +11873,7 @@
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/tai-chinh/thong-tu-191-2026-tt-btc-sua-doi-thong-tu-157-2025-tt-btc-462780-d1.html",
-      "retry_after": "2026-12-31T09:17:34+00:00",
+      "retry_after": "2026-12-31T16:13:07+00:00",
       "source_posted_day": "2026-12-28",
       "sources": [
         "https://luatvietnam.vn/tin-van-ban-moi/truong-hop-tai-khoan-tai-kho-bac-nha-nuoc-duoc-tat-toan-tu-28-12-2026-186-118070-article.html",
@@ -11882,7 +11882,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 191/2026/TT-BTC của Bộ Tài chính sửa đổi, bổ sung một số điều của Thông tư 157/2025/TT-BTC ngày 31/12/2025 của Bộ trưởng Bộ Tài chính hướng dẫn đăng ký và sử dụng tài khoản tại Kho bạc Nhà nước",
-      "updated_at": "2026-12-31T10:02:32+00:00"
+      "updated_at": "2026-12-31T10:13:02+00:00"
     },
     "192/2026/TT-BTC": {
       "attempts": 1,
@@ -30985,7 +30985,7 @@
       "updated_at": "2026-12-25T09:51:41+00:00"
     },
     "65/2026/TT-NHNN": {
-      "attempts": 5,
+      "attempts": 6,
       "candidate_checks": {
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/65-nhnn.signed.pdf": 1,
         "https://sbv.gov.vn/w/th%C3%B4ng-t%C6%B0-s%E1%BB%91-65/2026/tt-nhnn-ng%C3%A0y-29/12/2026-c%E1%BB%A7a-ng%C3%A2n-h%C3%A0ng-nh%C3%A0-n%C6%B0%E1%BB%9Bc-vi%E1%BB%87t-nam-quy-%C4%91%E1%BB%8Bnh-v%E1%BB%81-h%E1%BB%87-th%E1%BB%91ng-ki%E1%BB%83m-so%C3%A1t-n%E1%BB%99i-b%E1%BB%99-c": 4,
@@ -31004,20 +31004,33 @@
       "first_discovered_at": "2026-12-31T01:33:13+00:00",
       "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_discovered_at": "2026-12-31T10:07:54+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=221013&classid=1&orggroupid=4",
-      "retry_after": "2026-12-31T11:17:38+00:00",
+      "proof": {
+        "agency": "Ngân hàng Nhà nước Việt Nam",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/65-nhnn.signed.pdf",
+        "audit_date": "2026-12-31",
+        "audit_sha256": "94a67af02b2b4744971b3df96901a7c8640b598537f84e5b088e3665a17c6c93",
+        "basis": "issue_date_attachment",
+        "date": "2026-12-29",
+        "date_source": "document_first_page",
+        "doc_number": "65/2026/TT-NHNN",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định về hệ thống kiểm soát nội bộ của tổ chức tín dụng phi ngân hàng"
+      },
       "source_posted_day": "2026-12-29",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=221013&classid=1&orggroupid=4",
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/65-nhnn.signed.pdf",
         "https://sbv.gov.vn/w/th%C3%B4ng-t%C6%B0-s%E1%BB%91-65/2026/tt-nhnn-ng%C3%A0y-29/12/2026-c%E1%BB%A7a-ng%C3%A2n-h%C3%A0ng-nh%C3%A0-n%C6%B0%E1%BB%9Bc-vi%E1%BB%87t-nam-quy-%C4%91%E1%BB%8Bnh-v%E1%BB%81-h%E1%BB%87-th%E1%BB%91ng-ki%E1%BB%83m-so%C3%A1t-n%E1%BB%99i-b%E1%BB%99-c"
       ],
-      "status": "pending",
+      "status": "ready",
       "title": "Thông tư số 65/2026/TT-NHNN quy định về hệ thống kiểm soát nội bộ của tổ chức tín dụng phi ngân hàng (30/12/2026)",
-      "updated_at": "2026-12-31T10:07:54+00:00"
+      "updated_at": "2026-12-31T10:13:02+00:00"
     },
     "66/2026/TT-BCT": {
       "attempts": 14,
@@ -31564,7 +31577,7 @@
       "updated_at": "2026-12-29T09:00:55+00:00"
     },
     "67/2026/TT-NHNN": {
-      "attempts": 3,
+      "attempts": 4,
       "candidate_checks": {
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/67-nhnn.signed.pdf": 3,
         "https://vanban.chinhphu.vn/?pageid=27160&docid=221014&classid=1&orggroupid=4": 3
@@ -31583,10 +31596,24 @@
       "last_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_direct_attachment_error": "ATTACHMENT_HEADER_UNVERIFIED",
       "last_discovered_at": "2026-12-31T10:07:54+00:00",
-      "lookup_status": "header_unverified",
+      "lookup_status": "verified",
       "origin": "discovery",
       "previous_link": "https://vanban.chinhphu.vn/?pageid=27160&docid=221014&classid=1&orggroupid=4",
-      "retry_after": "2026-12-31T10:24:10+00:00",
+      "proof": {
+        "agency": "Ngân hàng Nhà nước Việt Nam",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/67-nhnn.signed.pdf",
+        "audit_date": "2026-12-31",
+        "audit_sha256": "442418643e7cacb95a837c406aa56243843a7ec4fd5c9e8a123f9b425fd1cc5c",
+        "basis": "issue_date_attachment",
+        "date": "2026-12-30",
+        "date_source": "document_first_page",
+        "doc_number": "67/2026/TT-NHNN",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định về giao nhận, bảo quản, vận chuyển tiền mặt, tài sản quý, giấy tờ có giá"
+      },
       "source_posted_day": "2026-12-30",
       "sources": [
         "https://vanban.chinhphu.vn/?pageid=27160&docid=221014&classid=1&orggroupid=4",
@@ -31594,9 +31621,9 @@
         "https://luatvietnam.vn/tai-chinh/thong-tu-67-2026-tt-nhnn-ve-giao-nhan-bao-quan-van-chuyen-tien-462999-d1.html",
         "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/67-nhnn.signed.pdf"
       ],
-      "status": "pending",
+      "status": "ready",
       "title": "67/2026/TT-NHNN 30/12/2026",
-      "updated_at": "2026-12-31T10:08:54+00:00"
+      "updated_at": "2026-12-31T10:13:02+00:00"
     },
     "68/2026/NĐ-CP": {
       "attempts": 1,
