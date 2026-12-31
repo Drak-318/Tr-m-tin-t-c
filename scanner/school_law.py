@@ -28,6 +28,25 @@ def regional_listing(url):
             and bool(re.fullmatch(r"/[^/]+/vbplus/\d+/\d+/\d+/\d+/?", parsed.path)))
 
 
+def implementation_subject_reference(page,title,kind):
+    """A regional school's implementing dispatch title cites, not owns, a TT/NĐ.
+
+    This only gates reverse-subject search. Independent attachment discovery
+    and the normal review lane remain unchanged, including a genuine attached
+    original. Never derive a local own number from the title.
+    """
+    target=urlsplit(page)
+    if (target.scheme!="https" or target.netloc not in REGIONAL_SCHOOLS
+            or not re.fullmatch(r"/[^/]+/[^/]+/vbct/\d+/\d+/?",target.path)
+            or kind not in {"Thông tư","Nghị định"}):
+        return ""
+    match=re.match(r"^Triển khai thực hiện\s+"+re.escape(kind)+r"\s+(?:số\s*)?(\d{1,7}/20\d{2}/[A-ZĐ0-9-]+)(?![\w/])",clean_title(title),re.I)
+    if not match:
+        return ""
+    ref=normalize_document_number(match[1])
+    return ref if document_type_from_number(ref)==kind else ""
+
+
 def catalogue_rows(soup,page_url):
     regional = regional_listing(page_url)
     if not regional and school_law_listing_page(page_url) is None:

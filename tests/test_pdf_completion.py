@@ -367,6 +367,34 @@ class PdfCompletionTests(unittest.TestCase):
         self.assertEqual(q["subjects"]["other"]["status"],"pending")
         self.assertEqual(q["items"],{})
 
+    def test_school_implementation_subject_is_not_own_circular(self):
+        from scanner.pdf_completion import schedule_subject, reconcile_audited_subjects, audited_subject_catalogues
+        a=next(a for a in audited_subject_catalogues().values() if a.get("source_basis")=="school_implementation_detail")
+        link=a["source_url"];key="source:"+link
+        row={"title":a["queued_title"],"doc_type":a["queued_type"],"link":link,"status":"pending","attempts":1,"retry_after":"2026-12-31T15:00:00+00:00"}
+        q={"items":{},"subjects":{"old":dict(row),"other":{**row,"link":link.replace("172288","172289")}}}
+        now=datetime(2026,12,31,tzinfo=timezone.utc)
+        self.assertFalse(schedule_subject(q,row))
+        # A genuinely standalone circular or another publisher still follows
+        # the existing discovery pipeline.
+        self.assertTrue(schedule_subject({"items":{}},{**row,"title":"Thông tư Quy định việc tổ chức và điều hành ban đại diện cha mẹ học sinh trên toàn quốc"}))
+        self.assertTrue(schedule_subject({"items":{}},{**row,"link":"https://moet.gov.vn/van-ban/notice/vbct/25232/172288"}))
+        for field,bad in (("labelled_own_number","81/2026/TT-BGDĐT"),
+                          ("cited_doc_number","82/2026/TT-BGDĐT"),
+                          ("date_basis","posting_date"),
+                          ("labelled_issue_date","2026-12-29"),
+                          ("queued_title","Unrelated title")):
+            self.assertEqual(reconcile_audited_subjects(q,{key:{**a,field:bad}},now=now),0)
+        self.assertEqual(reconcile_audited_subjects(q,now=now),1)
+        self.assertEqual(q["subjects"]["old"]["status"],"excluded_old_subject")
+        self.assertEqual(q["subjects"]["old"]["resolved_doc_number"],"6012/SGDĐT-KTCN")
+        self.assertEqual(q["subjects"]["old"]["attempts"],1)
+        self.assertEqual(q["subjects"]["old"]["resolution"]["attachment_error"],"ATTACHMENT_HTTP_403")
+        self.assertNotIn("receipt_status",q["subjects"]["old"]["resolution"])
+        self.assertEqual(q["subjects"]["other"]["status"],"pending")
+        self.assertFalse(q["items"])
+        self.assertEqual(reconcile_audited_subjects(q,now=now),0)
+
     def test_verified_pdf_in_memory_finishes_pending_discovery(self):
         queue={"items":{}}
         schedule(queue,self.news)

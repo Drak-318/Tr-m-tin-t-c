@@ -22,3 +22,16 @@ class SchoolTable(unittest.TestCase):
     def test_foreign_link_cannot_inherit_structured_proof(self):
         rows,_ = parse_html_items(HTML.replace('href="/van-ban','href="https://other.edu.vn/van-ban'),URL,{})
         self.assertFalse(any(x.get("structured_number_evidence") for x in rows))
+
+    def test_school_detail_own_slash_label_not_cited_circular(self):
+        from bs4 import BeautifulSoup
+        from scanner.collectors import extract_detail_identity, extract_detail_date
+        html="""<h1>Triển khai thực hiện Thông tư số 81/2026/TT-BGDĐT ban hành Điều lệ Ban đại diện cha mẹ học sinh</h1>
+        <dl><dt>Số / Ký hiệu</dt><dd>6012/SGDĐT-KTCN</dd>
+        <dt>Ngày ban hành</dt><dd>23/10/2026</dd>
+        <dt>Ngày đăng</dt><dd>31/12/2026</dd></dl>"""
+        self.assertEqual(extract_detail_identity(BeautifulSoup(html,"html.parser"))["number"],"6012/SGDĐT-KTCN")
+        self.assertEqual(extract_detail_date(html)["date"],"2026-10-23")
+        conflicting=html.replace("</dl>","<dt>Số hiệu</dt><dd>81/2026/TT-BGDĐT</dd></dl>")
+        self.assertTrue(extract_detail_identity(BeautifulSoup(conflicting,"html.parser"))["conflict"])
+        self.assertFalse(extract_detail_identity(BeautifulSoup("<p>Thông tư số 81/2026/TT-BGDĐT</p>","html.parser"))["number"])

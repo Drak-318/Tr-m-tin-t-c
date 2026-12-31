@@ -587,7 +587,7 @@ def parse_html_items(html,page_url,config):
 _DETAIL_DATE = r"(?:\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{4}-\d{2}-\d{2}|(?:ngày\s+)?\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+\d{4})"
 _ISSUE_LABEL = r"ngày\s*(?:ban\s*hành|ký\s*ban\s*hành|ký)"
 _POST_LABEL = r"(?:ngày\s*đăng|đăng\s*ngày)"
-_NUMBER_LABEL = r"(?:số\s*,?\s*(?:ký\s*)?hiệu|số\s*(?:văn\s*bản|ký\s*hiệu))"
+_NUMBER_LABEL = r"(?:số\s*,?\s*(?:ký\s*)?hiệu|số\s*/\s*ký\s*hiệu|số\s*(?:văn\s*bản|ký\s*hiệu))"
 _AGENCY_LABEL = r"(?:cơ\s*quan\s*ban\s*hành|cơ\s*quan\s*phát\s*hành)"
 
 
