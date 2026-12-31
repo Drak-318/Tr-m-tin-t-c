@@ -13,6 +13,14 @@ from .pdf_file_roles import is_supplement_pdf
 
 import re
 
+# Distinguish a denied/rate-limited public file from an absent file. The
+# caller must preserve the queue and not try another route in this batch.
+RESTRICTED_ATTACHMENT_ERRORS={f"ATTACHMENT_HTTP_{code}" for code in (401,403,407,429,451)}|{"ATTACHMENT_ACCESS_RESTRICTED"}
+
+def restricted_review_error(error):
+    return error if error in RESTRICTED_ATTACHMENT_ERRORS else ""
+
+
 def law_detail_vote(soup,row,page):
     """Require a public catalogue heading and the law's own title/number."""
     from .session_watch import law_candidate,session_catalog,law_scope
@@ -275,12 +283,17 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         candidate=exact["attachment_candidates"][0]
                         file_domains=list(dict.fromkeys([*domains,"media.bcy.gov.vn"] if central[0]=="bcy" else domains))
                         verified,kind,error=verify_document_attachment(session,candidate["url"],file_domains,settings)
+                        restricted=restricted_review_error(error)
                         if verified and kind=="pdf" and canonicalize_url(verified)==canonicalize_url(candidate["url"]):
                             header=fetch_document_header(session,verified,kind,file_domains,settings)
-                            if matching_header(exact,header):
+                            restricted=restricted_review_error(settings.get("_header_error"))
+                            if matching_header(exact,header) and not restricted:
                                 return {**own,"date":exact["issue_date"],"basis":"issue_date_attachment","date_source":"document_first_page",
                                         "header_evidence":True,"attachment_url":verified,"attachment_kind":kind,"final_url":final,
                                         "evidence":"Số hiệu, ngày, cơ quan trên tệp gốc khớp chi tiết công khai."}
+                        if restricted:
+                            pending={"date":"","basis":"unknown"} if row.get("require_original_header") else {**own,"date":exact["issue_date"],"basis":"issue_date_detail"}
+                            return {**pending,"attachment_pending":True,"attachment_error":restricted,"access_restricted":True,"final_url":final}
                     if row.get("require_original_header"):
                         return {"date":"","basis":"unknown","error":"CENTRAL_PUBLIC_OWN_FILE_UNVERIFIED","final_url":final}
                     return {**own,"date":exact["issue_date"],"basis":"issue_date_detail","final_url":final,
@@ -445,6 +458,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                             if len(catalogue_leads)>=4:
                                 break
             except SourceFetchError as exc:
+                denied=restricted_review_error(f"ATTACHMENT_HTTP_{exc.http_status}")
+                if denied or exc.kind in {"ACCESS_RESTRICTED","RATE_LIMIT"}:
+                    return {"date":"","basis":"fetch_error","error":denied or "ATTACHMENT_ACCESS_RESTRICTED",
+                            "attachment_pending":True,"access_restricted":True}
                 result={"date":"","basis":"fetch_error","error":f"{exc.kind}: {exc}"[:240]}
         # Prefer a matching original file over any HTML date. Never trust an
         # unrelated file, a citation, or the mere presence of a download link.
@@ -469,14 +486,18 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         catalogue_checked.append(checked_url)
                 verified,kind,error=verify_document_attachment(session,url,domains,settings,allow_scan=bool(candidate.get("scan")))
                 if not verified:
+                    if restricted_review_error(error):
+                        attachment_error=error
+                        break  # No second candidate after access restriction.
                     if exact_catalog and re.fullmatch(r"ATTACHMENT_[A-Za-z0-9_]{1,80}",str(error or "")):
                         attachment_error=error
-                    if error in {"ATTACHMENT_HTTP_401","ATTACHMENT_HTTP_403","ATTACHMENT_HTTP_407","ATTACHMENT_HTTP_429"}:
-                        break
                     continue
                 official_pdf=exact_catalog and kind=="pdf" and urlsplit(verified).hostname=="datafiles.chinhphu.vn"
                 header_config={**settings,"large_numbered_pdf":True} if official_pdf else settings
                 header=fetch_document_header(session,verified,kind,domains,header_config)
+                if restricted_review_error(header_config.get("_header_error")):
+                    attachment_error=header_config["_header_error"]
+                    break
                 reference_kind=non_instrument_kind(header,header_config.get("_header_error",""))
                 if reference_kind:
                     # A child certificate/press release is not the parent.
@@ -528,6 +549,15 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         **{k:header[k] for k in ("doc_type","agency","title","land_case_specific") if header.get(k)},
                         **({"header_evidence":True} if bvhttdl_item is not None else {}),
                         **({"catalogue_pdf_leads":catalogue_leads,"catalogue_checked_pdf_urls":catalogue_checked} if catalogue_leads else {})}
+        # Do not lose a real restriction in a news/unknown-date fallback.
+        # A clearly labelled own detail may still retain its metadata; it
+        # never obtains original-file evidence from an inaccessible file.
+        if restricted_review_error(attachment_error):
+            known_detail=result.get("basis")=="issue_date_detail" and result.get("date") and not result.get("date_conflict")
+            if row.get("require_original_header") or is_legal_news_article(page) or not known_detail:
+                result={"date":"","basis":"unknown","evidence":"Tệp gốc chưa truy cập được."}
+            return {**result,"attachment_error":attachment_error,"access_restricted":True,"attachment_pending":True,
+                    **({"catalogue_pdf_leads":catalogue_leads,"catalogue_checked_pdf_urls":catalogue_checked} if catalogue_leads else {})}
         if bvhttdl_item is not None and bvhttdl_item.get("bvhttdl_agency_review"):
             return {"date":"","basis":"unknown","evidence":"Bộ VHTTDL: cơ quan trên danh mục xung đột; cần bản gốc.",
                     "attachment_pending":True,"error":"ATTACHMENT_CATALOG_AGENCY_MISMATCH"}
