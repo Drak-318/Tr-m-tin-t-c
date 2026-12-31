@@ -35908,13 +35908,31 @@
       "first_discovered_at": "2026-12-31T07:01:40+00:00",
       "last_discovered_at": "2026-12-31T07:01:40+00:00",
       "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2026-12-31T09:07:04+00:00",
-      "sources": [],
-      "status": "pending",
+      "proof": {
+        "agency": "Chính phủ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/90-ndcp.signed.pdf",
+        "audit_date": "2026-12-31",
+        "audit_sha256": "1ee8cb41179c39b36a0181523603c27f73fdf5ae08bba206970a85813a43c7ed",
+        "basis": "issue_date_attachment",
+        "date": "2026-03-30",
+        "date_source": "document_first_page",
+        "doc_number": "90/2026/NĐ-CP",
+        "doc_type": "Nghị định",
+        "evidence": "Trang đầu PDF gốc đối chiếu độc lập; SHA-256 đã ghi trong nhật ký kiểm toán.",
+        "header_evidence": true,
+        "title": "Quy định xử phạt vi phạm hành chính trong lĩnh vực y tế"
+      },
+      "sources": [
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=217386",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/90-ndcp.signed.pdf"
+      ],
+      "status": "excluded_old",
       "title": "BC Tổng kết thi hành Nghị định số 90/2026/NĐ-CP ngày 30/3/2026 của Chính phủ quy định xử phạt vi phạm hành chính trong lĩnh vực y tế",
-      "updated_at": "2026-12-31T07:07:03+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2026-12-31T08:43:28+00:00"
     },
     "90/2026/TT-BCT": {
       "attempts": 1,
