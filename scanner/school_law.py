@@ -22,6 +22,20 @@ def human_verification_page(soup,page_url):
 REGIONAL_SCHOOLS = {"ththanhxuantrung.hanoi.edu.vn","thcsnguyenhuetanphu.hcm.edu.vn"}
 
 
+def internal_monthly_work_plan(title,number,kind,evidence=None):
+    """Exclude the observed school-only monthly schedule, not hosted laws."""
+    row=evidence or {}
+    for value in (row.get("discovery_article_url"),row.get("source_url"),row.get("link")):
+        p=urlsplit(value or "")
+        if (p.scheme=="https" and p.netloc in REGIONAL_SCHOOLS
+                and re.fullmatch(r"/ke-hoach-bao-cao-nha-truong/[^/]+/vbct/\d+/\d+/?",p.path)
+                and kind=="Kế hoạch"
+                and re.fullmatch(r"\d{1,7}/KH-NH",normalize_document_number(number))
+                and re.match(r"^\s*(?:Kế hoạch\s+\d{1,7}/KH-NH\s+)?(?:Kế hoạch\s+)?công tác tháng\s+\d{1,2}(?:\s*[,]\s*\d{1,2})?/20\d{2}\s*[-–—]\s*năm học\s*:\s*20\d{2}\s*[-–]\s*20\d{2}\s*$",clean_title(title),re.I)):
+            return True
+    return False
+
+
 def regional_listing(url):
     parsed = urlsplit(url)
     return (parsed.scheme == "https" and parsed.netloc in REGIONAL_SCHOOLS

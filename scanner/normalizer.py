@@ -798,6 +798,9 @@ def is_too_old(title,doc_number="",max_days=60,published_date=None,now=None,issu
 
 
 def classify_and_score(title,agency,doc_type,doc_number,group,published_date=None,issue_date=None,*,evidence=None):
+    from .school_law import internal_monthly_work_plan
+    if internal_monthly_work_plan(title,doc_number,doc_type,evidence):
+        return False,98
     if (normalize_document_number(doc_number) and normalize_document_number(doc_number)==local_rollout_cited_resolution(title)
             and unverified_listing_citation(title,doc_number,evidence)):
         return False,96

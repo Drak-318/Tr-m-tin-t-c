@@ -10,6 +10,20 @@ HTML="""<table><tr><th>Số ký hiệu · trích yếu · ngày đăng · cơ qu
 
 
 class SchoolTable(unittest.TestCase):
+    def test_internal_monthly_school_plan_does_not_block_hosted_law(self):
+        from scanner.school_law import internal_monthly_work_plan
+        from scanner.normalizer import classify_for_delivery
+        source="https://thcsnguyenhuetanphu.hcm.edu.vn/ke-hoach-bao-cao-nha-truong/ke-hoach-cong-tac-thang-122026-nam-hoc-2026-2027/vbct/104518/779780"
+        title="Kế hoạch công tác tháng 12/2026 - Năm học: 2026-2027"
+        number="686/KH-NH"
+        ev={"source_url":source}
+        self.assertTrue(internal_monthly_work_plan(title,number,"Kế hoạch",ev))
+        self.assertEqual(classify_for_delivery(title,"THCS Nguyễn Huệ - Văn bản","Kế hoạch",number,"Địa phương",evidence=ev),(False,98))
+        self.assertTrue(internal_monthly_work_plan(title.replace("12/2026","01, 02/2027"),number,"Kế hoạch",{"discovery_article_url":source}))
+        self.assertFalse(internal_monthly_work_plan(title,number,"Kế hoạch",{"source_url":source.replace("thcsnguyenhuetanphu.hcm.edu.vn","example.edu.vn")}))
+        self.assertFalse(internal_monthly_work_plan(title,"351/KH-UBND","Kế hoạch",ev))
+        self.assertFalse(internal_monthly_work_plan("Thông tư 123/2026/TT-BGDĐT quy định về tuyển sinh","123/2026/TT-BGDĐT","Thông tư",ev))
+
     def test_number_from_cell_not_a_citation(self):
         rows,_ = parse_html_items(HTML,URL,{})
         self.assertEqual(len(rows),1)
