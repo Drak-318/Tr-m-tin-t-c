@@ -371,6 +371,9 @@ BTC_10_COPY_SHA="af38a65ec24a96784cb5f57387ad78f11578f2e56a5ce0505fe08e721601c63
 
 def needs_exact_review_refresh(url,result,sha256):
     """Invalidate old URL validators only on independently audited files."""
+    from .official_subject_original import exact_refresh as official_subject_refresh
+    if official_subject_refresh(url,result,sha256):
+        return True
     from .lamdong_attachment_audit import exact_refresh
     if exact_refresh(url,result,sha256):
         return True
@@ -940,6 +943,9 @@ def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False)
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
     if kind=="pdf":
+        from .official_subject_original import reviewed_bytes as subject_reviewed_bytes
+        if (subject_reviewed:=subject_reviewed_bytes(digest)):
+            return subject_reviewed
         from .lamdong_attachment_audit import reviewed_bytes
         reviewed=reviewed_bytes(digest)
         if reviewed:

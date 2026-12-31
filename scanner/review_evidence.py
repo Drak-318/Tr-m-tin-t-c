@@ -147,6 +147,23 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         **({"attachment_error":denied,"access_restricted":True} if denied else {})}
             return {**exact,"date":exact["issue_date"],"basis":"issue_date_attachment",
                     "evidence":"Trang đầu bản gốc Bộ KH&CN khớp số thứ tự, cơ quan, ngày và trích yếu."}
+    from .official_subject_original import pending as subject_pending, fetch_verified as subject_fetch
+    if subject_pending(row):
+        if not check_attachments:
+            return {"date":"","basis":"unknown","error":"OFFICIAL_SUBJECT_PENDING"}
+        with make_session() as session:
+            try:
+                response=fetch_response(session,page,settings)
+            except SourceFetchError as exc:
+                return {"date":"","basis":"fetch_error","error":exc.kind}
+            exact,error=subject_fetch(session,BeautifulSoup(response.text,"html.parser"),
+                                      canonicalize_url(response.url),row,settings)
+            if not exact:
+                denied=restricted_review_error(error.replace("ATTACHMENT_HEADER_HTTP_","ATTACHMENT_HTTP_"))
+                return {"date":"","basis":"unknown","error":error,"attachment_pending":True,
+                        **({"attachment_error":denied,"access_restricted":True} if denied else {})}
+            return {**exact,"date":exact["issue_date"],"basis":"issue_date_attachment",
+                    "evidence":"Số hiệu, ngày, cơ quan và trích yếu khớp bản gốc của nguồn chính thức."}
     if row.get("deep_file"):
         # Discovery hints are not issuance evidence. A direct file must pass the
         # same first-page checks even when the browser could not read its number.
