@@ -241,6 +241,9 @@ def schedule_subject(queue,row):
         return False
     if normalize_document_number(row.get("doc_number")):
         return False
+    from .school_law import implementation_subject_reference
+    if implementation_subject_reference(page,title,kind):
+        return False  # cited instrument is not the own subject
     subject=reverse_subject_key(title,kind)
     if len(subject)<45 or len(subject.split())<9:
         return False
@@ -328,6 +331,30 @@ def reconcile_audited_subjects(queue,audits=None,now=None):
         source=public_url(row.get("link",""))
         key=official_catalog_key(source) or ("source:"+source if source else "")
         audit=audits.get(key,{})
+        # A school detail with independently observed labelled own
+        # dispatch number and issue date is not the circular cited in its
+        # heading. Classify the old misrouted subject only; no attachment
+        # approval, receipt, deletion or mutation of the numbered queue.
+        if audit.get("source_basis")=="school_implementation_detail":
+            from .school_law import implementation_subject_reference
+            cited=implementation_subject_reference(source,row.get("title",""),row.get("doc_type"))
+            own=audit.get("labelled_own_number","")
+            day=parse_date(audit.get("labelled_issue_date"))
+            if (key.startswith("source:") and source==public_url(audit.get("source_url"))
+                    and row.get("title")==audit.get("queued_title") and row.get("doc_type")==audit.get("queued_type")
+                    and cited and cited==audit.get("cited_doc_number")
+                    and re.fullmatch(r"\d{1,7}/SGDĐT-[A-ZĐ0-9-]+",own)
+                    and normalize_document_number(own)==own and own!=cited
+                    and audit.get("date_basis")=="labelled_issue_date" and day
+                    and (vietnam_calendar_day(now)-day.date()).days>60):
+                row.update({"status":"excluded_old_subject","resolved_doc_number":own,
+                            "resolution":{"basis":"independent_school_implementation_detail_audit",
+                                          "link":source,"issue_date":day.date().isoformat(),
+                                          "cited_doc_number":cited,"attachment_error":audit.get("attachment_error","")},
+                            "updated_at":now_iso()})
+                row.pop("retry_after",None)
+                count+=1
+            continue
         # An independently audited exact consultation page with a labelled
         # old meeting date is not an issued instrument or a PDF receipt.
         if (key.startswith("source:") and audit.get("source_basis")=="official_draft_consultation"
