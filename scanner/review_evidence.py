@@ -130,10 +130,10 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
         return {"date":"","basis":"fetch_error","error":"Nguồn ngoài phạm vi được duyệt."}
     expected=canonical_number(row.get("doc_number",""))
     settings={"timeout_connect":5,"timeout_read":8,"enable_header_ocr":True}
-    from .mst_consolidated import short_reference as mst_short_reference, fetch_verified as mst_fetch_verified
+    from .mst_consolidated import unverified_reference as mst_short_reference, fetch_verified as mst_fetch_verified
     if mst_short_reference(row):
         if not check_attachments:
-            return {"date":"","basis":"unknown","error":"MST_CONSOLIDATED_PENDING"}
+            return {"date":"","basis":"unknown","error":"MST_ORIGINAL_PENDING"}
         with make_session() as session:
             try:
                 response=fetch_response(session,page,settings)
@@ -146,7 +146,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 return {"date":"","basis":"unknown","error":error,"attachment_pending":True,
                         **({"attachment_error":denied,"access_restricted":True} if denied else {})}
             return {**exact,"date":exact["issue_date"],"basis":"issue_date_attachment",
-                    "evidence":"Trang đầu bản gốc Bộ KH&CN khớp số hiệu rút gọn và trích yếu."}
+                    "evidence":"Trang đầu bản gốc Bộ KH&CN khớp số thứ tự, cơ quan, ngày và trích yếu."}
     if row.get("deep_file"):
         # Discovery hints are not issuance evidence. A direct file must pass the
         # same first-page checks even when the browser could not read its number.
@@ -397,7 +397,8 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                 from .normalizer import government_number_only_title,government_local_consolidated_number,government_local_collective_number
                 if gov_key and (government_number_only_title(row.get("title",""),expected,page)
                                 or government_local_consolidated_number(expected)
-                                or government_local_collective_number(expected)):
+                                or government_local_collective_number(expected)
+                                or re.fullmatch(r"\d{1,7}/CT-TTG",expected)):
                     from .collectors import government_number_only_subject
                     exact=government_number_only_subject(soup,page,final,expected,
                         row.get("issue_date") if row.get("structured_issue_date_evidence") else None)
@@ -413,7 +414,7 @@ def verify_review_evidence(row,check_attachments=True,allowed_domains=None):
                         result.update(exact,date=exact["issue_date"],basis="issue_date_detail")
                         # Proven own local catalogue metadata can enter the ordinary
                         # review lane without re-fetching the separately queued PDF.
-                        if (government_local_collective_number(expected) or government_local_consolidated_number(expected)) and not row.get("require_original_header"):
+                        if (government_local_collective_number(expected) or government_local_consolidated_number(expected) or re.fullmatch(r"\d{1,7}/CT-TTG",expected)) and not row.get("require_original_header"):
                             return {**result,"evidence":"Số hiệu, ngày, trích yếu và cơ quan khớp chi tiết Chính phủ."}
                 if gov_key and re.fullmatch(r"\d{1,7}/20\d{2}/NQ-CP",expected):
                     day=parse_date(result.get("date"))

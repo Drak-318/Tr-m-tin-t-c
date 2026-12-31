@@ -1050,7 +1050,7 @@ def enrich_items_from_detail(session, items, base_url, config):
         central_kind=item.get("doc_type") or extract_doc_info(title)[0] or document_type_from_number(own_ref)
         needs_central_detail=bool(central_key and central_detail_pending(title,own_ref or govt_own,central_kind,item))
         needs_subject=needs_subject or needs_central_detail
-        from .mst_consolidated import short_reference as mst_short_reference
+        from .mst_consolidated import unverified_reference as mst_short_reference
         mst_short=bool(mst_short_reference(item))
         needs_subject=needs_subject or mst_short
         if party_document_route(link) and not item.get("structured_agency_evidence"):
@@ -2381,7 +2381,7 @@ def scan_source(source,config):
                 print(f"[DETAIL-METADATA] {source.get('name',base_url)}: bổ sung metadata {enriched}/{before}; tìm thấy PDF {pdf_found}/{before}.")
 
         document_leads.extend(config.get("_central_announcement_reviews",[]))
-        # Never deliver a short ministry consolidated reference from HTML,
+        # Never deliver an unverified ministry consolidated or dispatch reference from HTML,
         # browser, RSS or a deferred detail. Preserve it for the same strict
         # original-file review instead of creating an alias row in Sheets.
         from .mst_consolidated import review_lead as mst_review_lead
@@ -2395,7 +2395,7 @@ def scan_source(source,config):
                 remaining.append(item)
         if held:
             document_leads.extend(held)
-            errors.append(f"MST_CONSOLIDATED_PENDING: {len(held)} số rút gọn chờ bản gốc.")
+            errors.append(f"MST_ORIGINAL_PENDING: {len(held)} số hiệu danh mục chờ bản gốc.")
             items=remaining
         # Preserve discovery evidence independently of the strict attachment gate.
         # A rejected file must not erase the number or public source page.

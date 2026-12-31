@@ -1,0 +1,72 @@
+{
+  "checked_on": "2026-12-31",
+  "repairs_pending": [
+    {
+      "issue": "Catalogue misprints ministry dispatch suffix; original proves canonical own number. Two actual visible Sheet rows with same issuing ministry, date and subject. No third-party PDF bytes compared; official PDF proves which serial is correct. Preserve both existing rows and receipts until guarded reconciliation.",
+      "legacy_row": {
+        "doc_number": "10646/BKHCN-CNCPS",
+        "link": "https://mst.gov.vn/van-ban-phap-luat/35613.htm",
+        "title": "Xem chi tiết văn bản 10646/BKHCN-CNCPS",
+        "agency": "Bộ Khoa học và Công nghệ",
+        "document_date": "2026-12-28",
+        "fingerprint": "42417a8c8c797a29f3063c5aef8741a0660bbb05b8b7c1529a88f2d95dae533e",
+        "sheets_receipt": [
+          "10646/BKHCN-CNCPS",
+          "Bộ Khoa học và Công nghệ",
+          "https://mst.gov.vn/van-ban-phap-luat/35613.htm"
+        ]
+      },
+      "canonical_row": {
+        "doc_number": "10646/BKHCN-CĐSQG",
+        "link": "https://luatvietnam.vn/doanh-nghiep/cong-van-10646-bkhcn-cdsqg-2026-thuc-day-su-dung-dich-vu-dien-toan-dam-may-462910-d6.html",
+        "title": "Công văn 10646/BKHCN-CĐSQG 2026 về việc thúc đẩy sử dụng dịch vụ điện toán đám mây",
+        "agency": "Bộ Khoa học và Công nghệ",
+        "document_date": "2026-12-28",
+        "fingerprint": "853871f7bc82a1c22a416849741b63ecc41a85caf55a6a6514477f8629d28e4d",
+        "sheets_receipt": [
+          "10646/BKHCN-CĐSQG",
+          "Bộ Khoa học và Công nghệ",
+          "https://luatvietnam.vn/doanh-nghiep/cong-van-10646-bkhcn-cdsqg-2026-thuc-day-su-dung-dich-vu-dien-toan-dam-may-462910-d6.html"
+        ]
+      },
+      "original_pdf": {
+        "url": "https://mic.mediacdn.vn/document/2026/12/31/2-cvbkhcnthuc-day-su-dung-dv-dtdmdnhhf2--signed-17986886585791511548012.pdf",
+        "sha256": "7911d134c3f67a7019032dd8ac79cc644c7fcb7c18fd71bf8fcccffab0686439",
+        "bytes": 1711007,
+        "pages": 2
+      },
+      "own_number": "10646/BKHCN-CĐSQG",
+      "issue_date": "2026-12-28",
+      "agency": "Bộ Khoa học và Công nghệ",
+      "subject": "V/v thúc đẩy sử dụng dịch vụ điện toán đám mây",
+      "proof": "PyMuPDF sorted first-page text and Poppler layout agree on own number, issuer, issue date and subject."
+    },
+    {
+      "issue": "Government upload portal incorrectly stored as issuer; exact public catalogue labels and actual first-page image agree. Preserve row, fingerprint and receipt until guarded metadata repair. No live change.",
+      "legacy_row": {
+        "doc_number": "44/CT-TTG",
+        "link": "https://chinhphu.vn/?pageid=27160&docid=220972",
+        "title": "Về các nhiệm vụ, giải pháp trọng tâm, cấp bách trong công tác bảo đảm an toàn thực phẩm và quản lý các chất độc hại",
+        "agency": "Hệ thống Văn bản Chính phủ",
+        "document_date": "2026-12-30",
+        "fingerprint": "964ca5b7b97f8f8cc0bad3b7c914f38caf97687920f961c5b10840699e80a20d",
+        "sheets_receipt": [
+          "44/CT-TTG",
+          "Hệ thống Văn bản Chính phủ",
+          "https://chinhphu.vn/?pageid=27160&docid=220972"
+        ]
+      },
+      "original_pdf": {
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/44_ct-ttg_30122026-signed.signed.pdf",
+        "sha256": "75068d44483bab751f003a68e142fb0a0b0e64554e9dbef8e3c3af80a9155486",
+        "bytes": 4982259,
+        "pages": 9
+      },
+      "own_number": "44/CT-TTG",
+      "issue_date": "2026-12-30",
+      "agency": "Thủ tướng Chính phủ",
+      "subject": "Về các nhiệm vụ, giải pháp trọng tâm, cấp bách trong công tác bảo đảm an toàn thực phẩm và quản lý các chất độc hại",
+      "proof": "Government catalogue docid 220972 labels own number/date/agency/subject; first-page visual and OCR confirm all four. Văn phòng Chính phủ upload stamp 31 Dec is not issuer or issue date."
+    }
+  ]
+}

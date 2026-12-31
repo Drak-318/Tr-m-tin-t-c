@@ -465,7 +465,7 @@ def is_draft_feedback_report(title):
 
 def government_issued_series(number):
     """Central Government decision/resolution series with known own issuer."""
-    return bool(re.fullmatch(r"\d{1,7}/(?:(?:20\d{2}/)?NQ-CP|QĐ-TTG)",
+    return bool(re.fullmatch(r"\d{1,7}/(?:(?:20\d{2}/)?NQ-CP|QĐ-TTG|CT-TTG)",
                              normalize_document_number(number)))
 
 
@@ -959,8 +959,8 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
     row=evidence or {}
-    from .mst_consolidated import short_reference
-    if short_reference({**row,"title":title,"doc_number":doc_number}):
+    from .mst_consolidated import unverified_reference
+    if unverified_reference({**row,"title":title,"doc_number":doc_number}):
         return False,95
     from .provincial_detail_issuer import issuer_pending as provincial_issuer_pending
     if provincial_issuer_pending(doc_number,row):
@@ -1451,6 +1451,11 @@ def government_resolution_catalogue_status(title,number,doc_type,evidence,issue_
                        "structured_agency_evidence","government_catalogue_detail_evidence"))):
             return "pending"
     link=row.get("source_url") or row.get("link")
+    if (re.fullmatch(r"\d{1,7}/CT-TTG",number) and doc_type=="Chỉ thị"
+            and government_resolution_detail_key(link)):
+        # Bare serial recurs annually; the official own number and dated
+        # catalogue/header must establish authority, not the publisher label.
+        return "verified" if verified_issued_central_document(title,row,number,doc_type) else "pending"
     if government_local_collective_number(number) and government_resolution_detail_key(link):
         day=parse_date(issue_date or row.get("issue_date") or row.get("verified_date"))
         own_year=re.search(r"/(20\d{2})/",number)
