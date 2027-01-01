@@ -215,6 +215,28 @@ except ImportError:
 
 @unittest.skipUnless(BeautifulSoup,"BeautifulSoup required for HTML fixtures")
 class ProvincialHTMLTests(unittest.TestCase):
+    def test_citizen_response_catalogue_does_not_requeue_clearly_old_rows(self):
+        from scanner.provincial_mirrors import listing_candidates
+        from datetime import date
+        page="https://hdnd.ninhbinh.gov.vn/kien-nghi-cu-tri/van-ban-tra-loi-cua-cac-bo-nganh-trung-uong"
+        file="https://file-hdnd.ninhbinh.gov.vn/cttpostdocument/1786349090404_cv_5922_bo_y_te.pdf"
+        newer="https://file-hdnd.ninhbinh.gov.vn/cttpostdocument/1798767777000_cv_new.pdf"
+        def row(n,d,url):
+            return f'<tr><td>{n}</td><td>{d}</td><td>Bộ Y tế trả lời kiến nghị cử tri</td><td><a download href="{url}">Tải về</a></td></tr>'
+        def table(rows):
+            return BeautifulSoup('<table><thead><tr><th>Số ký hiệu</th><th>Ngày ban hành</th><th>Trích yếu</th><th>Tải về</th></tr></thead><tbody>'+rows+'</tbody></table>',"html.parser")
+        old=row("5922/BYT-VPB","6/8/2026",file)
+        future=row("9999/BYT-VPB","31/12/2026",newer)
+        today=date(2027,1,1)
+        candidates=listing_candidates(table(old+future),page,today=today)
+        self.assertEqual([r["url"] for r in candidates],[newer])
+        self.assertEqual(candidates[0]["catalogue_issue_date"],"2026-12-31")
+        self.assertNotIn("issue_date",candidates[0])
+        self.assertEqual(len(listing_candidates(table(old.replace("6/8/2026","31/10/2026")),page,today=today)),1)
+        self.assertEqual(len(listing_candidates(table(old),page.replace("/kien-nghi-cu-tri/","/other/"),today=today)),1)
+        conflict=old+row("5922/BYT-VPB","31/12/2026",file)
+        self.assertEqual(len(listing_candidates(table(conflict),page,today=today)),1)
+
     def test_direct_listing_download_and_exact_number(self):
         from scanner.provincial_mirrors import listing_candidates
         html=f'<table><tr><td>8997/BGDĐT-GDDH</td><td>Hướng dẫn thực hiện Nghị định số 334/2026/NĐ-CP</td><td><button data-file-url="{B}"></button></td></tr></table>'

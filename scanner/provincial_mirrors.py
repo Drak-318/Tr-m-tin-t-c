@@ -1,7 +1,7 @@
 """Read public provincial copies without confusing posting portal and issuer."""
 import re
 from urllib.parse import urlsplit, unquote, parse_qsl
-from .normalizer import (canonicalize_url, normalize_document_number, issuer_from_document_number,
+from .normalizer import (canonicalize_url, normalize_document_number, issuer_from_document_number, parse_date,
     document_type_from_number, document_identity, is_draft_title, is_personal_or_one_off_document,
     is_local_scope, has_verified_original_attachment, clean_title)
 
@@ -89,20 +89,80 @@ def review_lead(record,source):
             "reason":"Tệp công khai từ cổng địa phương; chờ xác minh trang đầu và cơ quan ban hành.",
             "discovery_error":str(record.get("error") or "")[:100]}
 
-def listing_candidates(soup,page,limit=24):
+def ninhbinh_response_catalogue(soup,page):
+    """Literal own reference and displayed date from the exact public table.
+
+    Date is only a catalogue hint. The observed HĐND page can display a day
+    earlier than the signed file, so never use it as verified issue evidence.
+    """
+    p=urlsplit(page)
+    if (p.scheme!="https" or p.netloc!="hdnd.ninhbinh.gov.vn" or p.query or p.fragment
+            or p.path not in {"/kien-nghi-cu-tri/van-ban-tra-loi-cua-cac-bo-nganh-trung-uong",
+                              "/doucument-detail/van-ban-tra-loi-cua-cac-bo-nganh-trung-uong"}):
+        return {}
+    rows={}
+    conflicts=set()
+    for table in soup.find_all("table"):
+        if [clean_title(th.get_text(" ",strip=True)) for th in table.select("thead th")]!=["Số ký hiệu","Ngày ban hành","Trích yếu","Tải về"]:
+            continue
+        for tr in table.select("tbody tr"):
+            cells=tr.find_all("td",recursive=False)
+            if len(cells)!=4:
+                continue
+            raw=clean_title(cells[0].get_text(" ",strip=True))
+            number=normalize_document_number(raw)
+            stamp=clean_title(cells[1].get_text(" ",strip=True))
+            day=parse_date(stamp) if re.fullmatch(r"\d{1,2}/\d{1,2}/20\d{2}",stamp) else None
+            if not number or re.sub(r"\s*([/&-])\s*",r"\1",raw).upper()!=number or not issuer_from_document_number(number) or not day:
+                continue
+            links=[a["href"].strip() for a in cells[3].select("a[download][href]")]
+            if len(links)!=1:
+                continue
+            link=links[0]; u=urlsplit(link)
+            if (u.scheme!="https" or u.netloc!="file-hdnd.ninhbinh.gov.vn" or u.query or u.fragment
+                    or not re.fullmatch(r"/cttpostdocument/\d+_[^/]+\.pdf",u.path,re.I)):
+                continue
+            title=clean_title(cells[2].get_text(" ",strip=True))
+            if not title:
+                continue
+            candidate={"number":number,"catalogue_issue_date":day.date().isoformat(),"label":title}
+            if link in rows and rows[link]!=candidate:
+                conflicts.add(link)
+            rows[link]=candidate
+    return {k:v for k,v in rows.items() if k not in conflicts}
+
+
+def listing_candidates(soup,page,limit=24,*,today=None):
     """Read file links directly in catalog rows, including generic download icons."""
     from .deep_document_discovery import discover_candidates
     province=provincial_host(page)
     if not province:
         return []
     rows=discover_candidates(soup,page,[province,STORAGE],limit=max(1,min(100,limit*3)),entire_page=True)
+    # Only exact, clearly stale catalogue rows are omitted from new review.
+    # Keep a two-day margin and retain all ambiguous, unmatched or near-cutoff
+    # files. No state row is changed, no signed date or delivery is asserted.
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today=today or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+    response_rows=ninhbinh_response_catalogue(soup,page)
+    old=[]
     candidates=[]
     for r in rows:
         if not mirror_public_file(r["url"]):
             continue
+        listed=response_rows.get(r["url"])
+        if listed and not r.get("conflict") and normalize_document_number(r.get("number")) in {"",listed["number"]}:
+            day=parse_date(listed["catalogue_issue_date"])
+            if day and (today-day.date()).days>62:
+                old.append((listed["number"],listed["catalogue_issue_date"]))
+                continue
+            r={**r,**listed,"number_basis":"catalogue_row"}
         if r.get("number_basis")=="nearby_text" and not issuer_from_document_number(r.get("number")):
             r={**r,"number":"","number_basis":""}
         candidates.append({**r,"article_url":page})
+    if old:
+        print(f"[MIRROR-CATALOGUE-OLD] {page}: {len(old)} hồ sơ danh mục quá 62 ngày, chưa xác minh ngày trên bản gốc: {old[:20]}")
     return sorted(candidates,key=lambda r:not bool(issuer_from_document_number(r.get("number"))))[:limit]
 
 
