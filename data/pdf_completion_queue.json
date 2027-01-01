@@ -1710,20 +1710,60 @@
       "updated_at": "2026-12-08T12:52:54+00:00"
     },
     "08/2026/TT-BNV": {
-      "attempts": 1,
-      "candidate_checks": {},
+      "attempts": 2,
+      "candidate_checks": {
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/08-bnv.pdf": 1,
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=218200&classid=1&typegroupid=6": 1
+      },
+      "catalogue_pdf_leads": [
+        {
+          "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218200&classid=1&typegroupid=6",
+          "date": "2026-05-15",
+          "doc_number": "08/2026/TT-BNV",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/08-bnv.pdf"
+        }
+      ],
       "created_at": "2027-01-01T11:27:00+00:00",
       "doc_number": "08/2026/TT-BNV",
       "first_discovered_at": "2027-01-01T11:27:00+00:00",
       "last_discovered_at": "2027-01-01T11:30:58+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2027-01-01T13:31:33+00:00",
-      "sources": [],
-      "status": "pending",
+      "proof": {
+        "agency": "Bộ Nội vụ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/08-bnv.pdf",
+        "basis": "issue_date_attachment",
+        "catalog_issue_date": "2026-05-15",
+        "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218200&classid=1&typegroupid=6",
+        "catalogue_checked_pdf_urls": [
+          "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/08-bnv.pdf"
+        ],
+        "catalogue_pdf_leads": [
+          {
+            "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218200&classid=1&typegroupid=6",
+            "date": "2026-05-15",
+            "doc_number": "08/2026/TT-BNV",
+            "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/08-bnv.pdf"
+          }
+        ],
+        "date": "2026-05-15",
+        "date_source": "document_first_page",
+        "doc_number": "08/2026/TT-BNV",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu tệp công khai: số hiệu trùng khớp",
+        "title": "Quy định chỉ tiết và hướng dẫn thi hành một số điều của Nghị định số 337/2025/NĐ-CP ngày 24 tháng 12 năm 2025 của Chính phủ quy định về hợp đồng lao động điện tử"
+      },
+      "sources": [
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=218200&classid=1&typegroupid=6",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/5/08-bnv.pdf",
+        "https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Thong-tu-08-2026-TT-BNV-huong-dan-Nghi-dinh-337-2025-ND-CP-hop-dong-lao-dong-dien-tu-705977.aspx",
+        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-08-2026-tt-bnv-469695.htm"
+      ],
+      "status": "excluded_old",
       "title": "Thông tư số 08/2026/TT-BNV của Bộ Nội vụ: Quy định chi tiết và hướng dẫn thi hành một số điều của Nghị định số 337/2025/NĐ-CP ngày 24 tháng 12 năm 2025 của Chính phủ quy định về hợp đồng lao động điện tử - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-01T11:31:31+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2027-01-01T13:37:53+00:00"
     },
     "08/2026/TT-BTP": {
       "attempts": 21,
@@ -2470,7 +2510,7 @@
       "updated_at": "2026-12-22T13:05:40+00:00"
     },
     "10/2026/TT-BKHCN": {
-      "attempts": 1,
+      "attempts": 2,
       "candidate_checks": {},
       "created_at": "2027-01-01T11:27:00+00:00",
       "doc_number": "10/2026/TT-BKHCN",
@@ -2479,11 +2519,11 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2027-01-01T13:31:35+00:00",
+      "retry_after": "2027-01-01T15:37:43+00:00",
       "sources": [],
       "status": "pending",
       "title": "Thông tư số 10/2026/TT-BKHCN của Bộ Khoa học và Công nghệ: Quy định chi tiết một số điều và biện pháp thi hành Luật Sở hữu trí tuệ, Nghị định số 65/2023/NĐ-CP ngày 23 tháng 8 năm 2023 của Chính phủ quy định chi tiết một số điều và biện pháp thi hà - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-01T11:31:33+00:00"
+      "updated_at": "2027-01-01T13:37:42+00:00"
     },
     "10/2026/TT-BNG": {
       "attempts": 3,
@@ -6714,7 +6754,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 140/2026/TT-BTC dated September 28, 2026 of the Ministry of Finance amending and supplementing a number of articles of Circular No. 23/2022/TT-BTC dated April 6, 2022, of the Ministry of Finance, guiding state financial management of foreign non-refundable aid constituting state budget revenues",
-      "updated_at": "2027-01-01T13:10:16+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "141/2026/NĐ-CP": {
       "attempts": 26,
@@ -8203,7 +8243,7 @@
       ],
       "status": "pending",
       "title": "10 ngành khoa học và công nghệ trong lĩnh vực công nghiệp quốc phòng",
-      "updated_at": "2027-01-01T13:10:16+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "159/2026/TT-BTC": {
       "attempts": 31,
@@ -8944,7 +8984,7 @@
       "doc_number": "166/2026/TT-BQP",
       "first_discovered_at": "2026-12-20T16:49:11+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
-      "last_discovered_at": "2027-01-01T13:00:30+00:00",
+      "last_discovered_at": "2027-01-01T13:34:40+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -8956,7 +8996,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 166/2026/TT-BQP HƯỚNG DẪN QUẢN LÝ THU, CHI BẢO HIỂM XÃ HỘI, BẢO HIỂM THẤT NGHIỆP, BẢO HIỂM Y TẾ TRONG BỘ QUỐC PHÒNG",
-      "updated_at": "2027-01-01T13:00:30+00:00"
+      "updated_at": "2027-01-01T13:34:40+00:00"
     },
     "166/2026/TT-BTC": {
       "attempts": 10,
@@ -10227,7 +10267,7 @@
       "doc_number": "177/2026/TT-BQP",
       "first_discovered_at": "2026-12-10T03:12:29+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
-      "last_discovered_at": "2027-01-01T13:00:30+00:00",
+      "last_discovered_at": "2027-01-01T13:34:40+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -10239,7 +10279,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 177/2026/TT-BQP về giao dịch điện tử bảo hiểm xã hội trong Bộ Quốc phòng như thế nào? - Thư Viện Pháp Luật",
-      "updated_at": "2027-01-01T13:00:30+00:00"
+      "updated_at": "2027-01-01T13:34:40+00:00"
     },
     "177/2026/TT-BTC": {
       "attempts": 2,
@@ -11441,7 +11481,7 @@
       "doc_number": "185/2026/TT-BCA",
       "first_discovered_at": "2026-12-02T10:30:37+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
-      "last_discovered_at": "2027-01-01T13:02:24+00:00",
+      "last_discovered_at": "2027-01-01T13:37:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -11453,7 +11493,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 185/2026/TT-BCA Ban hành 64 quy trình giám định kỹ thuật hình sự có nội dung nào? - Thư Viện Pháp Luật",
-      "updated_at": "2027-01-01T13:02:24+00:00"
+      "updated_at": "2027-01-01T13:37:10+00:00"
     },
     "185/2026/TT-BTC": {
       "attempts": 1,
@@ -12131,7 +12171,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 191/2026/TT-BTC của Bộ Tài chính sửa đổi, bổ sung một số điều của Thông tư 157/2025/TT-BTC ngày 31/12/2025 của Bộ trưởng Bộ Tài chính hướng dẫn đăng ký và sử dụng tài khoản tại Kho bạc Nhà nước",
-      "updated_at": "2027-01-01T13:13:27+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "192/2026/TT-BTC": {
       "attempts": 1,
@@ -12787,7 +12827,7 @@
       "doc_number": "202/2026/TT-BTC",
       "first_discovered_at": "2026-12-31T06:37:22+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
-      "last_discovered_at": "2027-01-01T13:13:27+00:00",
+      "last_discovered_at": "2027-01-01T13:37:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -12799,7 +12839,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 202/2026/TT-BTC quản lý cơ sở dữ liệu tiết kiệm, chống lãng phí - LuatVietnam",
-      "updated_at": "2027-01-01T13:13:27+00:00"
+      "updated_at": "2027-01-01T13:37:10+00:00"
     },
     "203/2026/TT-BTC": {
       "attempts": 1,
@@ -13897,7 +13937,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 224/2026/TT-BQP hướng dẫn thực hiện chế độ phụ cấp đặc thù trong lĩnh vực y tế của Quân đội - xaydungchinhsach.chinhphu.vn",
-      "updated_at": "2027-01-01T13:13:27+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "225/2026/NĐ-CP": {
       "attempts": 3,
@@ -14041,7 +14081,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 229/2026/TT-BQP của Bộ Quốc phòng quy định tiêu chuẩn, định lượng, mức tiền ăn, tiền thực phẩm chức năng thường xuyên đối với huấn luyện viên, vận động viên và giáo viên thể dục, thể thao trong Quân đội",
-      "updated_at": "2027-01-01T13:10:16+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "23/2026/TT-BGDĐT": {
       "attempts": 2,
@@ -14255,7 +14295,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 230/2026/TT-BQP của Bộ Quốc phòng quy định bảo vệ dữ liệu cá nhân thuộc phạm vi quản lý của Bộ Quốc phòng",
-      "updated_at": "2027-01-01T13:10:16+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "231/2026/TT-BQP": {
       "attempts": 21,
@@ -14391,7 +14431,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 232/2026/TT-BQP quy định quản lý chương trình khoa ...",
-      "updated_at": "2027-01-01T13:10:16+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "233/2026/NĐ-CP": {
       "attempts": 2,
@@ -15066,20 +15106,61 @@
       "updated_at": "2026-12-24T06:37:07+00:00"
     },
     "255/2026/NĐ-CP": {
-      "attempts": 1,
-      "candidate_checks": {},
+      "attempts": 2,
+      "candidate_checks": {
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/255-ndcp.signed.pdf": 1,
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=218782": 1
+      },
+      "catalogue_pdf_leads": [
+        {
+          "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218782",
+          "date": "2026-06-30",
+          "doc_number": "255/2026/NĐ-CP",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/255-ndcp.signed.pdf"
+        }
+      ],
       "created_at": "2027-01-01T11:27:00+00:00",
       "doc_number": "255/2026/NĐ-CP",
       "first_discovered_at": "2027-01-01T11:27:00+00:00",
       "last_discovered_at": "2027-01-01T11:30:58+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2027-01-01T13:31:33+00:00",
-      "sources": [],
-      "status": "pending",
+      "proof": {
+        "agency": "Chính phủ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/255-ndcp.signed.pdf",
+        "basis": "issue_date_attachment",
+        "catalog_issue_date": "2026-06-30",
+        "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218782",
+        "catalogue_checked_pdf_urls": [
+          "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/255-ndcp.signed.pdf"
+        ],
+        "catalogue_pdf_leads": [
+          {
+            "catalog_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=218782",
+            "date": "2026-06-30",
+            "doc_number": "255/2026/NĐ-CP",
+            "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/255-ndcp.signed.pdf"
+          }
+        ],
+        "date": "2026-06-30",
+        "date_source": "document_first_page",
+        "doc_number": "255/2026/NĐ-CP",
+        "doc_type": "Nghị định",
+        "evidence": "Trang đầu tệp công khai: số hiệu trùng khớp",
+        "title": "Quy định về quản lý thuế đối với các giao dịch liên kết của những doanh nghiệp có quan hệ liên kết"
+      },
+      "sources": [
+        "https://vanban.chinhphu.vn/?pageid=27160&docid=218782",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/255-ndcp.signed.pdf",
+        "https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/chu-de/nghi-dinh-2552026nd-cp",
+        "https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-255-2026-nd-cp-469992.htm",
+        "https://luatvietnam.vn/thue/nghi-dinh-255-2026-nd-cp-quan-ly-thue-giao-dich-lien-ket-doanh-nghiep-lien-ket-439613-d1.html"
+      ],
+      "status": "excluded_old",
       "title": "Nghị định số 255/2026/NĐ-CP của Chính phủ: Quy định về quản lý thuế đối với các giao dịch liên kết của những doanh nghiệp có quan hệ liên kết - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-01T11:31:31+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2027-01-01T13:37:53+00:00"
     },
     "259/2026/NĐ-CP": {
       "attempts": 4,
@@ -21923,20 +22004,61 @@
       "updated_at": "2026-12-08T11:46:24+00:00"
     },
     "40/2026/TT-BKHCN": {
-      "attempts": 1,
-      "candidate_checks": {},
+      "attempts": 2,
+      "candidate_checks": {
+        "https://chinhphu.vn/?pageid=27160&docid=218793": 1,
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/40-bkhcn.signed.pdf": 1
+      },
+      "catalogue_pdf_leads": [
+        {
+          "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=218793",
+          "date": "2026-07-01",
+          "doc_number": "40/2026/TT-BKHCN",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/40-bkhcn.signed.pdf"
+        }
+      ],
       "created_at": "2027-01-01T11:27:00+00:00",
       "doc_number": "40/2026/TT-BKHCN",
       "first_discovered_at": "2027-01-01T11:27:00+00:00",
       "last_discovered_at": "2027-01-01T11:30:58+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "verified",
       "origin": "discovery",
-      "retry_after": "2027-01-01T13:31:33+00:00",
-      "sources": [],
-      "status": "pending",
+      "proof": {
+        "agency": "Bộ Khoa học và Công nghệ",
+        "attachment_kind": "pdf",
+        "attachment_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/40-bkhcn.signed.pdf",
+        "basis": "issue_date_attachment",
+        "catalog_issue_date": "2026-07-01",
+        "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=218793",
+        "catalogue_checked_pdf_urls": [
+          "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/40-bkhcn.signed.pdf"
+        ],
+        "catalogue_pdf_leads": [
+          {
+            "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=218793",
+            "date": "2026-07-01",
+            "doc_number": "40/2026/TT-BKHCN",
+            "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/40-bkhcn.signed.pdf"
+          }
+        ],
+        "date": "2026-07-01",
+        "date_source": "document_first_page",
+        "doc_number": "40/2026/TT-BKHCN",
+        "doc_type": "Thông tư",
+        "evidence": "Trang đầu tệp công khai: số hiệu trùng khớp",
+        "title": "Ban hành mẫu hồ sơ đăng ký, mẫu văn bản công nhận, xác nhận, mẫu biên bản kiêm tra Trung tâm nghiên cứu và phát triển công nghệ cao, Trung tâm nghiên cứu và phát triển công nghệ chiến lược, doanh nghiệp khởi nghiệp công nghệ cao, doanh nghiệp khởi nghiệp công nghệ chiến lược, doanh nghiệp sản xuất sản phẩm công nghệ cao, doanh nghiệp công nghệ cao, doanh nghiệp công nghệ chiến lược; tiêu chí, thẩm quyền, thủ tục xác nhận, mẫu ho sơ đăng ký, mẫu văn bản xác nhận, mẫu biên bản kiểm tra sản pham công nghệ cao được khuyến khích phát triển, sản phẩm công nghệ chiến lược; quy định trường hợp thu hồi, hủy bỏ hiệu lực văn bản xác nhận sản phẩm công nghệ cao được khuyến khích phát triển, sản phẩm công nghệ chiến lược"
+      },
+      "sources": [
+        "https://chinhphu.vn/?pageid=27160&docid=218793",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/40-bkhcn.signed.pdf",
+        "https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Thong-tu-40-2026-TT-BKHCN-mau-ho-so-dang-ky-kiem-tra-Trung-tam-phat-trien-cong-nghe-cao-713409.aspx",
+        "https://luatvietnam.vn/khoa-hoc/thong-tu-40-2026-tt-bkhcn-mau-ho-so-va-quy-dinh-cho-cong-nghe-cao-439593-d1.html",
+        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-40-2026-tt-bkhcn-470013.htm"
+      ],
+      "status": "excluded_old",
       "title": "Thông tư số 40/2026/TT-BKHCN Ban hành mẫu hồ sơ đăng ký, mẫu văn bản công nhận, xác nhận, mẫu biên bản kiểm tra Trung tâm nghiên cứu và phát triển công nghệ cao, Trung tâm nghiên cứu và phát triển công nghệ chiến lược, doanh nghiệp khởi nghiệ - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-01T11:31:31+00:00"
+      "triage_reason": "Ngày ban hành trên trang đầu PDF vượt 60 ngày",
+      "updated_at": "2027-01-01T13:38:02+00:00"
     },
     "40/2026/TT-BNV": {
       "attempts": 1,
@@ -23404,7 +23526,7 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "42/2026/TT-BKHCN": {
-      "attempts": 1,
+      "attempts": 2,
       "candidate_checks": {},
       "created_at": "2027-01-01T11:27:00+00:00",
       "doc_number": "42/2026/TT-BKHCN",
@@ -23413,11 +23535,11 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2027-01-01T13:31:35+00:00",
+      "retry_after": "2027-01-01T15:37:54+00:00",
       "sources": [],
       "status": "pending",
       "title": "Thông tư số 42/2026/TT-BKHCN Quy định trình tự, thủ tục xây dựng, thẩm định, phê duyệt nhiệm vụ nghiên cứu và phát triển công nghệ chiến lược đặt hàng thuộc Chương trình khoa học, công nghệ và đổi mới sáng tạo quốc gia đặc biệt về công nghệ chiến l - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-01T11:31:33+00:00"
+      "updated_at": "2027-01-01T13:37:53+00:00"
     },
     "42/2026/TT-BNNMT": {
       "attempts": 2,
@@ -27603,7 +27725,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 50/2026/TT-BYT của Bộ Y tế sửa đổi, bổ sung một số điều của Thông tư 07/2023/TT-BYT hướng dẫn quy trình, phương pháp giám sát dịch tễ học HIV/AIDS và giám sát các bệnh lây truyền qua đường tình dục và Thông tư 04/2023/TT-BYT quy định hình thức, quy trình thông báo kết quả xét nghiệm HIV dương tính và tiếp cận thông tin người nhiễm HIV",
-      "updated_at": "2027-01-01T13:10:17+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "50/2026/TT-NHNN": {
       "attempts": 7,
@@ -31093,7 +31215,7 @@
       "doc_number": "64/2026/TT-NHNN",
       "first_discovered_at": "2026-12-30T08:41:51+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
-      "last_discovered_at": "2027-01-01T13:02:24+00:00",
+      "last_discovered_at": "2027-01-01T13:37:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -31108,7 +31230,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 64/2026/TT-NHNN sửa đổi Thông tư 21/2025/TT-NHNN - LuatVietnam",
-      "updated_at": "2027-01-01T13:10:17+00:00"
+      "updated_at": "2027-01-01T13:37:10+00:00"
     },
     "65/2026/NĐ-CP": {
       "attempts": 3,
@@ -35934,7 +36056,7 @@
       "doc_number": "87/2026/TT-BCT",
       "first_discovered_at": "2026-12-30T11:11:27+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
-      "last_discovered_at": "2027-01-01T13:13:27+00:00",
+      "last_discovered_at": "2027-01-01T13:37:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -35947,7 +36069,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 87/2026/TT-BCT Sửa đổi, bổ sung một số điều của Thông tư số 13/2026/TT-BCT ngày 20 tháng 3 năm 2026 của Bộ trưởng Bộ Công Thương quy định phân cấp thẩm quyền quản lý ngân sách, tài sản công, đầu tư công, đầu tư xây dựng của Bộ C - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-01T13:13:27+00:00"
+      "updated_at": "2027-01-01T13:37:10+00:00"
     },
     "87/2026/TT-BGDĐT": {
       "attempts": 52,
@@ -36670,7 +36792,7 @@
       "doc_number": "89/2026/TT-BCT",
       "first_discovered_at": "2026-12-30T11:11:27+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
-      "last_discovered_at": "2027-01-01T13:13:27+00:00",
+      "last_discovered_at": "2027-01-01T13:37:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -36682,7 +36804,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 89/2026/TT-BCT Quy định Danh mục chi tiết hàng dự trữ quốc gia do Bộ Công Thương quản lý - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-01T13:13:27+00:00"
+      "updated_at": "2027-01-01T13:37:10+00:00"
     },
     "89/2026/TT-BGDĐT": {
       "attempts": 52,
@@ -36892,7 +37014,7 @@
       "doc_number": "90/2026/TT-BCT",
       "first_discovered_at": "2026-12-31T08:13:28+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
-      "last_discovered_at": "2027-01-01T13:13:27+00:00",
+      "last_discovered_at": "2027-01-01T13:37:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -36904,7 +37026,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 90/2026/TT-BCT quy chuẩn kỹ thuật trang thiết bị xăng E10",
-      "updated_at": "2027-01-01T13:13:27+00:00"
+      "updated_at": "2027-01-01T13:37:10+00:00"
     },
     "90/2026/TT-BGDĐT": {
       "attempts": 6,
@@ -37045,7 +37167,7 @@
       "created_at": "2026-12-31T11:16:14+00:00",
       "doc_number": "91/2026/TT-BCT",
       "first_discovered_at": "2026-12-31T11:16:14+00:00",
-      "last_discovered_at": "2027-01-01T13:13:27+00:00",
+      "last_discovered_at": "2027-01-01T13:37:10+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
@@ -37056,7 +37178,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 91/2026/TT-BCT Sửa đổi, bổ sung một số điều của Thông tư số 37/2022/TT-BCT ngày 23 tháng 12 năm 2022 của Bộ trưởng Bộ Công Thương quy định Quy tắc xuất xứ hàng hóa trong Hiệp định Đối tác kinh tế toàn diện ASEAN - Nhật Bản - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-01T13:13:27+00:00"
+      "updated_at": "2027-01-01T13:37:10+00:00"
     },
     "91/2026/TT-BGDĐT": {
       "attempts": 54,
@@ -38013,7 +38135,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 93/2026/TT-BXD sửa đổi Thông tư 41/2026/TT-BXD",
-      "updated_at": "2027-01-01T13:13:27+00:00"
+      "updated_at": "2027-01-01T13:15:37+00:00"
     },
     "94/2026/TT-BCA": {
       "attempts": 6,
