@@ -82,8 +82,13 @@ def primary_candidate(soup,page):
         return None
     catalogue_kind=text("Loại văn bản")
     title=text("Trích yếu")
+    prefixed=title.casefold().startswith(kind.casefold()+" ")
+    # The 3957 detail uses a separate document type and a subject beginning
+    # "Về việc", not a repeated "Quyết định" prefix. The literal file and
+    # first-page checks below remain mandatory.
+    own_subject=prefixed or (kind=="Quyết định" and title.casefold().startswith("về việc "))
     if ((catalogue_kind!=kind and not (kind=="Tờ trình" and catalogue_kind=="Công văn"))
-            or not title.casefold().startswith(kind.casefold()+" ")
+            or not own_subject
             or len(title)<25 or title.casefold().startswith("dự thảo")):
         return None
     attachment=fields.get("File đính kèm")
@@ -93,7 +98,7 @@ def primary_candidate(soup,page):
     target=canonicalize_url(urljoin(page,nodes[0]["href"]))
     if not primary_url_matches(target,number,date):
         return None
-    return {"url":target,"number":number,"label":kind+" "+number+" "+title[len(kind):].strip(),
+    return {"url":target,"number":number,"label":kind+" "+number+" "+(title[len(kind):].strip() if prefixed else title),
             "number_basis":"daklak_own_detail","daklak_catalogue":True,
             "catalogue_issue_date":day.date().isoformat(),"article_url":page,
             "conflict":False,"draft_candidate":False}
@@ -111,3 +116,23 @@ def verified_primary(row,header,verified,kind):
         and header.get("header_evidence") and normalize_document_number(header.get("doc_number"))==number
         and header.get("doc_type")==expected and date and issued and date.date()==issued.date()
         and re.fullmatch(r"(?:UBND|Ủy ban nhân dân) tỉnh Đắk Lắk",clean_title(header.get("agency")),re.I))
+
+
+def received_3957_alias(row):
+    """Exact acknowledged legacy metadata, audited against the 2-page original.
+
+    Comparison only. Does not repair the old Sheet row or create a receipt for
+    the PDF. Never merge a same-number decision from another province.
+    """
+    from .deduplication import document_identity
+    link=row.get("link","")
+    if (detail_key(link)!="https://vpubnd.daklak.gov.vn/Documents/Detail/12988"
+            or row.get("fingerprint")!="940a259f7d1cb622e7576f2ac4a885b881294315dc5fa2843bd1b8978b42e89f"
+            or row.get("doc_number")!="3957/QĐ-UBND" or row.get("agency")!="Văn bản của tỉnh"
+            or row.get("title")!="3957/QĐ-UBND" or row.get("document_date")!="2026-12-13"
+            or row.get("date_basis")!="issue_date"
+            or row.get("sheets_receipt")!=["3957/QĐ-UBND","Văn bản của tỉnh",canonicalize_url(link)]):
+        return ""
+    return document_identity("3957/QĐ-UBND","Về việc phê duyệt quy trình nội bộ",
+                             "UBND tỉnh Đắk Lắk",
+                             "https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2026/12.2026/3957_QĐ_UBND.pdf","2026")
