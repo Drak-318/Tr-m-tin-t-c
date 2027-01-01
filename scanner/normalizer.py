@@ -441,6 +441,10 @@ def is_legal_news_article(url):
             return bool(re.search(r"-\d{12,}\.htm$",path))
         if host=="kcb.vn":
             return bool(re.fullmatch(r"/tin-tuc/[^/]+\.html",path))
+        if host=="luatkimhai.com":
+            # The legal-advice CMS publishes Article entries in /cam-nang;
+            # its /van-ban catalogue remains a separate document source.
+            return bool(re.fullmatch(r"/(?:en/)?cam-nang/[^/]+/?",path))
         if host=="moj.gov.vn":
             # News about drafting is not the proposed legal instrument;
             # dedicated public document/draft routes remain distinct.
@@ -988,6 +992,9 @@ def classify_for_delivery(title,agency,doc_type,doc_number,group,published_date=
     Do not bypass age, identity, personal-case or rollout/citation safeguards.
     """
     row=evidence or {}
+    if (is_legal_news_article(row.get("source_url") or row.get("link"))
+            and not has_verified_original_attachment(row)):
+        return False,95
     from .mst_consolidated import unverified_reference
     from .official_subject_original import pending as subject_pending
     if unverified_reference({**row,"title":title,"doc_number":doc_number}) or subject_pending({**row,"title":title,"doc_number":doc_number,"doc_type":doc_type}):

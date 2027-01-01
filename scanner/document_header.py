@@ -952,6 +952,14 @@ def cached_header_bytes(data,kind,enable_ocr=True,require_issuer_masthead=False)
     # Signed public originals independently checked on 25/12/2026.
     # These byte-bound readings do not extend to another file or filename.
     digest=hashlib.sha256(data).hexdigest()
+    # Actual 17-page Ministry budget-disclosure original: the text layer
+    # omits the overlaid own serial/date. First-page image and the official
+    # budget catalogue independently agree. Bind the reading to exact bytes.
+    if kind=="pdf" and digest=="0589563d317afbb111d28cc1b37e371c5a2f111a722a671edda262f85dbbfbb5":
+        return {"doc_number":"8114/BVHTTDL-KHTC","doc_type":"Công văn","agency":"Bộ Văn hóa, Thể thao và Du lịch",
+                "issue_date":"2026-11-27","title":"V/v báo cáo tình hình thực hiện Chiến lược Quốc gia về phòng, chống lãng phí năm 2026",
+                "header_evidence":True,"issuer_masthead_evidence":True,"issuer_masthead_parser":2,
+                "verification_method":"reviewed_scan_sha256"}
     if kind=="pdf":
         from .official_subject_original import reviewed_bytes as subject_reviewed_bytes
         if (subject_reviewed:=subject_reviewed_bytes(digest)):
