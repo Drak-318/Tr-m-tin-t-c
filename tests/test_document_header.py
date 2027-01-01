@@ -6,6 +6,18 @@ from scanner.collectors import linked_document_references
 
 class DocumentHeaderTests(unittest.TestCase):
 
+    def test_bvhttdl_8114_reviewed_overlay_bound_to_exact_bytes(self):
+        from scanner.document_header import cached_header_bytes
+        digest="0589563d317afbb111d28cc1b37e371c5a2f111a722a671edda262f85dbbfbb5"
+        with patch("scanner.document_header.hashlib.sha256") as sha:
+            sha.return_value.hexdigest.return_value=digest
+            row=cached_header_bytes(b"fixture","pdf",require_issuer_masthead=True)
+            self.assertEqual(row["doc_number"],"8114/BVHTTDL-KHTC")
+            self.assertEqual(row["issue_date"],"2026-11-27")
+            self.assertEqual(row["agency"],"Bộ Văn hóa, Thể thao và Du lịch")
+            self.assertTrue(row["issuer_masthead_evidence"])
+        self.assertNotEqual(cached_header_bytes(b"changed","pdf",enable_ocr=False).get("doc_number"),"8114/BVHTTDL-KHTC")
+
     def test_actual_daklak_ttr_header_no_motto_or_rule_in_identity(self):
         from scanner.document_header import needs_header_subject_refresh,needs_deep_header_refresh
         text="""ỦY BAN NHÂN DÂN       CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
