@@ -937,14 +937,19 @@ def local_pdf_missing_subject(title,doc_type,number,link):
     """Keep a verified-file lead, not a number-only result, on exact public provincial attachment routes."""
     try:
         p=urlsplit(str(link or ""))
-        if (p.scheme!="https" or p.username or p.password or p.port not in (None,443)
-                or not p.path.lower().endswith(".pdf")):
+        if p.scheme!="https" or p.username or p.password or p.port not in (None,443):
             return False
-        daklak=p.hostname=="vpubnd.daklak.gov.vn" and p.path.startswith("/CMS/Content/VanBan/")
+        from .daklak_detail import detail_key as daklak_detail_key
+        detail=bool(daklak_detail_key(link))
+        if not detail and not p.path.lower().endswith(".pdf"):
+            return False
+        school=(p.hostname=="thcsnguyenhuetanphu.hcm.edu.vn" and p.path.startswith("/tai/")
+                and bool(re.fullmatch(r"[1-9]\d*/QĐ-NH",normalize_document_number(number))))
+        daklak=detail or (p.hostname=="vpubnd.daklak.gov.vn" and p.path.startswith("/CMS/Content/VanBan/"))
         lamdong=p.hostname=="storage-vnportal.vnpt.vn" and bool(re.fullmatch(r"/gov-ldg/\d+/vanban/[^/]+\.pdf",p.path,re.I))
         ninhbinh=p.hostname=="storage-vnportal.vnpt.vn" and bool(re.fullmatch(
             r"/nbh-ubnd/2925/Năm 20\d{2}/Quyết định/[^/]+\.pdf",unquote(p.path),re.I))
-        if not (daklak or lamdong or ninhbinh):
+        if not (daklak or lamdong or ninhbinh or school):
             return False
     except ValueError:
         return False

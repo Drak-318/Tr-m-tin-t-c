@@ -154,3 +154,39 @@ class DaklakOwnDetailTests(unittest.TestCase):
                        "Gia hạn 14 tháng tiến độ sử dụng đất đối với Công ty Cổ phần có trụ sở tại Việt Nam"):
             self.assertFalse(is_personal_or_one_off_document(policy,"Quyết định","6071/QĐ-UBND"))
         self.assertFalse(is_personal_or_one_off_document(title,"Công văn","6071/UBND-VX"))
+
+    def test_3957_subject_without_repeated_kind_and_exact_received_alias(self):
+        from scanner.daklak_detail import received_3957_alias
+        from scanner.persistent_memory import RunSeenIndex
+        from scanner.deduplication import document_identity
+        from scanner.normalizer import local_pdf_missing_subject, classify_for_delivery
+        page=PAGE.replace("13129","12988")+"?alias=ve-viec-phe-duyet-quy-trinh-noi-bo"
+        number="3957/QĐ-UBND"
+        pdf=FILE.replace("4119","3957")
+        subject="Về việc phê duyệt quy trình nội bộ, nội bộ liên thông giải quyết thủ tục hành chính trong các lĩnh vực quốc tịch, nuôi con nuôi và thừa hành viên thuộc phạm vi chức năng quản lý của Sở Tư pháp trên địa bàn tỉnh Đắk Lắk"
+        html=HTML.replace(N,number).replace("Quyết định "+SUBJECT,subject).replace("28/12/2026","13/12/2026").replace(FILE,pdf).replace(ANNEX,pdf.replace(".pdf","_PL1.pdf"))
+        lead=primary_candidate(self.soup(html),page)
+        self.assertEqual((lead["number"],lead["url"],lead["label"]),(number,pdf,"Quyết định "+number+" "+subject))
+        header={**HEADER,"doc_number":number,"issue_date":"2026-12-13","title":subject}
+        self.assertTrue(verified_primary(lead,header,pdf,"pdf"))
+        self.assertFalse(verified_primary(lead,{**header,"agency":"UBND thành phố Huế"},pdf,"pdf"))
+        for bad in ("Dự thảo "+subject,"Kế hoạch "+subject,number):
+            self.assertIsNone(primary_candidate(self.soup(html.replace(subject,bad)),page))
+        row={"link":page,"doc_number":number,"doc_type":"Quyết định","title":number,"agency":"Văn bản của tỉnh","document_date":"2026-12-13","date_basis":"issue_date",
+             "fingerprint":"940a259f7d1cb622e7576f2ac4a885b881294315dc5fa2843bd1b8978b42e89f","sheets_receipt":[number,"Văn bản của tỉnh",page]}
+        correct=document_identity(number,subject,"UBND tỉnh Đắk Lắk",pdf,"2026")
+        self.assertEqual(received_3957_alias(row),correct)
+        state={"documents":{"legacy":row},"urls":{page:True}}
+        seen=RunSeenIndex(state)
+        self.assertTrue(seen.contains(correct,pdf))
+        self.assertFalse(seen.contains(document_identity(number,subject,"UBND thành phố Huế","https://hue.gov.vn/other.pdf","2026"),"https://hue.gov.vn/other.pdf"))
+        for change in ({"sheets_receipt":None},{"fingerprint":"other"},{"document_date":"2026-12-14"},{"link":page.replace("12988","12989")}):
+            self.assertFalse(received_3957_alias({**row,**change}))
+        self.assertTrue(local_pdf_missing_subject(number,"Quyết định",number,page))
+        self.assertFalse(local_pdf_missing_subject(subject,"Quyết định",number,page))
+        self.assertEqual(classify_for_delivery(number,"Văn bản của tỉnh","Quyết định",number,"",issue_date="2026-12-13",evidence=row),(False,95))
+        from scanner.delivery_reconciliation import replay_block_reason
+        self.assertEqual(replay_block_reason(row,set()),"missing_subject")
+        school="https://thcsnguyenhuetanphu.hcm.edu.vn/tai/a/b/qd-kiem-tra-ne-nep-hsnh-2.pdf"
+        self.assertTrue(local_pdf_missing_subject("Quyết định số 744/QĐ-NH","Quyết định","744/QĐ-NH",school))
+        self.assertFalse(local_pdf_missing_subject("Quyết định số 744/QĐ-UBND","Quyết định","744/QĐ-UBND",school))

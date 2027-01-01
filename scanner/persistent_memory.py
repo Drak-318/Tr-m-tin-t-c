@@ -373,6 +373,7 @@ class RunSeenIndex:
         from .normalizer import is_local_central_rollout, is_local_scope
         from .angiang_detail import audited_legacy_alias
         from .official_subject_original import dongnai_received_alias
+        from .daklak_detail import received_3957_alias
         self.identities = set()
         self.collective_comparisons=set()
         for identity,row in (state.get("documents") or {}).items():
@@ -384,7 +385,7 @@ class RunSeenIndex:
             if isinstance(row,dict):
                 comparison=_received_collective_comparison(identity,row)
                 if comparison: self.collective_comparisons.add(comparison)
-                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row) or _education_dispatch_catalogue_alias(row) or _party_806_legacy_alias(identity,row)
+                alias=_lamdong_catalogue_alias(row) or _hcm_catalogue_alias(row) or _ninhbinh_53_catalogue_alias(row) or _quangngai_vbhn_03_alias(row) or _mst_vbhn_41_alias(row) or _chair_tax_catalogue_alias(row) or _lamdong_chair138_alias(row) or _education_dispatch_catalogue_alias(row) or _party_806_legacy_alias(identity,row) or received_3957_alias(row)
                 if alias: self.identities.add(alias)
                 gov_alias=_government_local_dec30_alias(row)
                 if gov_alias:
