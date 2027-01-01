@@ -1098,9 +1098,9 @@ def main():
             record_document_trace(trace_doc,"collection","collected",
                                   metadata={"source_name":name})
             agency,agency_basis=resolve_document_agency(title,number,doc_type,item.get("agency"),name,item)
-            from scanner.school_law import internal_monthly_work_plan
-            if internal_monthly_work_plan(title,number,doc_type,{**item,"source_url":source_link}):
-                record_document_trace(trace_doc,"classification","excluded_by_filter","Kế hoạch công tác tháng nội bộ của nhà trường.")
+            from scanner.school_law import internal_school_plan
+            if internal_school_plan(title,number,doc_type,{**item,"source_url":source_link}):
+                record_document_trace(trace_doc,"classification","excluded_by_filter","Kế hoạch hoạt động nội bộ của nhà trường.")
                 continue
             if is_personal_or_one_off_document(title,doc_type,number):
                 record_document_trace(trace_doc,"classification","excluded_by_filter","Kết quả cá biệt hoặc hồ sơ hành chính riêng lẻ.")

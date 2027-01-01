@@ -11,18 +11,30 @@ HTML="""<table><tr><th>Số ký hiệu · trích yếu · ngày đăng · cơ qu
 
 class SchoolTable(unittest.TestCase):
     def test_internal_monthly_school_plan_does_not_block_hosted_law(self):
-        from scanner.school_law import internal_monthly_work_plan
+        from scanner.school_law import internal_school_plan
         from scanner.normalizer import classify_for_delivery
         source="https://thcsnguyenhuetanphu.hcm.edu.vn/ke-hoach-bao-cao-nha-truong/ke-hoach-cong-tac-thang-122026-nam-hoc-2026-2027/vbct/104518/779780"
         title="Kế hoạch công tác tháng 12/2026 - Năm học: 2026-2027"
         number="686/KH-NH"
         ev={"source_url":source}
-        self.assertTrue(internal_monthly_work_plan(title,number,"Kế hoạch",ev))
+        self.assertTrue(internal_school_plan(title,number,"Kế hoạch",ev))
         self.assertEqual(classify_for_delivery(title,"THCS Nguyễn Huệ - Văn bản","Kế hoạch",number,"Địa phương",evidence=ev),(False,98))
-        self.assertTrue(internal_monthly_work_plan(title.replace("12/2026","01, 02/2027"),number,"Kế hoạch",{"discovery_article_url":source}))
-        self.assertFalse(internal_monthly_work_plan(title,number,"Kế hoạch",{"source_url":source.replace("thcsnguyenhuetanphu.hcm.edu.vn","example.edu.vn")}))
-        self.assertFalse(internal_monthly_work_plan(title,"351/KH-UBND","Kế hoạch",ev))
-        self.assertFalse(internal_monthly_work_plan("Thông tư 123/2026/TT-BGDĐT quy định về tuyển sinh","123/2026/TT-BGDĐT","Thông tư",ev))
+        self.assertTrue(internal_school_plan(title.replace("12/2026","01, 02/2027"),number,"Kế hoạch",{"discovery_article_url":source}))
+        self.assertFalse(internal_school_plan(title,number,"Kế hoạch",{"source_url":source.replace("thcsnguyenhuetanphu.hcm.edu.vn","example.edu.vn")}))
+        self.assertFalse(internal_school_plan(title,"351/KH-UBND","Kế hoạch",ev))
+        self.assertFalse(internal_school_plan("Thông tư 123/2026/TT-BGDĐT quy định về tuyển sinh","123/2026/TT-BGDĐT","Thông tư",ev))
+
+    def test_school_own_plan_category_not_title_specific(self):
+        from scanner.school_law import internal_school_plan
+        from scanner.normalizer import classify_for_delivery
+        title="Kế hoạch tổ chức Hội thi thể dục thể thao cấp trường, năm học 2026-2027"
+        source="https://thcsnguyenhuetanphu.hcm.edu.vn/ke-hoach-bao-cao-nha-truong/ke-hoach-to-chuc-hoi-thi-the-duc-the-thao-cap-truong-nam-hoc-2026-2027/vbct/104518/780175"
+        ev={"discovery_article_url":source}
+        self.assertTrue(internal_school_plan(title,"717/KH-NH","Kế hoạch",ev))
+        self.assertEqual(classify_for_delivery(title,"THCS Nguyễn Huệ","Kế hoạch","717/KH-NH","Địa phương",evidence=ev),(False,98))
+        for other in (source.replace("/104518/","/25233/"),source.replace("thcsnguyenhuetanphu.hcm.edu.vn","ththanhxuantrung.hanoi.edu.vn"),source.replace("/ke-hoach-bao-cao-nha-truong/","/van-ban/")):
+            self.assertFalse(internal_school_plan(title,"717/KH-NH","Kế hoạch",{"source_url":other}))
+        self.assertFalse(internal_school_plan(title,"717/KH-UBND","Kế hoạch",ev))
 
     def test_number_from_cell_not_a_citation(self):
         rows,_ = parse_html_items(HTML,URL,{})
