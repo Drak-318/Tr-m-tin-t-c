@@ -2510,27 +2510,64 @@
       "updated_at": "2026-12-22T13:05:40+00:00"
     },
     "10/2026/TT-BKHCN": {
-      "attempts": 8,
+      "attempts": 9,
       "candidate_checks": {
+        "https://chinhphu.vn/?pageid=27160&docid=217533": 1,
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn.pdf": 1,
+        "https://mst.gov.vn/van-ban-phap-luat/25368.htm": 1,
         "https://thuvienphapluat.vn/van-ban/EN/So-huu-tri-tue/Circular-10-2026-TT-BKHCN-elaborating-of-Law-on-Intellectual-Property-and-Decree-65-2023-ND-CP/709833/tieng-anh.aspx": 3,
         "https://thuvienphapluat.vn/van-ban/So-huu-tri-tue/Thong-tu-10-2026-TT-BKHCN-huong-dan-Luat-So-huu-tri-tue-Nghi-dinh-65-2023-ND-CP-700199.aspx": 2
       },
+      "catalogue_pdf_leads": [
+        {
+          "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=217533",
+          "date": "2026-03-31",
+          "doc_number": "10/2026/TT-BKHCN",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn.pdf"
+        },
+        {
+          "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=217533",
+          "date": "2026-03-31",
+          "doc_number": "10/2026/TT-BKHCN",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn-pl1.pdf"
+        },
+        {
+          "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=217533",
+          "date": "2026-03-31",
+          "doc_number": "10/2026/TT-BKHCN",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn-pl2.pdf"
+        },
+        {
+          "catalog_url": "https://chinhphu.vn/?pageid=27160&docid=217533",
+          "date": "2026-03-31",
+          "doc_number": "10/2026/TT-BKHCN",
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn-pl3.pdf"
+        }
+      ],
       "created_at": "2027-01-01T11:27:00+00:00",
       "doc_number": "10/2026/TT-BKHCN",
       "first_discovered_at": "2027-01-01T11:27:00+00:00",
-      "last_attachment_error": "ATTACHMENT_HTTP_403",
+      "last_attachment_error": "ATTACHMENT_HEADER_SIZE_LIMIT",
       "last_discovered_at": "2027-01-02T11:53:35+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2027-01-02T13:06:02+00:00",
+      "retry_after": "2027-01-02T13:48:00+00:00",
       "sources": [
+        "https://chinhphu.vn/?pageid=27160&docid=217533",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn.pdf",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn-pl1.pdf",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn-pl2.pdf",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/10-bkhcn-pl3.pdf",
+        "https://mst.gov.vn/van-ban-phap-luat/25368.htm",
+        "https://congbao.chinhphu.vn/van-ban/thong-tu-so-10-2026-tt-bkhcn-469297.htm",
+        "https://luatvietnam.vn/cong-nghiep/thong-tu-10-2026-tt-bkhcn-quy-dinh-chi-tiet-luat-so-huu-tri-tue-va-bien-phap-thi-hanh-430854-d1.html",
         "https://thuvienphapluat.vn/van-ban/So-huu-tri-tue/Thong-tu-10-2026-TT-BKHCN-huong-dan-Luat-So-huu-tri-tue-Nghi-dinh-65-2023-ND-CP-700199.aspx",
         "https://thuvienphapluat.vn/van-ban/EN/So-huu-tri-tue/Circular-10-2026-TT-BKHCN-elaborating-of-Law-on-Intellectual-Property-and-Decree-65-2023-ND-CP/709833/tieng-anh.aspx"
       ],
       "status": "pending",
       "title": "Thông tư số 10/2026/TT-BKHCN của Bộ Khoa học và Công nghệ: Quy định chi tiết một số điều và biện pháp thi hành Luật Sở hữu trí tuệ, Nghị định số 65/2023/NĐ-CP ngày 23 tháng 8 năm 2023 của Chính phủ quy định chi tiết một số điều và biện pháp thi hà - Cổng Pháp luật quốc gia",
-      "updated_at": "2027-01-02T11:53:35+00:00"
+      "updated_at": "2027-01-02T13:17:44+00:00"
     },
     "10/2026/TT-BNG": {
       "attempts": 3,
@@ -6740,10 +6777,10 @@
       "updated_at": "2026-12-27T06:54:28+00:00"
     },
     "140/2026/TT-BTC": {
-      "attempts": 48,
+      "attempts": 49,
       "candidate_checks": {
         "https://luatvietnam.vn/tai-chinh/thong-tu-140-2026-tt-btc-sua-doi-thong-tu-23-2022-ve-quan-ly-tai-chinh-vien-tro-449258-d1.html": 32,
-        "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-140-2026-TT-BTC-sua-doi-Thong-tu-23-2022-TT-BTC-nguon-vien-tro-khong-hoan-lai-727496.aspx": 31,
+        "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-140-2026-TT-BTC-sua-doi-Thong-tu-23-2022-TT-BTC-nguon-vien-tro-khong-hoan-lai-727496.aspx": 32,
         "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-140-2026-tt-btc-sua-doi-bo-sung-mot-so-dieu-cua-thong-tu-so-23-2022-tt-btc-ngay-06-thang-4-nam-2022-cua-bo-tai-chinh-ve-huong-dan-quan-ly-tai-chinh-nha-nuoc-doi-voi-nguon-vien-tro-khong-hoan-lai-cua-nuoc-ngoai-thuoc-nguon-thu-ngan-sach-nha-nuoc--ed276830-bd42-11f1-bfea-71a467b1f248": 32
       },
       "created_at": "2026-12-02T02:19:06+00:00",
@@ -6753,7 +6790,7 @@
       "lookup_status": "source_error",
       "origin": "historical_backlog",
       "previous_link": "https://luatvietnam.vn/tai-chinh/thong-tu-140-2026-tt-btc-sua-doi-thong-tu-23-2022-ve-quan-ly-tai-chinh-vien-tro-449258-d1.html",
-      "retry_after": "2027-01-02T11:51:16+00:00",
+      "retry_after": "2027-01-03T13:17:46+00:00",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-140-2026-TT-BTC-sua-doi-Thong-tu-23-2022-TT-BTC-nguon-vien-tro-khong-hoan-lai-727496.aspx",
         "https://luatvietnam.vn/tai-chinh/thong-tu-140-2026-tt-btc-sua-doi-thong-tu-23-2022-ve-quan-ly-tai-chinh-vien-tro-449258-d1.html",
@@ -6761,7 +6798,7 @@
       ],
       "status": "pending",
       "title": "Circular No. 140/2026/TT-BTC dated September 28, 2026 of the Ministry of Finance amending and supplementing a number of articles of Circular No. 23/2022/TT-BTC dated April 6, 2022, of the Ministry of Finance, guiding state financial management of foreign non-refundable aid constituting state budget revenues",
-      "updated_at": "2027-01-02T13:04:36+00:00"
+      "updated_at": "2027-01-02T13:17:44+00:00"
     },
     "141/2026/NĐ-CP": {
       "attempts": 26,
@@ -8226,9 +8263,9 @@
       "updated_at": "2026-12-08T12:56:02+00:00"
     },
     "159/2026/TT-BQP": {
-      "attempts": 69,
+      "attempts": 70,
       "candidate_checks": {
-        "https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2026/CNT/Thang-10-2026/23-10-2026/Phu+luc.+Danh+muc+ma+nganh+khoa+hoc+va+cong+nghe+trong+linh+vuc+cong+nghiep+quoc+phong.docx": 27,
+        "https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2026/CNT/Thang-10-2026/23-10-2026/Phu+luc.+Danh+muc+ma+nganh+khoa+hoc+va+cong+nghe+trong+linh+vuc+cong+nghiep+quoc+phong.docx": 28,
         "https://luatvietnam.vn/cong-nghiep/thong-tu-159-2026-tt-bqp-danh-muc-nganh-khoa-hoc-va-cong-nghe-trong-cong-nghiep-quoc-phong-452170-d1.html": 27,
         "https://luatvietnam.vn/tin-van-ban-moi/10-nganh-khoa-hoc-va-cong-nghe-trong-linh-vuc-cong-nghiep-quoc-phong-186-115865-article.html": 27,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-159-2026-TT-BQP-danh-muc-cac-nganh-khoa-hoc-va-cong-nghe-linh-vuc-Cong-nghiep-quoc-phong-729991.aspx": 27,
@@ -8241,7 +8278,7 @@
       "lookup_status": "source_error",
       "origin": "historical_backlog",
       "previous_link": "https://luatvietnam.vn/tin-van-ban-moi/10-nganh-khoa-hoc-va-cong-nghe-trong-linh-vuc-cong-nghiep-quoc-phong-186-115865-article.html",
-      "retry_after": "2027-01-02T12:59:54+00:00",
+      "retry_after": "2027-01-03T13:18:10+00:00",
       "sources": [
         "https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2026/CNT/Thang-10-2026/23-10-2026/Phu+luc.+Danh+muc+ma+nganh+khoa+hoc+va+cong+nghe+trong+linh+vuc+cong+nghiep+quoc+phong.docx",
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-159-2026-TT-BQP-danh-muc-cac-nganh-khoa-hoc-va-cong-nghe-linh-vuc-Cong-nghiep-quoc-phong-729991.aspx",
@@ -8251,7 +8288,7 @@
       ],
       "status": "pending",
       "title": "10 ngành khoa học và công nghệ trong lĩnh vực công nghiệp quốc phòng",
-      "updated_at": "2027-01-02T13:04:36+00:00"
+      "updated_at": "2027-01-02T13:18:09+00:00"
     },
     "159/2026/TT-BTC": {
       "attempts": 31,
@@ -9933,10 +9970,10 @@
       "updated_at": "2026-12-09T13:22:01+00:00"
     },
     "174/2026/TT-BQP": {
-      "attempts": 65,
+      "attempts": 66,
       "candidate_checks": {
-        "https://luatvietnam.vn/giao-thong/thong-tu-174-2026-tt-bqp-sua-doi-quy-dinh-ve-xe-co-gioi-va-kiem-soat-quan-su-455157-d1.html": 41,
-        "https://luatvietnam.vn/tin-van-ban-moi/xe-quan-su-da-duoc-cuc-dang-kiem-viet-nam-hoac-so-xay-dung-tham-dinh-thiet-ke-khong-phai-tham-dinh-lai-186-116994-article.html": 41,
+        "https://luatvietnam.vn/giao-thong/thong-tu-174-2026-tt-bqp-sua-doi-quy-dinh-ve-xe-co-gioi-va-kiem-soat-quan-su-455157-d1.html": 42,
+        "https://luatvietnam.vn/tin-van-ban-moi/xe-quan-su-da-duoc-cuc-dang-kiem-viet-nam-hoac-so-xay-dung-tham-dinh-thiet-ke-khong-phai-tham-dinh-lai-186-116994-article.html": 42,
         "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-174-2026-TT-BQP-sua-doi-Khoan-2-Khoan-3-Dieu-10-Thong-tu-70-2024-TT-BQP-732281.aspx": 42
       },
       "created_at": "2026-12-10T04:37:28+00:00",
@@ -9944,19 +9981,18 @@
       "first_discovered_at": "2026-12-10T04:37:28+00:00",
       "last_attachment_error": "ATTACHMENT_HTTP_403",
       "last_discovered_at": "2026-12-11T01:28:49+00:00",
-      "last_error": "SourceLookupError",
-      "lookup_status": "source_error",
+      "lookup_status": "not_found",
       "origin": "discovery",
-      "retry_after": "2027-01-02T12:59:55+00:00",
+      "retry_after": "2027-01-03T13:18:13+00:00",
       "source_posted_day": "2026-10-29",
       "sources": [
         "https://luatvietnam.vn/giao-thong/thong-tu-174-2026-tt-bqp-sua-doi-quy-dinh-ve-xe-co-gioi-va-kiem-soat-quan-su-455157-d1.html",
-        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-174-2026-TT-BQP-sua-doi-Khoan-2-Khoan-3-Dieu-10-Thong-tu-70-2024-TT-BQP-732281.aspx",
-        "https://luatvietnam.vn/tin-van-ban-moi/xe-quan-su-da-duoc-cuc-dang-kiem-viet-nam-hoac-so-xay-dung-tham-dinh-thiet-ke-khong-phai-tham-dinh-lai-186-116994-article.html"
+        "https://luatvietnam.vn/tin-van-ban-moi/xe-quan-su-da-duoc-cuc-dang-kiem-viet-nam-hoac-so-xay-dung-tham-dinh-thiet-ke-khong-phai-tham-dinh-lai-186-116994-article.html",
+        "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Thong-tu-174-2026-TT-BQP-sua-doi-Khoan-2-Khoan-3-Dieu-10-Thong-tu-70-2024-TT-BQP-732281.aspx"
       ],
       "status": "pending",
       "title": "Xe quân sự đã được Cục Đăng kiểm Việt Nam hoặc Sở Xây dựng thẩm định thiết kế không phải thẩm định lại",
-      "updated_at": "2027-01-01T12:59:51+00:00"
+      "updated_at": "2027-01-02T13:18:09+00:00"
     },
     "174/2026/TT-BTC": {
       "attempts": 40,
@@ -10265,10 +10301,10 @@
       "updated_at": "2027-01-01T00:57:16+00:00"
     },
     "177/2026/TT-BQP": {
-      "attempts": 65,
+      "attempts": 66,
       "candidate_checks": {
         "https://luatvietnam.vn/bao-hiem/thong-tu-177-2026-tt-bqp-quy-dinh-giao-dich-dien-tu-bao-hiem-xa-hoi-bo-quoc-phong-455156-d1.html": 56,
-        "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-1772026tt-bqp-ve-giao-dich-dien-tu-bao-hiem-xa-hoi-trong-bo-quoc-phong-cu-the-ra-sao-68184.html": 14,
+        "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-1772026tt-bqp-ve-giao-dich-dien-tu-bao-hiem-xa-hoi-trong-bo-quoc-phong-cu-the-ra-sao-68184.html": 15,
         "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-177-2026-TT-BQP-giao-dich-dien-tu-thuoc-linh-vuc-bao-hiem-xa-hoi-732282.aspx": 56
       },
       "created_at": "2026-12-10T03:12:29+00:00",
@@ -10279,7 +10315,7 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2027-01-02T11:51:34+00:00",
+      "retry_after": "2027-01-03T13:18:10+00:00",
       "sources": [
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-1772026tt-bqp-ve-giao-dich-dien-tu-bao-hiem-xa-hoi-trong-bo-quoc-phong-cu-the-ra-sao-68184.html",
         "https://thuvienphapluat.vn/van-ban/Bao-hiem/Thong-tu-177-2026-TT-BQP-giao-dich-dien-tu-thuoc-linh-vuc-bao-hiem-xa-hoi-732282.aspx",
@@ -10287,7 +10323,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 177/2026/TT-BQP về giao dịch điện tử bảo hiểm xã hội trong Bộ Quốc phòng như thế nào? - Thư Viện Pháp Luật",
-      "updated_at": "2027-01-02T12:53:57+00:00"
+      "updated_at": "2027-01-02T13:18:09+00:00"
     },
     "177/2026/TT-BTC": {
       "attempts": 2,
@@ -10511,7 +10547,7 @@
       "updated_at": "2026-12-10T04:52:31+00:00"
     },
     "179/2026/TT-BCA": {
-      "attempts": 48,
+      "attempts": 49,
       "candidate_checks": {},
       "created_at": "2026-12-11T04:01:50+00:00",
       "doc_number": "179/2026/TT-BCA",
@@ -10520,11 +10556,11 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2027-01-02T11:51:13+00:00",
+      "retry_after": "2027-01-03T13:17:45+00:00",
       "sources": [],
       "status": "pending",
       "title": "Phòng Cảnh sát giao thông triển khai các quy định mới về công tác sát hạch, cấp giấy phép lái xe",
-      "updated_at": "2027-01-01T11:51:09+00:00"
+      "updated_at": "2027-01-02T13:17:44+00:00"
     },
     "179/2026/TT-BTC": {
       "attempts": 39,
@@ -11089,10 +11125,10 @@
       "updated_at": "2026-12-10T04:52:31+00:00"
     },
     "181/2026/TT-BCA": {
-      "attempts": 51,
+      "attempts": 52,
       "candidate_checks": {
-        "https://luatvietnam.vn/giao-duc/thong-tu-181-2026-tt-bca-quy-dinh-to-chuc-va-quan-ly-truong-van-hoa-cong-an-nhan-dan-454625-d1.html": 51,
-        "https://thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-181-2026-TT-BCA-to-chuc-va-quan-ly-hoat-dong-cac-truong-Van-hoa-Cong-an-nhan-dan-731844.aspx": 51
+        "https://luatvietnam.vn/giao-duc/thong-tu-181-2026-tt-bca-quy-dinh-to-chuc-va-quan-ly-truong-van-hoa-cong-an-nhan-dan-454625-d1.html": 52,
+        "https://thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-181-2026-TT-BCA-to-chuc-va-quan-ly-hoat-dong-cac-truong-Van-hoa-Cong-an-nhan-dan-731844.aspx": 52
       },
       "created_at": "2026-12-06T00:40:15+00:00",
       "doc_number": "181/2026/TT-BCA",
@@ -11102,14 +11138,14 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2027-01-02T12:59:55+00:00",
+      "retry_after": "2027-01-03T13:18:09+00:00",
       "sources": [
         "https://luatvietnam.vn/giao-duc/thong-tu-181-2026-tt-bca-quy-dinh-to-chuc-va-quan-ly-truong-van-hoa-cong-an-nhan-dan-454625-d1.html",
         "https://thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-181-2026-TT-BCA-to-chuc-va-quan-ly-hoat-dong-cac-truong-Van-hoa-Cong-an-nhan-dan-731844.aspx"
       ],
       "status": "pending",
       "title": "Nhiệm vụ và quyền của học sinh trường Văn hóa Công an nhân dân là gì theo Thông tư 181/2026/TT-BCA? - Thư Viện Pháp Luật",
-      "updated_at": "2027-01-01T12:59:51+00:00"
+      "updated_at": "2027-01-02T13:18:05+00:00"
     },
     "181/2026/TT-BTC": {
       "attempts": 19,
@@ -13928,13 +13964,13 @@
       "updated_at": "2026-12-09T07:21:25+00:00"
     },
     "224/2026/TT-BQP": {
-      "attempts": 59,
+      "attempts": 60,
       "candidate_checks": {
         "https://luatvietnam.vn/tin-van-ban-moi/tang-phu-cap-truc-y-te-quan-doi-len-325000-dong-phien-tai-co-so-hang-i-va-hang-dac-biet-186-117321-article.html": 10,
         "https://luatvietnam.vn/y-te/thong-tu-224-2026-tt-bqp-ve-che-do-phu-cap-y-te-quan-doi-460753-d1.html": 9,
         "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-224-2026-TT-BQP-che-do-phu-cap-dac-thu-trong-linh-vuc-y-te-doi-voi-quan-nhan-quoc-phong-738635.aspx": 9,
         "https://thuvienphapluat.vn/lao-dong-tien-luong/thong-tu-2242026tt-bqp-huong-dan-thuc-hien-che-do-phu-cap-dac-thu-trong-linh-vuc-y-te-cua-quan-doi-71464.html": 9,
-        "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-224-2026-TT-BQP-che-do-phu-cap-dac-thu-trong-linh-vuc-y-te-doi-voi-quan-nhan-quoc-phong-738635.aspx": 9,
+        "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-224-2026-TT-BQP-che-do-phu-cap-dac-thu-trong-linh-vuc-y-te-doi-voi-quan-nhan-quoc-phong-738635.aspx": 10,
         "https://xaydungchinhsach.chinhphu.vn/thong-tu-so-224-2026-tt-bqp-huong-dan-thuc-hien-che-do-phu-cap-dac-thu-trong-linh-vuc-y-te-cua-quan-doi-119261216093945486.htm": 10,
         "https://xaydungchinhsach.chinhphu.vn/thong-tu-so-224-2026-tt-bqp.html": 10,
         "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/16/tt224-2026bqp-17973885777652115636635.pdf": 50
@@ -13942,12 +13978,13 @@
       "created_at": "2026-12-16T02:49:24+00:00",
       "doc_number": "224/2026/TT-BQP",
       "first_discovered_at": "2026-12-16T02:49:24+00:00",
+      "last_attachment_error": "ATTACHMENT_HTTP_403",
       "last_discovered_at": "2027-01-02T12:27:56+00:00",
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/y-te/thong-tu-224-2026-tt-bqp-ve-che-do-phu-cap-y-te-quan-doi-460753-d1.html",
-      "retry_after": "2027-01-02T11:51:33+00:00",
+      "retry_after": "2027-01-03T13:18:06+00:00",
       "source_posted_day": "2026-12-18",
       "sources": [
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-224-2026-TT-BQP-che-do-phu-cap-dac-thu-trong-linh-vuc-y-te-doi-voi-quan-nhan-quoc-phong-738635.aspx",
@@ -13961,7 +13998,7 @@
       ],
       "status": "pending",
       "title": "Thông tư số 224/2026/TT-BQP hướng dẫn thực hiện chế độ phụ cấp đặc thù trong lĩnh vực y tế của Quân đội - xaydungchinhsach.chinhphu.vn",
-      "updated_at": "2027-01-02T13:04:36+00:00"
+      "updated_at": "2027-01-02T13:18:05+00:00"
     },
     "225/2026/NĐ-CP": {
       "attempts": 3,
@@ -13999,9 +14036,9 @@
       "updated_at": "2026-12-12T07:22:25+00:00"
     },
     "227/2026/TT-BQP": {
-      "attempts": 59,
+      "attempts": 60,
       "candidate_checks": {
-        "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html": 16,
+        "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html": 17,
         "https://xaydungchinhsach.chinhphu.vn/quy-dinh-moi-ve-thuc-hien-che-do-tien-thuong-trong-quan-doi-119261217084401944.htm": 20,
         "https://xaydungchinhsach.chinhphu.vn/thong-tu-so-227-2026-tt-bqp-huong-dan-che-do-tien-thuong-trong-quan-doi-119261217083747594.htm": 20,
         "https://xdcs.cdnchinhphu.vn/446259493575335936/2026/12/17/tt227-2026bqp-1797471281831781357313.pdf": 41
@@ -14014,7 +14051,7 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2027-01-02T11:51:34+00:00",
+      "retry_after": "2027-01-03T13:18:07+00:00",
       "source_posted_day": "2026-12-21",
       "sources": [
         "https://thuvienphapluat.vn/banan/tin-tuc/thong-tu-2272026tt-bqp-huong-dan-thuc-hien-che-do-tien-thuong-trong-quan-doi-tu-15122026-chi-tiet-t-56579.html",
@@ -14024,7 +14061,7 @@
       ],
       "status": "pending",
       "title": "Hiệu lực thi hành Thông tư 227/2026/TT-BQP về chế độ tiền thưởng trong quân đội như thế nào? - Thư Viện Pháp Luật",
-      "updated_at": "2027-01-02T12:27:56+00:00"
+      "updated_at": "2027-01-02T13:18:05+00:00"
     },
     "228/2026/NĐ-CP": {
       "attempts": 26,
@@ -14077,12 +14114,12 @@
       "updated_at": "2026-12-23T22:08:14+00:00"
     },
     "229/2026/TT-BQP": {
-      "attempts": 56,
+      "attempts": 57,
       "candidate_checks": {
         "https://luatvietnam.vn/tin-van-ban-moi/tu-29-01-2027-ap-dung-muc-tien-an-doi-voi-huan-luyen-vien-van-dong-vien-va-giao-vien-the-thao-trong-quan-doi-186-117449-article.html": 21,
-        "https://luatvietnam.vn/van-hoa/thong-tu-229-2026-tt-bqp-tieu-chuan-tien-an-huan-luyen-vien-quan-doi-461095-d1.html": 20,
+        "https://luatvietnam.vn/van-hoa/thong-tu-229-2026-tt-bqp-tieu-chuan-tien-an-huan-luyen-vien-quan-doi-461095-d1.html": 21,
         "https://m.thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-229-2026-TT-BQP-tien-thuc-pham-chuc-nang-thuong-xuyen-doi-voi-huan-luyen-vien-trong-Quan-doi-738928.aspx": 21,
-        "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-229-2026-TT-BQP-tien-thuc-pham-chuc-nang-thuong-xuyen-doi-voi-huan-luyen-vien-trong-Quan-doi-738928.aspx": 21,
+        "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-229-2026-TT-BQP-tien-thuc-pham-chuc-nang-thuong-xuyen-doi-voi-huan-luyen-vien-trong-Quan-doi-738928.aspx": 22,
         "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Thong-tu-229-2026-TT-BQP-tieu-chuan-thuc-pham-chuc-nang-thuong-xuyen-doi-voi-huan-luyen-vien-trong-Quan-doi-738928.aspx": 21
       },
       "created_at": "2026-12-17T09:45:29+00:00",
@@ -14094,7 +14131,7 @@
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/van-hoa/thong-tu-229-2026-tt-bqp-tieu-chuan-tien-an-huan-luyen-vien-quan-doi-461095-d1.html",
-      "retry_after": "2027-01-02T11:51:11+00:00",
+      "retry_after": "2027-01-03T13:18:04+00:00",
       "source_posted_day": "2027-01-29",
       "sources": [
         "https://luatvietnam.vn/van-hoa/thong-tu-229-2026-tt-bqp-tieu-chuan-tien-an-huan-luyen-vien-quan-doi-461095-d1.html",
@@ -14105,7 +14142,7 @@
       ],
       "status": "pending",
       "title": "Thông tư 229/2026/TT-BQP của Bộ Quốc phòng quy định tiêu chuẩn, định lượng, mức tiền ăn, tiền thực phẩm chức năng thường xuyên đối với huấn luyện viên, vận động viên và giáo viên thể dục, thể thao trong Quân đội",
-      "updated_at": "2027-01-02T13:04:36+00:00"
+      "updated_at": "2027-01-02T13:18:01+00:00"
     },
     "23/2026/TT-BGDĐT": {
       "attempts": 2,
@@ -15945,12 +15982,12 @@
       "updated_at": "2026-12-08T09:44:35+00:00"
     },
     "28/2026/TT-BVHTTDL": {
-      "attempts": 85,
+      "attempts": 86,
       "candidate_checks": {
         "https://luatvietnam.vn/hanh-chinh/thong-tu-28-2026-tt-bvhttdl-bai-bo-van-ban-thuoc-bo-van-hoa-459462-d1.html": 38,
         "https://luatvietnam.vn/tin-van-ban-moi/tu-20-01-2027-bai-bo-van-ban-quy-pham-phap-luat-trong-linh-vuc-van-hoa-the-thao-bao-chi-186-116865-article.html": 38,
-        "https://luatvietnam.vn/van-ban/ajax/searchajax?Keywords=th%C3%B4ng+t%C6%B0+28+cdc&IsSearchExact=0&SearchByDate=issueDate&DocGroupId=0&LanguageId=1&SearchOptions=1": 10,
-        "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-28-2026-TT-BVHTTDL-bai-bo-mot-so-van-ban-phap-luat-thuoc-Bo-Van-hoa-The-thao-va-Du-lich-737313.aspx": 37,
+        "https://luatvietnam.vn/van-ban/ajax/searchajax?Keywords=th%C3%B4ng+t%C6%B0+28+cdc&IsSearchExact=0&SearchByDate=issueDate&DocGroupId=0&LanguageId=1&SearchOptions=1": 11,
+        "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-28-2026-TT-BVHTTDL-bai-bo-mot-so-van-ban-phap-luat-thuoc-Bo-Van-hoa-The-thao-va-Du-lich-737313.aspx": 38,
         "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-28-2026-TT-BVHTTDL-bai-bo-mot-so-van-ban-phap-luat-thuoc-Bo-Van-hoa-The-thao-va-Du-lich-737313.aspx": 38
       },
       "created_at": "2026-12-08T09:12:37+00:00",
@@ -15961,18 +15998,18 @@
       "last_error": "SourceLookupError",
       "lookup_status": "source_error",
       "origin": "discovery",
-      "retry_after": "2027-01-02T11:51:20+00:00",
+      "retry_after": "2027-01-03T13:18:05+00:00",
       "source_posted_day": "2027-01-20",
       "sources": [
         "https://luatvietnam.vn/van-ban/ajax/searchajax?Keywords=th%C3%B4ng+t%C6%B0+28+cdc&IsSearchExact=0&SearchByDate=issueDate&DocGroupId=0&LanguageId=1&SearchOptions=1",
-        "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-28-2026-TT-BVHTTDL-bai-bo-mot-so-van-ban-phap-luat-thuoc-Bo-Van-hoa-The-thao-va-Du-lich-737313.aspx",
         "https://m.thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-28-2026-TT-BVHTTDL-bai-bo-mot-so-van-ban-phap-luat-thuoc-Bo-Van-hoa-The-thao-va-Du-lich-737313.aspx",
+        "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Thong-tu-28-2026-TT-BVHTTDL-bai-bo-mot-so-van-ban-phap-luat-thuoc-Bo-Van-hoa-The-thao-va-Du-lich-737313.aspx",
         "https://luatvietnam.vn/hanh-chinh/thong-tu-28-2026-tt-bvhttdl-bai-bo-van-ban-thuoc-bo-van-hoa-459462-d1.html",
         "https://luatvietnam.vn/tin-van-ban-moi/tu-20-01-2027-bai-bo-van-ban-quy-pham-phap-luat-trong-linh-vuc-van-hoa-the-thao-bao-chi-186-116865-article.html"
       ],
       "status": "pending",
       "title": "Từ 20/01/2027, bãi bỏ 14 văn bản quy phạm pháp luật trong lĩnh vực văn hóa, thể thao, báo chí",
-      "updated_at": "2027-01-01T11:51:16+00:00"
+      "updated_at": "2027-01-02T13:18:01+00:00"
     },
     "281/2026/NĐ-CP": {
       "attempts": 26,
@@ -27845,10 +27882,11 @@
       "updated_at": "2026-12-06T03:06:53+00:00"
     },
     "50/2026/TT-BYT": {
-      "attempts": 73,
+      "attempts": 74,
       "candidate_checks": {
         "https://luatvietnam.vn/y-te/thong-tu-50-2026-tt-byt-sua-doi-quy-dinh-giam-sat-dich-te-hiv-aids-va-thong-bao-ket-qua-xet-nghiem-458420-d1.html": 55,
         "https://m.thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-50-2026-TT-BYT-sua-doi-Thong-tu-07-2023-TT-BYT-va-Thong-tu-04-2023-TT-BYT-735965.aspx": 34,
+        "https://thuvienphapluat.vn/van-ban/EN/The-thao-Y-te/Circular-50-2026-TT-BYT-amending-Circular-07-2023-TT-BYT-methods-for-HIV-AIDs-epidemiological-surveillance/741967/tieng-anh.aspx": 1,
         "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-50-2026-TT-BYT-sua-doi-Thong-tu-07-2023-TT-BYT-va-Thong-tu-04-2023-TT-BYT-735965.aspx": 54
       },
       "created_at": "2026-12-02T02:19:06+00:00",
@@ -27860,15 +27898,16 @@
       "lookup_status": "source_error",
       "origin": "discovery",
       "previous_link": "https://luatvietnam.vn/y-te/thong-tu-50-2026-tt-byt-sua-doi-quy-dinh-giam-sat-dich-te-hiv-aids-va-thong-bao-ket-qua-xet-nghiem-458420-d1.html",
-      "retry_after": "2027-01-02T11:51:17+00:00",
+      "retry_after": "2027-01-03T13:18:02+00:00",
       "sources": [
+        "https://thuvienphapluat.vn/van-ban/EN/The-thao-Y-te/Circular-50-2026-TT-BYT-amending-Circular-07-2023-TT-BYT-methods-for-HIV-AIDs-epidemiological-surveillance/741967/tieng-anh.aspx",
         "https://m.thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-50-2026-TT-BYT-sua-doi-Thong-tu-07-2023-TT-BYT-va-Thong-tu-04-2023-TT-BYT-735965.aspx",
         "https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Thong-tu-50-2026-TT-BYT-sua-doi-Thong-tu-07-2023-TT-BYT-va-Thong-tu-04-2023-TT-BYT-735965.aspx",
         "https://luatvietnam.vn/y-te/thong-tu-50-2026-tt-byt-sua-doi-quy-dinh-giam-sat-dich-te-hiv-aids-va-thong-bao-ket-qua-xet-nghiem-458420-d1.html"
       ],
       "status": "pending",
       "title": "Thông tư 50/2026/TT-BYT của Bộ Y tế sửa đổi, bổ sung một số điều của Thông tư 07/2023/TT-BYT hướng dẫn quy trình, phương pháp giám sát dịch tễ học HIV/AIDS và giám sát các bệnh lây truyền qua đường tình dục và Thông tư 04/2023/TT-BYT quy định hình thức, quy trình thông báo kết quả xét nghiệm HIV dương tính và tiếp cận thông tin người nhiễm HIV",
-      "updated_at": "2027-01-02T13:04:36+00:00"
+      "updated_at": "2027-01-02T13:18:01+00:00"
     },
     "50/2026/TT-NHNN": {
       "attempts": 7,
